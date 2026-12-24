@@ -123,7 +123,7 @@ internal static class InsideSpawner
             for (int k = 0; k < places.Count && free; k++)
             {
                 (double x, double angle) = places[k];
-                free = x > dims.SpokeSlabMaxX + sizes[k] && x < dims.LengthM / 2.0 - dims.LipThicknessM - sizes[k]
+                free = Math.Abs(x) < dims.SpokeInnerX - sizes[k]
                        && IsFree(bubble, drum, info, DrumFrame.Anchor(x, SpawnRow.BallRadiusAt(dims, x, angle, sizes[k]), angle).Position, sizes[k], null);
             }
             if (!free) continue;
@@ -150,14 +150,14 @@ internal static class InsideSpawner
             : [];
 
     private static bool IsInside(in Readout at)
-        => Mod.Dims is { } dims && at.Radius < dims.FloorRadiusM + 0.2 && at.Position.X > dims.SpokeSlabMaxX && at.Position.X < dims.LengthM / 2.0;
+        => Mod.Dims is { } dims && at.Radius < dims.FloorRadiusM + 0.2 && Math.Abs(at.Position.X) < dims.LengthM / 2.0;
 
     /// <summary>The nearest place along the axis with nothing else's bounding sphere in it, or the wanted one if there is none.</summary>
     private static double FreeSpot(PhysicsBubble bubble, Vehicle drum, DrumInfo info, Vehicle created, double x, double radius, double angle)
     {
         const double stepM = 0.5;
         DrumDims dims = Mod.Dims!;
-        double low = dims.SpokeSlabMaxX + created.BoundingSphereRadiusBody, high = dims.LengthM / 2.0 - dims.LipThicknessM - created.BoundingSphereRadiusBody;
+        double high = dims.SpokeInnerX - created.BoundingSphereRadiusBody, low = -high;
         for (int i = 0; i < 400; i++)
         {
             double at = x + (i % 2 == 0 ? i / 2 : -(i + 1) / 2) * stepM;

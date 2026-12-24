@@ -11,15 +11,6 @@ internal readonly record struct SpotlightHead(int Station, Vec3 Lamp, Vec3 Outwa
 /// <summary>Where the searchlights are and what each can reach.</summary>
 internal static class SpotlightHeads
 {
-    /// <summary>Between two stations along the drum, m.</summary>
-    public const double SpacingM = 50.0;
-
-    /// <summary>From the axis to a lamp: the spine's radius, m.</summary>
-    public const double AxisRadiusM = 6.0;
-
-    /// <summary>From an end of the spine to the first station, at the least, m.</summary>
-    private const double EndMarginM = 25.0;
-
     /// <summary>How far past an end something still counts as in the drum, m.</summary>
     private const double LeaveMarginM = 20.0;
 
@@ -29,16 +20,17 @@ internal static class SpotlightHeads
     /// </summary>
     public static SpotlightHead[] Places(DrumDims dims)
     {
-        double from = dims.SpokeSlabMaxX + EndMarginM, to = dims.LengthM / 2.0 - EndMarginM;
+        SpotlightRow row = dims.Spotlights;
         var heads = new List<SpotlightHead>();
-        for (int step = (int)Math.Ceiling(from / SpacingM); step * SpacingM <= to; step++)
+        int stations = (int)Math.Round((row.LastM - row.FirstM) / row.SpacingM) + 1;
+        for (int station = 0; station < stations; station++)
         {
-            double turn = (step & 1) == 0 ? 0.0 : Math.PI / 2.0;
+            double turn = (station & 1) == 0 ? 0.0 : Math.PI / 2.0;
             for (int side = 0; side < 2; side++)
             {
                 double angle = turn + side * Math.PI;
                 var outward = new Vec3(0, Math.Cos(angle), Math.Sin(angle));
-                heads.Add(new SpotlightHead(heads.Count / 2, new Vec3(step * SpacingM, 0, 0) + AxisRadiusM * outward, outward));
+                heads.Add(new SpotlightHead(station, new Vec3(row.FirstM + station * row.SpacingM, 0, 0) + row.LampRadiusM * outward, outward));
             }
         }
         return heads.ToArray();

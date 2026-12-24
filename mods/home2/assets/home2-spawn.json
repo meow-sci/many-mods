@@ -14,17 +14,17 @@
 // resistance (assets/Home2Balls.xml holds their sizes and masses).
 {
   "anchors": [
-    { "id": "axis-centre", "label": "Centre of the drum", "x": 0, "radius": 0, "motion": "inertial" },
+    { "id": "axis-centre", "label": "Beside the spine, mid length", "x": 25, "radius": 20, "motion": "inertial" },
     { "id": "halfway", "label": "Halfway to the floor", "x": 0, "radius": 112 },
     { "id": "beside-kitten", "label": "Beside the kitten", "aheadOfKitten": 2 },
     { "id": "floor-mid", "label": "Floor, mid length", "x": 0, "radius": "floor" },
-    { "id": "floor-spokes", "label": "Floor, near the spokes", "fromSpokes": 18, "radius": "floor" },
+    { "id": "floor-spokes", "label": "Floor, at the docking end", "fromSpokes": 18, "radius": "floor" },
     { "id": "halfway-spokes", "label": "Beside the spokes, halfway up", "fromSpokes": 27, "radius": 112, "angleDeg": 30 },
-    { "id": "axis-spokes", "label": "Axis, near the hub", "fromSpokes": 32, "radius": 0, "motion": "inertial" },
-    { "id": "floor-open", "label": "Floor, near the open end", "fromOpenEnd": 15, "radius": "floor" },
-    { "id": "axis-open", "label": "Axis, in the open end", "fromOpenEnd": 10, "radius": 0, "motion": "inertial" },
-    { "id": "outside-open", "label": "Outside the open end", "fromOpenEnd": -60, "radius": 0, "motion": "inertial" },
-    { "id": "outside-hub", "label": "Outside the hub", "fromSpokes": -52, "radius": 0, "motion": "inertial" }
+    { "id": "axis-spokes", "label": "Beside the spine, at the docking end", "fromSpokes": 32, "radius": 20, "motion": "inertial" },
+    { "id": "floor-open", "label": "Floor, at the far end", "fromOpenEnd": 40, "radius": "floor" },
+    { "id": "axis-open", "label": "Beside the spine, at the far end", "fromOpenEnd": 50, "radius": 20, "motion": "inertial" },
+    { "id": "outside-open", "label": "Outside the far end", "fromOpenEnd": -60, "radius": 0, "motion": "inertial" },
+    { "id": "outside-hub", "label": "Outside the docking end", "fromSpokes": -52, "radius": 0, "motion": "inertial" }
   ],
   "spawnables": [
     { "id": "kitten", "label": "Kitten", "kind": "kitten" },

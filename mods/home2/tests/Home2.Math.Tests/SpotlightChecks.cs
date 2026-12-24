@@ -41,7 +41,7 @@ internal static class SpotlightChecks
             SpotlightHead[] pair = station.ToArray();
             True(pair.Length == 2);
             Near(Vec3.Dot(pair[0].Outward, pair[1].Outward), -1);
-            foreach (SpotlightHead head in pair) Near(DrumFrame.ToCylindrical(head.Lamp).Radius, 6);
+            foreach (SpotlightHead head in pair) Near(DrumFrame.ToCylindrical(head.Lamp).Radius, Dims.Spotlights.LampRadiusM);
             SpotlightHead other = Heads.FirstOrDefault(h => h.Station == station.Key + 1, pair[0] with { Outward = new Vec3(1, 0, 0) });
             Near(Vec3.Dot(pair[0].Outward, other.Outward), 0);
         }
@@ -149,8 +149,8 @@ internal static class SpotlightChecks
         SpotlightHead head = Heads.First(h => h.Lamp.X == 0 && AngleOf(h) == 0);
         SpotlightAim aim = SpotlightAim.At(Dims, head, At(0, 0), 0.6)!.Value;
         Near(aim.Direction, new Vec3(0, 1, 0));
-        Near(aim.Distance, 217);
-        Near(aim.Reach, 218);
+        Near(aim.Distance, 214.8);
+        Near(aim.Reach, 215.8);
         Near(2 * aim.Radius, 7);
         Near(Math.Tan(aim.HalfAngle) * aim.Distance, 3.5);
         True(SpotlightAim.At(Dims, head, At(0, 0), 5)!.Value.Radius == 7 && SpotlightAim.At(Dims, head, At(0, 0), 400)!.Value.Radius == 15);
@@ -159,7 +159,7 @@ internal static class SpotlightChecks
         Near(DrumFrame.ToCylindrical(aim.Lamp + aim.Reach * aim.Direction).Radius, Dims.FloorRadiusM);
         True(SpotlightAim.At(Dims, head, head.Lamp, 1) == null);
         // Along the axis there is no floor.
-        True(SpotlightAim.At(Dims, head, new Vec3(100, 6, 0), 1)!.Value.Reach == Dims.LengthM);
+        True(SpotlightAim.At(Dims, head, new Vec3(100, Dims.Spotlights.LampRadiusM, 0), 1)!.Value.Reach == Dims.LengthM);
     }
 
     private static SpotlightRota<string> Asked(params string[] targets)

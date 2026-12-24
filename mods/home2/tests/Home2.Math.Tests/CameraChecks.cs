@@ -46,7 +46,7 @@ internal static class CameraChecks
 
     private static void Lips()
     {
-        True(Ground.Lips.Count >= 1);
+        Equal(Ground.Lips.Count, 2);
         foreach (ProfileRect lip in Ground.Lips)
         {
             Near(lip.MinR, Dims.FloorRadiusM - Dims.LipHeightM);

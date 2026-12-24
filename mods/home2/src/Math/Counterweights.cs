@@ -56,9 +56,7 @@ internal sealed record WeightSystem
 {
     /// <summary>How fast a weight slides, m/s.</summary>
     public required double SlewMps { get; init; }
-    public required double ColumnWidthM { get; init; }
-    public required double ColumnFootWidthM { get; init; }
-    public required double ColumnFootHeightM { get; init; }
+    public required double CableRadiusM { get; init; }
     public required WeightCover Cover { get; init; }
     public required WeightRod[] Rods { get; init; }
 

@@ -62,7 +62,7 @@ internal static class KittenPatches
         Vec3 inDrum = (inBody - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
         double radius = DrumFrame.ToCylindrical(inDrum).Radius;
         double height = dims.FloorRadiusM - radius;
-        if (!(height > 0.0 && height < NearFloorM) || inDrum.X < dims.SpokeSlabMaxX || inDrum.X > dims.LengthM / 2.0) return false;
+        if (!(height > 0.0 && height < NearFloorM) || Math.Abs(inDrum.X) > dims.LengthM / 2.0) return false;
         double3 up = (new double3(0, -inDrum.Y, -inDrum.Z) / radius).Transform(info.Drum2Body).Transform(d.Body2Phys);
         double3 slip = parked ? double3.Zero : kitten.Kinematic.VelocityPhys - d.VelocityPhys - double3.Cross(d.AngularVelocityPhys, from);
         bool stands = FloorStand.IsAtFloor(dims, inDrum, kitten.GetReadOnlyProps().BoundingSphereRadiusBody)

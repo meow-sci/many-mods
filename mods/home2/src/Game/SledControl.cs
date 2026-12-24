@@ -97,7 +97,7 @@ internal static class SledControl
     {
         SledSystem system = Mod.Dims!.Sleds;
         Vehicle craft = InsideSpawner.Spawn(drum, new SpawnItem("sled", "Sled", SpawnKind.Design, Path.Combine(Mod.Folder, DesignFile), new Vec3(1, 0, 0)),
-            new SpawnAnchor("sled", "Sled", -Mod.Dims.LengthM / 2.0 - 2.0, place.RadiusM, place.AngleDeg, Corotate: true), keepClear: false);
+            new SpawnAnchor("sled", "Sled", -Mod.Dims.SpokeOuterX - 2.0, place.RadiusM, place.AngleDeg, Corotate: true), keepClear: false);
         Part sled = SledOf(craft) ?? throw new InvalidOperationException($"the sled's design holds no {system.PartId}");
         var state = new State { Path = SledPath.Standing(place.Pose), Target = place, LockThere = lockIt };
         States.Add(sled, state);
@@ -251,7 +251,7 @@ internal static class SledControl
             inDrum = away.Transform(toDrum) + (sled.PositionVehicleAsmb - craft.CenterOfMassAsmb).Transform(craft2Drum);
             sled2Drum = doubleQuat.Concatenate(sled.Asmb2VehicleAsmb, craft2Drum);
         }
-        height = -Mod.Dims!.LengthM / 2.0 - inDrum.X;
+        height = -Mod.Dims!.SpokeOuterX - inDrum.X;
         double radius = Math.Sqrt(inDrum.Y * inDrum.Y + inDrum.Z * inDrum.Z);
         // On the axis only which way it lies tells the angle.
         double3 along = radius > 1.0 ? inDrum : (-double3.UnitY).Transform(sled2Drum);
@@ -270,7 +270,7 @@ internal static class SledControl
         double angle = pose.AngleDeg * Math.PI / 180.0;
         // Upright out of the end, its length along the spoke: turned by half a turn about Z as the end's connectors are, then round the axis.
         doubleQuat sled2Drum = doubleQuat.Concatenate(doubleQuat.CreateFromAxisAngle(double3.UnitZ, Math.PI), doubleQuat.CreateFromAxisAngle(double3.UnitX, angle));
-        var origin = new double3(-dims.LengthM / 2.0 - dims.Sleds.LiftM, pose.RadiusM * Math.Cos(angle), pose.RadiusM * Math.Sin(angle));
+        var origin = new double3(-dims.SpokeOuterX - dims.Sleds.LiftM, pose.RadiusM * Math.Cos(angle), pose.RadiusM * Math.Sin(angle));
         doubleQuat body2Drum = doubleQuat.Concatenate(doubleQuat.Concatenate(held.Part2Body.Inverse(), sled2Drum), info.Drum2Body);
         entry.Offset = info.CentreBody + origin.Transform(info.Drum2Body) - held.PartBody.Transform(body2Drum);
         entry.Body2Drum = body2Drum;

@@ -42,10 +42,17 @@ internal sealed record DrumDims
     public required int SpokeCount { get; init; }
     public required double SpokePhaseDeg { get; init; }
     public required double SpokeWidthM { get; init; }
-    public required double SpokeSlabMinX { get; init; }
-    public required double SpokeSlabMaxX { get; init; }
+    /// <summary>The spokes' and hubs' outer faces: at -X the deck that the docking sleds run on.</summary>
+    public required double SpokeOuterX { get; init; }
+    /// <summary>And their inner faces, where the spine begins. The other end is the mirror image.</summary>
+    public required double SpokeInnerX { get; init; }
     public required double HubRadiusM { get; init; }
-    public required double PortInnerMountX { get; init; }
+    public required double TurntableRadiusM { get; init; }
+    public required double SpineRadiusM { get; init; }
+    /// <summary>As far as anything on the spine stands out from the axis.</summary>
+    public required double SpineReachM { get; init; }
+    /// <summary>Of the one fixed port, at end B.</summary>
+    public required double PortMountX { get; init; }
     public required double NominalRpm { get; init; }
     /// <summary>The fastest that can be asked for, either way round.</summary>
     public required double MaxRpm { get; init; }
@@ -58,6 +65,12 @@ internal sealed record DrumDims
     public required double BoundingRadiusM { get; init; }
     public required WeightSystem Counterweights { get; init; }
     public required SledSystem Sleds { get; init; }
+    public required SpotlightRow Spotlights { get; init; }
+    public required SunStrip SunStrip { get; init; }
+    public required ElevatorSystem Elevators { get; init; }
+
+    /// <summary>How many lights in the roads can be lit at a time.</summary>
+    public required int LitRoadLights { get; init; }
 
     /// <summary>What the floor pushes with above which small craft standing on it start to break, m/s^2.</summary>
     public const double BreakingG = 50.0 * 9.80665;
@@ -75,7 +88,7 @@ internal sealed record DrumDims
         return hull;
     }
 
-    /// <summary>The solid as a body of revolution: shell, spoke slab, hub with its ports, lip, and the counterweights' columns and tubes.</summary>
+    /// <summary>The solid as a body of revolution: shell, and at both ends lip, spokes, hub and the weights on their cables; the spine; the tubes.</summary>
     public ProfileRect[] Profile => _profile ??= BuildProfile();
 
     public static double RpmToOmega(double rpm) => rpm * Math.PI / 30.0;
@@ -96,18 +109,33 @@ internal sealed record DrumDims
         var solid = new List<ProfileRect>
         {
             new ProfileRect(-half, half, FloorRadiusM, outerCorner),
-            new ProfileRect(SpokeSlabMinX, SpokeSlabMaxX, 0.0, FloorRadiusM),
-            new ProfileRect(SpokeSlabMinX - PortReachM, SpokeSlabMaxX + PortReachM, 0.0, HubRadiusM),
-            new ProfileRect(half - LipThicknessM, half, FloorRadiusM - LipHeightM, FloorRadiusM),
-            new ProfileRect(SpokeSlabMaxX, PortInnerMountX + PortReachM, 0.0, w.ColumnWidthM),
+            new ProfileRect(-SpokeInnerX, SpokeInnerX, 0.0, SpineReachM),
             new ProfileRect(w.Cover.MinX, w.Cover.MaxX, FloorRadiusM - w.Cover.RoofHeightM, FloorRadiusM),
         };
-        foreach (WeightRod rod in w.Rods)
+        foreach (int side in new[] { -1, 1 })
         {
-            if (rod.IsAlongAxis) continue;
-            solid.Add(new ProfileRect(rod.X - w.ColumnWidthM / 2.0, rod.X + w.ColumnWidthM / 2.0, Math.Max(rod.MinM - rod.SizeM[1], 0.0), FloorRadiusM));
-            solid.Add(new ProfileRect(rod.X - w.ColumnFootWidthM / 2.0, rod.X + w.ColumnFootWidthM / 2.0, FloorRadiusM - w.ColumnFootHeightM, FloorRadiusM));
+            // A sled with its port, or the fixed port, stands on the hub's and the spokes' outer face.
+            solid.Add(Ring(side, SpokeInnerX, SpokeOuterX + PortReachM, 0.0, FloorRadiusM));
+            solid.Add(Ring(side, half - LipThicknessM, half, FloorRadiusM - LipHeightM, FloorRadiusM));
         }
+        foreach (WeightRod rod in w.Rods)
+            if (!rod.IsAlongAxis) solid.Add(new ProfileRect(rod.X - rod.SizeM[0] / 2.0, rod.X + rod.SizeM[0] / 2.0, 0.0, FloorRadiusM));
         return solid.Distinct().ToArray();
     }
+
+    private static ProfileRect Ring(int side, double from, double to, double minR, double maxR)
+        => side > 0 ? new ProfileRect(from, to, minR, maxR) : new ProfileRect(-to, -from, minR, maxR);
 }
+
+/// <summary>The searchlights' stations along the spine, two heads each.</summary>
+/// <param name="LampRadiusM">From the axis to a lamp.</param>
+internal sealed record SpotlightRow(double FirstM, double LastM, double SpacingM, double LampRadiusM);
+
+/// <summary>The light bar: half round, in pieces between the stations and the hubs.</summary>
+internal sealed record SunStrip(int Pieces, double RadiusM);
+
+/// <summary>The elevators at the docking end, one on each side of every spoke.</summary>
+/// <param name="NearM">From the spoke's middle to a cabin's near side, along the floor, and <paramref name="FarM"/> to its far side.</param>
+/// <param name="DepthM">How far a cabin stands out from the spoke's outer face.</param>
+/// <param name="TopRadiusM">Of the cabin's floor when it is at the hub.</param>
+internal sealed record ElevatorSystem(double SpeedMps, double NearM, double FarM, double DepthM, double HeightM, double TopRadiusM);

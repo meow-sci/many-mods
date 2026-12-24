@@ -64,8 +64,8 @@ internal static class SledChecks
     private static void Nearest()
     {
         True(Sleds.Nearest(new SledPose(0.02, 171)).Place.Id == "hub");
-        (SledPlace place, double away) = Sleds.Nearest(new SledPose(58, 1));
-        True(place.Id == "a-near");
+        (SledPlace place, double away) = Sleds.Nearest(new SledPose(58, 16));
+        True(place.Id == "1-near");
         True(away is > 2 and < 3);
     }
 }

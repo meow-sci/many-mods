@@ -12,7 +12,7 @@ internal static class FloorStand
     /// <param name="centre">In the drum's frame.</param>
     public static bool IsAtFloor(DrumDims dims, Vec3 centre, double boundingRadius)
     {
-        if (!(centre.X > dims.SpokeSlabMaxX && centre.X < dims.LengthM / 2.0 - dims.LipThicknessM)) return false;
+        if (!(Math.Abs(centre.X) < dims.LengthM / 2.0 - dims.LipThicknessM)) return false;
         Cylindrical at = DrumFrame.ToCylindrical(centre);
         double height = dims.FloorRadiusM - dims.Counterweights.GroundRise(at.X, at.Angle, dims.FloorRadiusM) - at.Radius;
         return height > 0.0 && height <= boundingRadius + ReachM;

@@ -97,7 +97,7 @@ internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyLi
         double x = (e.X, e.FromSpokes, e.FromOpenEnd) switch
         {
             ({ } middle, null, null) => middle,
-            (null, { } spokes, null) => dims.SpokeSlabMaxX + spokes,
+            (null, { } spokes, null) => -dims.SpokeInnerX + spokes,
             (null, null, { } open) => dims.LengthM / 2.0 - open,
             _ => throw new FormatException($"spawn list: anchor '{id}' needs one of x, fromSpokes and fromOpenEnd"),
         };

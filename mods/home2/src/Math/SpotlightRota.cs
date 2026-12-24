@@ -21,7 +21,7 @@ internal sealed class SpotlightRota<T>(DrumDims dims) where T : notnull
 
     /// <summary>How much nearer, in squared distance, another head must be to take over: the target has gone 10 m past the middle
     /// between two stations, whatever its height.</summary>
-    private const double TakeOverM2 = 2.0 * SpotlightHeads.SpacingM * 10.0;
+    private const double TakeOverM2 = 2.0 * 50.0 * 10.0;
 
     private readonly List<T> _wanted = [];
     private readonly Dictionary<T, int> _lit = [];
