@@ -8,13 +8,20 @@ HALF_FACET = 4.888                 # half of one floor facet: 224 m * tan(1.25 d
 
 # sheet -> (metres per U repeat, [(band, metres high)])
 SHEETS = {
-    'Floor': (20.0, [('green', HALF_FACET), ('tan', HALF_FACET), ('deck', HALF_FACET), ('road', HALF_FACET),
-                     ('window', HALF_FACET)]),
+    'Floor': (20.0, [('green', HALF_FACET), ('tan', HALF_FACET), ('deck', HALF_FACET), ('road', HALF_FACET)]),
+    # The farmland on the three strips between the land: five crops and the irrigation channel between fields.
+    'Farm': (20.0, [('wheat', HALF_FACET), ('greens', HALF_FACET), ('maize', HALF_FACET), ('lavender', HALF_FACET),
+                    ('soil', HALF_FACET), ('ditch', HALF_FACET)]),
     'Hull': (20.0, [('light', 5.0), ('dark', 5.0), ('window', 5.0), ('rib', 2.5), ('longeron', 2.5)]),
     'Structure': (16.0, [('plate', 4.0), ('decal', 4.0), ('hazard', 1.0), ('truss', 2.0), ('tread', 2.0), ('accent', 1.0),
-                         ('ports', 2.0)]),
+                         ('ports', 2.0), ('lamps', 0.5)]),
 }
-FLAT_SHEETS = {'Lamp': '#ff6a00'}   # one lit colour, tiny; no bands
+CROPS = ['wheat', 'greens', 'maize', 'lavender', 'soil']
+# One lit colour each, tiny, no bands: (paint, glow). The game's glow is white, so the colour is the paint's and the glow stays weak,
+# weakest on the red, which white washes out soonest: the lamp that slides with a counterweight, and a lit lamp of the row along a tube.
+FLAT_SHEETS = {'Lamp': ('#ff6a00', .26), 'TubeLight': ('#ff1408', .16)}
+LIGHT_SHEET = 'RoadLight'           # one lit road light, 128 px: the frame and the glowing pane
+TUBE_LAMPS_PER_TILE = 3             # the 'lamps' band has this many lenses along its 16 m; the model maps one spacing onto each
 DECALS = ['pad', 'hatch', 'vent', 'equipment']      # four 4 m squares along the 'decal' band
 
 

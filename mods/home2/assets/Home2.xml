@@ -21,12 +21,20 @@
   <Texture Id="Home2_Floor_Diffuse" Path="Textures/Floor_Diffuse.png" Category="Vessel" />
   <Texture Id="Home2_Floor_Normal" Path="Textures/Floor_Normal.png" Category="Vessel" />
   <Texture Id="Home2_Floor_ORM" Path="Textures/Floor_ORM.png" Category="Vessel" />
-  <Texture Id="Home2_Floor_Emissive" Path="Textures/Floor_Emissive.png" Category="Vessel" />
   <PbrMaterial Id="Home2_Floor">
     <Diffuse Ref="Home2_Floor_Diffuse" />
     <Normal Ref="Home2_Floor_Normal" />
     <AoRoughMetal Ref="Home2_Floor_ORM" />
-    <Emissive Ref="Home2_Floor_Emissive" />
+  </PbrMaterial>
+
+  <!-- The farmland on the three strips between the land. -->
+  <Texture Id="Home2_Farm_Diffuse" Path="Textures/Farm_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Farm_Normal" Path="Textures/Farm_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Farm_ORM" Path="Textures/Farm_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Farm">
+    <Diffuse Ref="Home2_Farm_Diffuse" />
+    <Normal Ref="Home2_Farm_Normal" />
+    <AoRoughMetal Ref="Home2_Farm_ORM" />
   </PbrMaterial>
 
   <Texture Id="Home2_Structure_Diffuse" Path="Textures/Structure_Diffuse.png" Category="Vessel" />
@@ -52,9 +60,33 @@
     <Emissive Ref="Home2_Lamp_Emissive" />
   </PbrMaterial>
 
+  <!-- One lit road light, to lay over a painted one (home2-dims.json: roadLights). -->
+  <Texture Id="Home2_RoadLight_Diffuse" Path="Textures/RoadLight_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_RoadLight_Normal" Path="Textures/RoadLight_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_RoadLight_ORM" Path="Textures/RoadLight_ORM.png" Category="Vessel" />
+  <Texture Id="Home2_RoadLight_Emissive" Path="Textures/RoadLight_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_RoadLight">
+    <Diffuse Ref="Home2_RoadLight_Diffuse" />
+    <Normal Ref="Home2_RoadLight_Normal" />
+    <AoRoughMetal Ref="Home2_RoadLight_ORM" />
+    <Emissive Ref="Home2_RoadLight_Emissive" />
+  </PbrMaterial>
+
+  <!-- One lit lamp of the row along a tube (home2-dims.json: tubeLights): red paint under a weak glow, as the game's glow is white. -->
+  <Texture Id="Home2_TubeLight_Diffuse" Path="Textures/TubeLight_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_TubeLight_Normal" Path="Textures/TubeLight_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_TubeLight_ORM" Path="Textures/TubeLight_ORM.png" Category="Vessel" />
+  <Texture Id="Home2_TubeLight_Emissive" Path="Textures/TubeLight_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_TubeLight">
+    <Diffuse Ref="Home2_TubeLight_Diffuse" />
+    <Normal Ref="Home2_TubeLight_Normal" />
+    <AoRoughMetal Ref="Home2_TubeLight_ORM" />
+    <Emissive Ref="Home2_TubeLight_Emissive" />
+  </PbrMaterial>
+
   <SubPart Id="Home2_Subpart_Shell">
     <Components>
-      <!-- One material a mesh: the hull seen from outside and the floor seen from inside. -->
+      <!-- One material a mesh: the hull seen from outside, and the floor seen from inside in two meshes, land and farmland. -->
       <PartModel Key="Home2_Subpart_Shell_Model">
         <Mesh Ref="Home2_Shell" />
         <Material Ref="Home2_Hull" />
@@ -63,6 +95,11 @@
       <PartModel Key="Home2_Subpart_Floor_Model">
         <Mesh Ref="Home2_Floor" />
         <Material Ref="Home2_Floor" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Farm_Model">
+        <Mesh Ref="Home2_Farm" />
+        <Material Ref="Home2_Farm" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
@@ -445,7 +482,6 @@
       <PartModel Key="Home2_Subpart_LampWall_Model"><Mesh Ref="Home2_LampWall" /><Material Ref="Home2_Lamp" /></PartModel>
     </Components>
   </SubPart>
-
   <!-- What the mod's code only shows somewhere: no colliders. -->
   <SubPart Id="Home2_Subpart_Turntable">
     <Components>
@@ -489,7 +525,7 @@
     <Components>
       <PartModel Key="Home2_Subpart_RoadLight_Model">
         <Mesh Ref="Home2_RoadLightLit" />
-        <Material Ref="Home2_Floor" />
+        <Material Ref="Home2_RoadLight" />
       </PartModel>
     </Components>
   </SubPart>
@@ -498,7 +534,7 @@
     <Components>
       <PartModel Key="Home2_Subpart_TubeLight_Model">
         <Mesh Ref="Home2_TubeLightLit" />
-        <Material Ref="Home2_Structure" />
+        <Material Ref="Home2_TubeLight" />
       </PartModel>
     </Components>
   </SubPart>

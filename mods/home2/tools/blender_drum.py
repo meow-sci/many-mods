@@ -7,7 +7,8 @@ here is the contract's theta (from game +Y towards +Z). Every surface stays insi
 shell, spoke slab, hub, lip. The floor is exactly the colliders' facets (apothem = floorRadiusM). Relief on the outside,
 on the hub's faces and round the windows is cut INTO the solid, never added on top, so nothing lacks a collider.
 
-The game draws one material per mesh. The shell needs two (outside hull, inside floor), hence the extra Home2_Floor mesh.
+The game draws one material per mesh. The shell needs three (outside hull, inside floor, farmland), hence the extra Home2_Floor
+and Home2_Farm meshes: together they are the floor, one quad for every half facet and 10 m.
 """
 import json
 import math
@@ -61,6 +62,7 @@ def radial(angle):
 
 
 AXIS = Vector((0, 0, 1))
+OUTWARDS, ROUND_AXIS = Vector((1, 0, 0)), Vector((0, 1, 0))     # a moving sub-part's own axes: away from the drum's axis, round it, along it
 
 
 def polygon(apothem, col, facets=FACETS):
@@ -163,48 +165,85 @@ def cells(start, stop, size=10.):
     return [start, *inner, stop]
 
 
-CROSSINGS = range(int(-HALF) + 50, int(HALF) - 20, 50)  # cross roads on the land strips, 10 m wide, from this x
 ALONG = 20 * math.ceil((HALF + 60) / 20)            # keeps U above 0 along the axis, in whole tiles of 20 m
+H = sheets.HALF_FACET
+DEG = math.degrees(STEP)                            # degrees in a half facet
+LIGHTS = D['roadLights']
+PITCH = LIGHTS['rows'][0]['spacingM']               # the road band has a light every PITCH metres, the first half a pitch in
+# The roads are where the dimensions file has rows of lights: a road along the drum has its centre line on each angle of a row
+# along the axis, a cross road 10 m wide its centre line on each x of a row round it.
+ROADS = {round(a / DEG) % COLS: row for row in LIGHTS['rows'] if row['along'] == 'axis' for a in row['anglesDeg']}
+ROUND = [row for row in LIGHTS['rows'] if row['along'] == 'round']
+CROSSINGS = sorted({x - 5. for row in ROUND for x in row['xsM']})
+DITCHES = (11, SECTOR - 12)                         # the half facets of a farm strip with an irrigation channel along the drum
+assert all(abs(a / DEG - round(a / DEG)) < 1e-9 for row in LIGHTS['rows'] if row['along'] == 'axis' for a in row['anglesDeg']), \
+    'a road along the drum has its centre line between two half facets'
+
+
+def cross_road(c, crossing):
+    """Texture metres along the road band at the two sides of half facet c, where a cross road passes at this crossing; else None.
+    The band's lights then lie on the angles of the row's span."""
+    low, mid = (c % COLS) * DEG, (c % COLS + .5) * DEG
+    for row in ROUND:
+        if crossing + 5 not in row['xsM']:
+            continue
+        reach, scale = 1.5 * row['spacingDeg'], PITCH / row['spacingDeg']
+        for first, last in row['spansDeg']:
+            if first - reach <= mid <= last + reach:
+                u = (low - first) * scale + PITCH / 2
+                return u, u + DEG * scale
+    return None
+
+
+def crops(rng, quarters, count):
+    """A crop for every field of a farm strip, never the same as the field before it or beside it."""
+    out = []
+    for q in range(quarters):
+        out.append([])
+        for i in range(count):
+            taken = {out[q][i - 1] if i else None, out[q - 1][i] if q else None}
+            out[q].append(rng.choice([crop for crop in sheets.CROPS if crop not in taken]))
+    return out
 
 
 def floor(end):
-    """The land and window strips from the hub end to x = end, one quad per half facet and 10 m."""
-    b, rng = Builder('Floor'), random.Random(2)
+    """The land and farm strips from the hub end to x = end, one quad per half facet and 10 m: (floor, farmland)."""
+    b, farm, rng, sow = Builder('Floor'), Builder('Farm'), random.Random(2), random.Random(7)
     xs = sorted({*cells(-HALF, end), *(x + 5. for x in CROSSINGS), COVER['minX'], COVER['maxX']})
     block = {}
+    fields = {strip: crops(sow, 4, len(CROSSINGS) + 1) for strip in range(1, 6, 2)}
     for c in range(COLS):
         strip, k = strip_of(c)
-        land, mirror = strip % 2 == 0, SECTOR - 1 - k
-        edge, middle = min(k, mirror), min(abs(k - SECTOR // 2), abs(k - SECTOR // 2 + 1))
+        land = strip % 2 == 0
         a0, a1 = PHASE + c * STEP, PHASE + (c + 1) * STEP
         # Under a tube the floor is open: the weight's channel is there.
         covered = any(abs(math.remainder((a0 + a1) / 2 - math.radians(t['angleDeg']), math.tau)) < STEP for t in TRIMS)
         r0, r1 = polygon(FLOOR, c), polygon(FLOOR, c + 1)
         normal = -radial(PHASE + (c // 2 * 2 + (c % 2) * 2) * STEP)     # the facet's own flat normal
+        road = ROADS.get(c) or ROADS.get((c + 1) % COLS)
         for x0, x1 in zip(xs, xs[1:]):
             if covered and x0 >= COVER['minX'] and x1 <= COVER['maxX']:
                 continue
+            corners = [polar(r0, a0, x0), polar(r1, a1, x0), polar(r1, a1, x1), polar(r0, a0, x1)]
             crossing = next((s for s in CROSSINGS if s <= x0 < s + 10), None)
             offset = rng.randrange(4) * 5.
             flip = rng.random() < .5
-            v = (0., sheets.HALF_FACET)
-            if not land:
-                band = 'window'
-            elif edge < 2 or middle == 0:
-                # A road beside each window strip and one down the middle; walkways on their outer sides.
-                band, offset, flip = 'road', 0., False
-                centre_low = (k == 1 or k == SECTOR // 2 or mirror == 0)
-                v = (0., v[1]) if centre_low else (v[1], 0.)
-                if crossing is not None and middle == 0:
-                    band, v = 'deck', (0., sheets.HALF_FACET)
-            elif crossing is not None:
-                half = x0 - crossing                                    # 0: approaching the centre line, 5: leaving it
-                u = k * sheets.HALF_FACET
-                w = (sheets.HALF_FACET, 0.) if half < 5 else (0., sheets.HALF_FACET)
-                b.face([polar(r0, a0, x0), polar(r1, a1, x0), polar(r1, a1, x1), polar(r0, a0, x1)], 'road',
-                       [(u, w[0]), (u + sheets.HALF_FACET, w[0]), (u + sheets.HALF_FACET, w[1]), (u, w[1])], normal)
+            v = (0., H)
+            if road:
+                # Half a road on each side of its centre line, walkways on the outer sides, the lights on the row's places.
+                target, band, flip = b, 'road', False
+                offset = (PITCH / 2 - road['firstM'] - ALONG) % PITCH
+                v = (0., H) if c % COLS in ROADS else (H, 0.)
+                offset += 0 if v[0] else 2 * PITCH                      # the two halves are not each other's mirror image
+                if x1 <= road['firstM'] - PITCH / 2 or x0 >= road['lastM'] + PITCH / 2:
+                    band, offset, v = 'deck', 0., (0., H)                # no lights under a spoke's foot: the road ends in deck plates
+            elif crossing is not None and (u := cross_road(c, crossing)):
+                w = (H, 0.) if x0 - crossing < 5 else (0., H)           # towards the cross road's centre line, then away from it
+                u = u if w[0] else (u[0] + 3 * PITCH, u[1] + 3 * PITCH)
+                b.face(corners, 'road', [(u[0], w[0]), (u[1], w[0]), (u[1], w[1]), (u[0], w[1])], normal)
                 continue
-            else:
+            elif land:
+                target = b
                 key = (strip, k // 5, sum(s + 10 <= x0 for s in CROSSINGS), int(x0 // 20))
                 pick = block.setdefault(key, rng.random())
                 band = 'green' if pick < .58 else 'tan' if pick < .88 else 'deck'
@@ -212,11 +251,23 @@ def floor(end):
                     band = rng.choice(('green', 'tan', 'deck'))
                 if rng.random() < .5:
                     v = (v[1], v[0])
+            elif crossing is not None and x0 - crossing < 5:
+                # Where no lane crosses the farmland, a channel does: its band runs round the drum, 5 texture metres a half facet.
+                farm.face(corners, 'ditch', [(k * 5., 0.), (k * 5. + 5, 0.), (k * 5. + 5, H), (k * 5., H)], normal)
+                continue
+            elif k in DITCHES:
+                target, band, offset, flip = farm, 'ditch', 0., False
+            else:
+                # A field: its rows run along the drum. Each quad takes another piece of the crop's band, so no stripe repeats.
+                quarter = (k > DITCHES[0]) + (k > SECTOR // 2) + (k > DITCHES[1])
+                target, band = farm, fields[strip][quarter][sum(s <= x0 for s in CROSSINGS)]
+                offset, flip = sow.randrange(8) * 2.5, sow.random() < .5
+                if sow.random() < .5:
+                    v = (v[1], v[0])
             u = (x0 + ALONG + offset, x1 + ALONG + offset)
             u = (-u[0], -u[1]) if flip else u
-            b.face([polar(r0, a0, x0), polar(r1, a1, x0), polar(r1, a1, x1), polar(r0, a0, x1)], band,
-                   [(u[0], v[0]), (u[0], v[1]), (u[1], v[1]), (u[1], v[0])], normal)
-    return b
+            target.face(corners, band, [(u[0], v[0]), (u[0], v[1]), (u[1], v[1]), (u[1], v[0])], normal)
+    return b, farm
 
 
 # ---- outside ----
@@ -586,13 +637,17 @@ def cover(b, rod):
         top, low = (sign * half, roof + sunk), (sign * out, FLOOR - rise + .02)
         normal = (-r_axis * (out - half) + t_axis * sign * (low[1] - top[1])).normalized()
         wide = math.hypot(out - half, low[1] - top[1])
-        steps = [0, 4 / wide, 6.4 / wide, 1]
-        for (f0, f1), band in zip(zip(steps, steps[1:]), ('plate', 'tread', 'hazard')):
+        # The ramp of rising angle begins with the row of lamps: one lens of the band for every spacing of the dimensions file.
+        steps, bands = [0, 4 / wide, 6.4 / wide, 1], ('plate', 'tread', 'hazard')
+        if sign > 0:
+            steps, bands = [0, 2 * LAMPS['insetM'] / wide, *steps[1:]], ('lamps', *bands)
+        for (f0, f1), band in zip(zip(steps, steps[1:]), bands):
             t0, t1 = (tuple(top[k] + (low[k] - top[k]) * f for k in (0, 1)) for f in (f0, f1))
             v = min((f1 - f0) * wide, sheets.rows('Structure')[band][2])
             for s0, s1 in zip(cells(x0, x1, 40.), cells(x0, x1, 40.)[1:]):
+                u = [(s - LAMPS['firstM']) * LAMP_STEP / LAMPS['spacingM'] + LAMP_STEP / 2 if band == 'lamps' else s + HALF for s in (s0, s1)]
                 b.face([point(s0, *t0), point(s1, *t0), point(s1, *t1), point(s0, *t1)], band,
-                       [(s0 + HALF, 0), (s1 + HALF, 0), (s1 + HALF, v), (s0 + HALF, v)], normal)
+                       [(u[0], 0), (u[1], 0), (u[1], v), (u[0], v)], normal)
         # The channel's side, and the lamp's track with a tick every 10 m.
         b.face([point(x0, sign * CHANNEL, roof), point(x1, sign * CHANNEL, roof), point(x1, sign * CHANNEL, CHANNEL_FLOOR), point(x0, sign * CHANNEL, CHANNEL_FLOOR)],
                'plate', [(x0 + HALF, 0), (x1 + HALF, 0), (x1 + HALF, 2.5), (x0 + HALF, 2.5)], t_axis * -sign)
@@ -613,6 +668,41 @@ def cover(b, rod):
     b.tube(point(x0, 0, rod['radiusM']), point(x1, 0, rod['radiusM']), .25, 8, 'truss')
 
 
+LAMPS = D['tubeLights']
+LAMP_STEP = sheets.SHEETS['Structure'][0] / sheets.TUBE_LAMPS_PER_TILE     # texture metres from one lens of the 'lamps' band to the next
+assert abs(sheets.rows('Structure')['lamps'][2] - 2 * LAMPS['insetM']) < 1e-9, "the 'lamps' band is as high as the strip it is painted on"
+
+
+def ramp():
+    """The ramp of rising angle of a tube, in the axes of a sub-part on the rod's line: (top edge, unit vector down it, normal)."""
+    top = ROUND_AXIS * COVER['roofHalfWidthM'] + OUTWARDS * (FLOOR - COVER['roofHeightM'] + .04 - TRIMS[0]['radiusM'])
+    facet = math.tau / FACETS
+    rise = max(0., (COVER['footHalfWidthM'] - FLOOR * math.tan(facet / 2)) * math.tan(facet))
+    low = ROUND_AXIS * COVER['footHalfWidthM'] + OUTWARDS * (FLOOR - rise + .02 - TRIMS[0]['radiusM'])
+    down = (low - top).normalized()
+    return top, down, AXIS.cross(down)
+
+
+def tube_light():
+    """One lit lamp of the row along a tube: a quad a hair above its painted lens. Its origin is on the rod's line, as the weight's lamp."""
+    b = Builder('TubeLight')
+    top, down, normal = ramp()
+    assert normal.dot(OUTWARDS) < 0
+    long, wide = (size / 2 + .02 for size in LAMPS['sizeM'])
+    middle = top + down * LAMPS['insetM'] + normal * .012
+    b.face([middle + AXIS * s * long + down * t * wide for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'lamp',
+           [(0, 0), (1, 0), (1, 1), (0, 1)], normal)
+    return b
+
+
+def road_light():
+    """One lit road light: a square liftM above the floor, facing the axis. Its origin is the light's place on the floor."""
+    b, half = Builder(sheets.LIGHT_SHEET), LIGHTS['sizeM'] / 2
+    b.face([-OUTWARDS * LIGHTS['liftM'] + AXIS * s * half + ROUND_AXIS * t * half for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'light',
+           [(0, 1), (1, 1), (1, 0), (0, 0)], -OUTWARDS)
+    return b
+
+
 def tubes():
     b = Builder('Structure')
     for rod in ACROSS:
@@ -623,13 +713,12 @@ def tubes():
     return b
 
 
-OUTWARDS, ROUND = Vector((1, 0, 0)), Vector((0, 1, 0))  # a weight's own axes: away from the drum's axis, round it, along it
 
 
 def weight(size):
     """A steel block between two striped collars, centred on its middle; the game draws it at its place on the rod."""
     b, (long, deep, wide) = Builder('Structure'), size
-    axes, half = (OUTWARDS, ROUND, AXIS), (deep / 2, wide / 2, long / 2)
+    axes, half = (OUTWARDS, ROUND_AXIS, AXIS), (deep / 2, wide / 2, long / 2)
     slide = 0 if deep > 3 else 2                                        # the axis it slides along
     core = [h - .12 for h in half]
     core[slide] = half[slide]
@@ -647,10 +736,10 @@ def lamps_across():
     corners = octagon(COLUMN, CHAMFER)
     for i in (1, 3, 5, 7):
         p, q = corners[i], corners[(i + 1) % 8]
-        normal = (ROUND * (p[0] + q[0]) + AXIS * (p[1] + q[1])).normalized()
-        middle = ROUND * (p[0] + q[0]) / 2 + AXIS * (p[1] + q[1]) / 2
+        normal = (ROUND_AXIS * (p[0] + q[0]) + AXIS * (p[1] + q[1])).normalized()
+        middle = ROUND_AXIS * (p[0] + q[0]) / 2 + AXIS * (p[1] + q[1]) / 2
         b.box(middle + normal * .04, (OUTWARDS, OUTWARDS.cross(normal), normal), (1.6, .6, .06), 'lamp', skip={(2, -1)})
-    b.box(Vector(), (OUTWARDS, ROUND, AXIS), (.25, size - .05, size - .05), 'lamp', skip={(0, -1), (0, 1)})
+    b.box(Vector(), (OUTWARDS, ROUND_AXIS, AXIS), (.25, size - .05, size - .05), 'lamp', skip={(0, -1), (0, 1)})
     return b
 
 
@@ -658,15 +747,15 @@ def lamps_along():
     b, rod = Builder('Lamp'), TRIMS[0]
     top = FLOOR - COVER['roofHeightM'] + .04 - rod['radiusM']
     for sign in (-1, 1):
-        b.box(OUTWARDS * (top - .03) + ROUND * sign * 2.95, (AXIS, ROUND, OUTWARDS), (1.6, .3, .01), 'lamp', skip={(2, 1)})
+        b.box(OUTWARDS * (top - .03) + ROUND_AXIS * sign * 2.95, (AXIS, ROUND_AXIS, OUTWARDS), (1.6, .3, .01), 'lamp', skip={(2, 1)})
     _, deep, wide = rod['sizeM']
-    b.box(Vector(), (AXIS, ROUND, OUTWARDS), (.25, wide / 2 - .05, deep / 2 - .05), 'lamp', skip={(0, -1), (0, 1)})
+    b.box(Vector(), (AXIS, ROUND_AXIS, OUTWARDS), (.25, wide / 2 - .05, deep / 2 - .05), 'lamp', skip={(0, -1), (0, 1)})
     return b
 
 
 def foot_hull():
     b = Builder('Structure')
-    foot(b, lambda r, t, x: OUTWARDS * r + ROUND * t + AXIS * x, FLOOR - FOOT_HIGH / 2, closed=True)
+    foot(b, lambda r, t, x: OUTWARDS * r + ROUND_AXIS * t + AXIS * x, FLOOR - FOOT_HIGH / 2, closed=True)
     return b
 
 
@@ -728,6 +817,9 @@ def material(sheet):
     tree.links.new(image('ORM'), split.inputs[0])
     tree.links.new(split.outputs[1], shader.inputs['Roughness'])
     tree.links.new(split.outputs[2], shader.inputs['Metallic'])
+    if (MOD / 'assets' / 'Textures' / f'{sheet}_Emissive.png').is_file():
+        tree.links.new(image('Emissive'), shader.inputs['Emission Color'])
+        shader.inputs['Emission Strength'].default_value = 1.
     return m
 
 
@@ -735,18 +827,21 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     start = HALF - 8                                                    # where the ring's own floor begins
-    models = [('Home2_Shell', hull(), 'Hull'), ('Home2_Floor', floor(start), 'Floor'),
+    ground, farmland = floor(start)
+    models = [('Home2_Shell', hull(), 'Hull'), ('Home2_Floor', ground, 'Floor'), ('Home2_Farm', farmland, 'Farm'),
+              ('Home2_RoadLightLit', road_light(), sheets.LIGHT_SHEET), ('Home2_TubeLightLit', tube_light(), 'TubeLight'),
               ('Home2_SpokeEnd', spoke_end(), 'Structure'), ('Home2_OpenRing', open_ring(start), 'Structure'),
               ('Home2_Tubes', tubes(), 'Structure'), ('Home2_WeightEnd', weight(ACROSS[0]['sizeM']), 'Structure'),
               ('Home2_WeightWall', weight(TRIMS[0]['sizeM']), 'Structure'), ('Home2_LampEnd', lamps_across(), 'Lamp'),
               ('Home2_LampWall', lamps_along(), 'Lamp')]
-    materials = {sheet: material(sheet) for sheet in (*sheets.SHEETS, *sheets.FLAT_SHEETS)}
+    materials = {sheet: material(sheet) for sheet in (*sheets.SHEETS, *sheets.FLAT_SHEETS, sheets.LIGHT_SHEET)}
     objects = []
     for name, builder, sheet in models:
         collection = bpy.data.collections.new(name)
         scene.collection.children.link(collection)
         obj = builder.object(name, collection, materials[sheet])
         objects.append(obj)
+        obj.hide_render = name.endswith('Lit')                           # nothing places these yet
         for i, rod in enumerate(r for r in SYSTEM['rods'] if name in (f'Home2_{k}{"Wall" if r["along"] == "axis" else "End"}' for k in ('Weight', 'Lamp'))):
             # Pictures show every weight at rest; the exported mesh stays round its own centre.
             a, along = math.radians(rod['angleDeg']), rod['along'] == 'axis'

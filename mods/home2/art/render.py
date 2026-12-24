@@ -29,7 +29,7 @@ def rim(r, deg, x):
 
 
 # name: (label, camera, target, up, field of view, sun direction (towards the sun), sun strength)
-OUTSIDE = Vector((.75, -.45, .55))
+OUTSIDE, AXIS_UP = Vector((.75, -.45, .55)), Vector((0, 0, 1))
 VIEWS = {
     'outside': ('Outside, open end', rim(900, -35, END + 560), Vector((0, 0, 0)), Vector((0, 0, 1)), 54, OUTSIDE, 3.2),
     'through': ('Through the open end', Vector((0, 0, END + 340)), Vector((0, 0, 0)), rim(1, 90, 0), 58, Vector((.25, .2, 1)), 3.0),
@@ -40,7 +40,12 @@ VIEWS = {
     'pad': ('Mounting pad, 6 m away', Vector((3, -2, SPOKES + 6.2)), Vector((.3, 0, SPOKES)), rim(1, 90, 0), 60, Vector((.5, .45, 1)), 1.6),
     'eye-road': ('Floor at 1.7 m, looking at the hub end', rim(F - 1.7, 31.2, END - 22), rim(F - 12, 30, SPOKES), -rim(1, 31, 0), 70, Vector((-.55, -.4, 1)), 3.0),
     'eye-land': ('Floor at 1 m, land plates', rim(F - 1., 12, 38), rim(F - .6, 15, 28), -rim(1, 14, 0), 60, Vector((-.55, -.4, 1)), 3.0),
-    'border': ('Land and window border, 8 m up', rim(F - 8, 56, 60), rim(F - 2, 66, 0), -rim(1, 58, 0), 70, Vector((-.55, -.4, 1)), 3.0),
+    'border': ('Land and farmland border, 8 m up', rim(F - 8, 56, 60), rim(F - 2, 66, 0), -rim(1, 58, 0), 70, Vector((-.55, -.4, 1)), 3.0),
+    'farm-axis': ('Farmland from the axis', Vector((0, 0, 60)), rim(F, 90, -20), AXIS_UP, 62, Vector((.1, .9, .4)), 3.0),
+    'farm-above': ('Fields, lane and channel, 30 m up', rim(F - 30, 84, 75), rim(F, 92, 20), -rim(1, 88, 0), 65, Vector((.1, .9, .4)), 3.0),
+    'eye-field': ('In a field at 0.6 m, a lane ahead', rim(F - .6, 72.3, 22), rim(F - .2, 73.5, 8), -rim(1, 73, 0), 65, Vector((.3, .9, .4)), 3.0),
+    'eye-lane': ('On a farm lane at 1 m', rim(F - 1., 89.2, 38), rim(F - .5, 90, 10), -rim(1, 90, 0), 65, Vector((.3, .9, .4)), 3.0),
+    'road-light': ('Road lights, 2.5 m up', rim(F - 2.5, 30.3, 26), rim(F, 30, 19), -rim(1, 30, 0), 60, Vector((-.55, -.4, 1)), 3.0),
     'lip': ('Lip and open ring from inside', rim(F - 6, 18, END - 28), rim(F - 2, 26, END - 1), -rim(1, 20, 0), 65, Vector((-.3, -.55, 1)), 3.0),
     'lip-front': ('Lip from outside', rim(F + 6, 20, END + 32), rim(F - 1, 28, END - 1), -rim(1, 24, 0), 60, Vector((.45, .3, .9)), 3.0),
     'spoke': ('Spoke foot from the floor', rim(F - 2, 9, SPOKES + 36), rim(F - 24, 0, SPOKES - 6), -rim(1, 8, 0), 75, Vector((-.55, -.4, 1)), 3.0),
@@ -48,6 +53,7 @@ VIEWS = {
     'crossing': ('The crossing columns and the inner port', Vector((40, -30, SPOKES + 110)), Vector((0, 0, SPOKES + 8)), rim(1, 90, 0), 65, Vector((.3, .25, 1)), 3.0),
     'column': ('Weight in a column', rim(110, 24, END - 48), rim(134, 15, END - 20), -rim(1, 15, 0), 50, Vector((-.3, -.4, 1)), 3.0),
     'cover': ('Tube along the wall, from standing height', rim(F - 3, 11.2, 34), rim(F - .5, 15, 4), -rim(1, 14, 0), 65, Vector((-.55, -.4, 1)), 3.0),
+    'cover-lamps': ('Row of lamps on a tube, 1 m up', rim(F - 2., 16.6, 12), rim(F - 1, 16.0, 4), -rim(1, 16, 0), 60, Vector((-.55, .4, 1)), 3.0),
     'cover-top': ('Weight in the tube along the wall', rim(F - 12, 13, 14), rim(F, 15, 0), -rim(1, 14, 0), 60, Vector((-.55, -.4, 1)), 3.0),
     'foot': ('Foot of a column at the hub end', rim(F - 5, 25, SPOKES + 45), rim(F - 14, 15, SPOKES + 4), -rim(1, 18, 0), 70, Vector((-.55, -.4, 1)), 3.0),
     'hull': ('Hull plating, 25 m away', rim(253, 52, 30), rim(227, 61, 12), rim(1, 55, 0), 65, rim(.8, 30, .45), 3.2),
