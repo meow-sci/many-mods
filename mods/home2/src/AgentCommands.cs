@@ -86,6 +86,7 @@ internal static partial class AgentCommands
             ["altitudeKm"] = launched.AltitudeM / 1000.0,
             ["safeAltitudeKm"] = launched.SafeAltitudeM / 1000.0,
             ["clamped"] = launched.Clamped,
+            ["rpm"] = launched.Rpm,
         }.ToJsonString();
     }
 

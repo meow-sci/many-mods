@@ -45,7 +45,7 @@ internal static class WindowActions
         SledControl.Equip(launched.Drum);
         _launchedAt = now;
         StatusFeed.WantedDrum = launched.Drum.Id;
-        return Text($"{launched.Drum.Id} is in orbit at {launched.AltitudeM / 1000.0:0} km");
+        return Text($"{launched.Drum.Id} is in orbit at {launched.AltitudeM / 1000.0:0} km{(launched.Rpm < rpm - 0.005 ? FormattableString.Invariant($", at {launched.Rpm:0.00} rpm: the most that is safe there") : "")}");
     });
 
     /// <param name="rampSeconds">Simulated.</param>

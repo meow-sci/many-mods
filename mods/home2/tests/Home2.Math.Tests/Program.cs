@@ -436,6 +436,16 @@ internal static class Program
         True(low > air + 45e3);
         Near(Inertia.MaxRimSpeed(mu, radius, air, altitude), rim, 0.01);
         Equal(Inertia.MaxRimSpeed(mu, radius, air, 120e3), 0.0);
+        // At the most a drum may turn the height still fits to the metre.
+        double most = DrumDims.RpmToOmega(20) * 224;
+        Near(Inertia.MaxRimSpeed(mu, radius, air, Inertia.MinSafeAltitude(mu, radius, air, most)), most, 1e-6);
+        // Round the Moon nothing is high enough for that: the best there is, and what it allows.
+        const double moonMu = 4.905e12, moon = 1.7374e6;
+        double peak = Inertia.FastestSafeRim(moonMu, moon, 0);
+        True(DrumDims.OmegaToRpm(peak / 224) is > 6 and < 8);
+        double best = Inertia.MinSafeAltitude(moonMu, moon, 0, most);
+        Near(Inertia.MaxRimSpeed(moonMu, moon, 0, best), peak, 1e-6);
+        True(Inertia.MaxRimSpeed(moonMu, moon, 0, best * 1.1) < peak && Inertia.MaxRimSpeed(moonMu, moon, 0, best * 0.9) < peak);
     }
 
     // ---- spin ---------------------------------------------------------------------------------------

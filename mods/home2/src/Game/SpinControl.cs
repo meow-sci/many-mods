@@ -36,11 +36,14 @@ internal static class SpinControl
         if (!double.IsFinite(rpm)) throw new ArgumentException("the spin must be a number");
         double max = MaxRpm(drum);
         // Whole hundredths survive the game's rounding in saves (SavedRate).
-        double wanted = Math.Round(rpm, 2), target = Math.Clamp(wanted, -Math.Floor(max * 100.0) / 100.0, Math.Floor(max * 100.0) / 100.0);
+        double wanted = Math.Round(rpm, 2), target = Math.Clamp(wanted, -Hundredths(max), Hundredths(max));
         double from = Rate(drum, info);
         Plans[drum] = new SpinPlan(from, DrumDims.RpmToOmega(target), Universe.GetElapsedSeconds(), rampSeconds);
         return new SpinChange(DrumDims.OmegaToRpm(from), target, max, target != wanted);
     }
+
+    /// <summary>Down to a whole hundredth; an orbit that was chosen for a spin allows that spin, whatever the last digits say.</summary>
+    public static double Hundredths(double rpm) => Math.Floor(rpm * 100.0 + 0.01) / 100.0;
 
     /// <summary>The rate a running change ends at, or null when none is running.</summary>
     public static double? TargetRpm(Vehicle drum) => Plans.TryGetValue(drum, out SpinPlan plan) ? DrumDims.OmegaToRpm(plan.To) : null;

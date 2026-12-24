@@ -6,7 +6,7 @@
     {"call": "time.advance", "params": {"seconds": 1}, "timeoutMs": 120000},
     {"call": "home2.state", "save": "s"},
     {"expect": {"path": "s.drums[0].rpm", "min": 19.9999, "max": 20.0001}},
-    {"log": "launched at ${launch.altitudeKm} km: ${s.drums[0].rpm} rpm, nutation ${s.drums[0].nutationDeg}, ${s.drums[0].inertia}"},
+    {"log": "launched at ${launch.altitudeKm} km: ${s.drums[0].rpm} rpm, nutation ${s.drums[0].nutationDeg}"},
     {"call": "home2.spin", "params": {"rpm": 30}, "save": "more"},
     {"expect": {"path": "more.clamped", "equals": true}},
     {"expect": {"path": "more.rpm", "max": 20}},

@@ -128,7 +128,7 @@ internal sealed partial class Home2Window
     private static void DrawElevators(DrumLine drum, DockLine docks)
     {
         ConsoleUi.Section("Elevators");
-        ConsoleUi.Hint("Stand in a cabin at the foot of a spoke, or at the hub, and send it.");
+        ConsoleUi.Hint("Kittens in a cabin take hold of its ladders and ride along: three to a cabin.");
         for (int i = 0; i + 1 < docks.Cabins.Count; i += 2)
         {
             ConsoleUi.BeginWideRow($"Spoke {docks.Cabins[i].Cabin.Spoke}");

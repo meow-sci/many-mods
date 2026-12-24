@@ -36,7 +36,9 @@ internal sealed partial class Home2Window
         {
             OrbitBody body = status.OrbitBodies[around];
             double safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, body.AirHeight, rim) / 1000.0;
+            double most = SpinControl.Hundredths(DrumDims.OmegaToRpm(Inertia.FastestSafeRim(body.Mu, body.MeanRadius, body.AirHeight) / Mod.Dims.FloorRadiusM));
             _notice = AltitudeKm < safe;
+            if (LaunchRpm > most + 0.005) ConsoleUi.Warning($"Around {body.Id} it turns at {most:0.00} rpm at most: faster, no orbit is safe for what lies on its floor.");
             if (_notice)
                 ConsoleUi.Warning($"Too low for this spin: it goes to {Math.Ceiling(safe):0} km, where nothing on the turning floor dips into the air.");
         }
