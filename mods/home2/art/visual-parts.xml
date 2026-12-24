@@ -1,0 +1,52 @@
+<Assets>
+  <!-- Visual fragment for assets/Home2.xml: atlas, textures, materials and what each sub-part draws. Add each sub-part's
+       <Collider> beside its <MeshView>. The game draws one material per mesh, so the shell has two PartModels. -->
+  <MeshAtlas Id="Home2_Atlas" Path="Meshes/Home2.glb" />
+
+  <Texture Id="Home2_Hull_Diffuse" Path="Textures/Hull_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Hull_Normal" Path="Textures/Hull_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Hull_ORM" Path="Textures/Hull_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Hull">
+    <Diffuse Ref="Home2_Hull_Diffuse" />
+    <Normal Ref="Home2_Hull_Normal" />
+    <AoRoughMetal Ref="Home2_Hull_ORM" />
+  </PbrMaterial>
+
+  <Texture Id="Home2_Floor_Diffuse" Path="Textures/Floor_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Floor_Normal" Path="Textures/Floor_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Floor_ORM" Path="Textures/Floor_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Floor">
+    <Diffuse Ref="Home2_Floor_Diffuse" />
+    <Normal Ref="Home2_Floor_Normal" />
+    <AoRoughMetal Ref="Home2_Floor_ORM" />
+  </PbrMaterial>
+
+  <Texture Id="Home2_Structure_Diffuse" Path="Textures/Structure_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Structure_Normal" Path="Textures/Structure_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Structure_ORM" Path="Textures/Structure_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Structure">
+    <Diffuse Ref="Home2_Structure_Diffuse" />
+    <Normal Ref="Home2_Structure_Normal" />
+    <AoRoughMetal Ref="Home2_Structure_ORM" />
+  </PbrMaterial>
+
+  <SubPart Id="Home2_Subpart_Shell">
+    <Components>
+      <PartModel Key="Home2_Subpart_Shell_Model"><Mesh Ref="Home2_Shell" /><Material Ref="Home2_Hull" /><RayTracing>Enabled</RayTracing></PartModel>
+      <PartModel Key="Home2_Subpart_Floor_Model"><Mesh Ref="Home2_Floor" /><Material Ref="Home2_Floor" /><RayTracing>Enabled</RayTracing></PartModel>
+      <MeshView><Mesh Ref="Home2_Shell_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SpokeEnd">
+    <Components>
+      <PartModel Key="Home2_Subpart_SpokeEnd_Model"><Mesh Ref="Home2_SpokeEnd" /><Material Ref="Home2_Structure" /><RayTracing>Enabled</RayTracing></PartModel>
+      <MeshView><Mesh Ref="Home2_SpokeEnd_VM" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_OpenRing">
+    <Components>
+      <PartModel Key="Home2_Subpart_OpenRing_Model"><Mesh Ref="Home2_OpenRing" /><Material Ref="Home2_Structure" /><RayTracing>Enabled</RayTracing></PartModel>
+      <MeshView><Mesh Ref="Home2_OpenRing_VM" /></MeshView>
+    </Components>
+  </SubPart>
+</Assets>

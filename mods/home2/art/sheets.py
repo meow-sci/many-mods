@@ -1,0 +1,36 @@
+"""Layout of the three tiling texture sheets, shared by the texture painter (textures.py) and the UV mapping of the
+model (../tools/blender_drum.py). Each sheet is SIZE pixels square: U repeats along the image, V is cut into bands with a
+gutter on both sides so that mipmaps do not bleed between neighbours. Lengths are metres in the world.
+"""
+SIZE = 2048
+GUTTER = 5
+HALF_FACET = 4.888                 # half of one floor facet: 224 m * tan(1.25 degrees)
+
+# sheet -> (metres per U repeat, [(band, metres high)])
+SHEETS = {
+    'Floor': (20.0, [('green', HALF_FACET), ('tan', HALF_FACET), ('deck', HALF_FACET), ('road', HALF_FACET),
+                     ('window', HALF_FACET)]),
+    'Hull': (20.0, [('light', 5.0), ('dark', 5.0), ('window', 5.0), ('rib', 2.5), ('longeron', 2.5)]),
+    'Structure': (16.0, [('plate', 4.0), ('decal', 4.0), ('hazard', 1.0), ('truss', 2.0), ('tread', 2.0), ('accent', 1.0),
+                         ('ports', 2.0)]),
+}
+DECALS = ['pad', 'hatch', 'vent', 'equipment']      # four 4 m squares along the 'decal' band
+
+
+def rows(sheet):
+    """band -> (first content row, last content row, metres high); row 0 is the top of the image."""
+    _, bands = SHEETS[sheet]
+    free = SIZE - 2 * GUTTER * len(bands)
+    total = sum(h for _, h in bands)
+    out, y = {}, 0.0
+    for name, height in bands:
+        size = free * height / total
+        out[name] = (y + GUTTER, y + GUTTER + size, height)
+        y += size + 2 * GUTTER
+    return out
+
+
+def uv(sheet, band, u_m, v_m):
+    """Metres along and across a band -> Blender UV (V up). v_m = 0 is the band's top row."""
+    first, last, height = rows(sheet)[band]
+    return u_m / SHEETS[sheet][0], 1 - (first + (last - first) * v_m / height) / SIZE
