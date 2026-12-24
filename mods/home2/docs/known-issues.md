@@ -24,8 +24,9 @@ status: stable
 * **What it looks at slides out of the picture**: push the camera far under the floor, or zoom out more than about 270 m round the drum. The game lifts the
   camera out of the ground without turning it, on terrain too: 34 degrees off the middle at 40 m and 30 degrees under a kitten, 20 for a Gemini on the launch
   pad at 60 m. Left as the game has it.
-* **It jumps at the lip and the hub**: turned past the top of the lip, the camera goes at once from in front of it to as far out as it was asked to be.
-* **It goes through** spokes, columns and their feet, which are not round ([what is ignored](physics.md#the-camera-and-the-floor)), and the free camera goes through everything.
+* **Near an end it can still look through the lip from outside**: past the end there is no ground, so a camera low and far behind something near an end
+  leaves the drum, drops to where it was asked to be and sees the outside of the lip or the shell (the picture `capsule-from-outside`). Terrain has no walls or edges, so the game has no rule for it.
+* **It goes through** the hub, spokes, columns and their feet ([what is ignored](physics.md#the-camera-and-the-floor)), and the free camera goes through everything.
 * **Not tested**: a second viewport. Each view's camera is asked for by itself.
 
 # Rovers on the floor

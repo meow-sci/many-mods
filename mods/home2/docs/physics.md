@@ -131,10 +131,10 @@ drum, the floor is the ground and up is towards the axis. The geometry is `src/M
 
 * **Floor and tubes**: the game's own rule. A camera asked for 40 m behind a kitten and 30 degrees under the floor is 31.6 m away and 0.5 m over it; 60 m on
   Earth's launch pad become 52.7 (`camera-floor`). Zoom and angle stay as set, so it is back at 40 m when the angle goes up again.
-* **Lip and hub**: terrain has no walls, so here the camera comes nearer along its line of sight to 0.5 m in front of them. The same where a line gets to
-  an end of the drum under the floor.
-* **Ignored**: spokes, the counterweights' columns and feet, docked ships, and anything along the axis for more than half the drum's length. Between the
-  spokes and over the lip the camera may leave the drum.
+* **Lips**: higher ground, as a hill would be, with a ramp of 6 m in front so that the camera does not hop. They are read from the profile: whatever stands
+  on the floor at an end.
+* **Ignored**: hub, spokes, the counterweights' columns and feet, docked ships and anything on the axis. Beyond the drum's ends there is no ground.
+* **Only the game's rule**: the camera is never brought nearer along its line of sight. Alex wants the game's own terrain logic and no camera system of ours.
 * **Left alone**: the free, map, seat and fixed cameras, the drum itself as the focus, and a focus outside.
 
 # Rovers

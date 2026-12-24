@@ -6,7 +6,7 @@ using static Home2.Tests.Program;
 
 namespace Home2.Tests;
 
-/// <summary>Checks of the drum's floor and ends as ground for the camera.</summary>
+/// <summary>Checks of the drum's floor and lips as ground for the camera.</summary>
 internal static class CameraChecks
 {
     /// <summary>What the game keeps between camera and terrain, m.</summary>
@@ -18,19 +18,17 @@ internal static class CameraChecks
 
     public static readonly (string Name, Action Run)[] All =
     [
-        ("round and in the camera's way are the lip, the hub and the floor's ends, not spokes, columns or feet", RoundParts),
+        ("the camera's ground has every lip and no hub, spoke, column or foot", Lips),
         ("a camera with nothing in its way stays where it is", LeavesAlone),
         ("a camera under the floor is lifted straight to the axis, as terrain lifts it", Lifts),
-        ("a camera beyond the lip or the hub comes nearer along its line until it is in front", ComesNearer),
-        ("over the lip, between the spokes and across the drum the camera may leave", MayLeave),
-        ("under the floor's edge the camera may not leave", EdgeHolds),
-        ("a focus close to a wall keeps the camera between the two", CloseToWall),
-        ("anywhere inside, a camera is never in the floor, lip or hub, and never further off than asked", Anywhere),
-        ("sinking under the floor moves the camera without a jump", NoJump),
-        ("a focus outside or in the open end's plane has no floor", Outside),
+        ("a lip is higher ground with a ramp in front of it", LipIsGround),
+        ("beyond the drum's ends the camera has no ground", BeyondEnds),
+        ("anywhere between the ends a camera is over the ground and never further off than asked", Anywhere),
+        ("sinking under the floor and sliding on to a lip move the camera without a jump", NoJump),
+        ("a focus outside or in an end's plane has no floor", Outside),
     ];
 
-    /// <summary>A place over the floor: along the drum, height, and metres round from the middle of a facet clear of the tubes.</summary>
+    /// <summary>A place over the floor: along the drum, height, and degrees round from the middle of a facet, clear of the tubes.</summary>
     private static Vec3 At(double x, double height, double angleDeg = 60) => DrumFrame.FromCylindrical(new Cylindrical(x, Dims.FloorRadiusM - height, angleDeg * Deg));
 
     /// <summary>A camera this far from the focus, the angle up from the floor and round from the open end's direction.</summary>
@@ -43,22 +41,29 @@ internal static class CameraChecks
 
     private static double Radius(Vec3 p) => DrumFrame.ToCylindrical(p).Radius;
 
-    private static void RoundParts()
+    /// <summary>The lip's face that looks into the drum.</summary>
+    private static double Face(ProfileRect lip) => lip.MaxX >= Half ? lip.MinX : lip.MaxX;
+
+    private static void Lips()
     {
-        Near(Ground.Ends.Count(e => double.IsInfinity(e.MaxR) && e.MinX == e.MaxX), 2);
-        ProfileRect lip = Ground.Ends.Single(e => double.IsInfinity(e.MaxR) && e.MinX < e.MaxX);
-        Near(lip.MinR, Dims.FloorRadiusM - Dims.LipHeightM);
-        Near(lip.MaxX, Half);
-        ProfileRect[] hubs = Ground.Ends.Where(e => !double.IsInfinity(e.MaxR)).ToArray();
-        True(hubs.Length >= 1 && hubs.All(h => h.MinR == 0 && h.MaxR <= Dims.HubRadiusM));
+        True(Ground.Lips.Count >= 1);
+        foreach (ProfileRect lip in Ground.Lips)
+        {
+            Near(lip.MinR, Dims.FloorRadiusM - Dims.LipHeightM);
+            Near(Math.Max(lip.MaxX, -lip.MinX), Half);
+            Near(lip.MaxX - lip.MinX, Dims.LipThicknessM);
+        }
+        // Bare floor everywhere else, away from the tubes.
+        double reach = Half - Dims.LipThicknessM - CameraGround.LipRampM;
+        for (double x = -reach; x <= reach; x += 0.5) Near(Ground.RadiusAt(x, 60 * Deg), Dims.FloorRadiusM);
     }
 
     private static void LeavesAlone()
     {
         foreach (double round in new[] { 0.0, 90, 180, 270 })
         {
-            Vec3 focus = At(0, 1), camera = Behind(focus, 40, 30, round);
-            True(!Ground.Hold(focus, camera, Clearance, out Vec3 held));
+            Vec3 camera = Behind(At(0, 1), 40, 30, round);
+            True(!Ground.Hold(camera, Clearance, out Vec3 held));
             Near(held, camera);
         }
     }
@@ -69,7 +74,7 @@ internal static class CameraChecks
         foreach (double round in new[] { 0.0, 90, 200 })
         {
             Vec3 camera = Behind(focus, 60, -30, round);
-            True(Ground.Hold(focus, camera, Clearance, out Vec3 held));
+            True(Ground.Hold(camera, Clearance, out Vec3 held));
             Cylindrical was = DrumFrame.ToCylindrical(camera), now = DrumFrame.ToCylindrical(held);
             Near(now.X, was.X);
             Near(now.Angle, was.Angle);
@@ -78,59 +83,28 @@ internal static class CameraChecks
         }
         // On a tube the ground is higher.
         double tube = Dims.Counterweights.Rods.First(r => r.IsAlongAxis).AngleDeg;
-        Vec3 onTube = At(0, 2, tube);
-        True(Ground.Hold(onTube, Behind(onTube, 20, -20, 0), Clearance, out Vec3 over));
+        True(Ground.Hold(Behind(At(0, 2, tube), 20, -20, 0), Clearance, out Vec3 over));
         Near(Radius(over), Lowest - Dims.Counterweights.Cover.RoofHeightM);
     }
 
-    private static void ComesNearer()
+    private static void LipIsGround()
     {
-        // Low behind something 20 m in front of the lip.
-        double face = Half - Dims.LipThicknessM;
-        Vec3 focus = At(face - 20, 1), camera = Behind(focus, 100, 2, 0);
-        True(Ground.Hold(focus, camera, Clearance, out Vec3 held));
-        Near(held.X, face - Clearance);
-        Near(Vec3.Cross(held - focus, camera - focus).Length, 0, 1e-6);
-        // And with the line going through the floor on the way: in front of the lip, on the floor.
-        True(Ground.Hold(focus, Behind(focus, 100, -20, 0), Clearance, out held));
-        Near(held.X, face - Clearance);
-        Near(Radius(held), Lowest);
-        // Before the hub, on the axis.
-        double hub = Ground.Ends.Where(e => !double.IsInfinity(e.MaxR)).Max(e => e.MaxX);
-        focus = new Vec3(hub + 30, 0, 0);
-        True(Ground.Hold(focus, new Vec3(hub - 90, 1, 0), Clearance, out held));
-        Near(held.X, hub + Clearance);
+        foreach (ProfileRect lip in Ground.Lips)
+        {
+            double inwards = -Math.Sign(lip.MinX + lip.MaxX), face = Face(lip);
+            foreach ((double before, double rise) in new[] { (-1.0, 1.0), (0.0, 1.0), (CameraGround.LipRampM / 2, 0.5), (CameraGround.LipRampM, 0.0) })
+            {
+                True(Ground.Hold(At(face + inwards * before, -20), Clearance, out Vec3 held));
+                Near(Radius(held), Lowest - rise * Dims.LipHeightM);
+            }
+        }
     }
 
-    private static void MayLeave()
+    private static void BeyondEnds()
     {
-        Vec3 focus = At(Half - 22, 1);
-        True(!Ground.Hold(focus, Behind(focus, 100, 20, 0), Clearance, out _));
-        focus = At(-Half + 40, 1);
-        True(!Ground.Hold(focus, Behind(focus, 100, 20, 180), Clearance, out _));
-        // Out of the mouth on the far side and further out than the shell.
-        focus = At(Half - 100, 1);
-        var out1 = new Vec3(Half + 100, 0, 0);
-        Vec3 beyond = focus + 1.9 * (out1 - focus);
-        True(Radius(beyond) < Dims.FloorRadiusM);
-        True(!Ground.Hold(focus, beyond, Clearance, out _));
-    }
-
-    private static void EdgeHolds()
-    {
-        // At the spoke end there is no lip: the line leaves through the floor before it gets to the end.
-        Vec3 focus = At(-Half + 40, 1);
-        True(Ground.Hold(focus, Behind(focus, 200, -10, 180), Clearance, out Vec3 held));
-        Near(held.X, -Half + Clearance);
-        Near(Radius(held), Lowest);
-    }
-
-    private static void CloseToWall()
-    {
-        double face = Half - Dims.LipThicknessM;
-        Vec3 focus = At(face - 0.4, 1);
-        True(Ground.Hold(focus, Behind(focus, 10, 0, 0), Clearance, out Vec3 held));
-        Near(held.X, face - 0.2);
+        foreach (double end in new[] { -Half, Half })
+            foreach (double height in new[] { -30.0, 1.0, 100.0 })
+                True(!Ground.Hold(At(end + Math.Sign(end) * 0.1, height), Clearance, out _));
     }
 
     private static void Anywhere()
@@ -139,13 +113,14 @@ internal static class CameraChecks
         for (int i = 0; i < 200000; i++)
         {
             Vec3 focus = At((random.NextDouble() - 0.5) * (Dims.LengthM - 4), 0.6 + 222 * Math.Pow(random.NextDouble(), 3), random.NextDouble() * 360);
-            double nearest = Ground.Ends.Min(e => e.Distance(focus.X, Radius(focus)));
-            if (nearest < 2 * Clearance || Radius(focus) > Lowest - 1.1) continue;
+            Cylindrical place = DrumFrame.ToCylindrical(focus);
             Vec3 camera = Behind(focus, Math.Pow(10, random.NextDouble() * 3.3), (random.NextDouble() - 0.5) * 180, random.NextDouble() * 360);
-            Ground.Hold(focus, camera, Clearance, out Vec3 held);
-            True((held - focus).Length <= (camera - focus).Length + 1e-6);
-            foreach (ProfileRect end in Ground.Ends) True(end.Distance(held.X, Radius(held)) >= Clearance - 1e-6);
-            if (Math.Abs(held.X) <= Half) True(Radius(held) <= Lowest + 1e-9);
+            bool moved = Ground.Hold(camera, Clearance, out Vec3 held);
+            if (Math.Abs(camera.X) > Half) { True(!moved); continue; }
+            Cylindrical at = DrumFrame.ToCylindrical(held);
+            True(at.Radius <= Ground.RadiusAt(at.X, at.Angle) - Clearance + 1e-9);
+            // Lifted towards something that is no lower than the ground there, it only comes nearer.
+            if (place.Radius <= at.Radius) True((held - focus).Length <= (camera - focus).Length + 1e-6);
         }
     }
 
@@ -154,9 +129,16 @@ internal static class CameraChecks
         Vec3 focus = At(0, 1), last = default;
         for (double up = 40; up >= -90; up -= 0.05)
         {
-            Ground.Hold(focus, Behind(focus, 80, up, 70), Clearance, out Vec3 held);
+            Ground.Hold(Behind(focus, 80, up, 70), Clearance, out Vec3 held);
             // 80 m swing by 0.05 degrees is 7 cm.
             if (up < 40) True((held - last).Length < 0.12);
+            last = held;
+        }
+        // Along the whole drum in steps of 5 cm.
+        for (double x = -Half; x <= Half; x += 0.05)
+        {
+            True(Ground.Hold(At(x, -10), Clearance, out Vec3 held));
+            if (x > -Half) True((held - last).Length < 0.06);
             last = held;
         }
     }

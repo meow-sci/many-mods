@@ -44,7 +44,7 @@ internal static class CameraPatch
             CameraGround ground = _ground ??= new CameraGround(dims);
             if (!TryFindDrum(focused, ground, out Vec3 focus, out doubleQuat drum2Ecl)) return;
             Vec3 camera = focus + __instance.PositionCce.Transform(drum2Ecl.Inverse()).ToVec3();
-            if (!ground.Hold(focus, camera, minimumAltitude, out Vec3 held)) return;
+            if (!ground.Hold(camera, minimumAltitude, out Vec3 held)) return;
             clampedPositionEcl = focused.GetPositionEcl() + (held - focus).ToDouble3().Transform(drum2Ecl);
             __result = true;
             Hits.Count(ref Hits.CameraHeld);

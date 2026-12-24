@@ -1,6 +1,6 @@
 {
  "name": "camera",
- "description": "The camera low behind a kitten, far behind it, along the drum and beside the lip, each without the drum's floor as ground for the camera (before) and with it (after). About 20 seconds.",
+ "description": "The camera low behind a kitten, far behind it, along the drum and over the lip, each without the drum's floor as ground for the camera (before) and with it (after); and from outside, where nothing holds it. About 20 seconds.",
  "defaults": {
   "warmFrames": 12
  },
@@ -206,8 +206,8 @@
       "target": "home2-capsule-1",
       "frame": "Surface",
       "azimuth": -90,
-      "elevation": 4,
-      "distance": 50,
+      "elevation": 10,
+      "distance": 14,
       "fieldOfView": 50
      }
     }
@@ -222,6 +222,22 @@
       "ground": true
      }
     },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "home2-capsule-1",
+      "frame": "Surface",
+      "azimuth": -90,
+      "elevation": 10,
+      "distance": 14,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "capsule-from-outside",
+   "calls": [
     {
      "call": "camera.orbit",
      "params": {
