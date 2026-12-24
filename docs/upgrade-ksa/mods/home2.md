@@ -132,7 +132,6 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `assets/Home2.xml` (`Home2_CollisionAtlas`, `HostOnly="true"`), `assets/Meshes/Home2_Collision.glb` | `MeshAtlas` drops meshes named `_Col...` from an atlas that is drawn, so hulls for colliders come from a second file | content-id | `decomp/KSA/MeshAtlasFileReference.cs` | the drum part is missing: "missing parts" at start | medium |
 
 ## Game windows and menus
 

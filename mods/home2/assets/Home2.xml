@@ -7,7 +7,6 @@
 
   <!-- The mesh comes from tools/blender_drum.py, the textures from art/textures.py (art/build.sh). -->
   <MeshAtlas Id="Home2_Atlas" Path="Meshes/Home2.glb" />
-  <MeshAtlas Id="Home2_CollisionAtlas" Path="Meshes/Home2_Collision.glb" HostOnly="true" />
 
   <Texture Id="Home2_Hull_Diffuse" Path="Textures/Hull_Diffuse.png" Category="Vessel" />
   <Texture Id="Home2_Hull_Normal" Path="Textures/Hull_Normal.png" Category="Vessel" />
@@ -72,7 +71,7 @@
     <Emissive Ref="Home2_RoadLight_Emissive" />
   </PbrMaterial>
 
-  <!-- One lit lamp of the row along a tube (home2-dims.json: tubeLights): red paint under a weak glow, as the game's glow is white. -->
+  <!-- One lit lamp of the row along a tube (home2-dims.json: tubeLights): bright red paint that does not glow, as the game's glow is white; the code puts a red light over it. -->
   <Texture Id="Home2_TubeLight_Diffuse" Path="Textures/TubeLight_Diffuse.png" Category="Vessel" />
   <Texture Id="Home2_TubeLight_Normal" Path="Textures/TubeLight_Normal.png" Category="Vessel" />
   <Texture Id="Home2_TubeLight_ORM" Path="Textures/TubeLight_ORM.png" Category="Vessel" />
@@ -82,6 +81,18 @@
     <Normal Ref="Home2_TubeLight_Normal" />
     <AoRoughMetal Ref="Home2_TubeLight_ORM" />
     <Emissive Ref="Home2_TubeLight_Emissive" />
+  </PbrMaterial>
+
+  <!-- A piece of the light bar on the spine: warm white, all of it glows. -->
+  <Texture Id="Home2_Strip_Diffuse" Path="Textures/Strip_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Strip_Normal" Path="Textures/Strip_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Strip_ORM" Path="Textures/Strip_ORM.png" Category="Vessel" />
+  <Texture Id="Home2_Strip_Emissive" Path="Textures/Strip_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Strip">
+    <Diffuse Ref="Home2_Strip_Diffuse" />
+    <Normal Ref="Home2_Strip_Normal" />
+    <AoRoughMetal Ref="Home2_Strip_ORM" />
+    <Emissive Ref="Home2_Strip_Emissive" />
   </PbrMaterial>
 
   <SubPart Id="Home2_Subpart_Shell">
@@ -574,7 +585,7 @@
     <Components>
       <PartModel Key="Home2_Subpart_Strip_Model">
         <Mesh Ref="Home2_Strip" />
-        <Material Ref="Home2_Lamp" />
+        <Material Ref="Home2_Strip" />
       </PartModel>
     </Components>
   </SubPart>

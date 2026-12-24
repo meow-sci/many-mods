@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DIMS = ROOT / "assets" / "home2-dims.json"
 XML = ROOT / "assets" / "Home2.xml"
 GLB = ROOT / "assets" / "Meshes" / "Home2.glb"
-HULLS = GLB.with_name("Home2_Collision.glb")   # HostOnly: the game drops _Col... meshes from an atlas it draws from
 DESIGN = ROOT / "tests" / "game" / "vehicles" / "home2-drum" / "vehicle.xml"
 SLED = ROOT / "tests" / "game" / "vehicles" / "home2-sled" / "vehicle.xml"
 
@@ -434,13 +433,15 @@ def check(d):
     expect(abs(axial - d["ixxPerKg"]) <= 0.05, f"axial inertia {axial} against {d['ixxPerKg']}")
     expect(abs(transverse - d["iyyPerKg"]) <= 0.05, f"transverse inertia {transverse} against {d['iyyPerKg']}")
     expect(d["iyyPerKg"] == d["izzPerKg"], "both transverse moments are one number")
-    bounds, hulls = mesh_bounds(GLB), mesh_bounds(HULLS)
-    expect(set(bounds) == {m for m in MESHES if not m.startswith("_Col")}, f"meshes in {GLB.name}: {sorted(bounds)}")
-    expect(set(hulls) == {m for m in MESHES if m.startswith("_Col")}, f"meshes in {HULLS.name}: {sorted(hulls)}")
+    bounds = mesh_bounds(GLB)
+    expect(set(bounds) == set(MESHES), f"meshes in {GLB.name}: {sorted(bounds)}")
+    # The farmland ends where the roads do: at the apron of deck plates, the next 10 m after the last road light.
+    last = max(row["lastM"] + row["spacingM"] / 2 for row in d["roadLights"]["rows"] if row["along"] == "axis")
+    apron = 10 * math.ceil(last / 10)
     half, outer = d["lengthM"] / 2, d["floorRadiusM"] + d["shellThicknessM"]
     for name, (low, high) in bounds.items():
         # Along the axis to the centimetre; across it a polygon's corners may fall short of the round radius.
-        span = {"Home2_Shell": (-half + 4, half - 4), "Home2_Floor": (-half, half), "Home2_Farm": (-half, half), "Home2_Shell_VM": (-half, half)}.get(name)
+        span = {"Home2_Shell": (-half + 4, half - 4), "Home2_Floor": (-half, half), "Home2_Farm": (-apron, apron), "Home2_Shell_VM": (-half, half)}.get(name)
         if span is None:
             continue
         expect(abs(low[0] - span[0]) < 0.01 and abs(high[0] - span[1]) < 0.01, f"{name}: x {low[0]} to {high[0]}, not {span}")

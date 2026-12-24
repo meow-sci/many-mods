@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-24
+* **Update**: [Art](art.md): the new shape (two like ends with square spokes and hubs, the spine, cables), the table of pieces the code places with their axes, the aprons at the floor's ends, larger tube lamps.
 * **Update**: [Sleds](physics.md#sleds) in physics and game tests: how a sled joins the drum and leaves it, first measurements.
 * **Update**: [Physics](physics.md#the-camera-and-the-floor) has how the camera is held on the floor by the game's own terrain rule; new game test `camera-floor`, shot list `camera`, command `home2.camera` and [known issue](known-issues.md#the-camera-on-the-floor).
 * **Create**: [Searchlights](searchlights.md): who gets which head, the light, the beam and its cost. New game test `spotlight`, a photo list of that name, and [known issues](known-issues.md) of the beams.

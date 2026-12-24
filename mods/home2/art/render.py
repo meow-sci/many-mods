@@ -20,7 +20,8 @@ from showcase import aim, configure_device  # noqa: E402
 OUT = ART / 'out'
 SIZE = (1280, 800)
 D = json.loads((ART.parent / 'assets' / 'home2-dims.json').read_text())
-F, END, SPOKES = D['floorRadiusM'], D['lengthM'] / 2, D['spokeSlabMaxX']     # the open end; the inner face of the spokes
+F, END, DECK, INNER = D['floorRadiusM'], D['lengthM'] / 2, D['spokeOuterX'], D['spokeInnerX']     # end A is at -END, its deck at -DECK
+SPOKE = D['spokePhaseDeg']
 
 
 def rim(r, deg, x):
@@ -28,34 +29,50 @@ def rim(r, deg, x):
     return Vector((r * math.cos(a), r * math.sin(a), x))
 
 
+def by_spoke(along, across, x, spoke=0):
+    """A place beside a spoke: metres along it from the axis and across it towards the growing angle."""
+    a = math.radians(SPOKE + 90 * spoke)
+    return Vector((along * math.cos(a) - across * math.sin(a), along * math.sin(a) + across * math.cos(a), x))
+
+
 # name: (label, camera, target, up, field of view, sun direction (towards the sun), sun strength)
-OUTSIDE, AXIS_UP = Vector((.75, -.45, .55)), Vector((0, 0, 1))
+OUTSIDE, AXIS_UP, OUT_A = Vector((.75, -.45, .55)), Vector((0, 0, 1)), Vector((0, 0, -1))
+INSIDE, FROM_A = Vector((-.55, -.4, 1)), Vector((.5, .35, -.8))
 VIEWS = {
-    'outside': ('Outside, open end', rim(900, -35, END + 560), Vector((0, 0, 0)), Vector((0, 0, 1)), 54, OUTSIDE, 3.2),
-    'through': ('Through the open end', Vector((0, 0, END + 340)), Vector((0, 0, 0)), rim(1, 90, 0), 58, Vector((.25, .2, 1)), 3.0),
-    'inside': ('From the open end on the axis', Vector((0, 0, END - 20)), Vector((0, 0, SPOKES)), rim(1, 90, 0), 75, Vector((.25, .2, 1)), 3.0),
-    'hub-end': ('Hub end, outside', rim(260, 20, -END - 420), Vector((0, 0, 40 - END)), rim(1, 90, 0), 62, Vector((.5, .35, -.8)), 3.2),
-    'hub-outer': ('Hub outer face, 45 m away', Vector((14, 6, -END - 42)), Vector((0, 0, -END)), rim(1, 90, 0), 60, Vector((.5, .45, -.6)), 3.2),
-    'hub-inner': ('Hub inner face from the axis', Vector((-10, -8, SPOKES + 44)), Vector((0, 0, SPOKES)), rim(1, 90, 0), 60, Vector((.3, .25, 1)), 1.6),
-    'pad': ('Mounting pad, 6 m away', Vector((3, -2, SPOKES + 6.2)), Vector((.3, 0, SPOKES)), rim(1, 90, 0), 60, Vector((.5, .45, 1)), 1.6),
-    'eye-road': ('Floor at 1.7 m, looking at the hub end', rim(F - 1.7, 31.2, END - 22), rim(F - 12, 30, SPOKES), -rim(1, 31, 0), 70, Vector((-.55, -.4, 1)), 3.0),
-    'eye-land': ('Floor at 1 m, land plates', rim(F - 1., 12, 38), rim(F - .6, 15, 28), -rim(1, 14, 0), 60, Vector((-.55, -.4, 1)), 3.0),
-    'border': ('Land and farmland border, 8 m up', rim(F - 8, 56, 60), rim(F - 2, 66, 0), -rim(1, 58, 0), 70, Vector((-.55, -.4, 1)), 3.0),
-    'farm-axis': ('Farmland from the axis', Vector((0, 0, 60)), rim(F, 90, -20), AXIS_UP, 62, Vector((.1, .9, .4)), 3.0),
-    'farm-above': ('Fields, lane and channel, 30 m up', rim(F - 30, 84, 75), rim(F, 92, 20), -rim(1, 88, 0), 65, Vector((.1, .9, .4)), 3.0),
-    'eye-field': ('In a field at 0.6 m, a lane ahead', rim(F - .6, 72.3, 22), rim(F - .2, 73.5, 8), -rim(1, 73, 0), 65, Vector((.3, .9, .4)), 3.0),
+    'outside': ('Outside, end B', rim(900, -35, END + 560), Vector((0, 0, 0)), Vector((0, 0, 1)), 54, OUTSIDE, 3.2),
+    'end-a': ('End A (docking end) from outside', rim(190, 40, -END - 330), Vector((0, 0, -END)), rim(1, 90, 0), 66, FROM_A, 3.2),
+    'end-b': ('End B from outside', rim(190, 40, END + 330), Vector((0, 0, END)), rim(1, 90, 0), 66, Vector((.5, .35, .8)), 3.2),
+    'inside-a': ('Inside, from end A to end B', rim(70, 60, -300), rim(10, 60, 320), rim(1, 60, 0), 78, Vector((.25, .2, 1)), 3.0),
+    'inside-b': ('Inside, from end B to end A', rim(110, 150, 290), rim(0, 0, -330), rim(1, 150, 0), 78, Vector((.25, .2, -1)), 3.0),
+    'hub-a': ('Hub of end A: turntable, sleds, cabin slots', by_spoke(26, -30, -DECK - 62), Vector((0, 0, -DECK)), rim(1, 90, 0), 60, FROM_A, 3.2),
+    'turntable': ('Turntable and a sled, 25 m away', by_spoke(-12, -16, -DECK - 14), by_spoke(2, 0, -DECK), OUT_A, 62, FROM_A, 3.2),
+    'sled': ('Sled on a spoke', by_spoke(124, -9, -DECK - 8), by_spoke(110, 0, -DECK - .3), OUT_A, 60, FROM_A, 3.2),
+    'track': ('Along a spoke of end A: rails, clamps, cabin guide', by_spoke(60, -13, -DECK - 9), by_spoke(140, 0, -DECK), OUT_A, 65, FROM_A, 3.2),
+    'cabin-hub': ('Cabin in its slot at the hub', by_spoke(9, 19, -DECK - 6.5), by_spoke(16, 8, -DECK - .8), OUT_A, 60, FROM_A, 3.2),
+    'cabin-floor': ('Cabin on the floor beside a spoke', by_spoke(F - 4.5, -19, -DECK - 1.2), by_spoke(F - 1.6, -8, -DECK - 1.2), -by_spoke(1, 0, 0), 60,
+                    Vector((-.3, -.5, -.8)), 3.2),
+    'ladder': ('Ladders on a cabin wall, 3 m away', by_spoke(F - 1.6, -9.6, -DECK - 3.4), by_spoke(F - 1.6, -6, -DECK - 1.2), -by_spoke(1, 0, 0), 62,
+               Vector((-.3, -.5, -.8)), 3.2),
+    'hub-b': ('Hub of end B: the fixed port pad', rim(26, 60, DECK + 44), Vector((0, 0, DECK)), rim(1, 90, 0), 62, Vector((.5, .35, .8)), 3.2),
+    'hub-inner': ('Hub and spine from inside, end A', rim(46, 60, -INNER + 52), Vector((0, 0, -INNER)), rim(1, 60, 0), 62, Vector((.3, .25, 1)), 2.0),
+    'spine': ('Spine, light bar and a searchlight station', rim(30, 38, -262), rim(5, 0, -300), rim(1, 20, 0), 55, Vector((.6, .5, .6)), 3.0),
+    'head': ('Searchlight head, 6 m away', rim(12.5, 18, -296.2), rim(8.0, 0, -300), rim(1, 0, 0), 55, Vector((.6, .5, .6)), 3.0),
+    'weight-end': ('End weight on its cable', rim(128, 22.5, -296), rim(125, SPOKE, -325), -rim(1, SPOKE, 0), 55, INSIDE, 3.0),
+    'cable-foot': ('Foot of a cable on a tube', rim(F - 4, 11.4, -308), rim(F - 2, SPOKE, -326), -rim(1, 13, 0), 62, INSIDE, 3.0),
+    'spoke-foot': ('Spoke foot of end B from the floor', rim(F - 2, 23, 300), rim(F - 22, SPOKE, 339), -rim(1, 20, 0), 75, INSIDE, 3.0),
+    'apron': ('Road end, apron and lip at end A', rim(F - 7, 34, -306), rim(F, 29, -349), -rim(1, 32, 0), 68, Vector((-.55, -.4, -1)), 3.0),
+    'eye-road': ('Floor at 1.7 m, looking at end A', rim(F - 1.7, 31.2, -260), rim(F - 12, 30, -INNER), -rim(1, 31, 0), 70, INSIDE, 3.0),
+    'eye-land': ('Floor at 1 m, land plates', rim(F - 1., 42, 38), rim(F - .6, 45, 28), -rim(1, 44, 0), 60, INSIDE, 3.0),
+    'border': ('Land and farmland border, 8 m up', rim(F - 8, 56, 60), rim(F - 2, 66, 0), -rim(1, 58, 0), 70, INSIDE, 3.0),
+    'farm-axis': ('Farmland from near the axis', rim(12, 90, 60), rim(F, 90, -20), AXIS_UP, 62, Vector((.1, .9, .4)), 3.0),
+    'farm-above': ('Fields, lane and channel, 30 m up', rim(F - 30, 84, 125), rim(F, 92, 70), -rim(1, 88, 0), 65, Vector((.1, .9, .4)), 3.0),
+    'eye-field': ('In a field at 0.6 m, a lane ahead', rim(F - .6, 72.3, 92), rim(F - .2, 73.5, 78), -rim(1, 73, 0), 65, Vector((.3, .9, .4)), 3.0),
     'eye-lane': ('On a farm lane at 1 m', rim(F - 1., 89.2, 38), rim(F - .5, 90, 10), -rim(1, 90, 0), 65, Vector((.3, .9, .4)), 3.0),
-    'road-light': ('Road lights, 2.5 m up', rim(F - 2.5, 30.3, 26), rim(F, 30, 19), -rim(1, 30, 0), 60, Vector((-.55, -.4, 1)), 3.0),
-    'lip': ('Lip and open ring from inside', rim(F - 6, 18, END - 28), rim(F - 2, 26, END - 1), -rim(1, 20, 0), 65, Vector((-.3, -.55, 1)), 3.0),
-    'lip-front': ('Lip from outside', rim(F + 6, 20, END + 32), rim(F - 1, 28, END - 1), -rim(1, 24, 0), 60, Vector((.45, .3, .9)), 3.0),
-    'spoke': ('Spoke foot from the floor', rim(F - 2, 9, SPOKES + 36), rim(F - 24, 0, SPOKES - 6), -rim(1, 8, 0), 75, Vector((-.55, -.4, 1)), 3.0),
-    'columns': ('Columns at the open end', rim(150, 60, END - 120), rim(120, 15, END - 20), -rim(1, 40, 0), 75, Vector((-.3, -.4, 1)), 3.0),
-    'crossing': ('The crossing columns and the inner port', Vector((40, -30, SPOKES + 110)), Vector((0, 0, SPOKES + 8)), rim(1, 90, 0), 65, Vector((.3, .25, 1)), 3.0),
-    'column': ('Weight in a column', rim(110, 24, END - 48), rim(134, 15, END - 20), -rim(1, 15, 0), 50, Vector((-.3, -.4, 1)), 3.0),
-    'cover': ('Tube along the wall, from standing height', rim(F - 3, 11.2, 34), rim(F - .5, 15, 4), -rim(1, 14, 0), 65, Vector((-.55, -.4, 1)), 3.0),
+    'road-light': ('Road lights, 2.5 m up', rim(F - 2.5, 30.3, 26), rim(F, 30, 19), -rim(1, 30, 0), 60, INSIDE, 3.0),
+    'lip-front': ('Lip of end B from outside', rim(F + 6, 20, END + 32), rim(F - 1, 28, END - 1), -rim(1, 24, 0), 60, Vector((.45, .3, .9)), 3.0),
+    'cover': ('Tube along the wall, from standing height', rim(F - 3, 11.2, 34), rim(F - .5, 15, 4), -rim(1, 14, 0), 65, INSIDE, 3.0),
     'cover-lamps': ('Row of lamps on a tube, 1 m up', rim(F - 2., 16.6, 12), rim(F - 1, 16.0, 4), -rim(1, 16, 0), 60, Vector((-.55, .4, 1)), 3.0),
-    'cover-top': ('Weight in the tube along the wall', rim(F - 12, 13, 14), rim(F, 15, 0), -rim(1, 14, 0), 60, Vector((-.55, -.4, 1)), 3.0),
-    'foot': ('Foot of a column at the hub end', rim(F - 5, 25, SPOKES + 45), rim(F - 14, 15, SPOKES + 4), -rim(1, 18, 0), 70, Vector((-.55, -.4, 1)), 3.0),
+    'cover-top': ('Weight in the tube along the wall', rim(F - 12, 13, 14), rim(F, 15, 0), -rim(1, 14, 0), 60, INSIDE, 3.0),
     'hull': ('Hull plating, 25 m away', rim(253, 52, 30), rim(227, 61, 12), rim(1, 55, 0), 65, rim(.8, 30, .45), 3.2),
 }
 
@@ -91,7 +108,7 @@ def main():
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
     sun.data.angle = math.radians(.53)
     scene.collection.objects.link(sun)
-    lamps = [rim(196, 60 * k + 30, END - 12) for k in range(6)] + [Vector((0, 0, x)) for x in range(int(70 - END), int(END) - 60, 70)]
+    lamps = [rim(196, 60 * k + 30, END - 12) for k in range(6)] + [rim(16, 90 + 180 * i, x) for i, x in enumerate(range(int(70 - END), int(END) - 60, 70))]
     for i, place in enumerate(lamps):
         light = bpy.data.objects.new(f'lamp{i}', bpy.data.lights.new(f'lamp{i}', 'POINT'))
         light.data.energy, light.data.shadow_soft_size = 1.2e5 if i < 6 else 3e5, 3
