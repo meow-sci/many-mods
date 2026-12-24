@@ -84,7 +84,7 @@ internal sealed partial class Home2Window
         WarpLine warp = status.Warp;
         ConsoleUi.Section("Time warp", first: true);
         ConsoleUi.Readout("Asked for", warp.Requested);
-        ConsoleUi.Readout("Reached", warp.Achieved, "Over the last second.");
+        ConsoleUi.Readout("Reached", warp.Achieved, "The average over the last second. After a change of time warp the game takes a second or two to get there.");
         ConsoleUi.Readout("Held back by", warp.Limit);
         _notice = warp.Slowed && warp.Loose.Length > 0;
         if (_notice)

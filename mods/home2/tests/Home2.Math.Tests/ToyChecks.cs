@@ -22,6 +22,7 @@ internal static class ToyChecks
         ("a straight push lands without slip, a sideways one with it", Slips),
         ("a floor further out takes longer to reach", LowerFloor),
         ("a height out of reach or a body that does not go round is refused", Refuses),
+        ("a push says what its landing breaks, by the speed and not the height", Risks),
         ("rolling resistance stops a ball where the formula says and never turns it round", Rolls),
         ("rolling resistance holds a ball at the edge of a plate", Holds),
         ("the trembling of a small ball between two plates is rest, its rolling is not", Trembles),
@@ -108,6 +109,25 @@ internal static class ToyChecks
         Near(later, 0.05 / level.LandingSpeed, 1e-4);
         // A floor that is higher than the whole flight is met at the closest: never NaN.
         True(double.IsFinite((level with { LandingRadius = 100 }).Seconds));
+    }
+
+    private static void Risks()
+    {
+        LandingKind[] all = [LandingKind.Ball, LandingKind.Kitten, LandingKind.Craft];
+        // The kitten that lived came down from 20 m, the craft from 2 m.
+        True(PopUpMath.UpSpeed(Omega * 224, 224, 20) < LandingRisk.KittenMps && PopUpMath.UpSpeed(Omega * 224, 224, 26) > LandingRisk.KittenMps);
+        True(PopUpMath.UpSpeed(Omega * 224, 224, 2) < LandingRisk.CraftMps && PopUpMath.UpSpeed(Omega * 224, 224, 3) > LandingRisk.CraftMps);
+        Equal(LandingRisk.Warning(Omega, 224, 200, [LandingKind.Ball]), null);
+        Equal(LandingRisk.Warning(Omega, 224, 200, []), null);
+        Equal(LandingRisk.Warning(Omega, 224, 1, all), null);
+        Equal(LandingRisk.Warning(Omega, 224, 20, [LandingKind.Kitten]), null);
+        True(LandingRisk.Warning(Omega, 224, 20, all) is { } some && some.Contains("craft") && !some.Contains("kitten") && some.Contains("balls"));
+        True(LandingRisk.Warning(-Omega, 224, 30, all) is { } both && both.Contains("craft") && both.Contains("kitten"));
+        // Slower drum, softer landing; a still one, none.
+        Equal(LandingRisk.Warning(Omega / 4, 224, 20, all), null);
+        Equal(LandingRisk.Warning(0, 224, 20, all), null);
+        // Higher than the window lets it go: the push itself is refused.
+        Equal(LandingRisk.Warning(Omega, 224, 223, all), null);
     }
 
     private static void Refuses()

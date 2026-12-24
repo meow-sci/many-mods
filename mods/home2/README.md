@@ -17,7 +17,8 @@ both faces, outside and inside.
 
 **Set of balls beside the kitten** puts down eight balls from foam to tungsten, and **Pop up** throws things off the floor to
 a height you choose, to watch where they land. They come down ahead of where they left: in the air
-they fly straight on, and that is a shorter way than the floor's round one.
+they fly straight on, and that is a shorter way than the floor's round one. The balls survived every fall. A kitten can die
+from 23 m, and craft break from much less; the window warns you.
 
 The **Warp** tab shows the time warp asked for, the warp reached, and what holds it back.
 
@@ -31,8 +32,9 @@ The **Warp** tab shows the time warp asked for, the warp reached, and what holds
 - The drum weighs 626,000 tonnes.
 - 24 things in one drum is the most the window will make.
 - There is no air inside. Kittens keep their helmets on, and their supplies run out like anywhere else.
-- The Scout, Surveyor and Moon Buggy in the list need the mod Out of Alignment Rovers. They drive on the floor; heavier with the
-  spin, lighter against it.
+- The Scout, Surveyor and Moon Buggy in the list need the mod Out of Alignment Rovers and an up-to-date Out of Options rover core
+  (`ooo-rovers-core`, newer than 1.48.0). With an older core they lie on their bodies and do not drive. On the
+  floor they are heavier with the spin and lighter against it.
 - A saved game with a drum in it needs the mod to load.
 
 Developer docs: [docs/index.md](docs/index.md).

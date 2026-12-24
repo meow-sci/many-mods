@@ -145,6 +145,9 @@ internal static class PopUps
 
     private const int MostRecords = 48;
 
+    /// <summary>How far from the kitten things still go up with <see cref="PopUpTarget.NearKitten"/>, m.</summary>
+    public const double NearM = 15.0;
+
     private static readonly ConcurrentDictionary<Vehicle, PopUpRecord> Pending = new();
     private static readonly List<PopUpRecord> All = [];
 
@@ -166,7 +169,7 @@ internal static class PopUps
     /// <param name="spinwardMps">Added along the floor, with the spin; negative against it.</param>
     /// <param name="axialMps">Added along the drum, towards the open end.</param>
     public static IReadOnlyList<PopUpRecord> Launch(Vehicle drum, PopUpTarget target, double heightM, double spinwardMps = 0.0, double axialMps = 0.0,
-        Vehicle? body = null, Vehicle? near = null, double radiusM = 15.0)
+        Vehicle? body = null, Vehicle? near = null, double radiusM = NearM)
     {
         if (!double.IsFinite(spinwardMps) || !double.IsFinite(axialMps)) throw new ArgumentException("the sideways speed must be a number");
         List<Vehicle> bodies = InsideSpawner.LooseIn(drum).ToList();
@@ -178,9 +181,7 @@ internal static class PopUps
                 bodies = [body];
                 break;
             case PopUpTarget.NearKitten:
-                Vehicle kitten = near ?? InsideSpawner.FindKitten(drum);
-                Vec3 middle = Readout.Of(kitten, drum).Position;
-                bodies.RemoveAll(b => b == kitten || (Readout.Of(b, drum).Position - middle).Length > radiusM);
+                bodies = Near(near ?? InsideSpawner.FindKitten(drum), drum, radiusM).ToList();
                 break;
         }
         if (bodies.Count == 0) throw new InvalidOperationException(target == PopUpTarget.NearKitten ? $"nothing lies within {radiusM:0} m of the kitten" : "nothing is loose in the drum");
@@ -189,6 +190,13 @@ internal static class PopUps
         All.AddRange(made.Take(MostRecords));
         foreach (PopUpRecord record in made) Pending[record.Body] = record;
         return made;
+    }
+
+    /// <summary>What <see cref="PopUpTarget.NearKitten"/> means for this kitten.</summary>
+    public static IEnumerable<Vehicle> Near(Vehicle kitten, Vehicle drum, double radiusM = NearM)
+    {
+        Vec3 middle = Readout.Of(kitten, drum).Position;
+        return InsideSpawner.LooseIn(drum).Where(b => b != kitten && (Readout.Of(b, drum).Position - middle).Length <= radiusM);
     }
 
     /// <summary>Main thread, once a frame.</summary>

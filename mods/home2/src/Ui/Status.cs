@@ -10,7 +10,8 @@ using MeowSci.Home2.Game;
 namespace MeowSci.Home2.Ui;
 
 /// <summary>One body in the drum's bubble, as the window lists it.</summary>
-internal sealed record BodyLine(string Id, ParkPhase Phase, bool Kitten, bool Controlled, string State, string FeltG, string Slip);
+/// <param name="NearKitten">It goes up with <see cref="PopUpTarget.NearKitten"/>.</param>
+internal sealed record BodyLine(string Id, ParkPhase Phase, LandingKind Kind, bool NearKitten, bool Controlled, string State, string FeltG, string Slip);
 
 /// <summary>One drum, as the window shows it.</summary>
 internal sealed record DrumLine(string Id, double Rpm, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble);
@@ -41,8 +42,11 @@ internal static class StatusFeed
 {
     private const double TextSeconds = 0.25, WarpSeconds = 1.0;
 
+    /// <summary>After a new warp the game works its way up, a frame at a time, for most of this long. That is no hold, so it is not measured.</summary>
+    private const double SpeedUpSeconds = 1.0;
+
     private static readonly Dictionary<PhysicsStepLimit, long> Limits = [];
-    private static long _textAt, _warpAt, _substeps;
+    private static long _textAt, _warpAt, _speedAt, _substeps;
     private static double _simAt, _speed, _minStep;
     private static int _frames;
     private static bool _touching;
@@ -78,6 +82,8 @@ internal static class StatusFeed
         var bodies = new List<BodyLine>();
         int parked = 0, resting = 0, awake = 0;
         var loose = new List<string>();
+        HashSet<Vehicle> near = drum != null && InsideSpawner.LooseIn(drum).Any(v => v is KittenEva)
+            ? PopUps.Near(InsideSpawner.FindKitten(drum), drum).ToHashSet() : [];
         if (drum != null && InsideSpawner.Worker(drum).Bubble is { } bubble)
             foreach (Vehicle body in ParkPatches.VehiclesOf(bubble).Select(v => v.ReadOnlyVehicle).Where(v => v != drum && !v.IsDisposed)
                          .OrderBy(v => v.Id, StringComparer.Ordinal))
@@ -87,14 +93,14 @@ internal static class StatusFeed
                 else if (phase == ParkPhase.Resting) resting++;
                 else awake++;
                 if (phase != ParkPhase.Parked) loose.Add(body.Id);
-                bodies.Add(Line(body, drum, phase));
+                bodies.Add(Line(body, drum, phase, near.Contains(body)));
             }
         if (warpDue) FinishWarp(now, loose);
         FindOrbitBodies();
         Now = new Status(_orbitBodies, _homeBody, drums.Select(Line).ToList(), index, bodies, parked, resting, awake, _warp);
     }
 
-    private static BodyLine Line(Vehicle body, Vehicle drum, ParkPhase phase)
+    private static BodyLine Line(Vehicle body, Vehicle drum, ParkPhase phase, bool near)
     {
         string felt = "-", slip = "-";
         try
@@ -105,7 +111,8 @@ internal static class StatusFeed
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { /* just left the drum's frame */ }
         string state = phase switch { ParkPhase.Parked => "Parked", ParkPhase.Resting => "Settling", _ => "Loose" };
-        return new BodyLine(body.Id, phase, body is KittenEva, body == Program.ControlledVehicle, state, felt, slip);
+        LandingKind kind = body is KittenEva ? LandingKind.Kitten : BallRolling.RadiusOf(body) != null ? LandingKind.Ball : LandingKind.Craft;
+        return new BodyLine(body.Id, phase, kind, near, body == Program.ControlledVehicle, state, felt, slip);
     }
 
     private static DrumLine Line(Vehicle drum)
@@ -128,7 +135,15 @@ internal static class StatusFeed
         if (speed != _speed || Universe.GetElapsedSeconds() < _simAt)
         {
             // A second of two speeds is a measure of neither.
+            string change = !(speed > 0.0) ? "-" : speed > _speed ? "Speeding up" : "Slowing down";
             _speed = speed;
+            _speedAt = Stopwatch.GetTimestamp();
+            RestartWarp(_speedAt);
+            _warp = new WarpLine(Speed(speed), change, false, "-", "", "-", "-");
+            return;
+        }
+        if (Stopwatch.GetElapsedTime(_speedAt).TotalSeconds < SpeedUpSeconds)
+        {
             RestartWarp(Stopwatch.GetTimestamp());
             return;
         }
@@ -158,7 +173,9 @@ internal static class StatusFeed
         bool slowed = _speed > 0.0 && achieved < 0.95 * _speed;
         string who = loose.Count switch { 0 => "", 1 => loose[0], 2 => $"{loose[0]} and {loose[1]}", _ => $"{loose[0]} and {loose.Count - 1} more" };
         PhysicsStepLimit most = Limits.Count == 0 ? PhysicsStepLimit.None : Limits.MaxBy(kv => kv.Value).Key;
-        string limit = !slowed ? "Nothing" : _touching ? "Things touching" : most switch
+        bool contact = _touching || most is PhysicsStepLimit.CollisionPrediction or PhysicsStepLimit.CollisionPhysics;
+        // Part of the second went by before the last of them came to rest: the next second is free.
+        string limit = !slowed ? "Nothing" : contact && loose.Count == 0 ? "Things that have just parked" : _touching ? "Things touching" : most switch
         {
             PhysicsStepLimit.CollisionPrediction or PhysicsStepLimit.CollisionPhysics => "Loose near something",
             PhysicsStepLimit.FreefallEvent => "An orbit event ahead",

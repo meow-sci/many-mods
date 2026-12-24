@@ -23,7 +23,7 @@ the drum ([window](window.md)), and balls and a pop-up show the physics. Player 
 | `assets/Home2.xml` | The drum part: colliders, mass, lights, connectors, partly generated ([art](art.md)) |
 | `assets/Home2Balls.xml` | The eight balls |
 | `src/Mod.cs` | StarMap entry point |
-| `src/Math/` | Game-free: dimensions, drum frame, rest test, wall distance, inertia, spin plan, pop-up flight, rolling, spawn list |
+| `src/Math/` | Game-free: dimensions, drum frame, rest test, wall distance, inertia, spin plan, pop-up flight, what a landing breaks, rolling, spawn list |
 | `src/Game/ParkPatches.cs`, `ParkRegistry.cs`, `AnalyticWrite.cs` | Parking and the true wall distance, on the solver's thread |
 | `src/Game/WakePatch.cs` | Lets a parked body go when a mod takes it off rails |
 | `src/Game/KittenPatches.cs`, `CameraPatch.cs` | Walking on the floor, and a camera whose up is the drum's |
@@ -36,7 +36,7 @@ the drum ([window](window.md)), and balls and a pop-up show the physics. Player 
 | `src/Ui/` | The window, its status snapshot, its actions and its test command |
 | `src/AgentCommands*.cs` | The harness's `home2.*` commands |
 | `tests/Home2.Math.Tests` | Game-free checks of `src/Math` |
-| `tests/game` | Craft and scenarios ([game tests](game-tests.md)); the drum's design file is also the one the mod ships |
+| `tests/game` | Craft, scenarios and `run-all.py`, which runs them all ([game tests](game-tests.md)); the drum's design file is also the one the mod ships |
 | `tools/`, `art/` | Generators for the part, the model and the textures |
 
 # Startup

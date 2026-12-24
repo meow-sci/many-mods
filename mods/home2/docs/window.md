@@ -19,12 +19,12 @@ somewhere: what, where, **Spawn**.
 |---|---|---|
 | Inside | No drum yet | One button that launches a drum with the defaults (800 km round the home body, 2 rpm) |
 | | Spawn | **What** and **Where** from `assets/home2-spawn.json`, **Angle** round the drum, **Motion**. **Spawn and control** also takes the camera and the controls there. **Set of balls beside the kitten** |
-| | Pop up | Pushes the selected body, what is near the kitten, or everything off the floor to a height, with a sideways speed along the drum. **Show paths** draws where they flew |
+| | Pop up | Pushes the selected body, what is near the kitten, or everything off the floor to a height, with a sideways speed along the drum. **Show paths** draws where they flew. Warns when what would go up can break or die at the speed it [comes down with](physics.md#pop-up) |
 | | In and around the drum | Everything in the drum's bubble with its state, the g it feels and its speed against the drum. Look at, Control, Delete, Unpark all |
 | Drum | New drum | Body, altitude, spin. Says so when the height is too low for the spin and what it will use instead |
 | | This drum | Spin, floor gravity and speed, wobble. Look at, Control, Delete (press twice) |
 | | Change the spin | At once or over some simulated seconds |
-| Warp | Time warp | Asked for, reached over the last second, and what holds it back |
+| Warp | Time warp | Asked for, reached over the last second, and what holds it back. For a second after a change it says "Speeding up" or "Slowing down": the game raises its pace a frame at a time, and an average over that looked like a hold (68 to 78% of 1,000x with 13 things parked, 100% a second later) |
 | | Things in the drum | How many are parked, settling, loose |
 | | Debug (folded) | Solver steps, faults, the three switches and the four thresholds of [parking](physics.md#parking) |
 

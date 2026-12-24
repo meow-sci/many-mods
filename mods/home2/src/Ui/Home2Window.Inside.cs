@@ -122,11 +122,25 @@ internal sealed partial class Home2Window
         bool paths = PathLines.Enabled;
         if (ConsoleUi.CheckboxRow("Show paths", "h2Paths", ref paths, "In the drum: solid where it flew, dashed where it should.")) PathLines.Enabled = paths;
         ConsoleUi.Gap();
+        if (LandingRisk.Warning(DrumDims.RpmToOmega(drum.Rpm), Mod.Dims!.FloorRadiusM, PopHeightM, Goes(status)) is { } risk)
+        {
+            ConsoleUi.Warning(risk);
+            ConsoleUi.Gap();
+            _notice = true;
+        }
         bool nobody = PopWhom == (int)PopUpTarget.One && status.Bodies.All(b => b.Id != Selected) || status.Bodies.Count == 0;
         if (ConsoleUi.Button("Pop up", ConsoleUi.FullWidth, id: "h2Pop", enabled: !nobody, tip: nobody ? "Pick something in the list first." : null))
             WindowActions.PopUp(drum.Id, (PopUpTarget)PopWhom, Selected, PopHeightM, PopSidewaysMps);
         Failure("pop");
     }
+
+    /// <summary>What the button would push up as the pickers are.</summary>
+    private List<LandingKind> Goes(Status status) => status.Bodies.Where(b => (PopUpTarget)PopWhom switch
+    {
+        PopUpTarget.One => b.Id == Selected,
+        PopUpTarget.NearKitten => b.NearKitten,
+        _ => true,
+    }).Select(b => b.Kind).ToList();
 
     // ---- the list -----------------------------------------------------------------------------------
 
