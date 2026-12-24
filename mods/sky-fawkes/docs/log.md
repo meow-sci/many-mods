@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-24 (KSA 2026.12.16.6121)
+* **Update**: DESIGN.md: 5.1 "Its shape" (the voxel grid's empty margin, a part without a mesh taken from its colliders, so
+  a kitten on EVA has gas), 9.1 the run on 6121. overview.md points to the upgrade map's history for the last upgrade.
+
 ## 2026-12-14 (streamers of long craft stay behind them)
 * **Update**: DESIGN.md: 2.1 "One flame that splits" and "The streamers of a long craft stay behind it", the distance in
   "A strand has no place where it begins", 9.1 what it costs.

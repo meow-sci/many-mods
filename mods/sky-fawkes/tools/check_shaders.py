@@ -882,17 +882,21 @@ def check_voxelizer(root: Path, report: Reporter) -> None:
     places = [root.parents[2] / "ksa-game-assemblies" / "current" / "Content"] if len(root.parents) > 2 else []
     if os.environ.get("KSA_DLL_DIR"):
         places.insert(0, Path(os.environ["KSA_DLL_DIR"]).parent / "Content")
-    folder = next((p / "Core/Shaders/Aero/Voxelization" for p in places if (p / "Core/Shaders/Aero/Voxelization").is_dir()), None)
+    folder = next((p / "Core/Shaders/Aero/Geometry" for p in places if (p / "Core/Shaders/Aero/Geometry").is_dir()), None)
     if folder is None:
-        print("INFO: no copy of the game's shaders; its voxel layout is not compared")
+        found = [str(p) for p in places if p.is_dir()]
+        if found:
+            report.check(False, "KSA's voxelizer shaders are where they were", f"no Core/Shaders/Aero/Geometry in {', '.join(found)}")
+        else:
+            print("INFO: no copy of the game's shaders; its voxel layout is not compared")
         return
     text = "\n".join(strip_c_comments(path.read_text(encoding="utf-8")) for path in sorted(folder.glob("*.glsl")))
-    binding = re.search(r"\bAERO_VOXEL_FRACTIONS_BINDING\s*=?\s*(\d+)", text)
+    binding = re.search(r"\bAERO_GEOMETRY_FRACTIONS_BINDING\s*=?\s*(\d+)", text)
     flat = re.sub(r"\s+", " ", text)
     report.check(binding is not None and int(binding.group(1)) == VOXEL_FRACTIONS_BINDING
                  and "(cell.z * volume.cells.y + cell.y) * volume.cells.x + cell.x" in flat,
                  f"KSA's voxelizer: open fractions at binding {VOXEL_FRACTIONS_BINDING}, cells numbered along x, then y, then z",
-                 f"binding {binding.group(1) if binding else 'not found'}, or AeroVoxelCellIndex changed ({folder})")
+                 f"binding {binding.group(1) if binding else 'not found'}, or AeroGeometryCellIndex changed ({folder})")
 
 
 VARYING = re.compile(r"layout\s*\(\s*location\s*=\s*(\d+)\s*\)\s*((?:(?:flat|centroid|smooth|noperspective|sample)\s+)*)(in|out)\s+"

@@ -174,7 +174,7 @@ internal sealed partial class ReentryRuntime : IDisposable
     }
 
     /// <summary>The simulation time the displayed state advanced by since the last frame, s: 0 while paused or when
-    /// no new solver step was applied. <c>Universe.GetLastSimStep()</c> (KSA/Universe.cs:2541 in 6067) is set from the step
+    /// no new solver step was applied. <c>Universe.GetLastSimStep()</c> (KSA/Universe.cs:2558 in 6121) is set from the step
     /// applied in <c>ApplyVehicleSolvers</c>; its <c>DeltaTime</c> already includes the warp factor and is 0 at speed 0.</summary>
     private double ConsumeSimulationStep()
     {
