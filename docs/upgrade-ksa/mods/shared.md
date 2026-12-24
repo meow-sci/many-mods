@@ -4,7 +4,7 @@ title: shared game touchpoints
 description: Game touchpoints of every source-shared module under shared/ and which mods compile each; the riskiest seam is ProjectedDecals' screen-space decal pass, which samples the g-buffer normals and the D32S8 scene depth after a scene resolve (Influenced: colour-only, before the blooms; graffiti: the final one, with depth) and compiles its GLSL against the game's live shader includes.
 tags: [ksa, upgrade, shared, renderer, shaders, parts, iva, camera, ui, menu, input, profiler, lifecycle, runtime, thug-life]
 resource: ../../../shared/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
@@ -249,6 +249,15 @@ No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 2026.12.7.6067, [build record](../builds/2026.12.16.6121.md)): no compile break; one visual
+  gap. Part lighting now takes the darker of the cascades and the new screen space shadows
+  (`GetScreenSpaceShadow(gl_FragCoord)`), and the cascade choice is dithered per pixel under `FRAGMENT_SHADER`.
+  `DecalShaders` had neither, so a logo or graffiti would have stayed lit inside a hull's contact shadow: it now does
+  both. Verified: the shader compiled with the game's shaderc and validated; in game (Windows, 2026-12-24) through
+  Influenced: `lighting`, `branding` and `backlit` on `low` and on `high` (MSAA x2, SSAO, screen space shadows
+  Medium), `editor` and `scaled-parts` too, pictures looked at: logos darken with the hull, no speckle or stripes.
+  Graffiti by hand on `high` (unscience's review): lit and shadowed right on a hull, grass and sand. ExternalCrew,
+  ThugLife, IvaRendering and IvaCamera are checked with their consumers (see those maps).
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md)): one compile break,
   `DecalRenderer` read the removed `OpaquePrePassData.Target`; it now reads
   `OpaquePrePassData.NormalTextureForSampling`, the g-buffer normal target, every frame. The depth descriptor
