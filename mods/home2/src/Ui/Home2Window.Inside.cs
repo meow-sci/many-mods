@@ -104,7 +104,7 @@ internal sealed partial class Home2Window
         double floor = Mod.Dims!.FloorRadiusM;
         if (radius >= floor || Math.Abs(place.X) > Mod.Dims.LengthM / 2.0 || radius < 1.0)
             return floating ? "Weightless, and still while the drum turns round it." : "Weightless, turning with the drum.";
-        if (floating) return "Weightless: it stays there while the drum turns round it.";
+        if (floating) return "Weightless while the drum turns round it. It drifts to the floor in a quarter of an hour or more.";
         // It leaves on a straight line, and meets a floor that is faster than it.
         double chord = Math.Sqrt(floor * floor - radius * radius);
         return omega < 1e-3 ? "Weightless: the drum does not turn."

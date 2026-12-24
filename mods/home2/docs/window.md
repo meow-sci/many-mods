@@ -39,7 +39,7 @@ somewhere: what, where, **Spawn**.
 | | Debug (folded) | Solver steps, faults, the three switches and the four thresholds of [parking](physics.md#parking) |
 
 **Motion** only applies off the floor. *With the drum* is at rest for someone in the drum, and drifts out from there; the hint works out
-when it hits the floor and how fast. *Floating* does not turn, so it stays.
+when it hits the floor and how fast. *Floating* does not turn with the drum. It drifts all the same, slowly, and reaches the floor after [a quarter to half an hour](physics.md#measured).
 
 A taken place moves the new body along the axis to the next free one. A body that breaks, or a mod that is not installed, is an
 error text in the section whose button was pressed; what went well is in the footer for eight seconds.

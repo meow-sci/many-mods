@@ -64,7 +64,9 @@ A probe core in the drum, warp reached (`warp-matrix`):
 
 With the game's own physics that took 385 steps a frame (floating) and 300 contact steps a frame (on the floor), 15 to 17 ms of solver
 time each frame. Parked it is one step and 0.28 ms.
-Close to something solid the solver has to look, with the mod too: a body floating beside the spine, 14 m from it, reached 897x of 1,000x.
+The two columns "Floating" are from the drum without a spine, where a body stayed exactly at the centre. The spine is there now, and nothing beside it stays: off the drum's centre a body is on an orbit
+of its own. At rest at first, probes 112, 60 and 20 m from the axis had drifted to the floor after 16 to 20, 25 to 30 and 30 to 35 minutes, where they parked. On the way 10x and 100x are reached in full,
+and 1,000x at 860x, because the steps get short as the floor comes near.
 A second run reached 353x floating and 206x on the floor with the game's own physics, and the same as above with the mod.
 
 Twelve bodies, three of them kittens, two of them touching: all parked within 5 s, 1,000x reached 996x, and a week and a century a second

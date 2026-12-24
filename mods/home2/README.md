@@ -43,7 +43,8 @@ The **Warp** tab shows the time warp asked for, the warp reached, and what holds
 ## Good to know
 
 - Only what touches the drum feels gravity. Something let go **Halfway to the floor** drifts out and meets the
-  floor after 8 seconds at about 40 m/s, which breaks a craft. Choose **Floating** to have it stay there.
+  floor after 8 seconds at about 40 m/s, which breaks a craft. Choose **Floating** and it takes a quarter of an hour or
+  more to drift down.
 - What lies still on the floor for a second is *parked*: it rides with the drum and costs next to nothing, at any time
   warp. It wakes when you use it, or when something moves towards it.
 - Loose things inside are followed step by step while they are close to a wall, and that does limit time warp.
