@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.Home2</AssemblyName>
+    <RootNamespace>MeowSci.Home2</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>HOME2: a spinning O'Neill cylinder in orbit, with things at rest inside it under any time warp.</Description>
+    <!-- The mod root also holds art/, tests/ and tools/: compile only src/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>home2</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <ModContent Include="assets/Home2.xml" />
+    <!-- One dimensions file for the asset tools and the code. -->
+    <ModContent Include="assets/home2-dims.json" ModPath="home2-dims.json" />
+    <ModContent Include="assets/Meshes/Home2_Blockout.glb" ModPath="Meshes/Home2_Blockout.glb" />
+    <!-- The drum the mod launches is the very one the game tests fly (tools/gen_drum.py). -->
+    <ModContent Include="tests/game/vehicles/home2-drum/vehicle.xml" ModPath="Vehicles/home2-drum.xml" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />
+  </ItemGroup>
+</Project>

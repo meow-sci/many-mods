@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game-free checks of src/Math: no KSA, StarMap or Harmony, so it runs on any host.
+       Run: dotnet run -c Release (project mods/home2/tests/Home2.Math.Tests/Home2.Math.Tests.csproj) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Home2.Math.Tests</AssemblyName>
+    <RootNamespace>Home2.Tests</RootNamespace>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../../src/Math/**/*.cs" Link="Math/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Include="../../assets/home2-dims.json" Link="home2-dims.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

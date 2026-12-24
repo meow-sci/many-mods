@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="home2-drum" ActiveSequence="0">
+  <RootPartRef InstanceOf="Home2_Prefab_Drum" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="Home2_Subpart_Shell" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_SpokeEnd" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_OpenRing" LocalInstanceId="4" Stage="0" />
+  </RootPartRef>
+</VehicleSaveData>

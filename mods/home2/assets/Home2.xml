@@ -1,0 +1,292 @@
+<Assets>
+  <!-- HOME2: a spinning O'Neill cylinder as one part. +X is the spin axis, the open end at +X, the spokes and hub at -X,
+       the origin the centre and the centre of mass. The blocks between gen comments are written by tools/gen_drum.py from
+       home2-dims.json; change the dimensions there, not here. The code finds the part by its id. -->
+
+  <EditorTagDef Id="HOME2" RootPartWhitelist="true" FaceSnapBlacklist="true" />
+
+  <!-- The blockout mesh of tools/gen_drum.py, with a stock material. The modelled one is Meshes/Home2.glb, same mesh names. -->
+  <MeshAtlas Id="Home2_Atlas" Path="Meshes/Home2_Blockout.glb" />
+
+  <SubPart Id="Home2_Subpart_Shell">
+    <Components>
+      <PartModel Key="Home2_Subpart_Shell_Model">
+        <Mesh Ref="Home2_Shell" />
+        <Material Ref="CoreStructuralA_Material" />
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Shell_VM" />
+      </MeshView>
+      <!-- gen:Shell -->
+      <Collider Key="Home2_Shell_Collider">
+        <Colliders>
+          <Box Key="Floor_000"><LocationAsmb X="0" Y="226" Z="0" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_001"><LocationAsmb X="0" Y="225.784898" Z="9.857982" /><Collider2Asmb X="0.043633231" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_002"><LocationAsmb X="0" Y="225.140002" Z="19.697198" /><Collider2Asmb X="0.087266463" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_003"><LocationAsmb X="0" Y="224.066539" Z="29.498919" /><Collider2Asmb X="0.130899694" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_004"><LocationAsmb X="0" Y="222.566552" Z="39.244488" /><Collider2Asmb X="0.174532925" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_005"><LocationAsmb X="0" Y="220.642898" Z="48.915353" /><Collider2Asmb X="0.218166156" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_006"><LocationAsmb X="0" Y="218.299237" Z="58.493104" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_007"><LocationAsmb X="0" Y="215.540031" Z="67.959511" /><Collider2Asmb X="0.305432619" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_008"><LocationAsmb X="0" Y="212.370532" Z="77.296552" /><Collider2Asmb X="0.34906585" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_009"><LocationAsmb X="0" Y="208.796774" Z="86.486456" /><Collider2Asmb X="0.392699082" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_010"><LocationAsmb X="0" Y="204.82556" Z="95.511727" /><Collider2Asmb X="0.436332313" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_011"><LocationAsmb X="0" Y="200.464448" Z="104.355187" /><Collider2Asmb X="0.479965544" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_012"><LocationAsmb X="0" Y="195.721741" Z="113" /><Collider2Asmb X="0.523598776" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_013"><LocationAsmb X="0" Y="190.606467" Z="121.429711" /><Collider2Asmb X="0.567232007" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_014"><LocationAsmb X="0" Y="185.128362" Z="129.628275" /><Collider2Asmb X="0.610865238" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_015"><LocationAsmb X="0" Y="179.297855" Z="137.580083" /><Collider2Asmb X="0.654498469" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_016"><LocationAsmb X="0" Y="173.126044" Z="145.27" /><Collider2Asmb X="0.698131701" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_017"><LocationAsmb X="0" Y="166.624678" Z="152.683387" /><Collider2Asmb X="0.741764932" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_018"><LocationAsmb X="0" Y="159.806133" Z="159.806133" /><Collider2Asmb X="0.785398163" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_019"><LocationAsmb X="0" Y="152.683387" Z="166.624678" /><Collider2Asmb X="0.829031395" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_020"><LocationAsmb X="0" Y="145.27" Z="173.126044" /><Collider2Asmb X="0.872664626" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_021"><LocationAsmb X="0" Y="137.580083" Z="179.297855" /><Collider2Asmb X="0.916297857" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_022"><LocationAsmb X="0" Y="129.628275" Z="185.128362" /><Collider2Asmb X="0.959931089" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_023"><LocationAsmb X="0" Y="121.429711" Z="190.606467" /><Collider2Asmb X="1.00356432" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_024"><LocationAsmb X="0" Y="113" Z="195.721741" /><Collider2Asmb X="1.047197551" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_025"><LocationAsmb X="0" Y="104.355187" Z="200.464448" /><Collider2Asmb X="1.090830782" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_026"><LocationAsmb X="0" Y="95.511727" Z="204.82556" /><Collider2Asmb X="1.134464014" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_027"><LocationAsmb X="0" Y="86.486456" Z="208.796774" /><Collider2Asmb X="1.178097245" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_028"><LocationAsmb X="0" Y="77.296552" Z="212.370532" /><Collider2Asmb X="1.221730476" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_029"><LocationAsmb X="0" Y="67.959511" Z="215.540031" /><Collider2Asmb X="1.265363708" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_030"><LocationAsmb X="0" Y="58.493104" Z="218.299237" /><Collider2Asmb X="1.308996939" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_031"><LocationAsmb X="0" Y="48.915353" Z="220.642898" /><Collider2Asmb X="1.35263017" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_032"><LocationAsmb X="0" Y="39.244488" Z="222.566552" /><Collider2Asmb X="1.396263402" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_033"><LocationAsmb X="0" Y="29.498919" Z="224.066539" /><Collider2Asmb X="1.439896633" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_034"><LocationAsmb X="0" Y="19.697198" Z="225.140002" /><Collider2Asmb X="1.483529864" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_035"><LocationAsmb X="0" Y="9.857982" Z="225.784898" /><Collider2Asmb X="1.527163095" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_036"><LocationAsmb X="0" Y="0" Z="226" /><Collider2Asmb X="1.570796327" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_037"><LocationAsmb X="0" Y="-9.857982" Z="225.784898" /><Collider2Asmb X="1.614429558" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_038"><LocationAsmb X="0" Y="-19.697198" Z="225.140002" /><Collider2Asmb X="1.658062789" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_039"><LocationAsmb X="0" Y="-29.498919" Z="224.066539" /><Collider2Asmb X="1.701696021" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_040"><LocationAsmb X="0" Y="-39.244488" Z="222.566552" /><Collider2Asmb X="1.745329252" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_041"><LocationAsmb X="0" Y="-48.915353" Z="220.642898" /><Collider2Asmb X="1.788962483" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_042"><LocationAsmb X="0" Y="-58.493104" Z="218.299237" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_043"><LocationAsmb X="0" Y="-67.959511" Z="215.540031" /><Collider2Asmb X="1.876228946" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_044"><LocationAsmb X="0" Y="-77.296552" Z="212.370532" /><Collider2Asmb X="1.919862177" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_045"><LocationAsmb X="0" Y="-86.486456" Z="208.796774" /><Collider2Asmb X="1.963495408" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_046"><LocationAsmb X="0" Y="-95.511727" Z="204.82556" /><Collider2Asmb X="2.00712864" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_047"><LocationAsmb X="0" Y="-104.355187" Z="200.464448" /><Collider2Asmb X="2.050761871" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_048"><LocationAsmb X="0" Y="-113" Z="195.721741" /><Collider2Asmb X="2.094395102" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_049"><LocationAsmb X="0" Y="-121.429711" Z="190.606467" /><Collider2Asmb X="2.138028334" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_050"><LocationAsmb X="0" Y="-129.628275" Z="185.128362" /><Collider2Asmb X="2.181661565" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_051"><LocationAsmb X="0" Y="-137.580083" Z="179.297855" /><Collider2Asmb X="2.225294796" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_052"><LocationAsmb X="0" Y="-145.27" Z="173.126044" /><Collider2Asmb X="2.268928028" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_053"><LocationAsmb X="0" Y="-152.683387" Z="166.624678" /><Collider2Asmb X="2.312561259" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_054"><LocationAsmb X="0" Y="-159.806133" Z="159.806133" /><Collider2Asmb X="2.35619449" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_055"><LocationAsmb X="0" Y="-166.624678" Z="152.683387" /><Collider2Asmb X="2.399827721" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_056"><LocationAsmb X="0" Y="-173.126044" Z="145.27" /><Collider2Asmb X="2.443460953" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_057"><LocationAsmb X="0" Y="-179.297855" Z="137.580083" /><Collider2Asmb X="2.487094184" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_058"><LocationAsmb X="0" Y="-185.128362" Z="129.628275" /><Collider2Asmb X="2.530727415" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_059"><LocationAsmb X="0" Y="-190.606467" Z="121.429711" /><Collider2Asmb X="2.574360647" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_060"><LocationAsmb X="0" Y="-195.721741" Z="113" /><Collider2Asmb X="2.617993878" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_061"><LocationAsmb X="0" Y="-200.464448" Z="104.355187" /><Collider2Asmb X="2.661627109" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_062"><LocationAsmb X="0" Y="-204.82556" Z="95.511727" /><Collider2Asmb X="2.705260341" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_063"><LocationAsmb X="0" Y="-208.796774" Z="86.486456" /><Collider2Asmb X="2.748893572" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_064"><LocationAsmb X="0" Y="-212.370532" Z="77.296552" /><Collider2Asmb X="2.792526803" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_065"><LocationAsmb X="0" Y="-215.540031" Z="67.959511" /><Collider2Asmb X="2.836160034" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_066"><LocationAsmb X="0" Y="-218.299237" Z="58.493104" /><Collider2Asmb X="2.879793266" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_067"><LocationAsmb X="0" Y="-220.642898" Z="48.915353" /><Collider2Asmb X="2.923426497" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_068"><LocationAsmb X="0" Y="-222.566552" Z="39.244488" /><Collider2Asmb X="2.967059728" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_069"><LocationAsmb X="0" Y="-224.066539" Z="29.498919" /><Collider2Asmb X="3.01069296" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_070"><LocationAsmb X="0" Y="-225.140002" Z="19.697198" /><Collider2Asmb X="3.054326191" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_071"><LocationAsmb X="0" Y="-225.784898" Z="9.857982" /><Collider2Asmb X="3.097959422" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_072"><LocationAsmb X="0" Y="-226" Z="0" /><Collider2Asmb X="3.141592654" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_073"><LocationAsmb X="0" Y="-225.784898" Z="-9.857982" /><Collider2Asmb X="3.185225885" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_074"><LocationAsmb X="0" Y="-225.140002" Z="-19.697198" /><Collider2Asmb X="3.228859116" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_075"><LocationAsmb X="0" Y="-224.066539" Z="-29.498919" /><Collider2Asmb X="3.272492347" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_076"><LocationAsmb X="0" Y="-222.566552" Z="-39.244488" /><Collider2Asmb X="3.316125579" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_077"><LocationAsmb X="0" Y="-220.642898" Z="-48.915353" /><Collider2Asmb X="3.35975881" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_078"><LocationAsmb X="0" Y="-218.299237" Z="-58.493104" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_079"><LocationAsmb X="0" Y="-215.540031" Z="-67.959511" /><Collider2Asmb X="3.447025273" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_080"><LocationAsmb X="0" Y="-212.370532" Z="-77.296552" /><Collider2Asmb X="3.490658504" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_081"><LocationAsmb X="0" Y="-208.796774" Z="-86.486456" /><Collider2Asmb X="3.534291735" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_082"><LocationAsmb X="0" Y="-204.82556" Z="-95.511727" /><Collider2Asmb X="3.577924967" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_083"><LocationAsmb X="0" Y="-200.464448" Z="-104.355187" /><Collider2Asmb X="3.621558198" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_084"><LocationAsmb X="0" Y="-195.721741" Z="-113" /><Collider2Asmb X="3.665191429" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_085"><LocationAsmb X="0" Y="-190.606467" Z="-121.429711" /><Collider2Asmb X="3.70882466" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_086"><LocationAsmb X="0" Y="-185.128362" Z="-129.628275" /><Collider2Asmb X="3.752457892" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_087"><LocationAsmb X="0" Y="-179.297855" Z="-137.580083" /><Collider2Asmb X="3.796091123" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_088"><LocationAsmb X="0" Y="-173.126044" Z="-145.27" /><Collider2Asmb X="3.839724354" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_089"><LocationAsmb X="0" Y="-166.624678" Z="-152.683387" /><Collider2Asmb X="3.883357586" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_090"><LocationAsmb X="0" Y="-159.806133" Z="-159.806133" /><Collider2Asmb X="3.926990817" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_091"><LocationAsmb X="0" Y="-152.683387" Z="-166.624678" /><Collider2Asmb X="3.970624048" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_092"><LocationAsmb X="0" Y="-145.27" Z="-173.126044" /><Collider2Asmb X="4.01425728" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_093"><LocationAsmb X="0" Y="-137.580083" Z="-179.297855" /><Collider2Asmb X="4.057890511" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_094"><LocationAsmb X="0" Y="-129.628275" Z="-185.128362" /><Collider2Asmb X="4.101523742" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_095"><LocationAsmb X="0" Y="-121.429711" Z="-190.606467" /><Collider2Asmb X="4.145156973" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_096"><LocationAsmb X="0" Y="-113" Z="-195.721741" /><Collider2Asmb X="4.188790205" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_097"><LocationAsmb X="0" Y="-104.355187" Z="-200.464448" /><Collider2Asmb X="4.232423436" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_098"><LocationAsmb X="0" Y="-95.511727" Z="-204.82556" /><Collider2Asmb X="4.276056667" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_099"><LocationAsmb X="0" Y="-86.486456" Z="-208.796774" /><Collider2Asmb X="4.319689899" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_100"><LocationAsmb X="0" Y="-77.296552" Z="-212.370532" /><Collider2Asmb X="4.36332313" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_101"><LocationAsmb X="0" Y="-67.959511" Z="-215.540031" /><Collider2Asmb X="4.406956361" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_102"><LocationAsmb X="0" Y="-58.493104" Z="-218.299237" /><Collider2Asmb X="4.450589593" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_103"><LocationAsmb X="0" Y="-48.915353" Z="-220.642898" /><Collider2Asmb X="4.494222824" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_104"><LocationAsmb X="0" Y="-39.244488" Z="-222.566552" /><Collider2Asmb X="4.537856055" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_105"><LocationAsmb X="0" Y="-29.498919" Z="-224.066539" /><Collider2Asmb X="4.581489286" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_106"><LocationAsmb X="0" Y="-19.697198" Z="-225.140002" /><Collider2Asmb X="4.625122518" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_107"><LocationAsmb X="0" Y="-9.857982" Z="-225.784898" /><Collider2Asmb X="4.668755749" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_108"><LocationAsmb X="0" Y="0" Z="-226" /><Collider2Asmb X="4.71238898" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_109"><LocationAsmb X="0" Y="9.857982" Z="-225.784898" /><Collider2Asmb X="4.756022212" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_110"><LocationAsmb X="0" Y="19.697198" Z="-225.140002" /><Collider2Asmb X="4.799655443" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_111"><LocationAsmb X="0" Y="29.498919" Z="-224.066539" /><Collider2Asmb X="4.843288674" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_112"><LocationAsmb X="0" Y="39.244488" Z="-222.566552" /><Collider2Asmb X="4.886921906" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_113"><LocationAsmb X="0" Y="48.915353" Z="-220.642898" /><Collider2Asmb X="4.930555137" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_114"><LocationAsmb X="0" Y="58.493104" Z="-218.299237" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_115"><LocationAsmb X="0" Y="67.959511" Z="-215.540031" /><Collider2Asmb X="5.017821599" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_116"><LocationAsmb X="0" Y="77.296552" Z="-212.370532" /><Collider2Asmb X="5.061454831" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_117"><LocationAsmb X="0" Y="86.486456" Z="-208.796774" /><Collider2Asmb X="5.105088062" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_118"><LocationAsmb X="0" Y="95.511727" Z="-204.82556" /><Collider2Asmb X="5.148721293" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_119"><LocationAsmb X="0" Y="104.355187" Z="-200.464448" /><Collider2Asmb X="5.192354525" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_120"><LocationAsmb X="0" Y="113" Z="-195.721741" /><Collider2Asmb X="5.235987756" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_121"><LocationAsmb X="0" Y="121.429711" Z="-190.606467" /><Collider2Asmb X="5.279620987" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_122"><LocationAsmb X="0" Y="129.628275" Z="-185.128362" /><Collider2Asmb X="5.323254219" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_123"><LocationAsmb X="0" Y="137.580083" Z="-179.297855" /><Collider2Asmb X="5.36688745" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_124"><LocationAsmb X="0" Y="145.27" Z="-173.126044" /><Collider2Asmb X="5.410520681" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_125"><LocationAsmb X="0" Y="152.683387" Z="-166.624678" /><Collider2Asmb X="5.454153912" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_126"><LocationAsmb X="0" Y="159.806133" Z="-159.806133" /><Collider2Asmb X="5.497787144" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_127"><LocationAsmb X="0" Y="166.624678" Z="-152.683387" /><Collider2Asmb X="5.541420375" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_128"><LocationAsmb X="0" Y="173.126044" Z="-145.27" /><Collider2Asmb X="5.585053606" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_129"><LocationAsmb X="0" Y="179.297855" Z="-137.580083" /><Collider2Asmb X="5.628686838" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_130"><LocationAsmb X="0" Y="185.128362" Z="-129.628275" /><Collider2Asmb X="5.672320069" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_131"><LocationAsmb X="0" Y="190.606467" Z="-121.429711" /><Collider2Asmb X="5.7159533" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_132"><LocationAsmb X="0" Y="195.721741" Z="-113" /><Collider2Asmb X="5.759586532" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_133"><LocationAsmb X="0" Y="200.464448" Z="-104.355187" /><Collider2Asmb X="5.803219763" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_134"><LocationAsmb X="0" Y="204.82556" Z="-95.511727" /><Collider2Asmb X="5.846852994" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_135"><LocationAsmb X="0" Y="208.796774" Z="-86.486456" /><Collider2Asmb X="5.890486225" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_136"><LocationAsmb X="0" Y="212.370532" Z="-77.296552" /><Collider2Asmb X="5.934119457" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_137"><LocationAsmb X="0" Y="215.540031" Z="-67.959511" /><Collider2Asmb X="5.977752688" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_138"><LocationAsmb X="0" Y="218.299237" Z="-58.493104" /><Collider2Asmb X="6.021385919" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_139"><LocationAsmb X="0" Y="220.642898" Z="-48.915353" /><Collider2Asmb X="6.065019151" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_140"><LocationAsmb X="0" Y="222.566552" Z="-39.244488" /><Collider2Asmb X="6.108652382" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_141"><LocationAsmb X="0" Y="224.066539" Z="-29.498919" /><Collider2Asmb X="6.152285613" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_142"><LocationAsmb X="0" Y="225.140002" Z="-19.697198" /><Collider2Asmb X="6.195918845" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+          <Box Key="Floor_143"><LocationAsmb X="0" Y="225.784898" Z="-9.857982" /><Collider2Asmb X="6.239552076" Y="0" Z="0" /><LengthX M="280" /><LengthY M="4" /><LengthZ M="10" /></Box>
+        </Colliders>
+      </Collider>
+      <!-- /gen:Shell -->
+    </Components>
+  </SubPart>
+
+  <SubPart Id="Home2_Subpart_SpokeEnd">
+    <Components>
+      <PartModel Key="Home2_Subpart_SpokeEnd_Model">
+        <Mesh Ref="Home2_SpokeEnd" />
+        <Material Ref="CoreStructuralA_Material" />
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_SpokeEnd_VM" />
+      </MeshView>
+      <!-- gen:SpokeEnd -->
+      <Collider Key="Home2_SpokeEnd_Collider">
+        <Colliders>
+          <Box Key="Spoke_0"><LocationAsmb X="-134" Y="124.5" Z="0" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="10" /><LengthY M="199" /><LengthZ M="10" /></Box>
+          <Box Key="Spoke_1"><LocationAsmb X="-134" Y="62.25" Z="107.820163" /><Collider2Asmb X="1.047197551" Y="0" Z="0" /><LengthX M="10" /><LengthY M="199" /><LengthZ M="10" /></Box>
+          <Box Key="Spoke_2"><LocationAsmb X="-134" Y="-62.25" Z="107.820163" /><Collider2Asmb X="2.094395102" Y="0" Z="0" /><LengthX M="10" /><LengthY M="199" /><LengthZ M="10" /></Box>
+          <Box Key="Spoke_3"><LocationAsmb X="-134" Y="-124.5" Z="0" /><Collider2Asmb X="3.141592654" Y="0" Z="0" /><LengthX M="10" /><LengthY M="199" /><LengthZ M="10" /></Box>
+          <Box Key="Spoke_4"><LocationAsmb X="-134" Y="-62.25" Z="-107.820163" /><Collider2Asmb X="4.188790205" Y="0" Z="0" /><LengthX M="10" /><LengthY M="199" /><LengthZ M="10" /></Box>
+          <Box Key="Spoke_5"><LocationAsmb X="-134" Y="62.25" Z="-107.820163" /><Collider2Asmb X="5.235987756" Y="0" Z="0" /><LengthX M="10" /><LengthY M="199" /><LengthZ M="10" /></Box>
+          <Cylinder Key="Hub"><LocationAsmb X="-134" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="1.570796327" /><LengthY M="12" /><Radius M="25" /></Cylinder>
+        </Colliders>
+      </Collider>
+      <!-- /gen:SpokeEnd -->
+    </Components>
+  </SubPart>
+
+  <SubPart Id="Home2_Subpart_OpenRing">
+    <Components>
+      <PartModel Key="Home2_Subpart_OpenRing_Model">
+        <Mesh Ref="Home2_OpenRing" />
+        <Material Ref="CoreStructuralA_Material" />
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_OpenRing_VM" />
+      </MeshView>
+      <!-- gen:OpenRing -->
+      <Collider Key="Home2_OpenRing_Collider">
+        <Colliders>
+          <Box Key="Lip_00"><LocationAsmb X="139" Y="222.5" Z="0" /><Collider2Asmb X="0" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_01"><LocationAsmb X="139" Y="220.596482" Z="29.042078" /><Collider2Asmb X="0.130899694" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_02"><LocationAsmb X="139" Y="214.918496" Z="57.587238" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_03"><LocationAsmb X="139" Y="205.563196" Z="85.147064" /><Collider2Asmb X="0.392699082" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_04"><LocationAsmb X="139" Y="192.690652" Z="111.25" /><Collider2Asmb X="0.523598776" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_05"><LocationAsmb X="139" Y="176.521118" Z="135.449418" /><Collider2Asmb X="0.654498469" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_06"><LocationAsmb X="139" Y="157.331259" Z="157.331259" /><Collider2Asmb X="0.785398163" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_07"><LocationAsmb X="139" Y="135.449418" Z="176.521118" /><Collider2Asmb X="0.916297857" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_08"><LocationAsmb X="139" Y="111.25" Z="192.690652" /><Collider2Asmb X="1.047197551" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_09"><LocationAsmb X="139" Y="85.147064" Z="205.563196" /><Collider2Asmb X="1.178097245" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_10"><LocationAsmb X="139" Y="57.587238" Z="214.918496" /><Collider2Asmb X="1.308996939" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_11"><LocationAsmb X="139" Y="29.042078" Z="220.596482" /><Collider2Asmb X="1.439896633" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_12"><LocationAsmb X="139" Y="0" Z="222.5" /><Collider2Asmb X="1.570796327" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_13"><LocationAsmb X="139" Y="-29.042078" Z="220.596482" /><Collider2Asmb X="1.701696021" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_14"><LocationAsmb X="139" Y="-57.587238" Z="214.918496" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_15"><LocationAsmb X="139" Y="-85.147064" Z="205.563196" /><Collider2Asmb X="1.963495408" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_16"><LocationAsmb X="139" Y="-111.25" Z="192.690652" /><Collider2Asmb X="2.094395102" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_17"><LocationAsmb X="139" Y="-135.449418" Z="176.521118" /><Collider2Asmb X="2.225294796" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_18"><LocationAsmb X="139" Y="-157.331259" Z="157.331259" /><Collider2Asmb X="2.35619449" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_19"><LocationAsmb X="139" Y="-176.521118" Z="135.449418" /><Collider2Asmb X="2.487094184" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_20"><LocationAsmb X="139" Y="-192.690652" Z="111.25" /><Collider2Asmb X="2.617993878" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_21"><LocationAsmb X="139" Y="-205.563196" Z="85.147064" /><Collider2Asmb X="2.748893572" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_22"><LocationAsmb X="139" Y="-214.918496" Z="57.587238" /><Collider2Asmb X="2.879793266" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_23"><LocationAsmb X="139" Y="-220.596482" Z="29.042078" /><Collider2Asmb X="3.01069296" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_24"><LocationAsmb X="139" Y="-222.5" Z="0" /><Collider2Asmb X="3.141592654" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_25"><LocationAsmb X="139" Y="-220.596482" Z="-29.042078" /><Collider2Asmb X="3.272492347" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_26"><LocationAsmb X="139" Y="-214.918496" Z="-57.587238" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_27"><LocationAsmb X="139" Y="-205.563196" Z="-85.147064" /><Collider2Asmb X="3.534291735" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_28"><LocationAsmb X="139" Y="-192.690652" Z="-111.25" /><Collider2Asmb X="3.665191429" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_29"><LocationAsmb X="139" Y="-176.521118" Z="-135.449418" /><Collider2Asmb X="3.796091123" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_30"><LocationAsmb X="139" Y="-157.331259" Z="-157.331259" /><Collider2Asmb X="3.926990817" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_31"><LocationAsmb X="139" Y="-135.449418" Z="-176.521118" /><Collider2Asmb X="4.057890511" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_32"><LocationAsmb X="139" Y="-111.25" Z="-192.690652" /><Collider2Asmb X="4.188790205" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_33"><LocationAsmb X="139" Y="-85.147064" Z="-205.563196" /><Collider2Asmb X="4.319689899" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_34"><LocationAsmb X="139" Y="-57.587238" Z="-214.918496" /><Collider2Asmb X="4.450589593" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_35"><LocationAsmb X="139" Y="-29.042078" Z="-220.596482" /><Collider2Asmb X="4.581489286" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_36"><LocationAsmb X="139" Y="0" Z="-222.5" /><Collider2Asmb X="4.71238898" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_37"><LocationAsmb X="139" Y="29.042078" Z="-220.596482" /><Collider2Asmb X="4.843288674" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_38"><LocationAsmb X="139" Y="57.587238" Z="-214.918496" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_39"><LocationAsmb X="139" Y="85.147064" Z="-205.563196" /><Collider2Asmb X="5.105088062" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_40"><LocationAsmb X="139" Y="111.25" Z="-192.690652" /><Collider2Asmb X="5.235987756" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_41"><LocationAsmb X="139" Y="135.449418" Z="-176.521118" /><Collider2Asmb X="5.36688745" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_42"><LocationAsmb X="139" Y="157.331259" Z="-157.331259" /><Collider2Asmb X="5.497787144" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_43"><LocationAsmb X="139" Y="176.521118" Z="-135.449418" /><Collider2Asmb X="5.628686838" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_44"><LocationAsmb X="139" Y="192.690652" Z="-111.25" /><Collider2Asmb X="5.759586532" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_45"><LocationAsmb X="139" Y="205.563196" Z="-85.147064" /><Collider2Asmb X="5.890486225" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_46"><LocationAsmb X="139" Y="214.918496" Z="-57.587238" /><Collider2Asmb X="6.021385919" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+          <Box Key="Lip_47"><LocationAsmb X="139" Y="220.596482" Z="-29.042078" /><Collider2Asmb X="6.152285613" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
+        </Colliders>
+      </Collider>
+      <!-- /gen:OpenRing -->
+    </Components>
+  </SubPart>
+
+  <Part Id="Home2_Prefab_Drum" DisplayName="HOME2 Drum" CrashTolerance="3000000">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Shell" Ref="Home2_Subpart_Shell"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpokeEnd" Ref="Home2_Subpart_SpokeEnd"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="OpenRing" Ref="Home2_Subpart_OpenRing"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <!-- Index 0, facing out along -X. -->
+      <Connector Key="HubOuter"><Transform><Position X="-140" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.1416" /></Transform></Connector>
+      <!-- Index 1, facing in along +X. -->
+      <Connector Key="HubInner"><Transform><Position X="-128" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <!-- gen:Mass -->
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="626522000" />
+        <MassSpecificInertia Ixx="49182.2" Iyy="31862.7" Izz="31862.7" />
+      </CustomMass>
+      <!-- /gen:Mass -->
+    </InertMasses>
+    <Components>
+      <Control />
+    </Components>
+  </Part>
+</Assets>

@@ -1,0 +1,8 @@
+name = "home2"
+description = "A spinning O'Neill cylinder in orbit, with things at rest inside it under any time warp"
+version = "0.1.0"
+author = "meow sci"
+assets = [ "Home2.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.Home2"
