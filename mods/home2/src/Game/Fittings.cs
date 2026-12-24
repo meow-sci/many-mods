@@ -64,6 +64,11 @@ internal static class Fittings
             if (drum.IsDisposed || !DrumIndex.TryGet(drum, out DrumInfo info)) continue;
             if (!States.TryGetValue(info.Part, out State? state)) States.Add(info.Part, state = Find(info.Part, dims));
             state.Table.Put(new double3(-dims.SpokeOuterX, 0, 0), About(SledControl.TableDeg(info.Part, now)));
+            foreach (ElevatorCabin cabin in ElevatorCabin.All(dims))
+                if (cabin.Index < state.Cabins.Length)
+                    state.Cabins[cabin.Index].Put(
+                        new CabinPoint(0, 0, cabin.Side * (dims.Elevators.NearM + dims.Elevators.FarM) / 2.0)
+                            .InDrum(dims, cabin.AngleDeg, ElevatorControl.CornerM(info, cabin.Index, now)).ToDouble3(), About(cabin.AngleDeg + 180.0));
             ShowHeads(state, drum, dims);
             ShowStrips(state, dims, now);
             ShowRoadLights(state, drum, dims, now);

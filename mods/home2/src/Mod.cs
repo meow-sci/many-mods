@@ -92,6 +92,7 @@ public sealed class Mod
         SpinControl.Clear();
         BalanceControl.Reset();
         Fittings.Reset();
+        ElevatorControl.Reset();
         Daylight.Reset();
         SledControl.Reset();
         Trace.Clear();

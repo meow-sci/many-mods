@@ -72,12 +72,14 @@ internal static partial class AgentCommands
     }
 
     [AgentCommand("home2.launch", Summary = "Puts a turning drum into a circular orbit without the editor, its axis along the orbit's normal, and takes control of it.",
-        Params = ["body:string - default: the home body", "altitudeKm:number - default 800; raised to the lowest safe one", "rpm:number - default 2"])]
+        Params = ["body:string - default: the home body", "altitudeKm:number - default 800; raised to the lowest safe one", "rpm:number - default 2",
+            "sleds:bool - with its five docking sleds, as from the window; default false"])]
     internal static string Launch(string parameters)
     {
         using var p = Parse(parameters);
         DrumSpawner.Launched launched = DrumSpawner.Launch(Text(p.RootElement, "body"), Number(p.RootElement, "altitudeKm") ?? DrumSpawner.DefaultAltitudeKm,
             Number(p.RootElement, "rpm") ?? Mod.Dims?.NominalRpm ?? 0.0);
+        if (Flag(p.RootElement, "sleds") == true) SledControl.Equip(launched.Drum);
         return new JsonObject
         {
             ["id"] = launched.Drum.Id,
@@ -193,6 +195,21 @@ internal static partial class AgentCommands
         if (Text(e, "id") is { } id) SledControl.Order(drum, sled = FindSled(drum, id).Part, place);
         else sled = SledControl.SledOf(SledControl.Add(drum, place, Flag(e, "lock") ?? true))!;
         return Describe(FindSled(drum, sled.InstanceId.ToString())).ToJsonString();
+    }
+
+    [AgentCommand("home2.elevator", Summary = "Sends an elevator of the drum's docking end up to the deck or down to the floor with all who stand in it. home2.state lists them.",
+        Params = ["cabin:string! - 1a, 1b to 4b: the spoke and its side", "up:bool! - to the deck, or down to the floor", "drum:string - default the first drum"])]
+    internal static string Elevator(string parameters)
+    {
+        using var p = Parse(parameters);
+        JsonElement e = p.RootElement;
+        Vehicle drum = FindDrum(Text(e, "drum"));
+        CabinView[] all = [.. ElevatorControl.Views(drum)];
+        string name = Text(e, "cabin") ?? throw new ArgumentException("cabin is required");
+        int at = Array.FindIndex(all, c => c.Cabin.Name == name);
+        if (at < 0) throw new ArgumentException($"cabin: '{name}' is not one of {string.Join(", ", all.Select(c => c.Cabin.Name))}");
+        int riders = ElevatorControl.Send(drum, at, Flag(e, "up") ?? throw new ArgumentException("up is required"));
+        return new JsonObject { ["riders"] = riders, ["seconds"] = ElevatorControl.Views(drum).ElementAt(at).SecondsLeft }.ToJsonString();
     }
 
     [AgentCommand("home2.inside", Summary = "How a body moves in the drum: place in the drum's frame, height of its centre over the floor, gap under its bounding box, "
@@ -524,6 +541,10 @@ internal static partial class AgentCommands
             ["docked"] = (info?.Docked.Count ?? 0) - SledControl.Views(drum).Count(s => s.IsLocked && !Docking.PortOf(s.Part).Docked),
             ["sleds"] = new JsonArray([.. SledControl.Views(drum).Select(Describe)]),
             ["sledOrders"] = new JsonArray([.. SledControl.Work(drum).Orders.Select(o => (JsonNode)$"{o.Sled.InstanceId} to {o.Goal.Id}")]),
+            ["elevators"] = new JsonArray([.. ElevatorControl.Views(drum).Select(c => (JsonNode)new JsonObject
+            {
+                ["cabin"] = c.Cabin.Name, ["floorM"] = c.FloorM, ["moving"] = c.IsMoving, ["riders"] = c.Riders, ["secondsLeft"] = c.SecondsLeft,
+            })]),
             ["sledProblem"] = SledControl.Work(drum).Problem,
             ["tableDeg"] = info == null ? null : SledControl.TableDeg(info.Part, Universe.GetElapsedSeconds()),
             ["roadLights"] = info == null ? null : Fittings.RoadLightsOf(info).Lit,

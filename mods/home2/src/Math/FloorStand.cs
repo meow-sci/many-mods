@@ -18,6 +18,24 @@ internal static class FloorStand
         return height > 0.0 && height <= boundingRadius + ReachM;
     }
 
+    /// <summary>Over the drum's end, m: this far out a kitten is judged by the deck.</summary>
+    public const double NearDeckM = 10.0;
+
+    /// <summary>
+    /// The outer faces of the spokes and hubs, where magnetic boots hold: whether a place is over one of them, away from the drum's floor.
+    /// </summary>
+    /// <param name="height">Out from the face, m.</param>
+    public static bool IsOverDeck(DrumDims dims, Vec3 centre, out double height)
+    {
+        height = Math.Abs(centre.X) - dims.SpokeOuterX;
+        if (!(height > 0.0 && height < NearDeckM)) return false;
+        Cylindrical at = DrumFrame.ToCylindrical(centre);
+        if (at.Radius <= dims.HubRadiusM) return true;
+        if (at.Radius > dims.FloorRadiusM - NearDeckM) return false;
+        double off = Math.IEEERemainder(at.Angle - dims.SpokePhaseDeg * Math.PI / 180.0, 2.0 * Math.PI / dims.SpokeCount);
+        return Math.Abs(at.Radius * Math.Sin(off)) <= dims.SpokeWidthM / 2.0;
+    }
+
     /// <summary>
     /// How much a flying kitten's view has the floor's up and not the planet's: 1 to halfway to the axis, from there less and less, 0
     /// round the axis, where there is no up. Its jetpack turns it as the camera is, so a sudden change would turn it over.

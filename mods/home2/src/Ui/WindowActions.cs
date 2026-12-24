@@ -42,6 +42,7 @@ internal static class WindowActions
         double now = Universe.GetElapsedSeconds();
         if (now >= _launchedAt && now < _launchedAt + 1.0) throw new InvalidOperationException("The last drum is still in the way: let time run a second");
         DrumSpawner.Launched launched = DrumSpawner.Launch(body, altitudeKm, rpm);
+        SledControl.Equip(launched.Drum);
         _launchedAt = now;
         StatusFeed.WantedDrum = launched.Drum.Id;
         return Text($"{launched.Drum.Id} is in orbit at {launched.AltitudeM / 1000.0:0} km");
@@ -69,6 +70,66 @@ internal static class WindowActions
     });
 
     public static void DeleteDrum(string id) => Run("drum", () => Remove(id));
+
+    // ---- docks and lights ---------------------------------------------------------------------------
+
+    public static void SendSled(string drum, string sled, string place) => Run("docks", () =>
+    {
+        Vehicle found = FindDrum(drum);
+        SledView view = SledControl.Views(found).FirstOrDefault(s => s.Part.InstanceId.ToString(CultureInfo.InvariantCulture) == sled) ?? throw new ArgumentException("That sled is gone");
+        SledControl.Order(found, view.Part, Mod.Dims!.Sleds.Place(place));
+        return place == "hub" ? "The sled goes to the hub" : $"The sled goes to {place}";
+    });
+
+    public static void NewSled(string drum, string place) => Run("docks", () =>
+    {
+        SledControl.Add(FindDrum(drum), Mod.Dims!.Sleds.Place(place), lockIt: true);
+        return $"A new sled stands at {place}";
+    });
+
+    public static void StopSleds(string drum) => Run("docks", () =>
+    {
+        SledControl.Cancel(FindDrum(drum));
+        return "The rest is forgotten";
+    });
+
+    public static void Elevator(string drum, int cabin, bool up) => Run("elevators", () =>
+    {
+        int riders = ElevatorControl.Send(FindDrum(drum), cabin, up);
+        return $"The elevator goes {(up ? "up" : "down")} {(riders == 0 ? "empty" : $"with {riders}")}";
+    });
+
+    public static void DayLength(double minutes) => Run("day", () =>
+    {
+        Daylight.Cycle = Daylight.Cycle.WithPeriod(minutes * 60.0, Universe.GetElapsedSeconds());
+        return Text($"One day lasts {minutes:0} min");
+    });
+
+    public static void Brightness(double share) => Run("day", () =>
+    {
+        Daylight.Brightness = share;
+        return Text($"The light bar shines at {share:0%}");
+    });
+
+    /// <summary>Turns the light bar so that it is this hour where the player is.</summary>
+    public static void MakeIt(string drum, double hour) => Run("day", () =>
+    {
+        double now = Universe.GetElapsedSeconds();
+        Daylight.Cycle = Daylight.Cycle.WithNoonAt(StatusFeed.AngleHere(FindDrum(drum)) + (hour - 12.0) * 15.0, now);
+        return Text($"It is {hour:00}:00 here");
+    });
+
+    public static void Searchlight(string id, bool on) => Run("lights", () =>
+    {
+        Spotlights.Switch(Find(id), on);
+        return on ? $"A searchlight follows {id}" : $"No searchlight on {id}";
+    });
+
+    public static void SearchlightsOff() => Run("lights", () =>
+    {
+        Spotlights.Clear();
+        return "The searchlights are off";
+    });
 
     // ---- things inside ------------------------------------------------------------------------------
 

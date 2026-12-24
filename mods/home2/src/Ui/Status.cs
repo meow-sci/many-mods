@@ -16,6 +16,24 @@ internal sealed record BodyLine(string Id, ParkPhase Phase, LandingKind Kind, bo
 /// <summary>One drum, as the window shows it.</summary>
 internal sealed record DrumLine(string Id, double Rpm, double MaxRpm, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble, BalanceView? Balance);
 
+/// <summary>A docking sled. <paramref name="Id"/> is that of its part, <paramref name="Place"/> the nearest.</summary>
+internal sealed record SledLine(string Id, string Place, double RadiusM, double AngleDeg, bool IsLocked, bool HasShip);
+
+/// <summary>The docking end of the drum the window is about.</summary>
+internal sealed record DockLine(IReadOnlyList<SledLine> Sleds, double TableDeg, bool IsBusy, string Work, string? Problem, IReadOnlyList<CabinView> Cabins)
+{
+    public static readonly DockLine None = new([], 0.0, false, "-", null, []);
+}
+
+/// <summary>Something in the drum that a searchlight can follow.</summary>
+internal sealed record LitLine(string Id, bool IsWanted, bool IsLit);
+
+/// <summary>The time of day where the player is, and the searchlights.</summary>
+internal sealed record LightLine(string Hour, IReadOnlyList<LitLine> Bodies)
+{
+    public static readonly LightLine None = new("-", []);
+}
+
 /// <summary>A body a drum can be put round. Lengths in metres.</summary>
 internal sealed record OrbitBody(string Id, double Mu, double MeanRadius, double AirHeight);
 
@@ -27,9 +45,9 @@ internal sealed record WarpLine(string Requested, string Achieved, bool Slowed, 
 
 /// <summary>Everything the window shows, built at the simulation point and read by the window. Never changed once made.</summary>
 internal sealed record Status(IReadOnlyList<OrbitBody> OrbitBodies, int HomeBody, IReadOnlyList<DrumLine> Drums, int Drum,
-    IReadOnlyList<BodyLine> Bodies, int Parked, int Resting, int Awake, WarpLine Warp)
+    IReadOnlyList<BodyLine> Bodies, int Parked, int Resting, int Awake, WarpLine Warp, DockLine Docks, LightLine Lights)
 {
-    public static readonly Status Empty = new([], 0, [], -1, [], 0, 0, 0, WarpLine.None);
+    public static readonly Status Empty = new([], 0, [], -1, [], 0, 0, 0, WarpLine.None, DockLine.None, LightLine.None);
 
     public DrumLine? Current => Drum >= 0 && Drum < Drums.Count ? Drums[Drum] : null;
 }
@@ -97,8 +115,37 @@ internal static class StatusFeed
             }
         if (warpDue) FinishWarp(now, loose);
         FindOrbitBodies();
-        Now = new Status(_orbitBodies, _homeBody, drums.Select(Line).ToList(), index, bodies, parked, resting, awake, _warp);
+        Now = new Status(_orbitBodies, _homeBody, drums.Select(Line).ToList(), index, bodies, parked, resting, awake, _warp,
+            drum == null ? DockLine.None : Docks(drum), drum == null ? LightLine.None : Lights(drum));
     }
+
+    private static DockLine Docks(Vehicle drum)
+    {
+        if (!DrumIndex.TryGet(drum, out DrumInfo info)) return DockLine.None;
+        SledSystem system = Mod.Dims!.Sleds;
+        List<SledView> sleds = [.. SledControl.Views(drum)];
+        var (orders, problem) = SledControl.Work(drum);
+        double left = sleds.Count == 0 ? 0.0 : sleds.Max(s => s.SecondsLeft);
+        string work = orders.Count == 0 && left <= 0.0 ? "Nothing"
+            : (orders.Count > 0 ? $"To {(orders[0].Goal.IsHub ? "the hub" : orders[0].Goal.Id)}" : "Last run")
+              + (left > 0.0 ? Text($", this run {left:0} s") : "") + (orders.Count > 1 ? $", {orders.Count - 1} more" : "");
+        return new DockLine([.. sleds.Select(s => new SledLine(s.Part.InstanceId.ToString(CultureInfo.InvariantCulture), system.Nearest(s.Pose).Place.Id,
+                s.Pose.RadiusM, s.Pose.AngleDeg, s.IsLocked, Docking.PortOf(s.Part).Docked))],
+            SledControl.TableDeg(info.Part, Universe.GetElapsedSeconds()), orders.Count > 0, work, problem, [.. ElevatorControl.Views(drum)]);
+    }
+
+    private static LightLine Lights(Vehicle drum)
+    {
+        double hour = Daylight.Cycle.HourAt(AngleHere(drum), Universe.GetElapsedSeconds());
+        HashSet<Vehicle> lit = [.. Spotlights.Lit.Where(l => l.Drum == drum).Select(l => l.Target)], waiting = [.. Spotlights.WaitingIn(drum)];
+        return new LightLine(Text($"{(int)hour:00}:{(int)(hour % 1.0 * 60.0):00}"),
+            [.. InsideSpawner.LooseIn(drum).OrderBy(v => v.Id, StringComparer.Ordinal).Select(v => new LitLine(v.Id, lit.Contains(v) || waiting.Contains(v), lit.Contains(v)))]);
+    }
+
+    /// <summary>Round the axis: where the craft under control is, or at the first spoke.</summary>
+    public static double AngleHere(Vehicle drum)
+        => Program.ControlledVehicle is { IsDisposed: false } mine && mine != drum && InsideSpawner.LooseIn(drum).Contains(mine)
+            ? Readout.Of(mine, drum).AngleDeg : Mod.Dims!.SpokePhaseDeg;
 
     private static BodyLine Line(Vehicle body, Vehicle drum, ParkPhase phase, bool near)
     {

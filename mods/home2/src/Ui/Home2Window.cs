@@ -12,14 +12,14 @@ namespace MeowSci.Home2.Ui;
 
 /// <summary>
 /// The window opened from the Mods menu, in the game's console style (shared/ConsoleUi), signature MSC-HOM. Four tabs:
-/// Inside (spawn, pop up, what is there), Drum (launch one, spin it), Balance (its counterweights) and Warp. It draws <see cref="StatusFeed.Now"/> and
+/// Inside (spawn, pop up, what is there), Docks (sleds and elevators), Lights (day and searchlights), Drum (launch one, spin it), Balance (its counterweights) and Warp. It draws <see cref="StatusFeed.Now"/> and
 /// queues <see cref="WindowActions"/>; it reads and changes no game state itself.
 /// </summary>
 internal sealed partial class Home2Window
 {
     internal const string Signature = "MSC-HOM";
 
-    internal static readonly string[] TabNames = ["Inside", "Drum", "Balance", "Warp"];
+    internal static readonly string[] TabNames = ["Inside", "Docks", "Lights", "Drum", "Balance", "Warp"];
 
     private const long OutcomeMilliseconds = 8000;
 
@@ -27,7 +27,7 @@ internal sealed partial class Home2Window
 
     private readonly ConsoleWindowFit _fit = new() { MinHeightEm = 14f };
     private int _tab;
-    private (int Tab, bool Drum, bool Several, string? Failure, bool Notice, bool Debug) _shape;
+    private (int Tab, bool Drum, bool Several, string? Failure, bool Notice, bool Debug, int Rows) _shape;
     private bool _notice, _debug;
 
     public bool Visible { get; private set; }
@@ -81,8 +81,10 @@ internal sealed partial class Home2Window
                 ConsoleUi.Gap();
                 if (Mod.StartupError is { } error) ConsoleUi.Error("HOME2 did not start: " + error);
                 else if (_tab == 0) DrawInside(status);
-                else if (_tab == 1) DrawDrum(status);
-                else if (_tab == 2) DrawBalance(status);
+                else if (_tab == 1) DrawDocks(status);
+                else if (_tab == 2) DrawLights(status);
+                else if (_tab == 3) DrawDrum(status);
+                else if (_tab == 4) DrawBalance(status);
                 else DrawWarp(status);
                 _fit.MeasureBody();
             }
@@ -104,7 +106,8 @@ internal sealed partial class Home2Window
     /// <summary>Asks for a new height when there is more or less to show than in the last frame.</summary>
     private void FitShape(Status status)
     {
-        var shape = (_tab, status.Current != null, status.Drums.Count > 1, WindowActions.Last is { IsError: true } last ? last.Text : null, _notice, _debug);
+        var shape = (_tab, status.Current != null, status.Drums.Count > 1, WindowActions.Last is { IsError: true } last ? last.Text : null, _notice, _debug,
+            _tab == 1 ? (status.Docks.Problem != null ? 1 : 0) : _tab == 2 ? status.Lights.Bodies.Count : 0);
         if (shape != _shape) _fit.Request();
         _shape = shape;
     }

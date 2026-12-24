@@ -55,10 +55,14 @@ internal static class SledControl
 
     private static readonly ConditionalWeakTable<Part, State> States = [];
     private static readonly ConditionalWeakTable<Part, Yard> Yards = [];
+
+    /// <summary>Drums just launched that still wait for their sleds.</summary>
+    private static readonly HashSet<Vehicle> Bare = [];
     private static readonly ConcurrentDictionary<Vehicle, HeldSled> Held = new();
 
     public static void Reset()
     {
+        Bare.Clear();
         States.Clear();
         Yards.Clear();
         Held.Clear();
@@ -106,6 +110,7 @@ internal static class SledControl
         foreach (Vehicle craft in Held.Keys)
             if (craft.IsDisposed || SledOf(craft) == null) Held.TryRemove(craft, out _);
         if (DrumIndex.IsEmpty || Mod.Dims?.Sleds is not { } system) return;
+        EquipNew();
         double now = Universe.GetElapsedSeconds();
         foreach (Vehicle drum in new List<Vehicle>(DrumIndex.Vehicles))
         {
@@ -194,6 +199,21 @@ internal static class SledControl
     }
 
     private static string Name(Part sled) => sled.InstanceId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Gives a new drum its sleds, as soon as it can hold them: one in the middle, one waiting on each spoke.</summary>
+    public static void Equip(Vehicle drum) => Bare.Add(drum);
+
+    private static void EquipNew()
+    {
+        foreach (Vehicle drum in new List<Vehicle>(Bare))
+        {
+            if (!drum.IsDisposed && (InsideSpawner.Worker(drum).Bubble == null || !DrumIndex.TryGet(drum, out _))) continue;
+            Bare.Remove(drum);
+            if (drum.IsDisposed) continue;
+            foreach (SledPlace place in Mod.Dims!.Sleds.Places)
+                if (place.IsHub || place.Id.EndsWith("near", StringComparison.Ordinal)) Add(drum, place, lockIt: true);
+        }
+    }
 
     /// <summary>Makes a sled at a place, held there and not yet locked.</summary>
     public static Vehicle Add(Vehicle drum, SledPlace place, bool lockIt)
