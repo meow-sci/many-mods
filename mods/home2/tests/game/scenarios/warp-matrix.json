@@ -1,6 +1,6 @@
 {
   "name": "warp-matrix",
-  "description": "Time warp reached with the drum alone (a), a probe core floating at its centre (b), one resting on the floor under stock physics (c) and the same one parked (d), at 10 to 10000x and the game's top speeds. bStock is b with the game's own pair test. Needs a fresh launch of the game, and leaves its clock centuries on. About 3 minutes; the numbers are in the log lines of report.json.",
+  "description": "Time warp reached with the drum alone (a), a probe core floating halfway to the floor (b), one resting on the floor under stock physics (c) and the same one parked (d), at 10 to 10000x and the game's top speeds. bStock is b with the game's own pair test. Needs a fresh launch of the game, and leaves its clock centuries on. About 3 minutes; the numbers are in the log lines of report.json.",
   "steps": [
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "ui.set", "params": {"visible": false}},
@@ -42,7 +42,7 @@
     {"expect": {"path": "a10000.fraction", "min": 0.95}},
     {"log": "a10000: asked ${a10000.requested}, got ${a10000.achieved} (${a10000.fraction}); per frame ${a10000.substepsPerFrame} sub-steps, ${a10000.solverStepsPerFrame} solver steps, ${a10000.solverMsPerFrame} ms; main limit ${a10000.mainLimit}"},
     {"call": "time.set", "params": {"speed": 1}},
-    {"call": "home2.spawn", "params": {"where": "axis-centre"}, "save": "b"},
+    {"call": "home2.spawn", "params": {"where": "halfway", "motion": "inertial"}, "save": "b"},
     {"call": "time.advance", "params": {"seconds": 2}},
     {"call": "home2.measureWarp", "params": {"speed": 10, "seconds": 3, "warmUp": 1.5}},
     {"call": "bridge.wait", "params": {"seconds": 4.8}},
