@@ -9,7 +9,7 @@ namespace Home2.Tests;
 internal static class Program
 {
     private const double Deg = Math.PI / 180.0;
-    private static readonly DrumDims Dims = DrumDims.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-dims.json")));
+    internal static readonly DrumDims Dims = DrumDims.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-dims.json")));
     private static readonly double Omega = DrumDims.RpmToOmega(Dims.NominalRpm);
 
     private static readonly (string Name, Action Run)[] Checks =
@@ -44,7 +44,7 @@ internal static class Program
         .. SledChecks.All, .. DayChecks.All, .. TurnChecks.All,
         .. BalanceChecks.All,
         .. CameraChecks.All,
-        .. SpotlightChecks.All,
+        .. SpotlightChecks.All, .. FloorLightChecks.All,
         ("a spin change comes at once or evenly over its time, and ends on the target", SpinPlans),
         ("a rate the game rounded in a save is told from any other, and the one meant comes back", SavedRates),
     ];
