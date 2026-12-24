@@ -344,7 +344,7 @@
       "save": "w"
     },
     {
-      "log": "faults ${w.faults} ${w.lastFault} hits ${w.hits}"
+      "log": "faults ${w.faults} ${w.lastFault}"
     },
     {
       "expect": {
