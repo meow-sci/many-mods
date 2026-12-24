@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <File Id="OutOfOptions_Foldpaw_Source" Path="Assets/Projector.glb" />
+  <GltfFile Id="OutOfOptions_Foldpaw_Projector">
+    <Source Ref="OutOfOptions_Foldpaw_Source" />
+    <Materials>
+      <Material Index="0" AssetId="OutOfOptions_Foldpaw_Pink" />
+    </Materials>
+  </GltfFile>
+  <Texture Id="OutOfOptions_Foldpaw_ORM" Path="Assets/ORM.png" Category="Default" />
+  <Texture Id="OutOfOptions_Foldpaw_PinkDiffuse" Path="Assets/Pink.png" Category="Default" />
+  <Texture Id="OutOfOptions_Foldpaw_PinkEmission" Path="Assets/PinkEmission.png" Category="Default" />
+  <Texture Id="OutOfOptions_Foldpaw_YellowDiffuse" Path="Assets/Yellow.png" Category="Default" />
+  <Texture Id="OutOfOptions_Foldpaw_YellowEmission" Path="Assets/YellowEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Foldpaw_Pink">
+    <Diffuse Ref="OutOfOptions_Foldpaw_PinkDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
+    <Emissive Ref="OutOfOptions_Foldpaw_PinkEmission" />
+  </PbrMaterial>
+  <PbrMaterial Id="OutOfOptions_Foldpaw_Yellow">
+    <Diffuse Ref="OutOfOptions_Foldpaw_YellowDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
+    <Emissive Ref="OutOfOptions_Foldpaw_YellowEmission" />
+  </PbrMaterial>
+</Assets>

@@ -1,0 +1,69 @@
+---
+type: Touchpoint Map
+title: Foldpaw game touchpoints
+description: EVA gate placement, native solver handoff, arm animation and depth-tested secondary-camera projection.
+tags: [ksa, upgrade, foldpaw, kittens, rendering, physics, viewports, camera, lifecycle, input]
+resource: ../../../mods/foldpaw/
+verified_build: 2026.12.16.6121
+verified_how: [compile, in-game]
+status: stable
+---
+
+# Summary
+
+Foldpaw moves the controlled EVA kitten between terrain-fixed gates and composites two KSA camera images into the main view. The riskiest dependency is sampling the secondary color image during the opaque pass. A changed image layout can cause a GPU error. Managed setup errors are logged, and an unavailable pipeline falls back to a HUD quad.
+
+# Fast path
+
+Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release --no-build --project mods/foldpaw/tests/core` and `python mods/foldpaw/tools/projector.py --check`. Follow [game tests](../../../mods/foldpaw/docs/game-tests.md) on one instance.
+
+# Touchpoints
+
+## Frame lifecycle and input
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, Universe.CurrentSystem | lifecycle | StarMap.API, KSA/Program.cs | silent-inert | medium |
+| src/Mod.cs | Program.OnFrameViewports, Universe.DeserializeSave(UniverseData), Program.Dispose before device shutdown | harmony-prefix | KSA/Program.cs, Universe.cs | patch-install | high |
+| src/Sight.cs | ImGui IO capture, P/O and mouse buttons, Program.IsModalOpen, CursorTarget.IsHitTestViewport, Cursor.ToViewportLocal, Camera.ScreenToEgoRay, EgoToScreen, FramebufferSize | imgui | Brutal.ImGuiApi/ImGui.cs, KSA/{Cursor,CursorTarget,Camera}.cs | wrong-draw | medium |
+| src/Placement.cs | Celestial.MeanRadius, GetTerrainHeightFromDirCcf, GetPositionCce, GetCce2Ccf | typed-call | KSA/{Celestial,CelestialTerrain}.cs | wrong-draw | medium |
+| src/Commands.cs | Universe.CurrentSystem.All, EnsureHabitatZones, Seats, AssignedKittenHash, EVADoor.PerformEvaForSeat, BaseCamera.SetFollow | typed-call | KSA/{EVADoor,PartTree,Camera}.cs | silent-inert | medium |
+
+## Vehicle solvers and workers
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| src/Mod.cs | Universe.ApplyVehicleSolvers before next dispatch | harmony-postfix | KSA/Program.cs PrepareFrame, Universe.cs | silent-inert | high |
+| src/Traversal.cs | KittenEva.HasPhysicsBubble, BubbleOrigin.BubFrame/Parent, LocomotionState.Mode, GetPhysicsStatesMutable, GetStatesCcf, GetPositionBub, GetVelocityBub, Origin, KinematicStates, ComputeOrbit, SetFlightPlan, Props.SetOnRails, UpdatePerFrameData | typed-call | KSA/{Vehicle,KittenEva,PhysicsStates,FlightPlan}.cs | silent-inert | high |
+| src/Traversal.cs | Vehicle._threadWorkerUpdateState, set_Body2Cce, set_BodyRates, VehicleUpdateState.KittenSurfaceVelocity, LocomotionState.FacingDirPhys/UprightDirPhys | field-injector | KSA/{Vehicle,VehicleUpdateState,KittenLocomotion}.cs | silent-inert | high |
+| src/Traversal.cs | OrbitController.GetFrame2Ecl(IFollowable, CameraReferenceFrame), _prevViewAzimuth, _prevViewElevation, View, Azimuth, Elevation, Camera.WorldRotation, GetForwardEcl | field-injector | KSA/{OrbitController,Camera}.cs | wrong-draw | high |
+
+## IVA seats and kittens
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| src/Projector.cs, src/ProjectorPose.cs | KittenRenderable._characterAvatar, CharacterAvatar.Core.CharacterModel.AnimProcessors, Skeleton.BoneNames, NodeInfo, WorldTransforms, Shoulder_R, Elbow_R, Wrist_R, finger roots, Attachments.Mmu.Enabled | reflection-string | KSA/{KittenRenderable,CharacterAvatar}.cs, RenderCore.Animation/Skeleton.cs | wrong-draw | high |
+| src/Projector.cs | IAnimProcessor.UpdateLocalPose/UpdateSkeleton, Core.Scale, CenterOfMassAsmbF, Body2Cce, StaticMeshRenderable.MaterialIndices, MaterialSystem.GetOrLoad, MeshRendererStaticPbr/StaticPrePass, Program.RenderedViewport, ViewForViewport, Draw and Dispose | subclass | KSA/{AnimatedRenderable,StaticMeshRenderable,SuperMeshRenderSystem}.cs | wrong-draw | medium |
+| Assets/foldpaw.xml | OutOfOptions_Foldpaw_Projector, _Pink, _Yellow, EmptyNormal, GltfFile material 0, diffuse, ORM and emission maps | xml-schema | KSA/{GltfFileReference,PbrMaterialReference}.cs, Core | wrong-draw | high |
+| src/GateEcho.cs | KittenRenderable.UpdateRenderData, _characterAvatar, MemberwiseClone of AnimatedRenderable and StaticMeshRenderable, shared animation index, helmet, visor, MMU and cosmetic transforms | harmony-postfix | KSA/{KittenRenderable,AnimatedRenderable,StaticMeshRenderable}.cs | wrong-draw | high |
+
+## Renderer and viewports
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| src/GateViews.cs | FixedController.OnFrame(IViewport,double), GameViewport.DrawImGui for owned slots only | harmony-prefix | KSA/{FixedController,GameViewport}.cs | patch-install | high |
+| src/GateViews.cs | ViewportRegistry.TryClaimSecondaryViewport/TryGetOwned/ReleaseSecondaryViewport, RequestResize, SetVisible, BaseCamera, Fixed mode, PositionCce, WorldRotation, LookAtRotation, FOV radians to degrees, AspectRatio, ClampCamera, NearbyCelestial and altitude, IsSphereOutsideFrustum, EgoToClipDouble, ImGuiTexture | typed-call | KSA/{ViewportRegistry,Camera,ViewportBase}.cs | wrong-draw | medium |
+| src/GatePass.cs | SuperMeshRenderSystem.RenderMainPass main viewport only, RenderGame secondaries before main, dynamic color and reverse-Z writing depth, RenderTarget.SetupGraphicsPipeline with target formats and samples | harmony-postfix | KSA/{Program,SuperMeshRenderSystem}.cs, KSA.Rendering/RenderTarget.cs | crash | high |
+| src/GatePass.cs, Assets/Gates.xml, Assets/Shaders/Gate.vert and Gate.frag | ModLibrary ShaderReference Foldpaw_Gate_Vert/Frag, 96-byte GatePush, OffscreenTarget.ColorImage.ImageView in ShaderReadOnlyOptimal, set 0 binding 0 combined LinearClampedSampler, two sets per ResourceFrameIndex, MaxFramesInFlight, Camera.MVP.viewProjection, WaitIdle before release | descriptor-layout | KSA/Program.cs RenderViewport, KSA.Rendering/{RenderImage,RenderTarget}.cs | validation-error | high |
+
+# Watch signals
+
+Check solver dispatch order, physics frame changes, rig or suit updates, camera ownership, render pass order, MSAA, descriptor lifetime and shader loading.
+
+# In-game acceptance
+
+Run controls and pair for input, hand pose, color changes and camera release. Check split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Inspect the log on shutdown.
+
+# Upgrade history
+
+- [6121](../builds/2026.12.16.6121.md) introduced Foldpaw on the existing pin. Release build, managed checks and six live scenarios passed.

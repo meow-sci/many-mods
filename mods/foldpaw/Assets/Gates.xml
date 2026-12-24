@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <Shader Id="Foldpaw_Gate_Vert" Path="Assets/Shaders/Gate.vert" />
+  <Shader Id="Foldpaw_Gate_Frag" Path="Assets/Shaders/Gate.frag" />
+</Assets>

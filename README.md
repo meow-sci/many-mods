@@ -8,6 +8,7 @@ Mod authors can find the shared Blender library and assembly workflow in the [pa
 | --- | --- |
 | [Blasto](mods/blasto/README.md) | Persistent rocket-exhaust blast marks and dust on planetary surfaces. |
 | [Floaty McFloatface](mods/floaty-mcfloatface/README.md) | A Mk1 pod you can see into, with sardine tins, yarn balls and plushies floating and bouncing around its cabin. |
+| [Foldpaw](mods/foldpaw/README.md) | Equip a paired-gate projector on EVA. Walk or jump through a pink opening and emerge through yellow with your speed intact. |
 | [HOME2](mods/home2/README.md) | A spinning O'Neill cylinder in orbit: 1 g on the inside wall, kittens that walk on it, an open end to fly in through, and time warp that still works with everyone inside. |
 | [Influenced](mods/influenced/README.md) | Brand logos on your vessels: place them with a live preview, or plaster them on at launch. |
 | [Magic Legs](mods/magic-legs/README.md) | Landing legs that survive a soft touchdown but still break on a hard one. |
