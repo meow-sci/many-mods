@@ -20,6 +20,7 @@ Other readers of `Template.Internal` see what these classes clear. Since KSA 202
 effects' voxeliser skips internal templates when it voxelises part meshes (`AeroVoxelSourceGatherer.GatherPartMeshes`,
 only when the "Part Meshes" debug source is picked; the default source is colliders), so in that mode, while
 `IvaForceRender` is on, cabin meshes are voxelised with the hull; they sit inside it, so the shape barely changes.
+Since KSA 2026.12.16 (6100) a part whose only models are internal is voxelised from its colliders in that mode.
 `VehicleInteriorRender` clears its flags only while a tree composes, so the voxeliser never sees them cleared.
 Since the same build parts are lit by the deferred pass (`PbrMaterialRenderer`); revealed interiors go through
 the g-buffer like any hull part.

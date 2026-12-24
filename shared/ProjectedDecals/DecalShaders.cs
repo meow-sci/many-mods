@@ -67,8 +67,8 @@ internal static class DecalShaders
     /// outside the decal box or the surface faces the wrong way, and lights the sampled texel the way KSA lights a
     /// vessel part (the deferred <c>PbrMaterial.frag</c> since KSA 6042, its shadow term from
     /// <c>PbrMaterialShadowPrePass.frag</c>): the sun through the atmosphere (<c>occlusionColor</c>), screen
-    /// cloud shadows, cascaded shadow maps and celestial shadows; planet shine; the clustered lights' pre-pass; the
-    /// sky's ambient light with SSAO. The decal is a matte print: no metal, fairly rough.
+    /// cloud shadows, the darker of cascaded and screen space shadows, and celestial shadows; planet shine; the
+    /// clustered lights' pre-pass; the sky's ambient light with SSAO. The decal is a matte print: no metal, fairly rough.
     /// </summary>
     internal const string Fragment =
         $$"""
@@ -79,8 +79,10 @@ internal static class DecalShaders
           #define SET_CSM 3
           #define SET_LIGHTING 4
           #define SET_AO 5
-          // FRAGMENT_SHADER stays undefined: the shadow helpers would take screen derivatives, which are not
-          // defined after this shader's discards.
+          // As stock fragment shaders: the cascaded shadows then take the noise that picks a cascade and turns the
+          // sample disk from the pixel, not the position (which shows stripes). They take no screen derivatives,
+          // which would be undefined after this shader's discards.
+          #define FRAGMENT_SHADER
           #include "Common/Camera.glsl"
           #include "Common/TextureSet.glsl"
           #include "Common/Lighting.glsl"
@@ -105,8 +107,9 @@ internal static class DecalShaders
 
           // The lit colour of an albedo at pEgo with normal N, as PbrMaterial.frag computes it for a part with
           // celestial shadows and planet shine on. Its shadow factor is what PbrMaterialShadowPrePass.frag writes into
-          // the shadow pre-pass (cascades x screen cloud shadows x celestial shadows), computed here inline: the
-          // editor frame does not run the shadow pre-pass, and stock forward-lit surfaces (buildings) are not in it.
+          // the shadow pre-pass (the darker of cascades and screen space shadows x screen cloud shadows x celestial
+          // shadows), computed here inline: the editor frame does not run the shadow pre-pass, and stock forward-lit
+          // surfaces (buildings) are not in it. The editor has no screen space shadows: they read as 1 there.
           vec3 LightDecal(vec3 albedo, vec3 pEgo, vec3 N)
           {
               vec3 V = normalize(-pEgo);
@@ -125,7 +128,7 @@ internal static class DecalShaders
               vec3 light = getPBRLightingDirect(sunPosition.xyz, sunColor, 1.0, pEgo, N, V, L, dotNV, dotNL, F0,
                   albedo, DecalMetallic, DecalRoughness);
               float viewDepth = -(global.camera.view * vec4(pEgo, 1.0)).z;
-              light *= GetCascadedShadow(pEgo, N, dotNL, viewDepth);
+              light *= min(GetCascadedShadow(pEgo, N, dotNL, viewDepth), GetScreenSpaceShadow(gl_FragCoord));
               light *= getCelestialShadow(pEgo, sunPosition);
 
               // Light from the lit side of the nearby planet.
