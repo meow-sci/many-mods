@@ -19,6 +19,15 @@ status: stable
   the warp measurements.
 * **Why**: not looked into. Parked bodies do not (below 0.01 mm), so it only shows with **Park things at rest** off.
 
+# The camera on the floor
+
+* **What it looks at slides out of the picture**: push the camera far under the floor, or zoom out more than about 270 m round the drum. The game lifts the
+  camera out of the ground without turning it, on terrain too: 34 degrees off the middle at 40 m and 30 degrees under a kitten, 20 for a Gemini on the launch
+  pad at 60 m. Left as the game has it.
+* **It jumps at the lip and the hub**: turned past the top of the lip, the camera goes at once from in front of it to as far out as it was asked to be.
+* **It goes through** spokes, columns and their feet, which are not round ([what is ignored](physics.md#the-camera-and-the-floor)), and the free camera goes through everything.
+* **Not tested**: a second viewport. Each view's camera is asked for by itself.
+
 # Rovers on the floor
 
 Scout, Surveyor and Moon Buggy stand on their wheels, drive, turn, brake, park and land from a push (`rover-*` in

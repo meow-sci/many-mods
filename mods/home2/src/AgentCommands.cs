@@ -29,7 +29,7 @@ internal static partial class AgentCommands
         using var p = Parse(parameters);
         if (Flag(p.RootElement, "resetHits") == true)
             Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
-                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.Followed = Hits.Rewritten = 0;
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.CameraGround = Hits.CameraHeld = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.Followed = Hits.Rewritten = 0;
         bool mark = Flag(p.RootElement, "mark") == true;
         DrumIndex.Refresh();
         var drums = new JsonArray();
@@ -52,6 +52,8 @@ internal static partial class AgentCommands
                 ["kittenStep"] = Hits.KittenStep,
                 ["kittenServo"] = Hits.KittenServo,
                 ["cameraFrame"] = Hits.CameraFrame,
+                ["cameraGround"] = Hits.CameraGround,
+                ["cameraHeld"] = Hits.CameraHeld,
                 ["wokenInStep"] = Hits.WokenInStep,
                 ["drumTurned"] = Hits.DrumTurned,
                 ["inertiaMended"] = Hits.InertiaMended,
@@ -208,6 +210,34 @@ internal static partial class AgentCommands
         }
         json["peakG"] = InsideSpawner.Worker(body).PeakGLoad;
         json["touchedVehicle"] = InsideSpawner.Worker(body).HadVehicleContactThisFrame;
+        return json.ToJsonString();
+    }
+
+    [AgentCommand("home2.camera", Summary = "Where the main camera is in the drum that holds what it looks at: x, angle and distance from the axis, height over the floor, distance to the "
+        + "focus beside the one asked for by the view, and how far the focus is from the middle of the picture. inside is false when the focus is in no drum.",
+        Params = ["ground:bool - whether the drum's floor holds the camera, for pictures of the difference; on when the game starts"])]
+    internal static string CameraPlace(string parameters)
+    {
+        using var p = Parse(parameters);
+        if (Flag(p.RootElement, "ground") is { } ground) CameraPatch.GroundEnabled = ground;
+        Camera camera = Program.MainViewport.BaseCamera;
+        var json = new JsonObject { ["ground"] = CameraPatch.GroundEnabled, ["mode"] = Program.MainViewport.Mode.ToString(), ["following"] = camera.Following?.Id };
+        json["inside"] = CameraPatch.TryLocate(camera, out Vec3 focus, out Vec3 at);
+        if (camera.Following is not { } following) return json.ToJsonString();
+        double3 toFocus = -camera.PositionCce;
+        json["distance"] = toFocus.Length();
+        json["distanceAsked"] = following.OrbitView.DistancePower * following.MeanRadius;
+        json["offMiddleDeg"] = Math.Acos(Math.Clamp(double3.Dot(toFocus.Normalized(), camera.GetForwardEcl()), -1.0, 1.0)) * 180.0 / Math.PI;
+        if (json["inside"]!.GetValue<bool>())
+        {
+            Cylindrical place = DrumFrame.ToCylindrical(at);
+            json["x"] = place.X;
+            json["radius"] = place.Radius;
+            json["angleDeg"] = place.Angle * 180.0 / Math.PI;
+            json["height"] = Mod.Dims!.FloorRadiusM - place.Radius;
+            json["focusX"] = focus.X;
+            json["focusHeight"] = Mod.Dims!.FloorRadiusM - DrumFrame.ToCylindrical(focus).Radius;
+        }
         return json.ToJsonString();
     }
 

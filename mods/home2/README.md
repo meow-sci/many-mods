@@ -10,7 +10,8 @@ releases are tagged `home2-1.N.0`. Requires StarMap 0.5 or later.
    of it. The **Drum** tab has the choices: which body, how high, how fast.
 2. On the **Inside** tab pick **What** and **Where** and press **Spawn**, or **Spawn and control** to be the kitten or craft you
    just made. There are places on the floor, halfway up, on the axis, by the spokes and in and outside the open end.
-3. Walk. The camera's up is the drum's up when you stand on the floor.
+3. Walk. The camera's up is the drum's up when you stand on the floor, and it stays on
+   the inside of the floor as it stays above the ground on a planet.
 
 One end is open, so ships can fly in and out. The other end has six spokes and a hub with a docking port on
 both faces, outside and inside.

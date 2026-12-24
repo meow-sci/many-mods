@@ -1,7 +1,7 @@
 ---
 type: Touchpoint Map
 title: home2 game touchpoints
-description: HOME2 is one big part in XML plus Harmony patches in the physics bubble that park bodies on a turning drum, teach kittens its floor and turn the camera with it; the riskiest seams are private solver methods whose order in the sub-step matters.
+description: HOME2 is one big part in XML plus Harmony patches in the physics bubble that park bodies on a turning drum, teach kittens and the camera its floor and turn the camera with it; the riskiest seams are private solver methods whose order in the sub-step matters.
 tags: [ksa, upgrade, home2, vehicles, physics, kittens, camera, docking, parts, ui, lifecycle]
 resource: ../../../mods/home2/
 verified_build: 2026.12.16.6121
@@ -34,7 +34,7 @@ python3 mods/home2/tools/gen_drum.py check
 P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
 for f in PhysicsBubble ConstraintSim LadderPark CollisionAvoidancePair PairFreeFlight PhysicsStates VehicleUpdateState \
          KinematicStates KittenLocomotion KittenServoPrecomp LocomotionFacts PoseIntegratorCallbacks VehiclePropertiesEx \
-         InputEvents OrbitController KittenEva EVADoor DockingPort VehicleStructuralLimits OrbitLinePass Vehicle; do
+         InputEvents OrbitController Camera KittenEva EVADoor DockingPort VehicleStructuralLimits OrbitLinePass Vehicle; do
   cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
 rg -n 'UpdateLadderParkStates|UpdateOriginFrame|ComputeBubbleUnconstrainedTime' $N/PhysicsBubble.cs   # order in the sub-step
 rg -n 'ApplyLadderParkedMotion|PopulateAnalyticStatesFromKinematicStates' $N/PhysicsBubble.cs         # what AnalyticWrite copies
@@ -90,6 +90,8 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Game/CameraPatch.cs` | `OrbitController.GetFrame2Ecl(IFollowable focused, CameraReferenceFrame referenceFrame)`: only for `Surface`, low over the drum's floor | harmony-postfix | `decomp/KSA/OrbitController.cs` | patch-install; the view turns under a walking kitten | medium |
+| `src/Game/CameraPatch.cs:AfterSurfaceClamp` | `Camera.TryGetSurfaceClampPositionEcl(double minimumAltitude, out double3 clampedPositionEcl)` (arguments by name), asked by `Camera.ClampCamera` in `Camera.OnFrame` after the controller: the drum's floor as ground. At 97 bytes of IL it is small enough to be inlined; it was not, `cameraGround` still counted every frame after some 1,500 | harmony-postfix | `decomp/KSA/Camera.cs`, `GameViewport.cs` (`OnFrame`) | patch-install; silent when inlined: `cameraGround` stops and the camera goes through the floor (`camera-floor`) | medium |
+| `src/Game/CameraPatch.cs:IsOrbiting` | `ViewportRegistry.GameViews`, `IGameViewport.BaseCamera`, `Mode`; `Camera.PositionCce`, `Following` | typed-call | `decomp/KSA/ViewportRegistry.cs`, `IGameViewport.cs` | compile; a new camera mode is not held | low |
 | `src/Ui/WindowActions.cs:Follow` | `Vehicle.OrbitView` (`ReferenceFrame`, `Azimuth`, `Elevation`, `DistancePower`), `SetCameraMode`, `BaseCamera.SetFollow` | typed-call | `decomp/KSA/OrbitView.cs`, `Camera.cs` | compile; odd view | low |
 | `src/Game/PathLines.cs` | `CelestialSystem.OnPreRender(IViewport inViewport)`, `OrbitLinePass.AddLineVertices` / `AddLineEnd`, `Vehicle.GetMatrixAsmb2Ego` | harmony-postfix | `decomp/KSA/CelestialSystem.cs`, `OrbitLinePass.cs` | patch-install; no paths drawn | medium |
 
@@ -119,7 +121,7 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 
 * Changelog words: ladder, EVA, locomotion, bubble, collision, warp, sub-step, on rails, docking, inertia, camera frame.
 * `PhysicsBubble.cs`, `ConstraintSim.cs`, `LadderPark.cs`, `PairFreeFlight.cs`, `KittenLocomotion*.cs`, `KittenServoPrecomp.cs`,
-  `OrbitController.cs`, `BepuPhysics*`.
+  `OrbitController.cs`, `Camera.cs`, `BepuPhysics*`.
 * If the game learns to put vehicles at rest on vehicles, most of `ParkPatches` can go: run `warp-matrix` and look at the rows
   measured with parking off (`c`) and with the game's own pair test (`bStock`).
 
