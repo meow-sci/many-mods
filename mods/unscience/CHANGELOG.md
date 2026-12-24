@@ -2,6 +2,15 @@
 
 Stable releases of `unscience`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.67.0 (2026-12-24)
+
+Changes since [`unscience-2.64.0`](https://github.com/meow-sci/many-mods/compare/unscience-2.64.0...unscience-2.67.0).
+
+### Fixes
+
+- support KSA 2026.12.16.6121; Pebbles keeps Earth's far trees as they are (2b87471)
+- **influenced,unscience:** logos and graffiti take KSA 2026.12.16.6121's screen space shadows like the hull under them (3677136)
+
 ## 2.64.0 (2026-12-21)
 
 Changes since [`unscience-2.63.0`](https://github.com/meow-sci/many-mods/compare/unscience-2.63.0...unscience-2.64.0).
