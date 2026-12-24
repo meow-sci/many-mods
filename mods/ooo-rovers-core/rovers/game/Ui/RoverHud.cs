@@ -460,7 +460,7 @@ internal static class RoverHud
         bool shift = assist == 0 && (KeyHooks.Held & DriveKey.Fast) != 0;
         double now = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
         bool fresh = why == HudText.Blocked.None && snap is { Solved: true } && rover.NearGround
-            && !rover.Vehicle.Situation.IsOnRails() && Universe.SimulationSpeed > 0 && now >= rover.WakeInputUntil
+            && !rover.OnRails && Universe.SimulationSpeed > 0 && now >= rover.WakeInputUntil
             && now - rover.SeenStepReal < RoverControl.StepRecent;
         AidPadding = layout.AidPadding;
         AidDotRadius = layout.AidDotRadius;

@@ -80,7 +80,7 @@ anything solid in the wheels' swept boxes. Checked cheapest first: the body's hi
 the craft against that limit plus its reach; when the terrain is further, only the obstacle query with the wheel boxes grown
 by the same limit (a floor, deck or bridge far above the terrain), and the rover goes on only if it finds something not its
 own. Within 30 m more of the limit a rover coming down fills the ground it will land on, in the lookahead budget. A rover in orbit, in a hold or on a rocket is skipped entirely: no solver, no
-"constrained" flag, no pace. Its wheels keep their last pose.
+"constrained" flag, no pace. Its wheels keep their last pose. One exception, a rover on the floor of a big turning craft: [Floors in orbit](#floors-in-orbit).
 
 The contact-step request also checks the unexpanded swept wheel boxes against nearby solids if the local terrain is out of reach and the previous step was not near ground. This allows a rover released from rails over an elevated deck to sense and load its suspension before its chassis reaches the deck. The highest-terrain early-out still applies.
 
@@ -147,6 +147,25 @@ when the centre of mass moves more than 1 cm, or when the rover changes body (so
 build that throws, leaves `rigFault` and the rover to the game. With nobody driving, the command is "parked": brakes
 held. The ground patch is sized once for the rover's span plus 2.5 m of travel a step each side (`MaxStepTravel`); a
 wheel's sweep is cut to that, so the patch never grows on a worker (above 150 m/s a step's travel is cut, not the patch).
+
+# Floors in orbit
+
+A rover inside a turning drum ([HOME2](../../../home2/docs/index.md)) stands on the wall as on a planet. Past the highest-terrain
+test, where a rover was simply skipped, `RoverInstance.SenseAloft` (`Physics/RoverInstance.Aloft.cs`) looks once more:
+
+* **The floor** is the heaviest vehicle in the wheel boxes grown by 5 m plus a step's travel, if it has at least 100 times the
+  rover's mass and turns fast enough that riding along needs at least 0.05 m/s2. Nothing found: skipped as before.
+* **The frame.** The solver runs unchanged in a frame that moves with the floor's material where the rover is: physics.md,
+  [Floors that move](physics.md#floors-that-move). There is no ground under it (the patch is one point far below); the floor and
+  everything else are obstacles. The floor's own shapes go first in the obstacle list, so a crowd cannot push it off.
+* **Rails.** In orbit the game sets the on-rails flag anew on every coasting body each step and clears it on any contact in the
+  bubble, so the flag says nothing there. The gate on it holds only in the ground-fixed frame (`BubbleFrame.Ccf`). `RoverInstance.OnRails`
+  is what controls, HUD and looks ask: the game's flag on a planet; aloft, whether the rover is held or has not stepped lately.
+* **Parking** is left to whoever turns the drum: a rover that slept by itself would be left behind by the floor. Another mod holds a
+  rover to the floor by switching off the pair's contacts (`CollisionAvoidancePair.SuppressAllContacts`); the rover then does not step (`heldAloft`).
+  A drive command or key calls `Vehicle.TakeOffRails()`, on which HOME2 lets go.
+* Off while aloft: **Reset** (its checkpoints are places on a planet), tire tracks, dust, and the terrain contact flags.
+* `rover.state`: `aloft`, `aloftSteps` (0 for a rover that stayed on planets), `heldAloft`, `groundSpeed`, `apparentGravity`, `stance`.
 
 # Parking and time compression
 

@@ -25,7 +25,7 @@ internal sealed partial class RoverInstance
     internal void SampleTireTracks()
     {
         if (Rig is not { } rig || UpdateState is not { } state || state.Origin.Parent is not Celestial body
-            || !ReferenceEquals(_body, body) || !CanSolve || !NearGround || Vehicle.Situation.IsOnRails()
+            || !ReferenceEquals(_body, body) || !CanSolve || !NearGround || Aloft || Vehicle.Situation.IsOnRails()
             || ProbeOffsetCcf != default || ProbeVelocityCcf != null || Recovery.AwaitingPlayer
             || Latest is not { Solved: true } snapshot || snapshot.Step != Steps)
         {

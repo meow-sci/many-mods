@@ -179,6 +179,20 @@ itself are in the [overview](../known-issues.md).
   limits. The harness now monitors new native update errors, immediately pauses and stops its isolated game on failure,
   and records an invalid native initializer without inserting the failed orbit. See [the 55-body inventory and evidence](terrain-bodies.md#live-results-2026-12-18).
 
+## R24. Limits of driving on a floor in orbit
+
+[Floors in orbit](integration.md#floors-in-orbit) work for the Scout, Surveyor and Moon Buggy inside HOME2. Known gaps:
+
+* **See it**: throw a rover more than about 5 m off the floor. It is left to the game until it is back within reach, and its HUD then
+  has no floor to measure speed against.
+* A rover on top of another craft that is itself over 100 times its mass and rides on the drum takes that craft as its floor. Not tested.
+* At the hub, or with the drum turning so slowly that the floor pulls less than 0.05 m/s2, the rover lies on its body box with its wheels
+  through the floor, as every rover did in orbit before.
+* **Reset** does nothing there: a checkpoint is a place on a planet.
+* Each rover awake there takes 12 substeps far more often than on a pad (4), about 100 to 180 microseconds a step.
+
+**Next**: a checkpoint in the floor's own frame, then Reset can work there.
+
 ## R21. A saved telemetry position can carry over the temporary SETTINGS lift
 
 * **Reproduce:** open TELEM and its SETTINGS panel, quit the game while SETTINGS is expanded, then reopen TELEM and

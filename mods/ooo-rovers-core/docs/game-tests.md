@@ -426,6 +426,11 @@ results are in [rover physics](rovers/physics.md#contact-verification).
 
 Call `bridge.rescan` after launch to find commands from the rover assembly.
 
+`rover.state` says how a rover stands on whatever it stands on in `stance` (height of its centre and hubs over the contacts, least share of
+its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/integration.md#floors-in-orbit) `aloft`, `aloftSteps`,
+`heldAloft`, `groundSpeed` and `apparentGravity`. The scenarios for that are HOME2's `rover-*`
+([its game tests](../../home2/docs/game-tests.md)). `aloftSteps` must be 0 in every scenario on a planet.
+
 # Scenarios
 
 | Scenario | Proves |

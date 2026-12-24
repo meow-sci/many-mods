@@ -169,7 +169,10 @@ internal sealed partial class RoverInstance
 
     private bool SenseCore(ConstraintSim sim, VehicleUpdateState state, float dt, bool evenOnRails)
     {
-        if (!evenOnRails && state.GetReadOnlyProps().Situation.IsOnRails())
+        Aloft = HeldAloft = false;
+        // In orbit the game puts every coasting body on rails anew each step, also one that rides on a floor there.
+        bool railed = !evenOnRails && state.GetReadOnlyProps().Situation.IsOnRails();
+        if (railed && state.Origin.BubFrame == BubbleFrame.Ccf)
         {
             SkippedOnRails++;
             return false;
@@ -195,10 +198,13 @@ internal sealed partial class RoverInstance
         double distance = roverCcf.Length();
         _upPhys = (roverCcf * (1 / distance)).Rotate(ccfToPhys).ToFloat();
 
-        // Far above the highest ground of the body: nothing else is looked at.
-        if (distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1)
+        // Far above the highest ground of the body: only the floor of a heavy craft that turns is looked at.
+        bool far = distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1;
+        if (far && SenseAloft(sim, state, pose, velocity, dt)) return true;
+        if (far || railed)
         {
-            SkippedFar++;
+            if (railed) SkippedOnRails++;
+            else SkippedFar++;
             LowestWheelClearance = float.NaN;
             return false;
         }
@@ -273,15 +279,19 @@ internal sealed partial class RoverInstance
     {
         try
         {
-            if (!CanSolve || state.GetReadOnlyProps().Situation.IsOnRails() || state.Origin.Parent is not Celestial body) return false;
-            if (NearGround) return true;
+            if (!CanSolve || state.Origin.Parent is not Celestial body) return false;
+            bool railed = state.GetReadOnlyProps().Situation.IsOnRails();
+            if (railed && state.Origin.BubFrame == BubbleFrame.Ccf) return false;
+            if (NearGround && (Aloft || !railed)) return true;
             BodyReference rover = sim.Simulation.Bodies[state.BepuHandles.Body];
             bool fixedFrame = state.Origin.BubFrame == BubbleFrame.Ccf;
             doubleQuat bubToCcf = fixedFrame ? doubleQuat.Identity : body.GetCci2Ccf(state.Origin.Time);
             Vec3d roverCcf = ToCcf(state.Origin.PositionBub, rover.Pose.Position, bubToCcf, fixedFrame);
             double distance = roverCcf.Length();
             float nearLimit = DriveRules.ContactReach(rover.Velocity.Linear.Length(), dt);   // dt: the step to come
-            if (distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1) return false;
+            if (distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1)
+                return FindFloor(sim, state, rover.Pose, rover.Velocity, dt);
+            if (railed) return false;
             if (distance - new CelestialRadius(body).RadiusAt(roverCcf * (1 / distance)) - _reachOfBody <= nearLimit)
                 return true;
 

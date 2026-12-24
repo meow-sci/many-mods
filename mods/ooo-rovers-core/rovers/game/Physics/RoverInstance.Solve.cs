@@ -505,6 +505,7 @@ internal sealed partial class RoverInstance
         _solvedThisStep = _touchingThisStep = false;
         _hitCount = 0;
         long start = Stopwatch.GetTimestamp();
+        _lastAloft = Math.Abs(time - _aloftUntil) < 1e-6 ? _stepDt : 0;
         bool near = Sense(sim, state, dt);
         Rigged? rigged = _rigged;
         if (!near || rigged == null || SwitchedOff) return near;
@@ -515,6 +516,7 @@ internal sealed partial class RoverInstance
         snapshot.Substeps = 0;
         snapshot.ActiveAids = DriveAids.None;
         snapshot.HasForces = snapshot.ChassisContact = false;
+        snapshot.Aloft = Aloft;
         try
         {
             Solve(sim, state, rigged, (float)dt, time, snapshot);
@@ -529,10 +531,11 @@ internal sealed partial class RoverInstance
         if (!snapshot.Solved)
         {
             snapshot.WheelsTouching = 0;
-            snapshot.Velocity = _velocity.Linear;
-            snapshot.ForwardSpeed = Vector3.Dot(_velocity.Linear, Vector3.Transform(Vector3.UnitZ, _pose.Orientation));
-            snapshot.SideSpeed = Vector3.Dot(_velocity.Linear, Vector3.Transform(Vector3.UnitY, _pose.Orientation));
-            snapshot.AngularSpeed = _velocity.Angular.Length();
+            Vector3 moving = Aloft ? _velocity.Linear - _floor.Before : _velocity.Linear;
+            snapshot.Velocity = moving;
+            snapshot.ForwardSpeed = Vector3.Dot(moving, Vector3.Transform(Vector3.UnitZ, _pose.Orientation));
+            snapshot.SideSpeed = Vector3.Dot(moving, Vector3.Transform(Vector3.UnitY, _pose.Orientation));
+            snapshot.AngularSpeed = (Aloft ? _velocity.Angular - _floor.Spin : _velocity.Angular).Length();
             Array.Clear(snapshot.Wheels);
             Array.Clear(snapshot.Give);
             snapshot.CopyPose(rigged.Solver.State);
@@ -591,6 +594,12 @@ internal sealed partial class RoverInstance
             Gravity = (float)disturbances.GravitationMagnitude,
             MeasureForces = ReferenceEquals(RoverControl.Showing?.Rover, this),
         };
+        if (Aloft)
+        {
+            input.Gravity = _floor.Gravity(disturbances.AccelPhys.ToBepu(), _velocity.Linear, out input.Up);
+            input.Velocity -= _floor.Before;
+            input.Acceleration -= _floor.Acceleration;
+        }
         StepReport report = rigged.Report;
         solver.Step(input, Patch, Obstacles, command, report);
 #if RECOVERY_TEST
@@ -622,13 +631,24 @@ internal sealed partial class RoverInstance
 
         // The rover's own velocity is the handed-back one plus what the game's step adds (gravity, thrust): read without
         // it, a rover standing on the Moon seemed to move at g dt, 0.018 to 0.027 m/s, and never parked.
-        Vector3 linear = report.Velocity + acceleration * dt, angular = report.AngularVelocity + angularAcceleration * dt;
+        Vector3 linear = report.Velocity + input.Acceleration * dt, angular = report.AngularVelocity + angularAcceleration * dt;
+        var untouched = new BodyVelocity(linear, angular);
+        var handed = new BodyVelocity(report.Velocity, report.AngularVelocity);
+        if (Aloft)
+        {
+            handed.Linear += _floor.After;
+            untouched.Linear = handed.Linear + acceleration * dt;
+            angular -= _floor.Spin;
+            AloftSteps++;
+            _aloftUntil = time + dt;
+        }
         snapshot.Velocity = linear;
         snapshot.ForwardSpeed = Vector3.Dot(linear, Vector3.Transform(Vector3.UnitZ, orientation));
         snapshot.SideSpeed = Vector3.Dot(linear, Vector3.Transform(Vector3.UnitY, orientation));
         snapshot.AngularSpeed = angular.Length();
         snapshot.CopyPose(solver.State);
         snapshot.CopyFrom(report);
+        snapshot.ApparentGravity = input.Gravity;
         if (input.MeasureForces)
         {
             snapshot.HasForces = true;
@@ -641,7 +661,7 @@ internal sealed partial class RoverInstance
         }
         SoftWheelLooks.Fill(snapshot, rigged.Rig, _pose.Orientation);
 
-        body.Velocity = new BodyVelocity(report.Velocity, report.AngularVelocity);
+        body.Velocity = handed;
         if (!body.Awake) body.Awake = true;
         for (int i = 0; i < pushCount; i++)
         {
@@ -659,7 +679,7 @@ internal sealed partial class RoverInstance
         _solvedThisStep = true;
         _touchingThisStep = report.WheelsTouching > 0;
         Pushes += pushCount;
-        HearWheels(rigged, report, input.Gravity, dt, new BodyVelocity(linear, angular));
+        HearWheels(rigged, report, input.Gravity, dt, untouched);
     }
 
     // Verify every new velocity before changing any native body. The solver groups compound children by body and
@@ -686,6 +706,7 @@ internal sealed partial class RoverInstance
                 Quaternion orientation = other.Pose.Orientation;
                 float orientationSquared = orientation.LengthSquared();
                 if (!(orientationSquared > 0) || !float.IsFinite(orientationSquared)) return false;
+                if (Aloft && IsFloor(info)) torque = _floor.AboutCentre(impulse, torque);
                 BodyVelocity next = other.Velocity;
                 PoseIntegration.RotateInverseInertia(in target.InverseInertiaTensor, orientation, out var tensor);
                 BodyReference.ApplyLinearImpulse(impulse, target.InverseMass, ref next.Linear);
@@ -748,7 +769,12 @@ internal sealed partial class RoverInstance
         Rigged? rigged = _rigged;
         BodyReference body = sim.Simulation.Bodies[handle];
         MotionState motion = body.MotionState;
-        if (rigged != null && Parking.UpdateAfterStep(new ParkingInput(PowerOn, Driven, _speed, _angularSpeed, _touching, rigged.Rig.WheelCount, _stepDt),
+        // On a floor in orbit nothing may sleep or go on rails by itself: the floor would leave it behind.
+        if (Aloft)
+        {
+            if (rigged != null) Parking.Update(new ParkingInput(PowerOn, Driven, _speed, _angularSpeed, _touching, rigged.Rig.WheelCount, _stepDt));
+        }
+        else if (rigged != null && Parking.UpdateAfterStep(new ParkingInput(PowerOn, Driven, _speed, _angularSpeed, _touching, rigged.Rig.WheelCount, _stepDt),
                 motion.Pose.Position, motion.Pose.Orientation, motion.Velocity.Linear, motion.Velocity.Angular)
             && !displacing && ContactImpulseGuard.CanSleepAlone(sim.Simulation.Solver, body))
         {
@@ -772,7 +798,7 @@ internal sealed partial class RoverInstance
         }
         ChassisTouchedLastStep = chassis;
         if (chassis) ChassisContacts++;
-        else
+        else if (!Aloft)
         {
             sim.BodyTerrainAccumulatedImpulse[handle] = 0;
             if (_touchingThisStep) sim.BodyHasFreshTerrainContact.Add(handle.Value, sim.BufferPool);

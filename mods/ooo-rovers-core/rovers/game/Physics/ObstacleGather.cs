@@ -67,6 +67,8 @@ internal sealed class ObstacleGather
 
     // The collidable being taken apart (for the big compound's child visitor).
     private ConstraintSim? _sim;
+    private int _keep = -1;
+    private VehicleUpdateState? _own; // only while suppressed pairs are to be passed over
     private RigidPose _parentPose;
     private ObstacleInfo _parentInfo;
     private BodyVelocity _parentVelocity;
@@ -102,6 +104,13 @@ internal sealed class ObstacleGather
 
     /// <summary>Hulls whose vertices did not fit the cache (left out).</summary>
     public int HullsTooBig { get; private set; }
+
+    /// <summary>Of this step: body handle of the heaviest vehicle in the boxes (-1: none), also when it is not among the shapes kept.</summary>
+    public int Heaviest { get; private set; }
+    public float HeaviestInverseMass { get; private set; }
+
+    /// <summary>Of this step: vehicles passed over because the game lets the two pass through each other.</summary>
+    public int SkippedSuppressed { get; private set; }
 
     public int HullCacheEntries => _hullEntries;
 
@@ -142,11 +151,19 @@ internal sealed class ObstacleGather
 
     /// <summary>
     /// Fills <paramref name="set"/> with the obstacles in the wheel boxes, positions relative to
-    /// <paramref name="origin"/> (the rover's centre of mass in the physics frame).
+    /// <paramref name="origin"/> (the rover's centre of mass in the physics frame). With <paramref name="skipSuppressed"/>
+    /// without vehicles whose contacts with ours are switched off, as another mod does to hold ours to them. Shapes of the
+    /// vehicle <paramref name="keep"/> go first: it carries ours, and a crowd of others must not push it off the list.
     /// </summary>
-    public void Gather(ConstraintSim sim, VehicleUpdateState own, Vector3 origin, ObstacleSet set, float dt)
+    public void Gather(ConstraintSim sim, VehicleUpdateState own, Vector3 origin, ObstacleSet set, float dt, bool skipSuppressed = false,
+        int keep = -1)
     {
+        _keep = keep;
+        Heaviest = -1;
+        HeaviestInverseMass = float.MaxValue;
         _dt = dt;
+        _own = skipSuppressed ? own : null;
+        SkippedSuppressed = 0;
         set.Clear();
         Array.Clear(KindCounts);
         Found = Dropped = Unsupported = SkippedTerrain = SkippedPads = 0;
@@ -236,6 +253,11 @@ internal sealed class ObstacleGather
 
         BodyHandle body = collidable.BodyHandle;
         if (body.Value == _ownBody) return;
+        if (_own != null && sim.HandleToState.TryGetValue(body, out VehicleUpdateState? other) && IsSuppressed(_own, other))
+        {
+            SkippedSuppressed++;
+            return;
+        }
         BodyReference b = sim.Simulation.Bodies[body];
         bool loose = sim.ClutterStatics?.TryGetClutterBody(body, out _) ?? false;
         info.Source = loose ? ObstacleSource.LooseBoulder : sim.HandleToState.ContainsKey(body) ? ObstacleSource.Vehicle : ObstacleSource.Body;
@@ -245,6 +267,14 @@ internal sealed class ObstacleGather
         float inverseMass = b.Kinematic ? 0 : b.LocalInertia.InverseMass;
         Matrix4x4 inverseInertia = inverseMass > 0 ? WorldInverseInertia(b.LocalInertia.InverseInertiaTensor, b.Pose.Orientation) : default;
         AddCollidable(b.Collidable.Shape, b.Pose, info, b.Velocity, inverseMass, inverseInertia);
+    }
+
+    // As PhysicsBubble.AreContactsSuppressed: an exonerated pair collides again.
+    private static bool IsSuppressed(VehicleUpdateState own, VehicleUpdateState other)
+    {
+        foreach (CollisionAvoidancePair pair in own.CollisionAvoidancePairs)
+            if (pair.SuppressAllContacts && !pair.Exonerated && pair.Other(own) == other) return true;
+        return false;
     }
 
     private bool IsOtherPad(int handle)
@@ -338,6 +368,11 @@ internal sealed class ObstacleGather
         if (distance == float.MaxValue) return;
         Found++;
         info.Distance = distance;
+        if (info.Source == ObstacleSource.Vehicle)
+        {
+            if (inverseMass > 0 && inverseMass < HeaviestInverseMass) (Heaviest, HeaviestInverseMass) = (info.Handle, inverseMass);
+            if (info.Handle == _keep) distance = -1;
+        }
         info.Extent = extent;
         if (_freeCount == 0) return;
         int slot = _free[--_freeCount];

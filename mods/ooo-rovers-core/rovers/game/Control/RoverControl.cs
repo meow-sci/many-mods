@@ -169,7 +169,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
                 rover.SeenStepReal = real;
                 rover.WakeInputUntil = double.NegativeInfinity;
             }
-            bool onRails = rover.Vehicle.Situation.IsOnRails();
+            bool onRails = rover.UpdateOnRails(real - rover.SeenStepReal);
             // Off the ground for long (flying, in orbit, carried with its wheels in the air): the craft's keys are its own.
             rover.OnWheels = DriveRules.OnWheels(rover.OnWheels, newStep ? snap!.WheelsTouching : -1, ref rover.AirSince, now, onRails,
                 real - rover.SeenStepReal, rover.NearGround);
@@ -234,7 +234,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             else rover.Driven = rover.ScriptDrives(now);
 
             // Keys or a set speed on a parked rover take it off rails, where the game simulates it (its bubble).
-            if (DriveRules.WakeFromRails(rover.Vehicle.Situation.IsOnRails(), rover.Vehicle.TryGetClutterStatics(out _, out _),
+            if (DriveRules.WakeFromRails(onRails, rover.Vehicle.TryGetClutterStatics(out _, out _),
                     keysDrive, cruising, rover.Driven))
             {
                 rover.Vehicle.TakeOffRails();
