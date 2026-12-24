@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace MeowSci.Home2.Core;
 
 /// <summary>A place in or at the drum.</summary>
-/// <param name="X">Along the axis, m: the open end is at +140, the spokes at -128.</param>
+/// <param name="X">Along the axis from the middle of the drum, m; the open end at +X.</param>
 /// <param name="Radius">Of the body's centre from the axis, m; null: it stands on the floor.</param>
 /// <param name="Corotate">Moving with the drum there; otherwise with its centre, not turning.</param>
 /// <param name="AheadOfKitten">Not a fixed place but this many metres in front of a kitten, on the floor: the one under control, else the
@@ -34,7 +34,7 @@ internal sealed record SpawnItem(string Id, string Label, SpawnKind Kind, string
 /// </summary>
 internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyList<SpawnItem> Items)
 {
-    private sealed record AnchorEntry(string? Id, string? Label, double? X, JsonElement Radius, double? AngleDeg, string? Motion, double? AheadOfKitten);
+    private sealed record AnchorEntry(string? Id, string? Label, double? X, double? FromSpokes, double? FromOpenEnd, JsonElement Radius, double? AngleDeg, string? Motion, double? AheadOfKitten);
 
     private sealed record ItemEntry(string? Id, string? Label, string? Kind, string? Part, string? Design, string? Up, double? BallRadius, double? WheelsBelow);
 
@@ -52,7 +52,7 @@ internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyLi
     public SpawnItem Item(string id) => Items.FirstOrDefault(i => i.Id == id)
         ?? throw new ArgumentException($"nothing called '{id}': {string.Join(", ", Items.Select(i => i.Id))}");
 
-    public static SpawnList Parse(string json)
+    public static SpawnList Parse(string json, DrumDims dims)
     {
         var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
@@ -61,7 +61,7 @@ internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyLi
             UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
         };
         FileData data = JsonSerializer.Deserialize<FileData>(json, options) ?? throw new FormatException("the spawn list is empty");
-        var anchors = (data.Anchors ?? []).Select(ReadAnchor).ToList();
+        var anchors = (data.Anchors ?? []).Select(e => ReadAnchor(e, dims)).ToList();
         var items = (data.Spawnables ?? []).Select(ReadItem).ToList();
         if (anchors.Count == 0 || items.Count == 0) throw new FormatException("the spawn list needs anchors and spawnables");
         Unique(anchors.Select(a => a.Id));
@@ -74,7 +74,7 @@ internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyLi
         }
     }
 
-    private static SpawnAnchor ReadAnchor(AnchorEntry e)
+    private static SpawnAnchor ReadAnchor(AnchorEntry e, DrumDims dims)
     {
         string id = e.Id ?? throw new FormatException("spawn list: an anchor has no id");
         if (e.AheadOfKitten is { } ahead)
@@ -94,7 +94,14 @@ internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyLi
             "inertial" => false,
             _ => throw new FormatException($"spawn list: anchor '{id}': motion is corotate or inertial"),
         };
-        return new SpawnAnchor(id, e.Label ?? id, e.X ?? throw new FormatException($"spawn list: anchor '{id}' has no x"), radius, e.AngleDeg ?? 0.0, corotate);
+        double x = (e.X, e.FromSpokes, e.FromOpenEnd) switch
+        {
+            ({ } middle, null, null) => middle,
+            (null, { } spokes, null) => dims.SpokeSlabMaxX + spokes,
+            (null, null, { } open) => dims.LengthM / 2.0 - open,
+            _ => throw new FormatException($"spawn list: anchor '{id}' needs one of x, fromSpokes and fromOpenEnd"),
+        };
+        return new SpawnAnchor(id, e.Label ?? id, x, radius, e.AngleDeg ?? 0.0, corotate);
     }
 
     private static SpawnItem ReadItem(ItemEntry e)

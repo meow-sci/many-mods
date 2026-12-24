@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-24
+* **Update**: The drum is 700 m long and has [counterweights](physics.md#counterweights): how they are worked out, their limits, what was measured. New game tests `balance` and `balance-dock`, new known issue about a wobble that stays, [art](art.md) of the tubes, columns, weights and lamps, and the [Balance tab](window.md).
 * **Update**: [Physics](physics.md#thrusters-and-the-drums-inertia) has how the drum turns by its true inertia, and [docking](physics.md#docking) that nothing in the mod helps it. New [known issues](known-issues.md): attitude hold and warp, small pushes beside contacts, a rare stop of the game.
 * **Update**: Results in place of the gaps in [physics](physics.md): flying in, docking, changing the spin, balls, pop up and what a landing breaks, rovers. [Game tests](game-tests.md) has the last run and `run-all.py`.
 * **Create**: Bundle created with the mod: [overview](overview.md), [physics](physics.md), [the window](window.md), [art](art.md), [game tests](game-tests.md) and [known issues](known-issues.md). Touchpoint map: [docs/upgrade-ksa/mods/home2.md](../../../docs/upgrade-ksa/mods/home2.md).

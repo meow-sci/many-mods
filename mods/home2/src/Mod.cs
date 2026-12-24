@@ -48,7 +48,7 @@ public sealed class Mod
         try
         {
             Dims = DrumDims.Parse(File.ReadAllText(Path.Combine(Folder, "home2-dims.json")));
-            Spawns = SpawnList.Parse(File.ReadAllText(Path.Combine(Folder, "home2-spawn.json")));
+            Spawns = SpawnList.Parse(File.ReadAllText(Path.Combine(Folder, "home2-spawn.json")), Dims);
             _harmony = new Harmony(HarmonyId);
             SimPoint.Apply(_harmony);
             ParkPatches.Apply(_harmony);
@@ -88,6 +88,7 @@ public sealed class Mod
         DrumIndex.Clear();
         ParkRegistry.ClearViews();
         SpinControl.Clear();
+        BalanceControl.Reset();
         Trace.Clear();
         PopUps.Clear();
     }

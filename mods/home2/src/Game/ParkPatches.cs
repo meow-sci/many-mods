@@ -87,6 +87,7 @@ internal static class ParkPatches
         park.Info = info;
         park.Tick++;
         park.Parked.Clear();
+        BalanceControl.Tick(drum, info!, park);
         SpinControl.Tick(drum, info!, time);
         PopUps.Apply(states, park, drum, info!, time);
 

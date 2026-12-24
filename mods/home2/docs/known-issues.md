@@ -51,10 +51,19 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
 * **Why**: the ship holds an attitude, and the drum turns. Its thrusters do slow the drum, by torque times time over inertia.
 * **Next**: nothing planned. Switch the hold off before warping.
 
+# A wobble stays
+
+* **See it**: `balance`. A heavy load that comes on far from mid length tilts the axis the drum would like to turn about before the weights have
+  taken it out: 300 t at x 100 left a wobble of 0.01 to 0.02 degrees, and after 4,000 t on and off it was 0.02 to 0.06. At 0.06 the ports sway by about 0.4 m, and a ship
+  sent straight at one missed it.
+* **Why**: nothing in the game damps a turning rigid body; a real drum's air and water would. Ships of some tonnes at the ports leave under 0.01 degrees.
+* **Next**: the lengthwise weights could move against the wobble. At 0.5 m a second they have enough reach to take out 0.06 degrees in some tens of minutes, by estimate.
+
 # Small pushes are lost while something touches the drum
 
 * **See it**: fire a docked ship's roll thrusters while something is awake on the floor. In a step with contacts the game's collision solver carries the rates in floats: a turn
   of the drum by less than about 1e7 N m does not get through. Thrusters of a docked ship are far below that.
+  So are sliding [counterweights](physics.md#counterweights): balancing 300 t and going back, the way back beside a loose probe, left the spin 0.002% slow (`balance`).
 * **Why**: Bepu's own bodies are floats. Without contacts, and with everything on the floor parked, the mod turns the drum in doubles.
 * **Next**: `HeavyInertia` could carry the lost part over to the next step without contacts.
 

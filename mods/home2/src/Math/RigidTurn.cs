@@ -5,6 +5,9 @@ namespace MeowSci.Home2.Core;
 /// <summary>A symmetric 3 by 3 matrix in doubles: a body's inertia about its centre of mass, or the inverse of it.</summary>
 internal readonly record struct Moments(double XX, double YX, double YY, double ZX, double ZY, double ZZ)
 {
+    public static Moments operator +(Moments a, Moments b)
+        => new(a.XX + b.XX, a.YX + b.YX, a.YY + b.YY, a.ZX + b.ZX, a.ZY + b.ZY, a.ZZ + b.ZZ);
+
     public Vec3 Apply(Vec3 v) => new(XX * v.X + YX * v.Y + ZX * v.Z, YX * v.X + YY * v.Y + ZY * v.Z, ZX * v.X + ZY * v.Y + ZZ * v.Z);
 
     /// <summary>

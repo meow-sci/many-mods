@@ -11,15 +11,15 @@ using MeowSci.Ui;
 namespace MeowSci.Home2.Ui;
 
 /// <summary>
-/// The window opened from the Mods menu, in the game's console style (shared/ConsoleUi), signature MSC-HOM. Three tabs:
-/// Inside (spawn, pop up, what is there), Drum (launch one, spin it) and Warp. It draws <see cref="StatusFeed.Now"/> and
+/// The window opened from the Mods menu, in the game's console style (shared/ConsoleUi), signature MSC-HOM. Four tabs:
+/// Inside (spawn, pop up, what is there), Drum (launch one, spin it), Balance (its counterweights) and Warp. It draws <see cref="StatusFeed.Now"/> and
 /// queues <see cref="WindowActions"/>; it reads and changes no game state itself.
 /// </summary>
 internal sealed partial class Home2Window
 {
     internal const string Signature = "MSC-HOM";
 
-    internal static readonly string[] TabNames = ["Inside", "Drum", "Warp"];
+    internal static readonly string[] TabNames = ["Inside", "Drum", "Balance", "Warp"];
 
     private const long OutcomeMilliseconds = 8000;
 
@@ -82,6 +82,7 @@ internal sealed partial class Home2Window
                 if (Mod.StartupError is { } error) ConsoleUi.Error("HOME2 did not start: " + error);
                 else if (_tab == 0) DrawInside(status);
                 else if (_tab == 1) DrawDrum(status);
+                else if (_tab == 2) DrawBalance(status);
                 else DrawWarp(status);
                 _fit.MeasureBody();
             }

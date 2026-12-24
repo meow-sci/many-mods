@@ -1,6 +1,7 @@
 // What can be put into the drum, and where. One more entry is one more choice: the code reads this list and nothing else.
 //
-// anchors: x is metres along the axis (open end +140, spokes and hub -128 to -140), radius metres of the body's centre from
+// anchors: along the axis x is metres from the middle (towards the open end), or fromSpokes metres in front of the spokes, or
+// fromOpenEnd metres in from the open end, both negative for a place outside. radius is metres of the body's centre from
 // the axis or "floor" for standing on it (floor at 224), angleDeg round the axis (0 is the middle of a floor facet),
 // motion "corotate" (moves with the drum there: at rest for someone inside; the default) or "inertial" (does not turn).
 // aheadOfKitten instead of all that is a place on the floor this many metres in front of a kitten.
@@ -17,13 +18,13 @@
     { "id": "halfway", "label": "Halfway to the floor", "x": 0, "radius": 112 },
     { "id": "beside-kitten", "label": "Beside the kitten", "aheadOfKitten": 2 },
     { "id": "floor-mid", "label": "Floor, mid length", "x": 0, "radius": "floor" },
-    { "id": "floor-spokes", "label": "Floor, near the spokes", "x": -110, "radius": "floor" },
-    { "id": "halfway-spokes", "label": "Beside the spokes, halfway up", "x": -118, "radius": 112, "angleDeg": 30 },
-    { "id": "axis-spokes", "label": "Axis, near the hub", "x": -110, "radius": 0, "motion": "inertial" },
-    { "id": "floor-open", "label": "Floor, near the open end", "x": 125, "radius": "floor" },
-    { "id": "axis-open", "label": "Axis, in the open end", "x": 130, "radius": 0, "motion": "inertial" },
-    { "id": "outside-open", "label": "Outside the open end", "x": 200, "radius": 0, "motion": "inertial" },
-    { "id": "outside-hub", "label": "Outside the hub", "x": -180, "radius": 0, "motion": "inertial" }
+    { "id": "floor-spokes", "label": "Floor, near the spokes", "fromSpokes": 18, "radius": "floor" },
+    { "id": "halfway-spokes", "label": "Beside the spokes, halfway up", "fromSpokes": 27, "radius": 112, "angleDeg": 30 },
+    { "id": "axis-spokes", "label": "Axis, near the hub", "fromSpokes": 32, "radius": 0, "motion": "inertial" },
+    { "id": "floor-open", "label": "Floor, near the open end", "fromOpenEnd": 15, "radius": "floor" },
+    { "id": "axis-open", "label": "Axis, in the open end", "fromOpenEnd": 10, "radius": 0, "motion": "inertial" },
+    { "id": "outside-open", "label": "Outside the open end", "fromOpenEnd": -60, "radius": 0, "motion": "inertial" },
+    { "id": "outside-hub", "label": "Outside the hub", "fromSpokes": -52, "radius": 0, "motion": "inertial" }
   ],
   "spawnables": [
     { "id": "kitten", "label": "Kitten", "kind": "kitten" },

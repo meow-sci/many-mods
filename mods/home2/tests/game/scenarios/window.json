@@ -1,6 +1,6 @@
 {
   "name": "window",
-  "description": "Works the HOME2 window with a pointer: launches a drum, spawns and controls a kitten, puts the balls beside it, pops them up 10 m, spawns a floating probe, looks at it and deletes it, lets everything go, and changes the spin. Every press must end without an error.",
+  "description": "Works the HOME2 window with a pointer: launches a drum, spawns and controls a kitten, puts the balls beside it, pops them up 10 m, spawns a floating probe, looks at it and deletes it, lets everything go, changes the spin, and puts a load on for the counterweights. Every press must end without an error.",
   "steps": [
     {
       "call": "time.set",
@@ -883,6 +883,314 @@
       "expect": {
         "path": "w.last.section",
         "equals": "bodies"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2TestOn",
+        "tab": "Balance",
+        "testTonnes": 100,
+        "testX": 50,
+        "testAngleDeg": 60
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2TestOn.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2TestOn.x}",
+        "y": "${w.controls.h2TestOn.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "balance"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 60000
+    },
+    {
+      "call": "home2.balance",
+      "save": "b"
+    },
+    {
+      "expect": {
+        "path": "b.testKg",
+        "min": 99000
+      }
+    },
+    {
+      "expect": {
+        "path": "b.on",
+        "equals": true
+      }
+    },
+    {
+      "shot": "balance-tab",
+      "ui": true,
+      "warmFrames": 8
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2TestOff"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2TestOff.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2TestOff.x}",
+        "y": "${w.controls.h2TestOff.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "balance"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Balance"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Balance.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Balance.x}",
+        "y": "${w.controls.h2Balance.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "balance"
+      }
+    },
+    {
+      "call": "home2.balance",
+      "save": "b"
+    },
+    {
+      "expect": {
+        "path": "b.on",
+        "equals": false
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Balance"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Balance.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Balance.x}",
+        "y": "${w.controls.h2Balance.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "balance"
+      }
+    },
+    {
+      "call": "home2.balance",
+      "save": "b"
+    },
+    {
+      "expect": {
+        "path": "b.on",
+        "equals": true
       }
     },
     {

@@ -207,14 +207,14 @@ internal static class ToyChecks
             (x, _) = SpawnRow.Beside(kitten, up, 2, 0, 224);
             Near(x, 12);
         }
-        Near(SpawnRow.BallRadiusAt(Dims, 0, 0.3), 223.7, 1e-9);
+        Near(SpawnRow.BallRadiusAt(Dims, 0, 0, 0.3), 223.7, 1e-9);
         // At a plate's edge the plate is further out.
-        True(SpawnRow.BallRadiusAt(Dims, Math.PI / 144, 0.3) is > 223.74 and < 223.76);
+        True(SpawnRow.BallRadiusAt(Dims, 0, Math.PI / 144, 0.3) is > 223.74 and < 223.76);
     }
 
     private static void Balls()
     {
-        SpawnList list = SpawnList.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-spawn.json")));
+        SpawnList list = SpawnList.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-spawn.json")), Dims);
         Equal(list.Balls.Count, 8);
         Equal(list.Balls.Count(b => b.BallRadius == 0.3), 6);
         True(list.Balls.All(b => b.Kind == SpawnKind.Part));

@@ -1,4 +1,4 @@
-"""Build the home2 drum from assets/home2-dims.json: art/home2.blend and assets/Meshes/Home2.glb.
+"""Build the home2 drum from assets/home2-dims.json: art/home2.blend, assets/Meshes/Home2.glb and Home2_Collision.glb.
 
     blender --background --factory-startup --python-exit-code 1 --python tools/blender_drum.py
 
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 MOD = Path(__file__).resolve().parents[1]
 ROOT = MOD.parents[1]
@@ -36,6 +36,13 @@ SPOKES = [math.radians(D['spokePhaseDeg'] + k * 360 / D['spokeCount']) for k in 
 
 COLS = FACETS * 2                                   # half facets; column c spans angles (c, c+1) * STEP from the phase
 STEP = math.tau / COLS
+SYSTEM, COVER = D['counterweights'], D['counterweights']['cover']
+ACROSS = [r for r in SYSTEM['rods'] if r['along'] == 'radius']
+TRIMS = [r for r in SYSTEM['rods'] if r['along'] == 'axis']
+COLUMN, FOOT, FOOT_HIGH = SYSTEM['columnWidthM'] / 2, SYSTEM['columnFootWidthM'] / 2, SYSTEM['columnFootHeightM']
+CHAMFER, WALL = 1.2, .65                            # of a column; with this wall its bore is a plain square
+CHANNEL, CHANNEL_FLOOR = 3.2, FLOOR + 1.5           # the tube along the wall goes this far into the shell; half its width
+NECK = 5.0                                          # as NECK_RADIUS in gen_drum.py
 FLAT = math.cos(math.pi / FACETS)                   # apothem / corner radius
 RING = 4.0                                          # width of the bands that close the shell at both ends
 SKIN, GLASS, LONGERON = OUTER - .55, OUTER - 1.0, OUTER - .20      # corner radii of the outside relief
@@ -82,7 +89,7 @@ class Builder:
         for i in kept:
             self.points.append(points[i])
             self.normals.append(normals[i].normalized())
-            self.uvs.append(sheets.uv(self.sheet, band, *metres[i]))
+            self.uvs.append(sheets.uv(self.sheet, band, *metres[i]) if self.sheet in sheets.SHEETS else metres[i])
         self.faces.append(tuple(range(start, start + len(kept))))
 
     def box(self, centre, axes, half, bands, skip=()):
@@ -92,7 +99,7 @@ class Builder:
             if half[j] < half[k]:
                 j, k = k, j
             band = bands if isinstance(bands, str) else bands[i]
-            high = sheets.rows(self.sheet)[band][2]
+            high = sheets.rows(self.sheet)[band][2] if self.sheet in sheets.SHEETS else 1e9
             for sign in (-1, 1):
                 if (i, sign) in skip:
                     continue
@@ -156,22 +163,27 @@ def cells(start, stop, size=10.):
     return [start, *inner, stop]
 
 
-CROSSINGS = (-90, -40, 10, 60, 110)                 # cross roads on the land strips, 10 m wide, from this x
+CROSSINGS = range(int(-HALF) + 50, int(HALF) - 20, 50)  # cross roads on the land strips, 10 m wide, from this x
+ALONG = 20 * math.ceil((HALF + 60) / 20)            # keeps U above 0 along the axis, in whole tiles of 20 m
 
 
 def floor(end):
     """The land and window strips from the hub end to x = end, one quad per half facet and 10 m."""
     b, rng = Builder('Floor'), random.Random(2)
-    xs = sorted({*cells(-HALF, end), *(x + 5. for x in CROSSINGS)})
+    xs = sorted({*cells(-HALF, end), *(x + 5. for x in CROSSINGS), COVER['minX'], COVER['maxX']})
     block = {}
     for c in range(COLS):
         strip, k = strip_of(c)
         land, mirror = strip % 2 == 0, SECTOR - 1 - k
         edge, middle = min(k, mirror), min(abs(k - SECTOR // 2), abs(k - SECTOR // 2 + 1))
         a0, a1 = PHASE + c * STEP, PHASE + (c + 1) * STEP
+        # Under a tube the floor is open: the weight's channel is there.
+        covered = any(abs(math.remainder((a0 + a1) / 2 - math.radians(t['angleDeg']), math.tau)) < STEP for t in TRIMS)
         r0, r1 = polygon(FLOOR, c), polygon(FLOOR, c + 1)
         normal = -radial(PHASE + (c // 2 * 2 + (c % 2) * 2) * STEP)     # the facet's own flat normal
         for x0, x1 in zip(xs, xs[1:]):
+            if covered and x0 >= COVER['minX'] and x1 <= COVER['maxX']:
+                continue
             crossing = next((s for s in CROSSINGS if s <= x0 < s + 10), None)
             offset = rng.randrange(4) * 5.
             flip = rng.random() < .5
@@ -200,7 +212,7 @@ def floor(end):
                     band = rng.choice(('green', 'tan', 'deck'))
                 if rng.random() < .5:
                     v = (v[1], v[0])
-            u = (x0 + 200 + offset, x1 + 200 + offset)
+            u = (x0 + ALONG + offset, x1 + ALONG + offset)
             u = (-u[0], -u[1]) if flip else u
             b.face([polar(r0, a0, x0), polar(r1, a1, x0), polar(r1, a1, x1), polar(r0, a0, x1)], band,
                    [(u[0], v[0]), (u[0], v[1]), (u[1], v[1]), (u[1], v[0])], normal)
@@ -236,13 +248,13 @@ def hull():
         for x0, x1 in zip(xs, xs[1:]):
             shade = random.Random(f'{strip}/{k // 4}/{x0 // 20}').random()
             band = 'window' if window else 'dark' if (shade < .28) != (rng.random() < .06) else 'light'
-            u = (x0 + 200 + rng.randrange(4) * 5., 0)
+            u = (x0 + ALONG + rng.randrange(4) * 5., 0)
             u = (u[0], u[0] + x1 - x0)
             v = (0., 5.) if rng.random() < .5 else (5., 0.)
             b.face([at(r, 0) + AXIS * x0, at(r, 1) + AXIS * x0, at(r, 1) + AXIS * x1, at(r, 0) + AXIS * x1], band,
                    [(u[0], v[0]), (u[0], v[1]), (u[1], v[1]), (u[1], v[0])], n)
     turns = round(math.tau * OUTER / 20)
-    for x in range(-120, 121, 20):                                      # hoops
+    for x in range(int(-HALF) + 20, int(HALF) - 19, 20):                # hoops
         def circle(r, at):
             return lambda i: (r, at)
         for side in (-1, 1):
@@ -408,6 +420,256 @@ def spoke_end():
     return b
 
 
+# ---- counterweights: columns across the drum, tubes along the wall ----
+
+BAY, OPENING, MARGIN = 12.0, 8.0, 2.0               # a window every BAY metres; the gap hides no weight
+
+
+def windows(lo, hi):
+    """Where the openings of a tube from lo to hi are, evenly spread."""
+    count = max(int((hi - lo - 2 * MARGIN + BAY - OPENING) / BAY), 1)
+    first = (lo + hi) / 2 - (count * BAY - (BAY - OPENING)) / 2
+    return [(first + i * BAY, first + i * BAY + OPENING) for i in range(count)]
+
+
+def slotted(b, at, axes, lo, hi, skin, opening, bore, wall, holes, bars):
+    """A wall with a row of openings. at(s, t, d): along it, across it, depth below its outside. axes: along, across, outwards.
+    skin, opening, bore: half widths of the outside, of the openings and of the inside."""
+    along, across, out = axes
+    cuts = [lo, *(v for hole in holes for v in hole), hi]
+    for s0, s1 in zip(cuts, cuts[1:]):
+        hole = (s0, s1) in holes
+        for sign in (-1, 1):
+            for d, edge, normal in ((0, skin, out), (wall, bore, -out)):
+                b.face([at(s0, sign * opening, d), at(s1, sign * opening, d), at(s1, sign * edge, d), at(s0, sign * edge, d)], 'plate',
+                       [(s0 + HALF, 0), (s1 + HALF, 0), (s1 + HALF, edge - opening), (s0 + HALF, edge - opening)], normal)
+        if not hole:
+            for d, normal in ((0, out), (wall, -out)):
+                b.face([at(s0, -opening, d), at(s1, -opening, d), at(s1, opening, d), at(s0, opening, d)], 'plate',
+                       [(s0 + HALF, 0), (s1 + HALF, 0), (s1 + HALF, min(2 * opening, 4)), (s0 + HALF, min(2 * opening, 4))], normal)
+            continue
+        for sign in (-1, 1):                                            # the frame's inside, painted
+            b.face([at(s0, sign * opening, 0), at(s1, sign * opening, 0), at(s1, sign * opening, wall), at(s0, sign * opening, wall)], 'accent',
+                   [(s0 + HALF, 0), (s1 + HALF, 0), (s1 + HALF, wall), (s0 + HALF, wall)], across * -sign)
+        for s, normal in ((s0, along), (s1, -along)):
+            b.face([at(s, -opening, 0), at(s, opening, 0), at(s, opening, wall), at(s, -opening, wall)], 'accent',
+                   [(0, 0), (2 * opening, 0), (2 * opening, wall), (0, wall)], normal)
+        for i in range(1, bars + 1):
+            s = s0 + (s1 - s0) * i / (bars + 1)
+            b.box(at(s, 0, .1), (along, across, out), (.09, opening, .09), 'truss', skip={(1, -1), (1, 1)})
+
+
+def octagon(half, chamfer):
+    k = half - chamfer
+    return [(half, -k), (half, k), (k, half), (-k, half), (-half, k), (-half, -k), (-k, -half), (k, -half)]
+
+
+def column(b, rod):
+    a, crossing = math.radians(rod['angleDeg']), rod['minM'] < 0
+    outer, reach = FLOOR - FOOT_HIGH, rod['sizeM'][1] / 2 + .5
+    inner = -outer if crossing else rod['minM'] - round(reach, 1)
+    r_axis, t_axis = radial(a), radial(a + math.pi / 2)
+
+    def point(s, t, x):
+        return r_axis * s + t_axis * t + AXIS * (rod['x'] + x)
+    holes = windows(inner if crossing else inner + .5, outer)
+    for across, out in ((t_axis, AXIS), (t_axis, -AXIS), (AXIS, t_axis), (AXIS, -t_axis)):
+        base = AXIS * rod['x']
+        slotted(b, lambda s, t, d: base + r_axis * s + across * t + out * (COLUMN - d), (r_axis, across, out),
+                inner, outer, COLUMN - CHAMFER, 2.0, COLUMN - WALL, WALL,
+                # None where the neck stands against the column.
+                [h for h in holes if across is AXIS or not crossing or h[0] > NECK or h[1] < -NECK], 1)
+    corners = octagon(COLUMN, CHAMFER)
+    for i in (1, 3, 5, 7):                                              # the chamfers: dark tracks for the lamps, a tick every 10 m
+        p, q = corners[i], corners[(i + 1) % 8]
+        normal = (t_axis * (p[0] + q[0]) + AXIS * (p[1] + q[1])).normalized()
+        wide = math.dist(p, q)
+        b.face([point(inner, *p), point(outer, *p), point(outer, *q), point(inner, *q)], 'truss',
+               [(inner + HALF, 0), (outer + HALF, 0), (outer + HALF, wide), (inner + HALF, wide)], normal)
+        side = r_axis.cross(normal)
+        middle = [(p[j] + q[j]) / 2 for j in (0, 1)]
+        for mark in range(math.ceil(rod['minM'] / 10), int(rod['maxM'] / 10) + 1):
+            tall = .3 if mark % 5 == 0 else .12
+            b.box(point(mark * 10., *middle), (r_axis, side, normal), (tall, wide / 2, .03), 'accent', skip={(2, -1)})
+    b.tube(point(inner, 0, 0), point(outer, 0, 0), .4, 10, 'truss')     # the rod
+    if not crossing:
+        ring = [point(inner, *c) for c in corners]
+        for j in range(1, 7):
+            b.face([ring[0], ring[j], ring[j + 1]], 'plate',
+                   [(corners[k][0] + COLUMN, min((corners[k][1] + COLUMN) / 2, 4)) for k in (0, j, j + 1)], -r_axis)
+        square = [point(inner + .5, s * (COLUMN - WALL), t * (COLUMN - WALL)) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        b.face(square, 'plate', [(0, 0), (4, 0), (4, 4), (0, 4)], r_axis)
+    for end in ((1, -1) if crossing else (1,)):
+        foot(b, lambda s, t, x, e=end: r_axis * (e * s) + t_axis * (e * t) + AXIS * (rod['x'] + x), 0.)
+        square = [r_axis * end * outer + t_axis * s + AXIS * (rod['x'] + t)
+                  for s, t in ((c * (COLUMN - WALL), d * (COLUMN - WALL)) for c, d in ((-1, -1), (1, -1), (1, 1), (-1, 1)))]
+        b.face(square, 'plate', [(0, 0), (4, 0), (4, 4), (0, 4)], r_axis * -end)
+
+
+def foot(b, point, down, closed=False):
+    """Fairs a column into the wall: from the column's section to twice its width, the corners' bevels growing along. down: moves it
+    along the radius, for the collision mesh, which has its own centre."""
+    top, base = octagon(COLUMN, CHAMFER), octagon(FOOT, 3.)
+    r0, r1 = FLOOR - FOOT_HIGH - down, FLOOR - down
+    if closed:
+        base = octagon(FOOT, 3.)
+    for i in range(8):
+        j = (i + 1) % 8
+        corners = [point(r0, *top[i]), point(r0, *top[j]), point(r1 + (0 if closed else .3), *base[j]), point(r1 + (0 if closed else .3), *base[i])]
+        normal = (corners[1] - corners[0]).cross(corners[3] - corners[0]).normalized()
+        middle = sum(corners, Vector()) / 4 - point(r0, 0, 0)
+        if normal.dot(middle - (point(r1, 0, 0) - point(r0, 0, 0)) / 2) < 0:
+            normal = -normal
+        w0, w1 = math.dist(top[i], top[j]) / 2, math.dist(base[i], base[j]) / 2
+        # Two bands: painted plate, then hazard stripes at the floor.
+        t = .86
+        low = [corners[0].lerp(corners[3], t), corners[1].lerp(corners[2], t)]
+        w = w0 + (w1 - w0) * t
+        b.face([corners[0], corners[1], low[1], low[0]], 'plate', [(8 - w0, 0), (8 + w0, 0), (8 + w, 4), (8 - w, 4)], normal)
+        b.face([low[0], low[1], corners[2], corners[3]], 'hazard', [(8 - w, 0), (8 + w, 0), (8 + w1, 1), (8 - w1, 1)], normal)
+    if closed:
+        for ring, r, sign in ((top, r0, -1), (base, r1, 1)):
+            out = (point(1, 0, 0) - point(0, 0, 0)) * sign
+            for j in range(1, 7):
+                b.face([point(r, *ring[k]) for k in (0, j, j + 1)], 'plate', [(0, 0), (4, 0), (4, 4)], out)
+
+
+def neck(b):
+    """The drum that carries the crossing columns and the inner port: what shows of it beside and between them."""
+    low, high = SLAB1, D['portInnerMountX']
+    crossing = sorted((r for r in ACROSS if r['minM'] < 0), key=lambda r: r['x'])
+    spans, x = [], low
+    for rod in crossing:
+        spans += [(x, rod['x'] - COLUMN, None), (rod['x'] - COLUMN, rod['x'] + COLUMN, math.radians(rod['angleDeg']))]
+        x = rod['x'] + COLUMN
+    spans.append((x, high, None))
+    count = 48
+    for x0, x1, a in spans:
+        for i in range(count):
+            t = [math.tau * k / count for k in (i, i + 1)]
+            if a is None:
+                b.face([polar(NECK, t[0], x0), polar(NECK, t[1], x0), polar(NECK, t[1], x1), polar(NECK, t[0], x1)], 'accent',
+                       [(16 * t[0] / math.tau, 0), (16 * t[1] / math.tau, 0), (16 * t[1] / math.tau, min(x1 - x0, 1)), (16 * t[0] / math.tau, min(x1 - x0, 1))],
+                       [radial(t[0]), radial(t[1]), radial(t[1]), radial(t[0])])
+    for i in range(count):
+        t = [math.tau * k / count for k in (i, i + 1)]
+        for r0, r1, band in ((0, 2, 'decal'), (2, 4, 'decal'), (4, NECK, 'hazard')):
+            corners = [(r0, t[0]), (r0, t[1]), (r1, t[1]), (r1, t[0])]
+            metres = ([(min(abs(r * math.cos(k)), 3.99), abs(r * math.sin(k))) for r, k in corners] if band == 'decal'
+                      else [(32 * k / math.tau, r - r0) for r, k in corners])
+            b.face([polar(r, k, high) for r, k in corners], band, metres, AXIS)
+            if r0 >= 4:                                                 # the undersides that stand out past the columns
+                for x0, x1, a in spans:
+                    if a is None:
+                        for x, sign in ((x0, -1), (x1, 1)):
+                            if x not in (low, high):
+                                b.face([polar(r, k, x) for r, k in corners], 'truss', [(16 * k / math.tau, r - r0) for r, k in corners], AXIS * sign)
+
+
+def cover(b, rod):
+    """A tube along the wall: ramps and a roof with windows over the channel in which the weight runs."""
+    a, r_axis, t_axis = math.radians(rod['angleDeg']), radial(math.radians(rod['angleDeg'])), radial(math.radians(rod['angleDeg']) + math.pi / 2)
+    x0, x1, half, high, out = COVER['minX'], COVER['maxX'], COVER['roofHalfWidthM'], COVER['roofHeightM'], COVER['footHalfWidthM']
+    roof, sunk = FLOOR - high, .04                                      # the skin lies this much under the colliders' face, for the lamps
+
+    def point(x, t, r):
+        return r_axis * r + t_axis * t + AXIS * x
+    # Clear of the columns' feet at both ends.
+    free = [r['x'] for r in ACROSS]
+    lo = max([x + FOOT for x in free if x < 0], default=x0) + 1
+    hi = min([x - FOOT for x in free if x > 0], default=x1) - 1
+    holes = windows(max(lo, rod['minM'] - 2 - MARGIN), min(hi, rod['maxM'] + 2 + MARGIN))
+    slotted(b, lambda s, t, d: point(s, t, roof + sunk + d), (AXIS, t_axis, -r_axis), x0, x1, half, 2.3, CHANNEL, .3, holes, 3)
+    facet = math.tau / FACETS
+    rise = max(0., (out - FLOOR * math.tan(facet / 2)) * math.tan(facet))
+    for sign in (-1, 1):
+        top, low = (sign * half, roof + sunk), (sign * out, FLOOR - rise + .02)
+        normal = (-r_axis * (out - half) + t_axis * sign * (low[1] - top[1])).normalized()
+        wide = math.hypot(out - half, low[1] - top[1])
+        steps = [0, 4 / wide, 6.4 / wide, 1]
+        for (f0, f1), band in zip(zip(steps, steps[1:]), ('plate', 'tread', 'hazard')):
+            t0, t1 = (tuple(top[k] + (low[k] - top[k]) * f for k in (0, 1)) for f in (f0, f1))
+            v = min((f1 - f0) * wide, sheets.rows('Structure')[band][2])
+            for s0, s1 in zip(cells(x0, x1, 40.), cells(x0, x1, 40.)[1:]):
+                b.face([point(s0, *t0), point(s1, *t0), point(s1, *t1), point(s0, *t1)], band,
+                       [(s0 + HALF, 0), (s1 + HALF, 0), (s1 + HALF, v), (s0 + HALF, v)], normal)
+        # The channel's side, and the lamp's track with a tick every 10 m.
+        b.face([point(x0, sign * CHANNEL, roof), point(x1, sign * CHANNEL, roof), point(x1, sign * CHANNEL, CHANNEL_FLOOR), point(x0, sign * CHANNEL, CHANNEL_FLOOR)],
+               'plate', [(x0 + HALF, 0), (x1 + HALF, 0), (x1 + HALF, 2.5), (x0 + HALF, 2.5)], t_axis * -sign)
+        track = [point(x, sign * t, roof + sunk - .015) for x, t in ((lo, 2.6), (hi, 2.6), (hi, 3.3), (lo, 3.3))]
+        b.face(track, 'truss', [(lo + HALF, 0), (hi + HALF, 0), (hi + HALF, .7), (lo + HALF, .7)], -r_axis)
+        for mark in range(math.ceil(rod['minM'] / 10), int(rod['maxM'] / 10) + 1):
+            tall = .3 if mark % 5 == 0 else .12
+            b.face([point(mark * 10 + s * tall, sign * t, roof + sunk - .025) for s, t in ((-1, 2.6), (1, 2.6), (1, 3.3), (-1, 3.3))], 'accent',
+                   [(0, 0), (2 * tall, 0), (2 * tall, .7), (0, .7)], -r_axis)
+        for x, normal in ((x0, -AXIS), (x1, AXIS)):                     # ends, down into the floor
+            b.face([point(x, 0, roof + sunk), point(x, sign * half, roof + sunk), point(x, *low), point(x, 0, FLOOR + .3)], 'plate',
+                   [(0, 0), (half, 0), (out, 1), (0, 1)], normal)
+    b.face([point(x, t, CHANNEL_FLOOR) for x, t in ((x0, -CHANNEL), (x1, -CHANNEL), (x1, CHANNEL), (x0, CHANNEL))], 'plate',
+           [(x0 + HALF, 0), (x1 + HALF, 0), (x1 + HALF, 4), (x0 + HALF, 4)], -r_axis)
+    for x, normal in ((x0, AXIS), (x1, -AXIS)):
+        b.face([point(x, t, r) for t, r in ((-CHANNEL, roof), (CHANNEL, roof), (CHANNEL, CHANNEL_FLOOR), (-CHANNEL, CHANNEL_FLOOR))], 'plate',
+               [(0, 0), (6.4, 0), (6.4, 2.5), (0, 2.5)], normal)
+    b.tube(point(x0, 0, rod['radiusM']), point(x1, 0, rod['radiusM']), .25, 8, 'truss')
+
+
+def tubes():
+    b = Builder('Structure')
+    for rod in ACROSS:
+        column(b, rod)
+    neck(b)
+    for rod in TRIMS:
+        cover(b, rod)
+    return b
+
+
+OUTWARDS, ROUND = Vector((1, 0, 0)), Vector((0, 1, 0))  # a weight's own axes: away from the drum's axis, round it, along it
+
+
+def weight(size):
+    """A steel block between two striped collars, centred on its middle; the game draws it at its place on the rod."""
+    b, (long, deep, wide) = Builder('Structure'), size
+    axes, half = (OUTWARDS, ROUND, AXIS), (deep / 2, wide / 2, long / 2)
+    slide = 0 if deep > 3 else 2                                        # the axis it slides along
+    core = [h - .12 for h in half]
+    core[slide] = half[slide]
+    b.box(Vector(), axes, core, 'plate')
+    for sign in (-1, 1):
+        collar = list(half)
+        collar[slide] = .45
+        b.box(axes[slide] * sign * (half[slide] - .7), axes, collar, 'hazard')
+    return b
+
+
+def lamps_across():
+    """Four bars on the column's chamfers and a glowing belt round the weight."""
+    b, size = Builder('Lamp'), ACROSS[0]['sizeM'][0] / 2
+    corners = octagon(COLUMN, CHAMFER)
+    for i in (1, 3, 5, 7):
+        p, q = corners[i], corners[(i + 1) % 8]
+        normal = (ROUND * (p[0] + q[0]) + AXIS * (p[1] + q[1])).normalized()
+        middle = ROUND * (p[0] + q[0]) / 2 + AXIS * (p[1] + q[1]) / 2
+        b.box(middle + normal * .04, (OUTWARDS, OUTWARDS.cross(normal), normal), (1.6, .6, .06), 'lamp', skip={(2, -1)})
+    b.box(Vector(), (OUTWARDS, ROUND, AXIS), (.25, size - .05, size - .05), 'lamp', skip={(0, -1), (0, 1)})
+    return b
+
+
+def lamps_along():
+    b, rod = Builder('Lamp'), TRIMS[0]
+    top = FLOOR - COVER['roofHeightM'] + .04 - rod['radiusM']
+    for sign in (-1, 1):
+        b.box(OUTWARDS * (top - .03) + ROUND * sign * 2.95, (AXIS, ROUND, OUTWARDS), (1.6, .3, .01), 'lamp', skip={(2, 1)})
+    _, deep, wide = rod['sizeM']
+    b.box(Vector(), (AXIS, ROUND, OUTWARDS), (.25, wide / 2 - .05, deep / 2 - .05), 'lamp', skip={(0, -1), (0, 1)})
+    return b
+
+
+def foot_hull():
+    b = Builder('Structure')
+    foot(b, lambda r, t, x: OUTWARDS * r + ROUND * t + AXIS * x, FLOOR - FOOT_HIGH / 2, closed=True)
+    return b
+
+
 # ---- low-detail picking meshes ----
 
 def lathe(b, profile, count, phase, closed=True):
@@ -430,7 +692,17 @@ def picking():
     for angle in SPOKES:
         end.box(radial(angle) * (HUB + FLOOR) / 2 + AXIS * SPOKE_X, (radial(angle), radial(angle + math.pi / 2), AXIS),
                 ((FLOOR - HUB) / 2, SPOKE_HALF, SPOKE_HALF), 'plate', skip={(0, -1), (0, 1)})
-    return {'Home2_Shell_VM': shell, 'Home2_SpokeEnd_VM': end, 'Home2_OpenRing_VM': ring}
+    tube = Builder('Structure')
+    for rod in ACROSS:
+        a = math.radians(rod['angleDeg'])
+        inner = -FLOOR if rod['minM'] < 0 else rod['minM'] - 3
+        tube.box(radial(a) * (inner + FLOOR) / 2 + AXIS * rod['x'], (radial(a), radial(a + math.pi / 2), AXIS), ((FLOOR - inner) / 2, COLUMN, COLUMN), 'plate')
+    for rod in TRIMS:
+        a = math.radians(rod['angleDeg'])
+        tube.box(radial(a) * (FLOOR - .5) + AXIS * (COVER['minX'] + COVER['maxX']) / 2, (radial(a), radial(a + math.pi / 2), AXIS),
+                 (.5, COVER['roofHalfWidthM'], (COVER['maxX'] - COVER['minX']) / 2), 'plate')
+    return {'Home2_Shell_VM': shell, 'Home2_SpokeEnd_VM': end, 'Home2_OpenRing_VM': ring, 'Home2_Tubes_VM': tube,
+            '_ColMesh_Home2_Foot': foot_hull()}
 
 
 # ---- materials, file output ----
@@ -464,13 +736,24 @@ def main():
     scene = bpy.context.scene
     start = HALF - 8                                                    # where the ring's own floor begins
     models = [('Home2_Shell', hull(), 'Hull'), ('Home2_Floor', floor(start), 'Floor'),
-              ('Home2_SpokeEnd', spoke_end(), 'Structure'), ('Home2_OpenRing', open_ring(start), 'Structure')]
-    materials = {sheet: material(sheet) for sheet in sheets.SHEETS}
+              ('Home2_SpokeEnd', spoke_end(), 'Structure'), ('Home2_OpenRing', open_ring(start), 'Structure'),
+              ('Home2_Tubes', tubes(), 'Structure'), ('Home2_WeightEnd', weight(ACROSS[0]['sizeM']), 'Structure'),
+              ('Home2_WeightWall', weight(TRIMS[0]['sizeM']), 'Structure'), ('Home2_LampEnd', lamps_across(), 'Lamp'),
+              ('Home2_LampWall', lamps_along(), 'Lamp')]
+    materials = {sheet: material(sheet) for sheet in (*sheets.SHEETS, *sheets.FLAT_SHEETS)}
     objects = []
     for name, builder, sheet in models:
         collection = bpy.data.collections.new(name)
         scene.collection.children.link(collection)
-        objects.append(builder.object(name, collection, materials[sheet]))
+        obj = builder.object(name, collection, materials[sheet])
+        objects.append(obj)
+        for i, rod in enumerate(r for r in SYSTEM['rods'] if name in (f'Home2_{k}{"Wall" if r["along"] == "axis" else "End"}' for k in ('Weight', 'Lamp'))):
+            # Pictures show every weight at rest; the exported mesh stays round its own centre.
+            a, along = math.radians(rod['angleDeg']), rod['along'] == 'axis'
+            shown = bpy.data.objects.new(f'{name}.{rod["id"]}', obj.data)
+            shown.matrix_world = Matrix.Translation(polar(rod['radiusM'] if along else rod['restM'], a, rod['restM'] if along else rod['x'])) @ Matrix.Rotation(a, 4, 'Z')
+            collection.objects.link(shown)
+            obj.hide_render = True
     vm = bpy.data.collections.new('Picking')
     scene.collection.children.link(vm)
     objects += [builder.object(name, vm, None) for name, builder in picking().items()]
@@ -478,15 +761,16 @@ def main():
         obj.hide_render = True
     bpy.context.view_layer.update()
     graph = bpy.context.evaluated_depsgraph_get()
-    glb = Glb()
+    # The game leaves meshes named _Col... out of an atlas it draws from; they have to come in a HostOnly one.
+    glb, hulls = Glb(), Glb()
     for obj in objects:
         vertices, indices = evaluated_geometry(obj, graph, True)
-        glb.mesh(obj.name, vertices, indices)
+        (hulls if obj.name.startswith('_Col') else glb).mesh(obj.name, vertices, indices)
         print('MESH', obj.name, len(indices) // 3, 'triangles', len(vertices), 'vertices')
-    target = MOD / 'assets' / 'Meshes' / 'Home2.glb'
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_bytes(glb.bytes())
-    print('EXPORT', target.name, target.stat().st_size // 1024, 'KB')
+    for target, file in ((MOD / 'assets' / 'Meshes' / 'Home2.glb', glb), (MOD / 'assets' / 'Meshes' / 'Home2_Collision.glb', hulls)):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(file.bytes())
+        print('EXPORT', target.name, target.stat().st_size // 1024, 'KB')
     vm.hide_viewport = True
     bpy.context.preferences.filepaths.save_version = 0
     blend = MOD / 'art' / 'home2.blend'

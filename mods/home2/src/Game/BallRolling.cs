@@ -54,7 +54,7 @@ internal static class BallRolling
             if (ball.Constraints.Count == 0) continue;
             double3 inBody = Double3Ex.FromBepu(ball.Pose.Position - host.Pose.Position).Transform(DoubleQuatEx.FromBepu(host.Pose.Orientation).Inverse());
             Cylindrical at = DrumFrame.ToCylindrical((inBody - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3());
-            if (at.X < dims.SpokeSlabMaxX || at.X > dims.LengthM / 2.0 || SpawnRow.BallRadiusAt(dims, at.Angle, size) - at.Radius > TouchM) continue;
+            if (at.X < dims.SpokeSlabMaxX || at.X > dims.LengthM / 2.0 || SpawnRow.BallRadiusAt(dims, at.X, at.Angle, size) - at.Radius > TouchM) continue;
             double3 turning = Double3Ex.FromBepu(ball.Velocity.Angular - host.Velocity.Angular);
             double rate = turning.Length();
             if (!(rate > 1e-9)) continue;

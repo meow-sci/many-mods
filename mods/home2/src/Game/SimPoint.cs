@@ -33,6 +33,7 @@ internal static class SimPoint
     private static void AfterLoad()
     {
         Guard(DrumIndex.Refresh);
+        Guard(BalanceControl.Frame);
         Guard(SpinControl.Frame);
     }
 
@@ -40,6 +41,7 @@ internal static class SimPoint
     {
         Hits.Count(ref Hits.SimPoint);
         Guard(DrumIndex.Refresh);
+        Guard(BalanceControl.Frame);
         Guard(SpinControl.Frame);
         Guard(ParkRegistry.PruneViews);
         while (Queue.TryDequeue(out Action? action)) Guard(action);

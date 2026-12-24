@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 
 namespace MeowSci.Home2.Core;
@@ -43,16 +45,28 @@ internal sealed record DrumDims
     public required double SpokeSlabMinX { get; init; }
     public required double SpokeSlabMaxX { get; init; }
     public required double HubRadiusM { get; init; }
+    public required double PortInnerMountX { get; init; }
     public required double NominalRpm { get; init; }
     public required double MassKg { get; init; }
+    /// <summary>Of the drum without its counterweights: beside the middle, so that with them at rest and both ports on all is centred.</summary>
+    public required double MassCentreX { get; init; }
     public required double IxxPerKg { get; init; }
     public required double IyyPerKg { get; init; }
     public required double IzzPerKg { get; init; }
     public required double BoundingRadiusM { get; init; }
+    public required WeightSystem Counterweights { get; init; }
 
     private ProfileRect[]? _profile;
 
-    /// <summary>The solid as a body of revolution: shell, spoke slab, hub with its ports, lip.</summary>
+    /// <summary>The drum without its counterweights, about its centre and in its own frame.</summary>
+    public MassSum Hull()
+    {
+        var hull = new MassSum();
+        hull.Add(MassKg, new Vec3(MassCentreX, 0, 0), new Moments(MassKg * IxxPerKg, 0, MassKg * IyyPerKg, 0, 0, MassKg * IzzPerKg));
+        return hull;
+    }
+
+    /// <summary>The solid as a body of revolution: shell, spoke slab, hub with its ports, lip, and the counterweights' columns and tubes.</summary>
     public ProfileRect[] Profile => _profile ??= BuildProfile();
 
     public static double RpmToOmega(double rpm) => rpm * Math.PI / 30.0;
@@ -69,12 +83,22 @@ internal sealed record DrumDims
         double outer = FloorRadiusM + ShellThicknessM;
         // Flat boxes: the inner faces touch the floor radius in the middle, the outer corners lie a little further out.
         double outerCorner = Math.Sqrt(outer * outer + FloorBoxHalfWidthM * FloorBoxHalfWidthM);
-        return
-        [
+        WeightSystem w = Counterweights;
+        var solid = new List<ProfileRect>
+        {
             new ProfileRect(-half, half, FloorRadiusM, outerCorner),
             new ProfileRect(SpokeSlabMinX, SpokeSlabMaxX, 0.0, FloorRadiusM),
             new ProfileRect(SpokeSlabMinX - PortReachM, SpokeSlabMaxX + PortReachM, 0.0, HubRadiusM),
             new ProfileRect(half - LipThicknessM, half, FloorRadiusM - LipHeightM, FloorRadiusM),
-        ];
+            new ProfileRect(SpokeSlabMaxX, PortInnerMountX + PortReachM, 0.0, w.ColumnWidthM),
+            new ProfileRect(w.Cover.MinX, w.Cover.MaxX, FloorRadiusM - w.Cover.RoofHeightM, FloorRadiusM),
+        };
+        foreach (WeightRod rod in w.Rods)
+        {
+            if (rod.IsAlongAxis) continue;
+            solid.Add(new ProfileRect(rod.X - w.ColumnWidthM / 2.0, rod.X + w.ColumnWidthM / 2.0, Math.Max(rod.MinM - rod.SizeM[1], 0.0), FloorRadiusM));
+            solid.Add(new ProfileRect(rod.X - w.ColumnFootWidthM / 2.0, rod.X + w.ColumnFootWidthM / 2.0, FloorRadiusM - w.ColumnFootHeightM, FloorRadiusM));
+        }
+        return solid.Distinct().ToArray();
     }
 }

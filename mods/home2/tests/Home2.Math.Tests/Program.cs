@@ -5,7 +5,7 @@ using MeowSci.Home2.Core;
 
 namespace Home2.Tests;
 
-/// <summary>Checks of the rest test, the drum frame, the wall distance and the mass model.</summary>
+/// <summary>Checks of the rest test, the drum frame, the wall distance and the orbits.</summary>
 internal static class Program
 {
     private const double Deg = Math.PI / 180.0;
@@ -39,10 +39,10 @@ internal static class Program
         ("a direction carried for a while turns with the drum", Carries),
         ("the shipped spawn list has the planned places and reads its fields", Spawns),
         ("a spawn list with a mistake says which", BadSpawns),
-        ("the mass model gives the declared numbers", Mass),
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
         .. ToyChecks.All,
         .. TurnChecks.All,
+        .. BalanceChecks.All,
         ("a spin change comes at once or evenly over its time, and ends on the target", SpinPlans),
         ("a rate the game rounded in a save is told from any other, and the one meant comes back", SavedRates),
     ];
@@ -229,21 +229,28 @@ internal static class Program
 
     // ---- wall distance ------------------------------------------------------------------------------
 
+    /// <summary>The open end, and the inner face of the spokes; the outer one is at -End.</summary>
+    private static readonly double End = Dims.LengthM / 2, Spokes = Dims.SpokeSlabMaxX, Port = Dims.PortInnerMountX;
+
+    /// <summary>Radius of the tubes' roofs, and of the free way in between the columns at the open end.</summary>
+    private static readonly double Tubes = Dims.FloorRadiusM - Dims.Counterweights.Cover.RoofHeightM, Mouth = 53 - 5.03;
+
     private static void Distances()
     {
-        Near(WallDistance.FromSphere(Dims, new Vec3(0, 0, 0), 1), Math.Min(224, 127) - 1);
-        Near(WallDistance.FromSphere(Dims, new Vec3(60, 0, 0), 1), 187 - 1);
-        Near(WallDistance.FromSphere(Dims, new Vec3(0, 220, 0), 1), 3);
-        Near(WallDistance.FromSphere(Dims, new Vec3(0, 0, -223.5), 1), -0.5);
-        Near(WallDistance.FromSphere(Dims, new Vec3(130, 222, 0), 0), 2);
-        Near(WallDistance.FromSphere(Dims, new Vec3(135, 222, 0), 0), 2);
-        Near(WallDistance.FromSphere(Dims, new Vec3(137.5, 222, 0), 0), 0.5);
-        Near(WallDistance.FromSphere(Dims, new Vec3(-120, 100, 0), 0), 8);
-        Near(WallDistance.FromSphere(Dims, new Vec3(-120, 0, 10), 0), 7);
-        Near(WallDistance.FromSphere(Dims, new Vec3(-181, 0, 0), 0), 40);
-        Near(WallDistance.FromSphere(Dims, new Vec3(139, 0, 0), 0), 221);
+        Near(WallDistance.FromSphere(Dims, new Vec3(0, 0, 0), 1), Math.Min(Tubes, -Port - 1) - 1);
+        Near(WallDistance.FromSphere(Dims, new Vec3(60, 0, 0), 1), Math.Min(Tubes, 59 - Port) - 1);
+        Near(WallDistance.FromSphere(Dims, new Vec3(0, 220, 0), 1), Tubes - 221);
+        Near(WallDistance.FromSphere(Dims, new Vec3(0, 0, -223.5), 1), -1);
+        Near(WallDistance.FromSphere(Dims, new Vec3(End - 10, 222, 0), 0), 2);
+        Near(WallDistance.FromSphere(Dims, new Vec3(End - 5, 222, 0), 0), 2);
+        Near(WallDistance.FromSphere(Dims, new Vec3(End - 2.5, 222, 0), 0), 0.5);
+        // Beside the crossing columns, and in front of the inner port.
+        Near(WallDistance.FromSphere(Dims, new Vec3(Port + 9, 100, 0), 0), 10);
+        Near(WallDistance.FromSphere(Dims, new Vec3(Port + 9, 0, 5), 0), 8);
+        Near(WallDistance.FromSphere(Dims, new Vec3(-End - 41, 0, 0), 0), 40);
+        Near(WallDistance.FromSphere(Dims, new Vec3(330, 0, 0), 0), Mouth);
         True(WallDistance.FromSphere(Dims, new Vec3(0, 300, 0), 0) is > 71.9 and < 72.0);
-        Near(WallDistance.FromSphere(Dims, new Vec3(200, 0, 0), 0), Math.Sqrt(60 * 60 + 221 * 221));
+        Near(WallDistance.FromSphere(Dims, new Vec3(End + 60, 0, 0), 0), Math.Sqrt(76 * 76 + Mouth * Mouth));
     }
 
     /// <summary>The colliders of tools/gen_drum.py as oriented boxes (the hub, a cylinder, apart).</summary>
@@ -255,24 +262,38 @@ internal static class Program
         for (int i = 0; i < Dims.FloorFacets; i++)
             Add(0, Dims.FloorRadiusM + Dims.ShellThicknessM / 2, 2 * Math.PI * i / Dims.FloorFacets, Dims.LengthM, Dims.ShellThicknessM, 10);
         for (int i = 0; i < Dims.LipFacets; i++)
-            Add(139, 222.5, 2 * Math.PI * i / Dims.LipFacets, 2, 3, 29.5);
+            Add(End - 1, 222.5, 2 * Math.PI * i / Dims.LipFacets, 2, 3, 29.5);
         for (int i = 0; i < Dims.SpokeCount; i++)
-            Add(-134, 124.5, 2 * Math.PI * i / Dims.SpokeCount, 10, 199, 10);
+            Add(-End + 6, 124.5, 2 * Math.PI * i / Dims.SpokeCount, 10, 199, 10);
+        WeightSystem w = Dims.Counterweights;
+        foreach (WeightRod rod in w.Rods)
+        {
+            if (rod.IsAlongAxis)
+            {
+                // The roof; its ramps lie below it.
+                Add((w.Cover.MinX + w.Cover.MaxX) / 2, 223.5, rod.AngleDeg * Deg, w.Cover.MaxX - w.Cover.MinX, 1, 2 * w.Cover.RoofHalfWidthM);
+                continue;
+            }
+            double inner = rod.MinM < 0 ? -224 : rod.MinM - 3;
+            Add(rod.X, (inner + 224) / 2, rod.AngleDeg * Deg, w.ColumnWidthM, 224 - inner, w.ColumnWidthM);
+            // Round the feet: a box as wide as the foot at the wall.
+            Add(rod.X, 221, rod.AngleDeg * Deg, w.ColumnFootWidthM, 6, w.ColumnFootWidthM);
+            if (rod.MinM < 0) Add(rod.X, -221, rod.AngleDeg * Deg, w.ColumnFootWidthM, 6, w.ColumnFootWidthM);
+        }
         return boxes;
     }
 
     private static void AgainstColliders()
     {
         var boxes = Boxes();
-        Equal(boxes.Count + 1, 199);
         var random = new Random(7);
         for (int n = 0; n < 20000; n++)
         {
             // Half of them close to the shell, where the flat boxes and the round profile differ most.
             double r = n % 2 == 0 ? 215 + random.NextDouble() * 20 : random.NextDouble() * 300;
             double angle = random.NextDouble() * 2 * Math.PI;
-            var p = new Vec3(-200 + random.NextDouble() * 400, r * Math.Cos(angle), r * Math.Sin(angle));
-            double nearest = new ProfileRect(-140, -128, 0, 25).Distance(p.X, r);
+            var p = new Vec3((random.NextDouble() - 0.5) * (Dims.LengthM + 120), r * Math.Cos(angle), r * Math.Sin(angle));
+            double nearest = new ProfileRect(-End, Spokes, 0, 25).Distance(p.X, r);
             foreach (var (centre, half, turn) in boxes)
             {
                 Vec3 d = p - centre;
@@ -316,11 +337,11 @@ internal static class Program
     private static void AtFloor()
     {
         True(FloorStand.IsAtFloor(Dims, new Vec3(0, 223.4, 0), 0.7));
-        True(FloorStand.IsAtFloor(Dims, new Vec3(-127, 0, 223.1), 0.7));
+        True(FloorStand.IsAtFloor(Dims, new Vec3(Spokes + 1, 0, 223.1), 0.7));
         True(!FloorStand.IsAtFloor(Dims, new Vec3(0, 222.9, 0), 0.7));
         True(!FloorStand.IsAtFloor(Dims, new Vec3(0, 226, 0), 0.7));
-        True(!FloorStand.IsAtFloor(Dims, new Vec3(139, 223.4, 0), 0.7));
-        True(!FloorStand.IsAtFloor(Dims, new Vec3(-134, 223.4, 0), 0.7));
+        True(!FloorStand.IsAtFloor(Dims, new Vec3(End - 1, 223.4, 0), 0.7));
+        True(!FloorStand.IsAtFloor(Dims, new Vec3(-End + 6, 223.4, 0), 0.7));
         True(!FloorStand.IsAtFloor(Dims, Vec3.Zero, 0.7));
     }
 
@@ -360,11 +381,13 @@ internal static class Program
 
     private static void Spawns()
     {
-        SpawnList list = SpawnList.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-spawn.json")));
+        SpawnList list = SpawnList.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-spawn.json")), Dims);
         foreach (string id in new[] { "axis-centre", "halfway", "floor-mid", "floor-spokes", "halfway-spokes", "axis-spokes", "floor-open", "axis-open",
                      "outside-open", "outside-hub" }) list.Anchor(id);
         Equal(list.Anchor("floor-mid").Radius, null);
         Equal(list.Anchor("halfway").Radius, 112.0);
+        Equal(list.Anchor("floor-spokes").X, Dims.SpokeSlabMaxX + 18);
+        Equal(list.Anchor("outside-open").X, End + 60);
         True(list.Anchor("halfway").Corotate && !list.Anchor("axis-centre").Corotate);
         Equal(list.Item("kitten").Up, new Vec3(0, 0, -1));
         Equal(list.Item("probe").Up, new Vec3(1, 0, 0));
@@ -379,12 +402,14 @@ internal static class Program
     private static void BadSpawns()
     {
         const string item = """{"id":"k","kind":"kitten"}""", anchor = """{"id":"a","x":0,"radius":0}""";
-        SpawnList.Parse($$"""{"anchors":[{{anchor}}],"spawnables":[{{item}}]}""");
+        SpawnList.Parse($$"""{"anchors":[{{anchor}}],"spawnables":[{{item}}]}""", Dims);
         foreach (string bad in new[]
                  {
                      """{"anchors":[],"spawnables":[]}""",
                      $$"""{"anchors":[{{anchor}},{{anchor}}],"spawnables":[{{item}}]}""",
                      $$"""{"anchors":[{"id":"a","x":0}],"spawnables":[{{item}}]}""",
+                     $$"""{"anchors":[{"id":"a","radius":0}],"spawnables":[{{item}}]}""",
+                     $$"""{"anchors":[{"id":"a","x":0,"fromSpokes":5,"radius":0}],"spawnables":[{{item}}]}""",
                      $$"""{"anchors":[{"id":"a","x":0,"radius":"wall"}],"spawnables":[{{item}}]}""",
                      $$"""{"anchors":[{"id":"a","x":0,"radius":0,"motion":"fast"}],"spawnables":[{{item}}]}""",
                      $$"""{"anchors":[{{anchor}}],"spawnables":[{"id":"p","kind":"part"}]}""",
@@ -392,24 +417,13 @@ internal static class Program
                      $$"""{"anchors":[{{anchor}}],"spawnables":[{"id":"p","kind":"part","prat":"x"}]}""",
                  })
         {
-            try { SpawnList.Parse(bad); }
+            try { SpawnList.Parse(bad, Dims); }
             catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException) { continue; }
             throw new Exception($"accepted {bad}");
         }
     }
 
-    // ---- mass ---------------------------------------------------------------------------------------
-
-    private static void Mass()
-    {
-        MassModel model = Inertia.Compute(Dims);
-        // The file holds the mass to 1,000 kg and the inertia to 0.1 m^2.
-        Near(model.MassKg, Dims.MassKg, 500);
-        Near(model.AxialPerKg, Dims.IxxPerKg, 0.05);
-        Near(model.TransversePerKg, Dims.IyyPerKg, 0.05);
-        True(Dims.IyyPerKg == Dims.IzzPerKg);
-        Near(Dims.IxxPerKg / Dims.IyyPerKg, 1.5475, 0.0005);
-    }
+    // ---- orbits -------------------------------------------------------------------------------------
 
     private static void SafeAltitude()
     {

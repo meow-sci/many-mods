@@ -14,6 +14,7 @@ SHEETS = {
     'Structure': (16.0, [('plate', 4.0), ('decal', 4.0), ('hazard', 1.0), ('truss', 2.0), ('tread', 2.0), ('accent', 1.0),
                          ('ports', 2.0)]),
 }
+FLAT_SHEETS = {'Lamp': '#ff6a00'}   # one lit colour, tiny; no bands
 DECALS = ['pad', 'hatch', 'vent', 'equipment']      # four 4 m squares along the 'decal' band
 
 

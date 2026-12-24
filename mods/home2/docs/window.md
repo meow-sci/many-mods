@@ -13,6 +13,8 @@ somewhere: what, where, **Spawn**.
 
 ![The window beside a kitten it has just put on the floor](media/screen6.webp)
 
+![The Balance tab after the weights have taken out a load of 600 t, one of them in its tube behind the kitten](media/screen3.webp)
+
 # Tabs
 
 | Tab | Section | What it does |
@@ -24,6 +26,9 @@ somewhere: what, where, **Spawn**.
 | Drum | New drum | Body, altitude, spin. Says so when the height is too low for the spin and what it will use instead |
 | | This drum | Spin, floor gravity and speed, wobble. Look at, Control, Delete (press twice) |
 | | Change the spin | At once or over some simulated seconds |
+| Balance | Counterweights | **Balance the drum** on or off, what is attached, how far the centre of mass and the drum's own axis are off. Warns when weights are at the ends of their rods |
+| | Where they are | Each weight on its rod as a bar; its tooltip has the limits and where it is going |
+| | Try a load | A mass on the floor that is only a number, to see the weights at work |
 | Warp | Time warp | Asked for, reached over the last second, and what holds it back. For a second after a change it says "Speeding up" or "Slowing down": the game raises its pace a frame at a time, and an average over that looked like a hold (68 to 78% of 1,000x with 13 things parked, 100% a second later) |
 | | Things in the drum | How many are parked, settling, loose |
 | | Debug (folded) | Solver steps, faults, the three switches and the four thresholds of [parking](physics.md#parking) |

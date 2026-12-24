@@ -39,7 +39,7 @@ internal readonly record struct Readout(double Time, Vec3 Position, double Radiu
         // Floor facet under the body: its middle's angle, and the distance along its normal.
         double step = 2.0 * Math.PI / dims.FloorFacets, phase = dims.FloorFacetPhaseDeg * Math.PI / 180.0;
         double facet = Math.Round((at.Angle - phase) / step) * step + phase;
-        double height = dims.FloorRadiusM - at.Radius * Math.Cos(at.Angle - facet);
+        double height = dims.FloorRadiusM - dims.Counterweights.GroundRise(at.X, at.Angle, dims.FloorRadiusM) - at.Radius * Math.Cos(at.Angle - facet);
         Vec3 slipDrum = slip.ToDouble3().Transform(toDrum).ToVec3();
         doubleQuat body2Drum = doubleQuat.Concatenate(b.Kinematic.Body2Phys, toDrum);
         double3 down = new double3(0, Math.Cos(facet), Math.Sin(facet));

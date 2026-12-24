@@ -29,7 +29,7 @@ internal static partial class AgentCommands
         using var p = Parse(parameters);
         if (Flag(p.RootElement, "resetHits") == true)
             Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
-                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.Followed = Hits.Rewritten = 0;
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.Followed = Hits.Rewritten = 0;
         bool mark = Flag(p.RootElement, "mark") == true;
         DrumIndex.Refresh();
         var drums = new JsonArray();
@@ -55,6 +55,7 @@ internal static partial class AgentCommands
                 ["wokenInStep"] = Hits.WokenInStep,
                 ["drumTurned"] = Hits.DrumTurned,
                 ["inertiaMended"] = Hits.InertiaMended,
+                ["massWritten"] = Hits.MassWritten,
                 ["bodiesFollowed"] = Hits.Followed,
                 ["bodiesRewritten"] = Hits.Rewritten,
             },
@@ -357,6 +358,37 @@ internal static partial class AgentCommands
         return Settings().ToJsonString();
     }
 
+    [AgentCommand("home2.balance", Summary = "The counterweights: where each is and goes, and what they leave over in metres (offset: the centre of mass from the "
+        + "axis; tilt: the axis the drum would like to turn about from its own, at its ends; along: the centre of mass from mid length), with the weights at rest, now and at best. "
+        + "testTonnes puts a load on the floor that is only a number; it comes on at 50 t a second.",
+        Params = ["on:bool - balance, or send the weights back to rest", "testTonnes:number - 0 takes it off", "testX:number - m along the drum, default 0",
+            "testAngleDeg:number - default 0", "testRadius:number - m from the axis, default the floor", "drum:string - default the first drum"])]
+    internal static string BalanceDrum(string parameters)
+    {
+        using var p = Parse(parameters);
+        JsonElement e = p.RootElement;
+        Vehicle drum = FindDrum(Text(e, "drum"));
+        if (Flag(e, "on") is { } on) BalanceControl.IsOn = on;
+        if (Number(e, "testTonnes") is { } tonnes)
+            BalanceControl.SetTest(drum, new TestLoad(tonnes * 1000.0, Number(e, "testX") ?? 0.0, Number(e, "testRadius") ?? Mod.Dims!.FloorRadiusM, Number(e, "testAngleDeg") ?? 0.0));
+        BalanceView b = BalanceControl.View(drum) ?? throw new InvalidOperationException("the drum is not looked after yet: let a frame pass");
+        return new JsonObject
+        {
+            ["drum"] = drum.Id,
+            ["on"] = BalanceControl.IsOn,
+            ["moving"] = b.Moving,
+            ["saturated"] = b.IsSaturated,
+            ["attachedKg"] = b.LoadKg,
+            ["testKg"] = b.Test.MassKg,
+            ["rest"] = Left(b.Rest),
+            ["now"] = Left(b.Now),
+            ["best"] = Left(b.AtBest),
+            ["weights"] = new JsonObject(b.Rods.Select((r, i) => KeyValuePair.Create(r.Id, (JsonNode?)new JsonObject { ["at"] = b.Places[i], ["to"] = b.Targets[i] }))),
+        }.ToJsonString();
+
+        static JsonObject Left(Balance.Left l) => new() { ["offsetM"] = l.OffsetM, ["tiltM"] = l.TiltM, ["alongM"] = l.AlongM };
+    }
+
     [AgentCommand("home2.unpark", Summary = "Lets one parked body go, or all. They park again after a second at rest. Returns how many were parked.",
         Params = ["id:string - vehicle id, default all"])]
     internal static string Unpark(string parameters)
@@ -404,6 +436,8 @@ internal static partial class AgentCommands
                     ParkPhase phase = ParkRegistry.View(member.ReadOnlyVehicle)?.Phase ?? ParkPhase.Awake;
                     phases[phase] = phases.GetValueOrDefault(phase) + 1;
                 }
+        DrumIndex.TryGet(drum, out DrumInfo? info);
+        double3 centre = info is null ? double3.Zero : (-info.CentreBody).Transform(info.Drum2Body.Inverse());
         return new JsonObject
         {
             ["id"] = drum.Id,
@@ -416,6 +450,7 @@ internal static partial class AgentCommands
             ["axisMovedDeg"] = marked ? Math.Asin(Math.Min(double3.Cross(axis, from.Axis).Length(), 1.0)) * 180 / Math.PI : null,
             ["inertiaType"] = principal.InertiaType.ToString(),
             ["mass"] = states.Props.TotalMass,
+            ["centreOfMass"] = info is null ? null : new JsonArray(centre.X, centre.Y, centre.Z),
             ["inverseInertia"] = new JsonArray(states.Props.TotalMassPropsInvAsmb.Props.Inertia.XX, states.Props.TotalMassPropsInvAsmb.Props.Inertia.YY,
                 states.Props.TotalMassPropsInvAsmb.Props.Inertia.ZZ),
             // What thrusters did to the drum since the mark, and the change of spin that makes; rpmChange has to be the same.
@@ -429,7 +464,7 @@ internal static partial class AgentCommands
             ["boundingRadius"] = drum.BoundingSphereRadiusBody,
             ["bubbleVehicles"] = bubble?.NumVehicles ?? 0,
             ["parts"] = drum.Parts.Parts.Length,
-            ["docked"] = DrumIndex.TryGet(drum, out DrumInfo info) ? info.Docked.Count : 0,
+            ["docked"] = info?.Docked.Count ?? 0,
             ["rcs"] = drum.FlightComputer.RCSMode.ToString(),
             ["attitudeMode"] = drum.FlightComputer.AttitudeMode.ToString(),
             ["spinTargetRpm"] = SpinControl.TargetRpm(drum),

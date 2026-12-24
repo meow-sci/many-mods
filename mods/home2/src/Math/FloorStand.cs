@@ -8,12 +8,13 @@ internal static class FloorStand
     /// <summary>How much further from the floor than its bounding sphere's radius a kitten's centre may be and still stand on it.</summary>
     public const double ReachM = 0.3;
 
-    /// <summary>Whether a body's centre is where it would be standing on the open floor, between the spokes and the lip.</summary>
+    /// <summary>Whether a body's centre is where it would be standing on the open floor or on a tube there, between the spokes and the lip.</summary>
     /// <param name="centre">In the drum's frame.</param>
     public static bool IsAtFloor(DrumDims dims, Vec3 centre, double boundingRadius)
     {
         if (!(centre.X > dims.SpokeSlabMaxX && centre.X < dims.LengthM / 2.0 - dims.LipThicknessM)) return false;
-        double height = dims.FloorRadiusM - DrumFrame.ToCylindrical(centre).Radius;
+        Cylindrical at = DrumFrame.ToCylindrical(centre);
+        double height = dims.FloorRadiusM - dims.Counterweights.GroundRise(at.X, at.Angle, dims.FloorRadiusM) - at.Radius;
         return height > 0.0 && height <= boundingRadius + ReachM;
     }
 

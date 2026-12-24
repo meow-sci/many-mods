@@ -42,7 +42,7 @@ by 3e-9 degrees (`spin-on-rails`).
 costs 60 steps:
 
 1. *Bounding spheres.* Before each step, `ComputeBubbleUnconstrainedTime` asks for every pair of vehicles in the bubble how long they
-   can fly before they meet. It knows vehicles as spheres. The drum's sphere is 352 m in radius, so anything inside the
+   can fly before they meet. It knows vehicles as spheres. The drum's sphere is 418 m in radius, so anything inside the
    drum counts as touching it, even in the middle with 224 m of nothing round it.
 2. *No rest.* The game puts a body to rest against terrain or ocean, in the planet's frame. A body on the drum's
    floor moves at 47 m/s there and never rests. The contact solver goes on for as long as they touch.
@@ -152,12 +152,12 @@ game's own test it touches the drum all the way.
 enough, within 0.5 m and 10 degrees of straight (`ConstraintSim.DetectDockingEvent`, `DockingPort.Within...`); it does not look at how fast
 either craft turns, so a ship can dock without turning with the drum. `home2.approach` puts a ship in front of a port for the tests, not turning.
 
-The hub's two ports sit on the axis, so a ship of 9.6 t adds no wobble that matters to 626,263 t (`dock-outside`, `dock-inside`):
+The hub's two ports sit on the axis, so a ship of 9.4 t adds no wobble that matters to 1.5 million t (`dock-outside`, `dock-inside`):
 
 | | A ship that does not turn |
 |---|---|
-| Spin after docking at 0.5 m/s | 0.000015 rpm less |
-| Wobble | at most 0.007 degrees |
+| Spin after docking at 0.5 m/s | 0.000007 rpm less |
+| Wobble | at most 0.006 degrees |
 | Time warp docked, asked for 1,000x | 1,000x |
 | A probe parked on the floor | stays parked, within 0.7 mm |
 
@@ -170,7 +170,7 @@ the probe had moved 1.4 mm and parked again (`docked-thrusters`).
 # Thrusters and the drum's inertia
 
 Mass, inertia and inverse inertia are floats in the game (`MassProperties`), while positions, speeds and turning rates are doubles.
-`Symmetric3x3.Invert` multiplies the three moments on the way to the inverse. For the drum that is about 10^40, past the largest float, 3.4 x 10^38,
+`Symmetric3x3.Invert` multiplies the three moments on the way to the inverse. For the drum that is about 10^42, past the largest float, 3.4 x 10^38,
 so the inverse came out as 0: no thruster or contact could turn the drum, and a step off rails would have stopped it dead. The inverse itself, some 10^-14, fits
 a float.
 
@@ -179,7 +179,43 @@ a float.
   rate by up to 1 part in 10^7 each time, a thousand times more than thrusters change the drum's. So a free drum off rails is turned by
   `RigidTurn`, in doubles, with the torque the game worked out for the step.
 * In a step with contacts the contact solver holds rates as floats. At 2 rpm it cannot see a change under 7 x 10^-9 rad/s in a step, so while something loose
-  touches the drum a push of less than about 10^7 N m about its axis is lost.
+  touches the drum a push of less than about 3 x 10^7 N m about its axis is lost.
+
+# Counterweights
+
+What is attached beside the axis moves the drum's centre of mass off the axis and tilts the axis it turns about. Ten weights on rods move
+against that. `assets/home2-dims.json` has the rods (`counterweights`): where each runs, how far, where it rests and what its weight is. More, fewer or longer rods
+are a change there, in the model and in the colliders; the code takes any list.
+
+| Rods | Where | Weights | For |
+|---|---|---|---|
+| 2 that cross, 9 m apart along the drum | behind the inner docking port | 1,000 t each, 215 m either way | Centre of mass and tilt, hub end |
+| 4 from the wall to 50 m from the axis | the open end, which stays open in the middle | 1,000 t each | Centre of mass and tilt, open end |
+| 4 along the drum, in the wall | between the ends | 250 t each, 305 m either way | Centre of mass along the axis, and what tilt is left |
+
+* **Where they go** (`Balance.Solve`): the least sum of three squares, the centre's distance from the axis, the tilt (how far off the axis the drum
+  would like to turn, measured at its ends) and the distance from mid length, with every weight between its limits and as near its rest as that leaves free.
+  The two ends pull against each other to take out tilt.
+* **What is counted**: every part of the vehicle but the drum, with its propellant. Loose and parked things are vehicles of their own that the floor pushes; they
+  are not counted.
+* **How fast**: 0.5 m a second, of simulated time. New targets only come when they are 5 cm from the old, so burning fuel does not keep them running.
+* **What can be balanced**, by calculation, to within 1 cm for centre and tilt: 1,740 t to 2,440 t on the floor at mid length, 850 t to 1,100 t at 300 m
+  towards the open end, 1,040 t to 1,440 t towards the hub. The least is for a load right at a rod. Past that a weight stays at its end and
+  some is left: 4,000 t at mid length move the centre 0.58 m with the weights at rest, 0.32 m with them at their ends.
+* **What a slide does to the drum**: nothing outside pushes, so its angular momentum and the course of its centre of mass stay. The hull moves the other way by
+  itself, because a vehicle's position in the game *is* its centre of mass. The spin follows the changed inertia: `Balance.Keep`, on the solver's
+  thread. Things parked on the floor stay parked; their places are shifted with the centre.
+* The game has a mass for a part that is set once. `BalanceControl` writes the drum's anew every frame while weights move, at the simulation point.
+* A drum that is loaded or launched has its weights in place at once.
+
+Measured (`balance`, `balance-dock`): 300 t on the floor 100 m from mid length put the centre of mass 4.4 cm beside the axis; a minute later the game
+itself had it within 0.01 mm. Things parked on the floor moved by 0.03 mm meanwhile, a loose probe by 13 mm in 10 s of sliding. 4,000 t moved the centre 58 cm, and
+the weights stopped at their ends with 33 cm left, as calculated; the spin was 0.08% slower and an hour at 1,000x ran as before. A ship of 9.4 t at the outer
+port moved the lengthwise weights 3.3 m.
+
+**Longer than wide.** At 700 m the drum turns about the axis of its *least* moment of inertia (49,454 against 68,038 m^2). A rigid body does that steadily, and the
+game's drum is one: over 100 orbits its spin and axis stay as before (`spin-on-rails`). A real one, with water and air in it, would slowly tumble over, which is one
+reason why O'Neill coupled two of them.
 
 # Changing the spin
 
@@ -238,7 +274,7 @@ lower limit: the last step of a frame can be shorter, which gives more g, and pr
 # Limits
 
 * A loose body near a wall, or touching something, is solved in steps of 1/60 s. Warp is then what the PC can do.
-* The pair scan sees only the mod's drum as hollow, and only as four rectangles turned round the axis. The gaps between the spokes count
+* The pair scan sees only the mod's drum as hollow, and only as rectangles turned round the axis. The gaps between the spokes count
   as solid for the length of a step, not for contacts.
 * A bubble holds one drum. Two drums close to each other are not handled.
 * Past 24 vehicles in one drum the spawner refuses; the game stops breaking parts off at 30.
