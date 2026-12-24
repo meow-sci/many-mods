@@ -2,6 +2,14 @@
 
 Stable releases of `wobbly-windows`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.48.0 (2026-12-24)
+
+Changes since [`wobbly-windows-2.45.0`](https://github.com/meow-sci/many-mods/compare/wobbly-windows-2.45.0...wobbly-windows-2.48.0).
+
+### Fixes
+
+- support KSA 2026.12.16.6121 (d0b9534)
+
 ## 2.45.0 (2026-12-21)
 
 Changes since [`wobbly-windows-2.44.0`](https://github.com/meow-sci/many-mods/compare/wobbly-windows-2.44.0...wobbly-windows-2.45.0).
