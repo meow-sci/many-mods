@@ -28,6 +28,7 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.places`, `home2.spawn` | What can be put where, and putting it there |
 | `home2.spin` | A new spin, at once or over some seconds |
 | `home2.approach`, `home2.undock` | For tests: a ship in front of one of the hub's ports, closing in, not turning; and letting it go |
+| `home2.sled` | A new sled at a place of the docking end, or one sent to another place, where it joins the drum; `home2.state` lists them |
 | `home2.inside`, `home2.bodies` | One body, or all, in the drum's frame: phase, slip, height, g, distance moved since a mark |
 | `home2.trace` | A body's motion every frame for some seconds |
 | `home2.measureWarp` | Sets a time warp and measures what is reached, with the solver's own account of its steps |
@@ -55,6 +56,8 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `window` | The window's main buttons, pressed with a pointer | 40 s |
 | `spin-change` | [Changing the spin](physics.md#changing-the-spin): alone, with things parked, with things awake, and refused past the safe rate | 70 s |
 | `dock-outside`, `dock-inside` | [Docking](physics.md#docking) at each port by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
+| `sled` | A ship docks to a [sled](physics.md#sleds), rides out along a spoke and back and leaves; the empty sled goes to the far place; nothing parked wakes | 270 s |
+| `sled-save` | A sled with a ship saved and loaded, joined and on its way | 200 s |
 | `docked-thrusters` | A docked ship pushing the drum and holding attitude | 55 s |
 | `docked-roll` | A docked ship's thrusters [change the spin](physics.md#thrusters-and-the-drums-inertia) by torque times time over inertia, both ways | 40 s |
 | `balance` | [Counterweights](physics.md#counterweights): a load balanced with things parked and loose, too much load, weights at rest | 155 s |

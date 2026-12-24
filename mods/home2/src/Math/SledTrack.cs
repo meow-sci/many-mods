@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace MeowSci.Home2.Core;
+
+/// <summary>Where a sled is on the end face: its middle's distance from the axis and the spoke its length lies along.</summary>
+internal readonly record struct SledPose(double RadiusM, double AngleDeg);
+
+/// <summary>A place where a sled can stand and lock into the drum.</summary>
+/// <param name="Connector">Of the drum part, facing out of the end.</param>
+internal sealed record SledPlace(string Id, string Connector, double RadiusM, double AngleDeg)
+{
+    public SledPose Pose => new(RadiusM, AngleDeg);
+}
+
+/// <summary>The sleds' part, how they run and where they stand. Of <c>home2-dims.json</c>.</summary>
+/// <param name="TurnDegPerSecond">Of the turntable at the hub.</param>
+/// <param name="LiftM">How far over its place a sled runs, so that it rests on nothing while it moves.</param>
+internal sealed record SledSystem(string PartId, string DesignId, double SpeedMps, double TurnDegPerSecond, double LiftM, SledPlace[] Places)
+{
+    public SledPlace Place(string id) => Places.FirstOrDefault(p => p.Id == id)
+        ?? throw new ArgumentException($"'{id}' is no place for a sled: {string.Join(", ", Places.Select(p => p.Id))}");
+
+    /// <summary>The place nearest to a pose, and how far off it is.</summary>
+    public (SledPlace Place, double AwayM) Nearest(SledPose pose)
+        => Places.Select(p => (p, Away(p.Pose, pose))).MinBy(p => p.Item2);
+
+    private static double Away(SledPose a, SledPose b)
+    {
+        double turn = (a.AngleDeg - b.AngleDeg) * Math.PI / 180.0;
+        return Math.Sqrt(Math.Max(a.RadiusM * a.RadiusM + b.RadiusM * b.RadiusM - 2.0 * a.RadiusM * b.RadiusM * Math.Cos(turn), 0.0));
+    }
+}
+
+/// <summary>A sled's way: straight along spokes, and turns only on the axis. Times are the simulation's, in seconds.</summary>
+internal sealed record SledPath
+{
+    private readonly record struct Leg(SledPose From, SledPose To, double Start, double Seconds);
+
+    private Leg[] Legs { get; init; } = [];
+    public SledPose End { get; private init; }
+    public double EndTime { get; private init; }
+
+    public static SledPath Standing(SledPose at, double now = double.NegativeInfinity) => new() { End = at, EndTime = now };
+
+    public static SledPath Plan(SledPose from, SledPose to, double now, double speed, double turnRate)
+    {
+        var legs = new List<Leg>();
+        double time = now;
+        SledPose at = from;
+        bool turns = Math.Abs(Turn(at.AngleDeg, to.AngleDeg)) > 1e-9;
+        if (turns && at.RadiusM > 0.0) Go(at with { RadiusM = 0.0 });
+        if (turns) Go(new SledPose(0.0, at.AngleDeg + Turn(at.AngleDeg, to.AngleDeg)));
+        if (at.RadiusM != to.RadiusM) Go(at with { RadiusM = to.RadiusM });
+        return new SledPath { Legs = [.. legs], End = to, EndTime = time };
+
+        void Go(SledPose next)
+        {
+            // Half a cosine: at its fastest it is pi/2 times the mean.
+            double seconds = Math.Max(Math.Abs(next.RadiusM - at.RadiusM) / speed, Math.Abs(next.AngleDeg - at.AngleDeg) / turnRate) * Math.PI / 2.0;
+            legs.Add(new Leg(at, next, time, seconds));
+            time += seconds;
+            at = next;
+        }
+    }
+
+    public SledPose At(double time)
+    {
+        if (time >= EndTime || Legs.Length == 0) return End;
+        Leg leg = Legs[0];
+        foreach (Leg next in Legs)
+            if (next.Start <= time) leg = next;
+        double share = Math.Clamp((time - leg.Start) / leg.Seconds, 0.0, 1.0);
+        double gone = 0.5 - 0.5 * Math.Cos(Math.PI * share);
+        return new SledPose(leg.From.RadiusM + gone * (leg.To.RadiusM - leg.From.RadiusM), leg.From.AngleDeg + gone * (leg.To.AngleDeg - leg.From.AngleDeg));
+    }
+
+    /// <summary>From one angle to another the short way, -180 to 180.</summary>
+    private static double Turn(double from, double to) => Math.IEEERemainder(to - from, 360.0);
+}

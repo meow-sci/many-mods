@@ -162,10 +162,25 @@ The hub's two ports sit on the axis, so a ship of 9.4 t adds no wobble that matt
 | A probe parked on the floor | stays parked, within 0.7 mm |
 
 The drum stays `Axisymmetric` and on rails with the ship on it. Undocking changes the spin by 0.0000001 rpm. Docking changes the drum's
-mass, which lets what is parked go for a moment.
+mass and moves its centre of mass, not the drum: what is parked keeps its place in it and stays parked (`ParkPatches.Rebase`).
 
 A docked ship that pushes takes the drum off its rails and wakes what is parked. After 5 s of it the spin was the same to 0.00000002 rpm,
 the probe had moved 1.4 mm and parked again (`docked-thrusters`).
+
+# Sleds
+
+At the docking end a ship docks to the stock port on a sled, not to the drum. A sled that stands is **part of the drum**: the mod joins its underside to
+a connector of the drum with the game's own merging of two craft (`Vehicle.MergeFrom`), as if it were docked, so the ship's weight and
+thrusters act on the drum and the counterweights take it in. To move, it is split off (`Vehicle.Split`, no push) and is a craft of its own
+that is parked like any other body, but at the place its path has for the time, whatever touches it (`SledControl.Place`). At its place it is joined
+again. A ship may also dock to a running sled; the heavier craft then stays, and the mod knows the sled by its part.
+
+Joining turns the ship's tree of parts over to hang from the sled. The mod leaves the game's own note for undocking (`DockingPort.PreDock`) in the
+ship's port, so that it has its old root again when it leaves.
+
+Measured with a ship of 9.4 t, a sled of 8 t, 60 m out and back at 2 rpm (`sled`): the join moves the sled by the 5 cm it hung over its place; the spin
+changed by 6 parts in a million over it all, the wobble stayed under 0.007 degrees, a probe on the floor stayed parked, and 1,000x gave 998x with the
+sled joined and 1,000x with it held.
 
 # Thrusters and the drum's inertia
 

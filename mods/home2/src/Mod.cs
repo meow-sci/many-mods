@@ -89,6 +89,7 @@ public sealed class Mod
         ParkRegistry.ClearViews();
         SpinControl.Clear();
         BalanceControl.Reset();
+        SledControl.Reset();
         Trace.Clear();
         PopUps.Clear();
     }

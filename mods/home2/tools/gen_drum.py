@@ -24,6 +24,7 @@ XML = ROOT / "assets" / "Home2.xml"
 GLB = ROOT / "assets" / "Meshes" / "Home2.glb"
 HULLS = GLB.with_name("Home2_Collision.glb")   # HostOnly: the game drops _Col... meshes from an atlas it draws from
 DESIGN = ROOT / "tests" / "game" / "vehicles" / "home2-drum" / "vehicle.xml"
+SLED = ROOT / "tests" / "game" / "vehicles" / "home2-sled" / "vehicle.xml"
 
 FLOOR_BOX_WIDTH = 10.0      # a facet is 9.774 m wide: neighbours overlap a little (src/Math/DrumDims.cs knows the half)
 LIP_BOX_WIDTH = 29.5
@@ -312,6 +313,7 @@ def fill_xml(text, d):
         f'<Connector Key="HubOuter"><Transform><Position X="{num(d["portOuterMountX"])}" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.1416" /></Transform></Connector>',
         "<!-- Index 1, facing in along +X. -->",
         f'<Connector Key="HubInner"><Transform><Position X="{num(d["portInnerMountX"])}" Y="0" Z="0" /></Transform></Connector>']
+    blocks["Connectors"] += [sled_connector(d, p) for p in d["sleds"]["places"] if p["connector"] != "HubOuter"]
     blocks["Lights"] = light_xml(d)
     blocks["Moving"] = moving_xml(d)
     for name, lines in blocks.items():
@@ -338,6 +340,31 @@ def port_xml(d, first_id, x, facing):
     return "\n".join(lines + ["    </PartRef>"])
 
 
+def sled_connector(d, place):
+    """Where a sled locks into the end, facing out: turned as the hub's, then round the axis."""
+    turn = math.radians(place["angleDeg"])
+    return (f'<Connector Key="{place["connector"]}"><Transform><Position X="{num(-d["lengthM"] / 2)}" Y="{num(place["radiusM"] * math.cos(turn))}" '
+            f'Z="{num(place["radiusM"] * math.sin(turn))}" /><Rotation X="{num(turn, 9)}" Y="0" Z="3.141592654" /></Transform></Connector>')
+
+
+def sled_design_xml(d):
+    """The sled with a stock docking port on top."""
+    return f"""<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="{d['sleds']['designId']}" ActiveSequence="0">
+  <RootPartRef InstanceOf="{d['sleds']['partId']}" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <PartConnectorRef Index="1" ConnectedLocalInstanceId="{OUTER_PORT}" />
+    <SubPartRef InstanceOf="Home2_Subpart_Sled" LocalInstanceId="2" Stage="0" />
+{port_xml(d, OUTER_PORT, 0.3, 1)}
+  </RootPartRef>
+</VehicleSaveData>
+"""
+
+
 def design_xml(d):
     subs = "\n".join(f'    <SubPartRef InstanceOf="Home2_Subpart_{s}" LocalInstanceId="{i}" Stage="0" />'
                      for i, s in enumerate(["Shell", "SpokeEnd", "OpenRing", "Tubes"] + [name for name, _, _ in moving(d)], 2))
@@ -349,10 +376,8 @@ def design_xml(d):
       <Rotation X="0" Y="0" Z="0" />
       <Scale X="1" Y="1" Z="1" />
     </Transform>
-    <PartConnectorRef Index="0" ConnectedLocalInstanceId="{OUTER_PORT}" />
     <PartConnectorRef Index="1" ConnectedLocalInstanceId="{INNER_PORT}" />
 {subs}
-{port_xml(d, OUTER_PORT, d['portOuterMountX'], -1)}
 {port_xml(d, INNER_PORT, d['portInnerMountX'], 1)}
   </RootPartRef>
 </VehicleSaveData>
@@ -391,18 +416,21 @@ def with_length(d, length):
 
 
 def dims_text(d):
-    """JSON with one line for each rod."""
+    """JSON with one line for each rod and place."""
     rods = d["counterweights"]["rods"]
-    text = json.dumps(dict(d, counterweights=dict(d["counterweights"], rods=["@%d" % i for i in range(len(rods))])), indent=2)
-    for i, rod in enumerate(rods):
-        text = text.replace('"@%d"' % i, json.dumps(rod))
+    places = d["sleds"]["places"]
+    text = json.dumps(dict(d, counterweights=dict(d["counterweights"], rods=["@%d" % i for i in range(len(rods))]),
+                           sleds=dict(d["sleds"], places=["#%d" % i for i in range(len(places))])), indent=2)
+    for mark, rows in (("@", rods), ("#", places)):
+        for i, row in enumerate(rows):
+            text = text.replace('"%s%d"' % (mark, i), json.dumps(row))
     return text + "\n"
 
 
 # ---- commands -------------------------------------------------------------------------------------------------------
 
 def outputs(d):
-    return {XML: fill_xml(XML.read_text(encoding="utf-8"), d).encode(), DESIGN: design_xml(d).encode()}
+    return {XML: fill_xml(XML.read_text(encoding="utf-8"), d).encode(), DESIGN: design_xml(d).encode(), SLED: sled_design_xml(d).encode()}
 
 
 def check(d):

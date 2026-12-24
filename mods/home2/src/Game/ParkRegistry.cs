@@ -24,6 +24,13 @@ internal sealed class ParkEntry(VehicleUpdateState body)
     /// <summary>The drum vehicle's mass then. Another mass means another centre, and the offset no longer holds.</summary>
     public float DrumMass;
 
+    /// <summary>The drum's centre from its craft's centre of mass, and how many parts that craft had: what the offset was measured with.</summary>
+    public double3 DrumCentre;
+    public int DrumParts;
+
+    /// <summary>A sled on its way: put where its path says, whatever touches it.</summary>
+    public bool IsHeld;
+
     /// <summary>For throwing out entries of bodies that left the bubble.</summary>
     public long Tick;
 

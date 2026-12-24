@@ -44,6 +44,7 @@ internal static class SimPoint
         Guard(BalanceControl.Frame);
         Guard(SpinControl.Frame);
         Guard(ParkRegistry.PruneViews);
+        Guard(SledControl.Frame);
         while (Queue.TryDequeue(out Action? action)) Guard(action);
         Guard(WarpMeter.Sample);
         Guard(Trace.SampleAll);

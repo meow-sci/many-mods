@@ -53,5 +53,17 @@
       {"id": "trim-3", "along": "axis", "angleDeg": 195.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 250000.0, "sizeM": [4.0, 1.6, 5.0]},
       {"id": "trim-4", "along": "axis", "angleDeg": 285.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 250000.0, "sizeM": [4.0, 1.6, 5.0]}
     ]
+  },
+  "sleds": {
+    "partId": "Home2_Prefab_Sled",
+    "designId": "home2-sled",
+    "speedMps": 1.0,
+    "turnDegPerSecond": 3.0,
+    "liftM": 0.35,
+    "places": [
+      {"id": "hub", "connector": "HubOuter", "radiusM": 0.0, "angleDeg": 0.0},
+      {"id": "a-near", "connector": "SledANear", "radiusM": 60.0, "angleDeg": 0.0},
+      {"id": "a-far", "connector": "SledAFar", "radiusM": 110.0, "angleDeg": 0.0}
+    ]
   }
 }

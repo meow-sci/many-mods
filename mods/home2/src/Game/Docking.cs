@@ -31,11 +31,11 @@ internal static class Docking
     /// For tests: puts a ship on the axis with its free port facing the hub's, closing in on it. It does not turn with the drum.
     /// </summary>
     /// <param name="distanceM">Between the two port faces.</param>
-    public static void Approach(Vehicle drum, Vehicle ship, HubPort which, double distanceM, double speed)
+    public static void Approach(Vehicle drum, Vehicle ship, DockingPort hub, double distanceM, double speed)
     {
         if (ship == drum) throw new ArgumentException("the drum cannot dock with itself");
-        DockingPort hub = PortOf(drum, which), own = FreePort(ship);
-        if (hub.Docked) throw new InvalidOperationException($"the {which} port is taken");
+        DockingPort own = FreePort(ship);
+        if (hub.Docked) throw new InvalidOperationException("the port is taken");
         PhysicsBubble bubble = InsideSpawner.Worker(drum).Bubble ?? throw new InvalidOperationException($"{drum.Id} is not in a physics bubble yet");
         if (InsideSpawner.Worker(ship).Bubble != bubble) throw new InvalidOperationException($"{ship.Id} is not at the drum: make it with home2.spawn");
         if (drum.Situation == Situation.Freefall)
@@ -66,11 +66,19 @@ internal static class Docking
     }
 
     /// <summary>Lets the ship at a port go, as the game's own Undock entry does.</summary>
-    public static void Undock(Vehicle drum, HubPort which)
+    public static void Undock(DockingPort port)
     {
-        DockingPort port = PortOf(drum, which);
-        if (!port.Docked) throw new InvalidOperationException($"nothing is docked to the {which} port");
-        InputEvents.VehicleDockingInputBuffer.Add(new InputEvents.VehicleDockingInputData { Vehicle = drum, DockingPort = port, Undock = true });
+        if (!port.Docked) throw new InvalidOperationException("nothing is docked to the port");
+        Vehicle craft = port.Parent.FullPart.Tree?.OwningVehicle ?? throw new InvalidOperationException("the port is on no craft");
+        InputEvents.VehicleDockingInputBuffer.Add(new InputEvents.VehicleDockingInputData { Vehicle = craft, DockingPort = port, Undock = true });
+    }
+
+    /// <summary>The port on top of a sled.</summary>
+    public static DockingPort PortOf(Part sled)
+    {
+        foreach (Part.Connector connector in sled.Connectors)
+            if (connector.Connection?.OtherPart(sled) is { } part && part.Modules.Get<DockingPort>() is { Length: > 0 } ports) return ports[0];
+        throw new InvalidOperationException("the sled has no port");
     }
 
     private static DockingPort FreePort(Vehicle ship)

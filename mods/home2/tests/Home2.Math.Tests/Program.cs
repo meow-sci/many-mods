@@ -41,7 +41,7 @@ internal static class Program
         ("a spawn list with a mistake says which", BadSpawns),
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
         .. ToyChecks.All,
-        .. TurnChecks.All,
+        .. SledChecks.All, .. DayChecks.All, .. TurnChecks.All,
         .. BalanceChecks.All,
         ("a spin change comes at once or evenly over its time, and ends on the target", SpinPlans),
         ("a rate the game rounded in a save is told from any other, and the one meant comes back", SavedRates),

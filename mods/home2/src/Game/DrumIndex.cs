@@ -61,7 +61,8 @@ internal static class DrumIndex
     {
         var balls = new List<DockedBall>();
         foreach (Part port in drum.TreeChildren)
-            foreach (Part ship in port.TreeChildren)
+            // A locked sled counts with its ship; of a fixed port only what is docked to it does.
+            foreach (Part ship in port.Template.Id == Mod.Dims?.Sleds.PartId ? [port] : port.TreeChildren)
             {
                 double3 low = new(double.MaxValue), high = new(double.MinValue);
                 Reach(ship, ref low, ref high);

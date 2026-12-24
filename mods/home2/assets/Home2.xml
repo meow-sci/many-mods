@@ -557,6 +557,8 @@
       <Connector Key="HubOuter"><Transform><Position X="-350" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.1416" /></Transform></Connector>
       <!-- Index 1, facing in along +X. -->
       <Connector Key="HubInner"><Transform><Position X="-319.5" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="SledANear"><Transform><Position X="-350" Y="60" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="SledAFar"><Transform><Position X="-350" Y="110" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
       <!-- /gen:Connectors -->
     </Connectors>
     <InertMasses>
@@ -581,5 +583,36 @@
     <Components>
       <Control />
     </Components>
+  </Part>
+
+  <!-- A docking sled: +X is up, its length along Y. Trial shape. -->
+  <SubPart Id="Home2_Subpart_Sled">
+    <Components>
+      <PartModel Key="Home2_Subpart_Sled_Model">
+        <Mesh Ref="Home2_WeightWall" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="Home2_Sled_Collider">
+        <Colliders>
+          <Box Key="Deck"><LengthX M="0.6" /><LengthY M="10" /><LengthZ M="6" /></Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_Sled" DisplayName="HOME2 Docking Sled" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
+    </InertMasses>
   </Part>
 </Assets>

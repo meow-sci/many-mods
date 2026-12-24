@@ -286,6 +286,7 @@ internal static class BalanceControl
                 // One parked against another mass still is let go for it.
                 if (!entry.IsParked || entry.DrumMass != move.MassBefore) continue;
                 entry.Offset += move.Shift;
+                entry.DrumCentre += move.Shift;
                 entry.DrumMass = move.MassAfter;
             }
         }

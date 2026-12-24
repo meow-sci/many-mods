@@ -32,6 +32,7 @@
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
     <!-- The drum the mod launches is the very one the game tests fly (tools/gen_drum.py). -->
     <ModContent Include="tests/game/vehicles/home2-drum/vehicle.xml" ModPath="Vehicles/home2-drum.xml" />
+    <ModContent Include="tests/game/vehicles/home2-sled/vehicle.xml" ModPath="Vehicles/home2-sled.xml" />
     <!-- A crewed ship of stock parts with thrusters and a docking port, to fly to the drum. -->
     <ModContent Include="tests/game/vehicles/home2-visitor/vehicle.xml" ModPath="Vehicles/home2-visitor.xml" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />

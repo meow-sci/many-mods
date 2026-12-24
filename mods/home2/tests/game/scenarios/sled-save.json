@@ -1,0 +1,342 @@
+{
+  "name": "sled-save",
+  "description": "A sled with a docked ship is saved and loaded, locked and on its way. About 4 minutes of simulated time.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "save": "launch"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "probe",
+        "where": "floor-mid"
+      },
+      "save": "probe"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 6
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${probe.id}",
+        "mark": true
+      },
+      "save": "p0"
+    },
+    {
+      "expect": {
+        "path": "p0.phase",
+        "equals": "Parked"
+      }
+    },
+    {
+      "call": "home2.state",
+      "params": {
+        "mark": true
+      }
+    },
+    {
+      "call": "home2.sled",
+      "params": {
+        "to": "hub"
+      },
+      "save": "s"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.approach",
+      "params": {
+        "design": "home2-visitor",
+        "sled": "${s.id}",
+        "distance": 5,
+        "speed": 0.5
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 15
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "a"
+    },
+    {
+      "log": "docked and locked: ${a.drums[0].sleds}; bubble ${a.drums[0].bubbleVehicles}, mass ${a.drums[0].mass}, rpm ${a.drums[0].rpm}, nutation ${a.drums[0].nutationDeg}, faults ${a.faults} ${a.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[0].docked",
+        "equals": true
+      }
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "home2-sled-locked"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "home2-sled-locked"
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 6
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "b"
+    },
+    {
+      "log": "loaded locked: ${b.drums[0].sleds}; bubble ${b.drums[0].bubbleVehicles}, mass ${b.drums[0].mass}, rpm ${b.drums[0].rpm}, nutation ${b.drums[0].nutationDeg}, faults ${b.faults} ${b.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "b.drums[0].sleds[0].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "b.drums[0].sleds[0].docked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "b.drums[0].bubbleVehicles",
+        "equals": 2
+      }
+    },
+    {
+      "call": "home2.sled",
+      "params": {
+        "id": "${b.drums[0].sleds[0].id}",
+        "to": "a-near"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 110
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c"
+    },
+    {
+      "log": "sent after loading: ${c.drums[0].sleds}; bubble ${c.drums[0].bubbleVehicles}, mass ${c.drums[0].mass}, rpm ${c.drums[0].rpm}, nutation ${c.drums[0].nutationDeg}, faults ${c.faults} ${c.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "c.drums[0].sleds[0].locked",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.sled",
+      "params": {
+        "id": "${b.drums[0].sleds[0].id}",
+        "to": "hub"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 80
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "d"
+    },
+    {
+      "log": "on its way: ${d.drums[0].sleds}; bubble ${d.drums[0].bubbleVehicles}, mass ${d.drums[0].mass}, rpm ${d.drums[0].rpm}, nutation ${d.drums[0].nutationDeg}, faults ${d.faults} ${d.lastFault}"
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "home2-sled-moving"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "home2-sled-moving"
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 6
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "e"
+    },
+    {
+      "log": "loaded on its way: ${e.drums[0].sleds}; bubble ${e.drums[0].bubbleVehicles}, mass ${e.drums[0].mass}, rpm ${e.drums[0].rpm}, nutation ${e.drums[0].nutationDeg}, faults ${e.faults} ${e.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "e.faults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "e.drums[0].sleds[0].docked",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.undock",
+      "params": {
+        "sled": "${e.drums[0].sleds[0].id}"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "g"
+    },
+    {
+      "log": "undocked: ${g.drums[0].sleds}; bubble ${g.drums[0].bubbleVehicles}, mass ${g.drums[0].mass}, rpm ${g.drums[0].rpm}, nutation ${g.drums[0].nutationDeg}, faults ${g.faults} ${g.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "g.drums[0].sleds[0].docked",
+        "equals": false
+      }
+    },
+    {
+      "call": "home2.bodies",
+      "save": "gb"
+    },
+    {
+      "log": "${gb.bodies}"
+    },
+    {
+      "expect": {
+        "path": "g.faults",
+        "equals": 0
+      }
+    }
+  ]
+}

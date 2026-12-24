@@ -1,0 +1,275 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.CompilerServices;
+using Brutal.Numerics;
+using KSA;
+using MeowSci.Home2.Core;
+
+namespace MeowSci.Home2.Game;
+
+/// <summary>What the bubble's thread needs to carry a sled, with all that is docked to it.</summary>
+/// <param name="PartBody">The sled part's origin from the craft's centre of mass, in the craft's body frame.</param>
+/// <param name="Part2Body">The sled part's axes in the craft's body frame.</param>
+internal sealed record HeldSled(SledPath Path, double3 PartBody, doubleQuat Part2Body);
+
+/// <summary>A sled as the window and tests see it.</summary>
+internal sealed record SledView(Part Part, Vehicle Craft, bool IsLocked, SledPose Pose, SledPlace? Target, double SecondsLeft, double LockErrorM, double LockErrorDeg);
+
+/// <summary>
+/// The docking sleds. One that stands is locked into the drum as a docked ship is, by the game's own joining of two craft: its weight and
+/// its ship's thrusters act on the drum. To run along a spoke it is split off as a craft of its own, which the bubble's
+/// thread puts where its path says, turning with the drum, and at its place it is locked again.
+/// </summary>
+/// <remarks>
+/// Known by its part, not its craft: when a ship docks to a running sled, the heavier of the two stays and the other becomes part of it.
+/// </remarks>
+internal static class SledControl
+{
+    private const string DesignFile = "Vehicles/home2-sled.xml";
+
+    /// <summary>The sled's connector on its underside.</summary>
+    private const string Bed = "Bed";
+
+    /// <summary>A sled without a path, as from a save, belongs to a place this near.</summary>
+    private const double AdoptM = 3.0;
+
+    private sealed class State
+    {
+        public required SledPath Path;
+        public SledPlace? Target;
+        public bool LockThere;
+        public double ErrorM, ErrorDeg;
+        public string? Problem;
+    }
+
+    private static readonly ConditionalWeakTable<Part, State> States = [];
+    private static readonly ConcurrentDictionary<Vehicle, HeldSled> Held = new();
+
+    public static void Reset()
+    {
+        States.Clear();
+        Held.Clear();
+    }
+
+    // ---- main thread, at the simulation point ---------------------------------------------------------
+
+    /// <summary>After <see cref="DrumIndex.Refresh"/>.</summary>
+    public static void Frame()
+    {
+        foreach (Vehicle craft in Held.Keys)
+            if (craft.IsDisposed || SledOf(craft) == null) Held.TryRemove(craft, out _);
+        if (DrumIndex.IsEmpty || Mod.Dims?.Sleds is not { } system) return;
+        double now = Universe.GetElapsedSeconds();
+        foreach (Vehicle drum in new List<Vehicle>(DrumIndex.Vehicles))
+        {
+            if (drum.IsDisposed || InsideSpawner.Worker(drum).Bubble is not { } bubble || !DrumIndex.TryGet(drum, out DrumInfo info)) continue;
+            foreach (VehicleUpdateState member in new List<VehicleUpdateState>(ParkPatches.VehiclesOf(bubble)))
+            {
+                Vehicle craft = member.ReadOnlyVehicle;
+                if (craft == drum || craft.IsDisposed || SledOf(craft) is not { } sled) continue;
+                if (!States.TryGetValue(sled, out State? state))
+                {
+                    (SledPlace near, double away) = system.Nearest(PoseOf(drum, info, craft, sled));
+                    if (away > AdoptM) continue;
+                    States.Add(sled, state = new State { Path = SledPath.Standing(near.Pose), Target = near, LockThere = true });
+                }
+                if (state is { LockThere: true, Target: { } target } && now >= state.Path.EndTime && state.Problem == null)
+                {
+                    state.Problem = Lock(drum, info, craft, sled, target, state);
+                    if (state.Problem == null)
+                    {
+                        Held.TryRemove(craft, out _);
+                        DrumIndex.Refresh();
+                        break;
+                    }
+                    Console.WriteLine($"home2: sled at {target.Id}: {state.Problem}");
+                }
+                Hold(craft, sled, state);
+            }
+        }
+    }
+
+    /// <summary>Makes a sled at a place, held there and not yet locked.</summary>
+    public static Vehicle Add(Vehicle drum, SledPlace place, bool lockIt)
+    {
+        SledSystem system = Mod.Dims!.Sleds;
+        Vehicle craft = InsideSpawner.Spawn(drum, new SpawnItem("sled", "Sled", SpawnKind.Design, Path.Combine(Mod.Folder, DesignFile), new Vec3(1, 0, 0)),
+            new SpawnAnchor("sled", "Sled", -Mod.Dims.LengthM / 2.0 - 2.0, place.RadiusM, place.AngleDeg, Corotate: true), keepClear: false);
+        Part sled = SledOf(craft) ?? throw new InvalidOperationException($"the sled's design holds no {system.PartId}");
+        var state = new State { Path = SledPath.Standing(place.Pose), Target = place, LockThere = lockIt };
+        States.Add(sled, state);
+        Hold(craft, sled, state);
+        return craft;
+    }
+
+    /// <summary>Sends a sled to a place. A locked one is released first.</summary>
+    public static void Send(Vehicle drum, Part sled, SledPlace place, bool lockThere)
+    {
+        if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
+        SledSystem system = Mod.Dims!.Sleds;
+        Vehicle craft = sled.Tree?.OwningVehicle ?? throw new InvalidOperationException("the sled is on no craft");
+        double now = Universe.GetElapsedSeconds();
+        States.TryGetValue(sled, out State? state);
+        SledPose from = craft == drum || state == null ? system.Nearest(PoseOf(drum, info, craft, sled)).Place.Pose : state.Path.At(now);
+        if (craft == drum)
+        {
+            craft = Release(drum, sled);
+            DrumIndex.Refresh();
+        }
+        if (state == null) States.Add(sled, state = new State { Path = SledPath.Standing(from) });
+        state.Path = SledPath.Plan(from, place.Pose, now, system.SpeedMps, system.TurnDegPerSecond);
+        state.Target = place;
+        state.LockThere = lockThere;
+        state.Problem = null;
+        Hold(craft, sled, state);
+    }
+
+    public static IEnumerable<SledView> Views(Vehicle drum)
+    {
+        if (!DrumIndex.TryGet(drum, out DrumInfo info) || Mod.Dims?.Sleds is not { } system || InsideSpawner.Worker(drum).Bubble is not { } bubble) yield break;
+        double now = Universe.GetElapsedSeconds();
+        foreach (VehicleUpdateState member in new List<VehicleUpdateState>(ParkPatches.VehiclesOf(bubble)))
+        {
+            Vehicle craft = member.ReadOnlyVehicle;
+            if (craft.IsDisposed) continue;
+            foreach (Part part in craft.Parts.Parts.ToArray())
+            {
+                if (part.Template.Id != system.PartId) continue;
+                States.TryGetValue(part, out State? state);
+                yield return new SledView(part, craft, craft == drum, PoseOf(drum, info, craft, part), state?.Target,
+                    craft == drum || state == null ? 0.0 : Math.Max(state.Path.EndTime - now, 0.0), state?.ErrorM ?? 0.0, state?.ErrorDeg ?? 0.0);
+            }
+        }
+    }
+
+    public static Part? SledOf(Vehicle craft)
+    {
+        if (Mod.Dims?.Sleds is not { } system) return null;
+        foreach (Part part in craft.Parts.Parts)
+            if (part.Template.Id == system.PartId) return part;
+        return null;
+    }
+
+    private static void Hold(Vehicle craft, Part sled, State state)
+        => Held[craft] = new HeldSled(state.Path, sled.PositionVehicleAsmb - craft.CenterOfMassAsmb, sled.Asmb2VehicleAsmb);
+
+    /// <summary>Joins the sled's craft to the drum. Null when it is done, else why not.</summary>
+    private static string? Lock(Vehicle drum, DrumInfo info, Vehicle craft, Part sled, SledPlace place, State state)
+    {
+        Part.Connector drumSide = info.Part.GetConnectorInstance(place.Connector), own = sled.GetConnectorInstance(Bed);
+        if (drumSide.Connection != null) return "the place is taken";
+        (state.ErrorM, state.ErrorDeg) = LockError(drum, craft, drumSide, own);
+
+        OffRails(drum);
+        OffRails(craft);
+        // The two speeds are averaged by mass: the craft's is first made exactly that of the turning drum at its place.
+        KinematicStates d = drum.GetPhysicsStatesMutable().Kinematic;
+        PhysicsStates mine = craft.GetPhysicsStatesMutable();
+        double3 centre = drumSide.PositionVehicleAsmb + (craft.CenterOfMassAsmb - own.PositionVehicleAsmb).Transform(Snap(drumSide, own)) - drum.CenterOfMassAsmb;
+        mine.Kinematic.VelocityPhys = d.VelocityPhys + double3.Cross(d.AngularVelocityPhys, centre.Transform(d.Body2Phys));
+        mine.Kinematic.AngularVelocityPhys = d.AngularVelocityPhys;
+
+        RememberRoot(craft, sled);
+        Camera camera = Program.GetMainCamera();
+        bool followed = camera.Following == craft, controlled = Program.ControlledVehicle == craft;
+        if (!drum.MergeFrom(drumSide, craft, own, out PoseChange change)) return "the game did not join them";
+        if (followed)
+        {
+            camera.SetFollow(drum, tidalLocking: true, changeControl: false);
+            Program.GetOrbitController().SetPoseChange(in change);
+        }
+        if (controlled) Program.ControlledVehicle = drum;
+        return null;
+    }
+
+    private static Vehicle Release(Vehicle drum, Part sled)
+    {
+        Part.Connector own = sled.GetConnectorInstance(Bed);
+        if (own.Connection == null) throw new InvalidOperationException("the sled is not locked");
+        return drum.Split(own, 0.0, out _, DrumSpawner.UniqueId(drum.System, Mod.Dims!.Sleds.DesignId))
+               ?? throw new InvalidOperationException("the game did not split the sled off");
+    }
+
+    /// <summary>
+    /// A ship heavier than the sled is the craft the sled is part of, and joining the drum turns its parts' tree over to hang from the sled.
+    /// The game's own note for undocking says what its root was, so that it leaves as it came.
+    /// </summary>
+    private static void RememberRoot(Vehicle craft, Part sled)
+    {
+        Part root = craft.Parts.Root;
+        if (root == sled || root.TreeChildren.Contains(sled)) return;
+        foreach (Part part in craft.Parts.Parts)
+            foreach (DockingPort port in part.Modules.Get<DockingPort>())
+                if (port is { Docked: true, PreDock: null, DockedToPart: { } other } && IsOnSled(other, sled) && !IsOnSled(part, sled))
+                    port.PreDock = new DockingPort.PreDockRecord { RootPart = root, RootPositionParentAsmb = root.PositionParentAsmb, RootAsmb2ParentAsmb = root.Asmb2ParentAsmb };
+
+        static bool IsOnSled(Part part, Part sled)
+        {
+            foreach (Part.Connector connector in part.Connectors)
+                if (connector.Connection?.OtherPart(part) == sled) return true;
+            return false;
+        }
+    }
+
+    private static void OffRails(Vehicle craft)
+    {
+        if (craft.Situation.IsOnRails())
+            craft.GetPhysicsStatesMutable().UpdateFromAnalytic(craft.Orbit, in craft.Orbit.StateVectors, craft.Body2Cce, craft.BodyRates, Situation.Maneuvering);
+    }
+
+    /// <summary>How the game turns a craft when it joins it to another at two connectors (<c>Part.Connector.ConnectAndMerge</c>).</summary>
+    private static doubleQuat Snap(Part.Connector host, Part.Connector own)
+        => own.Asmb2VehicleAsmb.Inverse().Concatenate(doubleQuat.CreateFromAxisAngle(double3.UnitZ, Math.PI)).Concatenate(host.Asmb2VehicleAsmb);
+
+    /// <summary>How far the join will move the sled.</summary>
+    private static (double Metres, double Degrees) LockError(Vehicle drum, Vehicle craft, Part.Connector host, Part.Connector own)
+    {
+        doubleQuat toDrum = doubleQuat.Concatenate(craft.Body2Cce, drum.Body2Cce.Inverse());
+        double3 at = (craft.GetPositionCce() - drum.GetPositionCce()).Transform(drum.Body2Cce.Inverse()) + (own.PositionVehicleAsmb - craft.CenterOfMassAsmb).Transform(toDrum);
+        doubleQuat off = doubleQuat.Concatenate(toDrum, Snap(host, own).Inverse());
+        return ((at - (host.PositionVehicleAsmb - drum.CenterOfMassAsmb)).Length(), 2.0 * Math.Acos(Math.Min(Math.Abs(off.W), 1.0)) * 180.0 / Math.PI);
+    }
+
+    private static SledPose PoseOf(Vehicle drum, DrumInfo info, Vehicle craft, Part sled)
+    {
+        double3 inDrum;
+        doubleQuat toDrum = info.Drum2Body.Inverse();
+        doubleQuat sled2Drum;
+        if (craft == drum)
+        {
+            inDrum = (sled.PositionVehicleAsmb - info.Part.PositionVehicleAsmb).Transform(toDrum);
+            sled2Drum = doubleQuat.Concatenate(sled.Asmb2VehicleAsmb, toDrum);
+        }
+        else
+        {
+            doubleQuat craft2Drum = doubleQuat.Concatenate(doubleQuat.Concatenate(craft.Body2Cce, drum.Body2Cce.Inverse()), toDrum);
+            double3 away = (craft.GetPositionCce() - drum.GetPositionCce()).Transform(drum.Body2Cce.Inverse()) - info.CentreBody;
+            inDrum = away.Transform(toDrum) + (sled.PositionVehicleAsmb - craft.CenterOfMassAsmb).Transform(craft2Drum);
+            sled2Drum = doubleQuat.Concatenate(sled.Asmb2VehicleAsmb, craft2Drum);
+        }
+        double radius = Math.Sqrt(inDrum.Y * inDrum.Y + inDrum.Z * inDrum.Z);
+        // On the axis only which way it lies tells the angle.
+        double3 along = radius > 1.0 ? inDrum : (-double3.UnitY).Transform(sled2Drum);
+        return new SledPose(radius, Math.Atan2(along.Z, along.Y) * 180.0 / Math.PI);
+    }
+
+    // ---- the bubble's thread, at the park tick --------------------------------------------------------
+
+    public static HeldSled? HeldBy(VehicleUpdateState body) => Held.IsEmpty ? null : Held.GetValueOrDefault(body.ReadOnlyVehicle);
+
+    /// <summary>Freezes the body to the drum at the place its path has for this time.</summary>
+    public static void Place(ParkEntry entry, HeldSled held, DrumInfo info, double time)
+    {
+        DrumDims dims = Mod.Dims!;
+        SledPose pose = held.Path.At(time);
+        double angle = pose.AngleDeg * Math.PI / 180.0;
+        // Upright out of the end, its length along the spoke: turned by half a turn about Z as the end's connectors are, then round the axis.
+        doubleQuat sled2Drum = doubleQuat.Concatenate(doubleQuat.CreateFromAxisAngle(double3.UnitZ, Math.PI), doubleQuat.CreateFromAxisAngle(double3.UnitX, angle));
+        var origin = new double3(-dims.LengthM / 2.0 - dims.Sleds.LiftM, pose.RadiusM * Math.Cos(angle), pose.RadiusM * Math.Sin(angle));
+        doubleQuat body2Drum = doubleQuat.Concatenate(doubleQuat.Concatenate(held.Part2Body.Inverse(), sled2Drum), info.Drum2Body);
+        entry.Offset = info.CentreBody + origin.Transform(info.Drum2Body) - held.PartBody.Transform(body2Drum);
+        entry.Body2Drum = body2Drum;
+    }
+}

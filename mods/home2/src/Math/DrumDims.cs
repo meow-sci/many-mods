@@ -55,6 +55,7 @@ internal sealed record DrumDims
     public required double IzzPerKg { get; init; }
     public required double BoundingRadiusM { get; init; }
     public required WeightSystem Counterweights { get; init; }
+    public required SledSystem Sleds { get; init; }
 
     private ProfileRect[]? _profile;
 
