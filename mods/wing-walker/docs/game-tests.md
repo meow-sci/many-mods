@@ -81,9 +81,8 @@ code after that point is the player's own.
 
 # Scenarios
 
-`tests/game/scenarios/`. Each one was run on 2026-12-11 against KSA 6067 (harness, `low` profile, StarMap 0.5.4,
-agent-bridge and wing-walker only). The last full pass ran all eight in sequence with no failure; the steps and times
-in the table are from that pass.
+`tests/game/scenarios/`. Last full pass: 2026-12-24 against KSA 2026.12.16.6121 (harness, agent-bridge and wing-walker only), all
+eight in sequence with no failure. The steps and times in the table are from the pass of 2026-12-11 on KSA 6067; the steps are the same.
 
 | File | What it checks | Steps, time |
 | --- | --- | --- |

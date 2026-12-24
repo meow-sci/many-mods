@@ -163,7 +163,7 @@ and `KittenEva.CheckCarry` (life support on, suitable EVA cargo, healthy kitten,
 is added.
 
 `CoolerNativeChecks` ([README](../../tests/WingWalker.NativeTests/README.md)) uses the actual
-game prepass (last run against 6067), strict content deserializer and native VariantFamilyCheck. It verifies
+game prepass (last run against 6121), strict content deserializer and native VariantFamilyCheck. It verifies
 inherited mechanics/stable slot order, rejects a changed variant DisplayName, a unique mechanical subpart or
 different Habitat capacity, computes 12 meals+2 scrubbers (with `MaxMeals` read from the decoded template since
 6067), and round-trips both variant IDs, distinct depleted

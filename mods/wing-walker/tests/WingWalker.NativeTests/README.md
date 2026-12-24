@@ -45,7 +45,7 @@ The editor checks verify the exact `VehicleEditor.OnMouseButton` and private
 `PartCloner.Gather(Part,uint)` signatures, selection fields and native `Vehicle.SetSeatCrew` API.
 
 On Windows with the game installed, point `KSA_EXTRA_DLL_DIRS` at the game folder (it must be the same build
-as `current/`); KSA 6067 passed this way:
+as `current/`); KSA 2026.12.16.6121 passed this way (2026-12-24):
 
 ```sh
 KSA_EXTRA_DLL_DIRS="C:/Program Files/Ahwoo/Games/Kitten Space Agency" \

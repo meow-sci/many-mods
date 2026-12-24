@@ -4,7 +4,7 @@ title: wing-walker game touchpoints
 description: Wing Walker adds two native external crew parts and the Beverage Cooler supplies part (XML) and six Harmony patches that render riders of non-controlled and editor craft, pose them (helmet, standing idle) and keep editor copies from duplicating crew; its riskiest seam is the exact-signature patch set on IVASeat/KittenRenderable, where one missing overload rolls back every patch.
 tags: [ksa, upgrade, wing-walker, renderer, iva, crew, eva, parts, editor, content, lifecycle]
 resource: ../../../mods/wing-walker/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T15:30:00Z }
 status: stable
@@ -99,7 +99,7 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `assets/WingWalker.xml` (`Habitat Key="OpenSeat" MaxMeals="4"`, `StorageVolume 0.0105`, `HabitableVolume 0.1`) | `HabitatTemplate` (`MaxMeals` 5991), `Habitat.ComputeFullLoad` meal/canister formula | xml-schema | `decomp/KSA/HabitatTemplate.cs`, `decomp/KSA/Habitat.cs`, `Content/Core/LifeSupport.xml` | silent-inert (supplies, wet mass) | medium |
-| `assets/WingWalker.xml` (`<Control />`) | `Control` module; `Vehicle.ScanControls`, `ComputeAuthority` (able pod crew → Full regardless of signal, 6050/6054) | xml-schema | `decomp/KSA/Control.cs`, `decomp/KSA/Vehicle.cs`, `decomp/KSA/HabitatZone.cs` | silent-inert (rider-only craft uncontrollable) | medium |
+| `assets/WingWalker.xml` (`<Control />`) | `Control` module; `Vehicle.ScanControls`, `ComputeAuthority` (able pod crew → Full regardless of signal, 6050/6054; since 6121 no crew and no signal → `NoSignal`), `AuthorityWithoutSignal`, `CommandDelay.ReachOf` (Full without signal → commands count as given on board) | xml-schema | `decomp/KSA/Control.cs`, `decomp/KSA/Vehicle.cs`, `decomp/KSA/HabitatZone.cs` | silent-inert (rider-only craft uncontrollable) | medium |
 | `assets/WingWalker.xml` (`IVASeat Key="CrewSeat"` position/axes, `EVADoor Key="Door" SeatId="CrewSeat"`) | `IVASeat` / `EVADoor` templates, saved `IVASeatData` (empty seat emits no record) | xml-schema | `decomp/KSA/IVASeat.cs`, `decomp/KSA/EVADoor.cs` | save-format | medium |
 | `assets/WingWalker.xml` (`Tank` `SphericalTank`, `RoleAffinity` `Air` / `Water`, `Material Ref="Aluminum.2014" Phase="Solid"`) | `Tank` template, `ConsumerRole` enum, `Content/Core/Materials.xml` | xml-schema / content-id | `decomp/KSA/Tank.cs`, `decomp/KSA/TankGeometry.cs`, `decomp/KSA/ConsumerRole.cs` | crash (content error) / silent-inert | medium |
 | `assets/WingWalker.xml` (`Collider` boxes, `InertMasses CustomMass`, `Connector SurfaceMount ToSurface`, Standing `Modify="Extend/Patch/Replace"`) | collider, mass and connector templates; `Modify` inheritance | xml-schema | `decomp/KSA/ColliderModule.cs`, `decomp/KSA/Part.cs`, content pre-pass | crash (content error) | medium |
@@ -168,7 +168,7 @@ Paths in *Mod code* are relative to `mods/wing-walker/`; *Look in* is under `ksa
 
 Scenarios in `mods/wing-walker/tests/game/scenarios/`, the test designs and the `wingwalker.*` commands are described
 in `mods/wing-walker/docs/game-tests.md`. The wing-walker harness layer turns on `graphics.vesselCubemapReflections`
-for the probe items. All eight passed on 6067 (2026-12-11).
+for the probe items. All eight passed on 6121 (2026-12-24).
 
 * **Log and patch install** — **smoke**.
   * Want: `wing-walker: helmeted external crew and immediate standing posture ready`.
@@ -215,6 +215,10 @@ for the probe items. All eight passed on 6067 (2026-12-11).
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 6067): no change to the mod. `IVASeat`, `KittenRenderable`, `VehicleEditor` and `PartCloner` are the same; an able
+  rider still gives `Full` authority, so the new command delay and no-signal refusals pass a rider's craft by. Verified: Release build,
+  managed fixture, stage and asset checks, native tests against the real 6121 `KSA.dll`; in game all eight scenarios on the first run,
+  the patch install log line, and the pictures of `riders`, `probe` and `cooler` by eye.
 * **2026.12.7.6067** (from 5949, [build record](../builds/2026.12.7.6067.md)): 6016 appended
   `bool inReceivesReflectionProbe` to `IVASeat.UpdateSeatedRenderable` (compile break and an exact-overload miss
   that would have rolled back every patch); riders now pass `Program.ReceivesVesselReflectionProbe` (editor `false`)
