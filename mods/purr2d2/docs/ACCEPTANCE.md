@@ -7,6 +7,21 @@ tags: [acceptance, validation, history]
 
 # Acceptance record
 
+## KSA 2026.12.16.6121 upgrade (2026-12-24)
+
+One change: the [mesh growth gate](COMPATIBILITY.md) knows the 6121 modules, after a new audit, and refuses 6067. Without it slicing
+stopped when the reserved mesh space was full.
+
+In game (AlexPC, `low` and `purr2d2-rt`): the twelve [scenarios](game-tests.md#results-on-ksa-20261216621-2026-12-24) pass on both, growth from
+128 to 256 MiB of vertices included. By script, with ray tracing off and on: a cut through one of the new beach rocks and one through a tree.
+Both leave two pieces in the colours of the ground object, with no reported error. The game logs have no error of the mod.
+
+Managed: `validate.py --run-tests` passes its 3,189 checks and stops at the shader compile step (no glslangValidator on this PC; `check_clutter_tint.py`
+and `check_saber_shaders.py` stop there too). `check_mesh_growth_host.py` passes against the snapshot and the installed game; `check_slices.py` cuts all 894 models of the installed game;
+the other checks of the workflow and `check_slice_warmup.py` pass.
+
+Not tested in game: Furce (also on beach rocks), water, system switch, editor thumbnails after growth.
+
 ## The mass never stops a cut (2026-12-12)
 
 A car of the KSACars mod could not be cut: "Native fragment mass changed during creation." That mod refills a car that a cut has just

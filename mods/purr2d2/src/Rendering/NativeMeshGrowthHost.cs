@@ -7,17 +7,17 @@ using NativeQueue = Brutal.VulkanApi.Queue;
 
 namespace Purr2D2.Rendering;
 
-/// <summary>Fail-closed private adapter for the audited 2026.12.7.6067 host.</summary>
+/// <summary>Fail-closed private adapter for the audited 2026.12.16.6121 host.</summary>
 internal static class NativeMeshGrowthHost
 {
-    // 6067 shipped two KSA.dll builds with the same version: the pinned assembly snapshot and the
-    // installed game. Their method IL is identical (only compiler-generated regex/anonymous-delegate
+    // 6121 ships two KSA.dll builds with the same version: the pinned assembly snapshot and the
+    // installed game. Their method IL is identical (only the generated regex class
     // names differ), so both module IDs are audited. Brutal.Vulkan and its abstractions are byte-identical to 5949.
-    internal static readonly Guid[] AuditedKsaModules = [new("c193c044-7257-40a4-9eba-963c1d7c9be8"), new("48996a0c-d26d-4611-901c-e061b9089e29")];
+    internal static readonly Guid[] AuditedKsaModules = [new("204dbd4c-4b39-4d16-adf3-98dc60c35f06"), new("b549c9a1-7c1b-41cf-9d40-38b597298655")];
     internal static readonly Guid AuditedVulkanModule = new("52acb320-b412-4d37-82d8-0f5036a87c3f");
     internal static readonly Guid AuditedAbstractionsModule = new("64b0e253-f675-44c8-83ea-94a473555e8f");
-    internal static readonly Guid AuditedRenderCoreModule = new("3dea412c-714c-4c1b-9b0b-d3e44dce9ad4");
-    internal static readonly Guid AuditedCoreModule = new("c837be24-38ce-4f6e-97d0-41bd69993512");
+    internal static readonly Guid AuditedRenderCoreModule = new("db0d33d0-3169-4cb8-bd75-ccfa08c8bd63");
+    internal static readonly Guid AuditedCoreModule = new("a2943e59-79c6-4a50-a238-5435756d499a");
     internal static readonly FieldInfo QueueCacheField = RequireField(typeof(Device), "_queues", typeof(Dictionary<(int, int), NativeQueue>));
     internal static readonly FieldInfo QueueLockField = RequireField(typeof(NativeQueue), "_lock", typeof(System.Threading.Lock));
     internal static readonly FieldInfo RaytraceCreateInfoField = RequireField(typeof(RaytracePipeline), "_createInfo", typeof(RaytracePipeline.CreateInfo));
@@ -37,7 +37,7 @@ internal static class NativeMeshGrowthHost
     {
         if (Array.IndexOf(AuditedKsaModules, ksa) < 0 || vulkan != AuditedVulkanModule || abstractions != AuditedAbstractionsModule
             || renderCore != AuditedRenderCoreModule || core != AuditedCoreModule)
-            throw new NotSupportedException("Native mesh growth requires the audited KSA 2026.12.7.6067 rendering modules; this host build needs a new compatibility audit.");
+            throw new NotSupportedException("Native mesh growth requires the audited KSA 2026.12.16.6121 rendering modules; this host build needs a new compatibility audit.");
     }
 
     internal static FieldInfo RequireField(Type type, string name, Type fieldType)

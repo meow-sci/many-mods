@@ -4,7 +4,7 @@ title: purr2d2 game touchpoints
 description: Where Purr2D2 (lightsabers, slicing, Furce, capes, somersaults) meets KSA - about seventy Harmony hooks and transpilers, private physics/clutter/save fields, the shared mesh buffers it grows at runtime, native PartModel shader rewrites, the saber/water render passes and generated part content; its riskiest surface is runtime mesh growth and anything that writes into the native shared mesh buffers.
 tags: [ksa, upgrade, purr2d2, rendering, shaders, render-targets, pre-pass, deferred, viewports, part-rendering, aero, ground-clutter, lights, particles, vehicles, physics, kittens, eva, saves, audio, input, lifecycle, imgui]
 resource: ../../../mods/purr2d2/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T18:00:00Z }
 status: stable
@@ -35,7 +35,7 @@ id. When an upgrade changes what generated XML or meshes must look like, change 
 ```sh
 dotnet build mods/purr2d2/Purr2D2.slnx -c Release
 export KSA_DLL_DIR=../ksa-game-assemblies/current/dll
-export KSA_DEPENDENCY_DIR="<installed game folder>"   # snapshot lacks Microsoft.Extensions.Logging.Abstractions (6067)
+export KSA_DEPENDENCY_DIR="<installed game folder>"   # snapshot lacks Microsoft.Extensions.Logging.Abstractions (6067, 6121)
 python mods/purr2d2/tools/check_fragment_templates.py   # frame/input/save hooks, water ABI, env lights, fragment XML vs real KSA
 python mods/purr2d2/tools/check_mesh_growth_host.py     # growth contract + MVID gate + shared-buffer readers (real IL)
 python mods/purr2d2/tools/check_force_host.py           # clutter/Bepu private fields, contact callbacks
@@ -97,7 +97,7 @@ own `shaderc_shared.dll` can compile the rewritten shaders (see the 6067 record)
 | `src/Rendering/RuntimeFragmentAssets.cs:MakeDeviceMesh` | `DeviceMeshInterleaved` plain fields `HostMesh, HasNormal, HasUV, VertexStride, VerticesOffset, VerticesSize, IndexCount, IndexType, IndicesStride, IndicesOffset, IndicesSize` (32-byte pos/normal/uv, u32 indices); `DeviceMeshInterleaved.Shared` startup counters, `Build`/`Bind`/`Rebuild` | struct-layout, native | `KSA/DeviceMeshInterleaved.cs` (Planet.Render.Core assembly) | crash, GPU garbage | high |
 | `src/Rendering/FragmentLoader.cs:ColliderUploads` | `ColliderModule.Template.OnDataLoad` → `MeshReference.AddToInterleavedBuffers` (6005; no-op when `DeviceMeshesInterleaved != null`), `MeshColliderTemplate.Mesh` | lifecycle, typed-call | `KSA/ColliderModule.cs`, `MeshReference.cs` | crash, GPU garbage (counters advance, never uploaded) | high |
 | `src/Core/SliceMeshArena.cs`, `SliceMeshGrowth.cs`, `RuntimeFragmentAssets.Growth.cs` | arena reserved before `Shared.Build`; growth after settled frames | lifecycle | `KSA/Program.cs` startup, `ModLibrary.PrepareAll` | silent-inert (no growth) | high |
-| `src/Rendering/NativeMeshGrowthHost.cs` | MVID gate: KSA (both 6067 builds), Brutal.Vulkan, Brutal.Vulkan.Abstractions, Planet.Render.Core, Planet.Core; private `Device._queues`, `Queue._lock`, `RaytracePipeline._createInfo`, `_descriptorSet` | reflection-string, native | `Brutal.VulkanApi/Device.cs`, `Queue.cs`, `KSA.Rendering.Raytracing/RaytracePipeline.cs` | silent-inert (growth refused, message) | high |
+| `src/Rendering/NativeMeshGrowthHost.cs` | MVID gate: KSA (both 6121 builds), Brutal.Vulkan, Brutal.Vulkan.Abstractions, Planet.Render.Core, Planet.Core; private `Device._queues`, `Queue._lock`, `RaytracePipeline._createInfo`, `_descriptorSet` | reflection-string, native | `Brutal.VulkanApi/Device.cs`, `Queue.cs`, `KSA.Rendering.Raytracing/RaytracePipeline.cs` | silent-inert (growth refused, message) | high |
 | `src/Rendering/NativeMeshGrowthBackend.cs`, `DedicatedMeshBufferAllocator.cs` | `RaytraceAllocator` device-address flag via `AllocationInfo.CreateInfo.Next`; usage: `StorageBufferBit` always (6005), device-address/AS-input only with RT; storage-buffer range limit | native | `KSA.Rendering.Raytracing/RaytraceAllocator.cs`, `DeviceMeshInterleaved.Shared.BuildBuffers` | crash, validation-error | high |
 | `tests/MeshGrowthHostChecks.cs` (contract) | every reader of the shared handles: raster draws, RT descriptors bindings 3/4, BLAS, `ThumbnailDynamic.Render`/`ThumbnailCreator.PreparePartThumbnails` (`KSA.Rendering.Thumbnails/`), `AeroVoxelizer.AreMeshBuffersReplaced` → `PrepareBuffers` → `ReplaceDescriptorSet`, `AeroVoxelSources.AddMesh` offsets | native | `KSA/AeroVoxel*.cs`, `KSA.Rendering.Raytracing/*`, `KSA.Rendering.Thumbnails/*` | crash (stale VkBuffer) | high |
 
@@ -182,7 +182,7 @@ fail; players are not affected.
   global UBO, forward lights, clutter (cells, sweep, lookahead, sparse), Bepu, contact callbacks, split, debris,
   structural failure, worker, `PrepareWorker`, EVA, avatar, animation processor, expression, save, system swap,
   arrival, input/OnKey, kFS text box.
-* Decomp folders: `KSA/DeviceMeshInterleaved.cs`, `KSA/MeshReference.cs`, `KSA/AeroVoxel*.cs`,
+* Decomp folders: `KSA/DeviceMeshInterleaved.cs`, `KSA/MeshReference.cs`, `KSA/AeroVoxel*.cs`, `KSA/AeroGeometry*.cs`,
   `KSA.Rendering.Raytracing/`, `KSA/PartModel*.cs`, `KSA/PartTreeRenderData.cs`, `KSA/SuperMeshRenderSystem.cs`,
   `KSA.Rendering/RenderTarget.cs`, `TargetImage.cs`, `KSA.Rendering.Water.Rendering/`,
   `KSA.Rendering.Lighting/`, `KSA/BubbleClutterStatics.cs`, `KSA/MultiCubeCellGrid.cs`, `KSA/Universe.cs`,
@@ -190,8 +190,8 @@ fail; players are not affected.
 * Shaders: `Shaders/Mesh/MeshIndirect.frag`, `MeshIndirectRaytraced.frag`, `MeshNormalIndirect.frag`,
   `ShadowPassNoPush*.vert`, `Common/Global.glsl`, `GBuffer.glsl`, `PartHighlight.glsl`, ocean includes.
 * Modules: any MVID change of the five growth modules means the growth contract must be re-audited before
-  `NativeMeshGrowthHost.cs` is re-pinned (both shipped KSA.dll builds of 6067 differ only in compiler-generated
-  names; compare IL, not bytes).
+  `NativeMeshGrowthHost.cs` is re-pinned (the two shipped KSA.dll builds, snapshot and installed game, differ only in the names of
+  generated regex classes, on 6067 and on 6121; compare IL with resolved tokens, not bytes).
 
 # In-game acceptance
 
@@ -205,8 +205,8 @@ and `purr2d2-rt`:
 - `saves` covers the save/reload half of item 7.
 
 The rest is by hand, on Earth near trees and rocks, with Vulkan validation on when possible: a strut, editor
-thumbnails after growth, items 5 and 6, and system switch. On 6067 all five scenarios passed with RT off and on
-(2026-12-11).
+thumbnails after growth, items 5 and 6, and system switch. On 6121 all twelve scenarios passed with RT off and on
+(2026-12-24), and a beach rock and a tree were cut by script.
 
 1. Startup log has no `[purr2d2] ... unavailable` lines and no `requires the audited KSA` growth message.
 2. Slice a stock tank and a strut: fragments separate, carry native mass, and are debris; the aero-effects
@@ -220,6 +220,15 @@ thumbnails after growth, items 5 and 6, and system switch. On 6067 all five scen
 7. Save, reload, switch system: choices, dropped hilts and generated fragments return (the `saves`, `saves-restored`, `saves-cleaned` and `saves-outdated` scenarios).
 
 # Upgrade history
+
+* **2026.12.16.6121** (from 6067): only the growth gate broke (new module ids), so growth would have been refused. Re-audited by IL and
+  source, then re-pinned to both 6121 `KSA.dll` builds; 6067 is refused. Unchanged for this mod: the shared mesh buffers and all their readers,
+  except that `AeroVoxelSourceGatherer.Gather` now voxelizes a part without part meshes from its colliders (meshes in the same buffers) and the type rename
+  `AeroVoxelVolume` to `AeroGeometryVolume`. Clutter: up to 8 LODs and tree impostors do not matter, the mod reads LOD 0; the new BeachRocks are cut as rock. State
+  bit 14 is still free. Screen-space shadows are made for the main view only, and the leaf back-light is drawn only in secondary views, so
+  `ClutterFoliageSurface` needs no change. Verified: Release build, host and managed checks (3,189), `check_slices.py` on all 894 stock models, all
+  twelve scenarios with RT off and on, a beach rock and a tree cut by script with RT off and on, clean game logs. Not run here: the glslang link and
+  reflection checks (CI has them). Unverified in game: Furce, water, system switch and editor thumbnails.
 
 * **2026.12.7.6067** (from 5949; record `../builds/2026.12.7.6067.md`): compile break in clutter coverage
   (6012 swept cells, `InstanceBounds`, `stepSeconds`) fixed; clutter tint marker moved to bit 14 because 6016

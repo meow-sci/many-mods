@@ -287,6 +287,13 @@ internal static class MeshGrowthHostChecks
         // No earlier audited module set is covered by the current audit.
         try
         {
+            NativeMeshGrowthHost.ValidateBuild(new("c193c044-7257-40a4-9eba-963c1d7c9be8"), new("52acb320-b412-4d37-82d8-0f5036a87c3f"),
+                new("64b0e253-f675-44c8-83ea-94a473555e8f"), new("3dea412c-714c-4c1b-9b0b-d3e44dce9ad4"), new("c837be24-38ce-4f6e-97d0-41bd69993512"));
+            throw new Exception("The production adapter accepted the previous audited 6067 host build.");
+        }
+        catch (NotSupportedException) { }
+        try
+        {
             NativeMeshGrowthHost.ValidateBuild(new("1e1e0a8c-ba04-4f83-bfc4-663993881b08"), new("52acb320-b412-4d37-82d8-0f5036a87c3f"),
                 new("64b0e253-f675-44c8-83ea-94a473555e8f"), new("1cabda1d-6d7c-481a-b592-d12396de3c21"), new("c3840f09-0347-4d95-89c2-c1f30da86c34"));
             throw new Exception("The production adapter accepted the previous audited 5949 host build.");
