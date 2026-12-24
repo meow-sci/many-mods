@@ -102,6 +102,9 @@ running.
   `rover-pop`, `rover-drive-axis`. The other 25 were not run again.
 * `balls` at 1,000x: 7 of 7 runs reached 0.9998 to 1.0002 of it. Three earlier runs with 0.75 to 0.88 had other games running beside them.
 
+* On KSA 2026.12.16.6121, after the change to the drum's inertia, these passed: `docked-roll`, `docked-thrusters`, `dock-outside`, `dock-inside`,
+  `unpark-triggers`, `unpark-no-kick`, `threat-unpark`, `spin-on-rails`, `spin-change`, `save-load`, `many-parked`, `balls`, `pop-up`, `pop-up-limits`,
+  `rover-drive-axis`, `rover-turn`, `rover-pop`, `rover-park-warp`.
 # Without the game
 
 `tests/Home2.Math.Tests` compiles `src/Math` alone and checks the drum frame, rest test, wall distance, inertia against the

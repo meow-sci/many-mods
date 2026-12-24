@@ -392,7 +392,8 @@ internal static partial class AgentCommands
             DrumMarks[drum] = (axis, rpm);
             DrumPush.Reset();
         }
-        bool marked = DrumMarks.TryGetValue(drum, out var from);
+        bool marked = DrumMarks.TryGetValue(drum, out var from) && from.Rpm > 0;
+        double? byPush = marked ? DrumDims.OmegaToRpm(DrumPush.Impulse.X / states.Props.TotalMassPropsAsmb.Props.Inertia.XX) / from.Rpm : null;
         PrincipalAxes principal = VehiclePropertiesEx.SolvePrincipalAxes(in states.Props.TotalMassPropsAsmb.Props.Inertia);
         PhysicsBubble? bubble = InsideSpawner.Worker(drum).Bubble;
         var phases = new Dictionary<ParkPhase, int>();
@@ -419,7 +420,8 @@ internal static partial class AgentCommands
                 states.Props.TotalMassPropsInvAsmb.Props.Inertia.ZZ),
             // What thrusters did to the drum since the mark, and the change of spin that makes; rpmChange has to be the same.
             ["pushNms"] = new JsonArray(DrumPush.Impulse.X, DrumPush.Impulse.Y, DrumPush.Impulse.Z),
-            ["rpmChangeByPush"] = marked && from.Rpm > 0 ? DrumDims.OmegaToRpm(DrumPush.Impulse.X / states.Props.TotalMassPropsAsmb.Props.Inertia.XX) / from.Rpm : null,
+            ["rpmChangeByPush"] = byPush,
+            ["rpmChangeNotByPush"] = marked ? rpm / from.Rpm - 1.0 - byPush : null,
             ["situation"] = drum.Situation.ToString(),
             ["onRails"] = drum.Situation.IsOnRails(),
             ["altitudeKm"] = (drum.Orbit.StateVectors.PositionCci.Length() - drum.Parent.MeanRadius) / 1000.0,

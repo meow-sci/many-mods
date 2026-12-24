@@ -46,6 +46,26 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
   as before. By the game's code its own Undock button is refused the same way, and the HOME2 window has none (`home2.undock` is for tests):
   such a ship stays docked until there is signal, a crew on board, or the rule is off. The button was not tried in the game.
 
+# Attitude hold on a docked ship holds back time warp
+
+* **See it**: `docked-thrusters`. A docked ship with attitude hold on fires against the spin for as long as it has propellant. The drum stays off its
+  rails meanwhile, and the warp with it.
+* **Why**: the ship holds an attitude, and the drum turns. Its thrusters do slow the drum, by torque times time over inertia.
+* **Next**: nothing planned. Switch the hold off before warping.
+
+# Small pushes are lost while something touches the drum
+
+* **See it**: fire a docked ship's roll thrusters while something is awake on the floor. In a step with contacts the game's collision solver carries the rates in floats: a turn
+  of the drum by less than about 1e7 N m does not get through. Thrusters of a docked ship are far below that.
+* **Why**: Bepu's own bodies are floats. Without contacts, and with everything on the floor parked, the mod turns the drum in doubles.
+* **Next**: `HeavyInertia` could carry the lost part over to the next step without contacts.
+
+# The game can stop at extreme warp after much spawning
+
+* **See it**: once in `many-parked`, in a game that had run many other scenarios: `Cannot construct a UniverseTime from NaN`, thrown in the
+  game's own `PatchedConic.ClosestApproachSolver` out of `BubbleMergePredicate`. It did not come again in a fresh game.
+* **Next**: note the vehicles about if it returns.
+
 # Two drums close to each other
 
 * The park state of a bubble has one drum. A second drum in the same bubble is an ordinary body to it. Not tested; launch the second
