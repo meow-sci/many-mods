@@ -51,7 +51,9 @@ including after loads; no counter or additional scene state is saved.
 
 ## Version baseline
 
-- **Cataloged against:** KSA **2026.12.7.6067**.
+- **Cataloged against:** KSA **2026.12.16.6121** ([review](../ksa-6121-compatibility.md)): all 19 game-free suites with
+  `Ksa6121Checks`, and all thirteen harness scenarios in the game (2026-12-24). The rest of this list describes the 6067 pass.
+- **Before that:** KSA **2026.12.7.6067**.
 - **Diffed from:** **2026.11.25.5949**, matching PREVIOUS and the prior recorded baseline.
   Supplied source/Content trees are authoritative; in-repo `decomp/ksa` remains historical.
 - **Build references:** plain `dotnet build`; game DLLs come from the pinned
@@ -119,9 +121,12 @@ Iron Man moved out to its own mod, Spacecat Spiff (`mods/spacecat-spiff`).
 
 ---
 
-## Current status against 6067
+## Current status against 6121
 
-KSA 6067 fixes (static/managed; nothing has run in game): the shared part render filter installs again
+KSA 6121 fixes: Blinky reads the merged `ControlAuthority.NoSignal`; Pebbles keeps the `Impostor` data of far trees and
+takes 1-8 LODs and 32 variants; Graffiti takes screen space shadows (shared ProjectedDecals). Verified in the game.
+
+KSA 6067 fixes (verified in the game 2026-12-11): the shared part render filter installs again
 (6016 added a reflection-probe bool to `PartTreeRenderData.Compose*`), so Blinky, Its So Shiny and Kitchen Sink
 capsule glass work, and it remaps selection outlines (5955); Vehicle Paint moves to bits 14..31 clear of the
 new `RECEIVES_REFLECTION_PROBE` bit and paints the 6041/6042 deferred pre-pass; Free Fallin projects in the

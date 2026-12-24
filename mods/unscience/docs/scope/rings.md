@@ -7,6 +7,13 @@ tags: [unscience, scope, game-integration, rings]
 
 # Planetary rings — rocky-mcrock-face
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- `PlanetaryRingsRenderer` borrows `Program.DownscaledDepth` (6099) and no longer disposes it, so the
+  dispose-and-rebuild path stays safe; the reflected members are in unchanged files.
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 No code change. Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);

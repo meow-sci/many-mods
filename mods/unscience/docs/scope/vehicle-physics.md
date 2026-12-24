@@ -7,6 +7,18 @@ tags: [unscience, scope, game-integration, vehicle, physics]
 
 # Vehicle Manipulation / Physics Mods — Game Integration Scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- **Comms control authority (6109).** `ControlAuthority` is `{ None, NoSignal, Full }`; `NoSignal` replaces
+  `UploadedBurnsOnly` and `AttitudeOnly`. `HoldWithoutSignal` lost its bool and also clears held player input. No code
+  in this area reads either.
+- **Command delay (6109-6111).** The game refuses or delays commands only inside its own `CommandDelay.From(vehicle)`
+  scopes; no unscience code runs inside one, so nothing here is refused.
+- **Shapes lock (6115).** `ConstraintSim.BeginVehicleUpdate` waits for another thread's `UnlockShapes`. Pebbles and
+  Sphinx unlock in scoped `using`s on the main thread before the update starts. Patched bodies are unchanged.
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 No Harmony anchor or reflected member in this area broke; static check only (the solution builds against 6067,

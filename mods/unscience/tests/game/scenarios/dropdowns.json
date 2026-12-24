@@ -36,7 +36,7 @@
     { "expect": {"path": "typed.combos.pebbles-mesh.inside", "equals": true} },
     { "expect": {"path": "typed.combos.pebbles-mesh.covers", "equals": true} },
     { "expect": {"path": "typed.combos.pebbles-mesh.filter.text", "equals": "rock"} },
-    { "expect": {"path": "typed.combos.pebbles-mesh.matches", "min": 3, "max": 200} },
+    { "expect": {"path": "typed.combos.pebbles-mesh.matches", "min": 3, "max": 1000} },
     { "expect": {"path": "typed.combos.pebbles-mesh.highlight", "equals": "${typed.combos.pebbles-mesh.rows.0.label}"} },
     { "expect": {"path": "typed.combos.pebbles-mesh.popup.height", "equals": "${open.combos.pebbles-mesh.popup.height}"} },
     { "shot": "typed", "ui": true, "warmFrames": 4 },

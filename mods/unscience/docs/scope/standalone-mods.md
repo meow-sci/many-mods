@@ -15,6 +15,10 @@ and `MusicPlayList.PlayMusic(out ChannelWrapper?, ulong delaySamples=0)` (KSA 54
 `KSA/ModLibrary.cs`, `KSA/MusicPlayList.cs:21`). Both files are byte-identical at 5707
 (2026-10-29). It is available to callers but the new panel uses owned FMOD streams. The old SabotageMusic demonstration assets do not drive the distributed UI.
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121 (checked by reading; the suite builds and its game-free checks pass). Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 note (2026-12-11)
 
 The template-based development hosts (not shipped) install the shared `PartRenderFilter`

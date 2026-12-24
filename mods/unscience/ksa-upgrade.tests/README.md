@@ -185,7 +185,7 @@ Without a resolvable `KSA.dll` they print a WARN and skip.
 
 The Iron Man seam checks (the `Part` constructor chain, `PartInstance.DropStaleConnectors` and its load callers,
 the `RecomputeRocketControls` Zero reset, the internal `GetReferenceWithChildren` overload and the 6067
-`GaugeCanvas.IsVisibleInAll` context) moved with Iron Man to
+`GaugeCanvas.IsVisibleInAll` context, `IsVisibleIn` since 6121) moved with Iron Man to
 `mods/spacecat-spiff/tests/SpacecatSpiff.UpgradeChecks`.
 
 ## War Paint visor ownership

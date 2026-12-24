@@ -1,11 +1,32 @@
 ---
 type: Game Integration Scope
 title: "Ground clutter: Pebbles"
-description: "Checked statically against `2026.12.7.6067` from `2026.11.25.5949`: Pebbles borrows the renderer-owned per-planet `ClutterSparseTextures` (5973-5977) and keys its source-colour shader variant apart in the 6033 clutter shader cache."
+description: "At KSA 6121 Pebbles keeps the stock `Impostor` of far trees and takes 1-8 LODs; since 6067 Pebbles borrows the renderer-owned per-planet `ClutterSparseTextures` (5973-5977) and keys its source-colour shader variant apart in the 6033 clutter shader cache."
 tags: [unscience, scope, game-integration, ground, clutter]
 ---
 
 # Ground clutter: Pebbles
+
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- 🔧 **Impostor materials (6076-6093, silent wrong draw).** Earth's `TreeType1..15` end in billboard-strip meshes whose
+  `GroundClutterMaterial` carries `<Impostor>`. `GroundClutterMaterialReference.IsImpostor` (`Impostor != null`) picks
+  the impostor pipelines in `ClutterEcotypeRenderData.CreatePipelinesFromMaterials`, and `ToGpuMaterial` fills the
+  `Impostor*` GPU fields from it. Pebbles rebuilds every material of the planet, also for types the player left alone,
+  so `ClutterGraph.Material` now copies the stock material's `Impostor` reference (never for source-colour materials,
+  which are the player's own meshes). Without it far trees would draw as flat strips after any Apply on Earth (from the source; not reproduced in the game).
+  Pictures of an Earth forest from 45 m, 400 m and 2 km look the same before Apply, with Grass replaced, and after Restore.
+- 🔧 **1-8 LODs, 32 variants.** `GroundClutterRenderer.LOD_COUNT` is 8, `ClutterObjectTemplate.OnDataLoad` accepts 1 to 8
+  LODs (was exactly five), and an ecotype needs `8 * objects <= 256`. `RecipeValidation` takes the same limits and
+  `ClutterAuthoring.Replace` keeps each target's own LOD count. Stock objects still have five.
+- **New `BeachRocks` type** on Earth (10 objects, convex hulls): inside every Pebbles limit.
+- **Recapture.** Earth recipes saved on 6067 that include trees are refused with "changed since capture; recapture its
+  stock recipe", because the tree meshes changed (the designed signature check).
+- ✅ The five material-binding methods, the single `ShaderKey` constructor, `BuildMaterialIndirection`, the renderer
+  fields and the retirement walk hold; the source-colour anchor in `Solid.frag` is unchanged. The new material flag
+  `MATERIAL_FLAG_CAST_SHADOWS` is bit 0; Pebbles' own flags are bits 30 and 31.
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
 
 ## KSA 5949 → 6067 verification (2026-12-11)
 
@@ -371,7 +392,7 @@ Each private LOD receives explicit material indirection and private material ref
 
 `SourceColors` adapts the current `ClutterSolidFrag` source while building the owned color pipeline. Bit 31 of the private material flags removes terrain-color modulation; bit 30 records an sRGB texture format so already-linear hardware sampling is not decoded a second time. The source marker must occur exactly once. Native include callbacks and original, NUL-terminated source path are preserved. Other stock shader variants and depth/shadow paths remain native. Native lighting, PBR response and shadows still apply.
 
-Recipe identity includes ecotype name, ordered object IDs, LOD mesh IDs/primitive counts and material IDs. Variant count/order and five LOD slots remain stable. Runtime requires nonempty geometry for every LOD. Maximum 51 object slots, candidate and repeated-vertex budgets, uniform XYZ placement scale for collidable ecotypes, valid positive installed-collider mass, resolved biome aliases/assets, and native parameter conversion are checked before commitment. Biome controls edit an ecotype's native 32-bit eligibility mask; duplicating/splitting ecotypes for biome-specific replacement is not implemented because native candidate selection is not a disjoint partition.
+Recipe identity includes ecotype name, ordered object IDs, LOD mesh IDs/primitive counts and material IDs. Variant count/order and each object's LOD slots (1-8) remain stable. Runtime requires nonempty geometry for every LOD. Maximum 32 object slots, candidate and repeated-vertex budgets, uniform XYZ placement scale for collidable ecotypes, valid positive installed-collider mass, resolved biome aliases/assets, and native parameter conversion are checked before commitment. Biome controls edit an ecotype's native 32-bit eligibility mask; duplicating/splitting ecotypes for biome-specific replacement is not implemented because native candidate selection is not a disjoint partition.
 
 Removed and displaced clutter is remembered per live body in a `ClutterGridMemory` keyed by ecotype name and exact separation value, with immutable object slot identity. Every transition first drains old pending hits (recording displaced objects as native `SyncGroundClutter` does), snapshots the outgoing placement before `ClearStatics` (so in-flight objects keep their pose/velocity and stay loose), and replays remembered state into grids with the same key: masks merge with bitwise AND and receive queued render/physical uploads; the destination's displaced records are replaced by the remembered set through `DeserializeDisplacedObject` (loose unless settled), and invalid object/scale slots are skipped with a log. A placement Pebbles replayed into is authoritative for its displaced records (records it dropped were destroyed); a fresh or disabled (zero biome mask) placement only merges, so renderer recreation cannot erase remembered objects whose bits stay cleared. Every remembered displaced record keeps its slot bit cleared. Disabled ecotypes never receive displaced records. Switching spacing retains both grids' state, so returning to a spacing restores its removed and displaced objects; an unrelated spacing never reinterprets another grid's subcell keys. Body identity and radius are fixed for each record's lifetime. Native launchpad/decal/terrain suppression stays active.
 
@@ -413,7 +434,7 @@ Targets:
 - KSA 5629+ residency surface (public, no reflection): `ViewportRegistry.Views`, `ClutterEcotypeRenderData.ReleaseViewport(int slot)` (5919; formerly `IViewport`), `ResolvePendingReleases()`, (5919) `DisposePlanetResources()`, `GenerationViewport`, and (5875) `GroundClutterRenderer.HasViewportSlot`/`ResolveViewportSlot` — residency is indexed by a clutter slot only Main/Secondary viewports own, not `IViewport.ShaderSlot`. The release sequence must keep mirroring `GroundClutterRenderer.OnViewportUnregistered`, including its `HasViewportSlot` guard; if residency moves to the renderer or gains other per-viewport state, `ClutterResidency` needs review.
 - `GroundClutterGpuMaterial` native layout, texture bindless IDs, flags bits 31/30 reserved by Pebbles, and the shader's `materialData.flags`, `diffuseTextureId`, `globalTextures`, `textureSampler`, `inUv`, diffuse conversion and terrain modulation statement.
 - KSA 5903+ snap-to-mesh surface (public, no reflection), read by `ClutterSnapToMesh` before any allocation: `CelestialTemplate.MeshCollection.Value.LastMesh`, `CubeMesh.TopLevelAccelerationStructure` (ray queries) / `Bvh` (fallback), `CubeMesh.ClutterPatchRadians`, `CubeMesh.GetMaxBillboardSnapStep()`, `Renderer.RayQueriesSupported`, `CubeCellGrid.GetCellWidth(2πR, separation)`. These mirror `GroundClutterGpuResources.BuildFrameResources`/`CreateRayQueriesGenerateWrites` and `PlanetMeshLibrary.GetEcotypeRangeMeters`; if the game changes how it decides or sizes the structure, `SnapToMeshPolicy` must follow.
-- Native 256 candidates/cell, 16 physical scale buckets, five LODs, uint object/material indirection and transformed position/normal/UV layout; `CubeCellGrid.GetCellWidth` call convention follows the renderer's actual MeanRadius argument.
+- Native 256 candidates/cell, 16 physical scale buckets, up to eight LODs, uint object/material indirection and transformed position/normal/UV layout; `CubeCellGrid.GetCellWidth` call convention follows the renderer's actual MeanRadius argument.
 
 ## Independent Workshop preview
 
@@ -436,7 +457,7 @@ Preparation failures preserve the active graph. Completed resources use normal n
 
 This is not a claim of complete native allocation rollback: native constructors can allocate local buffers/textures/image views/compound children before publishing them to an object field. A native allocation failure in such a window may leave resources that Pebbles cannot reach, requiring renderer restart or game restart. Constructor capture and reachable cleanup do not solve that native ownership gap. Native draw, shadow, collision, bindless recycling, Vulkan resource failure and device-loss paths require in-game acceptance testing.
 
-Acceptance must include stock capture/apply visual parity; multiple bodies sharing stock meshes/materials; native/source-color materials and sRGB formats; tiny visuals with large retained colliders; primitive and nondegenerate compound/hull collision; no-collision variants; all five LODs; spacing A→B→A and A→B→restore exclusions; queued release while hidden; graphics rebuild and renderer recreation; unload while solvers were previously scheduled; and deliberate preparation/retirement failures. Current source-color GLSL has been checked offline against the real game includes with both default and all optional material defines; native appearance remains unverified.
+Acceptance must include stock capture/apply visual parity; multiple bodies sharing stock meshes/materials; native/source-color materials and sRGB formats; tiny visuals with large retained colliders; primitive and nondegenerate compound/hull collision; no-collision variants; every LOD; spacing A→B→A and A→B→restore exclusions; queued release while hidden; graphics rebuild and renderer recreation; unload while solvers were previously scheduled; and deliberate preparation/retirement failures. Current source-color GLSL has been checked offline against the real game includes with both default and all optional material defines; native appearance remains unverified.
 
 ## Source evidence
 

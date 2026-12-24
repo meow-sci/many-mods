@@ -7,6 +7,13 @@ tags: [unscience, scope, game-integration, statics]
 
 # Sphinx — body-fixed imported GLB statics
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- `StaticObject.frag` changed only its shadow term; `StaticObjectRenderer` is unchanged. For `UnlockShapes` see
+  [vehicle-physics](vehicle-physics.md).
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 No code change. Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);

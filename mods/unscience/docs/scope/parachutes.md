@@ -20,6 +20,13 @@ All logic is in `free-fallin.lib` (`FreeFallinSubmod : ISubmod`,
 transforms live in the game-independent `CanopyShaderSource.cs`; `CanopyProjectionShaders.cs`
 owns the game seams.
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- `ModelPbr.frag` changed one shadow line; both projection anchors and varying location 3 hold, and the edited shader
+  keeps the new line. `ModelNormal.frag` and the vertex shaders are unchanged.
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);

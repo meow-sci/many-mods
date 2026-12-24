@@ -7,6 +7,13 @@ tags: [unscience, scope, game-integration, customization]
 
 # UI / Customization Mods — Game Integration Scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- 6073 renamed `GaugeCanvas.IsVisibleInAll` to `IsVisibleIn(contexts, GaugeContextMatch match)`; YDSA does not patch it.
+  `AllCanvases`, `OnDrawUi`, `OnDrawUiFinal`, `DebugTitle`, the `DrawUI` gate counts and the gauge ids are unchanged.
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);
@@ -107,7 +114,7 @@ Menu-bar and native world-overlay generation are excluded from the retained wind
 | `KSA/Program.cs` — `PrepareImGui(double)` | Prefix installs native context hooks before `NewFrame`, retrying context readiness; hook failures leave native F2 gates in effect |
 | `KSA/Program.cs:3973` @6067 — `DrawMenuBar(IGameViewport,int)` | Suppress native menu bar during hidden-UI retention |
 | `KSA/Universe.cs:1959` @6067 — `OnDrawUi(IGameViewport)` | World overlays remain hidden |
-| `KSA/GaugeCanvas.cs:715,1400` @6067 — `OnDrawUi`, `OnDrawUiFinal` | Exclude stock gauges on request; prevent gauge edit handles/overlays from reviving. 6067's `IsContextVisible` → static `IsVisibleInAll` (`:238-243`) is not patched by YDSA. Non-gauge windows (Mission Planner, Destinations, Comms) are not affected by gauge exclusion |
+| `KSA/GaugeCanvas.cs:715,1400` @6067 — `OnDrawUi`, `OnDrawUiFinal` | Exclude stock gauges on request; prevent gauge edit handles/overlays from reviving. 6067's `IsContextVisible` → static `IsVisibleInAll` (`:238-243`), renamed `IsVisibleIn(contexts, match)` at 6121, is not patched by YDSA. Non-gauge windows (Mission Planner, Destinations, Comms) are not affected by gauge exclusion |
 | `KSA/GaugeCanvas.cs:354,181` @6067 — title / `DebugTitle`; `AllCanvases` | Stable canvas ID resolves runtime `DisplayName###GaugeCanvas_N`; never hardcode runtime numeric IDs |
 | `Brutal.ImGuiApi.Internal` context/window pointers and context hooks | Match game-shipped ImGui layout/ABI; delegates must remain rooted until hook removal |
 | Actual ImGui `ViewportId`, main viewport ID, window draw lists and viewport draw data | Independent OS window selection; KSA scene-camera `ViewportRegistry` is unrelated |

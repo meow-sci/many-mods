@@ -30,7 +30,10 @@ internal static class PebblesChecks
         item.Colliders[0].Dimensions = new(2, 4, 2); RecipeValidation.Object(item);
         item.Colliders.Add(RecipeCopy.Clone(item.Colliders[0])); Reject(() => RecipeValidation.Object(item));
         item.Colliders.Clear(); item.Lods[1].MinScreenSize = 2; Reject(() => RecipeValidation.Object(item));
-        item.Lods[1].MinScreenSize = 0; item.Lods.RemoveAt(4); Reject(() => RecipeValidation.Object(item));
+        item.Lods[1].MinScreenSize = 0; item.Lods.RemoveAt(4); RecipeValidation.Object(item);
+        while (item.Lods.Count < 8) item.Lods.Add(new()); RecipeValidation.Object(item);
+        item.Lods.Add(new()); Reject(() => RecipeValidation.Object(item));
+        item.Lods.Clear(); Reject(() => RecipeValidation.Object(item));
         recipe.CandidateBudget = long.MaxValue; Reject(() => RecipeValidation.Validate(recipe));
         SimpleAuthoring();
         BackfaceNormals();
@@ -142,6 +145,11 @@ internal static class PebblesChecks
         Reject(() => ClutterAuthoring.Replace(planet, source, []));
         var all = ClutterAuthoring.Replace(planet, source, ["Rocks", "Grass"]);
         Check(all.Ecotypes[1].Objects[0].Transform.Scale.X == 2, "All-target replacement must carry authored scale.");
+        planet.Ecotypes[1].Objects[0].Lods = [new(), new(), new(), new(), new(), new(), new()];
+        planet.Ecotypes[0].Objects[0].Lods = [new()];
+        var counts = ClutterAuthoring.Replace(planet, source, ["Rocks", "Grass"]);
+        Check(counts.Ecotypes[0].Objects[0].Lods.Count == 1 && counts.Ecotypes[1].Objects[0].Lods.Count == 7
+            && counts.Ecotypes[1].Objects[0].Lods.TrueForAll(l => l.MeshIds.Count == 1), "Targets keep their own LOD count (1-8) and every LOD gets the mesh.");
         Console.WriteLine("PASS: Pebbles simple targets, linked scale, automatic material assignment and detached replacement.");
     }
     private static void Check(bool value, string message) { if (!value) throw new Exception(message); }

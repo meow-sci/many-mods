@@ -7,6 +7,10 @@ tags: [unscience, scope, game-integration, audio]
 
 # Audio — BYO Music integration
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121 (checked by reading; the suite builds and its game-free checks pass). Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5901 → 5949 verification (2026-11-25)
 
 No 5949 audio change: `GameAudio`, `SpatialAudio`, `ChannelGroupReference`, `ChannelWrapper`,

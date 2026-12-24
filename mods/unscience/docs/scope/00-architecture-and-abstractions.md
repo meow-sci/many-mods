@@ -7,6 +7,11 @@ tags: [unscience, scope, game-integration, architecture, and, abstractions]
 
 # 00 — Unscience supermod shell + `ksa-abstractions.lib` game-integration scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121. `Program.PrepareFrame` gained a `CommsSolver` wait before the seven `Universe` calls that
+`PhysicsFrameHook` needs; they are all there, once each and in the same order. Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5801 → 5901 verification (2026-11-20)
 
 Shell entry points (`Program.OnDrawUiFrame`/`OnFrame`/`OnDrawUiConsole`/`Dispose`, `DrawProgramMenusHook`),

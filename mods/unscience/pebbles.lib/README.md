@@ -1,5 +1,14 @@
 # Pebbles
 
+## KSA 6121 compatibility
+
+- **Far trees.** Earth's stock trees end in impostor strips that need the `Impostor` data of their material. Pebbles
+  rebuilds every clutter material of the planet, so it keeps that data; far trees look the same after Apply.
+- **Limits.** Like the game, Pebbles takes clutter objects with 1 to 8 LODs (five before) and types with up to 32
+  variants (51 before). A replacement keeps each target's own LOD count.
+- **Saved Earth recipes with trees** from 6067 are refused with "changed since capture; recapture its stock recipe",
+  because the game's tree meshes changed. Capture them again.
+
 ## KSA 6067 compatibility
 
 - **Sparse clutter textures.** KSA 6067 (5973-5977) builds clutter colliders from a per-planet set of sparse
@@ -60,7 +69,7 @@ Pebbles is an independent bundled feature library in the Unscience supermod. It 
 1. Pick a **Mesh** or use **Import GLB…**. Import selects the complete scene automatically; choose an individual imported mesh if needed. The mesh recipe can be prepared before selecting a planet.
 2. Set the uniform **Scale**. **Preview and set up colliders** opens the textured preview with that scale intact. Add fitted box, sphere, capsule or cylinder shapes and adjust their positions, rotations and dimensions. Changing mesh scale resizes existing collider dimensions and offsets together. **Use colliders** enables/disables the authored shapes.
 3. Choose a **Planet**, then check one or more clutter target types, or **All clutter types**.
-4. Press **Apply to planet**. Every variant and all five LODs of those types receive the mesh, materials, scale and colliders. Other types keep their current settings. Restore an applied type or the entire planet under **Applied clutter** in the same panel. Without colliders a type snaps to the planet mesh. On Luna, on Mars, and for Earth's tree types, the game cannot do that, so Apply asks for colliders instead (KSA 5949).
+4. Press **Apply to planet**. Every variant and every LOD of those types receive the mesh, materials, scale and colliders. Other types keep their current settings. Restore an applied type or the entire planet under **Applied clutter** in the same panel. Without colliders a type snaps to the planet mesh. On Luna, on Mars, and for Earth's tree types, the game cannot do that, so Apply asks for colliders instead (KSA 5949).
 
 The form does not expose placement, LOD, resource-budget or material-channel tuning. Native placement locations and LOD distances are retained. Selected types use a fixed instance multiplier of one, so the authored mesh/collider size matches the preview. Custom colliders automatically enable native primitive-list collision; smooth-normal orientation becomes surface-normal orientation when collision requires it. Mesh selection clears old colliders; scale is retained. Registry meshes use a neutral material; imported GLBs automatically use their own supported materials, including base-color textures as diffuse with source colors preserved, through both import and the regular mesh picker.
 

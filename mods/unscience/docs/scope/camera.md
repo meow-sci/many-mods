@@ -7,6 +7,10 @@ tags: [unscience, scope, game-integration, camera]
 
 # Camera / View Mods — Game Integration Scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121 (checked by reading; the suite builds and its game-free checks pass). Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 Static/managed only: the solution builds against the 6067 DLLs with 0 warnings and the game-free suites pass;

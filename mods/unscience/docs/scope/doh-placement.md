@@ -11,6 +11,10 @@ tags: [unscience, scope, game-integration, doh, placement]
 tool snapshots name/model/paint, previews a green/red physical capsule and creates one kitten on
 a left world click. Esc/right-click cancels. Relative count/offset behavior remains unchanged.
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121 (checked by reading; the suite builds and its game-free checks pass). Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5901 → 5949 verification (2026-11-25)
 
 No code change. The Bepu types the placement queries touch (`TypedIndex`, `CollidableReference`, `Leaf`,

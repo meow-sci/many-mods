@@ -7,6 +7,10 @@ tags: [unscience, scope, game-integration, celestial, and, lights]
 
 # Scope: Celestial Welding & Lights (kiwis-marbles, zippo)
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121 (checked by reading; the suite builds and its game-free checks pass). Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 No code change; static check only (the solution builds against 6067, the game-free suites pass, nothing has

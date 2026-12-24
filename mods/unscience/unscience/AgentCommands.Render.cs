@@ -324,7 +324,7 @@ internal static partial class AgentCommands
     {
         ["id"] = vehicle.Id,
         ["authority"] = vehicle.Authority.ToString(),
-        ["noSignalHold"] = vehicle.Authority is ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly,
+        ["noSignalHold"] = vehicle.Authority == ControlAuthority.NoSignal,
         ["signal"] = vehicle.Signal.Status.ToString(),
         ["requireSignal"] = Universe.Rules.RequireSignal,
         ["ignited"] = vehicle.IsSet(VehicleEngine.MainIgnite, false),

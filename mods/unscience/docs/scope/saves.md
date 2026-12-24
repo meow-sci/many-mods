@@ -122,6 +122,10 @@ shutdown, with unchanged decal capture/replay. Shutdown hook/device guards are r
 
 [Evidence and native acceptance](../plans/DOH_DESPAWN_5801_FOLLOWUP.md).
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121 (checked by reading; the suite builds and its game-free checks pass). Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 No participant ID, version or payload changed, and no save hook target moved: the solution builds against
