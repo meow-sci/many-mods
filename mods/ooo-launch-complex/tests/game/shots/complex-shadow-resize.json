@@ -1,0 +1,22 @@
+{
+  "name": "complex-shadow-resize",
+  "description": "The site's sun shadows through a change of the cascade map size (4096, 512, 1024, back), as the Apply size button of the game's Cascaded Shadow Debug window makes it: shadows stay in place, only their sharpness changes. noshadow-plaza is the same view without the site's shadow pass.",
+  "shots": [
+    {"name": "prepare", "picture": false, "calls": [{"call": "ui.set", "params": {"visible": false}}, {"call": "rover.debugViews", "params": {"on": false}}, {"call": "complex.options", "params": {"draw": true, "lights": true, "shadows": true}}, {"call": "time.set", "params": {"speed": 1}}, {"call": "complex.sun", "params": {"hours": 15}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "freeze", "picture": false, "calls": [{"call": "time.set", "params": {"speed": 0}}]},
+    {"name": "size-setting-plaza", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-236, -128, 1.6], "at": [-300, -88, 5]}}], "warmFrames": 90},
+    {"name": "size-setting-air", "calls": [{"call": "complex.camera", "params": {"fov": 50, "pos": [250, -650, 320], "at": [-170, -60, 20]}}], "warmFrames": 90},
+    {"name": "size-setting-pad", "calls": [{"call": "complex.camera", "params": {"fov": 55, "pos": [60, -70, 20], "at": [0, 0, 10]}}], "warmFrames": 90},
+    {"name": "size-512-plaza", "calls": [{"call": "reflect.set", "params": {"path": "KSA.Program.Instance._cascadedShadowSystem._appliedRatio", "value": 0.0}}, {"call": "reflect.set", "params": {"path": "KSA.Program.Instance._cascadedShadowSystem._appliedSize", "value": 512}}, {"call": "complex.camera", "params": {"fov": 60, "pos": [-236, -128, 1.6], "at": [-300, -88, 5]}}], "warmFrames": 90},
+    {"name": "size-512-air", "calls": [{"call": "complex.camera", "params": {"fov": 50, "pos": [250, -650, 320], "at": [-170, -60, 20]}}], "warmFrames": 90},
+    {"name": "size-512-pad", "calls": [{"call": "complex.camera", "params": {"fov": 55, "pos": [60, -70, 20], "at": [0, 0, 10]}}], "warmFrames": 90},
+    {"name": "size-1024-plaza", "calls": [{"call": "reflect.set", "params": {"path": "KSA.Program.Instance._cascadedShadowSystem._appliedRatio", "value": 0.0}}, {"call": "reflect.set", "params": {"path": "KSA.Program.Instance._cascadedShadowSystem._appliedSize", "value": 1024}}, {"call": "complex.camera", "params": {"fov": 60, "pos": [-236, -128, 1.6], "at": [-300, -88, 5]}}], "warmFrames": 90},
+    {"name": "size-1024-air", "calls": [{"call": "complex.camera", "params": {"fov": 50, "pos": [250, -650, 320], "at": [-170, -60, 20]}}], "warmFrames": 90},
+    {"name": "size-1024-pad", "calls": [{"call": "complex.camera", "params": {"fov": 55, "pos": [60, -70, 20], "at": [0, 0, 10]}}], "warmFrames": 90},
+    {"name": "size-restored-plaza", "calls": [{"call": "reflect.set", "params": {"path": "KSA.Program.Instance._cascadedShadowSystem._appliedRatio", "value": 0.0}}, {"call": "reflect.set", "params": {"path": "KSA.Program.Instance._cascadedShadowSystem._appliedSize", "value": 4096}}, {"call": "complex.camera", "params": {"fov": 60, "pos": [-236, -128, 1.6], "at": [-300, -88, 5]}}], "warmFrames": 90},
+    {"name": "size-restored-air", "calls": [{"call": "complex.camera", "params": {"fov": 50, "pos": [250, -650, 320], "at": [-170, -60, 20]}}], "warmFrames": 90},
+    {"name": "size-restored-pad", "calls": [{"call": "complex.camera", "params": {"fov": 55, "pos": [60, -70, 20], "at": [0, 0, 10]}}], "warmFrames": 90},
+    {"name": "noshadow-plaza", "calls": [{"call": "complex.options", "params": {"shadows": false}}, {"call": "complex.camera", "params": {"fov": 60, "pos": [-236, -128, 1.6], "at": [-300, -88, 5]}}], "warmFrames": 60},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.options", "params": {"shadows": true}}, {"call": "complex.camera", "params": {"release": true}}, {"call": "time.set", "params": {"speed": 1}}]}
+  ]
+}

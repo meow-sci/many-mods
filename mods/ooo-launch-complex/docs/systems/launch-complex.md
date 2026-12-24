@@ -7,7 +7,7 @@ generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
 status: stable
 ---
 
-# What the game lacks (build 2026.12.7.6067)
+# What the game lacks (build 2026.12.16.6121)
 
 What it must do: the [feature set](../features/launch-complex.md).
 

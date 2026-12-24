@@ -70,7 +70,7 @@ built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 * **No walk route is tested** through the Science Center's airlock and labs, up to the deck of engine stand 1 or into its bunker. Next: add routes to
   `check.py` and `complex-walk-full`, run `tests/game/walk-joints.py`.
 * **Engine testing** is scenery; stands have the places `engine-stand-1` to `-3`. The LC-1 flame trench effect uses native solid-motor exhaust state. KSA's secondary viewports currently omit the native volumetric trail pass, and the stock airborne plume retains its original behavior.
-* **A system without Earth is untested**: KSA 2026.12.7.6067 itself stops at the start when no body has an ocean (`OceanRenderer.CreateCullingIndexBuffers`).
+* **A system without Earth is untested**: KSA itself stops at the start when no body has an ocean (seen on 2026.12.7.6067 in `OceanRenderer.CreateCullingIndexBuffers`, the same code in 2026.12.16.6121).
   Our answer there is "no site" (`LaunchComplexSystem.TryGetSite`).
 * **The game can stop when the editor opens on a craft just spawned**: `Collection was modified` in `SequencePerformanceList.Compute`, twice on
   2026-12-16 in test runs. A worker walks the parts while the main thread changes them (`Program.cs`, `_sequencePerformanceJob`); none of our code is in

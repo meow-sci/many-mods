@@ -755,6 +755,11 @@ native GPU times and two windows of 220 uncapped frame times per mode. `drawing.
 instances across cascades, and the filter's CPU time. The run restores per-cascade culling and releases the camera and clock.
 The [integration guide](complex/integration.md#drawing) records the timing and screenshot comparison on KSA `2026.12.7.6067`.
 
+On KSA 2026.12.16.6121 (2026-12-24, `high` profile) all 22 pictures showed the site's shadows, each pair alike, without speckle or
+stripes. `complex-shadow-resize` kept every shadow in place from 4096 to 512, 1024 and back, also with a stock rocket on LC-1, and
+the same view without our pass lost them. The counters under `drawing` follow the last view drawn: they read 0 while the controlled craft is in orbit,
+so run `complex.visit` first when you need them (1,199 shadow-only pieces at the plaza).
+
 With per-cascade culling enabled, `complex-rollout`, `complex-editor` and `complex-dish` passed all 113, 133 and 114 required steps.
 The editor's optional cleanup call found the editor already closed. The Release build, 114 headless architecture, complex-core and
 rover-adapter checks, and the staged payload check also passed.
@@ -1137,6 +1142,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-hotspot-closeups` | Same measurements at 20 views at 16.2 h. Check foliage, parked carts, seats and desks, the platform, fence, boulders, Parkes truss and long shadows. |
 | `complex-hotspot-layers` | Five held midday views. Compare offscreen caster filtering, shadows, lights and the total site rendering contribution with bracketed full draws. |
 | `complex-shadow-cascades` | Compares site-wide and per-cascade shadow culling at eleven midday and late-afternoon views. Captures matched images, native GPU timing, frame timing and submitted caster counts in the `perf` profile. |
+| `complex-shadow-resize` | The site's sun shadows at the cascade map sizes 4096, 512, 1024 and back, from the plaza, the air and beside LC-1: they stay in place and only get softer. Since KSA 2026.12.16.6121 the game resizes the map in place. Use the `high` profile. |
 | `complex-mcdeans` | Shows the McDEANS stand in the plaza, the six stock packages in the recessed well, and matched daytime and nighttime views of the marquee. |
 | `complex-cart-liveries` | The plaza row from the parking sign side, then the three carts posed in the plaza at 14.3 h. Check the bay order, names, race numbers, OWW sidewall and FAREWELL seal hub, tread, front springs, rear lamps and the seated kitten's helmet and feet. |
 | `complex-uv` | Daylight views along the grand stair nosings, VAB grating and oak bench edges. |
