@@ -2,6 +2,12 @@
 
 Stable releases of `purrtty`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.84.0 (2026-12-24)
+
+Changes since [`purrtty-2.81.0`](https://github.com/meow-sci/many-mods/compare/purrtty-2.81.0...purrtty-2.84.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 2.81.0 (2026-12-21)
 
 Changes since [`purrtty-2.80.0`](https://github.com/meow-sci/many-mods/compare/purrtty-2.80.0...purrtty-2.81.0).
