@@ -33,6 +33,9 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.measureWarp` | Sets a time warp and measures what is reached, with the solver's own account of its steps |
 | `home2.park`, `home2.unpark` | Switches and thresholds of parking; letting go |
 | `home2.balls`, `home2.popUp`, `home2.flights`, `home2.rolling` | The balls, throwing things up, flown against predicted, rolling resistance |
+| `home2.spotlight` | Puts [searchlights](searchlights.md) on things, or takes them off; returns which head lights what |
+| `home2.lamps` | Dims the drums' own lamps, for pictures by night; not saved |
+| `home2.beamCost` | GPU time of the frame and of the searchlights' beams |
 | `home2.window` | Opens the window, sets its pickers, returns where its controls are ([the window](window.md#in-a-test)) |
 
 # Scenarios
@@ -65,6 +68,7 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `balls` | [Balls](physics.md#balls): masses, coming to rest, 1,000x, one knocking another away | 35 s |
 | `pop-up` | [Pop up](physics.md#pop-up): flown against predicted | 55 s |
 | `pop-up-limits` | From what height a landing breaks a probe core, a capsule and a kitten, the ground of the window's warning | 60 s |
+| `spotlight` | [Searchlights](searchlights.md): the second target gets another head, beams are drawn in the main and in a second view, a removed target or drum frees its head | 15 s |
 | `rover-stand` | Scout, Surveyor and Moon Buggy, empty and with two kittens, stand on their wheels and park; compare `stance` with `rover-stance-earth` | 20 s |
 | `rover-stance-earth` | The same on the launch pad, 7 m off its middle, and no step counted as aloft; needs no drum | 30 s |
 | `rover-drive-axis`, `rover-brake`, `rover-turn` | 50 m along the drum; stopping from the set speed; full steering and turning on the spot | 65, 25, 30 s |

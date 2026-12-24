@@ -26,6 +26,7 @@ hooks and scenarios in general: [docs/agent-maintenance.md](../../docs/agent-mai
 | A patch, typed game call, content id or lifecycle hook | its row in [docs/upgrade-ksa/mods/home2.md](../../docs/upgrade-ksa/mods/home2.md) |
 | Parking, free flight, walking, spin, docking, balls, pop-up | [docs/physics.md](docs/physics.md) and the checks in `tests/Home2.Math.Tests` |
 | The window | [docs/window.md](docs/window.md), `home2.window` and the `window` scenario |
+| The searchlights | [docs/searchlights.md](docs/searchlights.md) and `SpotlightChecks.cs` |
 | Model, textures, dimensions | [docs/art.md](docs/art.md) |
 | A feature | its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |
 | A fault found or left open | [docs/known-issues.md](docs/known-issues.md) |

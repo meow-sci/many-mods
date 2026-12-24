@@ -56,6 +56,8 @@ public sealed class Mod
             CameraPatch.Apply(_harmony);
             PathLines.Apply(_harmony);
             BallStrength.Apply(_harmony);
+            Spotlights.Apply(_harmony);
+            SpotlightBeams.Apply(_harmony);
         }
         catch (Exception ex)
         {
@@ -91,5 +93,7 @@ public sealed class Mod
         BalanceControl.Reset();
         Trace.Clear();
         PopUps.Clear();
+        Spotlights.Clear();
+        SpotlightBeams.Release();
     }
 }

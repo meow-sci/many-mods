@@ -48,6 +48,7 @@ internal static class SimPoint
         Guard(WarpMeter.Sample);
         Guard(Trace.SampleAll);
         Guard(PopUps.Frame);
+        Guard(Spotlights.Frame);
     }
 
     private static void Guard(Action action)

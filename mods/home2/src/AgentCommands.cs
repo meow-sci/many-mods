@@ -29,7 +29,7 @@ internal static partial class AgentCommands
         using var p = Parse(parameters);
         if (Flag(p.RootElement, "resetHits") == true)
             Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
-                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.Followed = Hits.Rewritten = 0;
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.SpotlightFrame = Hits.BeamPass = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.Followed = Hits.Rewritten = 0;
         bool mark = Flag(p.RootElement, "mark") == true;
         DrumIndex.Refresh();
         var drums = new JsonArray();
@@ -52,6 +52,8 @@ internal static partial class AgentCommands
                 ["kittenStep"] = Hits.KittenStep,
                 ["kittenServo"] = Hits.KittenServo,
                 ["cameraFrame"] = Hits.CameraFrame,
+                ["spotlightFrame"] = Hits.SpotlightFrame,
+                ["beamPass"] = Hits.BeamPass,
                 ["wokenInStep"] = Hits.WokenInStep,
                 ["drumTurned"] = Hits.DrumTurned,
                 ["inertiaMended"] = Hits.InertiaMended,
@@ -63,6 +65,7 @@ internal static partial class AgentCommands
             ["time"] = Universe.GetElapsedSeconds(),
             ["speed"] = Universe.GetSimulationSpeed(),
             ["drums"] = drums,
+            ["spotlights"] = DescribeSpotlights(),
         }.ToJsonString();
     }
 

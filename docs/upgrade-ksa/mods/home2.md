@@ -2,7 +2,7 @@
 type: Touchpoint Map
 title: home2 game touchpoints
 description: HOME2 is one big part in XML plus Harmony patches in the physics bubble that park bodies on a turning drum, teach kittens its floor and turn the camera with it; the riskiest seams are private solver methods whose order in the sub-step matters.
-tags: [ksa, upgrade, home2, vehicles, physics, kittens, camera, docking, parts, ui, lifecycle]
+tags: [ksa, upgrade, home2, vehicles, physics, kittens, camera, docking, parts, lights, rendering, shaders, ui, lifecycle]
 resource: ../../../mods/home2/
 verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
@@ -34,7 +34,8 @@ python3 mods/home2/tools/gen_drum.py check
 P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
 for f in PhysicsBubble ConstraintSim LadderPark CollisionAvoidancePair PairFreeFlight PhysicsStates VehicleUpdateState \
          KinematicStates KittenLocomotion KittenServoPrecomp LocomotionFacts PoseIntegratorCallbacks VehiclePropertiesEx \
-         InputEvents OrbitController KittenEva EVADoor DockingPort VehicleStructuralLimits OrbitLinePass Vehicle; do
+         InputEvents OrbitController KittenEva EVADoor DockingPort VehicleStructuralLimits OrbitLinePass Vehicle LightModule \
+         SuperMeshRenderSystem GpuProfiler; do
   cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
 rg -n 'UpdateLadderParkStates|UpdateOriginFrame|ComputeBubbleUnconstrainedTime' $N/PhysicsBubble.cs   # order in the sub-step
 rg -n 'ApplyLadderParkedMotion|PopulateAnalyticStatesFromKinematicStates' $N/PhysicsBubble.cs         # what AnalyticWrite copies
@@ -91,7 +92,7 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 |---|---|---|---|---|---|
 | `src/Game/CameraPatch.cs` | `OrbitController.GetFrame2Ecl(IFollowable focused, CameraReferenceFrame referenceFrame)`: only for `Surface`, low over the drum's floor | harmony-postfix | `decomp/KSA/OrbitController.cs` | patch-install; the view turns under a walking kitten | medium |
 | `src/Ui/WindowActions.cs:Follow` | `Vehicle.OrbitView` (`ReferenceFrame`, `Azimuth`, `Elevation`, `DistancePower`), `SetCameraMode`, `BaseCamera.SetFollow` | typed-call | `decomp/KSA/OrbitView.cs`, `Camera.cs` | compile; odd view | low |
-| `src/Game/PathLines.cs` | `CelestialSystem.OnPreRender(IViewport inViewport)`, `OrbitLinePass.AddLineVertices` / `AddLineEnd`, `Vehicle.GetMatrixAsmb2Ego` | harmony-postfix | `decomp/KSA/CelestialSystem.cs`, `OrbitLinePass.cs` | patch-install; no paths drawn | medium |
+| `src/Game/PathLines.cs` | `CelestialSystem.OnPreRender(IViewport inViewport)`, `OrbitLinePass.AddLineVertices` / `AddLineEnd`, `Vehicle.GetMatrixAsmb2Ego` (through `DrumIndex.cs:DrumInfo.ToEgo`, which the searchlights use too) | harmony-postfix | `decomp/KSA/CelestialSystem.cs`, `OrbitLinePass.cs` | patch-install; no paths drawn | medium |
 
 ## Part content and inheritance
 
@@ -101,6 +102,27 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 | `assets/Home2.xml` (inertia) | Equal transverse moments within the game's 1e-6 make the drum `Axisymmetric` | typed-call | `decomp/KSA/VehiclePropertiesEx.cs` | silent: slow and inexact spin on rails | medium |
 | `tests/game/vehicles/home2-drum/vehicle.xml` (shipped), `src/Game/Docking.cs` | `CoreCouplingA_Prefab_DockingPort1WAndrogynousA` and its connector order; `DockingPort.Docked`, `InputEvents.VehicleDockingInputBuffer`, `FlightComputer.AttitudeMode` / `RCSMode`. Since 6121 the game drops what its own buttons add to that buffer for a craft with no able crew and no signal (`CommandDelay`); ours (`home2.undock`, for tests only) adds outside such a scope and is let through | content-id, typed-call | `Content/Core/CoreCouplingAAssets.xml`, `decomp/KSA/DockingPort.cs` | drum does not load, or ports face the wrong way | medium |
 | `assets/home2-spawn.json`, `tests/game/vehicles/home2-visitor/` | `CoreCommandC_Prefab_ProbeCoreLargeA`, `CoreCommandA_Prefab_MediumCapsuleVariantA`, the stock design `Gemini7`, `ooo-rovers/Vehicles/Scout/vehicle.xml`, and the visitor's stock parts | content-id | `Content/Core/`, `defaultvehicles/` | that entry gives an error | low |
+
+## Lights
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Game/Spotlights.cs:Apply` | `Program.UpdateRenderingResources(int)`: a prefix, where vehicles hand in their own lights for the frame. Lights handed in elsewhere are dropped | harmony-prefix | `decomp/KSA/Program.cs` | patch-install; silent: no light when the light lists are cleared after it | medium |
+| `src/Game/Spotlights.cs:Submit` | `Program.LightSystem.CreateLightInstance(Light, IViewport)`, `Light.CreateSpotLight` (half angles in radians, place relative to the camera), `ELightFlags` | typed-call | `decomp/KSA/LightModule.cs`, `decomp/KSA.Rendering.Lighting/ClusteredLightSystem.cs` | compile; silent: wrong cone or place | medium |
+| `src/Game/Spotlights.cs:Submit` | The intensity undoes the game's fall-off: `intensity / d^2 * (1 - (d / range)^4)` | shader-math | `Content/Core/Shaders/Lighting/LightPrePass.comp` | silent: targets too bright or dark, or not alike | low |
+| `src/AgentCommands.Spotlight.cs:Lamps` | `PartTree.Modules.Get<LightModule>()`, `LightModule.Template.Intensity` | typed-call | `decomp/KSA/LightModule.cs` | compile; test command only | low |
+
+## Rendering and shaders
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Game/SpotlightBeams.cs:AfterTranslucencyPass` | `SuperMeshRenderSystem.RenderTranslucencyPass(IViewport viewport, CommandBuffer commandBuffer, bool useCustomRenderPass)` (arguments by name): with a pass of its own the game has ended it when the postfix runs | harmony-postfix | `decomp/KSA/SuperMeshRenderSystem.cs`, `Program.cs` (`RenderViewport`) | patch-install; validation errors when a pass is still open; silent: no beams | high |
+| `src/Game/SpotlightBeams.cs:Draw` | `IViewport.OffscreenTarget`: `ColorAttachment` (multisampled if any), `DepthImage` (resolved, reversed depth), `Extent`, `ColorFormat`, `Samples`; `BarrierBatch`, `ImageBarrierInfo.Presets`; the depth goes back to `DepthStencilAttachmentReadWrite` | render-pass | `decomp/KSA.Rendering/RenderTarget.cs`, `RenderImage.cs` | compile; wrong-draw: beams through walls, or none | high |
+| `src/Game/SpotlightBeams.cs:Collect` | `Camera.MVP` (`viewProjection`, `projection.M22`), `IsSphereOutsideFrustum`, `Program.CompositeViewportSizeOverride`, `ViewportType`, `ViewportOptionFlags.RenderVehicles` | typed-call | `decomp/KSA/Camera.cs`, `Program.cs` | compile; beams misplaced | medium |
+| `src/Game/SpotlightBeams.cs:SetOf`, `PipelinesFor`, `Build` | `KSA.Rendering.Utils` descriptor helpers, `RenderImage.Generation`, `Program.PointClampedSampler`, `RetiredResourceQueue.Retire`, `PipelineCaches.Shared`, `Presets` | typed-call | `decomp/KSA.Rendering/`, `decomp/RenderCore/` | compile; device lost when an image is replaced without a new generation | medium |
+| `src/Game/SpotlightBeams.cs:BeforeProgramDispose` | `Program.Dispose()`: the device is still there, in `[StarMapUnload]` at the game's end it is not | harmony-prefix | `decomp/KSA/Program.cs` | patch-install; leak reports or a crash at exit | medium |
+| `assets/Home2Shaders.xml`, `assets/Shaders/` | `Shader` assets by id through `ModLibrary.TryGet<ShaderReference>`, compiled at load, `#include` relative to the including file; own ids `Home2_Beam_*`, `Home2_Mote_*`; 128 bytes of push constants | shader-asset, content-id | `decomp/KSA/ShaderReference.cs`, `ModLibrary.cs` | `spotlights.error` in `home2.state`, no beams | medium |
+| `src/Game/SpotlightBeams.cs:GpuCost` | `Profiler.Gpu` (`Begin`, `End`, `Frames`, `IsActive`), `Profiler.GetOrRegisterTag`, `ProfilerWindowBase.TicksToMs` | typed-call | `decomp/KSA/GpuProfiler.cs`, `Profiler.cs` | compile; test command only | low |
 
 ## Meshes that only the solver uses
 
@@ -117,7 +139,7 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 
 # Watch signals
 
-* Changelog words: ladder, EVA, locomotion, bubble, collision, warp, sub-step, on rails, docking, inertia, camera frame.
+* Changelog words: light, shadow slots, translucency, offscreen target, reversed depth, shader, ladder, EVA, locomotion, bubble, collision, warp, sub-step, on rails, docking, inertia, camera frame.
 * `PhysicsBubble.cs`, `ConstraintSim.cs`, `LadderPark.cs`, `PairFreeFlight.cs`, `KittenLocomotion*.cs`, `KittenServoPrecomp.cs`,
   `OrbitController.cs`, `BepuPhysics*`.
 * If the game learns to put vehicles at rest on vehicles, most of `ParkPatches` can go: run `warp-matrix` and look at the rows
@@ -125,6 +147,8 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 
 # In-game acceptance
 
+* `spotlight` passes, and the photo list of that name (`harness/ksa-agent --mod home2 shots spotlight`, on a fresh launch) shows soft beams that end at the floor and at the target, seen
+  from beside, along and inside.
 * `spin-on-rails`, `corotate-g`, `many-parked`, `unpark-no-kick`, `threat-unpark`, `unpark-triggers`, `walk`, `save-load`, `spawn-places`, `window` pass,
   `warp-matrix` on a fresh launch, and `home2.state` shows every patch counter above 0.
 * So do `spin-change`, `dock-outside`, `dock-inside`, `docked-thrusters`, `fly-in`, `kitten-moves`, `balls`, `pop-up`, `pop-up-limits` and, with Out of
