@@ -58,7 +58,7 @@ harness/ksa-agent --mod home2 run <scenario>
 | `rover-keys` | W wakes a parked Moon Buggy with a driver | 25 s |
 | `rover-pop` | Landing on the wheels from 1 m (Scout) and 3 m | 20 s |
 
-The `rover-*` scenarios need `--mod home2,ooo-rovers`. Kittens lost with a removed rover do not come back: after about ten runs with a crew,
+The `rover-*` scenarios and the shot list `rovers` (each rover close up on its wheels, one driving) need `--mod home2,ooo-rovers`. Kittens lost with a removed rover do not come back: after about ten runs with a crew,
 launch the game afresh ("no free kitten on the roster").
 
 > **Gap, to be filled in by whoever finishes the tests:** results of the last row.
