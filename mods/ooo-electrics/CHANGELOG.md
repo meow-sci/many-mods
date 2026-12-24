@@ -2,6 +2,12 @@
 
 Stable releases of `ooo-electrics`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.19.0 (2026-12-24)
+
+Changes since [`ooo-electrics-1.16.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.16.0...ooo-electrics-1.19.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.16.0 (2026-12-21)
 
 Changes since [`ooo-electrics-1.15.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.15.0...ooo-electrics-1.16.0).
