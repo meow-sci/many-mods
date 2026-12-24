@@ -4,7 +4,7 @@ title: purrtty game touchpoints
 description: purrTTY gates KSA's keyboard and mouse dispatch while a terminal has focus, draws terminal grids into KSA's ImGui pass and into the scene's offscreen colour+depth after translucency or before gizmos, captures the game console and ships a Flat Terminal part; its riskiest seam is the in-world scene draw (pass order, attachment formats, viewport types).
 tags: [ksa, upgrade, purrtty, input, ui, imgui, renderer, parts, content, lifecycle, profiler]
 resource: ../../../mods/purrtty/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T13:20:00Z }
 status: stable
@@ -234,6 +234,11 @@ Open this map when the changelog or diff shows any of:
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 6067): no code change. Brutal DLLs are byte-identical, the frame gained a screen space shadow pass after
+  the pre-pass and nothing near `RenderTranslucencyPass` or `GizmoPass.Run`, and the new yellow part highlight uses state bits 0 and 11, clear of
+  the status light's 6 and 7. Verified: Release build, tests (537 passed, 16 Unix-only skips), stage validation; in game on Windows 11 smoke, terminal,
+  world, kitty, profiler, dialogs and kittybrowser, log clean; a depth-tested panel behind `flat-terminals-1` is hidden by the craft, its status lights are green
+  and, switched off, red. Not run: htop (not installed on that PC), key isolation by hand, cubemap reflections.
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md)): compiled unchanged.
   One silent break fixed: rev 6016's vessel reflection probes (experimental, off by default) render six `ViewportType.ReflectionProbe`
   viewports through `RenderTranslucencyPass`, so panels (main-camera MVP) would have drawn into vessel
