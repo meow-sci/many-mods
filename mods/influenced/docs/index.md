@@ -19,6 +19,10 @@ repository-wide knowledge (build layer, releases, commits, harness) is in [../..
 
 * [Testing Influenced in the game](game-tests.md) - The harness layer, bridge commands, test logos and vehicles, and what each scenario checks (branding, window, dialogs, lighting, sun glare, profiler, vehicle editor, saves, coverage, GIFs, reordering).
 
+## Known issues
+
+* [Known issues](known-issues.md) - Faults left open, how to see each, what is known and the next step.
+
 ## Game upgrades
 
 Where Influenced meets the game, and where to look when KSA changes: [the Influenced touchpoint map](../../../docs/upgrade-ksa/mods/influenced.md) (and the ProjectedDecals rows of [the shared map](../../../docs/upgrade-ksa/mods/shared.md)).

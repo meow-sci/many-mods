@@ -91,6 +91,13 @@ drawn 3.5 times too big) and 0.9 degrees. Last run 2026-12-08: 23 of 23 steps pa
 
 Last run of branding 2026-12-08 on build 5949 (Windows, AlexPC): 104 of 104 steps passed (the re-brands went wide banner, tall tower, wide banner). On build 6067 (2026-12-11) every scenario in the [6067 review](ksa-6067-compatibility.md) passed, with MSAA off and with MSAA x2.
 
+On build 6121 (2026-12-24, Windows) every scenario passed on `low`: lighting 48 steps, branding 104, backlit 25,
+editor 153, editor-place 104, scaled-parts 23, saves 37, window 46, dialogs 51, gifs 138, reorder 79,
+influencer-coverage 34, vessel-tab 78 and game-profiler 74; on `high` lighting, branding, backlit, scaled-parts
+and editor. Two depend on what ran before: `vessel-tab` in the same game after `scaled-parts` hovers the Flexo
+left at the same place, and `game-profiler` finds the first row scrolled out of the list when `reorder` or the
+like left it so. Run both with a fresh game.
+
 Built-in brand, checked 2026-12-09 by hand: a new instance (`--instance influenced-fresh`, then removed) started
 with RocketWerkz as its only brand, all 56 logos listed and `InstalledBuiltInBrands` saved; after deleting it
 (`influenced.setup` `removeBrand`) and restarting, it stayed in `.trash` and was not copied back. The default
@@ -117,7 +124,8 @@ and new build from the same camera, went from banded to smooth, and now also sho
 48/48, branding 104/104, editor 153/153, window 37/37 and profiler 70/70 (0 bytes a frame) passed after it; the
 first profiler run caught 40 bytes a frame from `NormalTextureForSampling`, now looked up once. Since KSA 6067 the
 normals are the g-buffer's and `NormalTextureForSampling` allocates nothing, so it is read every frame
-([6067 review](ksa-6067-compatibility.md)).
+([6067 review](ksa-6067-compatibility.md)). Since KSA 6121 a logo's sun is also shadowed by the game's screen space
+shadows, as the hull's is.
 
 `tests/game/scenarios/lighting.json` brands the small capsule at Influencer level and photographs it at noon from
 the sunny and the shaded side, at sunset, at dusk and at night. The logos must take the hull's light: dark with it
@@ -180,7 +188,8 @@ pink (255, 101, 180) to (255, 65, 114), about what a 25 % red overlay on the scr
 
 `ui.pointer` moves are held only until a real mouse moves over the game window, so leave the mouse alone (or off
 the game) while a scenario points and clicks. `game-profiler` also rests the pointer on the first row while it
-measures the Vessel tab, so the highlight and the row tooltip are counted (0 bytes a frame, 2026-12-09).
+measures the Vessel tab, so the highlight and the row tooltip are counted (0 bytes a frame, 2026-12-09). When the
+pointer is moved away meanwhile it stops at `vessel.highlighted` is 0 (once in a fresh game on 2026-12-24, cause not seen; five other runs passed).
 
 # The reorder scenario
 

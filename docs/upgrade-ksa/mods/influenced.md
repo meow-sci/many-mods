@@ -4,7 +4,7 @@ title: influenced game touchpoints
 description: Influenced projects brand logos onto vessels through the shared ProjectedDecals pass and hooks frames, keys, mouse clicks, launches, the vehicle editor and saves; its riskiest seam is the shared decal pass (g-buffer normals, D32S8 depth, colour-only resolve before the blooms), then the editor's private _partIds field.
 tags: [ksa, upgrade, influenced, renderer, shaders, parts, vehicle-editor, saves, input, ui, profiler, lifecycle]
 resource: ../../../mods/influenced/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
@@ -138,6 +138,13 @@ Open this map when the changelog or diff shows any of:
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 2026.12.7.6067, [build record](../builds/2026.12.16.6121.md)): no break in Influenced's own
+  code. The logos draw through `shared/ProjectedDecals`, whose shader now takes the game's screen space shadows and the
+  stock cascade dither ([shared map](shared.md)). Verified on Windows: Release build, `Influenced.Tests`, stage
+  validation. In game: smoke and all 14 scenarios passed on `low`; `lighting`, `branding`, `backlit`, `scaled-parts` and
+  `editor` also on `high` (MSAA x2, SSAO, screen space shadows Medium). Pictures looked at: the logos darken with
+  the hull, no speckle or stripes. Open since before this build: a fatal error after quitting once logos were drawn
+  ([known issues](../../../mods/influenced/docs/known-issues.md)).
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md)): the build failed in
   `shared/ProjectedDecals/DecalRenderer.cs` (`OpaquePrePassData.Target` removed by the pre-pass/g-buffer
   refactor); fixed in shared (normals from `OpaquePrePassData.NormalTextureForSampling`, D32S8 depth layout).
