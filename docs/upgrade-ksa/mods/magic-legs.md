@@ -4,7 +4,7 @@ title: magic-legs game touchpoints
 description: Magic Legs is one XML row that sets the stock landing leg's CrashTolerance; its riskiest seam is the meaning of that number, which the game can change without any error.
 tags: [ksa, upgrade, magic-legs, parts, content, physics]
 resource: ../../../mods/magic-legs/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-12T04:20:00Z }
 status: stable
@@ -62,5 +62,7 @@ If the load model moved, measure again as in the mod's `docs/tuning.md` before c
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 6067): no change. None of the game files in the fast path moved, the leg is still the only one and has no
+  `CrashTolerance` of its own. Built; all three scenarios pass in game.
 * **2026.12.7.6067**: created on this build. Built; all three scenarios pass in game, and `soft-landing` fails on every
   landing with the legs at stock strength.

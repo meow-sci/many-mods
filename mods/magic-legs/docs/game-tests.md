@@ -58,5 +58,7 @@ Passed on 6067, 2026-12-11, both the real file and the control. Landings were no
 
 # Last live run
 
+KSA 2026.12.16.6121, 2026-12-24, Windows: `smoke`, `soft-landing` and `hard-landing` passed on the first run. No change to the mod.
+
 KSA 2026.12.7.6067, 2026-12-11, Windows, `low` profile: `smoke` and `soft-landing` passed 3 of 3, `hard-landing` 4 of 4.
 With the legs set back to stock strength, `soft-landing` failed on all 7 landings, as it should.
