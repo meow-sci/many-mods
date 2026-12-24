@@ -43,6 +43,7 @@ itself are in the [overview](../known-issues.md).
   6.59 cm after EVA (6.57 cm along the ground, still off rails at 0.010 m/s) and 7.16 cm after boarding
   (7.16 cm along the ground, back on rails at 0.007 m/s). Both exceeded the 5 cm limit. The Moon Buggy then
   drove 3.011 m in three seconds. The run recorded no solver failures, exceptions or fallbacks.
+* **On 2026.12.16.6121** (2026-12-24) `crew` stopped at the same check after boarding with 6.81 and 6.79 cm.
 * **Next** is to repeat EVA from the same parked pose with the same kitten, measuring the native body velocity just
   before and after the landing impulse and the wheel slip and brake forces while the rover settles.
 * **Files**: `tests/game/make-batch-c.py`, `rovers/game/AgentCommands.Drive.cs`, `AgentCommands.Seats.cs`, and
@@ -113,6 +114,9 @@ itself are in the [overview](../known-issues.md).
   12.5–22.2 mm. Both runs had only two trace snapshots and one solved sample before parking on rails, and both missed the timing limit.
 * **Next** is to reproduce the standing measurements across placements with the same terrain pose, then separate the step
   cost of sustained active simulation from the single step immediately before parking. Keep the original assertions.
+
+* **On 2026.12.16.6121** (2026-12-24) the Earth pad half passed its mechanical checks and missed the time limit again: 130.5 µs beside
+  two other games. A run with no other game measured 704 µs from its single solved step.
 
 ## R17. Obstacle vertex buffers can grow on a worker
 
@@ -210,6 +214,7 @@ itself are in the [overview](../known-issues.md).
 
 * **See it**: `functions`, "HUD drag": `h1.rovers.0.drive.hudGrip.0` is 509, above the maximum 215. It failed in every run on 2026-12-24, with floors
   in orbit in the core and with the core before it. The runs above used `--continue-on-error` to get past it.
+* **On 2026.12.16.6121** (2026-12-24, 1920 x 1080) the whole scenario passed once, all 261 steps. Why is not known.
 * **Next**: find out whether the HUD's place or the limit is out of date. The limit was left as it is.
 
 ## R21. A saved telemetry position can carry over the temporary SETTINGS lift
@@ -237,7 +242,35 @@ itself are in the [overview](../known-issues.md).
   was active in all but one of them. On the ground and in orbit the same check reads 97x or more.
 * **Likely, not proven:** the rocket starts 8 km up and 2 s at 100x is a 200 s fall, enough to reach the ground, so the game steps
   a crash during the measurement.
+* **On KSA 2026.12.16.6121** (2026-12-24): twice in two runs the clock was held at 50 ("rover Carried is driving"), as in a run on
+  2026.12.7.6067 the night before. A copy of the scenario that starts at 40 km passed all 138 steps, so the ground is the reason.
 * **Next:** start it higher (40 km) and measure six times. Keep the limit of 60.
+
+## R27. The `pg-on-tank` stand-in drags its tank and does not drive
+
+* **See it**: `roll` stops at `RollTank.distance` (0.036 m, minimum 50) and `boulder` at `ClimbTank.distance` (0.01 m, minimum 5). Only
+  the two front wheels touch; the two small wheels on the tank's skin carry nothing and the tank's tail lies on the ground.
+* **Not from KSA 2026.12.16.6121**: the tank's XML, the game's physics library and its contact code are the same as in 6067. On 2026-12-16
+  the craft already dragged its tail: 38.5 of 50 m in `roll`, 0.07 m/s in `pullaway`, although `boulder` still passed with 7.4 m.
+  Which of our changes since then took the rest of the pull is not known. The real Tank Crawler drives (66 m in `moon7`).
+* The other parts of both scenarios were run on 2026-12-24 from copies without this craft, see [game tests](../game-tests.md).
+* **Next**: give the stand-in rear wheels that reach the ground in `tests/game/make-part-vehicles.py`, then run both scenarios.
+
+## R28. `moon7` compares the Tank Crawler with an old lab figure
+
+* **See it**: the last check, `tp.rovers.0.drive.speed`, is 4.863 m/s against 2.92 to 4.38 (3.65 m/s, 20 % either way). All seven
+  rovers drive their 50 m before it.
+* **Known**: 3.65 m/s is the lab's figure of 2026-12-16. `rovers-lab slip` gave 5.00 m/s for the same case on 2026-12-24, 3 % from the
+  game. The rover's defaults changed on 2026-12-20; the game did not change here.
+* **Next**: the owner decides on the new figure (`LAB_TANK_8S` in `tests/game/make-batch-c.py`). The limit was left as it is.
+
+## R29. In `collide` nothing breaks at 25 m/s any more
+
+* **See it**: `ramPieces.count` is 1, minimum 2, in four of four runs on 2026-12-24. The rovers hit and tumble, whole. At 30 m/s the
+  rammer breaks and every step passes; at 40 m/s it is destroyed at once.
+* **Known**: on 2026-12-16 it broke in the four recorded runs at 24.4 to 24.9 m/s. The game's strength and contact code is the same in 6067 and 6121, and the
+  part models and colliders were reworked in between (2026-12-19 and 20), so these are the likely cause. Not proven.
+* **Next**: the owner decides whether rovers may be this tough. Then set the speed or the parts' strength.
 
 # Not proven yet
 

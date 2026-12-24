@@ -8,7 +8,7 @@ status: stable
 
 # Stock Solar System
 
-KSA 2026.12.7.6067's `Content/Core/SolSystem.xml` declares 55 bodies. The `rover.bodies` harness command inventories
+`Content/Core/SolSystem.xml` declares (the same in KSA 2026.12.7.6067 and 2026.12.16.6121) 55 bodies. The `rover.bodies` harness command inventories
 the loaded Sol system and `terrain-bodies.py` compares its IDs with that exact list. `HasTerrainHeightmap` describes
 the resolved texture; `HeightmapCollection` is recorded independently. The XML has seven direct `<Height>` bodies
 (Venus, Earth, Luna, Mars, Phobos, Io and Pan), 31 collection-only bodies, 16 other nonstellar bodies, and Sol.

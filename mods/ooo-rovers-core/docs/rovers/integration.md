@@ -7,7 +7,7 @@ generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
 status: stable
 ---
 
-Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
+Verified by reading build 2026.12.7.6067, and again against the changes of 2026.12.16.6121, unless marked *to check in the game*.
 
 # Hooks
 
@@ -258,9 +258,9 @@ go to the craft as usual, on the pad, in flight and in orbit, and the clock is n
 scenario). Once the rover stands on the ground by itself (separated) it takes the keys. In the air after a jump the set speed stays.
 
 A crewed rover needs an able kitten in a seat with control, a robotic one its powered core (the rover core counts as a probe core) and signal: the game's
-`IsControllable` decides, as for flying. A craft without a rover core does not take the keys at all. Out of comms range an uncrewed
-rover gets only attitude control from the game (`Vehicle.Authority` `AttitudeOnly`, signal lost): our keys then do nothing, and the HUD
-and the rover window say so (`HudText.Why`); the game's comms rule is never worked around.
+`IsControllable` decides, as for flying. A craft without a rover core does not take the keys at all. Without signal an uncrewed
+rover takes no commands at all, only its SAS hold is left (`Vehicle.Authority` `NoSignal` since build 6121, `AttitudeOnly` before): our keys
+then do nothing, and the HUD and the rover window say so (`HudText.Why`); the game's comms rule is never worked around.
 
 Seated kittens weigh on the rover: the game leaves crew out of a vehicle's mass, so the rig adds 50 kg per seated kitten (an EVA
 kitten's own mass, `Content/Core/PartGameData.xml`, KittenBackPackSubPart `CustomMass`) at its seat (`IVASeat.PositionAsmb`,
@@ -793,7 +793,7 @@ steering keys and the switched-off state belong to the rover's control and are k
 off (`functions`). The rig is also rebuilt in place when the mass changes by more than 0.5 % near ground (crew, cargo, fuel). A piece that breaks off as a vehicle of its
 own starts fresh.
 
-# The ground you see is not the ground you touch (game, build 6067)
+# The ground you see is not the ground you touch (game, builds 6067 and 6121)
 
 With Terrain Tessellation on, `PlanetTessEvaluation.tese` moves the drawn ground by `(displacement texture - 0.5) *
 displacementScale` along its normal. `CelestialTerrain.GetTerrainHeight`, which the game's collision ground and our wheels

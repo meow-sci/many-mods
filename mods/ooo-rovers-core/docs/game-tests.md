@@ -167,6 +167,18 @@ For the lighting comparisons, start a fresh high-profile instance and run `tire-
 off native probe and crew warp-stop alerts while advancing the test simulation's light angle, then restore them.
 The Mars scene uses the tested terrain at 18° N, 77° E. The camera and tire marks are shared across lighting views.
 
+## KSA 2026.12.16.6121 (2026-12-24)
+
+72 of the 79 scenarios pass. `rover-telemetry`, `sample-sounds` and `mars-baja-ridge` failed once and passed when run again; the native recovery
+scenarios ran on a build with `RECOVERY_TEST`. The arrow in `editor-arrow` was not looked at, which needs a desktop capture. Offline: 160 of 160 physics checks,
+121 of 121 adapter checks, stage check. `signal` covers the new rule that a crewless rover without signal takes no keys.
+`standalone-catalogue` expects 27 patched methods since the rover sounds came (2026-12-22).
+
+Seven stop at a check, none because of this game version as far as is known ([rover issues](rovers/known-issues.md)):
+`roll` and `boulder` at the `pg-on-tank` stand-in (R27; copies without it passed 90 and 67 steps), `moon7` at the Tank Crawler's
+lab figure (R28), `collide` because nothing breaks at 25 m/s (R29), `stand` at its step time (R14), `crew` at the hub travel (R4) and
+`carried` at the clock check (R23).
+
 ## Verification history
 
 On 2026-12-18 tire tracks built in Release with zero warnings or errors. Stage and part checks, all 94 game-free
@@ -438,7 +450,7 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
 | `probe` | Rover wheels read the ground and obstacles: the Scout rover on the Earth pad beside a second craft (the pad counts once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m (no bad samples; heights between grid points within 0.15 m and 0.05 m of the terrain function), beside a Moon boulder (the game's boulder is in the obstacle list, same place and size to 1 cm), then eleven rovers in orbit (the physics hook never steps a rover) |
 | `stand` | The Surveyor stand-in (`pg-on-chassis-m`) set down on its wheels on the Earth pad and on the Moon at latitude 0, longitude 26.15, brakes on for 20 s each: six wheels touching, loads within 25 % of even, sinkage on the Moon within the physics page's range, drift under 2 cm, no step left to the game, step within 120 microseconds |
-| `signal` | D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130) has attitude control only from the game (`authority` AttitudeOnly, signal Lost); `rover.state` gives `blocked` NoSignal and the HUD's `hudReason` NoSignal, at the same HUD size. Picture `hud-no-signal` (2026-12-16: the HUD's red line reads "NO SIGNAL: OUT OF COMMS RANGE") |
+| `signal` | D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130) takes no commands from the game (`authority` NoSignal, signal Lost; before build 6121 `authority` was AttitudeOnly); `rover.state` gives `blocked` NoSignal and the HUD's `hudReason` NoSignal, at the same HUD size. Picture `hud-no-signal` (2026-12-16: the HUD's red line reads "NO SIGNAL: OUT OF COMMS RANGE") |
 | `surveyor-mars` | The Surveyor stands below 30° tilt at five Mars sites, then drives a measured 50 m under power at latitude 18°, longitude 77° with solid boulders enabled. Braking is a separate leg. The old drive at 4°, −12° remains a [large-boulder reproduction](rovers/known-issues.md#r5-the-original-mars-lane-jams-the-surveyor-on-a-large-boulder). |
 | `roll` | The Surveyor, Tank Crawler and Plank stand-ins each roll 50 m on the Moon and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five; no step left to the game |
 | `boulder` | Each stand-in is set down (`rover.place` `onWheel`) with its right-hand wheels in line with, and 2 m East of, a Moon boulder of 0.3 to 0.6 m (`rover.findBoulder` `maxSize`), checked within 3.5 m of it after the move, and drives 7 m West: a wheel stands on the rock (`wheelOnRockSteps`), it tilts as it climbs, and no step is left to the game. Before 2026-12-16 the rock passed between the wheel tracks under the body; pictures: the rock ahead, then a wheel on it, with collision meshes and contacts (debug views), before the measured drive from the same place |
