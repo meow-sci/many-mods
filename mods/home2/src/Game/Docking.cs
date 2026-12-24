@@ -5,16 +5,13 @@ using MeowSci.Home2.Core;
 
 namespace MeowSci.Home2.Game;
 
-/// <summary>The drum's two docking ports, on its axis on both sides of the hub.</summary>
-internal enum HubPort { Outer, Inner }
-
 /// <summary>
 /// Finds the drum's docking ports, and for tests brings ships to them and lets them go. Docking is the game's own: nothing in this mod helps it. Main thread, at the simulation point.
 /// </summary>
 internal static class Docking
 {
-    /// <summary>The drum's own port on one side of the hub, whatever is docked to it.</summary>
-    public static DockingPort PortOf(Vehicle drum, HubPort which)
+    /// <summary>The drum's one fixed port, at the end without sleds, whatever is docked to it.</summary>
+    public static DockingPort PortOf(Vehicle drum)
     {
         if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
         foreach (Part part in info.Part.TreeChildren)
@@ -22,9 +19,9 @@ internal static class Docking
             Span<DockingPort> ports = part.Modules.Get<DockingPort>();
             if (ports.Length == 0) continue;
             double3 facing = double3.UnitX.Transform(ports[0].Connector.Asmb2VehicleAsmb).Transform(info.Drum2Body.Inverse());
-            if (facing.X < 0.0 == (which == HubPort.Outer)) return ports[0];
+            if (facing.X > 0.0) return ports[0];
         }
-        throw new InvalidOperationException($"{drum.Id} has no {which} port");
+        throw new InvalidOperationException($"{drum.Id} has no fixed port");
     }
 
     /// <summary>

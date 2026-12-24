@@ -34,6 +34,21 @@ internal static class Spotlights
     private static readonly List<LitHead> Heads = [];
     private static string? _fault;
 
+    private static SpotlightHead[]? _all;
+
+    /// <summary>Every head, lit or not.</summary>
+    public static SpotlightHead[] HeadsOf(DrumDims dims) => _all ??= SpotlightHeads.Places(dims);
+
+    /// <summary>The way a head of a drum looks at its target, in the drum's frame; null when it is not lit.</summary>
+    public static Vec3? AheadOf(Vehicle drum, int head)
+    {
+        if (!Rotas.TryGetValue(drum, out SpotlightRota<Vehicle>? rota)) return null;
+        foreach (var (target, on) in rota.Lit)
+            if (on == head && PlaceIn(drum, target) is { } at && (at - rota.Heads[head].Lamp).Length is > 0.1 and var far)
+                return 1.0 / far * (at - rota.Heads[head].Lamp);
+        return null;
+    }
+
     /// <summary>Main thread, between two simulation points.</summary>
     public static IReadOnlyList<LitHead> Lit => Heads;
 
@@ -127,13 +142,14 @@ internal static class Spotlights
     private static void BeforeRenderingResources()
     {
         Hits.Count(ref Hits.SpotlightFrame);
-        if (Heads.Count == 0) return;
+        if (DrumIndex.IsEmpty) return;
         try
         {
             foreach (IViewport view in ViewportRegistry.Views)
             {
                 if (!view.Visible || view.LightMode == ViewportLightMode.None) continue;
                 Camera camera = view.GetCamera();
+                Daylight.Submit(view, camera);
                 foreach (LitHead lit in Heads)
                     if (AimIn(camera, in lit, out double4x4 drum2Ego) is { } aim) Submit(view, in aim, in drum2Ego);
             }

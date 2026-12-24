@@ -69,6 +69,9 @@ internal sealed record DrumDims
     public required SunStrip SunStrip { get; init; }
     public required ElevatorSystem Elevators { get; init; }
 
+    public required RoadLightRows RoadLights { get; init; }
+    public required TubeLightRow TubeLights { get; init; }
+
     /// <summary>How many lights in the roads can be lit at a time.</summary>
     public required int LitRoadLights { get; init; }
 

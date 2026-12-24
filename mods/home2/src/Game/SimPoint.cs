@@ -50,6 +50,7 @@ internal static class SimPoint
         Guard(Trace.SampleAll);
         Guard(PopUps.Frame);
         Guard(Spotlights.Frame);
+        Guard(Fittings.Frame);
     }
 
     private static void Guard(Action action)

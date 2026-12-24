@@ -85,18 +85,18 @@
     <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="77" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="78" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="79" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="80" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="81" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="82" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="83" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="84" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="85" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="86" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="87" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="88" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="89" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="90" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="91" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="80" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="81" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="82" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="83" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="84" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="85" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="86" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="87" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="88" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="89" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="90" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Strip" LocalInstanceId="91" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="92" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="93" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="94" Stage="0" />
@@ -149,18 +149,18 @@
     <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="141" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="142" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="143" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="144" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="145" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="146" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="147" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="148" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="149" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="150" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="151" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="152" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="153" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="154" Stage="0" />
-    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="155" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="144" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="145" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="146" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="147" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="148" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="149" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="150" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="151" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="152" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="153" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="154" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_RoadLight" LocalInstanceId="155" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="156" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="157" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="158" Stage="0" />
@@ -169,6 +169,18 @@
     <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="161" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="162" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="163" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="164" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="165" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="166" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="167" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="168" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="169" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="170" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="171" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="172" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="173" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="174" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_TubeLight" LocalInstanceId="175" Stage="0" />
     <PartRef InstanceOf="CoreCouplingA_Prefab_DockingPort1WAndrogynousA" LocalInstanceId="1000" Stage="0">
       <Transform>
         <Position X="345.3014" Y="0" Z="0" />

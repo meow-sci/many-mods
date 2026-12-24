@@ -40,21 +40,17 @@ internal static partial class AgentCommands
         return new JsonObject { ["frames"] = frames, ["frameMs"] = frame, ["beamsMs"] = beams }.ToJsonString();
     }
 
-    /// <summary>What the drum's own lamps have in the design. Their data is one for all drums.</summary>
-    private static readonly Dictionary<LightModule.TemplateData, float> LampIntensity = [];
-
-    [AgentCommand("home2.lamps", Summary = "Dims the drums' own lamps, to see the searchlights by night. For pictures: nothing is saved, and it counts for every drum.",
-        Params = ["share:number! - 0 (out) to 1 (as designed)", "drum:string - vehicle id; default the only or the nearest drum"])]
-    internal static string Lamps(string parameters)
+    [AgentCommand("home2.day", Summary = "The light bar's day: its length, where noon is now, and for pictures how bright it shines.",
+        Params = ["periodS:number - one day and night in simulated seconds", "noonDeg:number - the angle round the axis under the bar's middle now", "brightness:number - 0 (out) to 1, not saved"])]
+    internal static string Day(string parameters)
     {
         using var p = Parse(parameters);
-        double share = Math.Clamp(Number(p.RootElement, "share") ?? throw new ArgumentException("share is required"), 0.0, 1.0);
-        foreach (LightModule lamp in FindDrum(Text(p.RootElement, "drum")).Parts.Modules.Get<LightModule>())
-        {
-            if (!LampIntensity.TryGetValue(lamp.Template, out float full)) LampIntensity[lamp.Template] = full = lamp.Template.Intensity;
-            lamp.Template.Intensity = new FloatReference((float)(share * full));
-        }
-        return new JsonObject { ["lamps"] = LampIntensity.Count, ["share"] = share }.ToJsonString();
+        double now = Universe.GetElapsedSeconds();
+        if (Number(p.RootElement, "periodS") is { } period)
+            Daylight.Cycle = Daylight.Cycle.WithPeriod(period >= 10.0 ? period : throw new ArgumentException("a day is 10 s or longer"), now);
+        if (Number(p.RootElement, "noonDeg") is { } noon) Daylight.Cycle = Daylight.Cycle.WithNoonAt(noon, now);
+        if (Number(p.RootElement, "brightness") is { } bright) Daylight.Brightness = Math.Clamp(bright, 0.0, 1.0);
+        return new JsonObject { ["periodS"] = Daylight.Cycle.PeriodS, ["noonDeg"] = Daylight.Cycle.NoonDeg(now), ["brightness"] = Daylight.Brightness }.ToJsonString();
     }
 
     private static JsonObject DescribeSpotlights() => new()

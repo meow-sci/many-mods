@@ -44,13 +44,58 @@ internal static class SledControl
         public string? Problem;
     }
 
+    /// <summary>One drum's docking end: its turntable, and what its sleds are asked to do.</summary>
+    private sealed class Yard
+    {
+        /// <summary>The turntable's track, as the pose of a sled in its middle.</summary>
+        public required SledPath Table;
+        public readonly List<(Part Sled, SledPlace Goal)> Orders = [];
+        public string? Problem;
+    }
+
     private static readonly ConditionalWeakTable<Part, State> States = [];
+    private static readonly ConditionalWeakTable<Part, Yard> Yards = [];
     private static readonly ConcurrentDictionary<Vehicle, HeldSled> Held = new();
 
     public static void Reset()
     {
         States.Clear();
+        Yards.Clear();
         Held.Clear();
+    }
+
+    /// <summary>Where the turntable's track lies.</summary>
+    public static double TableDeg(Part drum, double now)
+        => Yards.TryGetValue(drum, out Yard? yard) ? yard.Table.At(now).AngleDeg : Mod.Dims!.SpokePhaseDeg;
+
+    /// <summary>What is still to be done, and what went wrong last.</summary>
+    public static (IReadOnlyList<(Part Sled, SledPlace Goal)> Orders, string? Problem) Work(Vehicle drum)
+        => DrumIndex.TryGet(drum, out DrumInfo info) && Yards.TryGetValue(info.Part, out Yard? yard) ? ([.. yard.Orders], yard.Problem) : ([], null);
+
+    /// <summary>
+    /// Wants a sled at a place. The turntable and any sled in the way do what is needed, one run after another; the orders are followed in
+    /// turn, and a new one for the same sled takes the place of the old.
+    /// </summary>
+    public static void Order(Vehicle drum, Part sled, SledPlace goal)
+    {
+        if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
+        Yard yard = YardOf(info.Part, null);
+        yard.Orders.RemoveAll(o => o.Sled == sled);
+        yard.Orders.Add((sled, goal));
+        yard.Problem = null;
+    }
+
+    /// <summary>Forgets what is still to be done. A sled on its way goes on to where it is going.</summary>
+    public static void Cancel(Vehicle drum)
+    {
+        if (DrumIndex.TryGet(drum, out DrumInfo info) && Yards.TryGetValue(info.Part, out Yard? yard)) yard.Orders.Clear();
+    }
+
+    private static Yard YardOf(Part drum, SledPose? onTable)
+    {
+        if (!Yards.TryGetValue(drum, out Yard? yard))
+            Yards.Add(drum, yard = new Yard { Table = SledPath.Standing(new SledPose(0.0, onTable?.AngleDeg ?? Mod.Dims!.SpokePhaseDeg)) });
+        return yard;
     }
 
     // ---- main thread, at the simulation point ---------------------------------------------------------
@@ -71,10 +116,13 @@ internal static class SledControl
                 if (craft == drum || craft.IsDisposed || SledOf(craft) is not { } sled) continue;
                 if (!States.TryGetValue(sled, out State? state))
                 {
-                    SledPose from = PoseOf(drum, info, craft, sled, out double height);
-                    (SledPlace near, _) = system.Nearest(from);
-                    if (Math.Abs(height - system.LiftM) > AdoptM || from.RadiusM > system.OutermostM + AdoptM) continue;
-                    States.Add(sled, state = new State { Path = SledPath.Plan(from, near.Pose, now, system.SpeedMps, system.TurnDegPerSecond), Target = near, LockThere = true });
+                    SledPose found = PoseOf(drum, info, craft, sled, out double height);
+                    (SledPlace near, _) = system.Nearest(found);
+                    SledPose to = near.IsHub ? new SledPose(0.0, system.NearestSpokeDeg(found.AngleDeg)) : near.Pose;
+                    if (Math.Abs(height - system.LiftM) > AdoptM || found.RadiusM > system.OutermostM + AdoptM) continue;
+                    States.Add(sled, state = new State { Path = SledPath.Plan(found, to, now, system.SpeedMps, system.TurnDegPerSecond), Target = near, LockThere = true });
+                    if (found.RadiusM < Mod.Dims.TurntableRadiusM)
+                        YardOf(info.Part, found).Table = SledPath.Plan(found with { RadiusM = 0.0 }, to with { RadiusM = 0.0 }, now, system.SpeedMps, system.TurnDegPerSecond);
                 }
                 if (state is { LockThere: true, Target: { } target } && now >= state.Path.EndTime && state.Problem == null)
                 {
@@ -89,13 +137,73 @@ internal static class SledControl
                 }
                 Hold(craft, sled, state);
             }
+            Advance(drum, info, now);
         }
     }
+
+    /// <summary>Starts the next run of a drum's sleds when none is under way. The way is worked out anew before each: whatever was moved by hand is taken in.</summary>
+    private static void Advance(Vehicle drum, DrumInfo info, double now)
+    {
+        SledSystem system = Mod.Dims!.Sleds;
+        List<SledView> sleds = [.. Views(drum)];
+        if (sleds.Count == 0) return;
+        SledView? inHub = sleds.Find(s => s.Pose.RadiusM < Mod.Dims.TurntableRadiusM);
+        Yard yard = YardOf(info.Part, inHub?.Pose);
+        yard.Orders.RemoveAll(o => sleds.TrueForAll(s => s.Part != o.Sled));
+        if (yard.Orders.Count == 0 || yard.Table.EndTime > now) return;
+        foreach (SledView sled in sleds)
+        {
+            if (sled.IsLocked || !States.TryGetValue(sled.Part, out State? state)) continue;
+            if (state.Problem != null) Fail($"a sled could not lock: {state.Problem}");
+            if (state.LockThere || now < state.Path.EndTime) return;
+        }
+
+        (Part wanted, SledPlace goal) = yard.Orders[0];
+        var at = new Dictionary<string, SledPlace>();
+        foreach (SledView sled in sleds)
+        {
+            SledPlace place = system.Nearest(sled.Pose).Place;
+            if (at.ContainsValue(place)) { Fail($"two sleds at {place.Id}"); return; }
+            at[Name(sled.Part)] = place;
+        }
+        if (SledPlanner.Plan(system, at, Name(wanted), goal) is not { } plan) { Fail($"no way to {goal.Id}: every place is taken"); return; }
+        if (plan.Count == 0) { yard.Orders.RemoveAt(0); return; }
+
+        SledMove move = plan[0];
+        SledView runner = sleds.Find(s => Name(s.Part) == move.Sled)!;
+        double table = yard.Table.At(now).AngleDeg;
+        SledPath Turned(double to) => SledPath.Plan(new SledPose(0.0, table), new SledPose(0.0, to), now, system.SpeedMps, system.TurnDegPerSecond);
+        if (move.To.IsHub)
+        {
+            // Onto the table: first its track is turned to the sled's spoke.
+            yard.Table = Turned(Turntable.Aligned(table, move.From.AngleDeg));
+            Send(drum, runner.Part, move.To, new SledPose(0.0, move.From.AngleDeg), true, yard.Table.EndTime);
+        }
+        else
+        {
+            // Off the table: it turns with the sled on it, as the sled's own path does.
+            if (move.From.IsHub) yard.Table = Turned(table + SledPath.Turn(runner.Pose.AngleDeg, move.To.AngleDeg));
+            Send(drum, runner.Part, move.To, move.To.Pose, true, now);
+        }
+
+        void Fail(string why)
+        {
+            yard.Orders.Clear();
+            yard.Problem = why;
+        }
+    }
+
+    private static string Name(Part sled) => sled.InstanceId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Makes a sled at a place, held there and not yet locked.</summary>
     public static Vehicle Add(Vehicle drum, SledPlace place, bool lockIt)
     {
         SledSystem system = Mod.Dims!.Sleds;
+        if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
+        foreach (SledView other in Views(drum))
+            if (system.Nearest(other.Pose).Place == place) throw new InvalidOperationException($"a sled stands at {place.Id}");
+        // An empty table is turned to the new sled at once.
+        if (place.IsHub) YardOf(info.Part, null).Table = SledPath.Standing(place.Pose);
         Vehicle craft = InsideSpawner.Spawn(drum, new SpawnItem("sled", "Sled", SpawnKind.Design, Path.Combine(Mod.Folder, DesignFile), new Vec3(1, 0, 0)),
             new SpawnAnchor("sled", "Sled", -Mod.Dims.SpokeOuterX - 2.0, place.RadiusM, place.AngleDeg, Corotate: true), keepClear: false);
         Part sled = SledOf(craft) ?? throw new InvalidOperationException($"the sled's design holds no {system.PartId}");
@@ -105,22 +213,30 @@ internal static class SledControl
         return craft;
     }
 
-    /// <summary>Sends a sled to a place. A locked one is released first.</summary>
-    public static void Send(Vehicle drum, Part sled, SledPlace place, bool lockThere)
+    /// <summary>Sends a sled straight to a place, whatever is in between. A locked one is released first.</summary>
+    /// <param name="to">The pose it has there: on the turntable that of the spoke it came from.</param>
+    /// <param name="start">When it sets off.</param>
+    private static void Send(Vehicle drum, Part sled, SledPlace place, SledPose to, bool lockThere, double start)
     {
         if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
         SledSystem system = Mod.Dims!.Sleds;
         Vehicle craft = sled.Tree?.OwningVehicle ?? throw new InvalidOperationException("the sled is on no craft");
         double now = Universe.GetElapsedSeconds();
         States.TryGetValue(sled, out State? state);
-        SledPose from = craft == drum || state == null ? system.Nearest(PoseOf(drum, info, craft, sled, out _)).Place.Pose : state.Path.At(now);
+        SledPose from = state?.Path.At(now) ?? PoseOf(drum, info, craft, sled, out _);
+        if (craft == drum)
+        {
+            // Locked it stands exactly at its place; only its angle on the turntable is its own.
+            SledPose near = system.Nearest(PoseOf(drum, info, craft, sled, out _)).Place.Pose;
+            from = near.RadiusM > 0.0 ? near : near with { AngleDeg = system.NearestSpokeDeg(PoseOf(drum, info, craft, sled, out _).AngleDeg) };
+        }
         if (craft == drum)
         {
             craft = Release(drum, sled);
             DrumIndex.Refresh();
         }
         if (state == null) States.Add(sled, state = new State { Path = SledPath.Standing(from) });
-        state.Path = SledPath.Plan(from, place.Pose, now, system.SpeedMps, system.TurnDegPerSecond);
+        state.Path = SledPath.Plan(from, to, start, system.SpeedMps, system.TurnDegPerSecond);
         state.Target = place;
         state.LockThere = lockThere;
         state.Problem = null;
@@ -159,7 +275,7 @@ internal static class SledControl
     /// <summary>Joins the sled's craft to the drum. Null when it is done, else why not.</summary>
     private static string? Lock(Vehicle drum, DrumInfo info, Vehicle craft, Part sled, SledPlace place, State state)
     {
-        Part.Connector drumSide = info.Part.GetConnectorInstance(place.Connector), own = sled.GetConnectorInstance(Bed);
+        Part.Connector drumSide = info.Part.GetConnectorInstance(place.ConnectorAt(state.Path.End.AngleDeg)), own = sled.GetConnectorInstance(Bed);
         if (drumSide.Connection != null) return "the place is taken";
         (state.ErrorM, state.ErrorDeg) = LockError(drum, craft, drumSide, own);
 

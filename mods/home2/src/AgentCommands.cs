@@ -146,9 +146,9 @@ internal static partial class AgentCommands
         return new JsonObject { ["drum"] = drum.Id, ["fromRpm"] = change.FromRpm, ["rpm"] = change.Rpm, ["maxRpm"] = change.MaxRpm, ["clamped"] = change.Clamped }.ToJsonString();
     }
 
-    [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing one of the hub's, closing in on it and not turning. For tests; docking is the game's own.",
+    [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing a sled's or the drum's fixed one, closing in on it and not turning. For tests; docking is the game's own.",
         Params = ["id:string - vehicle id of a ship that is at the drum", "design:string - or make one from this saved or shipped design",
-            "port:string - outer or inner, a fixed one of the drum", "sled:string - or that of the sled with this id", "distance:number - between the ports, m, default 30", "speed:number - m/s, default 0.5",
+            "sled:string - to the port of the sled with this id; default the drum's fixed port", "distance:number - between the ports, m, default 30", "speed:number - m/s, default 0.5",
             "control:bool - take control of the ship", "drum:string - default the first drum"])]
     internal static string Approach(string parameters)
     {
@@ -156,11 +156,11 @@ internal static partial class AgentCommands
         JsonElement e = p.RootElement;
         Vehicle drum = FindDrum(Text(e, "drum"));
         Part? sled = Text(e, "sled") is { } sledId ? FindSled(drum, sledId).Part : null;
-        HubPort port = sled != null ? HubPort.Outer : PortName(e);
+        double outside = (sled != null ? -1.0 : 1.0) * (Mod.Dims!.SpokeOuterX + 40.0);
         Vehicle ship = Text(e, "id") is { } id ? FindVehicle(id)
             : InsideSpawner.Spawn(drum, new SpawnItem("ship", "Ship", SpawnKind.Design, Text(e, "design") ?? throw new ArgumentException("id or design is required"), new Vec3(1, 0, 0)),
-                new SpawnAnchor("approach", "Approach", port == HubPort.Outer ? -180 : 0, 0, 0, Corotate: false), keepClear: false);
-        Docking.Approach(sled?.Tree?.OwningVehicle ?? drum, ship, sled != null ? Docking.PortOf(sled) : Docking.PortOf(drum, port), Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5);
+                new SpawnAnchor("approach", "Approach", outside, 0, 0, Corotate: false), keepClear: false);
+        Docking.Approach(sled?.Tree?.OwningVehicle ?? drum, ship, sled != null ? Docking.PortOf(sled) : Docking.PortOf(drum), Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5);
         if (Flag(e, "control") == true)
         {
             Program.ControlledVehicle = ship;
@@ -170,19 +170,19 @@ internal static partial class AgentCommands
     }
 
     [AgentCommand("home2.undock", Summary = "Lets the ship at a port of the drum or of a sled go, as the port's own menu does.",
-        Params = ["port:string - outer or inner", "sled:string - or the sled with this id", "drum:string - default the first drum"])]
+        Params = ["sled:string - the sled with this id; default the drum's fixed port", "drum:string - default the first drum"])]
     internal static string Undock(string parameters)
     {
         using var p = Parse(parameters);
         Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
-        Docking.Undock(Text(p.RootElement, "sled") is { } sled ? Docking.PortOf(FindSled(drum, sled).Part) : Docking.PortOf(drum, PortName(p.RootElement)));
+        Docking.Undock(Text(p.RootElement, "sled") is { } sled ? Docking.PortOf(FindSled(drum, sled).Part) : Docking.PortOf(drum));
         return """{"ok":true}""";
     }
 
-    [AgentCommand("home2.sled", Summary = "Makes a docking sled at a place of the drum's end, or sends one to a place, where it locks into the drum. "
+    [AgentCommand("home2.sled", Summary = "Makes a docking sled at a place of the drum's end, or sends one to a place, where it locks into the drum; the turntable and sleds in the way move as needed. "
         + "home2.state lists the sleds.",
-        Params = ["id:string - of the sled to send; without it a new one is made", "to:string! - a place of home2-dims.json: hub, a-near, a-far",
-            "lock:bool - lock it there, default true", "drum:string - default the first drum"])]
+        Params = ["id:string - of the sled to send; without it a new one is made", "to:string! - a place of home2-dims.json: hub, 1-near, 1-far to 4-far",
+            "lock:bool - whether a new one locks, default true", "drum:string - default the first drum"])]
     internal static string Sled(string parameters)
     {
         using var p = Parse(parameters);
@@ -190,17 +190,10 @@ internal static partial class AgentCommands
         Vehicle drum = FindDrum(Text(e, "drum"));
         SledPlace place = Mod.Dims!.Sleds.Place(Text(e, "to") ?? throw new ArgumentException("to is required"));
         Part sled;
-        if (Text(e, "id") is { } id) SledControl.Send(drum, sled = FindSled(drum, id).Part, place, Flag(e, "lock") ?? true);
+        if (Text(e, "id") is { } id) SledControl.Order(drum, sled = FindSled(drum, id).Part, place);
         else sled = SledControl.SledOf(SledControl.Add(drum, place, Flag(e, "lock") ?? true))!;
         return Describe(FindSled(drum, sled.InstanceId.ToString())).ToJsonString();
     }
-
-    private static HubPort PortName(JsonElement p) => Text(p, "port") switch
-    {
-        null or "outer" => HubPort.Outer,
-        "inner" => HubPort.Inner,
-        var other => throw new ArgumentException($"port: '{other}' is not outer or inner"),
-    };
 
     [AgentCommand("home2.inside", Summary = "How a body moves in the drum: place in the drum's frame, height of its centre over the floor, gap under its bounding box, "
         + "slip against the wall (m/s), outward speed, felt g beside omega^2 r, park phase and why. movedM is against the last call with mark.",
@@ -530,6 +523,11 @@ internal static partial class AgentCommands
             ["parts"] = drum.Parts.Parts.Length,
             ["docked"] = (info?.Docked.Count ?? 0) - SledControl.Views(drum).Count(s => s.IsLocked && !Docking.PortOf(s.Part).Docked),
             ["sleds"] = new JsonArray([.. SledControl.Views(drum).Select(Describe)]),
+            ["sledOrders"] = new JsonArray([.. SledControl.Work(drum).Orders.Select(o => (JsonNode)$"{o.Sled.InstanceId} to {o.Goal.Id}")]),
+            ["sledProblem"] = SledControl.Work(drum).Problem,
+            ["tableDeg"] = info == null ? null : SledControl.TableDeg(info.Part, Universe.GetElapsedSeconds()),
+            ["roadLights"] = info == null ? null : Fittings.RoadLightsOf(info).Lit,
+            ["noonDeg"] = Daylight.Cycle.NoonDeg(Universe.GetElapsedSeconds()),
             ["rcs"] = drum.FlightComputer.RCSMode.ToString(),
             ["attitudeMode"] = drum.FlightComputer.AttitudeMode.ToString(),
             ["spinTargetRpm"] = SpinControl.TargetRpm(drum),

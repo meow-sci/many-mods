@@ -91,6 +91,8 @@ public sealed class Mod
         ParkRegistry.ClearViews();
         SpinControl.Clear();
         BalanceControl.Reset();
+        Fittings.Reset();
+        Daylight.Reset();
         SledControl.Reset();
         Trace.Clear();
         PopUps.Clear();

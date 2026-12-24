@@ -587,6 +587,18 @@
       <SubPart Key="Strip-11" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Strip-12" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Strip-13" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-14" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-15" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-16" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-17" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-18" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-19" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-20" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-21" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-22" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-23" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-24" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-25" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="RoadLight-0" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="RoadLight-1" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="RoadLight-2" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>

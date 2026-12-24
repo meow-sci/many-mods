@@ -26,6 +26,9 @@ internal sealed record SledSystem(string PartId, string DesignId, double SpeedMp
 {
     public double OutermostM => Places.Max(p => p.RadiusM);
 
+    /// <summary>The angle of the spoke nearest to an angle, for a sled on the turntable.</summary>
+    public double NearestSpokeDeg(double angleDeg) => Places.Select(p => p.AngleDeg).Distinct().MinBy(a => Math.Abs(SledPath.Turn(a, angleDeg)));
+
     public SledPlace Place(string id) => Places.FirstOrDefault(p => p.Id == id)
         ?? throw new ArgumentException($"'{id}' is no place for a sled: {string.Join(", ", Places.Select(p => p.Id))}");
 
@@ -89,5 +92,5 @@ internal sealed record SledPath
     }
 
     /// <summary>From one angle to another the short way, -180 to 180.</summary>
-    private static double Turn(double from, double to) => Math.IEEERemainder(to - from, 360.0);
+    public static double Turn(double from, double to) => Math.IEEERemainder(to - from, 360.0);
 }
