@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Numerics;
 using BepuPhysics;
 using BepuUtilities;
+using Brutal.Numerics;
 using KSA;
 using MeowSci.OutOfOptions.Rovers.Physics;
 
@@ -345,6 +346,28 @@ internal sealed partial class RoverInstance
     /// the keys and keeps a set speed; a rover carried by a larger craft, or flying, leaves the craft its keys.
     /// </summary>
     public bool OnWheels;
+
+    /// <summary>
+    /// Has stood on its own wheels since its parts last changed. Unlike <see cref="OnWheels"/> no flight or reset ends it: the
+    /// driving HUD stays on by it (<see cref="DriveRules.ShowsHud"/>).
+    /// </summary>
+    public bool Stood;
+
+    /// <summary>
+    /// Speed along the rover's nose over the ground, m/s, for display. The last solved step's while the ground is near or the
+    /// rover is parked; above that nothing is solved, so the game's own velocity. Main thread, workers idle.
+    /// </summary>
+    public float ShownSpeed
+    {
+        get
+        {
+            float solved = Latest?.ForwardSpeed ?? 0;
+            if (NearGround || RigLayout is not { } layout || Vehicle.Situation.IsOnRails() || Vehicle.Parent is not Celestial) return solved;
+            var nose = Vector3.Transform(Vector3.UnitZ, layout.Frame);
+            double3 forward = new double3(nose.X, nose.Y, nose.Z).Transform(Vehicle.GetBody2Cci());
+            return (float)double3.Dot(Vehicle.GetSurfaceVelocityCci(), forward);
+        }
+    }
 
     /// <summary>What A and D do (window, saved): steer, crab or turn on the spot.</summary>
     public SteerKeys SteerKeys;

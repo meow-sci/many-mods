@@ -1315,6 +1315,9 @@ internal static partial class AgentCommands
             ["posedFrames"] = Poser.Frames,
             ["posedSubParts"] = Poser.LastWritten,
             ["posedItems"] = rover.Looks?.Items.Length,
+            // Really drawn in the last interface frame, not merely asked for.
+            ["hudShown"] = RoverHud.DrawnFor == rover,
+            ["hudSpeed"] = Round(rover.ShownSpeed, 3),
             ["hudDrawn"] = RoverHud.Drawn,
             ["hudReason"] = RoverHud.LastReason.ToString(),
             ["hudSize"] = new JsonArray(Round(RoverHud.LastSize.X, 1), Round(RoverHud.LastSize.Y, 1)),

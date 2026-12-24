@@ -463,7 +463,6 @@ internal static partial class RoverWindow
             return;
         }
         HudText.Blocked why = RoverControl.Showing is { } s && ReferenceEquals(s.Rover, rover) ? s.Why : HudText.Blocked.None;
-        RoverSnapshot? snap = rover.Latest;
         ConsoleUi.Section("Drive", first: true);
         ConsoleUi.Readout("Rover", rover.Vehicle.Id);
         bool on = rover.PowerOn;
@@ -475,7 +474,7 @@ internal static partial class RoverWindow
             "Sticky holds the speed you set with W or S. Car coasts when you release both keys. H, N and the speed bar set a target in either mode."))
             rover.DriveMode = (DriveMode)driveMode;
         ConsoleUi.Readout("Set speed", rover.Coasting ? "Coasting" : ConsoleUi.Number(rover.Keys.SetSpeed, 2, " m/s"));
-        ConsoleUi.Readout("Speed", ConsoleUi.Number(snap?.ForwardSpeed ?? 0, 2, " m/s"));
+        ConsoleUi.Readout("Speed", ConsoleUi.Number(rover.ShownSpeed, 2, " m/s"));
         float limit = rover.Keys.Limit;
         if (ConsoleUi.DragRow("Limit", "ooo-rovers-core-rovers-limit", ref limit, 0, 100, 0.05f, 2, " m/s", "0: none")) rover.Keys.Limit = MathF.Max(limit, 0);
         ConsoleUi.Hint(rover.DriveMode == DriveMode.Sticky ? "Sticky holds the speed you set with the driving keys." : "Car coasts when you release both driving keys.");
