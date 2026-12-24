@@ -3,8 +3,8 @@ type: Touchpoint Map
 description: Official asset-only parts, reusable cart gear and native ready-made vehicle declarations.
 tags: [ksa, upgrade, ooo-rovers, parts, xml]
 resource: ../../../mods/ooo-rovers/
-verified_build: 2026.12.7.6067
-verified_how: [compile, asset-checks]
+verified_build: 2026.12.16.6121
+verified_how: [compile, asset-checks, in-game]
 ---
 # Out of Alignment Rovers
 
@@ -20,3 +20,8 @@ The Baja frames `BodyEarthBaja` and `BodyMarsBaja` carry connectors with `<Flags
 `RallyLampL` and `RallyLampS` use the native `LightModule`, `PowerConsumer` with `LightSwitch`, the emissive map and a `KeyframeAnimationModule` on a `KeyframeAnimation` GLB (`Animations/`). The clip moves the still node `Head` through its animated parent `Hinge`. They sit in the stock `Lights` editor tag beside `Rovers`. `baja-lamps` tests switch, power and tilt.
 
 After a game upgrade, run the part and stage checks, then verify that the Rovers editor category appears, attachment works, each ready-made craft opens and its wheel and motor rig is detected. Check cart gear with the launch complex enabled as well.
+
+# Upgrade history
+
+* **2026.12.16.6121** (from 2026.12.7.6067, 2026-12-24): nothing to change in the pack. Parts check and stage check passed; the parts and ready-made rovers ran in
+  the game through the scenarios of ooo-rovers-core and ooo-launch-complex.
