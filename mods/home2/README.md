@@ -18,7 +18,8 @@ both faces, outside and inside.
 **Set of balls beside the kitten** puts down eight balls from foam to tungsten, and **Pop up** throws things off the floor to
 a height you choose, to watch where they land. They come down ahead of where they left: in the air
 they fly straight on, and that is a shorter way than the floor's round one. The balls survived every fall. A kitten can die
-from 23 m, and craft break from much less; the window warns you.
+from 15 m, and craft break from much less; the window warns you, for kittens only from a little over 20 m
+([known issues](docs/known-issues.md#landings-are-hard)).
 
 The **Warp** tab shows the time warp asked for, the warp reached, and what holds it back.
 

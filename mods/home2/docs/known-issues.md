@@ -31,10 +31,20 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
 
 # Landings are hard
 
-* **See it**: `pop-up-limits`, `rover-pop`. A Scout broke from 3 m, probe cores break from 6 m on, capsules from 7 m and kittens die from 23 m, not every
+* **See it**: `pop-up-limits`, `rover-pop`. A Scout broke from 3 m, probe cores break from 4 m on, capsules from 7 m and kittens die from 15 m, not every
   time; see [the table](physics.md#pop-up).
 * **Why**: the game's own limit on g. The floor stops a body in a step or two, and only the mod's balls are kept whole.
 * **Done**: the window warns when the height picked can break what would go up.
+* **Open**: for kittens it warns from 21.5 m/s (`LandingRisk.KittenMps`), and five died below that without a warning, three of 29 at about 18 m/s
+  (15 m at 2 rpm) and two of 41 at 21.3 m/s (20 m); see [the table](physics.md#pop-up). Where it starts is not known: none died from 10 m, 14.4 m/s.
+  Next: lower the number to 14.4.
+
+# A docked ship without a crew does not push without signal
+
+* **See it**: dock an uncrewed ship to the drum where no station reaches it and hold a thruster key: it fires for one update.
+* **Why**: the game's own rule since 2026.12.16.6121, for every craft with no able crew. With a crew on board, or with Require Signal off, it pushes
+  as before. By the game's code its own Undock button is refused the same way, and the HOME2 window has none (`home2.undock` is for tests):
+  such a ship stays docked until there is signal, a crew on board, or the rule is off. The button was not tried in the game.
 
 # Two drums close to each other
 

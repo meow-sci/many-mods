@@ -76,6 +76,19 @@ with a removed rover do not come back: after about ten runs with a crew, launch 
 
 # Last run
 
+2026-12-24, KSA 2026.12.16.6121, the same PC, each scenario in a fresh game, the ones that measure warp, docking, balls and held keys with no other game
+running.
+
+* All 32 scenarios ran and passed, two of them after a change to the scenario, none with a change to the mod.
+* `docked-thrusters` failed first: nobody is on board, and since this build the game lets go of a held key on such a craft without signal
+  ([known issues](known-issues.md)). It turns Require Signal off now.
+* `pop-up-limits` failed in 4 of its first 10 runs, three times on the probe core at 5 m and once on the kitten at 20 m. More falls showed that both are
+  chance, and that a kitten can die from 15 m already ([the table](physics.md#pop-up)). It asks that all live from 3 m and the kitten from 10 m now, and
+  passed 8 of 8 runs like that.
+* `balls` at 1,000x reached 1.0003 of it.
+
+## Before that
+
 2026-12-24, KSA 2026.12.7.6067, one Windows PC, no other game running, each scenario in a fresh game.
 
 * All 30 scenarios of that day ran once with `run-all.py` in 28 minutes: 29 passed, `rover-drive-axis` failed.

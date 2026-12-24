@@ -7,8 +7,8 @@ generated: { by: claude-code/opus-5.6, at: 2026-12-24T04:00:00Z }
 status: stable
 ---
 
-Game build 2026.12.7.6067. File names are in `ksa-game-assemblies/current/decomp/KSA/`. Numbers were measured in the game on
-2026-12-24 (UTC) with the harness's `low` profile at 60 frames a second, by the scenario named beside them
+Read on game build 2026.12.16.6121, whose physics files are those of 2026.12.7.6067. File names are in `ksa-game-assemblies/current/decomp/KSA/`. Numbers were measured in the game on
+2026-12-24 (UTC), on 6067 unless they say otherwise, with the harness's `low` profile at 60 frames a second, by the scenario named beside them
 ([game tests](game-tests.md)). They describe that PC, not every PC.
 
 # The gravity is real
@@ -200,19 +200,22 @@ The eight balls reached heights within 0.4 mm of each other and landed within 48
 
 **What a landing breaks.** The floor stops a body within a step or two, and the game breaks a craft at 50 g (less for a big one) and
 kills a kitten at 125 g, whatever the part is made of. A straight push comes down as fast as it went up. The same fall can go either way,
-probably by whether it ends in one step or is spread over two. At 2 rpm (`pop-up-limits`, `rover-pop`, and 30 falls each of probe, capsule and kitten):
+probably by whether it ends in one step or is spread over two. At 2 rpm (`pop-up-limits`, `rover-pop`, 30 falls each of probe, capsule and kitten on
+6067, three or four at each height, and 45 each on 6121, 15 at each of three heights):
 
 | Body | Always lived to | Sometimes broke from | Always broke from |
 |---|---|---|---|
 | Scout | 1 m, 4.4 m/s | 3 m, 7.7 m/s (one height tried) | |
 | Surveyor, Moon Buggy | 3 m, 7.7 m/s | not tried higher | |
 | Crew ship, one fall at each height | 4 m, 8.9 m/s | 5 m, 9.8 m/s: loses small parts | 30 m: in pieces |
-| Probe core | 5 m, 10 m/s | 6 m, 11 m/s | 10 m, 14.5 m/s |
+| Probe core | 3 m, 7.8 m/s | 4 m, 9 m/s (1 of 24); 5 m, 10 m/s (6 of 33) | 12 m, 16 m/s |
 | Capsule | 6 m, 11 m/s | 7 m, 12 m/s | 15 m, 18 m/s |
-| Kitten | 22 m, 22.5 m/s | 23 m, 23.1 m/s | not found: 3 of 3 lived at 35 m, 1 of 3 at 40 m |
+| Kitten | 10 m, 14.4 m/s | 15 m, 18 m/s (3 of 29); 20 m, 21.3 m/s (2 of 41); 25 of 25 lived at 18 m and 18 of 18 at 22 m | not found: 3 of 3 lived at 35 m, 1 of 3 at 40 m |
 | The mod's balls | 40 m, 32.6 m/s | never: `BallStrength` keeps what the game counts at 20 g | |
 
 The window warns above 7 m/s for craft and 21.5 m/s for kittens (`LandingRisk`), so at a slower spin only from higher up.
+The game's code for this is the same on 6067 and 6121. A stop in one full step of 1/60 s gives 50 g from 8.2 m/s and 125 g from 20.4 m/s. That is no
+lower limit: the last step of a frame can be shorter, which gives more g, and probably that killed the kittens at 18 m/s.
 
 # Limits
 

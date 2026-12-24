@@ -10,6 +10,8 @@
     {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow", "value": false}},
     {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition", "value": false}},
     {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation", "value": false}},
+    {"log": "nobody is on board either craft: since KSA 6121 the game lets go of a held key on such a craft without signal, so the rule is off here"},
+    {"call": "reflect.set", "params": {"path": "KSA.Universe.Rules.RequireSignal", "value": false}},
     {"call": "home2.launch", "save": "launch"},
     {"call": "home2.park", "params": {"enabled": true, "freeFlight": true, "walking": true}},
     {"call": "time.advance", "params": {"seconds": 2}, "timeoutMs": 120000},
@@ -73,6 +75,7 @@
     {"log": "after: on rails ${d5.drums[0].onRails}, probe ${p5.phase}, moved ${p5.movedM}, largest slip ${t.maxSlip}, rpm ${d5.drums[0].rpm}"},
     {"call": "home2.state", "save": "end"},
     {"expect": {"path": "end.startupError", "equals": null}},
-    {"expect": {"path": "end.faults", "equals": 0}}
+    {"expect": {"path": "end.faults", "equals": 0}},
+    {"call": "reflect.set", "params": {"path": "KSA.Universe.Rules.RequireSignal", "value": true}}
   ]
 }

@@ -4,7 +4,7 @@ title: home2 game touchpoints
 description: HOME2 is one big part in XML plus Harmony patches in the physics bubble that park bodies on a turning drum, teach kittens its floor and turn the camera with it; the riskiest seams are private solver methods whose order in the sub-step matters.
 tags: [ksa, upgrade, home2, vehicles, physics, kittens, camera, docking, parts, ui, lifecycle]
 resource: ../../../mods/home2/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.6, at: 2026-12-24T04:00:00Z }
 status: stable
@@ -95,7 +95,7 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 |---|---|---|---|---|---|
 | `assets/Home2.xml`, `assets/Home2Balls.xml` | `EditorTagDef`, `MeshAtlas`, `Texture`, `PbrMaterial` with emissive, `PartModel` with `RayTracing`, `MeshView`, `Collider` (`Box`, `Cylinder`, `Sphere`), `CustomMass` / `MassSpecificInertia`, `SolidSphereMass`, `Light`, `Connector`, `Control`, `CrashTolerance`; own ids `Home2_*` | xml-schema, content-id | `decomp/KSA/PartTemplate.cs`, `*ColliderTemplate.cs`, `Content/Core/*GameData.xml` | content errors at load, part missing | high |
 | `assets/Home2.xml` (inertia) | Equal transverse moments within the game's 1e-6 make the drum `Axisymmetric` | typed-call | `decomp/KSA/VehiclePropertiesEx.cs` | silent: slow and inexact spin on rails | medium |
-| `tests/game/vehicles/home2-drum/vehicle.xml` (shipped), `src/Game/Docking.cs` | `CoreCouplingA_Prefab_DockingPort1WAndrogynousA` and its connector order; `DockingPort.Docked`, `InputEvents.VehicleDockingInputBuffer`, `FlightComputer.AttitudeMode` / `RCSMode` | content-id, typed-call | `Content/Core/CoreCouplingAAssets.xml`, `decomp/KSA/DockingPort.cs` | drum does not load, or ports face the wrong way | medium |
+| `tests/game/vehicles/home2-drum/vehicle.xml` (shipped), `src/Game/Docking.cs` | `CoreCouplingA_Prefab_DockingPort1WAndrogynousA` and its connector order; `DockingPort.Docked`, `InputEvents.VehicleDockingInputBuffer`, `FlightComputer.AttitudeMode` / `RCSMode`. Since 6121 the game drops what its own buttons add to that buffer for a craft with no able crew and no signal (`CommandDelay`); ours (`home2.undock`, for tests only) adds outside such a scope and is let through | content-id, typed-call | `Content/Core/CoreCouplingAAssets.xml`, `decomp/KSA/DockingPort.cs` | drum does not load, or ports face the wrong way | medium |
 | `assets/home2-spawn.json`, `tests/game/vehicles/home2-visitor/` | `CoreCommandC_Prefab_ProbeCoreLargeA`, `CoreCommandA_Prefab_MediumCapsuleVariantA`, the stock design `Gemini7`, `ooo-rovers/Vehicles/Scout/vehicle.xml`, and the visitor's stock parts | content-id | `Content/Core/`, `defaultvehicles/` | that entry gives an error | low |
 
 ## Game windows and menus
@@ -122,4 +122,9 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 6067): no change to the mod. `PhysicsBubble`, `LadderPark`, `KittenLocomotion*`, `OrbitController` and `BepuPhysics` are
+  the same; `ConstraintSim` changed only in how it waits for a shape lock. The game now lets go of held keys on a craft with no able crew and
+  no signal, so `docked-thrusters` turns Require Signal off. `pop-up-limits` asked for heights at which a probe core or a kitten breaks now and then, by
+  game code that did not change, and asks for lower ones now. Verified: Release build, 43 math tests, `gen_drum.py check`; in game all 32 scenarios, those two after the
+  change; warp in full where it was on 6067; no fault counted and no error in the logs.
 * **2026.12.7.6067**: first version, written against this build.

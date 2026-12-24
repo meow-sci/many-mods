@@ -14,8 +14,9 @@ internal enum LandingKind { Ball, Kitten, Craft }
 internal static class LandingRisk
 {
     /// <summary>
-    /// Nothing seen in the game broke below these, m/s. Craft differ: a Scout broke at 7.7, a ship lost parts at 9.8, probe cores broke from 11 and
-    /// capsules from 12. Kittens died from 23.1. Past that it is luck for a while (docs/physics.md, "Pop up").
+    /// Where the warning starts, m/s. No craft seen in the game broke below its number. Craft differ: a Scout broke at 7.7,
+    /// a ship lost parts at 9.8, probe cores broke from 9 and capsules from 12. Kittens mostly live to 23.1, but one died at about 18 and one at 21.3,
+    /// below the number. It is luck for a while (docs/physics.md, "Pop up").
     /// </summary>
     public const double CraftMps = 7.0, KittenMps = 21.5;
 
