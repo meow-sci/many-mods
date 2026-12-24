@@ -30,7 +30,7 @@ internal sealed class RoverRecovery
 
     internal bool CanReset(RoverInstance rover) =>
         !rover.Vehicle.IsDisposed && rover.Vehicle.Parent is Celestial && rover.Rig != null
-        && (rover.NearGround || rover.Vehicle.Situation.HasTerrainContact() || _awaitingPlayer);
+        && !rover.Aloft && (rover.NearGround || rover.Vehicle.Situation.HasTerrainContact() || _awaitingPlayer);
 
     internal void Reset(RoverInstance rover, int forwardStep, int rightStep, float dropHeight, float distance)
     {
@@ -140,7 +140,7 @@ internal sealed class RoverRecovery
             if (rover.Latest is { } skipped) _lastCapturedStep = skipped.Step;
             return;
         }
-        if (_awaitingPlayer || rover.Vehicle.Parent is not Celestial body || rover.RigLayout is not { } layout
+        if (_awaitingPlayer || rover.Aloft || rover.Vehicle.Parent is not Celestial body || rover.RigLayout is not { } layout
             || rover.Latest is not { Solved: true, WheelsTouching: > 0 } snapshot || snapshot.Step == _lastCapturedStep)
             return;
         _lastCapturedStep = snapshot.Step;

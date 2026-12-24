@@ -426,7 +426,7 @@ internal static partial class AgentCommands
     // A parked craft is on rails; driving takes it off, as the drive keys will (integration.md, "Parking").
     private static void WakeUp(Vehicle vehicle)
     {
-        if (vehicle.Situation.IsOnRails()) vehicle.TakeOffRails();
+        if (vehicle.Situation.IsOnRails() || RoverSystem.Registry?.Find(vehicle) is { HeldAloft: true }) vehicle.TakeOffRails();
     }
 
     private static DriveCommand CommandFrom(JsonElement e)

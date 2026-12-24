@@ -12,7 +12,7 @@ internal sealed partial class RoverInstance
     {
         if (Rig is not { } rig || UpdateState is not { } state || state.Origin.Parent is not Celestial body
             || body != RoverDust.CameraBody || !ReferenceEquals(_body, body) || !CanSolve || !NearGround
-            || Vehicle.Situation.IsOnRails() || ProbeOffsetCcf != default || ProbeVelocityCcf != null || Recovery.AwaitingPlayer
+            || Aloft || Vehicle.Situation.IsOnRails() || ProbeOffsetCcf != default || ProbeVelocityCcf != null || Recovery.AwaitingPlayer
             || Latest is not { Solved: true } snapshot || snapshot.Step != Steps) return;
         bool fixedFrame = state.Origin.BubFrame == BubbleFrame.Ccf;
         doubleQuat toCcf = fixedFrame ? doubleQuat.Identity : body.GetCci2Ccf(state.Origin.Time);

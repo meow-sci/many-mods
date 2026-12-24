@@ -179,6 +179,39 @@ itself are in the [overview](../known-issues.md).
   limits. The harness now monitors new native update errors, immediately pauses and stops its isolated game on failure,
   and records an invalid native initializer without inserting the failed orbit. See [the 55-body inventory and evidence](terrain-bodies.md#live-results-2026-12-18).
 
+## R24. Limits of driving on a floor in orbit
+
+[Floors in orbit](integration.md#floors-in-orbit) work for the Scout, Surveyor and Moon Buggy inside HOME2. Known gaps:
+
+* **See it**: throw a rover more than about 5 m off the floor. It is left to the game until it is back within reach, and its HUD then
+  has no floor to measure speed against: it keeps the last speed on the floor (`rover-hud` in HOME2), also if the rover leaves the drum for good,
+  until it is near ground or a floor again.
+* A rover on top of another craft that is itself over 100 times its mass and rides on the drum takes that craft as its floor. Not tested.
+* At the hub, or with the drum turning so slowly that the floor pulls less than 0.05 m/s2, the rover lies on its body box with its wheels
+  through the floor, as every rover did in orbit before.
+* **Reset** does nothing there: a checkpoint is a place on a planet.
+* Each rover awake there takes 12 substeps far more often than on a pad (4), about 100 to 180 microseconds a step.
+
+**Next**: a checkpoint in the floor's own frame, then Reset can work there.
+
+## R25. A Hauler that has lost a corner can get stuck
+
+* **See it**: `functions`, "out of power while driving". Once, on 2026-12-24, the four-wheeled Hauler stood still at 0.01 m/s with W held
+  (0.77 to 1.14 in every other run), also after charging.
+* **Where it stood**: on the Moon's flat ground with its nose up. The front left wheel hung in the air, the other three turned with 0.45 to 0.96
+  slip, and the body touched something on nearly every step (3,202 contacts, then 5,545; free runs had at most 1,561). One hull-shaped solid was
+  in reach; the report does not say whether that is a boulder or the lost corner.
+* **How often**: 1 of 28 runs with floors in orbit in the core (10 of `functions`, 18 of its part without the parking and HUD steps), 0 of 26 with the
+  core before it (8 and 18). That is too few to tell the two apart. The code for floors in orbit took no step in the
+  stuck run (`aloftSteps` 0), so it is probably not the cause, but that is not proven.
+* **Next**: record what the obstacle is (`ObstacleGather.Info`) when a wheel turns and the rover does not.
+
+## R26. `functions` fails at the dragged HUD
+
+* **See it**: `functions`, "HUD drag": `h1.rovers.0.drive.hudGrip.0` is 509, above the maximum 215. It failed in every run on 2026-12-24, with floors
+  in orbit in the core and with the core before it. The runs above used `--continue-on-error` to get past it.
+* **Next**: find out whether the HUD's place or the limit is out of date. The limit was left as it is.
+
 ## R21. A saved telemetry position can carry over the temporary SETTINGS lift
 
 * **Reproduce:** open TELEM and its SETTINGS panel, quit the game while SETTINGS is expanded, then reopen TELEM and

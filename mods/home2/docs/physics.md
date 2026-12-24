@@ -1,0 +1,224 @@
+---
+type: Design Document
+title: Spin gravity, parking and time warp
+description: What the game does with a turning drum, why anything inside it held time warp to a few hundred times, how parking generalises the game's ladder parking, and the limits.
+tags: [physics, time-warp, kittens, home2]
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T04:00:00Z }
+status: stable
+---
+
+Game build 2026.12.7.6067. File names are in `ksa-game-assemblies/current/decomp/KSA/`. Numbers were measured in the game on
+2026-12-24 (UTC) with the harness's `low` profile at 60 frames a second, by the scenario named beside them
+([game tests](game-tests.md)). They describe that PC, not every PC.
+
+# The gravity is real
+
+Nothing in the mod pulls on anything. The drum is a rigid body that turns; its colliders push what lies on them round in a
+circle, and that push is what a body feels as weight: `omega^2 r`, 9.826 m/s^2 (1.00 g) at 224 m and 2 rpm. The floor moves at
+47 m/s.
+
+In the game's own solver, with the mod's parking off, a probe core on the floor felt 0.9994 g for a computed 1.0003 g, and a kitten
+0.9977 g; the probe slid by 0.7 mm (`corotate-g`).
+
+Consequences that are correct, and look odd:
+
+* Between the walls there is no gravity. A body let go halfway up, moving with the drum, flies on in a straight line and meets
+  the floor. Theory for 112 m says 8.27 s and about 40.6 m/s; 8.14 s were measured, to the first touch of a probe that has a
+  size (`free-fall-chord`). It breaks.
+* Seen from the floor, what flies straight curves.
+* A faster floor is a heavier one: walking with the spin adds weight, against it takes weight away.
+
+# What the game does with the drum
+
+**Alone, it is free.** Outside contact and atmosphere a vehicle is on rails (`Situation.Freefall`): its orbit is a Kepler orbit and its
+attitude the closed-form solution for a free rigid body (`PhysicsBubble.ApplyEulerPoinsotRotation`). For that to be exact and
+steady the drum's two transverse moments must be equal, which the game tests to a relative 1e-6
+(`VehiclePropertiesEx.cs`). So `Iyy` and `Izz` in the part are the same literal, the centre of mass is on the axis, and an open-end ring
+weighs what spokes and hub weigh so that it is also at mid length. The axial moment is the largest, as a real drum's must
+be to spin stably. After 30 days, about 425 orbits, most of them at a week a second, the spin had changed by 1e-14 rpm and the axis
+by 3e-9 degrees (`spin-on-rails`).
+
+**With company, it was not.** Two separate things in the game shorten its steps to 1/60 s, and one second of simulated time then
+costs 60 steps:
+
+1. *Bounding spheres.* Before each step, `ComputeBubbleUnconstrainedTime` asks for every pair of vehicles in the bubble how long they
+   can fly before they meet. It knows vehicles as spheres. The drum's sphere is 352 m in radius, so anything inside the
+   drum counts as touching it, even in the middle with 224 m of nothing round it.
+2. *No rest.* The game puts a body to rest against terrain or ocean, in the planet's frame. A body on the drum's
+   floor moves at 47 m/s there and never rests. The contact solver goes on for as long as they touch.
+
+There is no rule against warp. The game lowers the warp it reaches to what the solver can keep up with, so the limit is the PC.
+
+# Measured
+
+A probe core in the drum, warp reached (`warp-matrix`):
+
+| Asked for | Drum alone | Floating at the centre, game's own | Floating, with the mod | On the floor, game's own | On the floor, parked by the mod |
+|---|---|---|---|---|---|
+| 10x | 10x | 10x | 10x | 10x | 10x |
+| 100x | 100x | 100x | 100x | 100x | 100x |
+| 1,000x | 1,000x | **373x** | 1,000x | **228x** | 1,000x |
+| 10,000x | 10,000x | **382x** | 9,999x | **278x** | 9,999x |
+| a week a second | full | | | | full |
+| a century a second | full | | | | full |
+
+With the game's own physics that took 385 steps a frame (floating) and 300 contact steps a frame (on the floor), 15 to 17 ms of solver
+time each frame. Parked it is one step and 0.28 ms.
+A second run reached 353x floating and 206x on the floor with the game's own physics, and the same as above with the mod.
+
+Twelve bodies, three of them kittens, two of them touching: all parked within 5 s, 1,000x reached 996x, and a week and a century a second
+were full too, at 0.6 to 0.7 ms a frame. After all of it none had moved by more than 0.012 mm on the floor (`many-parked`).
+
+# Parking
+
+The game has the answer already, for one case. A kitten that holds still on a ladder for a second is *ladder parked*
+(`UpdateLadderParkStates`, `LadderPark.cs`): its place and attitude are frozen in the host vehicle's frame, contacts between the two
+are switched off, and after every step it is put where the host has carried it, with the host's velocity plus `omega x r`.
+Nothing is left to solve, so no step is too long.
+
+The mod does the same for any vehicle or kitten, with the turning drum as the host.
+
+| Step | Where | What |
+|---|---|---|
+| Tick | after `UpdateLadderParkStates`, once a sub-step | Measures each body against the drum's material, moves it between Awake, Resting and Parked |
+| Pair scan | instead of `ComputeBubbleUnconstrainedTime`, only in a bubble with a drum | Parked pairs never meet. A loose body is as far from the drum as from its nearest wall. All other pairs: the game's formula |
+| Contacts | before `ConstraintSim.DetectCollisions` and `Simulate` | Renews the suppressed contact pairs, which the game drops when they are not renewed; puts parked bodies back before each contact step |
+| Carry | after `FullPhysicsConstrainedStep` and `FullPhysicsUnconstrainedStep` | Writes the parked body's state from the drum's, and its orbit from that |
+
+**At rest** means `|v|^2 + |w|^2 <= 0.005` against the drum's material, for 1 s, both the game's own values. The wall
+pushes once a step, so a body it holds always carries up to one step of spin gravity as radial speed (0.09 m/s at 1 g); the
+test leaves that much out. No contact is asked for: away from the axis, only something held up can stay at rest that long.
+
+**It wakes** when a thruster or animation runs on it, something takes it off rails (`WakePatch`), the player moves the kitten, another body comes within 2 m or could within
+1 s, the drum leaves its rails or changes mass, or it leaves the drum. Before contacts come back it is written once more exactly
+with the wall, so nothing kicks it: let go after an hour at 1,000x a probe slid 0.6 mm and parked again a second later
+(`unpark-no-kick`). A probe dropped on a parked one woke it 0.4 s before they touched, and both came to rest
+(`threat-unpark`).
+
+Three things that are easy to get wrong:
+
+* The parked body's orbit must be rebuilt even when it is already at the right time (`AnalyticWrite.ForceFromKinematic`): the game has
+  just moved it along its own orbit, and its own update skips it for that reason.
+* The game ends every closed orbit's flight plan after a revolution and never steps past the end. Parked bodies get a plan
+  without an end, or they would limit warp again.
+* A pair whose suppression merely lapses counts as two craft that have just separated, which pass through each other. `Release`
+  marks it as clear, so the floor is solid at once.
+
+# Orbit height
+
+A body on the floor moves up to 47 m/s faster or slower than the drum. The orbit the game computes for it therefore dips on
+the far side by up to `4 a (omega r) / v`. If that dipped into air the game would leave rails for it. So a drum is never launched lower than the
+atmosphere plus that dip plus 50 km, and its spin is limited by its height (`Inertia.MinSafeAltitude`, `MaxRimSpeed`).
+
+# Walking
+
+To the game a kitten has ground only on terrain, up is away from the planet, and standing still is relative to the planet's
+surface. Near the drum's floor `KittenPatches` says instead: the floor is ground, up is towards the axis, still is
+moving with the floor. The game's own walking does the rest. Two of its strengths are raised, because two vehicles rub at 0.95
+where terrain gives a kitten 0.4. A kitten walked 10.4 m at 1.8 m/s, upright to 0.98, stopped and parked again (`walk`).
+`CameraPatch` turns the camera's Surface frame with the drum, or "ahead" would go round twice a minute.
+
+It also ran 14.5 m at 4.9 m/s, jumped 0.85 m and landed 4 cm aside, jumped while running and landed on its feet, and parked after each. Its
+jetpack gives 0.34 m/s^2: at 2 rpm it cannot lift off. At 0.1 rpm it flew from the floor to 25 m from the axis, upright to 0.95
+(`kitten-moves`).
+
+# Rovers
+
+The rovers of Out of Alignment Rovers are solved by ooo-rovers-core, which needs to know that a floor can move
+([its side](../../ooo-rovers-core/docs/rovers/integration.md#floors-in-orbit)). Parking is the same as for everything else.
+
+* **Standing**: wheels carry 0.99 to 1.02 of the weight at 1 g, on the same stance as on the launch pad to 2 cm (`rover-stand`, `rover-stance-earth`).
+* **Heavier with the spin, lighter against it**: a Moon Buggy at 4.7 m/s was pulled by 11.79 m/s^2 with the spin and 7.83 against it; the formula
+  says 11.83 and 7.96 (`rover-lap`).
+* **Braking**: a Moon Buggy stopped from 4.6 m/s in 2.2 m, a Scout from 1 m/s in 8 cm (`rover-brake`).
+* **Time warp**: an hour at 1,000x with four of them parked ran at 999.7x. None moved by more than 0.02 mm, and a drive command woke each without a
+  kick (`rover-park-warp`).
+
+# Saves
+
+Nothing extra is saved: a parked body is an ordinary vehicle that moves with the wall, and parks again after loading. The game rounds turning
+rates in a save to 0.0001 rad/s; the mod puts a drum's rate back to the whole hundredth of an rpm it was
+(`SpinControl.RestoreSaved`).
+
+# Flying in
+
+A ship that enters the open end along the axis at 5 m/s reaches the middle and touches nothing, with a probe parked on the floor. Asked
+for 10x it got 9.98x with one physics step a frame, and it flew on at 100x (`fly-in`). This is what the true wall distance is for: by the
+game's own test it touches the drum all the way.
+
+# Docking
+
+The hub's two ports sit on the axis, so a ship of 9.6 t adds no wobble that matters to 626,263 t (`dock-outside`, `dock-inside`):
+
+| | Turning with the drum | Not turning |
+|---|---|---|
+| Spin after docking at 0.5 m/s | 0.0000003 rpm less | 0.000015 rpm less |
+| Wobble | at most 0.008 degrees | at most 0.007 degrees |
+| Time warp docked, asked for 1,000x | 997x or more | 1,000x |
+| A probe parked on the floor | stays parked, within 0.5 mm | stays parked, within 0.7 mm |
+
+The drum stays `Axisymmetric` and on rails with the ship on it. Undocking changes the spin by 0.0000001 rpm. Docking changes the drum's
+mass, which lets what is parked go for a moment.
+
+A docked ship that pushes takes the drum off its rails and wakes what is parked. After 5 s of it the spin was the same to 0.00000002 rpm,
+the probe had moved 1.4 mm and parked again. Attitude hold fires nothing: no thruster can turn that much mass (`docked-thrusters`).
+
+# Changing the spin
+
+`SpinControl` sets the drum's turning rate, at once or evenly over some simulated seconds. The floor pulls by the new rate straight away
+(`spin-change`):
+
+* Parked things go along: from 2 to 1 rpm at once they moved by 0.004 mm, over 10 s by 0.002 mm.
+* Loose things feel the floor pull: awake through 20 s from 1 to 2 rpm a probe moved 3.5 mm and a kitten 4.1 mm, upright.
+* The probe felt 0.248 g at 1 rpm (0.250 by the formula) and 1.003 g at 2 rpm (1.000).
+* The most is what the [orbit's height](#orbit-height) allows: 50 rpm asked for at 800 km gave 6.39.
+
+# Balls
+
+Eight balls, of 3.3 kg to 2,183 kg, lie on the floor (`balls`). The game has no rolling resistance between two vehicles, and the floor is
+made of flat plates whose edges lie further out than their middles, so a ball would roll to and fro for ever. The mod adds a
+rolling friction of 0.05, about that of grass, for its own balls on the drum's floor and for nothing else (`Rolling.DefaultCoefficient`; it must be
+over 0.0218 for a ball to rest anywhere on a plate). All eight then lie still and are parked within 5 s, having moved at most 5 cm.
+
+A wooden ball pushed at a foam one of its size moved it 0.45 to 0.6 m, and both parked again. An aluminium ball of 305 kg rolled against a kitten
+stopped there; the kitten moved 2 cm.
+
+# Pop up
+
+A body pushed towards the axis flies in a straight line while the drum turns under it. Seen from the floor it curves, and it comes down
+ahead of where it left, with the spin. `PopUpMath` gives the push for a height, and the time and place of the landing; mass is
+not in it. Flown against that (`pop-up`):
+
+| Flight | Height off by | Landing place off by | Time off by |
+|---|---|---|---|
+| All eight balls to 20 m | 0.7 mm | 7 mm | 1.2 ms |
+| Steel ball to 100 m | 1.6 mm | 55 mm | 0.6 ms |
+| Wooden ball to 20 m, 5 m/s with the spin and 3 m/s along the drum | 0.3 mm | 4 mm | 0.2 ms |
+| Kitten to 20 m | 0.3 mm | 1.2 mm | 0.02 ms |
+
+The eight balls reached heights within 0.4 mm of each other and landed within 48 mm.
+
+**What a landing breaks.** The floor stops a body within a step or two, and the game breaks a craft at 50 g (less for a big one) and
+kills a kitten at 125 g, whatever the part is made of. A straight push comes down as fast as it went up. The same fall can go either way,
+probably by whether it ends in one step or is spread over two. At 2 rpm (`pop-up-limits`, `rover-pop`, and 30 falls each of probe, capsule and kitten):
+
+| Body | Always lived to | Sometimes broke from | Always broke from |
+|---|---|---|---|
+| Scout | 1 m, 4.4 m/s | 3 m, 7.7 m/s (one height tried) | |
+| Surveyor, Moon Buggy | 3 m, 7.7 m/s | not tried higher | |
+| Crew ship, one fall at each height | 4 m, 8.9 m/s | 5 m, 9.8 m/s: loses small parts | 30 m: in pieces |
+| Probe core | 5 m, 10 m/s | 6 m, 11 m/s | 10 m, 14.5 m/s |
+| Capsule | 6 m, 11 m/s | 7 m, 12 m/s | 15 m, 18 m/s |
+| Kitten | 22 m, 22.5 m/s | 23 m, 23.1 m/s | not found: 3 of 3 lived at 35 m, 1 of 3 at 40 m |
+| The mod's balls | 40 m, 32.6 m/s | never: `BallStrength` keeps what the game counts at 20 g | |
+
+The window warns above 7 m/s for craft and 21.5 m/s for kittens (`LandingRisk`), so at a slower spin only from higher up.
+
+# Limits
+
+* A loose body near a wall, or touching something, is solved in steps of 1/60 s. Warp is then what the PC can do.
+* The pair scan sees only the mod's drum as hollow, and only as four rectangles turned round the axis. The gaps between the spokes count
+  as solid for the length of a step, not for contacts.
+* A bubble holds one drum. Two drums close to each other are not handled.
+* Past 24 vehicles in one drum the spawner refuses; the game stops breaking parts off at 30.
+* No air and no wind: a real drum's air would push flying things along with it.

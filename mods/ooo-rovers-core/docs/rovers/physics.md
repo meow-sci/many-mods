@@ -670,6 +670,27 @@ one-wheeler loses at most 0.3 % (the game's own pose step). A Hauler's links swi
 and it settles toward a spin about its largest axis as any body with dampers does (15 to 21 % of its energy at 4 and
 6 rad/s).
 
+## Floors that move
+
+`Solve/FloorFrame.cs`, for a rover on the floor of a much heavier turning body (integration.md, "Floors in orbit"). The solver works in a
+frame that has, at each instant, the velocity of the floor's material at the rover's centre, `V + W x r`. With `A = W x (W x r)`:
+
+* the solver gets the host's velocities less that of the floor, the acceleration `-A`, `Up` towards the axis, and as gravity what a
+  body moving as the rover does is pressed with, so with the spin it is heavier and against it lighter;
+* its result gets the floor's velocity back. The two differ by half a step each way, `V + W x r - A last / 2` before and
+  `+ A dt / 2` less after, `last` being the step before. The game's steps are uneven (a frame ends with a short one); one length for both left a
+  standing rover 0.079 m/s off;
+* the floor's shapes stand still in the frame (their spin stays), other bodies keep their velocity less the frame's;
+* the push on the floor is taken about the floor's centre of mass, so the drum slows by what a driving rover gains.
+
+Nothing of this runs on a planet. Not modelled: the Coriolis force inside a step (0.4 m/s2 at 1 m/s, seen as 0.4 m of drift in 50 m by the
+Moon Buggy), and springs stay preloaded for the parent body's gravity.
+
+Result (`MovingFloorTests`, a 224 m drum at 2 rpm with 144 flat facets, 1/60 s, Scout, Surveyor, Moon Buggy empty and with two): mean
+load on the wheels 1.000 of the weight; centre and hubs within 1 mm of the same rover on level ground; creep under 0.4 mm in 2 s; load
+driving with and against the spin within 0.001 of `(v_floor +- v)^2 / v_floor^2`; the drum's angular momentum gains what the rover loses, within 0.2 %;
+landing from 1 and 3 m as hard as on a planet within 12 %, 7 to 19 g over 0.05 s.
+
 ## Failed steps
 
 A step fails, and the whole state is put back as it was before it (tread shear states and grip included), when:

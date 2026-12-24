@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-24
+* **Add**: the mod [home2](../mods/home2/docs/index.md), with its [touchpoint map](upgrade-ksa/mods/home2.md); [Shared code](shared-code.md) lists it as a consumer of `shared/ConsoleUi`.
+
 ## 2026-12-20
 
 * Default visual part reviews to the approximate [KSA lighting profile in Blender](part-modeling.md#showcase-renders), including perspective framing, direct sunlight and the native Hable display response. Keep native asset export and game render validation after visual approval.

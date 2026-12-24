@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-24
+* **Create**: [home2](mods/home2.md) touchpoint map; [game subsystems](game-subsystems.md) gains a physics bubble, contacts and rest row.
+
 ## 2026-12-20
 * Mapped the opt-in [AgentBridge native asset preview](mods/agent-bridge-studio.md) rendering hooks and resource layout.
 

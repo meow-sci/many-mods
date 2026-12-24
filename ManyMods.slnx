@@ -25,6 +25,12 @@
   <Folder Name="/libs/TerminalKit/tests/">
     <Project Path="libs/TerminalKit/tests/TerminalKit.Text.Tests/TerminalKit.Text.Tests.csproj" />
   </Folder>
+  <Folder Name="/home2/">
+    <Project Path="mods/home2/Home2.csproj" />
+  </Folder>
+  <Folder Name="/home2/tests/">
+    <Project Path="mods/home2/tests/Home2.Math.Tests/Home2.Math.Tests.csproj" />
+  </Folder>
   <Folder Name="/influenced/">
     <Project Path="mods/influenced/Influenced.csproj" />
   </Folder>

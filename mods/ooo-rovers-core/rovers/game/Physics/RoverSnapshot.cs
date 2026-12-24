@@ -20,6 +20,12 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
 
     public StepFallback Fallback;
 
+    /// <summary>On a floor in orbit (<see cref="RoverInstance.Aloft"/>): every speed here is against that floor.</summary>
+    public bool Aloft;
+
+    /// <summary>What pulled the rover down in this step, m/s2.</summary>
+    public float ApparentGravity;
+
     public int Substeps, WheelsTouching;
     public DriveAids ActiveAids;
 
@@ -58,6 +64,8 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
         Step = o.Step;
         Solved = o.Solved;
         Fallback = o.Fallback;
+        Aloft = o.Aloft;
+        ApparentGravity = o.ApparentGravity;
         Substeps = o.Substeps;
         WheelsTouching = o.WheelsTouching;
         ActiveAids = o.ActiveAids;

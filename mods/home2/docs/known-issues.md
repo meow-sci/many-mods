@@ -1,0 +1,48 @@
+---
+type: Known Issues
+title: Known issues
+description: Faults and gaps left open, how to see each, what was tried and the next step.
+tags: [known-issues, home2]
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T04:00:00Z }
+status: stable
+---
+
+# Things sit two centimetres aside after loading
+
+* **See it**: `save-load`. A kitten and a probe core parked on the floor are 2.3 and 2.2 cm from their places after saving and loading.
+* **Why**: the game saves attitudes to 0.0001 rad, which turns the drum by 2 cm at the floor under what lies in it.
+* **Next**: nothing planned. Saving each parked body's place in the drum would mend it.
+
+# A resting body creeps with parking off
+
+* **See it**: `warp-matrix`, the log line "crept". Under the game's own physics a probe core crept 0.45 to 0.54 m along the floor in the course of
+  the warp measurements.
+* **Why**: not looked into. Parked bodies do not (below 0.01 mm), so it only shows with **Park things at rest** off.
+
+# Rovers on the floor
+
+Scout, Surveyor and Moon Buggy stand on their wheels, drive, turn, brake, park and land from a push (`rover-*` in
+[game tests](game-tests.md)). It takes a newer [ooo-rovers-core](../../ooo-rovers-core/docs/rovers/integration.md#floors-in-orbit)
+than 1.48.0; with an older one they lie on their bodies and do not drive.
+
+* The game does not count a rover's wheels in its size. `wheelsBelow` in `assets/home2-spawn.json` is how far they hang down; a rover
+  added to the list without it starts with its wheels in the floor and is thrown up.
+* What else is open is [R24](../../ooo-rovers-core/docs/rovers/known-issues.md#r24-limits-of-driving-on-a-floor-in-orbit).
+
+# Landings are hard
+
+* **See it**: `pop-up-limits`, `rover-pop`. A Scout broke from 3 m, probe cores break from 6 m on, capsules from 7 m and kittens die from 23 m, not every
+  time; see [the table](physics.md#pop-up).
+* **Why**: the game's own limit on g. The floor stops a body in a step or two, and only the mod's balls are kept whole.
+* **Done**: the window warns when the height picked can break what would go up.
+
+# Two drums close to each other
+
+* The park state of a bubble has one drum. A second drum in the same bubble is an ordinary body to it. Not tested; launch the second
+  one with some time in between, or higher.
+
+# Not tested
+
+* Other PCs and graphics settings: every number comes from one PC at the harness's `low` profile.
+* A drum round a body other than the home body.
+* A big craft landing on the floor under its own power.

@@ -57,6 +57,14 @@ internal static class DriveRules
     public static bool WakeFromRails(bool onRails, bool inBubble, bool keysDrive, bool cruising, bool driven) =>
         onRails && inBubble && (keysDrive || cruising || driven);
 
+    /// <summary>
+    /// Whether the rover is parked rather than stepping. On a planet that is the game's flag. On a floor in orbit
+    /// (integration.md, "Floors in orbit") it is parked when the floor's craft holds it (<paramref name="held"/>), and awake,
+    /// whatever the flag says, while its steps come.
+    /// </summary>
+    public static bool OnRails(bool flagged, bool held, bool lastStepAloft, bool steppedLately) =>
+        held || (flagged && !(lastStepAloft && steppedLately));
+
     /// <summary>Real seconds since the rover's last step; a rover not stepped yet counts from when it was first seen.</summary>
     public static double SinceStep(ref double seenStepReal, double real)
     {

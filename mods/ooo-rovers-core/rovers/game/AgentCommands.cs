@@ -917,6 +917,13 @@ internal static partial class AgentCommands
             ["situation"] = vehicle.Situation.ToString(),
             ["inBubble"] = rover.UpdateState?.Bubble != null,
             ["nearGround"] = rover.NearGround,
+            // On the floor of a heavy craft that turns in orbit: speeds are against that floor.
+            ["aloft"] = rover.Aloft,
+            ["aloftSteps"] = rover.AloftSteps,
+            ["heldAloft"] = rover.HeldAloft,
+            ["parked"] = rover.OnRails,
+            ["groundSpeed"] = rover.Latest is { } last ? Round(last.Velocity.Length(), 4) : null,
+            ["apparentGravity"] = rover.Latest is { } felt ? Round(felt.ApparentGravity, 3) : null,
             ["onWheels"] = rover.OnWheels,
             ["takesKeys"] = RoverControl.Current is { } taking && taking.Rover == rover,
             ["blocked"] = RoverControl.Showing is { } showing && showing.Rover == rover ? showing.Why.ToString() : null,
@@ -1254,7 +1261,7 @@ internal static partial class AgentCommands
     private static void ResetTimes(RoverInstance rover)
     {
         rover.GroundMicrosMax = rover.ObstacleMicrosMax = rover.GroundMicrosSum = rover.ObstacleMicrosSum = 0;
-        rover.Steps = rover.Sensed = rover.SkippedFar = rover.SkippedOnRails = rover.SkippedAboveTerrain = rover.OnFloor = rover.Approaching = 0;
+        rover.Steps = rover.Sensed = rover.SkippedFar = rover.SkippedOnRails = rover.SkippedAboveTerrain = rover.OnFloor = rover.Approaching = rover.AloftSteps = 0;
         rover.MostStepSamples = rover.SlowestStepSamples = 0;
         rover.SolveMicrosMax = rover.SolveMicrosSum = rover.StepMicrosMax = rover.StepMicrosSum = 0;
         rover.Solved = rover.Fallbacks = rover.SolverFailures = rover.SolverThrows = rover.BoulderHits = rover.Pushes = rover.ChassisContacts = 0;
@@ -1437,6 +1444,37 @@ internal static partial class AgentCommands
             });
         }
         result["wheelStates"] = wheels;
+        result["stance"] = Stance(rover, snap);
+    }
+
+    /// <summary>
+    /// How the rover stands on whatever it stands on, so that a planet and a floor in orbit can be compared: height of the centre of
+    /// mass and of the hubs over the contacts, m, the least that a wheel keeps of its radius, and the load as a share of the weight.
+    /// </summary>
+    private static JsonObject? Stance(RoverInstance rover, RoverSnapshot snap)
+    {
+        if (rover.Rig is not { } rig || snap.WheelsTouching == 0) return null;
+        Vector3 up = default;
+        foreach (WheelReport w in snap.Wheels) up += w.ContactNormal * w.Load;
+        up = Vector3.Normalize(up);
+        double centre = 0, hub = 0, load = 0, least = double.MaxValue;
+        int touching = 0;
+        for (int i = 0; i < snap.Wheels.Length; i++)
+        {
+            WheelReport w = snap.Wheels[i];
+            if (!(w.TouchingSoil || w.TouchingRock)) continue;
+            touching++;
+            load += w.Load;
+            centre -= Vector3.Dot(w.ContactPoint, up);
+            double over = Vector3.Dot(w.Hub - w.ContactPoint, up);
+            hub += over;
+            least = Math.Min(least, over / rig.Wheels[i].Wheel.Radius);
+        }
+        return touching == 0 ? null : new JsonObject
+        {
+            ["wheels"] = touching, ["centre"] = Round(centre / touching, 4), ["hub"] = Round(hub / touching, 4), ["radiusKept"] = Round(least, 3),
+            ["load"] = Round(load / (rig.TotalMass * Math.Max(snap.ApparentGravity, 0.01f)), 3),
+        };
     }
 
     private static Vec3d ToCcf(VehicleUpdateState state, Vector3 phys, bool fixedFrame, Celestial body)

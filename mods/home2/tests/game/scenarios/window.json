@@ -1,0 +1,953 @@
+{
+  "name": "window",
+  "description": "Works the HOME2 window with a pointer: launches a drum, spawns and controls a kitten, puts the balls beside it, pops them up 10 m, spawns a floating probe, looks at it and deletes it, lets everything go, and changes the spin. Every press must end without an error.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "tab": "Drum",
+        "altitudeKm": 800,
+        "launchRpm": 2
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Launch",
+        "tab": "Drum"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Launch.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Launch.x}",
+        "y": "${w.controls.h2Launch.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "launch"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.floorG",
+        "equals": "1.00 g"
+      }
+    },
+    {
+      "shot": "drum",
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2SpawnControl",
+        "what": "kitten",
+        "where": "floor-mid",
+        "tab": "Inside"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2SpawnControl.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2SpawnControl.x}",
+        "y": "${w.controls.h2SpawnControl.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "spawn"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.parked",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "w.bodies.0.feltG",
+        "equals": "1.00 g"
+      }
+    },
+    {
+      "shot": "kitten",
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Balls"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Balls.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Balls.x}",
+        "y": "${w.controls.h2Balls.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "spawn"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "before"
+    },
+    {
+      "expect": {
+        "path": "before.parked",
+        "min": 9
+      }
+    },
+    {
+      "expect": {
+        "path": "before.awake",
+        "equals": 0
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Pop",
+        "popWho": "nearKitten",
+        "popHeight": 10,
+        "popSideways": 0
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Pop.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Pop.x}",
+        "y": "${w.controls.h2Pop.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "pop"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "up"
+    },
+    {
+      "expect": {
+        "path": "up.awake",
+        "min": 8
+      }
+    },
+    {
+      "shot": "popped",
+      "ui": true
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 20
+      }
+    },
+    {
+      "call": "home2.flights",
+      "save": "f"
+    },
+    {
+      "expect": {
+        "path": "f.landed",
+        "equals": 8
+      }
+    },
+    {
+      "expect": {
+        "path": "f.gone",
+        "equals": 0
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Spawn",
+        "what": "probe",
+        "where": "halfway",
+        "floating": true
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Spawn.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Spawn.x}",
+        "y": "${w.controls.h2Spawn.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "spawn"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Look"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Look.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Look.x}",
+        "y": "${w.controls.h2Look.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "bodies"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Delete"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Delete.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Delete.x}",
+        "y": "${w.controls.h2Delete.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "bodies"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Unpark"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Unpark.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Unpark.x}",
+        "y": "${w.controls.h2Unpark.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "bodies"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2SetSpin",
+        "tab": "Drum",
+        "rpm": 1.5,
+        "ramp": 0
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2SetSpin.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2SetSpin.x}",
+        "y": "${w.controls.h2SetSpin.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "spin"
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.spin",
+        "equals": "1.500 rpm"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2SetSpin",
+        "rpm": 2
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2SetSpin.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2SetSpin.x}",
+        "y": "${w.controls.h2SetSpin.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "spin"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2DrumLook"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2DrumLook.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2DrumLook.x}",
+        "y": "${w.controls.h2DrumLook.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "bodies"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "tab": "Warp"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.tab",
+        "equals": "Warp"
+      }
+    },
+    {
+      "shot": "warp",
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "tab": "Inside",
+        "visible": false
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 6
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "visible": false
+      },
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.visible",
+        "equals": false
+      }
+    },
+    {
+      "call": "home2.state",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.faults",
+        "equals": 0
+      }
+    }
+  ]
+}

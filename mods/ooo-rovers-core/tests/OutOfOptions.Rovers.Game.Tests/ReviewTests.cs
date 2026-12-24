@@ -29,6 +29,14 @@ internal static class ReviewTests
         Check.True(DriveRules.WakeFromRails(true, true, false, false, true), "a test drive takes it off rails (perf: a driven rover stayed on rails)");
         Check.True(!DriveRules.WakeFromRails(true, true, false, false, false), "nothing asked: it stays parked");
         Check.True(!DriveRules.WakeFromRails(true, false, true, false, false), "outside a bubble: not taken off rails");
+        // On a planet the game's flag alone says whether a rover is parked; on a floor in orbit its steps do.
+        foreach (bool lately in new[] { false, true })
+        {
+            Check.True(DriveRules.OnRails(true, false, false, lately) && !DriveRules.OnRails(false, false, false, lately), "planet: the game's flag");
+            Check.True(DriveRules.OnRails(false, true, true, lately) && DriveRules.OnRails(true, true, true, lately), "held to the floor: parked");
+        }
+        Check.True(!DriveRules.OnRails(true, false, true, true), "in orbit, flagged as every coasting body, but stepping: awake");
+        Check.True(DriveRules.OnRails(true, false, true, false), "in orbit, no steps any more: parked");
         // Just loaded: no step yet, saved on its wheels; the wait for a step counts from first sight, not from the start of time.
         double seen = double.NegativeInfinity;
         double since = DriveRules.SinceStep(ref seen, 1000);

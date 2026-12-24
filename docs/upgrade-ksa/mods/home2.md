@@ -1,0 +1,125 @@
+---
+type: Touchpoint Map
+title: home2 game touchpoints
+description: HOME2 is one big part in XML plus Harmony patches in the physics bubble that park bodies on a turning drum, teach kittens its floor and turn the camera with it; the riskiest seams are private solver methods whose order in the sub-step matters.
+tags: [ksa, upgrade, home2, vehicles, physics, kittens, camera, docking, parts, ui, lifecycle]
+resource: ../../../mods/home2/
+verified_build: 2026.12.7.6067
+verified_how: [compile, host-checks, in-game]
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T04:00:00Z }
+status: stable
+---
+
+# Summary
+
+HOME2 (`MeowSci.Home2`) adds a drum 448 m across that spins in orbit. It extends the game's ladder parking to anything at rest in the
+drum, so that time warp is not held back; how and why is in [physics](../../../mods/home2/docs/physics.md).
+
+Failure modes: a patch target that is gone removes every patch and logs `home2: initialization: ...`; the drum then still spins and
+carries things under the game's own physics. An exception inside a patch is counted (`home2.state`: `faults`, `lastFault`) and the
+game's own code goes on.
+
+Riskiest seam: the order of one physics sub-step in `PhysicsBubble`. If `UpdateLadderParkStates` stops coming after the rails
+decisions and before the origin moves, or a patched method becomes small enough to be inlined, nothing throws: parked bodies drift, or warp is
+held back again. The per-patch counters in `home2.state` show a patch that no longer runs.
+
+# Fast path
+
+```sh
+# from the repository root
+dotnet build mods/home2/Home2.slnx -c Release
+dotnet run -c Release --no-build --project mods/home2/tests/Home2.Math.Tests/Home2.Math.Tests.csproj
+python3 mods/home2/tools/gen_drum.py check
+
+P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
+for f in PhysicsBubble ConstraintSim LadderPark CollisionAvoidancePair PairFreeFlight PhysicsStates VehicleUpdateState \
+         KinematicStates KittenLocomotion KittenServoPrecomp LocomotionFacts PoseIntegratorCallbacks VehiclePropertiesEx \
+         InputEvents OrbitController KittenEva EVADoor DockingPort VehicleStructuralLimits OrbitLinePass Vehicle; do
+  cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
+rg -n 'UpdateLadderParkStates|UpdateOriginFrame|ComputeBubbleUnconstrainedTime' $N/PhysicsBubble.cs   # order in the sub-step
+rg -n 'ApplyLadderParkedMotion|PopulateAnalyticStatesFromKinematicStates' $N/PhysicsBubble.cs         # what AnalyticWrite copies
+
+harness/ksa-agent --mod home2 launch --build
+for s in corotate-g unpark-no-kick threat-unpark many-parked walk window; do harness/ksa-agent --mod home2 run $s; done
+harness/ksa-agent --mod home2 run warp-matrix     # on a fresh launch
+```
+
+# Touchpoints
+
+Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-assemblies/current/`.
+
+## Vehicle solvers and workers
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Game/ParkPatches.cs:AfterRailsDecisions` | `PhysicsBubble.UpdateLadderParkStates(double time)` (argument by name): once a sub-step, after the rails decisions, before `UpdateOriginFrame` | harmony-postfix | `decomp/KSA/PhysicsBubble.cs` (`FullPhysicsStepUntil`) | patch-install; silent-inert when inlined or moved | high |
+| `src/Game/ParkPatches.cs:PairScan` | `PhysicsBubble.ComputeBubbleUnconstrainedTime(double contactDt, out bool anyPairNearContact)`: replaced in a bubble with a drum, so any new rule in it is missed there | harmony-prefix | `decomp/KSA/PhysicsBubble.cs`, `PairFreeFlight.cs` | patch-install; silent: warp held back, or steps too long | high |
+| `src/Game/ParkPatches.cs:_accelBound` | `PhysicsBubble.ComputeAccelBound(VehicleUpdateState, out UniverseTime?)`, private static | reflection-string | `decomp/KSA/PhysicsBubble.cs` | patch-install | high |
+| `src/Game/ParkPatches.cs:StatesOf` | `PhysicsBubble._vehicleStates` as `List<VehicleUpdateState>` | reflection-string | `decomp/KSA/PhysicsBubble.cs` | patch-install (type initializer) | high |
+| `src/Game/ParkPatches.cs:BeforeDetectCollisions`, `BeforeSimulate` | `ConstraintSim.DetectCollisions(double)`, `ConstraintSim.Simulate(double, ref readonly SimStep simStep)` (argument by name); `HandleToState`, `Simulation.Bodies`. ooo-rovers-core prefixes `Simulate` too | harmony-prefix | `decomp/KSA/ConstraintSim.cs` | patch-install; silent: parked bodies sag or collide | high |
+| `src/Game/ParkPatches.cs:AfterConstrainedStep`, `BeforeUnconstrainedStep`, `AfterUnconstrainedStep` | `PhysicsBubble.FullPhysicsConstrainedStep` (postfix), `FullPhysicsUnconstrainedStep` (prefix and postfix; `ref SimStep subStep` by name) | harmony-prefix, harmony-postfix | `decomp/KSA/PhysicsBubble.cs` | patch-install; silent drift | high |
+| `src/Game/ParkPatches.cs:Suppress`, `Release` | `CollisionAvoidancePair.Link`, `SuppressAllContacts`, `Exonerated`, `OverlapThisStep`, `VehicleUpdateState.LadderSuppressionPair`, as `RefreshLadderContactSuppression` and `EndCollisionAvoidancePass` use them | typed-call | `decomp/KSA/CollisionAvoidancePair.cs`, `PhysicsBubble.cs` | compile; silent: bodies sink into the floor when let go | high |
+| `src/Game/ParkPatches.cs:Block` | The game's own wake tests: `FlightComputerOutput.AnyActuatorCommanded`, `AnyActuatorActive`, `KeyframeAnimationModule.AnyAnimating`, `ManualControlInputs`, `LadderWorkerInputs.PendingAttach`, `LocomotionState.Mode` | typed-call | `decomp/KSA/PhysicsBubble.cs` (`KittenWantsWake`) | compile; a new wake reason is missed | medium |
+| `src/Game/AnalyticWrite.cs` | `LadderPark.FreezeOffset` / `ApplyOffset`; a copy of `ApplyLadderParkedMotion` and of `PopulateAnalyticStatesFromKinematicStates` without its time guard; `SetCurrentOrbit`, `CurrentFlightPlan.ExpiryGameTime`, `CurrentPatch.EndTime`, `UpdateData.NewBody2Cce` / `NewBodyRates` | typed-call | `decomp/KSA/LadderPark.cs`, `PhysicsBubble.cs`, `VehicleUpdateState.cs` | compile; silent: bodies fly off on their own orbit under warp | high |
+| `src/Game/BallStrength.cs`; `src/Math/LandingRisk.cs` holds landing speeds measured under the same limits (50 g, a kitten 125 g) | `PhysicsBubble.DetectStructuralFailure(VehicleUpdateState vehicleState, SimStep)` (argument by name), `PeakGLoad`, set to at most 20 g for a ball | harmony-prefix | `decomp/KSA/PhysicsBubble.cs`, `VehicleStructuralLimits.cs` | patch-install; balls break on landing, the window warns too early or too late (`pop-up-limits`) | medium |
+| `src/Game/BallRolling.cs`, `KittenPatches.cs:BeforeSimulate` | Bepu bodies of the simulation: `Pose`, `Velocity`, `LocalInertia`, `Constraints.Count`, `Solver.SubstepCount` | typed-call | `decomp/BepuPhysics*`, `KSA/ConstraintSim.cs` | compile | medium |
+| `src/Game/SimPoint.cs:AfterLoad` | `Universe.DeserializeSave`: finds a loaded game's drums and gives them their rate back before the first step | harmony-postfix | `decomp/KSA/Universe.cs` | patch-install; silent: spin a little off after loading, kittens lean | medium |
+| `src/Game/SimPoint.cs` | `InputEvents.ApplyInputEvents()`: no solver runs then; the only place vehicles are made or changed | harmony-postfix | `decomp/KSA/InputEvents.cs`, `Program.cs` (`PrepareFrame`) | patch-install; races if it moves in the frame | high |
+| `src/Game/WakePatch.cs` | `Vehicle.TakeOffRails()`, which other mods call to wake a craft | harmony-postfix | `decomp/KSA/Vehicle.cs` | patch-install; silent if inlined: a parked rover does not wake (`rover-park-warp`) | medium |
+| `src/Game/InsideSpawner.cs:WorkerOf` | `Vehicle._threadWorkerUpdateState` | reflection-string | `decomp/KSA/Vehicle.cs` | patch-install (type initializer) | high |
+| `src/Game/DrumSpawner.cs`, `InsideSpawner.cs`, `Designs.cs` | `Vehicle.CreateVehicle`, `AddToBubble`, `UpdateFromAnalytic`, `SetFlightPlan`, `Orbit.Create`, `OrbitData` (its third number is a radius), `VehicleSaves.VehicleSerializer`, `PartTree.Deserialize`, `ApplyTankAssignments`, `DefaultVehicleSaves.FindSave` | typed-call | `decomp/KSA/Vehicle.cs`, `OrbitData.cs`, `UncompressedVehicleSave.cs` | compile; body in the wrong place | medium |
+| `src/Game/SpinControl.cs` | `Vehicle.Teleport(orbit, body2Cce, bodyRates)`, `KinematicStates.AngularVelocityPhys`; restores rates that `KinematicStateData` rounds to 0.0001 rad/s | typed-call | `decomp/KSA/Vehicle.cs`, `KinematicStateData.cs` | compile; spin a little off after loading | medium |
+| `src/Ui/Status.cs`, `src/Game/WarpMeter.cs` | `PhysicsBubble.FrameStepDetail` (`PhysicsBubbleStepDetail`, `PhysicsStepLimit`), `Universe.GetSimulationSpeed` / `GetElapsedSeconds`; the second it waits after a change is how long the game takes to raise its pace (`GetJobSimStep`, `_achievedSpeedFraction`) | typed-call | `decomp/KSA/PhysicsBubbleStepDetail.cs`, `Universe.cs` | compile; wrong "Held back by" | low |
+| `src/Ui/WindowActions.cs:Remove` | `InputEvents.VehicleDestroyBuffer`, `VehicleDestroyData` | typed-call | `decomp/KSA/InputEvents.cs` | compile | low |
+
+## IVA seats and kittens
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Game/KittenPatches.cs:AfterFacts` | `PhysicsBubble.BuildKittenLocomotionFacts(VehicleUpdateState vehicleState, ConstraintSim? constraintSim, ...)`: `TerrainContact`, `UpDirPhys`, `GroundNormalPhys`, speeds, alignments, gravity of `LocomotionFacts` | harmony-postfix | `decomp/KSA/PhysicsBubble.cs`, `KittenLocomotion.cs` | patch-install; silent: kittens tumble or do not walk | high |
+| `src/Game/KittenPatches.cs:BeforeAdvance`, `AfterAdvance` | `PhysicsBubble.AdvanceKittenLocomotion(..., double deltaTime)`; `LocomotionState.UprightDirPhys` / `FacingDirPhys`, `KittenServoImpulseBudget` | harmony-prefix, harmony-postfix | `decomp/KSA/PhysicsBubble.cs` | patch-install; silent: weak legs | high |
+| `src/Game/KittenPatches.cs:BeforeSimulate` | Fields of `KittenServoPrecomp`, limits from `KittenLocomotionTuning` (`TractionFrictionCoeff`, `AngularImpulseBudget`) | typed-call | `decomp/KSA/KittenServoPrecomp.cs`, `PoseIntegratorCallbacks.cs`, `KittenLocomotionTuning.cs` | compile; walks slowly or leans | medium |
+| `src/Game/InsideSpawner.cs:CreateKitten` | A copy of `EVADoor.CreateKittenEva`: part `KittenBackPackPart`, private `PartTree.RecreateResourceManagers`, `Universe.KittenRoster`, `KittenRosterEntryData.StartMission` | reflection-string, content-id | `decomp/KSA/EVADoor.cs`, `PartTree.cs`, `KittenRoster.cs` | error in the window; a kitten with no air | medium |
+
+## Cameras
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Game/CameraPatch.cs` | `OrbitController.GetFrame2Ecl(IFollowable focused, CameraReferenceFrame referenceFrame)`: only for `Surface`, low over the drum's floor | harmony-postfix | `decomp/KSA/OrbitController.cs` | patch-install; the view turns under a walking kitten | medium |
+| `src/Ui/WindowActions.cs:Follow` | `Vehicle.OrbitView` (`ReferenceFrame`, `Azimuth`, `Elevation`, `DistancePower`), `SetCameraMode`, `BaseCamera.SetFollow` | typed-call | `decomp/KSA/OrbitView.cs`, `Camera.cs` | compile; odd view | low |
+| `src/Game/PathLines.cs` | `CelestialSystem.OnPreRender(IViewport inViewport)`, `OrbitLinePass.AddLineVertices` / `AddLineEnd`, `Vehicle.GetMatrixAsmb2Ego` | harmony-postfix | `decomp/KSA/CelestialSystem.cs`, `OrbitLinePass.cs` | patch-install; no paths drawn | medium |
+
+## Part content and inheritance
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `assets/Home2.xml`, `assets/Home2Balls.xml` | `EditorTagDef`, `MeshAtlas`, `Texture`, `PbrMaterial` with emissive, `PartModel` with `RayTracing`, `MeshView`, `Collider` (`Box`, `Cylinder`, `Sphere`), `CustomMass` / `MassSpecificInertia`, `SolidSphereMass`, `Light`, `Connector`, `Control`, `CrashTolerance`; own ids `Home2_*` | xml-schema, content-id | `decomp/KSA/PartTemplate.cs`, `*ColliderTemplate.cs`, `Content/Core/*GameData.xml` | content errors at load, part missing | high |
+| `assets/Home2.xml` (inertia) | Equal transverse moments within the game's 1e-6 make the drum `Axisymmetric` | typed-call | `decomp/KSA/VehiclePropertiesEx.cs` | silent: slow and inexact spin on rails | medium |
+| `tests/game/vehicles/home2-drum/vehicle.xml` (shipped), `src/Game/Docking.cs` | `CoreCouplingA_Prefab_DockingPort1WAndrogynousA` and its connector order; `DockingPort.Docked`, `InputEvents.VehicleDockingInputBuffer`, `FlightComputer.AttitudeMode` / `RCSMode` | content-id, typed-call | `Content/Core/CoreCouplingAAssets.xml`, `decomp/KSA/DockingPort.cs` | drum does not load, or ports face the wrong way | medium |
+| `assets/home2-spawn.json`, `tests/game/vehicles/home2-visitor/` | `CoreCommandC_Prefab_ProbeCoreLargeA`, `CoreCommandA_Prefab_MediumCapsuleVariantA`, the stock design `Gemini7`, `ooo-rovers/Vehicles/Scout/vehicle.xml`, and the visitor's stock parts | content-id | `Content/Core/`, `defaultvehicles/` | that entry gives an error | low |
+
+## Game windows and menus
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `src/Ui/Home2Window*.cs` | `ConsoleStyle`, `ConsoleWidgets` through [shared ConsoleUi](shared.md); an ImGui table inside a child | imgui | `decomp/KSA/ConsoleStyle.cs`, `ConsoleWidgets.cs` | compile, wrong-draw | low |
+| `src/Mod.cs` | `[StarMapAllModsLoaded]`, `[StarMapAfterGui]`, `[StarMapUnload]`, `IModMenuService.AddModMenuItem` | lifecycle | StarMap 0.5 | silent-inert | medium |
+
+# Watch signals
+
+* Changelog words: ladder, EVA, locomotion, bubble, collision, warp, sub-step, on rails, docking, inertia, camera frame.
+* `PhysicsBubble.cs`, `ConstraintSim.cs`, `LadderPark.cs`, `PairFreeFlight.cs`, `KittenLocomotion*.cs`, `KittenServoPrecomp.cs`,
+  `OrbitController.cs`, `BepuPhysics*`.
+* If the game learns to put vehicles at rest on vehicles, most of `ParkPatches` can go: run `warp-matrix` and look at the rows
+  measured with parking off (`c`) and with the game's own pair test (`bStock`).
+
+# In-game acceptance
+
+* `spin-on-rails`, `corotate-g`, `many-parked`, `unpark-no-kick`, `threat-unpark`, `unpark-triggers`, `walk`, `save-load`, `spawn-places`, `window` pass,
+  `warp-matrix` on a fresh launch, and `home2.state` shows every patch counter above 0.
+* So do `spin-change`, `dock-outside`, `dock-inside`, `docked-thrusters`, `fly-in`, `kitten-moves`, `balls`, `pop-up`, `pop-up-limits` and, with Out of
+  Alignment Rovers, the `rover-*` ones: `python mods/home2/tests/game/run-all.py` runs [all of them](../../../mods/home2/docs/game-tests.md).
+
+# Upgrade history
+
+* **2026.12.7.6067**: first version, written against this build.

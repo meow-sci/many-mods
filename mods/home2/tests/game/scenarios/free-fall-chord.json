@@ -1,0 +1,27 @@
+{
+  "name": "free-fall-chord",
+  "description": "Let go at half radius, moving with the drum: flies straight on and meets the floor after 8.27 s, at 40 m/s, which breaks it. Parking off. About 15 seconds.",
+  "steps": [
+    {"call": "time.set", "params": {"speed": 1}},
+    {"call": "ui.set", "params": {"visible": false}},
+    {"call": "bridge.pacing", "params": {"fps": 60, "idleFps": 0}},
+    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow", "value": false}},
+    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost", "value": false}},
+    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow", "value": false}},
+    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition", "value": false}},
+    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation", "value": false}},
+    {"call": "home2.launch", "save": "launch"},
+    {"call": "home2.park", "params": {"enabled": false, "freeFlight": true, "walking": true}},
+    {"call": "time.advance", "params": {"seconds": 2}, "timeoutMs": 60000},
+    {"call": "home2.spawn", "params": {"what": "probe", "where": "halfway"}, "save": "probe"},
+    {"call": "home2.trace", "params": {"id": "${probe.id}", "seconds": 12}},
+    {"call": "time.advance", "params": {"seconds": 12.2}, "timeoutMs": 60000},
+    {"call": "home2.trace", "params": {"id": "${probe.id}"}, "save": "t"},
+    {"log": "started ${t.startedAt}, touched ${t.touchedAt} (after ${t.touchedAfter} s), broken ${t.goneAt}; at the end gap ${t.minGap}, slip ${t.maxSlip}"},
+    {"expect": {"path": "t.touchedAfter", "min": 7.97, "max": 8.57}},
+    {"call": "home2.state", "save": "end"},
+    {"expect": {"path": "end.startupError", "equals": null}},
+    {"expect": {"path": "end.faults", "equals": 0}},
+    {"call": "home2.park", "params": {"enabled": true}}
+  ]
+}

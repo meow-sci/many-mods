@@ -1,0 +1,9 @@
+// home2's layer of the harness configuration (harness/docs/HARNESS.md, "Adopting the harness in a mod"). It is merged over
+// harness/ksa-agent.json when the mod is selected: ksa-agent --mod home2 <command>, or any command run inside mods/home2/.
+// Relative paths are relative to this folder. Bridge commands: src/AgentCommands.cs.
+{
+  "mods": [
+    { "id": "home2", "solution": "Home2.slnx" }
+  ],
+  "vehicles": ["tests/game/vehicles"]
+}

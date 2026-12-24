@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="home2-drum" ActiveSequence="0">
+  <RootPartRef InstanceOf="Home2_Prefab_Drum" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <PartConnectorRef Index="0" ConnectedLocalInstanceId="100" />
+    <PartConnectorRef Index="1" ConnectedLocalInstanceId="200" />
+    <SubPartRef InstanceOf="Home2_Subpart_Shell" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_SpokeEnd" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_OpenRing" LocalInstanceId="4" Stage="0" />
+    <PartRef InstanceOf="CoreCouplingA_Prefab_DockingPort1WAndrogynousA" LocalInstanceId="100" Stage="0">
+      <Transform>
+        <Position X="-140.3014" Y="0" Z="0" />
+        <Rotation X="0" Y="0" Z="3.141593" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="1" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBWindowFrameA" LocalInstanceId="101" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBPlateRearA" LocalInstanceId="102" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBPlateFrontA" LocalInstanceId="103" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="104" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="105" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="106" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHingeCapA" LocalInstanceId="107" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleB" LocalInstanceId="108" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleA" LocalInstanceId="109" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleA" LocalInstanceId="110" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBGlassA" LocalInstanceId="111" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="112" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="113" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="114" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="115" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="116" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="117" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="118" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="119" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="120" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="121" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="122" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="123" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="124" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="125" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="126" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_AlignmentSocketA" LocalInstanceId="127" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_AlignmentSocketA" LocalInstanceId="128" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BaseA" LocalInstanceId="129" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="130" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="131" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="132" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="133" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="134" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="135" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="136" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="137" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="138" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="139" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="140" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="141" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="142" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="143" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="144" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="145" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="146" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="147" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuideRingA" LocalInstanceId="148" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_InteriorTunnelA" LocalInstanceId="149" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="150" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="151" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="152" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="153" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="154" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="155" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="156" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="157" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="158" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="159" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="160" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="161" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="162" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="163" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="164" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="165" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="166" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="167" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="168" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="169" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="170" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="171" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="172" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="173" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreCouplingA_Prefab_DockingPort1WAndrogynousA" LocalInstanceId="200" Stage="0">
+      <Transform>
+        <Position X="-127.6986" Y="0" Z="0" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="1" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBWindowFrameA" LocalInstanceId="201" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBPlateRearA" LocalInstanceId="202" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBPlateFrontA" LocalInstanceId="203" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="204" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="205" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBLockingLugA" LocalInstanceId="206" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHingeCapA" LocalInstanceId="207" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleB" LocalInstanceId="208" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleA" LocalInstanceId="209" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBHandleA" LocalInstanceId="210" Stage="0" />
+      <SubPartRef InstanceOf="CorePassageA_Subpart_HatchBGlassA" LocalInstanceId="211" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="212" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="213" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="214" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="215" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="216" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorMergedA" LocalInstanceId="217" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="218" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="219" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="220" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="221" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="222" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPlatformA" LocalInstanceId="223" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="224" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="225" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ActuatorPointA" LocalInstanceId="226" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_AlignmentSocketA" LocalInstanceId="227" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_AlignmentSocketA" LocalInstanceId="228" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BaseA" LocalInstanceId="229" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="230" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="231" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseA" LocalInstanceId="232" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="233" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="234" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperBaseRubberA" LocalInstanceId="235" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="236" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="237" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_BumperFootA" LocalInstanceId="238" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="239" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="240" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawFingerA" LocalInstanceId="241" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="242" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="243" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_ClawMiddleA" LocalInstanceId="244" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="245" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="246" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuidePetalA" LocalInstanceId="247" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_GuideRingA" LocalInstanceId="248" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_InteriorTunnelA" LocalInstanceId="249" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="250" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="251" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="252" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="253" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="254" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="255" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="256" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="257" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="258" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="259" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="260" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="261" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="262" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="263" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="264" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="265" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="266" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchA" LocalInstanceId="267" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="268" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="269" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="270" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="271" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="272" Stage="0" />
+      <SubPartRef InstanceOf="CoreCouplingA_Subpart_LatchHousingA" LocalInstanceId="273" Stage="0" />
+    </PartRef>
+  </RootPartRef>
+</VehicleSaveData>

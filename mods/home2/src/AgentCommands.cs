@@ -1,0 +1,472 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Brutal.Numerics;
+using KSA;
+using MeowSci.Home2.Core;
+using MeowSci.Home2.Game;
+
+namespace MeowSci.Home2;
+
+// [AgentCommand] is the harness's source-shared attribute (harness/sdk/AgentHooks.props): the mod references no harness.
+// The harness calls these on the main thread at the simulation point, where vehicles may be created and changed. Without a
+// harness they are never called.
+
+/// <summary>What a test run can ask and tell HOME2.</summary>
+internal static partial class AgentCommands
+{
+    private static readonly Dictionary<Vehicle, (double3 Axis, double Rpm)> DrumMarks = [];
+    private static readonly Dictionary<string, Vec3> BodyMarks = [];
+
+    [AgentCommand("home2.state", Summary = "The mod's state: startup error, how often each patch ran, faults, settings, warp, and per drum its spin, "
+        + "nutation, inertia type, mass, situation, bubble and how many bodies are parked, resting and awake. axisMovedDeg and rpmChange are "
+        + "against the last call with mark.",
+        Params = ["mark:bool - remember each drum's axis and rpm now", "resetHits:bool - set the patch counters to 0"])]
+    internal static string State(string parameters)
+    {
+        using var p = Parse(parameters);
+        if (Flag(p.RootElement, "resetHits") == true)
+            Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.DrumTurned = Hits.Followed = Hits.Rewritten = 0;
+        bool mark = Flag(p.RootElement, "mark") == true;
+        DrumIndex.Refresh();
+        var drums = new JsonArray();
+        foreach (Vehicle drum in DrumIndex.Vehicles.OrderBy(v => v.Id, StringComparer.Ordinal)) drums.Add(Describe(drum, mark));
+        return new JsonObject
+        {
+            ["startupError"] = Mod.StartupError,
+            ["faults"] = Hits.Faults,
+            ["lastFault"] = Hits.LastFault,
+            ["patches"] = new JsonObject
+            {
+                ["simPoint"] = Hits.SimPoint,
+                ["parkTick"] = Hits.ParkTick,
+                ["pairScan"] = Hits.PairScan,
+                ["detectCollisions"] = Hits.DetectCollisions,
+                ["simulate"] = Hits.Simulate,
+                ["constrainedStep"] = Hits.ConstrainedStep,
+                ["unconstrainedStep"] = Hits.UnconstrainedStep,
+                ["kittenFacts"] = Hits.KittenFacts,
+                ["kittenStep"] = Hits.KittenStep,
+                ["kittenServo"] = Hits.KittenServo,
+                ["cameraFrame"] = Hits.CameraFrame,
+                ["wokenInStep"] = Hits.WokenInStep,
+                ["drumTurned"] = Hits.DrumTurned,
+                ["bodiesFollowed"] = Hits.Followed,
+                ["bodiesRewritten"] = Hits.Rewritten,
+            },
+            ["settings"] = Settings(),
+            ["time"] = Universe.GetElapsedSeconds(),
+            ["speed"] = Universe.GetSimulationSpeed(),
+            ["drums"] = drums,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("home2.launch", Summary = "Puts a turning drum into a circular orbit without the editor, its axis along the orbit's normal, and takes control of it.",
+        Params = ["body:string - default: the home body", "altitudeKm:number - default 800; raised to the lowest safe one", "rpm:number - default 2"])]
+    internal static string Launch(string parameters)
+    {
+        using var p = Parse(parameters);
+        DrumSpawner.Launched launched = DrumSpawner.Launch(Text(p.RootElement, "body"), Number(p.RootElement, "altitudeKm") ?? DrumSpawner.DefaultAltitudeKm,
+            Number(p.RootElement, "rpm") ?? Mod.Dims?.NominalRpm ?? 0.0);
+        return new JsonObject
+        {
+            ["id"] = launched.Drum.Id,
+            ["altitudeKm"] = launched.AltitudeM / 1000.0,
+            ["safeAltitudeKm"] = launched.SafeAltitudeM / 1000.0,
+            ["clamped"] = launched.Clamped,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("home2.places", Summary = "What home2-spawn.json offers: the things home2.spawn can make and the places it can put them.")]
+    internal static string Places(string parameters)
+    {
+        SpawnList list = Mod.Spawns ?? throw new InvalidOperationException("the mod did not start");
+        return new JsonObject
+        {
+            ["what"] = new JsonArray(list.Items.Select(i => (JsonNode)new JsonObject { ["id"] = i.Id, ["label"] = i.Label, ["kind"] = i.Kind.ToString() }).ToArray()),
+            ["where"] = new JsonArray(list.Anchors.Select(a => (JsonNode)new JsonObject { ["id"] = a.Id, ["label"] = a.Label }).ToArray()),
+        }.ToJsonString();
+    }
+
+    [AgentCommand("home2.spawn", Summary = "Puts a kitten or a craft into the drum or at its ends, upright towards the axis. home2.places lists what and where. "
+        + "When the place is taken it goes to the nearest free one along the axis.",
+        Params = ["what:string - default probe", "where:string - default floor-mid", "x:number - along the axis, m, instead of the place's",
+            "radius:number - of its centre, m, instead of the place's", "angleDeg:number - instead of the place's; 0 is the middle of a floor facet",
+            "headingDeg:number - turned about its up axis: a rover looks with the spin at 0 (default), at the open end at 90, against the spin at 180",
+            "motion:string - corotate or inertial, instead of the place's", "exact:bool - put it there even if something is in the way",
+            "control:bool - take control of it", "drum:string - vehicle id, default the first drum"])]
+    internal static string Spawn(string parameters)
+    {
+        using var p = Parse(parameters);
+        JsonElement e = p.RootElement;
+        SpawnList list = Mod.Spawns ?? throw new InvalidOperationException("the mod did not start");
+        Vehicle drum = FindDrum(Text(e, "drum"));
+        SpawnAnchor place = list.Anchor(Text(e, "where") ?? "floor-mid");
+        place = place with
+        {
+            X = Number(e, "x") ?? place.X,
+            Radius = Number(e, "radius") ?? place.Radius,
+            AngleDeg = Number(e, "angleDeg") ?? place.AngleDeg,
+            HeadingDeg = Number(e, "headingDeg") ?? place.HeadingDeg,
+            Corotate = Text(e, "motion") switch
+            {
+                null => place.Corotate,
+                "corotate" => true,
+                "inertial" => false,
+                var other => throw new ArgumentException($"motion: '{other}' is not corotate or inertial"),
+            },
+        };
+        Vehicle made = InsideSpawner.Spawn(drum, list.Item(Text(e, "what") ?? "probe"), place, keepClear: Flag(e, "exact") != true);
+        if (Flag(e, "control") == true)
+        {
+            Program.ControlledVehicle = made;
+            Program.MainViewport.BaseCamera.SetFollow(made, tidalLocking: false, changeControl: true, alert: false);
+        }
+        return new JsonObject { ["id"] = made.Id, ["drum"] = drum.Id, ["inside"] = Describe(Readout.Of(made, drum)) }.ToJsonString();
+    }
+
+    [AgentCommand("home2.spin", Summary = "Changes how fast the drum turns, at once or evenly over some simulated seconds. Never faster than keeps the orbits of "
+        + "parked bodies out of the air at its height.",
+        Params = ["rpm:number! - a negative one turns the other way", "ramp:number - simulated seconds, default 0", "drum:string - default the first drum"])]
+    internal static string Spin(string parameters)
+    {
+        using var p = Parse(parameters);
+        Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
+        SpinChange change = SpinControl.SetNow(drum, Number(p.RootElement, "rpm") ?? throw new ArgumentException("rpm is required"), Number(p.RootElement, "ramp") ?? 0.0);
+        return new JsonObject { ["drum"] = drum.Id, ["fromRpm"] = change.FromRpm, ["rpm"] = change.Rpm, ["maxRpm"] = change.MaxRpm, ["clamped"] = change.Clamped }.ToJsonString();
+    }
+
+    [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing one of the hub's, closing in on it. Docking is the game's own.",
+        Params = ["id:string - vehicle id of a ship that is at the drum", "design:string - or make one from this saved or shipped design",
+            "port:string - outer (default) or inner", "distance:number - between the ports, m, default 30", "speed:number - m/s, default 0.5",
+            "matchSpin:bool - turning with the drum, default true", "control:bool - take control of the ship", "drum:string - default the first drum"])]
+    internal static string Approach(string parameters)
+    {
+        using var p = Parse(parameters);
+        JsonElement e = p.RootElement;
+        Vehicle drum = FindDrum(Text(e, "drum"));
+        HubPort port = PortName(e);
+        Vehicle ship = Text(e, "id") is { } id ? FindVehicle(id)
+            : InsideSpawner.Spawn(drum, new SpawnItem("ship", "Ship", SpawnKind.Design, Text(e, "design") ?? throw new ArgumentException("id or design is required"), new Vec3(1, 0, 0)),
+                new SpawnAnchor("approach", "Approach", port == HubPort.Outer ? -180 : 0, 0, 0, Corotate: false), keepClear: false);
+        Docking.Approach(drum, ship, port, Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5, Flag(e, "matchSpin") ?? true);
+        if (Flag(e, "control") == true)
+        {
+            Program.ControlledVehicle = ship;
+            Program.MainViewport.BaseCamera.SetFollow(ship, tidalLocking: false, changeControl: true, alert: false);
+        }
+        return new JsonObject { ["id"] = ship.Id, ["drum"] = drum.Id, ["mass"] = (double)ship.GetPhysicsStates().Props.TotalMass, ["inside"] = Describe(Readout.Of(ship, drum)) }.ToJsonString();
+    }
+
+    [AgentCommand("home2.undock", Summary = "Lets the ship at one of the hub's ports go, as the port's own menu does.",
+        Params = ["port:string - outer (default) or inner", "drum:string - default the first drum"])]
+    internal static string Undock(string parameters)
+    {
+        using var p = Parse(parameters);
+        Docking.Undock(FindDrum(Text(p.RootElement, "drum")), PortName(p.RootElement));
+        return """{"ok":true}""";
+    }
+
+    private static HubPort PortName(JsonElement p) => Text(p, "port") switch
+    {
+        null or "outer" => HubPort.Outer,
+        "inner" => HubPort.Inner,
+        var other => throw new ArgumentException($"port: '{other}' is not outer or inner"),
+    };
+
+    [AgentCommand("home2.inside", Summary = "How a body moves in the drum: place in the drum's frame, height of its centre over the floor, gap under its bounding box, "
+        + "slip against the wall (m/s), outward speed, felt g beside omega^2 r, park phase and why. movedM is against the last call with mark.",
+        Params = ["id:string! - vehicle id", "mark:bool - remember its place now", "drum:string - default the first drum"])]
+    internal static string Inside(string parameters)
+    {
+        using var p = Parse(parameters);
+        Vehicle body = FindVehicle(Text(p.RootElement, "id") ?? throw new ArgumentException("id is required"));
+        Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
+        Readout r = Readout.Of(body, drum);
+        JsonObject json = Describe(r);
+        if (Flag(p.RootElement, "mark") == true) BodyMarks[body.Id] = r.Position;
+        json["movedM"] = BodyMarks.TryGetValue(body.Id, out Vec3 mark) ? (r.Position - mark).Length : null;
+        json["id"] = body.Id;
+        json["situation"] = body.Situation.ToString();
+        ParkView? view = ParkRegistry.View(body);
+        json["phase"] = (view?.Phase ?? ParkPhase.Awake).ToString();
+        json["reason"] = view?.Reason.ToString();
+        json["since"] = view?.Since;
+        json["parks"] = view?.Parks ?? 0;
+        json["lastUnpark"] = view?.LastUnpark.ToString();
+        if (body is KittenEva)
+        {
+            LocomotionState walk = InsideSpawner.Worker(body).LocomotionState;
+            json["mode"] = walk.Mode.ToString();
+            json["groundSpeed"] = walk.GroundSpeed;
+            json["modeUpright"] = walk.UprightAlignment;
+        }
+        json["peakG"] = InsideSpawner.Worker(body).PeakGLoad;
+        json["touchedVehicle"] = InsideSpawner.Worker(body).HadVehicleContactThisFrame;
+        return json.ToJsonString();
+    }
+
+    [AgentCommand("home2.bodies", Summary = "Everything in the drum's bubble at once: phase, slip, gap and how far each has moved in the drum since the last call "
+        + "with mark, and the largest of those.",
+        Params = ["mark:bool - remember their places now", "drum:string - default the first drum"])]
+    internal static string Bodies(string parameters)
+    {
+        using var p = Parse(parameters);
+        Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
+        bool mark = Flag(p.RootElement, "mark") == true;
+        var list = new JsonArray();
+        double maxMoved = 0, maxSlip = 0, maxHeightChange = 0;
+        int parked = 0;
+        if (InsideSpawner.Worker(drum).Bubble is { } bubble)
+            foreach (Vehicle body in ParkPatches.VehiclesOf(bubble).Select(v => v.ReadOnlyVehicle).Where(v => v != drum).OrderBy(v => v.Id, StringComparer.Ordinal))
+            {
+                Readout r = Readout.Of(body, drum);
+                if (mark) BodyMarks[body.Id] = r.Position;
+                double? moved = BodyMarks.TryGetValue(body.Id, out Vec3 from) ? (r.Position - from).Length : null;
+                double lower = moved == null ? 0 : Math.Abs(DrumFrame.ToCylindrical(from).Radius - r.Radius);
+                maxMoved = Math.Max(maxMoved, moved ?? 0);
+                maxHeightChange = Math.Max(maxHeightChange, lower);
+                maxSlip = Math.Max(maxSlip, r.Slip);
+                ParkView? view = ParkRegistry.View(body);
+                if (view?.Phase == ParkPhase.Parked) parked++;
+                list.Add(new JsonObject
+                {
+                    ["id"] = body.Id, ["phase"] = (view?.Phase ?? ParkPhase.Awake).ToString(), ["reason"] = view?.Reason.ToString(), ["energy"] = view?.Energy,
+                    ["x"] = r.Position.X, ["angleDeg"] = r.AngleDeg, ["gap"] = r.Gap, ["slip"] = r.Slip, ["upright"] = r.UpAlignment, ["movedM"] = moved,
+                });
+            }
+        return new JsonObject
+        {
+            ["count"] = list.Count, ["parked"] = parked, ["maxMovedM"] = maxMoved, ["maxHeightChangeM"] = maxHeightChange, ["maxSlip"] = maxSlip, ["bodies"] = list,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("home2.trace", Summary = "With seconds: records a body's motion in the drum every frame for that long; several bodies can be recorded at once. Without: "
+        + "what was recorded: settledAt (seconds from the start until the rest energy stays under the parking limit), touchedAt, goneAt, wokeAt and parkedAt (simulation time of its "
+        + "first contact with a vehicle, its breaking up, first unparking and last parking), the largest slip, slide (slip along the floor), outward speed and felt g, the lowest gap, the spread of height, the mean and "
+        + "spread of height, slip and felt g over the last quarter, and a thinned list of samples.",
+        Params = ["id:string! - vehicle id", "seconds:number - simulated: start", "points:int - samples to list, default 12"])]
+    internal static string TraceBody(string parameters)
+    {
+        using var p = Parse(parameters);
+        string id = Text(p.RootElement, "id") ?? throw new ArgumentException("id is required");
+        if (Number(p.RootElement, "seconds") is { } seconds)
+        {
+            Trace.Start(FindVehicle(id), FindDrum(null), seconds);
+            return """{"recording":true}""";
+        }
+        if (Trace.Of(id) is not { Samples: { Count: > 0 } all } trace) return """{"samples":0}""";
+        double start = all[0].Time;
+        int last = all.Count - 1;
+        while (last >= 0 && all[last].Energy <= ParkRegistry.Settings.RestEnergy) last--;
+        var tail = all.Skip(all.Count * 3 / 4).ToList();
+        int points = (int)(Number(p.RootElement, "points") ?? 12);
+        var list = new JsonArray();
+        for (int i = 0; i < points; i++)
+        {
+            Readout r = all[(int)((all.Count - 1) * (double)i / Math.Max(points - 1, 1))];
+            list.Add(new JsonArray(Math.Round(r.Time - start, 3), Math.Round(r.Position.X, 4), Math.Round(r.AngleDeg, 5), Math.Round(r.Gap, 5), Math.Round(r.Slip, 5), Math.Round(r.FeltG, 4), Math.Round(r.Energy, 6)));
+        }
+        return new JsonObject
+        {
+            ["recording"] = trace.Running,
+            ["startedAt"] = start,
+            ["touchedAt"] = trace.TouchedAt,
+            ["touchedAfter"] = trace.TouchedAt - start,
+            ["goneAt"] = trace.GoneAt,
+            ["wokeAt"] = trace.WokeAt,
+            ["parkedAt"] = trace.ParkedAt,
+            ["samples"] = all.Count,
+            ["seconds"] = all[^1].Time - start,
+            ["settledAt"] = last == all.Count - 1 ? null : all[last + 1].Time - start,
+            ["maxSlip"] = all.Max(r => r.Slip),
+            ["maxSlide"] = all.Max(r => Math.Sqrt(Math.Max(r.Slip * r.Slip - r.RadialSpeed * r.RadialSpeed, 0.0))),
+            ["maxOutwardSpeed"] = all.Max(r => r.RadialSpeed),
+            ["maxFeltG"] = all.Max(r => r.FeltG),
+            ["minGap"] = all.Min(r => r.Gap),
+            ["minUpright"] = all.Min(r => r.UpAlignment),
+            ["heightSpread"] = all.Max(r => r.Height) - all.Min(r => r.Height),
+            ["movedM"] = all.Max(r => (r.Position - all[0].Position).Length),
+            ["tail"] = new JsonObject
+            {
+                ["height"] = tail.Average(r => r.Height),
+                ["heightSpread"] = tail.Max(r => r.Height) - tail.Min(r => r.Height),
+                ["gap"] = tail.Average(r => r.Gap),
+                ["slip"] = tail.Average(r => r.Slip),
+                ["maxSlip"] = tail.Max(r => r.Slip),
+                ["maxEnergy"] = tail.Max(r => r.Energy),
+                ["feltG"] = tail.Average(r => r.FeltG),
+                ["spinG"] = tail.Average(r => r.SpinG),
+            },
+            ["columns"] = "seconds, x m, angle deg, gap m, slip m/s, felt g, rest energy",
+            ["list"] = list,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("home2.measureWarp", Summary = "With speed: sets it and measures the time warp reached over some real seconds, after a warm-up. Without: the last result, "
+        + "or running. achieved is simulated over real seconds and fraction of the requested speed; limits counts sub-steps by what the game says shortened them.",
+        Params = ["speed:number - start", "seconds:number - real, default 3", "warmUp:number - real seconds not counted, default 2", "drum:string"])]
+    internal static string MeasureWarp(string parameters)
+    {
+        using var p = Parse(parameters);
+        if (Number(p.RootElement, "speed") is { } speed)
+        {
+            if (!(speed > 0)) throw new ArgumentException("speed must be over 0");
+            WarpMeter.Start(FindDrum(Text(p.RootElement, "drum")), speed, Number(p.RootElement, "seconds") ?? 3.0, Number(p.RootElement, "warmUp") ?? 2.0);
+        }
+        if (WarpMeter.Last is not { } r) return new JsonObject { ["running"] = WarpMeter.Running }.ToJsonString();
+        return new JsonObject
+        {
+            ["running"] = false,
+            ["requested"] = r.Requested,
+            ["achieved"] = r.Achieved,
+            ["fraction"] = r.Achieved / r.Requested,
+            ["achievedMin"] = Finite(r.AchievedMin),
+            ["realSeconds"] = r.RealSeconds,
+            ["simSeconds"] = r.SimSeconds,
+            ["fps"] = r.Frames / r.RealSeconds,
+            ["substepsPerFrame"] = r.SubstepsPerFrame,
+            ["solverStepsPerFrame"] = r.SolverStepsPerFrame,
+            ["minStep"] = Finite(r.MinStep),
+            ["maxStep"] = r.MaxStep,
+            ["solverMsPerFrame"] = r.SolverMsPerFrame,
+            ["limits"] = new JsonObject(r.Limits.Select(kv => new KeyValuePair<string, JsonNode?>(kv.Key, kv.Value))),
+            ["mainLimit"] = r.Limits.Count == 0 ? "None" : r.Limits.MaxBy(kv => kv.Value).Key,
+            ["speedAtEnd"] = r.SpeedAtEnd,
+            ["speedChanged"] = r.SpeedChanged,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("home2.park", Summary = "Reads the settings after applying any given.",
+        Params = ["enabled:bool - freeze bodies at rest to the drum", "freeFlight:bool - true wall distance for loose bodies", "walking:bool - the floor is ground to kittens",
+            "restEnergy:number", "restSeconds:number", "threatMargin:number - m", "threatSeconds:number"])]
+    internal static string Park(string parameters)
+    {
+        using var p = Parse(parameters);
+        JsonElement e = p.RootElement;
+        if (Flag(e, "enabled") is { } enabled) ParkRegistry.ParkingEnabled = enabled;
+        if (Flag(e, "freeFlight") is { } freeFlight) ParkRegistry.FreeFlightEnabled = freeFlight;
+        if (Flag(e, "walking") is { } walking) ParkRegistry.WalkingEnabled = walking;
+        RestSettings now = ParkRegistry.Settings;
+        ParkRegistry.Settings = new RestSettings(Number(e, "restEnergy") ?? now.RestEnergy, Number(e, "restSeconds") ?? now.RestSeconds,
+            Number(e, "threatMargin") ?? now.ThreatMarginM, Number(e, "threatSeconds") ?? now.ThreatSeconds);
+        return Settings().ToJsonString();
+    }
+
+    [AgentCommand("home2.unpark", Summary = "Lets one parked body go, or all. They park again after a second at rest. Returns how many were parked.",
+        Params = ["id:string - vehicle id, default all"])]
+    internal static string Unpark(string parameters)
+    {
+        using var p = Parse(parameters);
+        Vehicle? body = Text(p.RootElement, "id") is { } id ? FindVehicle(id) : null;
+        int parked = Vehicles().Count(v => (body == null || v == body) && ParkRegistry.View(v)?.Phase == ParkPhase.Parked);
+        ParkRegistry.RequestUnpark(body);
+        return new JsonObject { ["unparked"] = parked }.ToJsonString();
+    }
+
+    // ---- helpers ------------------------------------------------------------------------------------
+
+    private static JsonObject Settings() => new()
+    {
+        ["parking"] = ParkRegistry.ParkingEnabled,
+        ["freeFlight"] = ParkRegistry.FreeFlightEnabled,
+        ["walking"] = ParkRegistry.WalkingEnabled,
+        ["threatMargin"] = ParkRegistry.Settings.ThreatMarginM,
+        ["threatSeconds"] = ParkRegistry.Settings.ThreatSeconds,
+        ["restEnergy"] = ParkRegistry.Settings.RestEnergy,
+        ["restSeconds"] = ParkRegistry.Settings.RestSeconds,
+    };
+
+    private static JsonObject Describe(Vehicle drum, bool mark)
+    {
+        ReadOnlyPhysicsStates states = drum.GetPhysicsStates();
+        double3 rates = drum.BodyRates;
+        double3 axis = new double3(1, 0, 0).Transform(drum.Body2Cce);
+        double rpm = DrumDims.OmegaToRpm(rates.Length());
+        if (mark) DrumMarks[drum] = (axis, rpm);
+        bool marked = DrumMarks.TryGetValue(drum, out var from);
+        PrincipalAxes principal = VehiclePropertiesEx.SolvePrincipalAxes(in states.Props.TotalMassPropsAsmb.Props.Inertia);
+        PhysicsBubble? bubble = InsideSpawner.Worker(drum).Bubble;
+        var phases = new Dictionary<ParkPhase, int>();
+        if (bubble != null)
+            foreach (VehicleUpdateState member in ParkPatches.VehiclesOf(bubble))
+                if (member.ReadOnlyVehicle != drum)
+                {
+                    ParkPhase phase = ParkRegistry.View(member.ReadOnlyVehicle)?.Phase ?? ParkPhase.Awake;
+                    phases[phase] = phases.GetValueOrDefault(phase) + 1;
+                }
+        return new JsonObject
+        {
+            ["id"] = drum.Id,
+            ["rpm"] = rpm,
+            ["rpmChange"] = marked ? rpm / from.Rpm - 1.0 : null,
+            ["bodyRates"] = new JsonArray(rates.X, rates.Y, rates.Z),
+            ["nutationDeg"] = Math.Atan2(Math.Sqrt(rates.Y * rates.Y + rates.Z * rates.Z), Math.Abs(rates.X)) * 180 / Math.PI,
+            ["axisCce"] = new JsonArray(axis.X, axis.Y, axis.Z),
+            // The sine of a small angle: the cosine cannot tell anything under 1e-6 degrees from 0.
+            ["axisMovedDeg"] = marked ? Math.Asin(Math.Min(double3.Cross(axis, from.Axis).Length(), 1.0)) * 180 / Math.PI : null,
+            ["inertiaType"] = principal.InertiaType.ToString(),
+            ["mass"] = states.Props.TotalMass,
+            ["situation"] = drum.Situation.ToString(),
+            ["onRails"] = drum.Situation.IsOnRails(),
+            ["altitudeKm"] = (drum.Orbit.StateVectors.PositionCci.Length() - drum.Parent.MeanRadius) / 1000.0,
+            ["period"] = drum.Orbit.Period,
+            ["boundingRadius"] = drum.BoundingSphereRadiusBody,
+            ["bubbleVehicles"] = bubble?.NumVehicles ?? 0,
+            ["parts"] = drum.Parts.Parts.Length,
+            ["docked"] = DrumIndex.TryGet(drum, out DrumInfo info) ? info.Docked.Count : 0,
+            ["rcs"] = drum.FlightComputer.RCSMode.ToString(),
+            ["attitudeMode"] = drum.FlightComputer.AttitudeMode.ToString(),
+            ["spinTargetRpm"] = SpinControl.TargetRpm(drum),
+            ["solverContacts"] = bubble?.ConstraintSim?.IsAnyConstrained ?? false,
+            ["parked"] = phases.GetValueOrDefault(ParkPhase.Parked),
+            ["resting"] = phases.GetValueOrDefault(ParkPhase.Resting),
+            ["awake"] = phases.GetValueOrDefault(ParkPhase.Awake),
+        };
+    }
+
+    private static JsonObject Describe(in Readout r) => new()
+    {
+        ["time"] = r.Time,
+        ["x"] = r.Position.X,
+        ["radius"] = r.Radius,
+        ["angleDeg"] = r.AngleDeg,
+        ["height"] = r.Height,
+        ["gap"] = r.Gap,
+        ["slip"] = r.Slip,
+        ["outwardSpeed"] = r.RadialSpeed,
+        ["turnRate"] = r.TurnRate,
+        ["energy"] = r.Energy,
+        ["feltG"] = r.FeltG,
+        ["spinG"] = r.SpinG,
+        ["upAlignment"] = r.UpAlignment,
+    };
+
+    private static JsonNode? Finite(double value) => double.IsFinite(value) ? value : null;
+
+    private static IEnumerable<Vehicle> Vehicles()
+        => Universe.CurrentSystem == null ? [] : Universe.CurrentSystem.All.AsSpan().ToArray().OfType<Vehicle>().Where(v => !v.IsDisposed);
+
+    private static Vehicle FindVehicle(string id) => Vehicles().FirstOrDefault(v => v.Id == id) ?? throw new ArgumentException($"no vehicle '{id}'");
+
+    private static Vehicle FindDrum(string? id)
+    {
+        DrumIndex.Refresh();
+        return DrumIndex.Vehicles.Where(v => id == null || v.Id == id).OrderBy(v => v.Id, StringComparer.Ordinal).FirstOrDefault()
+               ?? throw new ArgumentException(id == null ? "there is no drum: home2.launch" : $"'{id}' holds no drum");
+    }
+
+    private static JsonDocument Parse(string parameters) => JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
+
+    private static string? Text(JsonElement p, string name)
+        => p.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    private static double? Number(JsonElement p, string name)
+        => p.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
+
+    private static bool? Flag(JsonElement p, string name)
+        => p.TryGetProperty(name, out var v) && v.ValueKind is JsonValueKind.True or JsonValueKind.False ? v.GetBoolean() : null;
+}
