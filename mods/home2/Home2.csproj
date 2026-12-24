@@ -24,7 +24,9 @@
     <ModContent Include="assets/Home2.xml" />
     <!-- One dimensions file for the asset tools and the code. -->
     <ModContent Include="assets/home2-dims.json" ModPath="home2-dims.json" />
-    <ModContent Include="assets/Meshes/Home2_Blockout.glb" ModPath="Meshes/Home2_Blockout.glb" />
+    <ModContent Include="assets/home2-spawn.json" ModPath="home2-spawn.json" />
+    <ModContent Include="assets/Meshes/Home2.glb" ModPath="Meshes/Home2.glb" />
+    <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
     <!-- The drum the mod launches is the very one the game tests fly (tools/gen_drum.py). -->
     <ModContent Include="tests/game/vehicles/home2-drum/vehicle.xml" ModPath="Vehicles/home2-drum.xml" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />

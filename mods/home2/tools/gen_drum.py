@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Generates everything about the drum part that follows from assets/home2-dims.json. Plain Python 3, no packages.
 
-  python tools/gen_drum.py write      colliders and mass into assets/Home2.xml, the design file, the blockout mesh
+  python tools/gen_drum.py write      colliders, mass and lights into assets/Home2.xml, and the design file with its docking ports
   python tools/gen_drum.py check      asserts the geometry and that the committed files are what 'write' would make (CI)
   python tools/gen_drum.py mass       prints the mass model beside the declared numbers
   python tools/gen_drum.py colliders  prints the collider blocks
 
 Axes (part frame): +X the spin axis, open end at +X, origin the centre of the cylinder. Angle t about +X from +Y
-towards +Z. The hub's docking ports (work package 2) are not in the design file yet.
+towards +Z. The mesh and the textures come from tools/blender_drum.py and art/textures.py (art/build.sh runs both).
 """
 import json
 import math
@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIMS = ROOT / "assets" / "home2-dims.json"
 XML = ROOT / "assets" / "Home2.xml"
-GLB = ROOT / "assets" / "Meshes" / "Home2_Blockout.glb"
+GLB = ROOT / "assets" / "Meshes" / "Home2.glb"
 DESIGN = ROOT / "tests" / "game" / "vehicles" / "home2-drum" / "vehicle.xml"
 
 FLOOR_BOX_WIDTH = 10.0      # a facet is 9.774 m wide: neighbours overlap a little (src/Math/DrumDims.cs knows the half)
@@ -30,6 +30,34 @@ SPOKE_BOX_DEPTH = 10.0      # along the axis, centred in the 12 m slab
 SHELL_KG_PER_M2 = 1500.0
 SPOKES_KG = 14.7e6
 HUB_KG = 3.0e6
+PORT_KG = 261.3             # one stock docking port, read in the game
+RING_LENGTH = 8.0           # the open ring sub-part (tools/blender_drum.py): its floor and its lip, x 132 to 140
+
+# Light through the three window strips: spots in the windows, looking at the axis. Six of them, not lamps on the axis, because
+# the light of a point falls with the square of the distance: lamps on the axis burn out whatever flies past them. From the wall,
+# everything between the axis and the floor gets about the same: in units of intensity / (2 radius^2), axis 4, land 3 to 5.
+LIGHT_X = (-70.0, 70.0)
+LIGHT_INSET = 3.0           # metres above the floor radius
+LIGHT_RANGE = 700.0
+LIGHT_INTENSITY = 150000.0
+LIGHT_COLOR = (1.0, 0.95, 0.87)
+LIGHT_INNER, LIGHT_OUTER = math.radians(65), math.radians(80)
+
+OUTER_PORT, INNER_PORT = 100, 200     # part ids in the design; the ports' sub-parts follow on from them
+
+# The stock port's sub-parts, in the order the game saves them (Content/Core/defaultvehicles/Rocket/vehicle.xml).
+PORT_SUBPARTS = (
+    ("CorePassageA_Subpart_HatchBWindowFrameA", 1), ("CorePassageA_Subpart_HatchBPlateRearA", 1),
+    ("CorePassageA_Subpart_HatchBPlateFrontA", 1), ("CorePassageA_Subpart_HatchBLockingLugA", 3),
+    ("CorePassageA_Subpart_HatchBHingeCapA", 1), ("CorePassageA_Subpart_HatchBHandleB", 1),
+    ("CorePassageA_Subpart_HatchBHandleA", 2), ("CorePassageA_Subpart_HatchBGlassA", 1),
+    ("CoreCouplingA_Subpart_ActuatorMergedA", 6), ("CoreCouplingA_Subpart_ActuatorPlatformA", 6),
+    ("CoreCouplingA_Subpart_ActuatorPointA", 3), ("CoreCouplingA_Subpart_AlignmentSocketA", 2), ("CoreCouplingA_Subpart_BaseA", 1),
+    ("CoreCouplingA_Subpart_BumperBaseA", 3), ("CoreCouplingA_Subpart_BumperBaseRubberA", 3),
+    ("CoreCouplingA_Subpart_BumperFootA", 3), ("CoreCouplingA_Subpart_ClawFingerA", 3), ("CoreCouplingA_Subpart_ClawMiddleA", 3),
+    ("CoreCouplingA_Subpart_GuidePetalA", 3), ("CoreCouplingA_Subpart_GuideRingA", 1), ("CoreCouplingA_Subpart_InteriorTunnelA", 1),
+    ("CoreCouplingA_Subpart_LatchA", 18), ("CoreCouplingA_Subpart_LatchHousingA", 6),
+)
 
 
 def load():
@@ -88,27 +116,52 @@ def collider_xml(sub, shapes):
 # ---- mass -----------------------------------------------------------------------------------------------------------
 
 def mass_model(d):
-    """Thin shell; spokes (rods) and hub (disc) at one end, a ring of their mass at the other. The end masses are taken
-    at plus and minus half the length, which is what the declared numbers hold."""
+    """Thin shell; spokes (rods) and hub (disc) in the slab at one end; at the other the open ring, as heavy as it must be to
+    put the centre of mass at mid length. Each end mass sits at its real centre and is as long as it really is."""
     r, length, hub = d["floorRadiusM"], d["lengthM"], d["hubRadiusM"]
+    slab_x, slab = (d["spokeSlabMinX"] + d["spokeSlabMaxX"]) / 2, d["spokeSlabMaxX"] - d["spokeSlabMinX"]
+    ring_x = (length - RING_LENGTH) / 2
     shell = 2 * math.pi * r * length * SHELL_KG_PER_M2
-    ring = SPOKES_KG + HUB_KG
+    end = SPOKES_KG + HUB_KG
+    ring = end * -slab_x / ring_x
     lip = r - d["lipHeightM"]
     spokes_axial = SPOKES_KG * (r ** 3 - hub ** 3) / (3 * (r - hub))
     hub_axial = HUB_KG * hub ** 2 / 2
     ring_axial = ring * (lip ** 2 + r ** 2) / 2
-    mass = shell + ring + SPOKES_KG + HUB_KG
+    mass = shell + ring + end
     axial = shell * r ** 2 + spokes_axial + hub_axial + ring_axial
     transverse = (shell * (r ** 2 / 2 + length ** 2 / 12) + (spokes_axial + hub_axial + ring_axial) / 2
-                  + 2 * ring * (length / 2) ** 2)
+                  + end * (slab_x ** 2 + slab ** 2 / 12) + ring * (ring_x ** 2 + RING_LENGTH ** 2 / 12))
     return mass, axial / mass, transverse / mass
 
 
 def mass_xml(d):
-    # The same text for both transverse moments: the game's solver for a turning body needs them equal.
-    return ["<CustomMass>", '  <LocationAsmb X="0" Y="0" Z="0" />', f'  <Mass Kg="{num(d["massKg"])}" />',
+    # The same text for both transverse moments: the game's solver for a turning body needs them equal. The two ports hang at the
+    # hub end, so the drum's own mass sits a tenth of a millimetre the other way.
+    shift = -PORT_KG * sum(x + side * d["portMountOffsetM"] for x, side in ((d["portOuterMountX"], -1), (d["portInnerMountX"], 1))) / d["massKg"]
+    return ["<CustomMass>", f'  <LocationAsmb X="{num(shift, 9)}" Y="0" Z="0" />', f'  <Mass Kg="{num(d["massKg"])}" />',
             f'  <MassSpecificInertia Ixx="{num(d["ixxPerKg"])}" Iyy="{num(d["iyyPerKg"])}" Izz="{num(d["izzPerKg"])}" />',
             "</CustomMass>"]
+
+
+# ---- light ----------------------------------------------------------------------------------------------------------
+
+def light_xml(d):
+    """Spots in the middle of the window strips, which lie between spokes 1 and 2, 3 and 4, 5 and 6 (tools/blender_drum.py)."""
+    lines, r = [], d["floorRadiusM"] - LIGHT_INSET
+    step = 2 * math.pi / d["spokeCount"]
+    color = " ".join(f'{k}="{num(v)}"' for k, v in zip("RGB", LIGHT_COLOR))
+    for strip in range(3):
+        a = math.radians(d["spokePhaseDeg"]) + step * (2 * strip + 1.5)
+        for i, x in enumerate(LIGHT_X):
+            # A spot shines along its own +X. The game turns about X, then Y, then Z: a about Y and -90 degrees about Z point it
+            # at (0, -cos a, -sin a), the axis.
+            lines += [f'<Light Key="Window{strip}{i}">', "  <Type>Spot</Type>",
+                      f'  <Transform><Position X="{num(x)}" Y="{num(r * math.cos(a))}" Z="{num(r * math.sin(a))}" />'
+                      f'<Rotation X="0" Y="{num(a)}" Z="{num(-math.pi / 2)}" /></Transform>',
+                      f'  <Range Value="{num(LIGHT_RANGE)}" />', f'  <Intensity Value="{num(LIGHT_INTENSITY)}" />', f"  <Color {color} />",
+                      f'  <InnerAngle Value="{num(LIGHT_INNER, 4)}" />', f'  <OuterAngle Value="{num(LIGHT_OUTER, 4)}" />', "</Light>"]
+    return lines
 
 
 # ---- files ----------------------------------------------------------------------------------------------------------
@@ -117,6 +170,7 @@ def fill_xml(text, d):
     """Replaces what stands between <!-- gen:NAME --> and <!-- /gen:NAME -->."""
     blocks = {sub: collider_xml(sub, shapes) for sub, shapes in colliders(d).items()}
     blocks["Mass"] = mass_xml(d)
+    blocks["Lights"] = light_xml(d)
     for name, lines in blocks.items():
         pattern = re.compile(rf"([ \t]*)<!-- gen:{name} -->.*?<!-- /gen:{name} -->", re.S)
         if len(pattern.findall(text)) != 1:
@@ -130,6 +184,17 @@ def fill_xml(text, d):
     return text
 
 
+def port_xml(d, first_id, x, facing):
+    """A stock docking port on a hub pad. Its mount (connector index 1) lies portMountOffsetM behind its origin."""
+    lines = [f'    <PartRef InstanceOf="{d["portPartId"]}" LocalInstanceId="{first_id}" Stage="0">', "      <Transform>",
+             f'        <Position X="{num(x + facing * d["portMountOffsetM"])}" Y="0" Z="0" />',
+             f'        <Rotation X="0" Y="0" Z="{"0" if facing > 0 else "3.141593"}" />', '        <Scale X="1" Y="1" Z="1" />',
+             "      </Transform>", '      <PartConnectorRef Index="1" ConnectedLocalInstanceId="1" />']
+    names = [name for name, count in PORT_SUBPARTS for _ in range(count)]
+    lines += [f'      <SubPartRef InstanceOf="{name}" LocalInstanceId="{first_id + i}" Stage="0" />' for i, name in enumerate(names, 1)]
+    return "\n".join(lines + ["    </PartRef>"])
+
+
 def design_xml(d):
     subs = "\n".join(f'    <SubPartRef InstanceOf="Home2_Subpart_{s}" LocalInstanceId="{i}" Stage="0" />'
                      for i, s in enumerate(("Shell", "SpokeEnd", "OpenRing"), 2))
@@ -141,119 +206,33 @@ def design_xml(d):
       <Rotation X="0" Y="0" Z="0" />
       <Scale X="1" Y="1" Z="1" />
     </Transform>
+    <PartConnectorRef Index="0" ConnectedLocalInstanceId="{OUTER_PORT}" />
+    <PartConnectorRef Index="1" ConnectedLocalInstanceId="{INNER_PORT}" />
 {subs}
+{port_xml(d, OUTER_PORT, d['portOuterMountX'], -1)}
+{port_xml(d, INNER_PORT, d['portInnerMountX'], 1)}
   </RootPartRef>
 </VehicleSaveData>
 """
 
 
-# ---- blockout mesh --------------------------------------------------------------------------------------------------
+# ---- mesh -----------------------------------------------------------------------------------------------------------
 
-class Mesh:
-    """Flat-shaded polygons, counter-clockwise from the side they are seen from."""
-
-    def __init__(self):
-        self.positions, self.normals, self.uvs, self.indices = [], [], [], []
-
-    def quad(self, a, b, c, e, uv=((0, 0), (1, 0), (1, 1), (0, 1))):
-        u = [b[i] - a[i] for i in range(3)]
-        v = [e[i] - a[i] for i in range(3)]
-        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
-        size = math.sqrt(sum(k * k for k in n))
-        base = len(self.positions)
-        self.positions += [a, b, c, e]
-        self.normals += [tuple(k / size for k in n)] * 4
-        self.uvs += uv
-        self.indices += [base, base + 1, base + 2, base, base + 2, base + 3]
-
-    def tube(self, x0, x1, inner, outer, sides, phase=0.0, tile=0.05, rings=1):
-        """A ring of flat sides whose middles lie at the given radii: inner skin facing in, outer skin facing out, ends."""
-        half = math.pi / sides
-        def at(x, r, a):
-            r /= math.cos(half)
-            return (x, r * math.cos(a), r * math.sin(a))
-        for i in range(sides):
-            a, b = phase + 2 * half * i - half, phase + 2 * half * i + half
-            for k in range(rings):
-                xa, xb = x0 + (x1 - x0) * k / rings, x0 + (x1 - x0) * (k + 1) / rings
-                # Each sixth of the round takes the next strip of the texture, so the turning shows in a picture.
-                u = ((xa * tile, i * .5), (xb * tile, i * .5), (xb * tile, i * .5 + .5), (xa * tile, i * .5 + .5))
-                if inner > 0:
-                    self.quad(at(xa, inner, b), at(xb, inner, b), at(xb, inner, a), at(xa, inner, a), u)
-                self.quad(at(xa, outer, a), at(xb, outer, a), at(xb, outer, b), at(xa, outer, b), u)
-            self.quad(at(x1, inner, a), at(x1, outer, a), at(x1, outer, b), at(x1, inner, b)) if inner > 0 else \
-                self.quad(at(x1, 0, a), at(x1, outer, a), at(x1, outer, b), at(x1, outer, b))
-            self.quad(at(x0, inner, b), at(x0, outer, b), at(x0, outer, a), at(x0, inner, a)) if inner > 0 else \
-                self.quad(at(x0, 0, a), at(x0, outer, b), at(x0, outer, a), at(x0, outer, a))
-
-    def box(self, centre, size, turn):
-        """An oriented box, turned about X, as the colliders are."""
-        cs, sn = math.cos(turn), math.sin(turn)
-        def at(i, j, k):
-            x, y, z = i * size[0] / 2, j * size[1] / 2, k * size[2] / 2
-            return (centre[0] + x, centre[1] + y * cs - z * sn, centre[2] + y * sn + z * cs)
-        for f in (((1, -1, -1), (1, 1, -1), (1, 1, 1), (1, -1, 1)), ((-1, -1, 1), (-1, 1, 1), (-1, 1, -1), (-1, -1, -1)),
-                  ((-1, 1, -1), (-1, 1, 1), (1, 1, 1), (1, 1, -1)), ((1, -1, -1), (1, -1, 1), (-1, -1, 1), (-1, -1, -1)),
-                  ((-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1)), ((1, -1, -1), (-1, -1, -1), (-1, 1, -1), (1, 1, -1))):
-            self.quad(*(at(*c) for c in f))
+MESHES = ("Home2_Shell", "Home2_Floor", "Home2_SpokeEnd", "Home2_OpenRing", "Home2_Shell_VM", "Home2_SpokeEnd_VM", "Home2_OpenRing_VM")
 
 
-def blockout(d):
-    r, half = d["floorRadiusM"], d["lengthM"] / 2
-    shell = Mesh()
-    shell.tube(-half, half, r, r + d["shellThicknessM"], d["floorFacets"], math.radians(d["floorFacetPhaseDeg"]), rings=14)
-    ring = Mesh()
-    ring.tube(half - d["lipThicknessM"], half, r - d["lipHeightM"], r, d["lipFacets"])
-    spokes = Mesh()
-    for s in colliders(d)["SpokeEnd"]:
-        if s["kind"] == "Box":
-            spokes.box(s["centre"], s["size"], s["angle"])
-    spokes.tube(d["spokeSlabMinX"], d["spokeSlabMaxX"], 0.0, d["hubRadiusM"], 48)
-    return {"Home2_Shell": shell, "Home2_SpokeEnd": spokes, "Home2_OpenRing": ring}
-
-
-def glb_bytes(meshes):
-    doc = {"asset": {"version": "2.0", "generator": "gen_drum.py"}, "scene": 0, "scenes": [{"nodes": []}], "nodes": [],
-           "meshes": [], "accessors": [], "bufferViews": [], "buffers": []}
-    blob = bytearray()
-
-    def view(data, component, kind, count, **extra):
-        while len(blob) % 4:
-            blob.append(0)
-        doc["bufferViews"].append({"buffer": 0, "byteOffset": len(blob), "byteLength": len(data)})
-        blob.extend(data)
-        doc["accessors"].append({"bufferView": len(doc["bufferViews"]) - 1, "componentType": component, "count": count,
-                                 "type": kind, **extra})
-        return len(doc["accessors"]) - 1
-
-    for name, mesh in meshes.items():
-        p = mesh.positions
-        attributes = {
-            "POSITION": view(b"".join(struct.pack("<3f", *v) for v in p), 5126, "VEC3", len(p),
-                             min=[min(v[i] for v in p) for i in range(3)], max=[max(v[i] for v in p) for i in range(3)]),
-            "NORMAL": view(b"".join(struct.pack("<3f", *v) for v in mesh.normals), 5126, "VEC3", len(p)),
-            "TEXCOORD_0": view(b"".join(struct.pack("<2f", *v) for v in mesh.uvs), 5126, "VEC2", len(p)),
-        }
-        assert len(p) < 65536, name
-        index = view(struct.pack(f"<{len(mesh.indices)}H", *mesh.indices), 5123, "SCALAR", len(mesh.indices))
-        # The game drops a mesh's name for the node's: one node a name, and the _VM copy shares the data.
-        for node in (name, name + "_VM"):
-            doc["meshes"].append({"name": node, "primitives": [{"attributes": attributes, "indices": index}]})
-            doc["nodes"].append({"name": node, "mesh": len(doc["meshes"]) - 1})
-            doc["scenes"][0]["nodes"].append(len(doc["nodes"]) - 1)
-    while len(blob) % 4:
-        blob.append(0)
-    doc["buffers"].append({"byteLength": len(blob)})
-    text = json.dumps(doc, separators=(",", ":")).encode()
-    text += b" " * (-len(text) % 4)
-    return (struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(text) + 8 + len(blob)) + struct.pack("<I4s", len(text), b"JSON")
-            + text + struct.pack("<I4s", len(blob), b"BIN\0") + bytes(blob))
+def mesh_bounds():
+    """{mesh: (lowest corner, highest corner)} from the GLB's header."""
+    data = GLB.read_bytes()
+    doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
+    boxes = (doc["accessors"][m["primitives"][0]["attributes"]["POSITION"]] for m in doc["meshes"])
+    return {m["name"]: (box["min"], box["max"]) for m, box in zip(doc["meshes"], boxes)}
 
 
 # ---- commands -------------------------------------------------------------------------------------------------------
 
 def outputs(d):
-    return {XML: fill_xml(XML.read_text(encoding="utf-8"), d).encode(), DESIGN: design_xml(d).encode(), GLB: glb_bytes(blockout(d))}
+    return {XML: fill_xml(XML.read_text(encoding="utf-8"), d).encode(), DESIGN: design_xml(d).encode()}
 
 
 def check(d):
@@ -294,10 +273,22 @@ def check(d):
     expect(abs(axial - d["ixxPerKg"]) <= 0.05, f"axial inertia {axial} against {d['ixxPerKg']}")
     expect(abs(transverse - d["iyyPerKg"]) <= 0.05, f"transverse inertia {transverse} against {d['iyyPerKg']}")
     expect(d["iyyPerKg"] == d["izzPerKg"], "both transverse moments are one number")
+    bounds = mesh_bounds()
+    expect(set(bounds) == set(MESHES), f"meshes in {GLB.name}: {sorted(bounds)}")
+    half, outer = d["lengthM"] / 2, d["floorRadiusM"] + d["shellThicknessM"]
+    for name, (low, high) in bounds.items():
+        # Along the axis to the centimetre; across it a polygon's corners may fall short of the round radius.
+        span = {"Home2_Shell": (-half + 4, half - 4), "Home2_Floor": (-half, half - RING_LENGTH), "Home2_Shell_VM": (-half, half),
+                "Home2_OpenRing": (half - RING_LENGTH, half), "Home2_OpenRing_VM": (half - 4, half)}.get(name, (-half, d["spokeSlabMaxX"]))
+        if name == "Home2_SpokeEnd":
+            span = (-half, max(d["spokeSlabMaxX"], -half + 4))
+        expect(abs(low[0] - span[0]) < 0.01 and abs(high[0] - span[1]) < 0.01, f"{name}: x {low[0]} to {high[0]}, not {span}")
+        expect(max(map(abs, low[1:] + high[1:])) <= outer + 0.1, f"{name} reaches past radius {outer}")
+    for path in re.findall(r'Path="([^"]+)"', text):
+        expect((XML.parent / path).exists(), f"{path} is missing")
     for path, data in outputs(d).items():
-        # The mesh is only looked for: its floats may round differently on another machine.
         have = path.read_bytes().replace(b"\r\n", b"\n") if path.exists() else b""
-        expect(have == data if path.suffix == ".xml" else have, f"{path.relative_to(ROOT)} is not what 'write' makes")
+        expect(have == data, f"{path.relative_to(ROOT)} is not what 'write' makes")
     for problem in problems:
         print("FAIL", problem)
     print("ok" if not problems else f"{len(problems)} problems")

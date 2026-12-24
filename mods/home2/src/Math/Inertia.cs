@@ -11,25 +11,30 @@ internal static class Inertia
     private const double ShellKgPerM2 = 1500.0;
     private const double SpokesKg = 14.7e6;
     private const double HubKg = 3.0e6;
+    private const double RingLengthM = 8.0;
 
     /// <summary>
-    /// Thin shell at the floor radius; six spokes as rods and the hub as a disc at one end; a ring of their mass at the
-    /// other, which keeps the centre of mass at mid length. The end masses are taken at the ends themselves (plus and
-    /// minus half the length), which is what the declared numbers hold.
+    /// Thin shell at the floor radius; six spokes as rods and the hub as a disc in the slab at one end; at the other the
+    /// open ring, as heavy as it must be to put the centre of mass at mid length. Each end mass sits at its real centre and
+    /// is as long as it really is.
     /// </summary>
     public static MassModel Compute(DrumDims dims)
     {
-        double r = dims.FloorRadiusM, length = dims.LengthM, hub = dims.HubRadiusM, end = length / 2.0;
+        double r = dims.FloorRadiusM, length = dims.LengthM, hub = dims.HubRadiusM;
+        double slabX = (dims.SpokeSlabMinX + dims.SpokeSlabMaxX) / 2.0, slab = dims.SpokeSlabMaxX - dims.SpokeSlabMinX;
+        double ringX = (length - RingLengthM) / 2.0;
         double shell = 2.0 * Math.PI * r * length * ShellKgPerM2;
-        double ring = SpokesKg + HubKg;
+        double end = SpokesKg + HubKg;
+        double ring = end * -slabX / ringX;
         double lip = r - dims.LipHeightM;
         double spokesAxial = SpokesKg * (r * r * r - hub * hub * hub) / (3.0 * (r - hub));
         double hubAxial = HubKg * hub * hub / 2.0;
         double ringAxial = ring * (lip * lip + r * r) / 2.0;
-        double mass = shell + ring + SpokesKg + HubKg;
+        double mass = shell + ring + end;
         double axial = shell * r * r + spokesAxial + hubAxial + ringAxial;
         double transverse = shell * (r * r / 2.0 + length * length / 12.0)
-                            + (spokesAxial + hubAxial + ringAxial) / 2.0 + 2.0 * ring * end * end;
+                            + (spokesAxial + hubAxial + ringAxial) / 2.0
+                            + end * (slabX * slabX + slab * slab / 12.0) + ring * (ringX * ringX + RingLengthM * RingLengthM / 12.0);
         return new MassModel(mass, axial / mass, transverse / mass);
     }
 

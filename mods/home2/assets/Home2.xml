@@ -5,14 +5,52 @@
 
   <EditorTagDef Id="HOME2" RootPartWhitelist="true" FaceSnapBlacklist="true" />
 
-  <!-- The blockout mesh of tools/gen_drum.py, with a stock material. The modelled one is Meshes/Home2.glb, same mesh names. -->
-  <MeshAtlas Id="Home2_Atlas" Path="Meshes/Home2_Blockout.glb" />
+  <!-- The mesh comes from tools/blender_drum.py, the textures from art/textures.py (art/build.sh). -->
+  <MeshAtlas Id="Home2_Atlas" Path="Meshes/Home2.glb" />
+
+  <Texture Id="Home2_Hull_Diffuse" Path="Textures/Hull_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Hull_Normal" Path="Textures/Hull_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Hull_ORM" Path="Textures/Hull_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Hull">
+    <Diffuse Ref="Home2_Hull_Diffuse" />
+    <Normal Ref="Home2_Hull_Normal" />
+    <AoRoughMetal Ref="Home2_Hull_ORM" />
+  </PbrMaterial>
+
+  <Texture Id="Home2_Floor_Diffuse" Path="Textures/Floor_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Floor_Normal" Path="Textures/Floor_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Floor_ORM" Path="Textures/Floor_ORM.png" Category="Vessel" />
+  <Texture Id="Home2_Floor_Emissive" Path="Textures/Floor_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Floor">
+    <Diffuse Ref="Home2_Floor_Diffuse" />
+    <Normal Ref="Home2_Floor_Normal" />
+    <AoRoughMetal Ref="Home2_Floor_ORM" />
+    <Emissive Ref="Home2_Floor_Emissive" />
+  </PbrMaterial>
+
+  <Texture Id="Home2_Structure_Diffuse" Path="Textures/Structure_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Structure_Normal" Path="Textures/Structure_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Structure_ORM" Path="Textures/Structure_ORM.png" Category="Vessel" />
+  <Texture Id="Home2_Structure_Emissive" Path="Textures/Structure_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Structure">
+    <Diffuse Ref="Home2_Structure_Diffuse" />
+    <Normal Ref="Home2_Structure_Normal" />
+    <AoRoughMetal Ref="Home2_Structure_ORM" />
+    <Emissive Ref="Home2_Structure_Emissive" />
+  </PbrMaterial>
 
   <SubPart Id="Home2_Subpart_Shell">
     <Components>
+      <!-- One material a mesh: the hull seen from outside and the floor seen from inside. -->
       <PartModel Key="Home2_Subpart_Shell_Model">
         <Mesh Ref="Home2_Shell" />
-        <Material Ref="CoreStructuralA_Material" />
+        <Material Ref="Home2_Hull" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Floor_Model">
+        <Mesh Ref="Home2_Floor" />
+        <Material Ref="Home2_Floor" />
+        <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
         <Mesh Ref="Home2_Shell_VM" />
@@ -167,6 +205,62 @@
         </Colliders>
       </Collider>
       <!-- /gen:Shell -->
+      <!-- gen:Lights -->
+      <Light Key="Window00">
+        <Type>Spot</Type>
+        <Transform><Position X="-70" Y="0" Z="221" /><Rotation X="0" Y="1.570796" Z="-1.570796" /></Transform>
+        <Range Value="700" />
+        <Intensity Value="150000" />
+        <Color R="1" G="0.95" B="0.87" />
+        <InnerAngle Value="1.1345" />
+        <OuterAngle Value="1.3963" />
+      </Light>
+      <Light Key="Window01">
+        <Type>Spot</Type>
+        <Transform><Position X="70" Y="0" Z="221" /><Rotation X="0" Y="1.570796" Z="-1.570796" /></Transform>
+        <Range Value="700" />
+        <Intensity Value="150000" />
+        <Color R="1" G="0.95" B="0.87" />
+        <InnerAngle Value="1.1345" />
+        <OuterAngle Value="1.3963" />
+      </Light>
+      <Light Key="Window10">
+        <Type>Spot</Type>
+        <Transform><Position X="-70" Y="-191.391614" Z="-110.5" /><Rotation X="0" Y="3.665191" Z="-1.570796" /></Transform>
+        <Range Value="700" />
+        <Intensity Value="150000" />
+        <Color R="1" G="0.95" B="0.87" />
+        <InnerAngle Value="1.1345" />
+        <OuterAngle Value="1.3963" />
+      </Light>
+      <Light Key="Window11">
+        <Type>Spot</Type>
+        <Transform><Position X="70" Y="-191.391614" Z="-110.5" /><Rotation X="0" Y="3.665191" Z="-1.570796" /></Transform>
+        <Range Value="700" />
+        <Intensity Value="150000" />
+        <Color R="1" G="0.95" B="0.87" />
+        <InnerAngle Value="1.1345" />
+        <OuterAngle Value="1.3963" />
+      </Light>
+      <Light Key="Window20">
+        <Type>Spot</Type>
+        <Transform><Position X="-70" Y="191.391614" Z="-110.5" /><Rotation X="0" Y="5.759587" Z="-1.570796" /></Transform>
+        <Range Value="700" />
+        <Intensity Value="150000" />
+        <Color R="1" G="0.95" B="0.87" />
+        <InnerAngle Value="1.1345" />
+        <OuterAngle Value="1.3963" />
+      </Light>
+      <Light Key="Window21">
+        <Type>Spot</Type>
+        <Transform><Position X="70" Y="191.391614" Z="-110.5" /><Rotation X="0" Y="5.759587" Z="-1.570796" /></Transform>
+        <Range Value="700" />
+        <Intensity Value="150000" />
+        <Color R="1" G="0.95" B="0.87" />
+        <InnerAngle Value="1.1345" />
+        <OuterAngle Value="1.3963" />
+      </Light>
+      <!-- /gen:Lights -->
     </Components>
   </SubPart>
 
@@ -174,7 +268,8 @@
     <Components>
       <PartModel Key="Home2_Subpart_SpokeEnd_Model">
         <Mesh Ref="Home2_SpokeEnd" />
-        <Material Ref="CoreStructuralA_Material" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
         <Mesh Ref="Home2_SpokeEnd_VM" />
@@ -199,7 +294,8 @@
     <Components>
       <PartModel Key="Home2_Subpart_OpenRing_Model">
         <Mesh Ref="Home2_OpenRing" />
-        <Material Ref="CoreStructuralA_Material" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
         <Mesh Ref="Home2_OpenRing_VM" />
@@ -279,9 +375,9 @@
     <InertMasses>
       <!-- gen:Mass -->
       <CustomMass>
-        <LocationAsmb X="0" Y="0" Z="0" />
-        <Mass Kg="626522000" />
-        <MassSpecificInertia Ixx="49182.2" Iyy="31862.7" Izz="31862.7" />
+        <LocationAsmb X="0.00011182" Y="0" Z="0" />
+        <Mass Kg="626262000" />
+        <MassSpecificInertia Ixx="49182.1" Iyy="31780.8" Izz="31780.8" />
       </CustomMass>
       <!-- /gen:Mass -->
     </InertMasses>

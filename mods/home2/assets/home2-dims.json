@@ -22,9 +22,9 @@
   "portOuterMountX": -140.0,
   "portInnerMountX": -128.0,
   "nominalRpm": 2.0,
-  "massKg": 626522000.0,
-  "ixxPerKg": 49182.2,
-  "iyyPerKg": 31862.7,
-  "izzPerKg": 31862.7,
+  "massKg": 626262000.0,
+  "ixxPerKg": 49182.1,
+  "iyyPerKg": 31780.8,
+  "izzPerKg": 31780.8,
   "boundingRadiusM": 268.1
 }

@@ -1,0 +1,356 @@
+{
+ "name": "drum",
+ "description": "The drum by day over the planet, its hub and docking ports from both sides, and the inside from the axis and from the floor with a kitten for scale. Needs a fresh launch of the game: the drum is the first of its name. A kitten on the floor may face either end, so floor-length-1 and -2 look along the drum both ways, in either order. About 20 seconds.",
+ "defaults": {
+  "warmFrames": 12
+ },
+ "shots": [
+  {
+   "name": "scene",
+   "picture": false,
+   "calls": [
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": false
+     }
+    },
+    {
+     "call": "home2.launch",
+     "params": {}
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4000,
+      "speed": 1000
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 2
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "whole",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "home2-drum-1",
+      "frame": "Surface",
+      "azimuth": 240,
+      "elevation": -28,
+      "distance": 560,
+      "fieldOfView": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "hull",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "home2-drum-1",
+      "frame": "Surface",
+      "azimuth": 330,
+      "elevation": -20,
+      "distance": 480,
+      "fieldOfView": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "open-end",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "home2-drum-1",
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": 5,
+      "distance": 420,
+      "fieldOfView": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "hub-outside",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "home2-drum-1",
+      "frame": "Chase",
+      "azimuth": 5,
+      "elevation": -3,
+      "distance": 200,
+      "fieldOfView": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "port-outside",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": -144,
+      "radius": 2.5,
+      "angleDeg": 90
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 15,
+      "elevation": -10,
+      "distance": 7,
+      "fieldOfView": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "port-inside",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": -116,
+      "radius": 3,
+      "angleDeg": 270
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -8,
+      "distance": 8,
+      "fieldOfView": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "axis-land",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 30,
+      "radius": 2,
+      "angleDeg": 90
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 90,
+      "elevation": -10,
+      "distance": 8,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "axis-length",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -10,
+      "distance": 8,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "floor-length-1",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 100,
+      "angleDeg": 271.5
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -7,
+      "distance": 6,
+      "fieldOfView": 65
+     }
+    }
+   ]
+  },
+  {
+   "name": "floor-length-2",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": -18,
+      "elevation": -7,
+      "distance": 6,
+      "fieldOfView": 65
+     }
+    }
+   ]
+  },
+  {
+   "name": "floor-window",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 20,
+      "angleDeg": 302
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 60,
+      "elevation": -10,
+      "distance": 7,
+      "fieldOfView": 65
+     }
+    }
+   ]
+  }
+ ]
+}

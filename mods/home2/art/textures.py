@@ -1,4 +1,5 @@
-"""Paint home2's textures: assets/Textures/{Hull,Floor,Structure}_{Diffuse,Normal,ORM}.png, 2048 px, tiling in U.
+"""Paint home2's textures: assets/Textures/{Hull,Floor,Structure}_{Diffuse,Normal,ORM}.png, 2048 px, tiling in U,
+and {Floor,Structure}_Emissive.png: the lit window strips and the hub's small windows (the game reads one grey channel).
 
     blender --background --factory-startup --python-exit-code 1 --python art/textures.py
 
@@ -67,6 +68,7 @@ class Band:
 
     def __init__(self, sheet, name, seed):
         self.tile, _ = sheets.SHEETS[sheet]
+        self.steepest = .12 if sheet == 'Floor' else .35
         first, last, self.high = sheets.rows(sheet)[name]
         self.top, bottom = int(round(first)) - sheets.GUTTER, int(round(last)) + sheets.GUTTER
         rows = np.arange(self.top, bottom) + .5
@@ -79,6 +81,7 @@ class Band:
         self.rough = np.full_like(self.u, .6)
         self.metal = np.zeros_like(self.u)
         self.ao = np.ones_like(self.u)
+        self.glow = np.zeros_like(self.u)
 
     def fbm(self, per_m_u, per_m_v, salt=0, octaves=4):
         """Noise with the given cells per metre; cells along U are rounded so the tile wraps."""
@@ -178,10 +181,14 @@ class Band:
         h = np.concatenate([h[:, -1:], h, h[:, :1]], 1)
         dx = (h[1:-1, 2:] - h[1:-1, :-2]) / (2 * self.pixel[0])
         dy = (h[:-2, 1:-1] - h[2:, 1:-1]) / (2 * self.pixel[1])
+        # The game draws a pixel black when its normal points away from the eye, and a floor is mostly seen at a flat angle:
+        # keep the slopes gentle there.
+        gentle = 1 / np.sqrt(1 + (dx * dx + dy * dy) / self.steepest ** 2)
+        dx, dy = dx * gentle, dy * gentle
         normal = np.stack([-dx, -dy, np.ones_like(dx)], -1)
         normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
         orm = np.stack([self.ao, np.clip(self.rough, .12, .97), np.clip(self.metal, 0, 1)], -1)
-        return self.color, normal * .5 + .5, orm
+        return self.color, normal * .5 + .5, orm, np.repeat(np.clip(self.glow, 0, 1)[..., None], 3, -1)
 
 
 def stripe(x, centre, half, soft=.012):
@@ -189,10 +196,11 @@ def stripe(x, centre, half, soft=.012):
 
 
 # ---- floor: seen from a kitten's eyes and from kilometres away ----
+# Rough throughout: at the flat angle a kitten sees it from, anything glossier turns into a white haze under the window lights.
 
 def land(b, base, second):
     b.color[:] = rgb(base)
-    b.rough[:] = .74
+    b.rough[:] = .88
     b.paint(smooth(.40, .66, b.fbm(.6, .6, 3)) * .55, second)
     near = b.plates(2.5, 2.444, 0, 5, .035, .008, .09)
     b.plates(1.25, 1.222, 0, 9, .014, .003, .045)
@@ -215,7 +223,7 @@ def floor_tan(b):
 
 def floor_deck(b):
     b.color[:] = rgb('#7f827d')
-    b.rough[:] = .66
+    b.rough[:] = .82
     near = b.plates(5, 4.888, 0, 5, .04, .010, .06)
     near = np.minimum(near, b.plates(2.5, 1.222, .5, 9, .02, .004, .06))
     b.bolts(5, 4.888, .5, .12, .035)
@@ -227,8 +235,8 @@ def floor_road(b):
     """Half a road: v = 0 is the centre line, the far 1.1 m is a walkway behind a kerb line."""
     walk = smooth(3.74, 3.78, b.v)
     b.color[:] = rgb('#4b4d4e')
-    b.rough[:] = .80
-    b.paint(walk, '#a3a198', .68)
+    b.rough[:] = .90
+    b.paint(walk, '#a3a198', .84)
     near = b.plates(5, 4.888, 0, 5, .035, .008, .05)
     side = np.abs(b.v - 3.76)
     b.height -= (1 - smooth(.03, .06, side)) * .012
@@ -275,11 +283,20 @@ def glass(b, wide, high, frame, tint, second, bar, cell):
     return near
 
 
+WINDOW_GLOW = .80
+
+
 def floor_window(b):
     glass(b, 2.5, 2.444, .085, '#0c1626', '#1a2c47', '#6d757b', .6)
     d = np.minimum(np.abs(b.v), np.abs(b.v - b.high))
     b.paint(1 - smooth(.15, .165, d), '#82898d', .5, .5)            # heavier bar on every half facet
     b.bolts(5, b.high, .45, .07, .022)
+    # Daylight behind the panes: each its own strength, dimmer under dust and beside the bars, none on the metal.
+    dx, dy = np.abs(b.u - np.round(b.u / 2.5) * 2.5), np.abs(b.v - np.round(b.v / 2.444) * 2.444)
+    pane = hashed(np.floor(b.u / 2.5) % 8, np.floor(b.v / 2.444 + 1e-4), 77)
+    lines = np.minimum(np.abs(b.u - np.round(b.u / .6) * .6), np.abs(b.v - np.round(b.v / .6) * .6))
+    b.glow = (WINDOW_GLOW * (.86 + .14 * pane) * (1 - .22 * smooth(.40, .8, b.fbm(.5, .5, 13))) * (1 - .10 * (1 - smooth(.004, .014, lines)))
+              * smooth(.095, .30, np.minimum(dx, dy)) * smooth(.16, .30, d))
 
 
 # ---- hull: seen from outside ----
@@ -397,6 +414,8 @@ def structure_ports(b):
     b.paint(1 - smooth(-.008, .008, d), '#0c1420', .16, 0)
     b.wear(np.minimum(near, np.abs(d) + .02), chips=.4, grime=.7, streak=.6)
     b.rough = np.where(d < 0, .18 + .15 * b.fbm(2, 2, 77), b.rough)
+    lit = .25 + .55 * hashed(np.floor(b.u), np.zeros_like(b.u), 91)        # some rooms are brighter than others
+    b.glow = (1 - smooth(-.03, -.01, d)) * lit
 
 
 def structure_decal(b):
@@ -464,7 +483,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     seed = 1
     for sheet, (_, bands) in sheets.SHEETS.items():
-        maps = [np.zeros((N, N, 3), np.float32) for _ in range(3)]
+        maps = [np.zeros((N, N, 3), np.float32) for _ in range(4)]
         for name, _ in bands:
             band = Band(sheet, name, seed)
             globals()[f'{sheet.lower()}_{name}'](band)
@@ -472,7 +491,9 @@ def main():
             for target, layer in zip(maps, band.finish()):
                 part = target[band.top:band.top + layer.shape[0]]
                 part[:] = layer[:part.shape[0]]
-        for kind, image in zip(('Diffuse', 'Normal', 'ORM'), maps):
+        for kind, image in zip(('Diffuse', 'Normal', 'ORM', 'Emissive'), maps):
+            if kind == 'Emissive' and not image.any():
+                continue
             path = OUT / f'{sheet}_{kind}.png'
             write_png(path, image)
             print('TEXTURE', path.name, path.stat().st_size // 1024, 'KB', flush=True)
