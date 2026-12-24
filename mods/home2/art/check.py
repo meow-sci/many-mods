@@ -1,4 +1,4 @@
-"""Check the exported assets/Meshes/Home2.glb against assets/home2-dims.json, in game axes (+X spin axis, open end +X).
+"""Check the exported assets/Meshes/Home2.glb against assets/home2-dims.json, in game axes (+X spin axis, end A at -X).
 
     blender --background --factory-startup --python-exit-code 1 --python art/check.py
 """
@@ -19,11 +19,16 @@ import sheets  # noqa: E402
 
 D = json.loads((MOD / 'assets' / 'home2-dims.json').read_text())
 FLOOR, HALF, OUTER = D['floorRadiusM'], D['lengthM'] / 2, D['floorRadiusM'] + D['shellThicknessM']
-RECTANGLES = [(-HALF, HALF, FLOOR, OUTER), (D['spokeSlabMinX'], D['spokeSlabMaxX'], 0, FLOOR), (-HALF - 1, D['spokeSlabMaxX'] + 1, 0, D['hubRadiusM']),
-              (HALF - D['lipThicknessM'], HALF, FLOOR - D['lipHeightM'], FLOOR)]
-MOVING = ('Home2_WeightEnd', 'Home2_WeightWall', 'Home2_LampEnd', 'Home2_LampWall', 'Home2_RoadLightLit',
-          'Home2_TubeLightLit')                                                          # round their own centre
-FREE = (*MOVING, 'Home2_Tubes', 'Home2_Tubes_VM', '_ColMesh_Home2_Foot')               # not bodies of revolution
+LIP, IN_X, OUT_X = HALF - D['lipThicknessM'], D['spokeInnerX'], D['spokeOuterX']
+CABLES = sorted({abs(rod['x']) for rod in D['counterweights']['rods'] if rod['along'] == 'radius'})
+# Where the fixed meshes may be, as (x from, x to, radius from, radius to), for both ends: the shell with what is painted a hair over
+# its floor, the lips, a hub with its spokes and what stands on their outer faces, the spine with its stations, the cables.
+RECTANGLES = [(-HALF, HALF, FLOOR - .05, OUTER), (LIP, HALF, FLOOR - D['lipHeightM'], FLOOR), (IN_X - .2, OUT_X + .45, 0, FLOOR + .4),
+              (-IN_X, IN_X, 0, D['spotlights']['lampRadiusM']), *((x - 1.3, x + 1.3, 0, FLOOR) for x in CABLES)]
+MOVING = ('Home2_Turntable', 'Home2_Sled', 'Home2_CabinA', 'Home2_CabinB', 'Home2_Ladder', 'Home2_Head', 'Home2_Strip', 'Home2_WeightEnd',
+          'Home2_WeightWall', 'Home2_LampEnd', 'Home2_LampWall', 'Home2_RoadLightLit', 'Home2_TubeLightLit')      # round their own origin
+FIXED = ('Home2_Shell', 'Home2_Floor', 'Home2_Farm', 'Home2_EndA', 'Home2_EndB', 'Home2_Spine', 'Home2_Tubes')
+FREE = (*MOVING, 'Home2_Tubes', 'Home2_Tubes_VM')                                       # not bodies of revolution
 EPS = 2e-3
 problems = []
 
@@ -54,12 +59,10 @@ def read(path):
     return out
 
 
-drawn, hulls = (read(MOD / 'assets' / 'Meshes' / f) for f in ('Home2.glb', 'Home2_Collision.glb'))
-expect(not any(n.startswith('_Col') for n in drawn) and all(n.startswith('_Col') for n in hulls), 'collision meshes are in the file the game reads them from')
-meshes = {**drawn, **hulls}
-visual = {n: m for n, m in meshes.items() if not n.endswith('_VM') and not n.startswith('_ColMesh')}
-expect(set(meshes) == {'Home2_Shell', 'Home2_Floor', 'Home2_Farm', 'Home2_SpokeEnd', 'Home2_OpenRing', 'Home2_Shell_VM', 'Home2_SpokeEnd_VM',
-                       'Home2_OpenRing_VM', *FREE}, f'mesh names: {sorted(meshes)}')
+meshes = read(MOD / 'assets' / 'Meshes' / 'Home2.glb')
+visual = {n: m for n, m in meshes.items() if not n.endswith('_VM')}
+expect(set(meshes) == {*FIXED, *MOVING, *(f'{n}_VM' for n in FIXED if n not in ('Home2_Floor', 'Home2_Farm'))}, f'mesh names: {sorted(meshes)}')
+expect(not (MOD / 'assets' / 'Meshes' / 'Home2_Collision.glb').exists(), 'no collision mesh: every collider is a box or a cylinder')
 expect(not (MOD / 'assets' / 'Textures' / 'Floor_Emissive.png').exists(), 'nothing painted on the floor glows')
 for name, (p, n, uv, tri) in meshes.items():
     x, r = p[:, 0], np.hypot(p[:, 1], p[:, 2])
@@ -67,27 +70,20 @@ for name, (p, n, uv, tri) in meshes.items():
     face = np.cross(b - a, c - a)
     area = np.linalg.norm(face, axis=1) / 2
     agree = np.einsum('ij,ij->i', face, n[tri].mean(1)) > 0
-    inside = np.zeros(len(tri), bool)                   # every triangle inside ONE rectangle, by corners
-    for x0, x1, r0, r1 in RECTANGLES:
-        corner = (x >= x0 - EPS) & (x <= x1 + EPS) & (r >= r0 - EPS) & (r <= r1 + EPS)
-        inside |= corner[tri].all(1)
     print(f'{name}: {len(tri)} triangles, {len(p)} vertices, x {x.min():.2f}..{x.max():.2f}, radius {r.min():.2f}..{r.max():.3f}')
     expect(agree.all() and area.min() > 1e-6, f'{name}: winding follows the normals ({(~agree).sum()} wrong), '
                                               f'smallest triangle {area.min():.2e} m2')
     if name in FREE:
         continue
-    # The spoke foot and hub root overlap two rectangles by design; test those by their corners.
     alone = np.zeros(len(p), bool)
     for x0, x1, r0, r1 in RECTANGLES:
-        alone |= (x >= x0 - EPS) & (x <= x1 + EPS) & (r >= r0 - EPS) & (r <= r1 + EPS)
-    expect(alone.all(), f'{name}: {(~alone).sum()} vertices outside the contract rectangles')
-    if not inside.all():
-        print('     note:', (~inside).sum(), 'triangles span two rectangles')
+        alone |= (np.abs(x) >= x0 - EPS) & (np.abs(x) <= x1 + EPS) & (r >= r0 - EPS) & (r <= r1 + EPS)
+    expect(alone.all(), f'{name}: {(~alone).sum()} vertices outside the places of the fixed meshes')
 
 # The floor is two meshes, one for each of its texture sheets.
 (p, n, _, tri), (q, m, _, more) = visual['Home2_Floor'], visual['Home2_Farm']
 p, n, tri = np.concatenate([p, q]), np.concatenate([n, m]), np.concatenate([tri, more + len(p)])
-expect(len(tri) == 47664, f'the floor has {len(tri)} triangles: paint does not add any')
+expect(len(tri) == 48224, f'the floor has {len(tri)} triangles: one quad for every half facet and cell, paint does not add any')
 phase, size = math.radians(D['floorFacetPhaseDeg']), math.tau / D['floorFacets']
 mid = p[tri].astype(float).mean(1)
 facet = np.round((np.arctan2(mid[:, 2], mid[:, 1]) - phase) / size)
@@ -180,10 +176,37 @@ middle = p.astype(float).mean(0) + (0, rod['radiusM'], 0)
 expect(len(tri) == 2 and np.linalg.norm(middle - (0, FLOOR - cover['roofHeightM'], side)) < .08,
        'the lit tube lamp is one quad over a painted lens when its origin is on the rod\'s line')
 
-p, *_ = visual['Home2_OpenRing']
-expect(p[:, 0].max() == HALF and p[:, 0].min() > 0, 'open ring is at game +X')
-p, *_ = visual['Home2_SpokeEnd']
-expect(p[:, 0].min() == -HALF and p[:, 0].max() < 0, 'spokes and hub are at game -X')
+for name, sign in (('Home2_EndA', -1), ('Home2_EndB', 1)):
+    p, *_ = visual[name]
+    expect((p[:, 0] * sign).max() == HALF and (p[:, 0] * sign).min() > 0, f'{name} is at game {"+" if sign > 0 else "-"}X')
+p, *_ = visual['Home2_Farm']
+expect(abs(p[:, 0].min() + p[:, 0].max()) < 1e-3 and np.abs(visual['Home2_Floor'][0][:, 0]).max() == HALF, 'the farmland ends as far from both ends; the floor reaches both')
+
+# Each moving piece round its own origin, in the axes the mod's code expects.
+elev, strip = D['elevators'], visual['Home2_Strip'][0]
+for name, spoke in (('Home2_CabinA', -1), ('Home2_CabinB', 1)):
+    p, *_ = visual[name]
+    wide = (elev['farM'] - elev['nearM']) / 2
+    expect(abs(p[:, 0].min() + elev['depthM']) < .01 and p[:, 0].max() < .3 and p[:, 1].min() > -.3 and abs(p[:, 1].max() - elev['heightM']) < .01
+           and np.allclose([p[:, 2].min(), p[:, 2].max()], [-wide, wide], atol=.01), f'{name}: {elev["depthM"]} m out of the end (-X), {elev["heightM"]} m to the axis (+Y), {2 * wide} m wide')
+    wall = p[(p[:, 0] < -1) & (p[:, 1] > 2)]                     # high and far out there is only the wall and the rails' ends
+    expect((wall[:, 2] * spoke).max() == wide and (wall[:, 2] * spoke > wide - .15).sum() >= 4, f'{name}: its wall is at Z = {spoke * wide:+.0f}')
+p, *_ = visual['Home2_Ladder']
+expect(np.allclose([p[:, 0].min(), p[:, 0].max(), p[:, 1].min(), p[:, 1].max(), p[:, 2].min()], [-.225, .225, 0, 3, 0], atol=1e-3) and p[:, 2].max() < .2
+       and len(visual['Home2_Ladder'][3]) <= 150, 'the ladder: 0.45 m wide along X, 3 m up Y, off a wall at Z = 0, at most 150 triangles')
+expect(abs(strip[:, 0].min() + 11) < 1e-3 and abs(strip[:, 0].max() - 11) < 1e-3 and strip[:, 1].min() > -1e-3 and len(visual['Home2_Strip'][3]) < 48,
+       'a piece of the light bar: 22 m, its lit side about +Y, a few dozen triangles')
+p, n, uv, tri = visual['Home2_Head']
+first, last, _ = sheets.rows('Structure')['lens']
+lens = ((uv[tri][..., 1] > first / sheets.SIZE) & (uv[tri][..., 1] < last / sheets.SIZE)).all(1)
+expect(lens.any() and (n[tri[lens]][..., 0] > .999).all(), 'the searchlight head shines along +X')
+p, *_ = visual['Home2_WeightEnd']
+size = next(rod['sizeM'] for rod in D['counterweights']['rods'] if rod['along'] == 'radius')
+expect(np.abs(p[:, 1]).max() <= size[1] / 2 + .51 and np.hypot(p[:, 0], p[:, 2]).max() <= size[0] / 2 + 1e-3, 'the end weight: a drum along Y')
+p, *_ = visual['Home2_Sled']
+expect(np.allclose(np.abs(p).max(0), [.3, 5, 3]), 'the sled: 0.6 m thick along X, 10 m along Y, 6 m along Z')
+p, *_ = visual['Home2_Turntable']
+expect(p[:, 0].min() > -.05 and np.hypot(p[:, 1], p[:, 2]).max() < D['turntableRadiusM'], 'the turntable fits its well, its deck at X = 0')
 
 # With back faces culled a hole shows as a ray whose first hit is a back face. Fly rays through the free space.
 points, triangles = [], []
@@ -195,17 +218,9 @@ for name, (p, _, _, tri) in visual.items():
 tree = BVHTree.FromPolygons(points, triangles)
 
 
-def in_column(p):
-    """Whether a ray would start inside a column, its walls or the neck between two."""
-    half = D['counterweights']['columnWidthM'] / 2 + 1
-    if p.x < D['portInnerMountX'] and math.hypot(p.y, p.z) < 6:
-        return True
-    for rod in D['counterweights']['rods']:
-        a = math.radians(rod['angleDeg'])
-        along, aside = p.y * math.cos(a) + p.z * math.sin(a), p.z * math.cos(a) - p.y * math.sin(a)
-        if rod['along'] == 'radius' and abs(p.x - rod['x']) < half and abs(aside) < half and along > rod['minM'] - 20:
-            return True
-    return False
+def in_solid(p):
+    """Whether a ray would start inside the spine, a station, a head's post or a cable."""
+    return math.hypot(p.y, p.z) < D['spotlights']['lampRadiusM'] + .5 or min(abs(abs(p.x) - x) for x in CABLES) < 1.5
 
 
 rng, bad, hits = random.Random(1), {}, 0
@@ -213,8 +228,8 @@ for i in range(60000):
     direction = Vector([rng.gauss(0, 1) for _ in range(3)]).normalized()
     if i % 2:
         a, r = rng.uniform(0, math.tau), rng.uniform(0, FLOOR - 4)
-        origin = Vector((rng.uniform(D['spokeSlabMaxX'] + 2, HALF - 4), r * math.cos(a), r * math.sin(a)))
-        if in_column(origin):
+        origin = Vector((rng.uniform(-IN_X + 2, IN_X - 2), r * math.cos(a), r * math.sin(a)))
+        if in_solid(origin):
             continue
     else:
         origin = Vector([rng.gauss(0, 1) for _ in range(3)]).normalized() * 600
@@ -227,7 +242,12 @@ for i in range(60000):
         bad.setdefault((round(hit.x), round(math.hypot(hit.y, hit.z))), []).append(index)
 # One ray in ten thousand may slip through a hairline between quads of different length.
 expect(sum(map(len, bad.values())) <= hits / 10000, f'{hits} rays hit front faces first; back faces at (x, radius): {list(bad)[:12]} ({sum(map(len, bad.values()))})')
-print('TOTAL', sum(len(m[3]) for m in visual.values()), 'visual triangles')
+drawn = {'Home2_Sled': 5, 'Home2_CabinA': 4, 'Home2_CabinB': 4, 'Home2_Ladder': 24, 'Home2_Head': 2 * (round((D['spotlights']['lastM'] - D['spotlights']['firstM']) / D['spotlights']['spacingM']) + 1),
+         'Home2_Strip': D['sunStrip']['pieces'], 'Home2_WeightEnd': len(CABLES) * D['spokeCount'], 'Home2_LampEnd': len(CABLES) * D['spokeCount'],
+         'Home2_WeightWall': len(tubes), 'Home2_LampWall': len(tubes), 'Home2_RoadLightLit': D['litRoadLights'], 'Home2_TubeLightLit': 5 * len(tubes)}
+total = sum(len(m[3]) * drawn.get(n, 1) for n, m in visual.items())
+print('TOTAL', total, 'triangles with everything drawn: five sleds, eight cabins and their ladders, every head, piece of the light bar, weight and lit light')
+expect(total <= 220000, 'the whole drum is at most 220,000 triangles')
 if problems:
     raise SystemExit('CHECK FAILED: ' + '; '.join(problems))
 print('CHECK PASSED')

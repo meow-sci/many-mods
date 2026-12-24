@@ -684,6 +684,40 @@ def structure_lamps(b):
     b.rough = np.where(d < -.004, .22 + .12 * b.fbm(6, 6, 77), b.rough)
 
 
+def structure_cable(b):
+    """A dark steel rope: its strands run slanted and close round the band's height, so it wraps a tube without a seam."""
+    b.color[:] = rgb('#2b2d2f')
+    b.rough[:] = .5
+    b.metal[:] = .7
+    strand = (b.u * 2 + b.v / b.high) * 6 % 1
+    b.height += np.sin(strand * np.pi) * .02
+    b.paint(1 - smooth(0, .25, np.minimum(strand, 1 - strand)), '#0e0f10', .8, .3)
+    b.paint(smooth(.55, .75, b.fbm(.5, 2, 201)) * .5, '#5a4636', .7, .3)        # old grease and a little rust
+    b.wear(np.minimum(strand, 1 - strand) + .03, chips=.3, grime=.5, streak=.2)
+
+
+def structure_lens(b):
+    """The glass of a searchlight, one for every metre: a ribbed lens in a bolted ring, lit."""
+    b.color[:] = rgb('#3a3d40')
+    b.rough[:] = .5
+    b.metal[:] = .5
+    x, y = b.u % 1 - .5, b.v - b.high / 2
+    r, a = np.hypot(x, y), np.arctan2(y, x)
+    glass = 1 - smooth(.375, .385, r)
+    ring = stripe(r, .425, .04)
+    b.height += ring * .012 - glass * .006 + glass * np.cos(r * 2 * np.pi / .05) * .002
+    b.paint(ring, '#9a9d9b', .42, .8)
+    step = np.pi / 6
+    bolt = np.hypot(r - .425, r * ((a + step / 2) % step - step / 2))
+    b.paint(1 - smooth(.012, .018, bolt), '#55585a', .45, .8)
+    b.height += (1 - smooth(.012, .018, bolt)) * .008
+    b.paint(glass, '#f3efe2', .12, 0)
+    b.paint(glass * smooth(.2, .38, r) * .35, '#b9c3c9')                   # the reflector shows darker towards the rim
+    b.wear(np.abs(r - .385) + .02, chips=.4, grime=.5, streak=.3)
+    b.rough = np.where(r < .38, .12 + .1 * b.fbm(4, 4, 77), b.rough)
+    b.glow = glass * (1 - .45 * smooth(.1, .38, r)) * (.9 + .1 * np.cos(r * 2 * np.pi / .05))
+
+
 def structure_decal(b):
     """Four 4 m squares: pad quadrant (centre at its corner), hatch, vent, equipment cover."""
     structure_plate(b)
