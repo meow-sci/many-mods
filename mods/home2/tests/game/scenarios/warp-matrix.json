@@ -108,7 +108,7 @@
     {"call": "home2.trace", "params": {"id": "${c.id}", "seconds": 30}},
     {"call": "home2.inside", "params": {"id": "${c.id}", "mark": true}},
     {"call": "time.advance", "params": {"seconds": 31, "speed": 1}, "timeoutMs": 60000},
-    {"call": "home2.trace", "params": {"points": 30}, "save": "settle"},
+    {"call": "home2.trace", "params": {"id": "${c.id}", "points": 30}, "save": "settle"},
     {"expect": {"path": "settle.recording", "equals": false}},
     {"expect": {"path": "settle.tail.heightSpread", "max": 0.02}},
     {"expect": {"path": "settle.tail.feltG", "min": 0.97, "max": 1.03}},

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using KSA;
+using MeowSci.Home2.Core;
 
 namespace MeowSci.Home2.Game;
 
@@ -93,33 +94,55 @@ internal static class WarpMeter
     }
 }
 
-/// <summary>Records how a body moves in the drum, one sample a frame, for settling times.</summary>
-internal static class Trace
+/// <summary>Records how one body moves in the drum, one sample a frame.</summary>
+internal sealed class Trace(Vehicle body, Vehicle drum, double until)
 {
-    private static readonly List<Readout> Samples = [];
-    private static Vehicle? _body, _drum;
-    private static double _until;
+    private static readonly Dictionary<string, Trace> All = [];
 
-    public static IReadOnlyList<Readout> Recorded => Samples;
+    public readonly List<Readout> Samples = [];
 
-    public static bool Running => _body != null;
+    /// <summary>When the solver first saw it touch another vehicle, and when it was first not parked after being so.</summary>
+    public double? TouchedAt, WokeAt;
+
+    /// <summary>When it last came to be parked, after everything else.</summary>
+    public double? ParkedAt;
+
+    /// <summary>When it was gone: broken up, or taken over by another vehicle.</summary>
+    public double? GoneAt;
+
+    private bool _parked, _done;
+
+    public bool Running => !_done;
+
+    /// <summary>By vehicle id: the vehicle itself may be broken by now.</summary>
+    public static Trace? Of(string id) => All.GetValueOrDefault(id);
 
     public static void Start(Vehicle body, Vehicle drum, double seconds)
+        => All[body.Id] = new Trace(body, drum, Universe.GetElapsedSeconds() + seconds);
+
+    public static void Clear() => All.Clear();
+
+    public static void SampleAll()
     {
-        Samples.Clear();
-        _body = body;
-        _drum = drum;
-        _until = Universe.GetElapsedSeconds() + seconds;
+        foreach (Trace trace in All.Values) trace.Sample();
     }
 
-    public static void Sample()
+    private void Sample()
     {
-        if (_body is not { } body || _drum is not { } drum) return;
-        if (body.IsDisposed || drum.IsDisposed || Universe.GetElapsedSeconds() > _until)
+        if (_done) return;
+        if (body.IsDisposed) GoneAt = Universe.GetElapsedSeconds();
+        if (body.IsDisposed || drum.IsDisposed || Universe.GetElapsedSeconds() > until)
         {
-            _body = _drum = null;
+            _done = true;
             return;
         }
-        if (Universe.GetSimulationSpeed() > 0.0 && Samples.Count < 100_000) Samples.Add(Readout.Of(body, drum));
+        if (!(Universe.GetSimulationSpeed() > 0.0) || Samples.Count >= 100_000) return;
+        Readout now = Readout.Of(body, drum);
+        Samples.Add(now);
+        bool parked = ParkRegistry.View(body)?.Phase == ParkPhase.Parked;
+        if (parked && !_parked) ParkedAt = now.Time;
+        if (!parked && _parked) WokeAt ??= now.Time;
+        _parked = parked;
+        if (InsideSpawner.Worker(body).HadVehicleContactThisFrame) TouchedAt ??= now.Time;
     }
 }

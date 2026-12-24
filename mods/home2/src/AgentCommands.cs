@@ -17,10 +17,8 @@ namespace MeowSci.Home2;
 /// <summary>What a test run can ask and tell HOME2.</summary>
 internal static class AgentCommands
 {
-    private const string ProbePart = "CoreCommandC_Prefab_ProbeCoreLargeA";
-
     private static readonly Dictionary<Vehicle, (double3 Axis, double Rpm)> DrumMarks = [];
-    private static readonly Dictionary<Vehicle, Vec3> BodyMarks = [];
+    private static readonly Dictionary<string, Vec3> BodyMarks = [];
 
     [AgentCommand("home2.state", Summary = "The mod's state: startup error, how often each patch ran, faults, settings, warp, and per drum its spin, "
         + "nutation, inertia type, mass, situation, bubble and how many bodies are parked, resting and awake. axisMovedDeg and rpmChange are "
@@ -31,7 +29,7 @@ internal static class AgentCommands
         using var p = Parse(parameters);
         if (Flag(p.RootElement, "resetHits") == true)
             Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
-                = Hits.Followed = Hits.Rewritten = 0;
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.Followed = Hits.Rewritten = 0;
         bool mark = Flag(p.RootElement, "mark") == true;
         DrumIndex.Refresh();
         var drums = new JsonArray();
@@ -50,6 +48,11 @@ internal static class AgentCommands
                 ["simulate"] = Hits.Simulate,
                 ["constrainedStep"] = Hits.ConstrainedStep,
                 ["unconstrainedStep"] = Hits.UnconstrainedStep,
+                ["kittenFacts"] = Hits.KittenFacts,
+                ["kittenStep"] = Hits.KittenStep,
+                ["kittenServo"] = Hits.KittenServo,
+                ["cameraFrame"] = Hits.CameraFrame,
+                ["wokenInStep"] = Hits.WokenInStep,
                 ["bodiesFollowed"] = Hits.Followed,
                 ["bodiesRewritten"] = Hits.Rewritten,
             },
@@ -76,31 +79,49 @@ internal static class AgentCommands
         }.ToJsonString();
     }
 
-    [AgentCommand("home2.spawn", Summary = "Creates a stock probe core inside the drum, its +X towards the axis.",
-        Params = ["what:string - probe", "where:string - floor-mid or axis-centre (default floor-mid)", "x:number - along the axis, m, instead of the place's",
-            "radius:number - of its centre, m, instead of the place's", "angleDeg:number - default 0, the middle of a floor facet",
-            "motion:string - corotate or inertial; default corotate, on the axis inertial", "drum:string - vehicle id, default the first drum"])]
+    [AgentCommand("home2.places", Summary = "What home2-spawn.json offers: the things home2.spawn can make and the places it can put them.")]
+    internal static string Places(string parameters)
+    {
+        SpawnList list = Mod.Spawns ?? throw new InvalidOperationException("the mod did not start");
+        return new JsonObject
+        {
+            ["what"] = new JsonArray(list.Items.Select(i => (JsonNode)new JsonObject { ["id"] = i.Id, ["label"] = i.Label, ["kind"] = i.Kind.ToString() }).ToArray()),
+            ["where"] = new JsonArray(list.Anchors.Select(a => (JsonNode)new JsonObject { ["id"] = a.Id, ["label"] = a.Label }).ToArray()),
+        }.ToJsonString();
+    }
+
+    [AgentCommand("home2.spawn", Summary = "Puts a kitten or a craft into the drum or at its ends, upright towards the axis. home2.places lists what and where. "
+        + "When the place is taken it goes to the nearest free one along the axis.",
+        Params = ["what:string - default probe", "where:string - default floor-mid", "x:number - along the axis, m, instead of the place's",
+            "radius:number - of its centre, m, instead of the place's", "angleDeg:number - instead of the place's; 0 is the middle of a floor facet",
+            "motion:string - corotate or inertial, instead of the place's", "exact:bool - put it there even if something is in the way",
+            "control:bool - take control of it", "drum:string - vehicle id, default the first drum"])]
     internal static string Spawn(string parameters)
     {
         using var p = Parse(parameters);
         JsonElement e = p.RootElement;
+        SpawnList list = Mod.Spawns ?? throw new InvalidOperationException("the mod did not start");
         Vehicle drum = FindDrum(Text(e, "drum"));
-        if ((Text(e, "what") ?? "probe") != "probe") throw new ArgumentException("what: only 'probe' for now");
-        (double x, double? radius, bool corotate) = (Text(e, "where") ?? "floor-mid") switch
+        SpawnAnchor place = list.Anchor(Text(e, "where") ?? "floor-mid");
+        place = place with
         {
-            "floor-mid" => (0.0, (double?)null, true),
-            "axis-centre" => (0.0, 0.0, false),
-            var other => throw new ArgumentException($"where: '{other}' is not floor-mid or axis-centre"),
+            X = Number(e, "x") ?? place.X,
+            Radius = Number(e, "radius") ?? place.Radius,
+            AngleDeg = Number(e, "angleDeg") ?? place.AngleDeg,
+            Corotate = Text(e, "motion") switch
+            {
+                null => place.Corotate,
+                "corotate" => true,
+                "inertial" => false,
+                var other => throw new ArgumentException($"motion: '{other}' is not corotate or inertial"),
+            },
         };
-        corotate = Text(e, "motion") switch
+        Vehicle made = InsideSpawner.Spawn(drum, list.Item(Text(e, "what") ?? "probe"), place, keepClear: Flag(e, "exact") != true);
+        if (Flag(e, "control") == true)
         {
-            null => corotate,
-            "corotate" => true,
-            "inertial" => false,
-            var other => throw new ArgumentException($"motion: '{other}' is not corotate or inertial"),
-        };
-        Vehicle made = InsideSpawner.SpawnPart(drum, ProbePart, Number(e, "x") ?? x, Number(e, "radius") ?? radius,
-            (Number(e, "angleDeg") ?? 0.0) * Math.PI / 180.0, corotate, "home2-probe");
+            Program.ControlledVehicle = made;
+            Program.MainViewport.BaseCamera.SetFollow(made, tidalLocking: false, changeControl: true, alert: false);
+        }
         return new JsonObject { ["id"] = made.Id, ["drum"] = drum.Id, ["inside"] = Describe(Readout.Of(made, drum)) }.ToJsonString();
     }
 
@@ -114,34 +135,78 @@ internal static class AgentCommands
         Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
         Readout r = Readout.Of(body, drum);
         JsonObject json = Describe(r);
-        if (Flag(p.RootElement, "mark") == true) BodyMarks[body] = r.Position;
-        json["movedM"] = BodyMarks.TryGetValue(body, out Vec3 mark) ? (r.Position - mark).Length : null;
+        if (Flag(p.RootElement, "mark") == true) BodyMarks[body.Id] = r.Position;
+        json["movedM"] = BodyMarks.TryGetValue(body.Id, out Vec3 mark) ? (r.Position - mark).Length : null;
         json["id"] = body.Id;
         json["situation"] = body.Situation.ToString();
         ParkView? view = ParkRegistry.View(body);
         json["phase"] = (view?.Phase ?? ParkPhase.Awake).ToString();
         json["reason"] = view?.Reason.ToString();
+        json["since"] = view?.Since;
         json["parks"] = view?.Parks ?? 0;
         json["lastUnpark"] = view?.LastUnpark.ToString();
+        if (body is KittenEva)
+        {
+            LocomotionState walk = InsideSpawner.Worker(body).LocomotionState;
+            json["mode"] = walk.Mode.ToString();
+            json["groundSpeed"] = walk.GroundSpeed;
+            json["modeUpright"] = walk.UprightAlignment;
+        }
         json["peakG"] = InsideSpawner.Worker(body).PeakGLoad;
         json["touchedVehicle"] = InsideSpawner.Worker(body).HadVehicleContactThisFrame;
         return json.ToJsonString();
     }
 
-    [AgentCommand("home2.trace", Summary = "With id: records a body's motion in the drum every frame for a while. Without: what was recorded: settledAt "
-        + "(seconds from the start until the rest energy stays under the parking limit), the largest slip, outward speed and felt g, the lowest gap, the mean and spread of "
-        + "height, slip and felt g over the last quarter, and a thinned list of samples.",
-        Params = ["id:string - vehicle id: start", "seconds:number - simulated, default 20", "points:int - samples to list, default 12"])]
+    [AgentCommand("home2.bodies", Summary = "Everything in the drum's bubble at once: phase, slip, gap and how far each has moved in the drum since the last call "
+        + "with mark, and the largest of those.",
+        Params = ["mark:bool - remember their places now", "drum:string - default the first drum"])]
+    internal static string Bodies(string parameters)
+    {
+        using var p = Parse(parameters);
+        Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
+        bool mark = Flag(p.RootElement, "mark") == true;
+        var list = new JsonArray();
+        double maxMoved = 0, maxSlip = 0, maxHeightChange = 0;
+        int parked = 0;
+        if (InsideSpawner.Worker(drum).Bubble is { } bubble)
+            foreach (Vehicle body in ParkPatches.VehiclesOf(bubble).Select(v => v.ReadOnlyVehicle).Where(v => v != drum).OrderBy(v => v.Id, StringComparer.Ordinal))
+            {
+                Readout r = Readout.Of(body, drum);
+                if (mark) BodyMarks[body.Id] = r.Position;
+                double? moved = BodyMarks.TryGetValue(body.Id, out Vec3 from) ? (r.Position - from).Length : null;
+                double lower = moved == null ? 0 : Math.Abs(DrumFrame.ToCylindrical(from).Radius - r.Radius);
+                maxMoved = Math.Max(maxMoved, moved ?? 0);
+                maxHeightChange = Math.Max(maxHeightChange, lower);
+                maxSlip = Math.Max(maxSlip, r.Slip);
+                ParkView? view = ParkRegistry.View(body);
+                if (view?.Phase == ParkPhase.Parked) parked++;
+                list.Add(new JsonObject
+                {
+                    ["id"] = body.Id, ["phase"] = (view?.Phase ?? ParkPhase.Awake).ToString(), ["reason"] = view?.Reason.ToString(), ["energy"] = view?.Energy,
+                    ["x"] = r.Position.X, ["angleDeg"] = r.AngleDeg, ["gap"] = r.Gap, ["slip"] = r.Slip, ["upright"] = r.UpAlignment, ["movedM"] = moved,
+                });
+            }
+        return new JsonObject
+        {
+            ["count"] = list.Count, ["parked"] = parked, ["maxMovedM"] = maxMoved, ["maxHeightChangeM"] = maxHeightChange, ["maxSlip"] = maxSlip, ["bodies"] = list,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("home2.trace", Summary = "With seconds: records a body's motion in the drum every frame for that long; several bodies can be recorded at once. Without: "
+        + "what was recorded: settledAt (seconds from the start until the rest energy stays under the parking limit), touchedAt, goneAt, wokeAt and parkedAt (simulation time of its "
+        + "first contact with a vehicle, its breaking up, first unparking and last parking), the largest slip, slide (slip along the floor), outward speed and felt g, the lowest gap, the spread of height, the mean and "
+        + "spread of height, slip and felt g over the last quarter, and a thinned list of samples.",
+        Params = ["id:string! - vehicle id", "seconds:number - simulated: start", "points:int - samples to list, default 12"])]
     internal static string TraceBody(string parameters)
     {
         using var p = Parse(parameters);
-        if (Text(p.RootElement, "id") is { } id)
+        string id = Text(p.RootElement, "id") ?? throw new ArgumentException("id is required");
+        if (Number(p.RootElement, "seconds") is { } seconds)
         {
-            Trace.Start(FindVehicle(id), FindDrum(null), Number(p.RootElement, "seconds") ?? 20.0);
+            Trace.Start(FindVehicle(id), FindDrum(null), seconds);
             return """{"recording":true}""";
         }
-        IReadOnlyList<Readout> all = Trace.Recorded;
-        if (all.Count == 0) return """{"samples":0}""";
+        if (Trace.Of(id) is not { Samples: { Count: > 0 } all } trace) return """{"samples":0}""";
         double start = all[0].Time;
         int last = all.Count - 1;
         while (last >= 0 && all[last].Energy <= ParkRegistry.Settings.RestEnergy) last--;
@@ -151,18 +216,28 @@ internal static class AgentCommands
         for (int i = 0; i < points; i++)
         {
             Readout r = all[(int)((all.Count - 1) * (double)i / Math.Max(points - 1, 1))];
-            list.Add(new JsonArray(Math.Round(r.Time - start, 3), Math.Round(r.Gap, 5), Math.Round(r.Slip, 5), Math.Round(r.FeltG, 4), Math.Round(r.Energy, 6)));
+            list.Add(new JsonArray(Math.Round(r.Time - start, 3), Math.Round(r.Position.X, 4), Math.Round(r.AngleDeg, 5), Math.Round(r.Gap, 5), Math.Round(r.Slip, 5), Math.Round(r.FeltG, 4), Math.Round(r.Energy, 6)));
         }
         return new JsonObject
         {
-            ["recording"] = Trace.Running,
+            ["recording"] = trace.Running,
+            ["startedAt"] = start,
+            ["touchedAt"] = trace.TouchedAt,
+            ["touchedAfter"] = trace.TouchedAt - start,
+            ["goneAt"] = trace.GoneAt,
+            ["wokeAt"] = trace.WokeAt,
+            ["parkedAt"] = trace.ParkedAt,
             ["samples"] = all.Count,
             ["seconds"] = all[^1].Time - start,
             ["settledAt"] = last == all.Count - 1 ? null : all[last + 1].Time - start,
             ["maxSlip"] = all.Max(r => r.Slip),
+            ["maxSlide"] = all.Max(r => Math.Sqrt(Math.Max(r.Slip * r.Slip - r.RadialSpeed * r.RadialSpeed, 0.0))),
             ["maxOutwardSpeed"] = all.Max(r => r.RadialSpeed),
             ["maxFeltG"] = all.Max(r => r.FeltG),
             ["minGap"] = all.Min(r => r.Gap),
+            ["minUpright"] = all.Min(r => r.UpAlignment),
+            ["heightSpread"] = all.Max(r => r.Height) - all.Min(r => r.Height),
+            ["movedM"] = all.Max(r => (r.Position - all[0].Position).Length),
             ["tail"] = new JsonObject
             {
                 ["height"] = tail.Average(r => r.Height),
@@ -174,7 +249,7 @@ internal static class AgentCommands
                 ["feltG"] = tail.Average(r => r.FeltG),
                 ["spinG"] = tail.Average(r => r.SpinG),
             },
-            ["columns"] = "seconds, gap m, slip m/s, felt g, rest energy",
+            ["columns"] = "seconds, x m, angle deg, gap m, slip m/s, felt g, rest energy",
             ["list"] = list,
         }.ToJsonString();
     }
@@ -214,15 +289,18 @@ internal static class AgentCommands
     }
 
     [AgentCommand("home2.park", Summary = "Reads the settings after applying any given.",
-        Params = ["enabled:bool - freeze bodies at rest to the drum", "freeFlight:bool - true wall distance for loose bodies", "restEnergy:number", "restSeconds:number"])]
+        Params = ["enabled:bool - freeze bodies at rest to the drum", "freeFlight:bool - true wall distance for loose bodies", "walking:bool - the floor is ground to kittens",
+            "restEnergy:number", "restSeconds:number", "threatMargin:number - m", "threatSeconds:number"])]
     internal static string Park(string parameters)
     {
         using var p = Parse(parameters);
         JsonElement e = p.RootElement;
         if (Flag(e, "enabled") is { } enabled) ParkRegistry.ParkingEnabled = enabled;
         if (Flag(e, "freeFlight") is { } freeFlight) ParkRegistry.FreeFlightEnabled = freeFlight;
+        if (Flag(e, "walking") is { } walking) ParkRegistry.WalkingEnabled = walking;
         RestSettings now = ParkRegistry.Settings;
-        ParkRegistry.Settings = new RestSettings(Number(e, "restEnergy") ?? now.RestEnergy, Number(e, "restSeconds") ?? now.RestSeconds);
+        ParkRegistry.Settings = new RestSettings(Number(e, "restEnergy") ?? now.RestEnergy, Number(e, "restSeconds") ?? now.RestSeconds,
+            Number(e, "threatMargin") ?? now.ThreatMarginM, Number(e, "threatSeconds") ?? now.ThreatSeconds);
         return Settings().ToJsonString();
     }
 
@@ -243,6 +321,9 @@ internal static class AgentCommands
     {
         ["parking"] = ParkRegistry.ParkingEnabled,
         ["freeFlight"] = ParkRegistry.FreeFlightEnabled,
+        ["walking"] = ParkRegistry.WalkingEnabled,
+        ["threatMargin"] = ParkRegistry.Settings.ThreatMarginM,
+        ["threatSeconds"] = ParkRegistry.Settings.ThreatSeconds,
         ["restEnergy"] = ParkRegistry.Settings.RestEnergy,
         ["restSeconds"] = ParkRegistry.Settings.RestSeconds,
     };

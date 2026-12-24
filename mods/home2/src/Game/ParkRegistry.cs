@@ -24,6 +24,9 @@ internal sealed class ParkEntry(VehicleUpdateState body)
     /// <summary>For throwing out entries of bodies that left the bubble.</summary>
     public long Tick;
 
+    /// <summary>Of this sub-step, against the drum's material: rest energy and speed.</summary>
+    public double Energy, Slip;
+
     public bool IsParked => Rest.Phase == ParkPhase.Parked;
 }
 
@@ -60,6 +63,9 @@ internal static class ParkRegistry
 
     /// <summary>Use the true distance to the drum's walls instead of bounding spheres for bodies that are not parked.</summary>
     public static volatile bool FreeFlightEnabled = true;
+
+    /// <summary>The drum's floor is ground to a kitten.</summary>
+    public static volatile bool WalkingEnabled = true;
 
     public static RestSettings Settings
     {

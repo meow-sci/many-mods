@@ -1,0 +1,30 @@
+// What can be put into the drum, and where. One more entry is one more choice: the code reads this list and nothing else.
+//
+// anchors: x is metres along the axis (open end +140, spokes and hub -128 to -140), radius metres of the body's centre from
+// the axis or "floor" for standing on it (floor at 224), angleDeg round the axis (0 is the middle of a floor facet),
+// motion "corotate" (moves with the drum there: at rest for someone inside; the default) or "inertial" (does not turn).
+//
+// spawnables: kind "kitten" (a free one of the roster), "part" (a craft of this one part) or "design" (the name of a craft
+// saved in the game or shipped with it, or the path of its vehicle.xml from the folder the mods are in). up is the body
+// axis that points at the drum's axis: "+X" by default, the way craft stand on a launch pad; "-Z" for a kitten.
+{
+  "anchors": [
+    { "id": "axis-centre", "label": "Centre of the drum", "x": 0, "radius": 0, "motion": "inertial" },
+    { "id": "halfway", "label": "Halfway to the floor", "x": 0, "radius": 112 },
+    { "id": "floor-mid", "label": "Floor, mid length", "x": 0, "radius": "floor" },
+    { "id": "floor-spokes", "label": "Floor, near the spokes", "x": -110, "radius": "floor" },
+    { "id": "halfway-spokes", "label": "Beside the spokes, halfway up", "x": -118, "radius": 112, "angleDeg": 30 },
+    { "id": "axis-spokes", "label": "Axis, near the hub", "x": -110, "radius": 0, "motion": "inertial" },
+    { "id": "floor-open", "label": "Floor, near the open end", "x": 125, "radius": "floor" },
+    { "id": "axis-open", "label": "Axis, in the open end", "x": 130, "radius": 0, "motion": "inertial" },
+    { "id": "outside-open", "label": "Outside the open end", "x": 200, "radius": 0, "motion": "inertial" },
+    { "id": "outside-hub", "label": "Outside the hub", "x": -180, "radius": 0, "motion": "inertial" }
+  ],
+  "spawnables": [
+    { "id": "kitten", "label": "Kitten", "kind": "kitten" },
+    { "id": "probe", "label": "Probe core", "kind": "part", "part": "CoreCommandC_Prefab_ProbeCoreLargeA" },
+    { "id": "capsule", "label": "Capsule", "kind": "part", "part": "CoreCommandA_Prefab_MediumCapsuleVariantA" },
+    { "id": "gemini", "label": "Gemini 7 (falls over and breaks up on the floor)", "kind": "design", "design": "Gemini7" },
+    { "id": "rover", "label": "Scout rover (Out of Alignment Rovers)", "kind": "design", "design": "ooo-rovers/Vehicles/Scout/vehicle.xml" }
+  ]
+}

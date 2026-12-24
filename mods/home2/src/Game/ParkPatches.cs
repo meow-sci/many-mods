@@ -36,6 +36,7 @@ internal static class ParkPatches
         harmony.Patch(Find(typeof(ConstraintSim), nameof(ConstraintSim.Simulate)), prefix: Hook(nameof(BeforeSimulate)));
         harmony.Patch(Find(typeof(PhysicsBubble), "FullPhysicsConstrainedStep"), postfix: Hook(nameof(AfterConstrainedStep)));
         harmony.Patch(Find(typeof(PhysicsBubble), "FullPhysicsUnconstrainedStep"), postfix: Hook(nameof(AfterUnconstrainedStep)));
+        KittenPatches.Apply(harmony);
 
         static MethodInfo Find(Type type, string name) => AccessTools.DeclaredMethod(type, name)
                                                           ?? throw new MissingMethodException($"{type.Name}.{name} not found");
@@ -95,9 +96,16 @@ internal static class ParkPatches
             if (body == drum) continue;
             if (!park.Entries.TryGetValue(body, out ParkEntry? entry)) park.Entries.Add(body, entry = new ParkEntry(body));
             entry.Tick = park.Tick;
+            Measure(entry, drum);
+        }
+        foreach (VehicleUpdateState body in states)
+        {
+            if (body == drum) continue;
+            ParkEntry entry = park.Entries[body];
             bool letGo = ParkRegistry.TakeUnpark(body.ReadOnlyVehicle) || letAllGo;
-            double energy = Energy(body, drum);
+            double energy = entry.Energy;
             ParkReason block = Block(entry, drum, info!, dims, letGo);
+            if (block == ParkReason.None && IsThreatened(park, entry, settings)) block = ParkReason.Threat;
             RestState before = entry.Rest;
             entry.Rest = RestTest.Advance(before, new RestFacts(time, energy, drumOnRails, block), settings);
             if (before.Phase == ParkPhase.Parked && !entry.IsParked) Unpark(entry, drum, entry.Rest.Reason != ParkReason.DrumMassChanged);
@@ -106,6 +114,7 @@ internal static class ParkPatches
             {
                 // The game's rails decision has just run for the body alone; it rides with the drum.
                 body.GetNewProps().Situation = drum.GetReadOnlyProps().Situation;
+                if (AnalyticWrite.ExpiresBefore(body, bubble.SimStep.NextTime)) AnalyticWrite.HoldPlan(body);
                 park.Parked.Add(entry);
             }
             ParkRegistry.Publish(body, before, entry.Rest, energy);
@@ -123,13 +132,30 @@ internal static class ParkPatches
         park.Leaving.Clear();
     }
 
-    private static double Energy(VehicleUpdateState body, VehicleUpdateState drum)
+    private static void Measure(ParkEntry entry, VehicleUpdateState drum)
     {
-        ref KinematicStates b = ref body.Kinematic;
+        ref KinematicStates b = ref entry.Body.Kinematic;
         ref KinematicStates d = ref drum.Kinematic;
-        return RestTest.Energy((b.PositionPhys - d.PositionPhys).ToVec3(), (b.VelocityPhys - d.VelocityPhys).ToVec3(),
-            d.AngularVelocityPhys.ToVec3(), b.AngularVelocityPhys.ToVec3());
+        Vec3 from = (b.PositionPhys - d.PositionPhys).ToVec3(), speed = (b.VelocityPhys - d.VelocityPhys).ToVec3();
+        Vec3 omega = d.AngularVelocityPhys.ToVec3();
+        entry.Energy = RestTest.Energy(from, speed, omega, b.AngularVelocityPhys.ToVec3());
+        entry.Slip = RestTest.Slip(from, speed, omega).Length;
     }
+
+    /// <summary>Whether a body on the move comes close to this one. All entries are measured.</summary>
+    private static bool IsThreatened(BubblePark park, ParkEntry entry, in RestSettings settings)
+    {
+        foreach (ParkEntry mover in park.Entries.Values)
+        {
+            if (mover == entry || mover.IsParked) continue;
+            double gap = (mover.Body.Kinematic.PositionPhys - entry.Body.Kinematic.PositionPhys).Length() - Radii(mover, entry);
+            if (RestTest.Threatens(gap, mover.Energy, mover.Slip, settings)) return true;
+        }
+        return false;
+    }
+
+    private static double Radii(ParkEntry a, ParkEntry b)
+        => (double)a.Body.GetReadOnlyProps().BoundingSphereRadiusBody + b.Body.GetReadOnlyProps().BoundingSphereRadiusBody;
 
     private static ParkReason Block(ParkEntry entry, VehicleUpdateState drum, DrumInfo info, DrumDims dims, bool letGo)
     {
@@ -157,7 +183,9 @@ internal static class ParkPatches
     private static void Unpark(ParkEntry entry, VehicleUpdateState drum, bool offsetHolds)
     {
         // Once more exactly with the wall, so contacts start again with nothing between the two speeds.
-        if (offsetHolds) AnalyticWrite.FollowDrum(entry, drum);
+        // Its flight plan looks ahead again too.
+        if (offsetHolds) AnalyticWrite.FollowDrum(entry, drum, searchEvents: true);
+        else AnalyticWrite.ForceFromKinematic(entry.Body, searchEvents: true);
         Release(entry);
     }
 
@@ -173,12 +201,20 @@ internal static class ParkPatches
         park.Drum = null;
     }
 
-    /// <summary>Lets the body's contacts work again. The pairs themselves lapse on their own.</summary>
+    /// <summary>
+    /// Lets the body's contacts work again, at once. A pair that is only no longer suppressed is to the game two craft that
+    /// have just separated, which pass through each other until they are clear: a body on the floor would sink into it. An
+    /// exonerated pair is one that has come clear, and its contacts count.
+    /// </summary>
     private static void Release(ParkEntry entry)
     {
         CollisionAvoidancePair? ladder = entry.Body.LadderSuppressionPair;
         foreach (CollisionAvoidancePair pair in entry.Body.CollisionAvoidancePairs)
-            if (pair != ladder) pair.SuppressAllContacts = false;
+            if (pair != ladder)
+            {
+                pair.SuppressAllContacts = false;
+                pair.Exonerated = true;
+            }
     }
 
     // ---- P2: how long the bubble may coast ----------------------------------------------------------
@@ -280,13 +316,14 @@ internal static class ParkPatches
         catch (Exception ex) { Hits.Fault(ex); }
     }
 
-    private static void BeforeSimulate(ConstraintSim __instance)
+    private static void BeforeSimulate(ConstraintSim __instance, ref SimStep simStep)
     {
         Hits.Count(ref Hits.Simulate);
         try
         {
-            if (ParkOf(__instance) is not { Parked.Count: > 0, Drum: { } drum } park) return;
-            SuppressContacts(park, drum);
+            if (ParkOf(__instance) is not { Drum: { } drum } park) return;
+            KittenPatches.BeforeSimulate(__instance, park, drum, simStep.DeltaTime);
+            if (park.Parked.Count == 0) return;
             // Without a wall to push it a parked body flies straight on between two steps: put it back before each.
             BodyReference host = __instance.Simulation.Bodies[drum.BepuHandles.Body];
             double3 position = Double3Ex.FromBepu(host.Pose.Position), velocity = Double3Ex.FromBepu(host.Velocity.Linear);
@@ -303,8 +340,42 @@ internal static class ParkPatches
                 body.Velocity.Angular = bodyTurning.ToBepu();
                 Hits.Count(ref Hits.Rewritten);
             }
+            WakeThreatened(__instance, park, position, velocity, turning);
+            SuppressContacts(park, drum);
         }
         catch (Exception ex) { Hits.Fault(ex); }
+    }
+
+    /// <summary>
+    /// The park tick comes once for a whole contact step, which under warp holds seconds of small ones: a body on the move
+    /// is looked at again before each of them, so that it meets a parked one awake.
+    /// </summary>
+    private static void WakeThreatened(ConstraintSim sim, BubblePark park, double3 drumPosition, double3 drumVelocity, double3 turning)
+    {
+        RestSettings settings = ParkRegistry.Settings;
+        foreach (ParkEntry mover in park.Entries.Values)
+        {
+            if (mover.IsParked || !sim.Simulation.Bodies.BodyExists(mover.Body.BepuHandles.Body)) continue;
+            BodyReference body = sim.Simulation.Bodies[mover.Body.BepuHandles.Body];
+            double3 position = Double3Ex.FromBepu(body.Pose.Position);
+            Vec3 from = (position - drumPosition).ToVec3(), speed = (Double3Ex.FromBepu(body.Velocity.Linear) - drumVelocity).ToVec3();
+            double energy = RestTest.Energy(from, speed, turning.ToVec3(), Double3Ex.FromBepu(body.Velocity.Angular).ToVec3());
+            if (energy <= settings.RestEnergy) continue;
+            double slip = RestTest.Slip(from, speed, turning.ToVec3()).Length;
+            for (int i = park.Parked.Count - 1; i >= 0; i--)
+            {
+                ParkEntry parked = park.Parked[i];
+                double gap = (Double3Ex.FromBepu(sim.Simulation.Bodies[parked.Body.BepuHandles.Body].Pose.Position) - position).Length()
+                             - Radii(mover, parked);
+                if (!RestTest.Threatens(gap, energy, slip, settings)) continue;
+                RestState before = parked.Rest;
+                parked.Rest = new RestState(ParkPhase.Awake, before.Since, ParkReason.Threat);
+                park.Parked.RemoveAt(i);
+                Release(parked);
+                ParkRegistry.Publish(parked.Body, before, parked.Rest, parked.Energy);
+                Hits.Count(ref Hits.WokenInStep);
+            }
+        }
     }
 
     private static BubblePark? ParkOf(ConstraintSim sim)
@@ -363,6 +434,7 @@ internal static class ParkPatches
             foreach (ParkEntry entry in park.Parked)
             {
                 AnalyticWrite.FollowDrum(entry, drum);
+                KittenPatches.AfterFollow(entry, drum);
                 Hits.Count(ref Hits.Followed);
             }
         }

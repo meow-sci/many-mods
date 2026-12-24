@@ -27,10 +27,17 @@ internal static class Program
         ("movement starts the timer again", MovementRestarts),
         ("no parking while the drum is off rails, parked bodies let go", DrumOffRails),
         ("every block keeps or makes a body awake", Blocks),
+        ("a moving body wakes a parked one within the margin or a second's way, a resting one does not", Threats),
         ("NaN energy and time running backwards never park", BadInput),
         ("wall distance on the axis, at the floor, lip, spokes, hub, outside and in the mouth", Distances),
         ("wall distance is never more than the distance to the colliders", AgainstColliders),
         ("free-flight time follows the stock formula", FreeFlight),
+        ("a standing body's up axis points at the axis whichever axis it is", Stands),
+        ("the floor reaches from the spokes to the lip and as high as a kitten", AtFloor),
+        ("the servo's aim is ahead by what makes it turn at the drum's rate", ServoAims),
+        ("a direction carried for a while turns with the drum", Carries),
+        ("the shipped spawn list has the planned places and reads its fields", Spawns),
+        ("a spawn list with a mistake says which", BadSpawns),
         ("the mass model gives the declared numbers", Mass),
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
     ];
@@ -187,6 +194,18 @@ internal static class Program
         }
     }
 
+    private static void Threats()
+    {
+        RestSettings set = RestSettings.Default;
+        True(RestTest.Threatens(1.9, 0.01, 0.1, set));
+        True(!RestTest.Threatens(2.1, 0.01, 0.1, set));
+        True(RestTest.Threatens(4.9, 25, 5, set));
+        True(!RestTest.Threatens(5.1, 25, 5, set));
+        True(RestTest.Threatens(-0.3, 0.01, 0.1, set));
+        True(!RestTest.Threatens(-0.3, 0.004, 0.06, set));
+        True(RestTest.Threatens(1, double.NaN, double.NaN, set));
+    }
+
     private static void BadInput()
     {
         Equal(Run(RestState.Awake, 0, 5, double.NaN).Phase, ParkPhase.Awake);
@@ -264,6 +283,99 @@ internal static class Program
         True(!WallDistance.IsNear(12.1, 1, 0, 1 / 60.0));
     }
 
+    // ---- standing -----------------------------------------------------------------------------------
+
+    private static void Stands()
+    {
+        AnchorPose anchor = DrumFrame.Anchor(3, 224, 40 * Deg);
+        foreach (Vec3 up in new[] { new Vec3(1, 0, 0), new Vec3(-1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, -1, 0), new Vec3(0, 0, 1), new Vec3(0, 0, -1) })
+        {
+            var (x, y, z) = DrumFrame.Stand(anchor, up);
+            Near(up.X * x + up.Y * y + up.Z * z, anchor.Up);
+            Near(Vec3.Cross(x, y), z);
+            Near(x.Length, 1);
+            Near(y.Length, 1);
+        }
+        // A kitten looks along its +X, to the open end; a craft on its tail has +Y there.
+        Near(DrumFrame.Stand(anchor, new Vec3(0, 0, -1)).X, new Vec3(1, 0, 0));
+        Near(DrumFrame.Stand(anchor, new Vec3(1, 0, 0)).Y, new Vec3(1, 0, 0));
+    }
+
+    private static void AtFloor()
+    {
+        True(FloorStand.IsAtFloor(Dims, new Vec3(0, 223.4, 0), 0.7));
+        True(FloorStand.IsAtFloor(Dims, new Vec3(-127, 0, 223.1), 0.7));
+        True(!FloorStand.IsAtFloor(Dims, new Vec3(0, 222.9, 0), 0.7));
+        True(!FloorStand.IsAtFloor(Dims, new Vec3(0, 226, 0), 0.7));
+        True(!FloorStand.IsAtFloor(Dims, new Vec3(139, 223.4, 0), 0.7));
+        True(!FloorStand.IsAtFloor(Dims, new Vec3(-134, 223.4, 0), 0.7));
+        True(!FloorStand.IsAtFloor(Dims, Vec3.Zero, 0.7));
+    }
+
+    private static void ServoAims()
+    {
+        var omega = new Vec3(Omega, 0, 0);
+        var up = new Vec3(0, -1, 0);
+        const double gain = 4.5, deadband = 2 * Deg;
+        Vec3 aim = FloorStand.ServoAim(up, omega, gain, deadband);
+        Near(aim.Length, 1);
+        // The servo asks for (body up x aim), its length the angle, times the gain: with the body upright, the drum's turn.
+        Vec3 cross = Vec3.Cross(up, aim);
+        double angle = Math.Atan2(cross.Length, Vec3.Dot(up, aim));
+        Near(((angle - deadband) * gain / cross.Length) * cross, omega);
+        Near(FloorStand.ServoAim(up, Vec3.Zero, gain, deadband), up);
+        Near(FloorStand.ServoAim(up, omega, 0, deadband), up);
+    }
+
+    private static void Carries()
+    {
+        var omega = new Vec3(Omega, 0, 0);
+        Near(FloorStand.Carry(new Vec3(0, 1, 0), omega, 90 * Deg / Omega), new Vec3(0, 0, 1));
+        Near(FloorStand.Carry(new Vec3(1, 0, 0), omega, 5), new Vec3(1, 0, 0));
+        Near(FloorStand.Carry(new Vec3(1, 2, 3), Vec3.Zero, 5), new Vec3(1, 2, 3));
+    }
+
+    // ---- spawn list ---------------------------------------------------------------------------------
+
+    private static void Spawns()
+    {
+        SpawnList list = SpawnList.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-spawn.json")));
+        foreach (string id in new[] { "axis-centre", "halfway", "floor-mid", "floor-spokes", "halfway-spokes", "axis-spokes", "floor-open", "axis-open",
+                     "outside-open", "outside-hub" }) list.Anchor(id);
+        Equal(list.Anchor("floor-mid").Radius, null);
+        Equal(list.Anchor("halfway").Radius, 112.0);
+        True(list.Anchor("halfway").Corotate && !list.Anchor("axis-centre").Corotate);
+        Equal(list.Item("kitten").Up, new Vec3(0, 0, -1));
+        Equal(list.Item("probe").Up, new Vec3(1, 0, 0));
+        // Every place is clear of the walls for something of 3 m.
+        foreach (SpawnAnchor a in list.Anchors)
+            if (a.Radius is { } radius)
+                True(WallDistance.FromSphere(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, radius, a.AngleDeg * Deg)), 3) > 2);
+            else True(FloorStand.IsAtFloor(Dims, new Vec3(a.X, 223.5, 0), 0.7));
+    }
+
+    private static void BadSpawns()
+    {
+        const string item = """{"id":"k","kind":"kitten"}""", anchor = """{"id":"a","x":0,"radius":0}""";
+        SpawnList.Parse($$"""{"anchors":[{{anchor}}],"spawnables":[{{item}}]}""");
+        foreach (string bad in new[]
+                 {
+                     """{"anchors":[],"spawnables":[]}""",
+                     $$"""{"anchors":[{{anchor}},{{anchor}}],"spawnables":[{{item}}]}""",
+                     $$"""{"anchors":[{"id":"a","x":0}],"spawnables":[{{item}}]}""",
+                     $$"""{"anchors":[{"id":"a","x":0,"radius":"wall"}],"spawnables":[{{item}}]}""",
+                     $$"""{"anchors":[{"id":"a","x":0,"radius":0,"motion":"fast"}],"spawnables":[{{item}}]}""",
+                     $$"""{"anchors":[{{anchor}}],"spawnables":[{"id":"p","kind":"part"}]}""",
+                     $$"""{"anchors":[{{anchor}}],"spawnables":[{"id":"p","kind":"part","part":"x","up":"X"}]}""",
+                     $$"""{"anchors":[{{anchor}}],"spawnables":[{"id":"p","kind":"part","prat":"x"}]}""",
+                 })
+        {
+            try { SpawnList.Parse(bad); }
+            catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException) { continue; }
+            throw new Exception($"accepted {bad}");
+        }
+    }
+
     // ---- mass ---------------------------------------------------------------------------------------
 
     private static void Mass()
@@ -274,7 +386,7 @@ internal static class Program
         Near(model.AxialPerKg, Dims.IxxPerKg, 0.05);
         Near(model.TransversePerKg, Dims.IyyPerKg, 0.05);
         True(Dims.IyyPerKg == Dims.IzzPerKg);
-        Near(Dims.IxxPerKg / Dims.IyyPerKg, 1.54, 0.005);
+        Near(Dims.IxxPerKg / Dims.IyyPerKg, 1.5475, 0.0005);
     }
 
     private static void SafeAltitude()

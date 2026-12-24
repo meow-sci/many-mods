@@ -33,6 +33,21 @@ internal static class DrumFrame
             Vec3.Cross(new Vec3(1, 0, 0), outward));
     }
 
+    /// <summary>
+    /// The directions of a body's +X, +Y and +Z in the drum's frame when its <paramref name="bodyUp"/> axis points at the
+    /// spin axis and the axis after it (X, Y, Z, X...) along the drum to the open end. A kitten, up along -Z, looks along its
+    /// +X that way.
+    /// </summary>
+    public static (Vec3 X, Vec3 Y, Vec3 Z) Stand(in AnchorPose anchor, Vec3 bodyUp)
+    {
+        Vec3 bodyAhead = new(Math.Abs(bodyUp.Z), Math.Abs(bodyUp.X), Math.Abs(bodyUp.Y));
+        Vec3 bodySide = Vec3.Cross(bodyUp, bodyAhead);
+        Vec3 up = anchor.Up, ahead = anchor.Axial, side = Vec3.Cross(anchor.Up, anchor.Axial);
+        return (bodyUp.X * up + bodyAhead.X * ahead + bodySide.X * side,
+            bodyUp.Y * up + bodyAhead.Y * ahead + bodySide.Y * side,
+            bodyUp.Z * up + bodyAhead.Z * ahead + bodySide.Z * side);
+    }
+
     /// <summary>Radius of the flat-sided floor's surface at an angle: the apothem in the middle of a facet, more at its edges.</summary>
     public static double FloorRadiusAt(DrumDims dims, double angle)
     {

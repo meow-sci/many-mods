@@ -11,9 +11,10 @@ namespace MeowSci.Home2.Game;
 /// <param name="Gap">Bounding box over that facet; under 0 it reaches in.</param>
 /// <param name="Slip">Speed against the drum's material at the body.</param>
 /// <param name="RadialSpeed">Outwards, towards the floor.</param>
-/// <param name="FeltG">The game's filtered load factor at the body.</param>
+/// <param name="FeltG">The game's filtered load factor at the body. A parked one feels omega^2 r, as it would on the floor: the game
+/// sees no force on it, since nothing pushes it.</param>
 /// <param name="SpinG">omega^2 r at the body's centre, in g.</param>
-/// <param name="UpAlignment">Cosine between the body's +X and the direction to the axis.</param>
+/// <param name="UpAlignment">Cosine between the body's up, a kitten's head and another vehicle's +X, and the direction to the axis.</param>
 internal readonly record struct Readout(double Time, Vec3 Position, double Radius, double AngleDeg, double Height, double Gap, double Slip,
     double RadialSpeed, double TurnRate, double Energy, double FeltG, double SpinG, double UpAlignment)
 {
@@ -40,11 +41,14 @@ internal readonly record struct Readout(double Time, Vec3 Position, double Radiu
         doubleQuat body2Drum = doubleQuat.Concatenate(b.Kinematic.Body2Phys, toDrum);
         double3 down = new double3(0, Math.Cos(facet), Math.Sin(facet));
         double turn = (b.Kinematic.AngularVelocityPhys - d.Kinematic.AngularVelocityPhys).Length();
+        double spinG = DrumFrame.SpinGravity(omega.Length, at.Radius) / 9.80665;
+        bool parked = ParkRegistry.View(body)?.Phase == ParkPhase.Parked;
+        double3 bodyUp = body is KittenEva ? new double3(0, 0, -1) : new double3(1, 0, 0);
         return new Readout(b.Origin.Time.Seconds(), position, at.Radius, at.Angle * 180.0 / Math.PI, height,
             height - BodyExtent.Along(in b.Props, down.Transform(body2Drum.Inverse())), slip.Length,
             Vec3.Dot(slipDrum, new Vec3(0, Math.Cos(at.Angle), Math.Sin(at.Angle))), turn,
             RestTest.Energy(from.ToVec3(), speed.ToVec3(), omega, b.Kinematic.AngularVelocityPhys.ToVec3()),
-            InsideSpawner.Worker(body).FilteredGLoad, DrumFrame.SpinGravity(omega.Length, at.Radius) / 9.80665,
-            -double3.Dot(new double3(1, 0, 0).Transform(body2Drum), new double3(0, Math.Cos(at.Angle), Math.Sin(at.Angle))));
+            parked ? spinG : InsideSpawner.Worker(body).FilteredGLoad, spinG,
+            -double3.Dot(bodyUp.Transform(body2Drum), new double3(0, Math.Cos(at.Angle), Math.Sin(at.Angle))));
     }
 }

@@ -29,8 +29,7 @@ internal static class DrumSpawner
         double safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, air, Math.Abs(omega) * dims.FloorRadiusM);
         double altitude = Math.Max(altitudeKm * 1000.0, safe);
 
-        PartTree tree = LoadDesign();
-        tree.ApplyTankAssignments();
+        PartTree tree = Designs.LoadTree(Path.Combine(Mod.Folder, DesignFile));
         UniverseTime now = Universe.GetElapsedTime();
         Orbit orbit = Orbit.Create(body, new OrbitData(now, body.Mass, body.MeanRadius + altitude, 0.0, 0.0, 0.0, 0.0),
             KSA.FlightPlan.FirstPatchColor);
@@ -55,25 +54,5 @@ internal static class DrumSpawner
     {
         for (int i = 1; ; i++)
             if (!system.All.TryGet($"{stem}-{i}", out Astronomical? _)) return $"{stem}-{i}";
-    }
-
-    /// <summary>What <c>UncompressedVehicleSave.Load</c> does, for a file in the mod's folder.</summary>
-    private static PartTree LoadDesign()
-    {
-        using var reader = new StreamReader(Path.Combine(Mod.Folder, DesignFile));
-        var data = (VehicleSaveData)VehicleSaves.VehicleSerializer.Deserialize(reader)!;
-        data.OnDataLoad(KSA.Mod.Empty);
-        PartInstance root = data.RootPartInstance ?? throw new InvalidDataException("the drum's design has no parts");
-        if (root.FindMissingParts() is { } missing) throw new InvalidDataException($"missing parts: {missing}");
-        root.DropStaleConnectors();
-        PartTree tree = PartTree.Deserialize(new PartTreeData
-        {
-            Root = root,
-            SequenceEnvironments = data.SequenceEnvironments,
-            FuelLinks = data.FuelLinks,
-            VehicleMission = data.VehicleMission,
-        });
-        tree.ResourceGroupList.RepairCollapsedStages();
-        return tree;
     }
 }

@@ -22,12 +22,16 @@ internal enum ParkReason
     DrumMassChanged,
     /// <summary>Outside the drum's bounding sphere.</summary>
     Outside,
+    /// <summary>Another body moves towards it.</summary>
+    Threat,
 }
 
-internal readonly record struct RestSettings(double RestEnergy, double RestSeconds)
+/// <param name="ThreatMarginM">A moving body this close to a parked one always wakes it.</param>
+/// <param name="ThreatSeconds">And so does one that could be there within this time.</param>
+internal readonly record struct RestSettings(double RestEnergy, double RestSeconds, double ThreatMarginM, double ThreatSeconds)
 {
-    /// <summary>The game's own surface-sleep energy and ladder park time.</summary>
-    public static readonly RestSettings Default = new(0.005, 1.0);
+    /// <summary>The first two are the game's own surface-sleep energy and ladder park time.</summary>
+    public static readonly RestSettings Default = new(0.005, 1.0, 2.0, 1.0);
 }
 
 /// <summary>One tick's facts about a body and the drum it is in.</summary>
@@ -72,6 +76,15 @@ internal static class RestTest
     /// <param name="relativeVelocity">The body's velocity minus the drum's, in the same frame, which does not turn.</param>
     public static Vec3 Slip(Vec3 fromDrumCentre, Vec3 relativeVelocity, Vec3 drumAngularVelocity)
         => relativeVelocity - DrumFrame.WallVelocity(drumAngularVelocity, fromDrumCentre);
+
+    /// <summary>
+    /// Whether a moving body wakes a parked one. The parked one rides with the drum's material, so the two close at no more
+    /// than the moving one's own speed against that material.
+    /// </summary>
+    /// <param name="gap">Between the two bounding spheres; negative when they overlap.</param>
+    /// <param name="moverSlip">The moving body's speed against the drum's material where it is.</param>
+    public static bool Threatens(double gap, double moverEnergy, double moverSlip, in RestSettings settings)
+        => !(moverEnergy <= settings.RestEnergy) && !(gap >= Math.Max(settings.ThreatMarginM, moverSlip * settings.ThreatSeconds));
 
     public static RestState Advance(RestState state, in RestFacts facts, in RestSettings settings)
     {

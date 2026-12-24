@@ -22,6 +22,9 @@ public sealed class Mod
 
     internal static DrumDims? Dims { get; private set; }
 
+    /// <summary>What can be put into the drum, and where.</summary>
+    internal static SpawnList? Spawns { get; private set; }
+
     /// <summary>Why startup failed, for the harness and the log.</summary>
     internal static string? StartupError { get; private set; }
 
@@ -34,9 +37,11 @@ public sealed class Mod
         try
         {
             Dims = DrumDims.Parse(File.ReadAllText(Path.Combine(Folder, "home2-dims.json")));
+            Spawns = SpawnList.Parse(File.ReadAllText(Path.Combine(Folder, "home2-spawn.json")));
             _harmony = new Harmony(HarmonyId);
             SimPoint.Apply(_harmony);
             ParkPatches.Apply(_harmony);
+            CameraPatch.Apply(_harmony);
         }
         catch (Exception ex)
         {
@@ -53,5 +58,6 @@ public sealed class Mod
         _harmony = null;
         DrumIndex.Clear();
         ParkRegistry.ClearViews();
+        Trace.Clear();
     }
 }

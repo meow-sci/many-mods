@@ -13,5 +13,6 @@
     <Compile Include="*.cs" />
     <Compile Include="../../src/Math/**/*.cs" Link="Math/%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="../../assets/home2-dims.json" Link="home2-dims.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/home2-spawn.json" Link="home2-spawn.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

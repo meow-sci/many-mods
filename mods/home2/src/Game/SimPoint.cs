@@ -30,7 +30,7 @@ internal static class SimPoint
         Guard(ParkRegistry.PruneViews);
         while (Queue.TryDequeue(out Action? action)) Guard(action);
         Guard(WarpMeter.Sample);
-        Guard(Trace.Sample);
+        Guard(Trace.SampleAll);
     }
 
     private static void Guard(Action action)

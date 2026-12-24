@@ -1,0 +1,46 @@
+using System;
+
+namespace MeowSci.Home2.Core;
+
+/// <summary>What it takes for a kitten to stand on the turning floor.</summary>
+internal static class FloorStand
+{
+    /// <summary>How much further from the floor than its bounding sphere's radius a kitten's centre may be and still stand on it.</summary>
+    public const double ReachM = 0.3;
+
+    /// <summary>Whether a body's centre is where it would be standing on the open floor, between the spokes and the lip.</summary>
+    /// <param name="centre">In the drum's frame.</param>
+    public static bool IsAtFloor(DrumDims dims, Vec3 centre, double boundingRadius)
+    {
+        if (!(centre.X > dims.SpokeSlabMaxX && centre.X < dims.LengthM / 2.0 - dims.LipThicknessM)) return false;
+        double height = dims.FloorRadiusM - DrumFrame.ToCylindrical(centre).Radius;
+        return height > 0.0 && height <= boundingRadius + ReachM;
+    }
+
+    /// <summary>
+    /// Where the game's upright servo has to aim so that the kitten really turns with the drum. The servo asks for a turning
+    /// rate of the angle off its aim times <paramref name="servoGain"/>, in a frame that does not turn, so it needs to be off
+    /// by omega / gain, on top of the angle it ignores, for ever to keep up: aim that much ahead of the true up.
+    /// </summary>
+    /// <param name="up">Unit vector to the axis.</param>
+    /// <param name="angularVelocity">The drum's, in the same frame.</param>
+    /// <param name="deadband">The angle the servo ignores, rad.</param>
+    public static Vec3 ServoAim(Vec3 up, Vec3 angularVelocity, double servoGain, double deadband)
+    {
+        Vec3 turning = angularVelocity - Vec3.Dot(angularVelocity, up) * up;
+        double rate = turning.Length;
+        if (!(rate > 1e-9) || !(servoGain > 0.0)) return up;
+        double lead = Math.Min(rate / servoGain + deadband, 0.5);
+        return Math.Cos(lead) * up + (Math.Sin(lead) / rate) * Vec3.Cross(turning, up);
+    }
+
+    /// <summary>A direction carried round with the drum for a while (Rodrigues).</summary>
+    public static Vec3 Carry(Vec3 direction, Vec3 angularVelocity, double seconds)
+    {
+        double rate = angularVelocity.Length, angle = rate * seconds;
+        if (!(Math.Abs(angle) > 1e-12)) return direction;
+        Vec3 axis = (1.0 / rate) * angularVelocity;
+        return Math.Cos(angle) * direction + Math.Sin(angle) * Vec3.Cross(axis, direction)
+               + (Vec3.Dot(axis, direction) * (1.0 - Math.Cos(angle))) * axis;
+    }
+}
