@@ -32,7 +32,7 @@ internal static class SledControl
     /// <summary>The sled's connector on its underside.</summary>
     private const string Bed = "Bed";
 
-    /// <summary>A sled without a path, as from a save, belongs to a place this near.</summary>
+    /// <summary>A sled without a path, as from a save made on its way, is on the track when it is this near to it, and goes on to the nearest place.</summary>
     private const double AdoptM = 3.0;
 
     private sealed class State
@@ -71,9 +71,10 @@ internal static class SledControl
                 if (craft == drum || craft.IsDisposed || SledOf(craft) is not { } sled) continue;
                 if (!States.TryGetValue(sled, out State? state))
                 {
-                    (SledPlace near, double away) = system.Nearest(PoseOf(drum, info, craft, sled));
-                    if (away > AdoptM) continue;
-                    States.Add(sled, state = new State { Path = SledPath.Standing(near.Pose), Target = near, LockThere = true });
+                    SledPose from = PoseOf(drum, info, craft, sled, out double height);
+                    (SledPlace near, _) = system.Nearest(from);
+                    if (Math.Abs(height - system.LiftM) > AdoptM || from.RadiusM > system.OutermostM + AdoptM) continue;
+                    States.Add(sled, state = new State { Path = SledPath.Plan(from, near.Pose, now, system.SpeedMps, system.TurnDegPerSecond), Target = near, LockThere = true });
                 }
                 if (state is { LockThere: true, Target: { } target } && now >= state.Path.EndTime && state.Problem == null)
                 {
@@ -112,7 +113,7 @@ internal static class SledControl
         Vehicle craft = sled.Tree?.OwningVehicle ?? throw new InvalidOperationException("the sled is on no craft");
         double now = Universe.GetElapsedSeconds();
         States.TryGetValue(sled, out State? state);
-        SledPose from = craft == drum || state == null ? system.Nearest(PoseOf(drum, info, craft, sled)).Place.Pose : state.Path.At(now);
+        SledPose from = craft == drum || state == null ? system.Nearest(PoseOf(drum, info, craft, sled, out _)).Place.Pose : state.Path.At(now);
         if (craft == drum)
         {
             craft = Release(drum, sled);
@@ -138,7 +139,7 @@ internal static class SledControl
             {
                 if (part.Template.Id != system.PartId) continue;
                 States.TryGetValue(part, out State? state);
-                yield return new SledView(part, craft, craft == drum, PoseOf(drum, info, craft, part), state?.Target,
+                yield return new SledView(part, craft, craft == drum, PoseOf(drum, info, craft, part, out _), state?.Target,
                     craft == drum || state == null ? 0.0 : Math.Max(state.Path.EndTime - now, 0.0), state?.ErrorM ?? 0.0, state?.ErrorDeg ?? 0.0);
             }
         }
@@ -232,7 +233,8 @@ internal static class SledControl
         return ((at - (host.PositionVehicleAsmb - drum.CenterOfMassAsmb)).Length(), 2.0 * Math.Acos(Math.Min(Math.Abs(off.W), 1.0)) * 180.0 / Math.PI);
     }
 
-    private static SledPose PoseOf(Vehicle drum, DrumInfo info, Vehicle craft, Part sled)
+    /// <param name="height">Of the sled's origin over the end's face.</param>
+    private static SledPose PoseOf(Vehicle drum, DrumInfo info, Vehicle craft, Part sled, out double height)
     {
         double3 inDrum;
         doubleQuat toDrum = info.Drum2Body.Inverse();
@@ -249,6 +251,7 @@ internal static class SledControl
             inDrum = away.Transform(toDrum) + (sled.PositionVehicleAsmb - craft.CenterOfMassAsmb).Transform(craft2Drum);
             sled2Drum = doubleQuat.Concatenate(sled.Asmb2VehicleAsmb, craft2Drum);
         }
+        height = -Mod.Dims!.LengthM / 2.0 - inDrum.X;
         double radius = Math.Sqrt(inDrum.Y * inDrum.Y + inDrum.Z * inDrum.Z);
         // On the axis only which way it lies tells the angle.
         double3 along = radius > 1.0 ? inDrum : (-double3.UnitY).Transform(sled2Drum);

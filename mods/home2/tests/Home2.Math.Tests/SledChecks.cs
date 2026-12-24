@@ -15,6 +15,7 @@ internal static class SledChecks
         ("a sled goes from hub to place and stands there, no faster than pi/2 times its mean", Straight),
         ("a sled to another spoke goes in, turns on the axis the short way and goes out", RoundCorner),
         ("a sled on its way has no jumps", Smooth),
+        ("an angle a save has rounded sends no sled to the axis first", Rounded),
         ("the nearest place is found on the axis and between two", Nearest),
     ];
 
@@ -50,6 +51,14 @@ internal static class SledChecks
             True(Math.Abs(now.RadiusM - last.RadiusM) <= 0.1001 && Math.Abs(now.AngleDeg - last.AngleDeg) <= 0.3001);
             last = now;
         }
+    }
+
+    private static void Rounded()
+    {
+        SledPath path = SledPath.Plan(new SledPose(70, 0.01), new SledPose(60, 0), 5, 1.0, 3.0);
+        Near(path.EndTime, 5 + 10 * Math.PI / 2, 1e-9);
+        Near(path.At(5 + 5 * Math.PI / 2).AngleDeg, 0.005, 1e-9);
+        True(SledPath.Plan(new SledPose(70, 1), new SledPose(60, 0), 5, 1.0, 3.0).EndTime > 130);
     }
 
     private static void Nearest()

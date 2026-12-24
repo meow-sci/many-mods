@@ -19,6 +19,8 @@ internal sealed record SledPlace(string Id, string Connector, double RadiusM, do
 /// <param name="LiftM">How far over its place a sled runs, so that it rests on nothing while it moves.</param>
 internal sealed record SledSystem(string PartId, string DesignId, double SpeedMps, double TurnDegPerSecond, double LiftM, SledPlace[] Places)
 {
+    public double OutermostM => Places.Max(p => p.RadiusM);
+
     public SledPlace Place(string id) => Places.FirstOrDefault(p => p.Id == id)
         ?? throw new ArgumentException($"'{id}' is no place for a sled: {string.Join(", ", Places.Select(p => p.Id))}");
 
@@ -38,6 +40,9 @@ internal sealed record SledPath
 {
     private readonly record struct Leg(SledPose From, SledPose To, double Start, double Seconds);
 
+    /// <summary>A sled this little beside its spoke's line is still on it.</summary>
+    private const double SlackM = 0.3;
+
     private Leg[] Legs { get; init; } = [];
     public SledPose End { get; private init; }
     public double EndTime { get; private init; }
@@ -49,10 +54,12 @@ internal sealed record SledPath
         var legs = new List<Leg>();
         double time = now;
         SledPose at = from;
-        bool turns = Math.Abs(Turn(at.AngleDeg, to.AngleDeg)) > 1e-9;
+        double turn = Turn(at.AngleDeg, to.AngleDeg), outermost = Math.Max(at.RadiusM, to.RadiusM);
+        // What a save has rounded is put right on the way out or in.
+        bool turns = outermost > 0.0 ? Math.Abs(turn) * Math.PI / 180.0 * outermost > SlackM : turn != 0.0;
         if (turns && at.RadiusM > 0.0) Go(at with { RadiusM = 0.0 });
-        if (turns) Go(new SledPose(0.0, at.AngleDeg + Turn(at.AngleDeg, to.AngleDeg)));
-        if (at.RadiusM != to.RadiusM) Go(at with { RadiusM = to.RadiusM });
+        if (turns) Go(new SledPose(0.0, at.AngleDeg + turn));
+        if (at.RadiusM != to.RadiusM) Go(new SledPose(to.RadiusM, turns ? at.AngleDeg : at.AngleDeg + turn));
         return new SledPath { Legs = [.. legs], End = to, EndTime = time };
 
         void Go(SledPose next)

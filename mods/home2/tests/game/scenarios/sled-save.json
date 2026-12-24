@@ -276,7 +276,7 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 6
+        "seconds": 30
       },
       "timeoutMs": 240000
     },
@@ -285,7 +285,7 @@
       "save": "e"
     },
     {
-      "log": "loaded on its way: ${e.drums[0].sleds}; bubble ${e.drums[0].bubbleVehicles}, mass ${e.drums[0].mass}, rpm ${e.drums[0].rpm}, nutation ${e.drums[0].nutationDeg}, faults ${e.faults} ${e.lastFault}"
+      "log": "loaded on its way, 30 s later: ${e.drums[0].sleds}; bubble ${e.drums[0].bubbleVehicles}, mass ${e.drums[0].mass}, rpm ${e.drums[0].rpm}, nutation ${e.drums[0].nutationDeg}, faults ${e.faults} ${e.lastFault}"
     },
     {
       "expect": {
@@ -299,6 +299,8 @@
         "equals": true
       }
     },
+    {"expect": {"path": "e.drums[0].sleds[0].locked", "equals": true}},
+    {"expect": {"path": "e.drums[0].sleds[0].target", "equals": "hub"}},
     {
       "call": "home2.undock",
       "params": {
