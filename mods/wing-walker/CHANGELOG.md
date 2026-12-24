@@ -2,6 +2,12 @@
 
 Stable releases of `wing-walker`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.62.0 (2026-12-24)
+
+Changes since [`wing-walker-1.59.0`](https://github.com/meow-sci/many-mods/compare/wing-walker-1.59.0...wing-walker-1.62.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.59.0 (2026-12-21)
 
 Changes since [`wing-walker-1.58.0`](https://github.com/meow-sci/many-mods/compare/wing-walker-1.58.0...wing-walker-1.59.0).
