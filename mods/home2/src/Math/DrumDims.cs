@@ -47,6 +47,8 @@ internal sealed record DrumDims
     public required double HubRadiusM { get; init; }
     public required double PortInnerMountX { get; init; }
     public required double NominalRpm { get; init; }
+    /// <summary>The fastest that can be asked for, either way round.</summary>
+    public required double MaxRpm { get; init; }
     public required double MassKg { get; init; }
     /// <summary>Of the drum without its counterweights: beside the middle, so that with them at rest and both ports on all is centred.</summary>
     public required double MassCentreX { get; init; }
@@ -56,6 +58,12 @@ internal sealed record DrumDims
     public required double BoundingRadiusM { get; init; }
     public required WeightSystem Counterweights { get; init; }
     public required SledSystem Sleds { get; init; }
+
+    /// <summary>What the floor pushes with above which small craft standing on it start to break, m/s^2.</summary>
+    public const double BreakingG = 50.0 * 9.80665;
+
+    /// <summary>The spin at which the floor reaches it.</summary>
+    public double BreakingRpm => OmegaToRpm(Math.Sqrt(BreakingG / FloorRadiusM));
 
     private ProfileRect[]? _profile;
 

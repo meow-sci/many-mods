@@ -14,7 +14,7 @@ namespace MeowSci.Home2.Ui;
 internal sealed record BodyLine(string Id, ParkPhase Phase, LandingKind Kind, bool NearKitten, bool Controlled, string State, string FeltG, string Slip);
 
 /// <summary>One drum, as the window shows it.</summary>
-internal sealed record DrumLine(string Id, double Rpm, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble, BalanceView? Balance);
+internal sealed record DrumLine(string Id, double Rpm, double MaxRpm, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble, BalanceView? Balance);
 
 /// <summary>A body a drum can be put round. Lengths in metres.</summary>
 internal sealed record OrbitBody(string Id, double Mu, double MeanRadius, double AirHeight);
@@ -123,7 +123,7 @@ internal static class StatusFeed
         InertiaType inertia = VehiclePropertiesEx.SolvePrincipalAxes(in states.Props.TotalMassPropsAsmb.Props.Inertia).InertiaType;
         double wobble = Math.Atan2(Math.Sqrt(drum.BodyRates.Y * drum.BodyRates.Y + drum.BodyRates.Z * drum.BodyRates.Z), Math.Abs(drum.BodyRates.X))
                         * 180.0 / Math.PI;
-        return new DrumLine(drum.Id, rpm, Text($"{rpm:0.000} rpm"), Text($"{DrumFrame.SpinGravity(omega, radius) / 9.80665:0.00} g"),
+        return new DrumLine(drum.Id, rpm, SpinControl.MaxRpm(drum), Text($"{rpm:0.000} rpm"), Text($"{DrumFrame.SpinGravity(omega, radius) / 9.80665:0.00} g"),
             Text($"{omega * radius:0.0} m/s"), inertia.ToString(), omega > 1e-6 ? Text($"{wobble:0.000} deg") : "-", BalanceControl.View(drum));
     }
 

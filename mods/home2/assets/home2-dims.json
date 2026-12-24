@@ -23,6 +23,7 @@
   "portOuterMountX": -350.0,
   "portInnerMountX": -319.5,
   "nominalRpm": 2.0,
+  "maxRpm": 20.0,
   "massKg": 1528280000.0,
   "massCentreX": -0.433052228,
   "ixxPerKg": 49454.1,

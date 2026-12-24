@@ -52,7 +52,7 @@ internal static class WindowActions
     {
         SpinChange change = SpinControl.SetNow(FindDrum(drum), rpm, rampSeconds);
         return Text($"{drum} goes from {change.FromRpm:0.00} to {change.Rpm:0.00} rpm")
-               + (change.Clamped && change.Rpm != rpm ? ", the most that is safe at this height" : "");
+               + (change.Clamped && change.Rpm != rpm ? (Math.Abs(change.Rpm) >= Mod.Dims!.MaxRpm ? ", the most it can turn" : ", the most that is safe at this height") : "");
     });
 
     public static void Balance(bool on) => Run("balance", () =>

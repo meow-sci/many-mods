@@ -1,0 +1,31 @@
+{
+  "name": "spin-fast",
+  "description": "A drum at its fastest, 20 rpm and 100 g at the floor: launched high enough by itself, never faster, steady at 1x and 1,000x. A steel ball, a probe and a kitten on the floor: only the ball is made for it. About 60 seconds.",
+  "steps": [
+    {"call": "home2.launch", "params": {"rpm": 25}, "save": "launch"},
+    {"call": "time.advance", "params": {"seconds": 1}, "timeoutMs": 120000},
+    {"call": "home2.state", "save": "s"},
+    {"expect": {"path": "s.drums[0].rpm", "min": 19.9999, "max": 20.0001}},
+    {"log": "launched at ${launch.altitudeKm} km: ${s.drums[0].rpm} rpm, nutation ${s.drums[0].nutationDeg}, ${s.drums[0].inertia}"},
+    {"call": "home2.spin", "params": {"rpm": 30}, "save": "more"},
+    {"expect": {"path": "more.clamped", "equals": true}},
+    {"expect": {"path": "more.rpm", "max": 20}},
+    {"call": "time.advance", "params": {"seconds": 1}, "timeoutMs": 120000},
+    {"call": "home2.measureWarp", "params": {"speed": 1000, "seconds": 3, "warmUp": 1.5}},
+    {"call": "bridge.wait", "params": {"seconds": 4.8}},
+    {"call": "home2.measureWarp", "save": "warp"},
+    {"expect": {"path": "warp.fraction", "min": 0.95}},
+    {"call": "home2.state", "save": "w"},
+    {"expect": {"path": "w.drums[0].rpm", "min": 19.9999, "max": 20.0001}},
+    {"expect": {"path": "w.drums[0].nutationDeg", "max": 0.01}},
+    {"log": "after 1,000x (${warp.fraction}): ${w.drums[0].rpm} rpm, nutation ${w.drums[0].nutationDeg}"},
+    {"call": "home2.spawn", "params": {"what": "ball-steel", "where": "floor-mid"}, "save": "ball"},
+    {"call": "time.advance", "params": {"seconds": 5}, "timeoutMs": 120000},
+    {"call": "home2.spawn", "params": {"what": "probe", "where": "floor-open"}, "save": "probe"},
+    {"call": "time.advance", "params": {"seconds": 5}, "timeoutMs": 120000},
+    {"call": "home2.bodies", "save": "b"},
+    {"log": "on the floor at 100 g: ${b.bodies}"},
+    {"call": "home2.state", "save": "end"},
+    {"expect": {"path": "end.faults", "equals": 0}}
+  ]
+}

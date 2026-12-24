@@ -10,7 +10,7 @@ namespace MeowSci.Home2.Game;
 /// <summary>What became of a wish for a spin.</summary>
 /// <param name="FromRpm">The drum's rate when it was asked.</param>
 /// <param name="Rpm">What it is changed to: the wish to a hundredth, and no more than <paramref name="MaxRpm"/>.</param>
-/// <param name="MaxRpm">The fastest that keeps the orbits of parked bodies out of the air at the drum's height.</param>
+/// <param name="MaxRpm">The fastest that keeps the orbits of parked bodies out of the air at the drum's height, and no more than the drum may turn at all.</param>
 internal readonly record struct SpinChange(double FromRpm, double Rpm, double MaxRpm, bool Clamped);
 
 /// <summary>
@@ -45,13 +45,14 @@ internal static class SpinControl
     /// <summary>The rate a running change ends at, or null when none is running.</summary>
     public static double? TargetRpm(Vehicle drum) => Plans.TryGetValue(drum, out SpinPlan plan) ? DrumDims.OmegaToRpm(plan.To) : null;
 
-    /// <summary>The fastest spin that is safe at the drum's height (see <see cref="Inertia.MinSafeAltitude"/>).</summary>
+    /// <summary>The fastest spin that is safe at the drum's height (see <see cref="Inertia.MinSafeAltitude"/>), within what the drum may turn at all.</summary>
     public static double MaxRpm(Vehicle drum)
     {
         IParentBody body = drum.Parent;
         double air = Math.Max((double)body.GetAtmosphereRadius() - body.MeanRadius, 0.0);
         double low = (double)drum.Orbit.Periapsis - body.MeanRadius;
-        return DrumDims.OmegaToRpm(Inertia.MaxRimSpeed(body.Mu, body.MeanRadius, air, low) / Mod.Dims!.FloorRadiusM);
+        DrumDims dims = Mod.Dims!;
+        return Math.Min(DrumDims.OmegaToRpm(Inertia.MaxRimSpeed(body.Mu, body.MeanRadius, air, low) / dims.FloorRadiusM), dims.MaxRpm);
     }
 
     /// <summary>Once a frame at the simulation point: gives a drum that has just come into the game the rate back that a save rounded.</summary>

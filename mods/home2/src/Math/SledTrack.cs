@@ -8,9 +8,14 @@ namespace MeowSci.Home2.Core;
 internal readonly record struct SledPose(double RadiusM, double AngleDeg);
 
 /// <summary>A place where a sled can stand and lock into the drum.</summary>
-/// <param name="Connector">Of the drum part, facing out of the end.</param>
+/// <param name="Connector">Of the drum part, facing out of the end. The hub has one for each spoke that its track can lie along, with the spoke's angle after the name.</param>
 internal sealed record SledPlace(string Id, string Connector, double RadiusM, double AngleDeg)
 {
+    /// <summary>On the turntable, where the sled lies as the spoke that it came from.</summary>
+    public bool IsHub => RadiusM == 0.0;
+
+    public string ConnectorAt(double angleDeg) => IsHub ? $"{Connector}{(int)Math.Round(((angleDeg % 360.0) + 360.0) % 360.0) % 360}" : Connector;
+
     public SledPose Pose => new(RadiusM, AngleDeg);
 }
 

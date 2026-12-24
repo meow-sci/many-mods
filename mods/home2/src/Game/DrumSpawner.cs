@@ -24,7 +24,8 @@ internal static class DrumSpawner
             body = system.All.TryGet(bodyId, out Astronomical? found) && found is IParentBody parent
                 ? parent : throw new ArgumentException($"'{bodyId}' is no body with orbits around it");
 
-        double omega = DrumDims.RpmToOmega(rpm);
+        if (!double.IsFinite(rpm)) throw new ArgumentException("the spin must be a number");
+        double omega = DrumDims.RpmToOmega(Math.Clamp(rpm, -dims.MaxRpm, dims.MaxRpm));
         double air = Math.Max((double)body.GetAtmosphereRadius() - body.MeanRadius, 0.0);
         double safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, air, Math.Abs(omega) * dims.FloorRadiusM);
         double altitude = Math.Max(altitudeKm * 1000.0, safe);

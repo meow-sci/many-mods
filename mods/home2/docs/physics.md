@@ -256,6 +256,8 @@ reason why O'Neill coupled two of them.
 * Loose things feel the floor pull: awake through 20 s from 1 to 2 rpm a probe moved 3.5 mm and a kitten 4.1 mm, upright.
 * The probe felt 0.248 g at 1 rpm (0.250 by the formula) and 1.003 g at 2 rpm (1.000).
 * The most is what the [orbit's height](#orbit-height) allows: 50 rpm asked for at 800 km gave 6.39.
+* It never goes over 20 rpm (`maxRpm`), 100 g at the floor; a drum launched at that goes high enough by itself (`spin-fast`). Over 14 rpm, 50 g, small
+  craft standing on the floor break, and the window says so.
 
 # Balls
 

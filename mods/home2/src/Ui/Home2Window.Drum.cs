@@ -28,8 +28,9 @@ internal sealed partial class Home2Window
             if (status.OrbitBodies[i].Id == Around) around = i;
         if (_bodyPicker.Row("Around", status.OrbitBodies, b => b.Id, around, out int picked)) Around = status.OrbitBodies[picked].Id;
         ConsoleUi.DragRow("Altitude", "h2Altitude", ref AltitudeKm, 100f, 1_000_000f, 5f, 0, " km", "Drag, or double-click to type.");
-        ConsoleUi.DragRow("Spin", "h2LaunchRpm", ref LaunchRpm, 0f, 4f, 0.01f, 2, " rpm");
-        double omega = DrumDims.RpmToOmega(LaunchRpm), rim = omega * Mod.Dims!.FloorRadiusM;
+        ConsoleUi.DragRow("Spin", "h2LaunchRpm", ref LaunchRpm, 0f, (float)Mod.Dims!.MaxRpm, 0.01f, 2, " rpm");
+        Breaks(LaunchRpm);
+        double omega = DrumDims.RpmToOmega(LaunchRpm), rim = omega * Mod.Dims.FloorRadiusM;
         ConsoleUi.Readout("Floor gravity", ConsoleUi.Number(omega * rim / 9.80665, 2, " g"));
         if (around < status.OrbitBodies.Count)
         {
@@ -69,12 +70,21 @@ internal sealed partial class Home2Window
         Failure("drum");
 
         ConsoleUi.Section("Change the spin");
-        ConsoleUi.DragRow("New spin", "h2Rpm", ref TargetRpm, -4f, 4f, 0.01f, 2, " rpm", "Below 0 turns the other way.");
+        ConsoleUi.DragRow("New spin", "h2Rpm", ref TargetRpm, -(float)Mod.Dims.MaxRpm, (float)Mod.Dims.MaxRpm, 0.01f, 2, " rpm", "Below 0 turns the other way.");
+        if (Math.Abs(TargetRpm) > drum.MaxRpm + 0.005)
+            ConsoleUi.Warning($"At this height the drum stops at {drum.MaxRpm:0.0} rpm: faster, what lies on the floor would count as falling into the air. Launch one higher.");
+        else Breaks(TargetRpm);
         ConsoleUi.DragRow("Over", "h2Ramp", ref RampSeconds, 0f, 600f, 0.5f, 0, " s", "Simulated time. 0: at once.");
         ConsoleUi.Hint("Parked things go along. Loose ones feel the floor change speed under them.");
         ConsoleUi.Gap();
         if (ConsoleUi.Button("Set the spin", ConsoleUi.FullWidth, id: "h2SetSpin")) WindowActions.Spin(drum.Id, TargetRpm, RampSeconds);
         Failure("spin");
+    }
+
+    private static void Breaks(double rpm)
+    {
+        if (Math.Abs(rpm) > Mod.Dims!.BreakingRpm)
+            ConsoleUi.Warning($"Above {Mod.Dims.BreakingRpm:0} rpm, 50 g at the floor, small craft standing on it start to break.");
     }
 
     // ---- warp ---------------------------------------------------------------------------------------

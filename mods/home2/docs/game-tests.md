@@ -59,6 +59,7 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `save-load` | Parked bodies and the spin survive a save | 20 s |
 | `window` | The window's main buttons, pressed with a pointer | 40 s |
 | `spin-change` | [Changing the spin](physics.md#changing-the-spin): alone, with things parked, with things awake, and refused past the safe rate | 70 s |
+| `spin-fast` | The fastest spin, 20 rpm: launched high enough, held to the maximum, steady at 1,000x; a ball and a probe at 100 g | 60 s |
 | `dock-outside`, `dock-inside` | [Docking](physics.md#docking) at each port by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
 | `sled` | A ship docks to a [sled](physics.md#sleds), rides out along a spoke and back and leaves; the empty sled goes to the far place; nothing parked wakes | 270 s |
 | `sled-save` | A sled with a ship saved and loaded, joined and on its way | 200 s |
