@@ -18,6 +18,17 @@ internal static class FloorStand
     }
 
     /// <summary>
+    /// How much a flying kitten's view has the floor's up and not the planet's: 1 to halfway to the axis, from there less and less, 0
+    /// round the axis, where there is no up. Its jetpack turns it as the camera is, so a sudden change would turn it over.
+    /// </summary>
+    public static double ViewShare(DrumDims dims, double radius)
+    {
+        const double noneBelowM = 25.0;
+        double t = Math.Clamp((radius - noneBelowM) / (dims.FloorRadiusM / 2.0 - noneBelowM), 0.0, 1.0);
+        return t * t * (3.0 - 2.0 * t);
+    }
+
+    /// <summary>
     /// Where the game's upright servo has to aim so that the kitten really turns with the drum. The servo asks for a turning
     /// rate of the angle off its aim times <paramref name="servoGain"/>, in a frame that does not turn, so it needs to be off
     /// by omega / gain, on top of the angle it ignores, for ever to keep up: aim that much ahead of the true up.

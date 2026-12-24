@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using KSA;
+using MeowSci.Home2.Core;
+using MeowSci.Home2.Game;
+
+namespace MeowSci.Home2.Ui;
+
+/// <summary>What came of the last button.</summary>
+/// <param name="Section">The part of the window it belongs to.</param>
+/// <param name="At">When, in <see cref="Environment.TickCount64"/>.</param>
+internal sealed record Outcome(string Text, bool IsError, string Section, long At);
+
+/// <summary>
+/// What the window's buttons do. Each only queues to <see cref="SimPoint"/>; the work and its outcome come at the next
+/// simulation point. Vehicles go by id, since one may be gone by then.
+/// </summary>
+internal static class WindowActions
+{
+    private static double _launchedAt = double.NaN;
+
+    public static Outcome? Last { get; private set; }
+
+    /// <summary>The body last spawned, for the window to select. Taken once.</summary>
+    public static string? TakeMade()
+    {
+        string? made = _made;
+        _made = null;
+        return made;
+    }
+
+    private static string? _made;
+
+    // ---- drum ---------------------------------------------------------------------------------------
+
+    public static void Launch(string? body, double altitudeKm, double rpm) => Run("launch", () =>
+    {
+        // Every launch starts at the same point of the same orbit.
+        double now = Universe.GetElapsedSeconds();
+        if (now >= _launchedAt && now < _launchedAt + 1.0) throw new InvalidOperationException("The last drum is still in the way: let time run a second");
+        DrumSpawner.Launched launched = DrumSpawner.Launch(body, altitudeKm, rpm);
+        _launchedAt = now;
+        StatusFeed.WantedDrum = launched.Drum.Id;
+        return Text($"{launched.Drum.Id} is in orbit at {launched.AltitudeM / 1000.0:0} km");
+    });
+
+    /// <param name="rampSeconds">Simulated.</param>
+    public static void Spin(string drum, double rpm, double rampSeconds) => Run("spin", () =>
+    {
+        SpinChange change = SpinControl.SetNow(FindDrum(drum), rpm, rampSeconds);
+        return Text($"{drum} goes from {change.FromRpm:0.00} to {change.Rpm:0.00} rpm")
+               + (change.Clamped && change.Rpm != rpm ? ", the most that is safe at this height" : "");
+    });
+
+    public static void DeleteDrum(string id) => Run("drum", () => Remove(id));
+
+    // ---- things inside ------------------------------------------------------------------------------
+
+    public static void Spawn(string? drum, SpawnItem item, SpawnAnchor place, bool control) => Run("spawn", () =>
+    {
+        Vehicle made;
+        try { made = InsideSpawner.Spawn(FindDrum(drum), item, place, keepClear: true); }
+        catch (FileNotFoundException) { throw new InvalidOperationException($"{item.Label}: that mod is not installed"); }
+        if (control) Follow(made, control: true);
+        _made = made.Id;
+        return $"{made.Id}: {place.Label}";
+    });
+
+    /// <summary>One ball of each kind beside the kitten under control, else the one nearest to the camera.</summary>
+    public static void SpawnBalls(string? drum) => Run("spawn", () => Text($"{InsideSpawner.SpawnBalls(FindDrum(drum)).Count} balls beside the kitten"));
+
+    /// <param name="selected">The body picked in the window's list.</param>
+    /// <param name="heightM">How high it is to go.</param>
+    /// <param name="sidewaysMps">Along the drum's axis, towards the open end.</param>
+    public static void PopUp(string? drum, PopUpTarget target, string? selected, double heightM, double sidewaysMps) => Run("pop", () =>
+    {
+        Vehicle? body = target == PopUpTarget.One ? Find(selected ?? throw new ArgumentException("Pick something in the list first")) : null;
+        IReadOnlyList<PopUpRecord> sent = PopUps.Launch(FindDrum(drum), target, heightM, axialMps: sidewaysMps, body: body);
+        string who = sent.Count == 1 ? $"{sent[0].Id} goes" : Text($"{sent.Count} go");
+        return who + Text($" up {heightM:0.#} m, back on the floor in {sent.Max(r => r.Plan.Seconds):0.0} s");
+    });
+
+    public static void LookAt(string id) => Run("bodies", () =>
+    {
+        Follow(Find(id), control: false);
+        return $"Looking at {id}";
+    });
+
+    public static void Control(string id) => Run("bodies", () =>
+    {
+        Follow(Find(id), control: true);
+        return $"You have {id}";
+    });
+
+    public static void Delete(string id) => Run("bodies", () => Remove(id));
+
+    public static void UnparkAll() => Run("bodies", () =>
+    {
+        int parked = StatusFeed.Now.Parked;
+        ParkRegistry.RequestUnpark(null);
+        return $"Let {parked} go; what lies still parks again in a second";
+    });
+
+    // ---- helpers ------------------------------------------------------------------------------------
+
+    private static void Run(string section, Func<string> work) => SimPoint.Enqueue(() =>
+    {
+        try { Last = new Outcome(work(), false, section, Environment.TickCount64); }
+        catch (Exception ex)
+        {
+            Last = new Outcome(ex.Message, true, section, Environment.TickCount64);
+            Console.WriteLine($"home2: window: {ex}");
+        }
+    });
+
+    private static void Follow(Vehicle vehicle, bool control)
+    {
+        // The drum whole, over the planet; a body on the floor from a little above it. Up there is to the axis: CameraPatch.
+        bool drum = DrumIndex.TryGet(vehicle, out _);
+        if (drum || StandsInDrum(vehicle))
+        {
+            OrbitView view = vehicle.OrbitView;
+            view.ReferenceFrame = CameraReferenceFrame.Surface;
+            (view.Azimuth, view.Elevation, view.DistancePower) = drum ? (4.2, -0.5, 2.2) : (0.5, -0.2, vehicle is KittenEva ? 7.0 : 5.0);
+        }
+        if (Program.MainViewport.Mode != CameraMode.Orbit) Program.MainViewport.SetCameraMode(CameraMode.Orbit);
+        if (control) Program.ControlledVehicle = vehicle;
+        Program.MainViewport.BaseCamera.SetFollow(vehicle, tidalLocking: false, changeControl: control, alert: false);
+    }
+
+    private static bool StandsInDrum(Vehicle vehicle)
+        => DrumIndex.Vehicles.FirstOrDefault(d => !d.IsDisposed && InsideSpawner.Worker(d).Bubble is { } bubble && InsideSpawner.Worker(vehicle).Bubble == bubble) is { } drum
+           && Readout.Of(vehicle, drum) is { Height: > 0.0 and < 10.0 } at && Math.Abs(at.Position.X) < Mod.Dims!.LengthM / 2.0;
+
+    /// <summary>As the game removes one: at its next simulation point, and control goes to a neighbour.</summary>
+    private static string Remove(string id)
+    {
+        InputEvents.VehicleDestroyBuffer.Add(new InputEvents.VehicleDestroyData { Vehicle = Find(id), Recovered = false });
+        return $"{id} is gone";
+    }
+
+    private static Vehicle Find(string id)
+        => Universe.CurrentSystem is { } system && system.All.TryGet(id, out Astronomical? found) && found is Vehicle { IsDisposed: false } vehicle
+            ? vehicle : throw new ArgumentException($"{id} is gone");
+
+    private static Vehicle FindDrum(string? id)
+        => DrumIndex.Vehicles.Where(v => !v.IsDisposed && (id == null || v.Id == id)).OrderBy(v => v.Id, StringComparer.Ordinal).FirstOrDefault()
+           ?? throw new InvalidOperationException("There is no drum: launch one first");
+
+    private static string Text(FormattableString text) => text.ToString(CultureInfo.InvariantCulture);
+}

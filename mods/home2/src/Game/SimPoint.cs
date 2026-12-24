@@ -21,16 +21,31 @@ internal static class SimPoint
         var target = AccessTools.Method(typeof(InputEvents), nameof(InputEvents.ApplyInputEvents))
                      ?? throw new MissingMethodException("KSA.InputEvents.ApplyInputEvents not found");
         harmony.Patch(target, postfix: new HarmonyMethod(typeof(SimPoint), nameof(AfterInputEvents)) { priority = Priority.High });
+        var load = AccessTools.DeclaredMethod(typeof(Universe), nameof(Universe.DeserializeSave))
+                   ?? throw new MissingMethodException("KSA.Universe.DeserializeSave not found");
+        harmony.Patch(load, postfix: new HarmonyMethod(typeof(SimPoint), nameof(AfterLoad)));
+    }
+
+    /// <summary>
+    /// Finds a loaded game's drums before their first step. A kitten in one that is not known yet is stood up towards the planet,
+    /// and that step blurs the turning rate which the save has rounded.
+    /// </summary>
+    private static void AfterLoad()
+    {
+        Guard(DrumIndex.Refresh);
+        Guard(SpinControl.Frame);
     }
 
     private static void AfterInputEvents()
     {
         Hits.Count(ref Hits.SimPoint);
         Guard(DrumIndex.Refresh);
+        Guard(SpinControl.Frame);
         Guard(ParkRegistry.PruneViews);
         while (Queue.TryDequeue(out Action? action)) Guard(action);
         Guard(WarpMeter.Sample);
         Guard(Trace.SampleAll);
+        Guard(PopUps.Frame);
     }
 
     private static void Guard(Action action)

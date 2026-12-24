@@ -9,7 +9,8 @@ namespace MeowSci.Home2.Game;
 /// <summary>
 /// The camera's Surface frame, for whatever is low over the drum's floor: up to the axis and turning with the drum, instead of
 /// up from the planet far below. A kitten walks where the camera looks, so without this "ahead" goes round once in every
-/// turn of the drum, or, in the Chase frame, follows the kitten's own back in circles.
+/// turn of the drum. A kitten keeps it up to near the axis, fading out: its jetpack holds it as the camera is. The Chase frame is
+/// left alone: it turns with the kitten here as on a planet.
 /// </summary>
 internal static class CameraPatch
 {
@@ -37,11 +38,13 @@ internal static class CameraPatch
                 Vec3 at = (from - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
                 Cylindrical place = DrumFrame.ToCylindrical(at);
                 double height = dims.FloorRadiusM - place.Radius;
-                if (!(height > 0.0 && height < NearFloorM) || Math.Abs(at.X) > dims.LengthM / 2.0) return;
+                double share = vehicle is KittenEva ? FloorStand.ViewShare(dims, place.Radius) : height < NearFloorM ? 1.0 : 0.0;
+                if (!(height > 0.0 && share > 0.0) || Math.Abs(at.X) > dims.LengthM / 2.0) return;
                 AnchorPose pose = DrumFrame.Anchor(at.X, place.Radius, place.Angle);
                 // As the game's east, north, up: north is along the drum to its open end.
                 doubleQuat frame2Drum = Convert.FromAxes(Vec3.Cross(pose.Axial, pose.Up).ToDouble3(), pose.Axial.ToDouble3(), pose.Up.ToDouble3());
-                __result = doubleQuat.Concatenate(doubleQuat.Concatenate(frame2Drum, info.Drum2Body), drum.Body2Cce);
+                doubleQuat floor = doubleQuat.Concatenate(doubleQuat.Concatenate(frame2Drum, info.Drum2Body), drum.Body2Cce);
+                __result = share < 1.0 ? doubleQuat.Lerp(__result, floor, share) : floor;
                 Hits.Count(ref Hits.CameraFrame);
                 return;
             }

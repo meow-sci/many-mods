@@ -1,0 +1,84 @@
+using System;
+using Brutal.Numerics;
+using KSA;
+using MeowSci.Home2.Core;
+
+namespace MeowSci.Home2.Game;
+
+/// <summary>The drum's two docking ports, on its axis on both sides of the hub.</summary>
+internal enum HubPort { Outer, Inner }
+
+/// <summary>
+/// Brings ships to the drum's docking ports and lets them go. Docking itself is the game's own. Main thread, at the simulation point.
+/// </summary>
+internal static class Docking
+{
+    /// <summary>The drum's own port on one side of the hub, whatever is docked to it.</summary>
+    public static DockingPort PortOf(Vehicle drum, HubPort which)
+    {
+        if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
+        foreach (Part part in info.Part.TreeChildren)
+        {
+            Span<DockingPort> ports = part.Modules.Get<DockingPort>();
+            if (ports.Length == 0) continue;
+            double3 facing = double3.UnitX.Transform(ports[0].Connector.Asmb2VehicleAsmb).Transform(info.Drum2Body.Inverse());
+            if (facing.X < 0.0 == (which == HubPort.Outer)) return ports[0];
+        }
+        throw new InvalidOperationException($"{drum.Id} has no {which} port");
+    }
+
+    /// <summary>
+    /// Puts a ship on the axis with its free port facing the hub's, closing in on it.
+    /// </summary>
+    /// <param name="distanceM">Between the two port faces.</param>
+    /// <param name="matchSpin">Turning with the drum; otherwise not turning at all.</param>
+    public static void Approach(Vehicle drum, Vehicle ship, HubPort which, double distanceM, double speed, bool matchSpin)
+    {
+        if (ship == drum) throw new ArgumentException("the drum cannot dock with itself");
+        DockingPort hub = PortOf(drum, which), own = FreePort(ship);
+        if (hub.Docked) throw new InvalidOperationException($"the {which} port is taken");
+        PhysicsBubble bubble = InsideSpawner.Worker(drum).Bubble ?? throw new InvalidOperationException($"{drum.Id} is not in a physics bubble yet");
+        if (InsideSpawner.Worker(ship).Bubble != bubble) throw new InvalidOperationException($"{ship.Id} is not at the drum: make it with home2.spawn");
+        if (drum.Situation == Situation.Freefall)
+            drum.GetPhysicsStatesMutable().UpdateFromAnalytic(drum.Orbit, in drum.Orbit.StateVectors, drum.Body2Cce, drum.BodyRates, Situation.Maneuvering);
+
+        KinematicStates host = drum.GetPhysicsStatesMutable().Kinematic;
+        // Face to face: the ship's port looks along its +X, as the hub's does, but the other way.
+        doubleQuat turnRound = doubleQuat.CreateFromAxisAngle(double3.UnitZ, Math.PI);
+        doubleQuat ship2Drum = doubleQuat.Concatenate(doubleQuat.Concatenate(own.Connector.Asmb2VehicleAsmb.Inverse(), turnRound),
+            hub.Connector.Asmb2VehicleAsmb);
+        double3 facing = double3.UnitX.Transform(hub.Connector.Asmb2VehicleAsmb).Transform(host.Body2Phys);
+        double3 hubFace = (hub.Connector.PositionVehicleAsmb - drum.CenterOfMassAsmb).Transform(host.Body2Phys);
+        doubleQuat body2Phys = doubleQuat.Concatenate(ship2Drum, host.Body2Phys);
+        double3 ownFace = (own.Connector.PositionVehicleAsmb - ship.CenterOfMassAsmb).Transform(body2Phys);
+
+        double3 turning = matchSpin ? host.AngularVelocityPhys : double3.Zero;
+        ship.Teleport(null, doubleQuat.Concatenate(ship2Drum, drum.Body2Cce),
+            PhysicsStates.GetBodyRates(drum.GetPhysicsStates().Origin.BubFrame, turning, body2Phys, drum.Parent));
+        PhysicsStates state = ship.GetPhysicsStatesMutable();
+        // The teleport gave it an origin of its own; the bubble's others share one.
+        if (!state.TryUpdateKinematicOrigin(in bubble.Origin, ship.Id, out _, out _)) throw new InvalidOperationException($"{ship.Id} cannot be brought to the drum's origin");
+        state.Kinematic.PositionPhys = host.PositionPhys + hubFace + facing * distanceM - ownFace;
+        state.Kinematic.VelocityPhys = host.VelocityPhys - facing * speed;
+        state.Kinematic.Body2Phys = body2Phys;
+        state.Kinematic.AngularVelocityPhys = turning;
+        state.Props.SetOnRails(isOnRails: false);
+        ship.SetFlightPlan(new FlightPlan(state.ComputeOrbit(ship.OrbitColor), ship.Hash));
+        ship.UpdatePerFrameData();
+    }
+
+    /// <summary>Lets the ship at a port go, as the game's own Undock entry does.</summary>
+    public static void Undock(Vehicle drum, HubPort which)
+    {
+        DockingPort port = PortOf(drum, which);
+        if (!port.Docked) throw new InvalidOperationException($"nothing is docked to the {which} port");
+        InputEvents.VehicleDockingInputBuffer.Add(new InputEvents.VehicleDockingInputData { Vehicle = drum, DockingPort = port, Undock = true });
+    }
+
+    private static DockingPort FreePort(Vehicle ship)
+    {
+        foreach (DockingPort port in ship.Parts.Modules.Get<DockingPort>())
+            if (!port.Docked) return port;
+        throw new ArgumentException($"{ship.Id} has no free docking port");
+    }
+}

@@ -58,10 +58,12 @@ internal static class RestTest
     /// comes once a step, so a body it holds still carries up to a step of spin gravity as speed to or from the axis
     /// (0.09 m/s measured at 1 g, with a height steady to 0.2 mm): that much along the radius is not motion.
     /// </summary>
-    public static double Energy(Vec3 fromDrumCentre, Vec3 relativeVelocity, Vec3 drumAngularVelocity, Vec3 bodyAngularVelocity)
+    /// <param name="arm">How fast a turning rate counts as, m: 1 for any body, the radius for a ball, whose surface moves with that much
+    /// of it. A small ball in the valley between two floor plates trembles by 0.1 rad/s for ever.</param>
+    public static double Energy(Vec3 fromDrumCentre, Vec3 relativeVelocity, Vec3 drumAngularVelocity, Vec3 bodyAngularVelocity, double arm = 1.0)
     {
         Vec3 slip = Slip(fromDrumCentre, relativeVelocity, drumAngularVelocity);
-        double turning = (bodyAngularVelocity - drumAngularVelocity).LengthSquared;
+        double turning = (bodyAngularVelocity - drumAngularVelocity).LengthSquared * arm * arm;
         // Towards the axis, with length omega^2 r.
         Vec3 pull = Vec3.Cross(drumAngularVelocity, Vec3.Cross(drumAngularVelocity, fromDrumCentre));
         double gravity = pull.Length;
@@ -85,6 +87,12 @@ internal static class RestTest
     /// <param name="moverSlip">The moving body's speed against the drum's material where it is.</param>
     public static bool Threatens(double gap, double moverEnergy, double moverSlip, in RestSettings settings)
         => !(moverEnergy <= settings.RestEnergy) && !(gap >= Math.Max(settings.ThreatMarginM, moverSlip * settings.ThreatSeconds));
+
+    /// <summary>
+    /// Whether taking a vehicle off rails lets it go. That is how the game and other mods wake a craft they are about to
+    /// move, as the rovers do when a drive key goes down; a body that is not parked needs nothing.
+    /// </summary>
+    public static bool WakeAsked(ParkPhase? phase) => phase == ParkPhase.Parked;
 
     public static RestState Advance(RestState state, in RestFacts facts, in RestSettings settings)
     {

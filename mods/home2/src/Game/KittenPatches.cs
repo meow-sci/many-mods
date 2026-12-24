@@ -66,10 +66,24 @@ internal static class KittenPatches
         double3 up = (new double3(0, -inDrum.Y, -inDrum.Z) / radius).Transform(info.Drum2Body).Transform(d.Body2Phys);
         double3 slip = parked ? double3.Zero : kitten.Kinematic.VelocityPhys - d.VelocityPhys - double3.Cross(d.AngularVelocityPhys, from);
         bool stands = FloorStand.IsAtFloor(dims, inDrum, kitten.GetReadOnlyProps().BoundingSphereRadiusBody)
-                      && (parked || (sim != null && sim.Simulation.Bodies[kitten.BepuHandles.Body].Constraints.Count > 0));
+                      // Leaving the floor (a jump, PopUps): the contacts of the step before are still listed.
+                      && (parked || (double3.Dot(slip, up) < 1.0 && IsPushed(kitten, sim)));
         seen = new Seen(up, slip, parked ? doubleQuat.Concatenate(entry!.Body2Drum, d.Body2Phys) : kitten.Kinematic.Body2Phys, d.AngularVelocityPhys,
             DrumFrame.SpinGravity(d.AngularVelocityPhys.Length(), radius), stands);
         return true;
+    }
+
+    /// <summary>
+    /// Whether anything pushed on it in the last step. The solver also lists contacts it only expects: with those a kitten in the
+    /// middle of a jump would count as standing, and its jetpack would never start.
+    /// </summary>
+    private static bool IsPushed(VehicleUpdateState kitten, ConstraintSim? sim)
+    {
+        if (sim == null) return false;
+        ref var contacts = ref sim.Simulation.Bodies[kitten.BepuHandles.Body].Constraints;
+        for (int i = 0; i < contacts.Count; i++)
+            if (sim.Simulation.Solver.GetAccumulatedImpulseMagnitude(contacts[i].ConnectingConstraintHandle) > 0f) return true;
+        return false;
     }
 
     // ---- W1: what the kitten knows about the ground --------------------------------------------------

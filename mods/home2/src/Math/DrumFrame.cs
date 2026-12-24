@@ -33,6 +33,13 @@ internal static class DrumFrame
             Vec3.Cross(new Vec3(1, 0, 0), outward));
     }
 
+    /// <summary>The same place for a body turned about its up axis: at 90 degrees what looked with the spin looks at the open end.</summary>
+    public static AnchorPose Turned(in AnchorPose anchor, double headingDeg)
+    {
+        double heading = headingDeg * Math.PI / 180.0;
+        return anchor with { Axial = Math.Cos(heading) * anchor.Axial - Math.Sin(heading) * anchor.Spinward };
+    }
+
     /// <summary>
     /// The directions of a body's +X, +Y and +Z in the drum's frame when its <paramref name="bodyUp"/> axis points at the
     /// spin axis and the axis after it (X, Y, Z, X...) along the drum to the open end. A kitten, up along -Z, looks along its

@@ -37,7 +37,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | GameProfiler | `mods/influenced`, `mods/purr2d2`, `mods/the-dish`, `mods/ooo-rovers-core/rovers/game` | - |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
-| ConsoleUi | `mods/blasto`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/the-dish`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
+| ConsoleUi | `mods/blasto`, `mods/home2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/the-dish`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
 | ModsMenu | `mods/purr2d2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/unscience` (`Unscience.csproj`; development hosts `dont-stifle-me/`, `jplrepo/`), `mods/wobbly-windows` | `mods/wobbly-windows/tests/WobblyWindows.Checks.csproj` (compiles the mod sources) |
 
 # Fast path
@@ -53,6 +53,7 @@ dotnet build mods/purr2d2/Purr2D2.slnx -c Release
 dotnet build mods/purrtty/purrTTY.slnx -c Release                 # ModsMenu, ConsoleUi
 dotnet build mods/sky-fawkes/SkyFawkes.slnx -c Release             # ModsMenu, ConsoleUi
 dotnet build mods/blasto/Blasto.slnx -c Release                    # ConsoleUi
+dotnet build mods/home2/Home2.slnx -c Release                      # ConsoleUi
 dotnet build mods/wobbly-windows/WobblyWindows.slnx -c Release     # ModsMenu
 
 # game-free checks that link shared sources
@@ -225,7 +226,7 @@ Open this map when the changelog or diff shows any of:
 
 No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
 
-* ConsoleUi: blasto `window` (one picture per tab), sky-fawkes `settings-window`, purrtty `dialogs`, unscience
+* ConsoleUi: blasto `window` (one picture per tab), home2 `window` (pressed with a pointer), sky-fawkes `settings-window`, purrtty `dialogs`, unscience
   `pages` (a picture of every page) and `dropdowns` (the filterable dropdown, asserted step by step). Rows line
   up with the game's Settings window, drag wells show their value right-aligned and type on double-click, the
   wide rows' text boxes take typing.

@@ -2,13 +2,19 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.Home2.Core;
 
 namespace MeowSci.Home2.Game;
 
 /// <summary>Where the drum part sits in the vehicle that holds it.</summary>
 /// <param name="CentreBody">The drum's centre from the vehicle's centre of mass, in the vehicle's body frame.</param>
 /// <param name="Drum2Body">The drum's axes in the vehicle's body frame.</param>
-internal sealed record DrumInfo(Part Part, double3 CentreBody, doubleQuat Drum2Body);
+/// <param name="PartCount">Parts of the vehicle: another number means that something docked, left or broke off.</param>
+/// <param name="Docked">Balls round whatever is docked at its ports, in the drum's frame. The same list while the parts are the same.</param>
+internal sealed record DrumInfo(Part Part, double3 CentreBody, doubleQuat Drum2Body, int PartCount, IReadOnlyList<DockedBall> Docked);
+
+/// <summary>A ball in the drum's frame that holds everything docked at one of its ports.</summary>
+internal readonly record struct DockedBall(Vec3 Centre, double Radius);
 
 /// <summary>
 /// The vehicles that hold a drum part, whatever is docked to it. Refreshed on the main thread at the simulation point,
@@ -43,8 +49,33 @@ internal static class DrumIndex
                 Drums.TryRemove(vehicle, out _);
                 continue;
             }
-            var info = new DrumInfo(part, part.PositionVehicleAsmb - vehicle.CenterOfMassAsmb, part.Asmb2VehicleAsmb);
-            if (!Drums.TryGetValue(vehicle, out DrumInfo? old) || old != info) Drums[vehicle] = info;
+            Drums.TryGetValue(vehicle, out DrumInfo? old);
+            int count = vehicle.Parts.Parts.Length;
+            var info = new DrumInfo(part, part.PositionVehicleAsmb - vehicle.CenterOfMassAsmb, part.Asmb2VehicleAsmb, count,
+                old != null && old.PartCount == count ? old.Docked : FindDocked(part));
+            if (old != info) Drums[vehicle] = info;
+        }
+    }
+
+    private static List<DockedBall> FindDocked(Part drum)
+    {
+        var balls = new List<DockedBall>();
+        foreach (Part port in drum.TreeChildren)
+            foreach (Part ship in port.TreeChildren)
+            {
+                double3 low = new(double.MaxValue), high = new(double.MinValue);
+                Reach(ship, ref low, ref high);
+                double3 centre = ((low + high) / 2.0 - drum.PositionVehicleAsmb).Transform(drum.Asmb2VehicleAsmb.Inverse());
+                balls.Add(new DockedBall(centre.ToVec3(), (high - low).Length() / 2.0));
+            }
+        return balls;
+
+        static void Reach(Part part, ref double3 low, ref double3 high)
+        {
+            (double3 min, double3 max) = part.BoundingBoxVehicleAsmb;
+            low = double3.Min(low, min);
+            high = double3.Max(high, max);
+            foreach (Part child in part.TreeChildren) Reach(child, ref low, ref high);
         }
     }
 

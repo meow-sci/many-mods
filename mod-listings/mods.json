@@ -71,6 +71,37 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "home2",
+      "mod_id": "home2",
+      "name": "HOME2",
+      "abstract": "A spinning O'Neill cylinder in orbit, with gravity on its inside wall",
+      "description": [
+        "A drum 448 m across and 280 m long that turns twice a minute, so its inside wall is a floor with 1 g.",
+        "",
+        "- Kittens walk on the floor, and craft stand on it",
+        "- Time warp still works with all of them inside",
+        "- One open end to fly through, and a hub with docking ports on the other",
+        "- A window that launches the drum and puts kittens and craft wherever you want them",
+        "- Balls from foam to tungsten to throw in the air and watch come down in the wrong place"
+      ],
+      "tags": [
+        "parts",
+        "gameplay",
+        "station",
+        "kittens"
+      ],
+      "screenshot_count": 6,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/home2",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "home2-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "influenced",
       "mod_id": "influenced",
       "name": "Influenced",
@@ -479,6 +510,7 @@
         "- Take the fast Earth Baja and Mars Baja trucks: mount equipment on their open decks and extend them front and rear with the game's structural panels",
         "- Fit the switchable, tiltable Rally Lamps to any rover, alone or in a row",
         "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
+        "- Drive round the inside wall of a spinning space station such as HOME2",
         "- Moving wheels leave soil tire tracks saved with the game, with an adjustable global budget of 0-8,192 marks",
         "- Enable experimental wheel dust in Visual effects to see slipping tires kick up grit and fine dust. Adjust the amount or turn off fine dust to reduce the rendering cost",
         "- Hear them in 3D: electric motors that follow speed and load, wheels thumping down and the chassis crunching and scraping, with volumes on the Sound page",

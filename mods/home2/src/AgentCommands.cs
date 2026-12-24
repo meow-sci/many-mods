@@ -15,7 +15,7 @@ namespace MeowSci.Home2;
 // harness they are never called.
 
 /// <summary>What a test run can ask and tell HOME2.</summary>
-internal static class AgentCommands
+internal static partial class AgentCommands
 {
     private static readonly Dictionary<Vehicle, (double3 Axis, double Rpm)> DrumMarks = [];
     private static readonly Dictionary<string, Vec3> BodyMarks = [];
@@ -29,7 +29,7 @@ internal static class AgentCommands
         using var p = Parse(parameters);
         if (Flag(p.RootElement, "resetHits") == true)
             Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
-                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.Followed = Hits.Rewritten = 0;
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.DrumTurned = Hits.Followed = Hits.Rewritten = 0;
         bool mark = Flag(p.RootElement, "mark") == true;
         DrumIndex.Refresh();
         var drums = new JsonArray();
@@ -53,6 +53,7 @@ internal static class AgentCommands
                 ["kittenServo"] = Hits.KittenServo,
                 ["cameraFrame"] = Hits.CameraFrame,
                 ["wokenInStep"] = Hits.WokenInStep,
+                ["drumTurned"] = Hits.DrumTurned,
                 ["bodiesFollowed"] = Hits.Followed,
                 ["bodiesRewritten"] = Hits.Rewritten,
             },
@@ -94,6 +95,7 @@ internal static class AgentCommands
         + "When the place is taken it goes to the nearest free one along the axis.",
         Params = ["what:string - default probe", "where:string - default floor-mid", "x:number - along the axis, m, instead of the place's",
             "radius:number - of its centre, m, instead of the place's", "angleDeg:number - instead of the place's; 0 is the middle of a floor facet",
+            "headingDeg:number - turned about its up axis: a rover looks with the spin at 0 (default), at the open end at 90, against the spin at 180",
             "motion:string - corotate or inertial, instead of the place's", "exact:bool - put it there even if something is in the way",
             "control:bool - take control of it", "drum:string - vehicle id, default the first drum"])]
     internal static string Spawn(string parameters)
@@ -108,6 +110,7 @@ internal static class AgentCommands
             X = Number(e, "x") ?? place.X,
             Radius = Number(e, "radius") ?? place.Radius,
             AngleDeg = Number(e, "angleDeg") ?? place.AngleDeg,
+            HeadingDeg = Number(e, "headingDeg") ?? place.HeadingDeg,
             Corotate = Text(e, "motion") switch
             {
                 null => place.Corotate,
@@ -124,6 +127,55 @@ internal static class AgentCommands
         }
         return new JsonObject { ["id"] = made.Id, ["drum"] = drum.Id, ["inside"] = Describe(Readout.Of(made, drum)) }.ToJsonString();
     }
+
+    [AgentCommand("home2.spin", Summary = "Changes how fast the drum turns, at once or evenly over some simulated seconds. Never faster than keeps the orbits of "
+        + "parked bodies out of the air at its height.",
+        Params = ["rpm:number! - a negative one turns the other way", "ramp:number - simulated seconds, default 0", "drum:string - default the first drum"])]
+    internal static string Spin(string parameters)
+    {
+        using var p = Parse(parameters);
+        Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
+        SpinChange change = SpinControl.SetNow(drum, Number(p.RootElement, "rpm") ?? throw new ArgumentException("rpm is required"), Number(p.RootElement, "ramp") ?? 0.0);
+        return new JsonObject { ["drum"] = drum.Id, ["fromRpm"] = change.FromRpm, ["rpm"] = change.Rpm, ["maxRpm"] = change.MaxRpm, ["clamped"] = change.Clamped }.ToJsonString();
+    }
+
+    [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing one of the hub's, closing in on it. Docking is the game's own.",
+        Params = ["id:string - vehicle id of a ship that is at the drum", "design:string - or make one from this saved or shipped design",
+            "port:string - outer (default) or inner", "distance:number - between the ports, m, default 30", "speed:number - m/s, default 0.5",
+            "matchSpin:bool - turning with the drum, default true", "control:bool - take control of the ship", "drum:string - default the first drum"])]
+    internal static string Approach(string parameters)
+    {
+        using var p = Parse(parameters);
+        JsonElement e = p.RootElement;
+        Vehicle drum = FindDrum(Text(e, "drum"));
+        HubPort port = PortName(e);
+        Vehicle ship = Text(e, "id") is { } id ? FindVehicle(id)
+            : InsideSpawner.Spawn(drum, new SpawnItem("ship", "Ship", SpawnKind.Design, Text(e, "design") ?? throw new ArgumentException("id or design is required"), new Vec3(1, 0, 0)),
+                new SpawnAnchor("approach", "Approach", port == HubPort.Outer ? -180 : 0, 0, 0, Corotate: false), keepClear: false);
+        Docking.Approach(drum, ship, port, Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5, Flag(e, "matchSpin") ?? true);
+        if (Flag(e, "control") == true)
+        {
+            Program.ControlledVehicle = ship;
+            Program.MainViewport.BaseCamera.SetFollow(ship, tidalLocking: false, changeControl: true, alert: false);
+        }
+        return new JsonObject { ["id"] = ship.Id, ["drum"] = drum.Id, ["mass"] = (double)ship.GetPhysicsStates().Props.TotalMass, ["inside"] = Describe(Readout.Of(ship, drum)) }.ToJsonString();
+    }
+
+    [AgentCommand("home2.undock", Summary = "Lets the ship at one of the hub's ports go, as the port's own menu does.",
+        Params = ["port:string - outer (default) or inner", "drum:string - default the first drum"])]
+    internal static string Undock(string parameters)
+    {
+        using var p = Parse(parameters);
+        Docking.Undock(FindDrum(Text(p.RootElement, "drum")), PortName(p.RootElement));
+        return """{"ok":true}""";
+    }
+
+    private static HubPort PortName(JsonElement p) => Text(p, "port") switch
+    {
+        null or "outer" => HubPort.Outer,
+        "inner" => HubPort.Inner,
+        var other => throw new ArgumentException($"port: '{other}' is not outer or inner"),
+    };
 
     [AgentCommand("home2.inside", Summary = "How a body moves in the drum: place in the drum's frame, height of its centre over the floor, gap under its bounding box, "
         + "slip against the wall (m/s), outward speed, felt g beside omega^2 r, park phase and why. movedM is against the last call with mark.",
@@ -364,6 +416,11 @@ internal static class AgentCommands
             ["period"] = drum.Orbit.Period,
             ["boundingRadius"] = drum.BoundingSphereRadiusBody,
             ["bubbleVehicles"] = bubble?.NumVehicles ?? 0,
+            ["parts"] = drum.Parts.Parts.Length,
+            ["docked"] = DrumIndex.TryGet(drum, out DrumInfo info) ? info.Docked.Count : 0,
+            ["rcs"] = drum.FlightComputer.RCSMode.ToString(),
+            ["attitudeMode"] = drum.FlightComputer.AttitudeMode.ToString(),
+            ["spinTargetRpm"] = SpinControl.TargetRpm(drum),
             ["solverContacts"] = bubble?.ConstraintSim?.IsAnyConstrained ?? false,
             ["parked"] = phases.GetValueOrDefault(ParkPhase.Parked),
             ["resting"] = phases.GetValueOrDefault(ParkPhase.Resting),

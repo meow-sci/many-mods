@@ -14,6 +14,9 @@ internal sealed class ParkEntry(VehicleUpdateState body)
     public readonly VehicleUpdateState Body = body;
     public RestState Rest = RestState.Awake;
 
+    /// <summary>For <see cref="RestTest.Energy"/>.</summary>
+    public readonly double Arm = BallRolling.ArmOf(body.ReadOnlyVehicle);
+
     /// <summary>The body's centre and attitude in the drum vehicle's body frame, taken when it parked.</summary>
     public double3 Offset;
     public doubleQuat Body2Drum = doubleQuat.Identity;

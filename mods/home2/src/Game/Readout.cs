@@ -18,6 +18,9 @@ namespace MeowSci.Home2.Game;
 internal readonly record struct Readout(double Time, Vec3 Position, double Radius, double AngleDeg, double Height, double Gap, double Slip,
     double RadialSpeed, double TurnRate, double Energy, double FeltG, double SpinG, double UpAlignment)
 {
+    /// <summary>The velocity against the drum's material at the body, in the drum's frame.</summary>
+    public Vec3 SlipDrum { get; init; }
+
     public static Readout Of(Vehicle body, Vehicle drum)
     {
         DrumDims dims = Mod.Dims!;
@@ -47,8 +50,8 @@ internal readonly record struct Readout(double Time, Vec3 Position, double Radiu
         return new Readout(b.Origin.Time.Seconds(), position, at.Radius, at.Angle * 180.0 / Math.PI, height,
             height - BodyExtent.Along(in b.Props, down.Transform(body2Drum.Inverse())), slip.Length,
             Vec3.Dot(slipDrum, new Vec3(0, Math.Cos(at.Angle), Math.Sin(at.Angle))), turn,
-            RestTest.Energy(from.ToVec3(), speed.ToVec3(), omega, b.Kinematic.AngularVelocityPhys.ToVec3()),
+            RestTest.Energy(from.ToVec3(), speed.ToVec3(), omega, b.Kinematic.AngularVelocityPhys.ToVec3(), BallRolling.ArmOf(body)),
             parked ? spinG : InsideSpawner.Worker(body).FilteredGLoad, spinG,
-            -double3.Dot(bodyUp.Transform(body2Drum), new double3(0, Math.Cos(at.Angle), Math.Sin(at.Angle))));
+            -double3.Dot(bodyUp.Transform(body2Drum), new double3(0, Math.Cos(at.Angle), Math.Sin(at.Angle)))) { SlipDrum = slipDrum };
     }
 }

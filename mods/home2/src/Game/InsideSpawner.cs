@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Brutal.Numerics;
 using HarmonyLib;
@@ -26,9 +28,13 @@ internal static class InsideSpawner
     public static Vehicle Spawn(Vehicle drum, SpawnItem item, SpawnAnchor at, bool keepClear)
     {
         DrumDims dims = Mod.Dims!;
-        if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
-        PhysicsBubble bubble = WorkerOf(drum).Bubble ?? throw new InvalidOperationException($"{drum.Id} is not in a physics bubble yet");
-        if (bubble.NumVehicles >= MaxInBubble) throw new InvalidOperationException($"{MaxInBubble} vehicles are here already");
+        if (at.AheadOfKitten is { } ahead)
+        {
+            // Beside a kitten: in front of it, or as near to that as there is room.
+            double size = item.BallRadius ?? 1.0;
+            return SpawnRowOf(drum, [item], [size], ahead + Math.Max(size - 0.3, 0.0), FindKitten(drum))[0];
+        }
+        (PhysicsBubble bubble, DrumInfo info) = Room(drum, 1);
 
         // A vehicle on rails keeps no current physics state: bring it up to date first, as the game does before it splits one.
         if (drum.Situation == Situation.Freefall)
@@ -38,7 +44,7 @@ internal static class InsideSpawner
 
         double angle = at.AngleDeg * Math.PI / 180.0;
         AnchorPose anchor = DrumFrame.Anchor(at.X, at.Radius ?? dims.FloorRadiusM, angle);
-        (Vec3 x, Vec3 y, Vec3 z) = DrumFrame.Stand(anchor, item.Up);
+        (Vec3 x, Vec3 y, Vec3 z) = DrumFrame.Stand(DrumFrame.Turned(anchor, at.HeadingDeg), item.Up);
         doubleQuat body2Host = doubleQuat.Concatenate(Convert.FromAxes(x.ToDouble3(), y.ToDouble3(), z.ToDouble3()), info.Drum2Body);
         doubleQuat body2Phys = doubleQuat.Concatenate(body2Host, host.Kinematic.Body2Phys);
         doubleQuat body2Cce = doubleQuat.Concatenate(body2Host, drum.Body2Cce);
@@ -57,7 +63,7 @@ internal static class InsideSpawner
         if (item.Kind == SpawnKind.Kitten) created.UpdateAfterPartTreeModification();
 
         PhysicsStates state = created.GetPhysicsStatesMutable();
-        double radius = at.Radius ?? dims.FloorRadiusM - BodyExtent.Along(in state.Props, (-item.Up).ToDouble3()) - FloorGapM;
+        double radius = at.Radius ?? dims.FloorRadiusM - BodyExtent.Along(in state.Props, (-item.Up).ToDouble3()) - FloorGapM - item.WheelsBelow;
         double along = keepClear ? FreeSpot(bubble, drum, info, created, at.X, radius, angle) : at.X;
         double3 fromHost = (info.CentreBody + DrumFrame.Anchor(along, radius, angle).Position.ToDouble3().Transform(info.Drum2Body))
             .Transform(host.Kinematic.Body2Phys);
@@ -72,33 +78,108 @@ internal static class InsideSpawner
         return created;
     }
 
+    private static (PhysicsBubble Bubble, DrumInfo Info) Room(Vehicle drum, int wanted)
+    {
+        if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
+        PhysicsBubble bubble = WorkerOf(drum).Bubble ?? throw new InvalidOperationException($"{drum.Id} is not in a physics bubble yet");
+        if (bubble.NumVehicles + wanted > MaxInBubble)
+            throw new InvalidOperationException($"no room for {wanted} more: {bubble.NumVehicles} vehicles are here and {MaxInBubble} is the most");
+        return (bubble, info);
+    }
+
+    // ---- beside a kitten ----------------------------------------------------------------------------
+
+    /// <summary>Between two balls of a row, m.</summary>
+    private const double RowGapM = 0.35;
+
+    /// <summary>
+    /// All balls of the spawn list side by side in front of a kitten, at rest on the floor. When something is in the way the
+    /// row goes further out, or behind it.
+    /// </summary>
+    /// <param name="near">Null: the kitten under control, else the one nearest to the camera.</param>
+    public static IReadOnlyList<Vehicle> SpawnBalls(Vehicle drum, Vehicle? near = null)
+    {
+        SpawnList list = Mod.Spawns ?? throw new InvalidOperationException("the mod did not start");
+        return SpawnRowOf(drum, list.Balls, list.Balls.Select(b => b.BallRadius!.Value).ToArray(), list.BesideKitten?.AheadOfKitten ?? 2.0,
+            near ?? FindKitten(drum));
+    }
+
+    private static List<Vehicle> SpawnRowOf(Vehicle drum, IReadOnlyList<SpawnItem> items, double[] sizes, double ahead, Vehicle kitten)
+    {
+        DrumDims dims = Mod.Dims!;
+        (PhysicsBubble bubble, DrumInfo info) = Room(drum, items.Count);
+        Readout stands = Readout.Of(kitten, drum);
+        if (!IsInside(stands)) throw new InvalidOperationException($"{kitten.Id} is not in the drum");
+        double3 faces = new double3(1, 0, 0).Transform(kitten.GetPhysicsStates().Kinematic.Body2Phys)
+            .Transform(drum.GetPhysicsStates().Kinematic.Body2Phys.Inverse()).Transform(info.Drum2Body.Inverse());
+        double[] aside = SpawnRow.Offsets(sizes, RowGapM);
+        // Further and further out in front, then behind.
+        for (int i = 0; i < 24; i++)
+        {
+            double way = i < 12 ? ahead + 1.5 * i : -ahead - 1.5 * (i - 12);
+            var places = aside.Select(a => SpawnRow.Beside(DrumFrame.ToCylindrical(stands.Position), faces.ToVec3(), way, a, dims.FloorRadiusM)).ToList();
+            bool free = true;
+            for (int k = 0; k < places.Count && free; k++)
+            {
+                (double x, double angle) = places[k];
+                free = x > dims.SpokeSlabMaxX + sizes[k] && x < dims.LengthM / 2.0 - dims.LipThicknessM - sizes[k]
+                       && IsFree(bubble, drum, info, DrumFrame.Anchor(x, SpawnRow.BallRadiusAt(dims, angle, sizes[k]), angle).Position, sizes[k], null);
+            }
+            if (!free) continue;
+            return places.Select((place, k) => Spawn(drum, items[k], new SpawnAnchor("beside", "", place.X,
+                items[k].BallRadius is { } ball ? SpawnRow.BallRadiusAt(dims, place.Angle, ball + FloorGapM) : null, place.Angle * 180.0 / Math.PI, true), keepClear: false)).ToList();
+        }
+        throw new InvalidOperationException($"no free place near {kitten.Id}");
+    }
+
+    /// <summary>The kitten under control when it is in the drum, else the one nearest to the camera.</summary>
+    public static Vehicle FindKitten(Vehicle drum)
+    {
+        List<Vehicle> kittens = LooseIn(drum).Where(v => v is KittenEva).ToList();
+        if (kittens.Count == 0) throw new InvalidOperationException("no kitten is in the drum: put one in first");
+        if (Program.ControlledVehicle is KittenEva mine && kittens.Contains(mine)) return mine;
+        double3 eye = Program.MainViewport.GetCamera().PositionEcl;
+        return kittens.MinBy(k => (k.GetPositionEcl() - eye).Length())!;
+    }
+
+    /// <summary>Everything between the drum's ends and inside its floor that is not part of it.</summary>
+    public static IEnumerable<Vehicle> LooseIn(Vehicle drum)
+        => WorkerOf(drum).Bubble is { } bubble
+            ? ParkPatches.VehiclesOf(bubble).Select(v => v.ReadOnlyVehicle).Where(v => v != drum && !v.IsDisposed && IsInside(Readout.Of(v, drum)))
+            : [];
+
+    private static bool IsInside(in Readout at)
+        => Mod.Dims is { } dims && at.Radius < dims.FloorRadiusM + 0.2 && at.Position.X > dims.SpokeSlabMaxX && at.Position.X < dims.LengthM / 2.0;
+
     /// <summary>The nearest place along the axis with nothing else's bounding sphere in it, or the wanted one if there is none.</summary>
     private static double FreeSpot(PhysicsBubble bubble, Vehicle drum, DrumInfo info, Vehicle created, double x, double radius, double angle)
     {
-        const double stepM = 0.5, spareM = 0.3;
+        const double stepM = 0.5;
         DrumDims dims = Mod.Dims!;
         double low = dims.SpokeSlabMaxX + created.BoundingSphereRadiusBody, high = dims.LengthM / 2.0 - dims.LipThicknessM - created.BoundingSphereRadiusBody;
         for (int i = 0; i < 400; i++)
         {
             double at = x + (i % 2 == 0 ? i / 2 : -(i + 1) / 2) * stepM;
             if (i > 0 && (at < low || at > high)) continue;
-            double3 place = info.CentreBody + DrumFrame.Anchor(at, radius, angle).Position.ToDouble3().Transform(info.Drum2Body);
-            bool free = true;
-            foreach (VehicleUpdateState other in ParkPatches.VehiclesOf(bubble))
-            {
-                Vehicle vehicle = other.ReadOnlyVehicle;
-                if (vehicle == drum || vehicle == created) continue;
-                ReadOnlyPhysicsStates b = vehicle.GetPhysicsStates(), d = drum.GetPhysicsStates();
-                double3 there = (b.Kinematic.PositionPhys - d.Kinematic.PositionPhys).Transform(d.Kinematic.Body2Phys.Inverse());
-                if ((there - place).Length() < (double)vehicle.BoundingSphereRadiusBody + created.BoundingSphereRadiusBody + spareM)
-                {
-                    free = false;
-                    break;
-                }
-            }
-            if (free) return at;
+            if (IsFree(bubble, drum, info, DrumFrame.Anchor(at, radius, angle).Position, created.BoundingSphereRadiusBody, created)) return at;
         }
         return x;
+    }
+
+    /// <summary>Whether a ball of this size at a place in the drum's frame clears every other vehicle's bounding sphere.</summary>
+    private static bool IsFree(PhysicsBubble bubble, Vehicle drum, DrumInfo info, Vec3 inDrum, double size, Vehicle? except)
+    {
+        const double spareM = 0.3;
+        double3 place = info.CentreBody + inDrum.ToDouble3().Transform(info.Drum2Body);
+        ReadOnlyPhysicsStates d = drum.GetPhysicsStates();
+        foreach (VehicleUpdateState other in ParkPatches.VehiclesOf(bubble))
+        {
+            Vehicle vehicle = other.ReadOnlyVehicle;
+            if (vehicle == drum || vehicle == except) continue;
+            double3 there = (vehicle.GetPhysicsStates().Kinematic.PositionPhys - d.Kinematic.PositionPhys).Transform(d.Kinematic.Body2Phys.Inverse());
+            if ((there - place).Length() < vehicle.BoundingSphereRadiusBody + size + spareM) return false;
+        }
+        return true;
     }
 
     private static Part SinglePart(string partId)

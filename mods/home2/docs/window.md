@@ -1,0 +1,51 @@
+---
+type: Design Document
+title: The window
+description: The HOME2 window tab by tab, how it reads and changes the game without touching the simulation, and how a test presses its buttons.
+tags: [ui, imgui, home2]
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T04:00:00Z }
+status: stable
+---
+
+**Mods > HOME2**, in the game's console style through [shared/ConsoleUi](../../../shared/ConsoleUi/README.md) (signature `MSC-HOM`). The drum
+is big enough that trying anything by hand means a long flight first, so the quickest thing in the window is putting something
+somewhere: what, where, **Spawn**.
+
+![The window beside a kitten it has just put on the floor](media/screen6.webp)
+
+# Tabs
+
+| Tab | Section | What it does |
+|---|---|---|
+| Inside | No drum yet | One button that launches a drum with the defaults (800 km round the home body, 2 rpm) |
+| | Spawn | **What** and **Where** from `assets/home2-spawn.json`, **Angle** round the drum, **Motion**. **Spawn and control** also takes the camera and the controls there. **Set of balls beside the kitten** |
+| | Pop up | Pushes the selected body, what is near the kitten, or everything off the floor to a height, with a sideways speed along the drum. **Show paths** draws where they flew |
+| | In and around the drum | Everything in the drum's bubble with its state, the g it feels and its speed against the drum. Look at, Control, Delete, Unpark all |
+| Drum | New drum | Body, altitude, spin. Says so when the height is too low for the spin and what it will use instead |
+| | This drum | Spin, floor gravity and speed, wobble. Look at, Control, Delete (press twice) |
+| | Change the spin | At once or over some simulated seconds |
+| Warp | Time warp | Asked for, reached over the last second, and what holds it back |
+| | Things in the drum | How many are parked, settling, loose |
+| | Debug (folded) | Solver steps, faults, the three switches and the four thresholds of [parking](physics.md#parking) |
+
+**Motion** only applies off the floor. *With the drum* is at rest for someone in the drum, and drifts out from there; the hint works out
+when it hits the floor and how fast. *Floating* does not turn, so it stays.
+
+A taken place moves the new body along the axis to the next free one. A body that breaks, or a mod that is not installed, is an
+error text in the section whose button was pressed; what went well is in the footer for eight seconds.
+
+# How it is built
+
+* `Home2Window*.cs` draw. They read `StatusFeed.Now`, an immutable snapshot, and call `WindowActions`.
+* `StatusFeed.Sample` runs at the simulation point once a drawn frame, and only while the window is open. It makes new texts four times a second.
+* `WindowActions` queues every button to `SimPoint` by vehicle id, since a vehicle may be gone by then. The outcome comes back as
+  `WindowActions.Last`.
+* The window takes the height of what it shows (`ConsoleWindowFit`), and asks for a new one when a tab, a notice, an error
+  or the debug fold changes that. The hint under **Motion** always has room for two lines and the list for seven rows, so buttons do
+  not move away under the pointer.
+
+# In a test
+
+`home2.window` opens the window, sets its pickers and returns the place of every control for `ui.pointer`, plus the last
+outcome. It presses nothing. Call it, wait three frames, call it again, then move and click: the `window` scenario does that for the
+main buttons. `scrollTo` brings a control into view first. The ids are the third argument in the window's code, such as `h2Spawn`.

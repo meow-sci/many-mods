@@ -35,7 +35,8 @@ internal static class ParkPatches
         harmony.Patch(Find(typeof(ConstraintSim), nameof(ConstraintSim.DetectCollisions)), prefix: Hook(nameof(BeforeDetectCollisions)));
         harmony.Patch(Find(typeof(ConstraintSim), nameof(ConstraintSim.Simulate)), prefix: Hook(nameof(BeforeSimulate)));
         harmony.Patch(Find(typeof(PhysicsBubble), "FullPhysicsConstrainedStep"), postfix: Hook(nameof(AfterConstrainedStep)));
-        harmony.Patch(Find(typeof(PhysicsBubble), "FullPhysicsUnconstrainedStep"), postfix: Hook(nameof(AfterUnconstrainedStep)));
+        harmony.Patch(Find(typeof(PhysicsBubble), "FullPhysicsUnconstrainedStep"), prefix: Hook(nameof(BeforeUnconstrainedStep)),
+            postfix: Hook(nameof(AfterUnconstrainedStep)));
         KittenPatches.Apply(harmony);
 
         static MethodInfo Find(Type type, string name) => AccessTools.DeclaredMethod(type, name)
@@ -85,6 +86,8 @@ internal static class ParkPatches
         park.Info = info;
         park.Tick++;
         park.Parked.Clear();
+        SpinControl.Tick(drum, info!, time);
+        PopUps.Apply(states, park, drum, info!, time);
 
         int unparkAll = ParkRegistry.UnparkAllCount;
         bool letAllGo = park.UnparkSeen != unparkAll;
@@ -138,7 +141,7 @@ internal static class ParkPatches
         ref KinematicStates d = ref drum.Kinematic;
         Vec3 from = (b.PositionPhys - d.PositionPhys).ToVec3(), speed = (b.VelocityPhys - d.VelocityPhys).ToVec3();
         Vec3 omega = d.AngularVelocityPhys.ToVec3();
-        entry.Energy = RestTest.Energy(from, speed, omega, b.AngularVelocityPhys.ToVec3());
+        entry.Energy = RestTest.Energy(from, speed, omega, b.AngularVelocityPhys.ToVec3(), entry.Arm);
         entry.Slip = RestTest.Slip(from, speed, omega).Length;
     }
 
@@ -178,6 +181,15 @@ internal static class ParkPatches
         ref KinematicStates d = ref drum.Kinematic;
         LadderPark.FreezeOffset(b.PositionPhys, b.Body2Phys, d.PositionPhys, d.Body2Phys, out entry.Offset, out entry.Body2Drum);
         entry.DrumMass = drum.GetReadOnlyProps().TotalMass;
+    }
+
+    /// <summary>Lets a parked body go at once, moving with the wall, for something that is about to push it.</summary>
+    public static void LetGo(ParkEntry entry, VehicleUpdateState drum, double time)
+    {
+        RestState before = entry.Rest;
+        entry.Rest = new RestState(ParkPhase.Awake, time, ParkReason.Request);
+        Unpark(entry, drum, offsetHolds: true);
+        ParkRegistry.Publish(entry.Body, before, entry.Rest, 0.0);
     }
 
     private static void Unpark(ParkEntry entry, VehicleUpdateState drum, bool offsetHolds)
@@ -278,6 +290,7 @@ internal static class ParkPatches
                         .Transform(drum.Kinematic.Body2Phys.Inverse());
                     double3 inDrum = (inBody - info.CentreBody).Transform(info.Drum2Body.Inverse());
                     double wall = WallDistance.FromSphere(dims, inDrum.ToVec3(), radius);
+                    foreach (DockedBall ship in info.Docked) wall = Math.Min(wall, (inDrum.ToVec3() - ship.Centre).Length - ship.Radius - radius);
                     time = WallDistance.FreeFlightTime(wall, closing, acceleration);
                     near = WallDistance.IsNear(wall, radius, closing, contactDt);
                 }
@@ -323,6 +336,7 @@ internal static class ParkPatches
         {
             if (ParkOf(__instance) is not { Drum: { } drum } park) return;
             KittenPatches.BeforeSimulate(__instance, park, drum, simStep.DeltaTime);
+            BallRolling.BeforeSimulate(__instance, park, drum, simStep.DeltaTime);
             if (park.Parked.Count == 0) return;
             // Without a wall to push it a parked body flies straight on between two steps: put it back before each.
             BodyReference host = __instance.Simulation.Bodies[drum.BepuHandles.Body];
@@ -359,7 +373,7 @@ internal static class ParkPatches
             BodyReference body = sim.Simulation.Bodies[mover.Body.BepuHandles.Body];
             double3 position = Double3Ex.FromBepu(body.Pose.Position);
             Vec3 from = (position - drumPosition).ToVec3(), speed = (Double3Ex.FromBepu(body.Velocity.Linear) - drumVelocity).ToVec3();
-            double energy = RestTest.Energy(from, speed, turning.ToVec3(), Double3Ex.FromBepu(body.Velocity.Angular).ToVec3());
+            double energy = RestTest.Energy(from, speed, turning.ToVec3(), Double3Ex.FromBepu(body.Velocity.Angular).ToVec3(), mover.Arm);
             if (energy <= settings.RestEnergy) continue;
             double slip = RestTest.Slip(from, speed, turning.ToVec3()).Length;
             for (int i = park.Parked.Count - 1; i >= 0; i--)
@@ -420,9 +434,30 @@ internal static class ParkPatches
         CarryParked(__instance);
     }
 
-    private static void AfterUnconstrainedStep(PhysicsBubble __instance)
+    /// <summary>How the drum turned before a step that is going to forget it.</summary>
+    private readonly record struct Turning(VehicleUpdateState? Drum, double3 Rate, doubleQuat Body2Phys);
+
+    /// <summary>
+    /// Off rails without contacts, as when a docked ship fires its thrusters, the game turns a body by the inverse of its inertia.
+    /// It works that out in floats, where the drum's determinant (10^40) is infinite: the inverse is 0 and the drum stops dead.
+    /// No thruster can change its turning by anything that shows, so it just goes on turning.
+    /// </summary>
+    private static void BeforeUnconstrainedStep(PhysicsBubble __instance, out Turning __state)
+    {
+        __state = default;
+        if (DrumIndex.IsEmpty || ParkRegistry.Get(__instance) is not { Drum: { } drum } || drum.GetReadOnlyProps().Situation.IsOnRails()) return;
+        __state = new Turning(drum, drum.Kinematic.AngularVelocityPhys, drum.Kinematic.Body2Phys);
+    }
+
+    private static void AfterUnconstrainedStep(PhysicsBubble __instance, ref SimStep subStep, Turning __state)
     {
         Hits.Count(ref Hits.UnconstrainedStep);
+        if (__state.Drum is { } drum && __state.Rate.Length() is > 0.0 and var rate)
+        {
+            drum.Kinematic.AngularVelocityPhys = __state.Rate;
+            drum.Kinematic.Body2Phys = doubleQuat.Concatenate(__state.Body2Phys, doubleQuat.CreateFromAxisAngle(__state.Rate / rate, rate * subStep.DeltaTime));
+            Hits.Count(ref Hits.DrumTurned);
+        }
         CarryParked(__instance);
     }
 

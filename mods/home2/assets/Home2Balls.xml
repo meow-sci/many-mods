@@ -1,0 +1,257 @@
+<Assets>
+  <!-- HOME2's balls: spheres of one size and six densities, a beach ball and a small steel ball, to show what the turning
+       drum does to things of different weight. Colliders have exactly the radius of the meshes. Mass = density * volume; the
+       game works out the inertia of a solid ball, and of a thin skin for the beach ball. tools/blender_balls.py makes the
+       meshes and textures; home2-spawn.json lists the balls for the code. -->
+
+  <MeshAtlas Id="Home2_Balls_Atlas" Path="Meshes/Home2Balls.glb" />
+
+  <Texture Id="Home2_Balls_Diffuse" Path="Textures/Balls_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Balls_Normal" Path="Textures/Balls_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Balls_ORM" Path="Textures/Balls_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Balls">
+    <Diffuse Ref="Home2_Balls_Diffuse" />
+    <Normal Ref="Home2_Balls_Normal" />
+    <AoRoughMetal Ref="Home2_Balls_ORM" />
+  </PbrMaterial>
+
+  <!-- 7850 kg/m3. -->
+  <SubPart Id="Home2_Subpart_BallSteelSmall">
+    <Components>
+      <PartModel Key="Home2_Subpart_BallSteelSmall_Model">
+        <Mesh Ref="Home2_BallSteelSmall" />
+        <Material Ref="Home2_Balls" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Ball2_VM" />
+      </MeshView>
+      <Collider Key="Home2_BallSteelSmall_Collider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.1" /></Sphere>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_BallSteelSmall" DisplayName="Small Steel Ball" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Ball" Ref="Home2_Subpart_BallSteelSmall"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass><Mass Kg="32.882" /><Radius M="0.1" /></SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- 30 kg/m3. -->
+  <SubPart Id="Home2_Subpart_BallFoam">
+    <Components>
+      <PartModel Key="Home2_Subpart_BallFoam_Model">
+        <Mesh Ref="Home2_BallFoam" />
+        <Material Ref="Home2_Balls" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Ball6_VM" />
+      </MeshView>
+      <Collider Key="Home2_BallFoam_Collider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.3" /></Sphere>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_BallFoam" DisplayName="Foam Ball" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Ball" Ref="Home2_Subpart_BallFoam"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass><Mass Kg="3.3929" /><Radius M="0.3" /></SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- oak, 700 kg/m3. -->
+  <SubPart Id="Home2_Subpart_BallWood">
+    <Components>
+      <PartModel Key="Home2_Subpart_BallWood_Model">
+        <Mesh Ref="Home2_BallWood" />
+        <Material Ref="Home2_Balls" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Ball6_VM" />
+      </MeshView>
+      <Collider Key="Home2_BallWood_Collider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.3" /></Sphere>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_BallWood" DisplayName="Wooden Ball" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Ball" Ref="Home2_Subpart_BallWood"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass><Mass Kg="79.168" /><Radius M="0.3" /></SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- 1100 kg/m3. -->
+  <SubPart Id="Home2_Subpart_BallRubber">
+    <Components>
+      <PartModel Key="Home2_Subpart_BallRubber_Model">
+        <Mesh Ref="Home2_BallRubber" />
+        <Material Ref="Home2_Balls" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Ball6_VM" />
+      </MeshView>
+      <Collider Key="Home2_BallRubber_Collider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.3" /></Sphere>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_BallRubber" DisplayName="Rubber Ball" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Ball" Ref="Home2_Subpart_BallRubber"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass><Mass Kg="124.41" /><Radius M="0.3" /></SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- 2700 kg/m3. -->
+  <SubPart Id="Home2_Subpart_BallAluminium">
+    <Components>
+      <PartModel Key="Home2_Subpart_BallAluminium_Model">
+        <Mesh Ref="Home2_BallAluminium" />
+        <Material Ref="Home2_Balls" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Ball6_VM" />
+      </MeshView>
+      <Collider Key="Home2_BallAluminium_Collider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.3" /></Sphere>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_BallAluminium" DisplayName="Aluminium Ball" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Ball" Ref="Home2_Subpart_BallAluminium"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass><Mass Kg="305.36" /><Radius M="0.3" /></SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- 7850 kg/m3. -->
+  <SubPart Id="Home2_Subpart_BallSteel">
+    <Components>
+      <PartModel Key="Home2_Subpart_BallSteel_Model">
+        <Mesh Ref="Home2_BallSteel" />
+        <Material Ref="Home2_Balls" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Ball6_VM" />
+      </MeshView>
+      <Collider Key="Home2_BallSteel_Collider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.3" /></Sphere>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_BallSteel" DisplayName="Steel Ball" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Ball" Ref="Home2_Subpart_BallSteel"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass><Mass Kg="887.81" /><Radius M="0.3" /></SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- 19300 kg/m3. -->
+  <SubPart Id="Home2_Subpart_BallTungsten">
+    <Components>
+      <PartModel Key="Home2_Subpart_BallTungsten_Model">
+        <Mesh Ref="Home2_BallTungsten" />
+        <Material Ref="Home2_Balls" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Ball6_VM" />
+      </MeshView>
+      <Collider Key="Home2_BallTungsten_Collider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="0.3" /></Sphere>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_BallTungsten" DisplayName="Tungsten Ball" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Ball" Ref="Home2_Subpart_BallTungsten"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <InertMasses>
+      <SolidSphereMass><Mass Kg="2182.8" /><Radius M="0.3" /></SolidSphereMass>
+    </InertMasses>
+  </Part>
+
+  <!-- 0.2 mm of vinyl, 1300 kg/m3; the air in it is left out. -->
+  <SubPart Id="Home2_Subpart_BallBeach">
+    <Components>
+      <PartModel Key="Home2_Subpart_BallBeach_Model">
+        <Mesh Ref="Home2_BallBeach" />
+        <Material Ref="Home2_Balls" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Home2_Ball20_VM" />
+      </MeshView>
+      <Collider Key="Home2_BallBeach_Collider">
+        <Colliders>
+          <Sphere Key="Ball"><Radius M="1.0" /></Sphere>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_BallBeach" DisplayName="Beach Ball" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Ball" Ref="Home2_Subpart_BallBeach"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <InertMasses>
+      <HollowSphereMass><Mass Kg="3.2673" /><Radius M="1.0" /><WallThickness M="0.0002" /></HollowSphereMass>
+    </InertMasses>
+  </Part>
+</Assets>

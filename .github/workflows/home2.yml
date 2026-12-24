@@ -1,0 +1,48 @@
+name: home2
+
+# Keep this file name: its run number is home2's build counter (home2-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/home2/**'
+      - '!mods/home2/docs/**'
+      - '!mods/home2/art/**'
+      - '!mods/home2/CHANGELOG.md'
+      - 'harness/sdk/**'
+      - 'shared/ConsoleUi/**'
+      - '!shared/ConsoleUi/**/*.md'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/home2.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: home2
+      title: HOME2
+      solution: mods/home2/Home2.slnx
+      project: mods/home2/Home2.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/home2/tests/Home2.Math.Tests/Home2.Math.Tests.csproj
+        python3 mods/home2/tools/gen_drum.py check
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

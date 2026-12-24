@@ -1,0 +1,308 @@
+{
+ "name": "toys",
+ "description": "The balls in a row before a kitten, then popped up to 6 m, and the path lines of a flight to 20 m that drifts along the drum. Lines are drawn only with the interface shown. Needs a fresh launch of the game. About 45 seconds.",
+ "defaults": {
+  "warmFrames": 12
+ },
+ "shots": [
+  {
+   "name": "scene",
+   "picture": false,
+   "calls": [
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": false
+     }
+    },
+    {
+     "call": "home2.launch",
+     "params": {}
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4000,
+      "speed": 1000
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 2
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 20,
+      "angleDeg": 271.5
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4
+     }
+    },
+    {
+     "call": "home2.balls",
+     "params": {}
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "balls-row",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 165,
+      "elevation": -10,
+      "distance": 7,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "balls-row-side",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 120,
+      "elevation": -12,
+      "distance": 6,
+      "fieldOfView": 70
+     }
+    }
+   ]
+  },
+  {
+   "name": "balls-row-front",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 0,
+      "elevation": -10,
+      "distance": 8,
+      "fieldOfView": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "balls-rising",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.popUp",
+     "params": {
+      "target": "near",
+      "radius": 30,
+      "height": 6
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.35
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -3,
+      "distance": 11,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "balls-in-flight",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.45
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -3,
+      "distance": 14,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "paths",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 9
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.popUp",
+     "params": {
+      "target": "near",
+      "radius": 30,
+      "height": 20,
+      "axial": 2
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 2.6
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": true
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 178,
+      "elevation": -6,
+      "distance": 42,
+      "fieldOfView": 70
+     }
+    }
+   ],
+   "ui": true
+  },
+  {
+   "name": "paths-landed",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 3
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 178,
+      "elevation": -6,
+      "distance": 42,
+      "fieldOfView": 70
+     }
+    }
+   ],
+   "ui": true
+  }
+ ]
+}

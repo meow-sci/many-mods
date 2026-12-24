@@ -34,12 +34,16 @@ internal static class Program
         ("free-flight time follows the stock formula", FreeFlight),
         ("a standing body's up axis points at the axis whichever axis it is", Stands),
         ("the floor reaches from the spokes to the lip and as high as a kitten", AtFloor),
+        ("a flying kitten's view keeps the floor's up to near the axis and loses it evenly", ViewShares),
         ("the servo's aim is ahead by what makes it turn at the drum's rate", ServoAims),
         ("a direction carried for a while turns with the drum", Carries),
         ("the shipped spawn list has the planned places and reads its fields", Spawns),
         ("a spawn list with a mistake says which", BadSpawns),
         ("the mass model gives the declared numbers", Mass),
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
+        .. ToyChecks.All,
+        ("a spin change comes at once or evenly over its time, and ends on the target", SpinPlans),
+        ("a rate the game rounded in a save is told from any other, and the one meant comes back", SavedRates),
     ];
 
     private static int Main()
@@ -204,6 +208,13 @@ internal static class Program
         True(RestTest.Threatens(-0.3, 0.01, 0.1, set));
         True(!RestTest.Threatens(-0.3, 0.004, 0.06, set));
         True(RestTest.Threatens(1, double.NaN, double.NaN, set));
+        // A rover (up +X, nose +Z) turned about its up axis: with the spin, at the open end, against the spin.
+        AnchorPose stood = DrumFrame.Anchor(0, 223, 0.7);
+        foreach (var (heading, nose) in new[] { (0.0, stood.Spinward), (90.0, stood.Axial), (180.0, -stood.Spinward) })
+            True((DrumFrame.Stand(DrumFrame.Turned(stood, heading), new Vec3(1, 0, 0)).Z - nose).Length < 1e-12);
+        // Taken off rails: only a parked body has something to be let go from.
+        True(RestTest.WakeAsked(ParkPhase.Parked));
+        True(!RestTest.WakeAsked(ParkPhase.Resting) && !RestTest.WakeAsked(ParkPhase.Awake) && !RestTest.WakeAsked(null));
     }
 
     private static void BadInput()
@@ -312,6 +323,15 @@ internal static class Program
         True(!FloorStand.IsAtFloor(Dims, Vec3.Zero, 0.7));
     }
 
+    private static void ViewShares()
+    {
+        Near(FloorStand.ViewShare(Dims, 223), 1);
+        Near(FloorStand.ViewShare(Dims, Dims.FloorRadiusM / 2.0), 1);
+        Near(FloorStand.ViewShare(Dims, (25 + Dims.FloorRadiusM / 2.0) / 2.0), 0.5);
+        Near(FloorStand.ViewShare(Dims, 25), 0);
+        Near(FloorStand.ViewShare(Dims, 0), 0);
+    }
+
     private static void ServoAims()
     {
         var omega = new Vec3(Omega, 0, 0);
@@ -349,7 +369,8 @@ internal static class Program
         Equal(list.Item("probe").Up, new Vec3(1, 0, 0));
         // Every place is clear of the walls for something of 3 m.
         foreach (SpawnAnchor a in list.Anchors)
-            if (a.Radius is { } radius)
+            if (a.AheadOfKitten != null) continue;
+            else if (a.Radius is { } radius)
                 True(WallDistance.FromSphere(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, radius, a.AngleDeg * Deg)), 3) > 2);
             else True(FloorStand.IsAtFloor(Dims, new Vec3(a.X, 223.5, 0), 0.7));
     }
@@ -400,26 +421,61 @@ internal static class Program
         double a = 1 / (2 / r - v * v / mu);
         double low = 2 * a - r - radius;
         True(low > air + 45e3);
+        Near(Inertia.MaxRimSpeed(mu, radius, air, altitude), rim, 0.01);
+        Equal(Inertia.MaxRimSpeed(mu, radius, air, 120e3), 0.0);
+    }
+
+    // ---- spin ---------------------------------------------------------------------------------------
+
+    private static void SpinPlans()
+    {
+        var now = new SpinPlan(Omega, Omega / 2, 100, 0);
+        True(now.IsDoneAt(100));
+        Equal(now.RateAt(100), Omega / 2);
+        var ramp = new SpinPlan(0.2, 0.1, 100, 50);
+        Equal(ramp.RateAt(99), 0.2);
+        Near(ramp.RateAt(125), 0.15);
+        True(!ramp.IsDoneAt(149.9) && ramp.IsDoneAt(150));
+        Equal(ramp.RateAt(150), 0.1);
+        Equal(ramp.RateAt(1e9), 0.1);
+        Equal(new SpinPlan(0.2, 0.1, 100, double.NaN).RateAt(100), 0.1);
+    }
+
+    private static void SavedRates()
+    {
+        for (int hundredths = -600; hundredths <= 600; hundredths++)
+        {
+            if (hundredths == 0) continue;
+            double meant = DrumDims.RpmToOmega(hundredths / 100.0);
+            double saved = double.Parse(Math.Round(meant, 4, MidpointRounding.AwayFromZero).ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+                System.Globalization.CultureInfo.InvariantCulture);
+            Near(SavedRate.Restore(saved) ?? throw new Exception($"{hundredths / 100.0} rpm is not told"), meant, 1e-12);
+            Equal(SavedRate.Restore(meant), null);
+        }
+        Equal(SavedRate.Restore(0.0), null);
+        // 1.995 rpm: no whole hundredth is saved as this.
+        Equal(SavedRate.Restore(0.2089), null);
+        Equal(SavedRate.Restore(double.NaN), null);
     }
 
     // ---- helpers ------------------------------------------------------------------------------------
 
-    private static void Near(double actual, double expected, double tolerance = 1e-9)
+    internal static void Near(double actual, double expected, double tolerance = 1e-9)
     {
         if (!(Math.Abs(actual - expected) <= tolerance)) throw new Exception($"{actual} is not {expected} +- {tolerance}");
     }
 
-    private static void Near(Vec3 actual, Vec3 expected)
+    internal static void Near(Vec3 actual, Vec3 expected)
     {
         if (!((actual - expected).Length <= 1e-9)) throw new Exception($"{actual} is not {expected}");
     }
 
-    private static void Equal<T>(T actual, T expected)
+    internal static void Equal<T>(T actual, T expected)
     {
         if (!Equals(actual, expected)) throw new Exception($"{actual} is not {expected}");
     }
 
-    private static void True(bool condition)
+    internal static void True(bool condition)
     {
         if (!condition) throw new Exception("condition does not hold");
     }

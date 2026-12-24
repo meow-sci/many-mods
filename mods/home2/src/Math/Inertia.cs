@@ -53,4 +53,11 @@ internal static class Inertia
         }
         return altitude;
     }
+
+    /// <summary>The other way round: the fastest rim speed for which an orbit at this altitude is safe; 0 when none is.</summary>
+    public static double MaxRimSpeed(double mu, double meanRadius, double atmosphereHeight, double altitude, double marginM = 50_000.0)
+    {
+        double a = meanRadius + altitude;
+        return Math.Max(altitude - atmosphereHeight - marginM, 0.0) * Math.Sqrt(mu / a) / (4.0 * a);
+    }
 }
