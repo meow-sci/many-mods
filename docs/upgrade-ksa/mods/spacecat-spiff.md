@@ -4,9 +4,9 @@ title: spacecat-spiff game touchpoints
 description: Spacecat Spiff turns an EVA kitten into a small rocket by adding connectors to its backpack, fitting two stock-mesh parts in flight and switching its physics, air torque, input, gauges, helm, navball, editor view and placement to vessel behaviour through 14 Harmony patch groups (six transpiled methods, two reverse patches, nine members found by string name); its riskiest seams are the IL-counting transpilers and the save path (serializer override, private Part constructor, stale-connector guard) that keeps saved kittens loading.
 tags: [ksa, upgrade, spacecat-spiff, renderer, viewports, vehicles, parts, flight-computer, iva, crew, eva, editor, camera, celestials, saves, content, gauges, ui, input, lifecycle]
 resource: ../../../mods/spacecat-spiff/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:49Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T15:45:00Z }
 status: stable
 ---
 
@@ -38,7 +38,7 @@ the stock marker. So signature drift fails closed for the whole mod. The Thug Li
   `SpiffLayout`;
 * a stock connector added to `KittenBackPackPart`: every saved Spacecat Spiff kitten then fails to load.
 
-Riskiest seam: the six transpiled methods (`GaugeCanvas.IsVisibleInAll`, `GaugeButtonFlightComputer.IsDisabled`
+Riskiest seam: the six transpiled methods (`GaugeCanvas.IsVisibleIn`, `GaugeButtonFlightComputer.IsDisabled`
 and `PackData`, `ThrusterController.RecomputeDynamicData`, `OrbitController.EditorOnScroll`,
 `Vehicle.TeleportToLocation`), each of which requires an exact count of IL anchors.
 
@@ -53,7 +53,7 @@ for p in SpacecatSpiff.Tests SpacecatSpiff.ModeTests SpacecatSpiff.FlightTests S
   dotnet run -c Release --no-build --project mods/spacecat-spiff/tests/$p/$p.csproj; done
 # UpgradeChecks reads the real KSA.dll (KSA_DLL_DIR / KSAFolder) as metadata: private Part constructor chain (5707),
 # DropStaleConnectors call sites (5866), RCS cache reset (5807), GetReferenceWithChildren overloads (5939),
-# IsVisibleInAll delegation (6067), ExecuteNextVehicleSolvers, EVADoor.PerformEvaForSeat and the air torque seam
+# IsVisibleIn delegation (6121), ExecuteNextVehicleSolvers, EVADoor.PerformEvaForSeat and the air torque seam
 # (PhysicsStates.ComputeAerodynamicLoads / ComputeDerivatives, 6067). Without KSA.dll it prints WARN and exits 0: read its output, a green exit code alone proves nothing.
 python3 mods/spacecat-spiff/tools/check-stage.py artifacts/stage/spacecat-spiff
 python3 tools/release/validate-stage.py artifacts/stage/spacecat-spiff --mod-id spacecat-spiff --project mods/spacecat-spiff/SpacecatSpiff.csproj
@@ -66,7 +66,7 @@ for f in Universe Program PhysicsStates Disturbances VehicleUpdateState Vehicle 
          PartInstance EditorSnapshot EditorSnapMath GameSaves VehicleSaves XmlHelper PartTree Tank EVADoor IParentBody \
          ConsoleStyle ConsoleWidgets; do cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
 # IL anchors the transpilers count (each must still be exactly this many)
-rg -n 'is KittenEva' $N/GaugeCanvas.cs                                   # 2, inside IsVisibleInAll
+rg -n 'is KittenEva' $N/GaugeCanvas.cs                                   # 2, inside IsVisibleIn
 rg -n 'IsFlightComputerDisabled' $N/GaugeButtonFlightComputer.cs         # 1 in IsDisabled, 1 in PackData
 rg -n 'ManualControlMap' $N/ThrusterController.cs                        # 1 read in RecomputeDynamicData
 rg -n 'double3.UnitX|CameraOffset.X' $N/OrbitController.cs               # 2 + 2 inside EditorOnScroll
@@ -79,7 +79,7 @@ rg -n 'ExecuteNextVehicleSolvers|FlushDirtyDerived|is KittenEva' $N/Program.cs  
 C=Content/Core; for f in CorePropulsionAAssets CoreFuelTankAAssets ExhaustAssets Sounds Reactions Materials PartAssets PartGameData; do
   diff -q ../ksa-game-assemblies_prev/current/$C/$f.xml ../ksa-game-assemblies/current/$C/$f.xml; done
 
-# in game (one game at a time; run for this mod on 6067)
+# in game (one game at a time; run for this mod on 6121)
 harness/ksa-agent --mod spacecat-spiff launch --build
 for s in smoke buttons transmogrify flight rate-hold load-editor undo saves render thug-life; do harness/ksa-agent --mod spacecat-spiff run $s; done
 harness/ksa-agent logs   # want "spacecat-spiff: flight patches applied" and "native flight-computer gauges enabled";
@@ -95,7 +95,7 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Game/SpiffFrameHook.cs:Apply` | `Universe.ExecuteNextVehicleSolvers(double, SimStep)` prefix (by `nameof`, no argument binding); every queued change (mode switch, fitting, strip, editor open, load restore) runs here. Flight-computer changes (the stability assist) are made here too: after the frame the worker's copy overwrites them | harmony-prefix | `decomp/KSA/Universe.cs`; also prefixed by floaty-mcfloatface, purr2d2 and unscience (eternal-flame, kiwis-marbles) | patch-install / silent-inert (buttons stay "Working...") | medium |
-| `src/Game/SpiffFrameHook.cs:BeforeVehicleSolvers` | position in `Program.PrepareFrame`: after `VehicleSolver.Wait` → `ApplyVehicleSolvers` → `NearestOrbitAndPerformanceWorker.Queue` → `ExecuteNextClothSolvers` → `PartTree.FlushDirtyDerived` / `FlushDirtyResourceManagers`, before the vehicle snapshot. Joins `JobSystems.ClothSolvers` and `NearestOrbitAndPerformanceWorker` first. Changes made here miss this frame's dirty flushes, so queued actions call `RecomputeAllDerivedData` themselves | lifecycle | `decomp/KSA/Program.cs` (`PrepareFrame`), `decomp/KSA/JobSystems.cs` | crash (worker race) / silent-inert | high |
+| `src/Game/SpiffFrameHook.cs:BeforeVehicleSolvers` | position in `Program.PrepareFrame`: after `VehicleSolver.Wait` → `ApplyVehicleSolvers` → `NearestOrbitAndPerformanceWorker.Queue` → `ExecuteNextClothSolvers` → `PartTree.FlushDirtyDerived` / `FlushDirtyResourceManagers`, before the vehicle snapshot. Joins `JobSystems.ClothSolvers` and `NearestOrbitAndPerformanceWorker` first. The comms worker (`JobSystems.CommsSolver`, r6096) may still run here; it reads snapshotted arrays, not part trees. Changes made here miss this frame's dirty flushes, so queued actions call `RecomputeAllDerivedData` themselves | lifecycle | `decomp/KSA/Program.cs` (`PrepareFrame`), `decomp/KSA/JobSystems.cs` | crash (worker race) / silent-inert | high |
 | `src/Patches/SpiffFlightPatches.cs:PreparePostfix` | `VehicleUpdateState.PrepareFromVehicle(bool, ManualControlInputs)` postfix: `IsKitten = false` for enabled kittens (`ReadOnlyVehicle is KittenEva`), which selects vessel physics instead of the character servos, locomotion and ground-mode RCS filter. `Remove` waits for `JobSystems.VehicleSolver` and sets `IsKitten = true` again | harmony-postfix | `decomp/KSA/VehicleUpdateState.cs`; `IsKitten` readers `ConstraintSim.cs`, `NarrowPhaseCallbacks.cs`, `PartContactLoad.cs`, `PartFailure.cs`, `PhysicsBubble.cs`, `PoseIntegratorCallbacks.cs` | patch-install / silent-inert (kitten walks instead of flying) | high |
 | `src/Patches/SpiffRcsOrientationPatches.cs:ReplaceManualControlMap` | `ThrusterController.RecomputeDynamicData(ref ThrusterControllerState, ...)` transpiler: exactly one `ldfld ThrusterController.ManualControlMap`, replaced by a call that returns null (geometric mapping) for an enabled kitten's backpack jets | transpiler | `decomp/KSA/ThrusterController.cs`; backpack `RocketThrusterController ControlMap` in `Content/Core/PartGameData.xml` (`KittenBackPackSubPart`) | patch-install | high |
 | `src/Patches/SpiffRcsOrientationPatches.cs:InvalidateCache` | `PartTree.EnsureDerived(DerivedData.RocketControls)`, then `ModuleStateful<ThrusterController, ThrusterControllerState, ThrusterControllerGlobalState, EmptyStruct>.InitializeHotPathList(...).GetMutableGlobalStateForInitialization() = default`. Relies on `RecomputeRocketControls` resetting the state to `ThrusterControllerGlobalState.Zero` (5807), and on a zero `CachedCtrl2Body` failing `IsCtrl2BodyCurrent` | typed-call | `decomp/KSA/PartTree.cs` (`RecomputeRocketControls`, `FlushDirtyDerived`), `decomp/KSA/ThrusterControllerGlobalState.cs`, `decomp/KSA/Rocket.cs` | silent-inert (no RCS authority after enable or disable) | high |
@@ -115,7 +115,7 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `src/Patches/SpiffFlightPatches.cs:OnKeyPrefix` | `KittenEva.OnKey(GlfwKeyEvent keyEvent)` prefix (`Priority.First`, binds `keyEvent`) → reverse patch of `Vehicle.OnKey(GlfwKeyEvent)`, a frozen copy of the base body made at install (a C# call would dispatch back to the override) | harmony-prefix | `decomp/KSA/KittenEva.cs`, `decomp/KSA/Vehicle.cs` (`OnKey`) | patch-install / silent-inert (vessel keys ignored) | high |
+| `src/Patches/SpiffFlightPatches.cs:OnKeyPrefix` | `KittenEva.OnKey(GlfwKeyEvent keyEvent)` prefix (`Priority.First`, binds `keyEvent`) → reverse patch of `Vehicle.OnKey(GlfwKeyEvent)`, a frozen copy of the base body made at install (a C# call would dispatch back to the override). Since r6109-6111 that body runs inside `using (CommandDelay.From(this))` (a try/finally around a ref struct), which Harmony copies; a `KittenEva` is always `CommandReach.OnBoard`, so its keys are never refused or delayed | harmony-prefix | `decomp/KSA/KittenEva.cs`, `decomp/KSA/Vehicle.cs` (`OnKey`) | patch-install / silent-inert (vessel keys ignored) | high |
 | `src/Patches/SpiffFlightPatches.cs:ProcessInputPrefix` | `KittenEva.ProcessInput(InputAction action, GlfwKeyAction keyAction, GlfwModifier modifiers)` prefix (binds all three names) → reverse patch of `Vehicle.ProcessInput` | harmony-prefix | `decomp/KSA/KittenEva.cs`, `decomp/KSA/Vehicle.cs` (`ProcessInput`), `decomp/KSA/InputAction.cs` | patch-install / silent-inert | high |
 
 ## Renderer
@@ -198,9 +198,9 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `src/Patches/SpiffFlightComputerPatches.cs:ReplaceEvaContext` | static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)` transpiler: exactly two `isinst KittenEva` (the `EVA` / `Vehicle` cases) replaced (6067). The method serves both `GaugeCanvas.IsContextVisible` and `GaugeComponent.IsContextVisible` | transpiler | `decomp/KSA/GaugeCanvas.cs`, `decomp/KSA/GaugeComponent.cs`, `Content/Core/Gauges.xml` | patch-install (every group rolls back) | high |
+| `src/Patches/SpiffFlightComputerPatches.cs:ReplaceEvaContext` | static `GaugeCanvas.IsVisibleIn(List<GaugeVisibilityFlag>, GaugeContextMatch)` transpiler (`IsVisibleInAll` on 6067, renamed by r6073): exactly two `isinst KittenEva` (the `EVA` / `Vehicle` cases) replaced, so it serves AND (`All`) and OR (`Any`) canvases alike. The method serves both `GaugeCanvas.IsContextVisible` (with the canvas's `ContextMatch`) and `GaugeComponent.IsContextVisible` (always `All`) | transpiler | `decomp/KSA/GaugeCanvas.cs`, `decomp/KSA/GaugeComponent.cs`, `Content/Core/Gauges.xml` | patch-install (every group rolls back) | high |
 | `src/Patches/SpiffFlightComputerPatches.cs:ReplaceButtonPolicy` | `GaugeButtonFlightComputer.IsDisabled()` and `PackData()` transpilers: exactly one call to `Vehicle.IsFlightComputerDisabled<Enum>` in each | transpiler | `decomp/KSA/GaugeButtonFlightComputer.cs` | patch-install | high |
-| `src/Game/AgentCommands.cs:Describe` | `GaugeCanvas.IsVisibleInAll(new List<GaugeVisibilityFlag> { EVA / Vehicle })` (reports the transpiled answer) | typed-call | `decomp/KSA/GaugeCanvas.cs`, `decomp/KSA/GaugeVisibilityFlag.cs` | compile | low |
+| `src/Game/AgentCommands.cs:Describe` | `GaugeCanvas.IsVisibleIn(new List<GaugeVisibilityFlag> { EVA / Vehicle }, GaugeContextMatch.All)` (reports the transpiled answer) | typed-call | `decomp/KSA/GaugeCanvas.cs`, `decomp/KSA/GaugeVisibilityFlag.cs` | compile | low |
 | `src/Ui/SpiffWindow.cs` | `ConsoleStyle.BeginWindow(id, title, signature, ref bool open, float2, ImGuiWindowFlags)` (returns false after ending the window itself; 5968 collapse, 6053 clamp), `BeginBody`, `PushWidgetStyle/PopWidgetStyle`, `EndBody`, `BeginFooter`, `FooterStatus`, `EndFooter`, `EndWindow`, `ContentAvailWidth`; `ConsoleWidgets.PrimaryButton/Button/PositiveButton/DangerButton/Segmented/ItemTooltip/BeginRow/ValueText/EndRow/ButtonHeight`; `ImGui.GetMainViewport` | imgui | `decomp/KSA/ConsoleStyle.cs`, `decomp/KSA/ConsoleWidgets.cs` | compile / wrong-draw | medium |
 
 ## Lifecycle
@@ -241,7 +241,7 @@ Paths in *Mod code* are relative to `mods/spacecat-spiff/`; *Look in* is under `
 
 Scenarios are in `mods/spacecat-spiff/tests/game/scenarios/`; the bridge commands are `spiff.*`
 (`src/Game/AgentCommands.cs`). The harness layer (`mods/spacecat-spiff/ksa-agent.json`) turns on
-`graphics.vesselCubemapReflections` and adds the `spiff-pod` test design. Results on 6067 are
+`graphics.vesselCubemapReflections` and adds the `spiff-pod` test design. Results are
 at the end of this list.
 
 * **Startup and patch install** — **smoke**: started without error, `patchesReady`, `frameHook`, both parts loaded.
@@ -249,7 +249,7 @@ at the end of this list.
 * **Window and button gating** from the Mods menu: disabled with a hint for a non-kitten, enabled for a flown EVA
   kitten — **buttons**.
 * **Transmogrify in place**: four nodes, tank and two rockets fitted, full tank, engines armed, Spacecat Spiff
-  mode, vessel gauges instead of EVA ones (`IsVisibleInAll`), engine scale 1.03 and TWR 0.6 to 3 on Earth —
+  mode, vessel gauges instead of EVA ones (`IsVisibleIn`), engine scale 1.03 and TWR 0.6 to 3 on Earth —
   **transmogrify**.
 * **Flies and stays controllable**: climb, hover, pitch and yaw under the Upright assist (stands back up), Hold stops a turn
   (exercises `IsKitten`, the reverse-patched input, the helm frame, RCS mapping and the flight computer) —
@@ -266,12 +266,22 @@ at the end of this list.
 * **Thug Life**: the glasses slide on from off-screen, rest at the unscience pose, are drawn with no render-target
   mismatch, stay on through Transmogrify and slide away — **thug-life** (pictures). Also run with unscience
   loaded: both copies draw their own pair.
-* All of the above passed in the game on 6067 (2026-12-11, again with **rate-hold** 2026-12-12); Luna was spot-checked by hand. The harness cannot
+* All ten scenarios passed in the game on 6121 (2026-12-24), as on 6067 (2026-12-11, with **rate-hold** 2026-12-12; Luna was spot-checked by hand there). The harness cannot
   picture the open editor.
+* No scenario: the reverse-patched `Vehicle.OnKey` (`vehicle.input` calls `ProcessInput`, not `OnKey`). Checked by hand on 6121 with
+  `reflect.call` on `KSA.Program.Instance` `OnKey`, arguments `["@KSA.Program._window", "W", 0, "Press", 0]` (then `Release`).
 * No scenario: the navball thrust marker, feet-down `TeleportToLocation`, editor copy (`Part(Part, Part)`)
   of an equipped kitten, and unload conversion of anchor links.
 
 # Upgrade history
+
+* **2026.12.16.6121** (from 6067): one break. `GaugeCanvas.IsVisibleInAll` became `IsVisibleIn(contexts, match)` (r6073):
+  renamed in both patch sites, the bridge command, the test fixture (which gained an OR case) and UpgradeChecks. The
+  IL anchors are unchanged (two `is KittenEva`). `Vehicle.OnKey` gained a `CommandDelay` scope (r6109-6111); the reverse
+  patch copies it and it works. The stock Engine Control gauge now shows for a plain EVA kitten (engines or thrusters):
+  stock behaviour. Verified: Release build, the four offline suites on the 6121 `KSA.dll`, stage and archive checks; in game
+  all ten scenarios, the log lines of the patch install, the pictures, and real key events sent through `Program.OnKey` to a hovering kitten: W and A tilt it by about 8 degrees and it stands up again on release, Up raises the throttle, X stops the engines, Z restarts them.
+  Found, not new: a fatal error at exit once Thug Life has been used (the mod's known issues; also on 6067).
 
 * **2026.12.7.6067** ([build record](../builds/2026.12.7.6067.md)): the mod was created on this build (its code
   started from unscience's Iron Man submod). The code accounts for the 6067 gauge refactor (`GaugeCanvas.IsVisibleInAll`),

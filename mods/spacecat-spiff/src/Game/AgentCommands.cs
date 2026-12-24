@@ -15,7 +15,7 @@ namespace MeowSci.SpacecatSpiff;
 internal static class AgentCommands
 {
     [AgentCommand("spiff.state",
-        Summary = "Spacecat Spiff's state (kitten.gauges answers GaugeCanvas.IsVisibleInAll for EVA and Vehicle contexts; kitten.equipmentSubmissions/probeSkips count render-patch work): whether it started and its patches are ready, whether its parts loaded, the window (visible, hint, button centres), the controller (status, pending, assist, steering), and the target kitten (the flown EVA kitten or the one in the editor): id, configured, enabled, whether both buttons are enabled and why not, undo enabled, nodes (name, position, direction, radius, attached part, its scale), fitted, attitude/control mode, and telemetry (mass, centre of mass and of thrust in vehicle-assembly metres with -Z up, comAboveThrust, principal inertia, engines, active engines, engine scale, live and max thrust, gravity, TWR at min and max throttle, hover throttle, fuel, throttle, body rates and their max in deg/s, tilt from vertical, largest gimbal angle, radar altitude).")]
+        Summary = "Spacecat Spiff's state (kitten.gauges answers GaugeCanvas.IsVisibleIn for EVA and Vehicle contexts; kitten.equipmentSubmissions/probeSkips count render-patch work): whether it started and its patches are ready, whether its parts loaded, the window (visible, hint, button centres), the controller (status, pending, assist, steering), and the target kitten (the flown EVA kitten or the one in the editor): id, configured, enabled, whether both buttons are enabled and why not, undo enabled, nodes (name, position, direction, radius, attached part, its scale), fitted, attitude/control mode, and telemetry (mass, centre of mass and of thrust in vehicle-assembly metres with -Z up, comAboveThrust, principal inertia, engines, active engines, engine scale, live and max thrust, gravity, TWR at min and max throttle, hover throttle, fuel, throttle, body rates and their max in deg/s, tilt from vertical, largest gimbal angle, radar altitude).")]
     internal static string State()
     {
         var controller = Mod.Controller;
@@ -293,12 +293,12 @@ internal static class AgentCommands
             ["noseEnu"] = NoseEnu(kitten) is { } nose ? Vector(nose) : null,
             ["noseDriftDeg"] = NoseDrift(kitten),
             ["situation"] = kitten.Situation.ToString(),
-            // KSA 6067 moved the EVA/Vehicle gauge switch into GaugeCanvas.IsVisibleInAll (SpiffFlightComputerPatches):
+            // KSA 6067 moved the EVA/Vehicle gauge switch into the static GaugeCanvas.IsVisibleIn (SpiffFlightComputerPatches):
             // a Spacecat Spiff answers like a vessel while it is the controlled vehicle.
             ["gauges"] = new JsonObject
             {
-                ["eva"] = GaugeCanvas.IsVisibleInAll(new List<GaugeVisibilityFlag> { GaugeVisibilityFlag.EVA }),
-                ["vehicle"] = GaugeCanvas.IsVisibleInAll(new List<GaugeVisibilityFlag> { GaugeVisibilityFlag.Vehicle }),
+                ["eva"] = GaugeCanvas.IsVisibleIn(new List<GaugeVisibilityFlag> { GaugeVisibilityFlag.EVA }, GaugeContextMatch.All),
+                ["vehicle"] = GaugeCanvas.IsVisibleIn(new List<GaugeVisibilityFlag> { GaugeVisibilityFlag.Vehicle }, GaugeContextMatch.All),
             },
             // KSA 6016: equipment drawn with the kitten, and draws skipped inside its own reflection probe.
             ["equipmentSubmissions"] = SpiffRenderPatches.EquipmentSubmissions,

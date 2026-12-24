@@ -26,7 +26,7 @@ internal static class Program
         Gauges(probe);
         FrameHookAndEva(probe);
         AirTorque(probe);
-        Console.WriteLine("PASS: Spacecat Spiff seams on the real KSA.dll: Part constructor chain (5707), stale-connector drop (5866), RCS cache reset (5807), part serializer overloads (5939), gauge context (6067), vehicle-solver step and EVA door, air torque (6067)");
+        Console.WriteLine("PASS: Spacecat Spiff seams on the real KSA.dll: Part constructor chain (5707), stale-connector drop (5866), RCS cache reset (5807), part serializer overloads (5939), gauge context (6121), vehicle-solver step and EVA door, air torque (6067)");
         return 0;
     }
 
@@ -97,16 +97,16 @@ internal static class Program
             "PartTree.Serialize (saves, copies, editor snapshots) serializes through the patched overload");
     }
 
-    // 6067 gauge refactor: the EVA/Vehicle switch lives in the static GaugeCanvas.IsVisibleInAll, which
-    // SpiffFlightComputerPatches transpiles.
+    // 6067 gauge refactor: the EVA/Vehicle switch lives in a static GaugeCanvas method that
+    // SpiffFlightComputerPatches transpiles; 6121 (r6073) renamed it to IsVisibleIn and added the AND/OR match.
     private static void Gauges(KsaAssemblyProbe probe)
     {
-        Require(probe.ParameterTypes("KSA.GaugeCanvas", "IsVisibleInAll").Single()
-                .SequenceEqual(["System.Collections.Generic.List`1[KSA.GaugeVisibilityFlag]"]),
-            "GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>) exists once");
-        Require(probe.CallsOf("KSA.GaugeCanvas", "IsContextVisible").Single().SequenceEqual(["KSA.GaugeCanvas::IsVisibleInAll"])
-                && probe.CallsOf("KSA.GaugeComponent", "IsContextVisible").Single().Contains("KSA.GaugeCanvas::IsVisibleInAll"),
-            "canvas and component context checks both delegate to IsVisibleInAll");
+        Require(probe.ParameterTypes("KSA.GaugeCanvas", "IsVisibleIn").Single()
+                .SequenceEqual(["System.Collections.Generic.List`1[KSA.GaugeVisibilityFlag]", "KSA.GaugeContextMatch"]),
+            "GaugeCanvas.IsVisibleIn(List<GaugeVisibilityFlag>, GaugeContextMatch) exists once");
+        Require(probe.CallsOf("KSA.GaugeCanvas", "IsContextVisible").Single().SequenceEqual(["KSA.GaugeCanvas::IsVisibleIn"])
+                && probe.CallsOf("KSA.GaugeComponent", "IsContextVisible").Single().Contains("KSA.GaugeCanvas::IsVisibleIn"),
+            "canvas and component context checks both delegate to IsVisibleIn");
     }
 
     // SpiffFrameHook prefixes Universe.ExecuteNextVehicleSolvers; the test bridge's spiff.eva calls

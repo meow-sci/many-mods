@@ -6,6 +6,7 @@ using Brutal.Numerics;
 namespace KSA;
 
 public enum GaugeVisibilityFlag { Burn, Engines, EVA, Vehicle, Sequence, Target, IVA, Thrusters, Atmosphere }
+public enum GaugeContextMatch { All, Any }
 public enum FlightComputerAttitudeMode : byte { Manual, Auto }
 public enum FlightComputerManualThrustMode : byte { Direct, Pulse }
 public enum FlightComputerBurnMode : byte { Manual, Auto }
@@ -89,14 +90,15 @@ public partial class KittenEva
 public class GaugeCanvas
 {
     public List<GaugeVisibilityFlag> VisibleInContext = new();
+    public GaugeContextMatch ContextMatch;
     public bool Enabled = true;
 
-    // KSA 6067 shape: the instance check delegates to the static IsVisibleInAll, which GaugeComponent shares.
+    // KSA 6121 shape: the instance check delegates to the static IsVisibleIn, which GaugeComponent shares.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public bool IsContextVisible() => IsVisibleInAll(VisibleInContext);
+    public bool IsContextVisible() => IsVisibleIn(VisibleInContext, ContextMatch);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    public static bool IsVisibleInAll(List<GaugeVisibilityFlag> contexts)
+    public static bool IsVisibleIn(List<GaugeVisibilityFlag> contexts, GaugeContextMatch match)
     {
         if (contexts.Count == 0) return true;
         Vehicle? controlledVehicle = Program.ControlledVehicle;
@@ -116,9 +118,9 @@ public class GaugeCanvas
                 GaugeVisibilityFlag.Atmosphere => controlledVehicle.HasAtmosphere,
                 _ => true,
             };
-            if (!flag) return false;
+            if (flag == (match == GaugeContextMatch.Any)) return flag;
         }
-        return true;
+        return match == GaugeContextMatch.All;
     }
 
     public bool CanDraw() => Enabled && IsContextVisible();

@@ -28,7 +28,7 @@ managed input-ownership check; native Purr2D2/Unscience controls still need co-l
 
 The flight-computer checks run all three production transpilers and the emitted nonvirtual
 `Vehicle.IsFlightComputerDisabled<Enum>` adapter. They cover default-off and per-kitten HUD
-selection, every additional context condition and AND ordering, empty/null contexts, preservation
+selection, every additional context condition and AND/OR match, empty/null contexts, preservation
 of player-hidden panels, ordinary vessels, inherited selected-button state, packed disabled/click
 bits, deferred click commands, base burn/target/engine prerequisites, live base-policy changes,
 disable/missing-state/unload/reapply behavior and rejection of unexpected IL. The settings snapshot

@@ -47,7 +47,7 @@ input, the flight computer, the vessel HUD) instead of a walking character. Play
 * **Air** (`SpiffAeroPatches`): air drag slows an enabled kitten but does not turn it, so RATE holds and Upright works at
   speed ([why](parts-and-tuning.md#why-it-flies-stably)).
 * **Flight computer and orientation** (`SpiffFlightComputerPatches`, `SpiffControlFramePatches`, `SpiffNavballPatches`,
-  `SpiffRcsOrientationPatches`, `SpiffTeleportPatches`): vessel gauges (`GaugeCanvas.IsVisibleInAll` since 6067),
+  `SpiffRcsOrientationPatches`, `SpiffTeleportPatches`): vessel gauges (`GaugeCanvas.IsVisibleIn`; `IsVisibleInAll` on 6067),
   a head-up control frame, the navball thrust marker, backpack RCS remapped to that frame, head-up surface teleport.
 * **Editor** (`SpiffEditorPatches`, `SpiffEditorOrientationPatches`): the kitten is drawn and protected in the vehicle
   editor (no delete, grab, copy or re-root), upright camera.

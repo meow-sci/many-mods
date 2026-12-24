@@ -20,6 +20,8 @@ rules for this mod are in [../AGENTS.md](../AGENTS.md).
 
 ## Validation and upgrades
 
+* [Known issues](known-issues.md) - Faults left open, how to see each, what is known and the next step.
 * [Testing Spacecat Spiff in the game](game-tests.md) - The harness layer, the spiff.* bridge commands and what each scenario proves, the game-free test projects, and what is not scriptable.
+* [KSA 2026.12.16.6121 notes](ksa-6121.md) - The one game change that touched the mod (the gauge visibility method's new name and AND/OR match), the checked reverse patch of `Vehicle.OnKey`, and what was verified on 6121.
 * [KSA 2026.12.7.6067 notes](ksa-6067.md) - The KSA changes (5707 to 6067) the code accounts for, and what was verified on 6067.
 * The game touchpoint map and upgrade checklist: [docs/upgrade-ksa/mods/spacecat-spiff.md](../../../docs/upgrade-ksa/mods/spacecat-spiff.md) (repository corpus).
