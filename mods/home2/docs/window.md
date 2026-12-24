@@ -11,7 +11,7 @@ status: stable
 is big enough that trying anything by hand means a long flight first, so the quickest thing in the window is putting something
 somewhere: what, where, **Spawn**.
 
-![The window beside a kitten it has just put on the floor](media/screen6.webp)
+![Balls popped up from the floor in the turning drum, with Show paths on](media/screen6.webp)
 
 ![The Balance tab after the weights have taken out a load of 600 t, one of them in its tube behind the kitten](media/screen3.webp)
 
