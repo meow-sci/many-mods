@@ -4,9 +4,9 @@ title: floaty-mcfloatface game touchpoints
 description: Floaty McFloatface inherits the stock Mk1 pod and interior in XML with a generated hollow collider set, spawns one-part debris inside the cabin, rebuilds vessels through save and load, fires RCS through the flight computer's worker inputs and leases a secondary camera viewport; its riskiest seams are the string-reflected Vehicle worker fields, the stock content it inherits and the shared IVA rendering it depends on.
 tags: [ksa, upgrade, floaty-mcfloatface, lifecycle, parts, content, physics, vehicles, crew, iva, flight-control, comms, viewports, camera, rendering, lights, ui, save]
 resource: ../../../mods/floaty-mcfloatface/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T19:15:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T15:45:00Z }
 status: stable
 ---
 
@@ -82,7 +82,8 @@ indicator XML, GLBs and textures, and the stage. `gen_colliders.py` reads the in
 ## Physics and vehicle solvers (spawning, state writes)
 
 All game-state writes happen in prefixes on `Universe.ExecuteNextVehicleSolvers` (main thread, after the last
-physics step applied, before `PrepareVehicleWorkers` snapshots the next one). Three features patch it.
+physics step applied, before `PrepareVehicleWorkers` snapshots the next one). Three features patch it. Since r6115 the
+shape registry lock is taken on the solver thread after these prefixes, so spawns, clears and swaps never meet it.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
@@ -93,13 +94,13 @@ physics step applied, before `PrepareVehicleWorkers` snapshots the next one). Th
 | `src/Game/IndicatorSpawner.cs:WakeUp` | `PhysicsStatesMutable.UpdateFromAnalytic(orbit, in StateVectors, Body2Cce, BodyRates, Situation.Maneuvering)`; `Situation.Freefall` means on rails | typed-call | `KSA/Vehicle.cs` (shedding debris wakes the parent the same way), `KSA/Situation.cs` | silent-inert | medium |
 | `src/Game/IndicatorSpawner.cs:Clear`, `PodSwapper.ClearLoose` | `Universe.DestroyVehicle(vehicle)` | typed-call | `KSA/Universe.cs` | silent-inert | low |
 | `src/Game/Pods.cs` | `Universe.CurrentSystem.All.AsSpan()`, `Vehicle.Parts.Parts`, `Part.Template.Id`, `Part.PositionVehicleAsmb`, `Asmb2VehicleAsmb`, `Vehicle.CenterOfMassAsmb`, `Body2Cce`, `GetPositionEcl` | typed-call | `KSA/Vehicle.cs`, `KSA/Part.cs`, `KSA/LookupCollection.cs` | wrong-draw (spawn point off) | low |
-| `src/Game/Pods.cs:Template` | `ModLibrary.Get<PartTemplate>(id)` (throws `NullReferenceException` when missing); `ModLibrary.TryGet<PartTemplate>` still has no `PartTemplate` case in 6067 | typed-call | `KSA/ModLibrary.cs` (`Get<T>`, `TryGet<T>`) | silent-inert | medium |
+| `src/Game/Pods.cs:Template` | `ModLibrary.Get<PartTemplate>(id)` (throws `NullReferenceException` when missing); `ModLibrary.TryGet<PartTemplate>` still has no `PartTemplate` case in 6121 | typed-call | `KSA/ModLibrary.cs` (`Get<T>`, `TryGet<T>`) | silent-inert | medium |
 
 ## Parts and content (XML the mod inherits and defines)
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `assets/FloatyMcFloatface.xml` Pod | `Parent="CoreCommandA_Prefab_MediumCapsuleVariantA"`: inherits every stock row (6067 added `<Antenna>` 1000 km and `Habitat MaxMeals="18"`; both inherited, harmless) | content-id | `Content/Core/CoreCommandAGameData.xml`, `CoreCommandAAssets.xml` | silent-inert | high |
+| `assets/FloatyMcFloatface.xml` Pod | `Parent="CoreCommandA_Prefab_MediumCapsuleVariantA"`: inherits every stock row (6067 added `<Antenna>` 1000 km and `Habitat MaxMeals="18"`, 6121 the antenna's `TransmitPower` and `Bands`; all inherited, harmless) | content-id | `Content/Core/CoreCommandAGameData.xml`, `CoreCommandAAssets.xml` | silent-inert | high |
 | `assets/FloatyMcFloatface.xml` Pod | `SubPart Key="CoreCommandA_Subpart_MediumCapsuleWindowA/B" Modify="Remove"` (the opaque window covers) | content-id | `Content/Core/CoreCommandAAssets.xml` | wrong-draw (windows covered) | high |
 | `assets/FloatyMcFloatface.xml` Pod | `Components Modify="Patch"` > `AttachedInternal` > `Internal Ref="FloatyMcFloatface_Prefab_Interior"`; `Collider Key="Collider1" Modify="Replace"` | xml-schema | `Content/Core/CoreCommandAGameData.xml` (`AttachedInternal`), `CoreCommandAAssets.xml` (`Collider1`); `KSA/ColliderModule.cs` | silent-inert (solid cabin) | high |
 | `assets/FloatyMcFloatface.xml` Interior | `Parent="CoreIVASpaceA_Prefab_MediumCapsuleA"` (seats, light, glass, props) | content-id | `Content/Core/CoreIVASpaceAAssets.xml`, `CoreIVASpaceAGameData.xml` | silent-inert | high |
@@ -139,7 +140,7 @@ physics step applied, before `PrepareVehicleWorkers` snapshots the next one). Th
 | `src/Game/RcsPuffer.cs:Worker` | `Vehicle._threadWorkerUpdateState` (`AccessTools.FieldRefAccess` by string) -> `VehicleUpdateState.ManualControlInputs.ThrusterCommandFlags` | reflection-string | `KSA/Vehicle.cs`, `KSA/VehicleUpdateState.cs` (`PrepareFromVehicle`) | patch-install (puff greyed out) | high |
 | `src/Game/RcsPuffer.cs:AfterPrepareWorker` | `Vehicle.PrepareWorker(SimStep)` postfix (`__instance`); the worker copy is taken at the end of `PrepareWorker` | harmony-postfix | `KSA/Vehicle.cs` (`PrepareWorker`: clears held input for the controlled vessel while ImGui wants the keyboard) | silent-inert | high |
 | `src/Game/RcsPuffer.cs:Step` | `FlightComputer.RCSMode` (`Enabled`), `ManualThrustMode` (`Direct`), `VehicleConfig.HasRcs`, `Ctrl2Asmb`; `ThrusterMapFlags.Translate*` with control frame forward +X, right +Y, down +Z | typed-call | `KSA/FlightComputer.cs` (`ComputeRcsControl`), `KSA/ThrusterController.cs` (`ComputeControlMap`), `KSA/ThrusterMapFlags.cs` | wrong-draw (wrong direction) | medium |
-| `src/Game/RcsPuffer.cs:CanTranslate` | 6054: `Vehicle.Authority` (`ControlAuthority`); `AttitudeOnly`/`UploadedBurnsOnly` (a probe without signal under Require Signal) refuses translation keys (`ControlsLockout.AlertIfTranslateThrusterLockedOut`), so the puff refuses too; `None` still puffs (pre-6067 behaviour, uncrewed test vehicles) | typed-call | `KSA/Vehicle.cs` (`ComputeAuthority`, `ControlsLockout`), `KSA/ControlAuthority.cs`, `KSA/CommsNetwork.cs`, `Content/Core/CommsRules.xml` (`LossLeaves`) | silent-inert | medium |
+| `src/Game/RcsPuffer.cs:CanTranslate` | `Vehicle.Authority` (`ControlAuthority`: `None`, `NoSignal`, `Full` since r6109; `NoSignal` replaces 6067's `AttitudeOnly` and `UploadedBurnsOnly`). `NoSignal` (a probe without signal under Require Signal) makes the game refuse every command (`CommandDelay`, `ControlsLockout`), so the puff refuses too; `None` still puffs (owner's choice, uncrewed test vehicles). The puff writes the worker inputs, not an `InputEvents` buffer, so the game neither refuses nor delays it: this check is the only gate | typed-call | `KSA/Vehicle.cs` (`ComputeAuthority`, `ControlsLockout`), `KSA/ControlAuthority.cs`, `KSA/CommandDelay.cs`, `KSA/CommsNetwork.cs`, `Content/Core/CommsRules.xml` (`SasHoldsWithoutSignal` is about the SAS hold only) | silent-inert | medium |
 
 ## Viewports and camera (cabin view window)
 
@@ -160,7 +161,7 @@ physics step applied, before `PrepareVehicleWorkers` snapshots the next one). Th
 | `src/Game/CabinLights.cs:Adopt/Copy` | `LightModule.Template` re-pointed to a `MemberwiseClone` (`GetMethod("MemberwiseClone")` on `object`) of the interior's room light `TemplateData` with its own `Intensity` (`FloatReference`) and `ColorRgb` (`ColorRgbReference.OnDataLoad`); face-fill lights skipped by `DisableInIva` | reflection-string | `KSA/LightModule.cs` (reads template every frame), `Content/Core/CoreIVASpaceAGameData.xml` (room light 0.05) | silent-inert | medium |
 | `src/Game/CabinLights.cs:Adopt/Dispose` | `Part.LightSwitch = null` then `PartTreeRenderData.InvalidateMembership()`; `Part.ResolveLightSwitch()` on dispose | typed-call | `KSA/Part.cs`, `KSA/PartTreeRenderData.cs` | silent-inert | medium |
 | the cabin in the main view | most meshes are deferred-shaded since 6042 (`PbrMaterialRenderer`, g-buffer, material id in stencil); interior models and the room point light go through the game's own path (clustered lights) | lifecycle (game-side) | `KSA.Rendering/PbrMaterialRenderer.cs`, `KSA.Rendering.Lighting/ClusteredLightSystem.cs`, `Content/Core/Shaders/Mesh/PbrMaterial*.frag` | wrong-draw | medium |
-| the cabin in the cabin view | secondary viewports still draw forward in `Program.RenderViewport` (no g-buffer, AO, shadow pre-pass, cascaded shadows): the cabin looks sunlit | lifecycle (game-side) | `KSA/Program.cs` (`RenderViewport`), `KSA/ViewportPresets.cs` (`LightModeFor`) | wrong-draw | low |
+| the cabin in the cabin view | secondary viewports still draw forward in `Program.RenderViewport` (no g-buffer, AO, shadow pre-pass, cascaded shadows, screen space shadows: `ScreenSpaceShadowHandle` is -1 there): the cabin looks sunlit | lifecycle (game-side) | `KSA/Program.cs` (`RenderViewport`), `KSA/ViewportPresets.cs` (`LightModeFor`) | wrong-draw | low |
 | vessel reflection probe (6016, experimental, off by default) | captures from the followed vessel's centre and excludes only that vessel: loose indicators in the cabin are other vehicles and would show in the pod's reflections; parts of the followed vessel receive the probe outside IVA (the forced-visible interior too) | lifecycle (game-side) | `KSA.Rendering/VesselReflectionProbe.cs` (`Excludes`, `Receives`), `KSA/Program.cs` | wrong-draw | low |
 
 ## UI (windows)
@@ -199,7 +200,9 @@ Scenarios in `mods/floaty-mcfloatface/tests/game/scenarios/` (details in the mod
 * `cabin`: cabin light on/off, brightness, colour (`floaty.light` modules), Place Camera in IVA, free camera.
 * `puff`: each direction fires its translate flag, the player's RCS/thrust mode come back, the teddy drifts the other way
   (for the back puff it is released at x = -0.4: the instrument panel is only about 20 cm ahead of the usual spot).
-  Not covered by a scenario: the no-signal refusal (needs a powered probe core out of range with Require Signal on).
+  Not covered by a scenario: the no-signal refusal (needs a powered probe core out of range with Require Signal on;
+  by hand: add a `CoreCommandC_Prefab_ProbeCoreSmallA` to a copy of `floaty-pod-rcs`, take the kitten names out of its
+  seats, `vehicle.place` it over Luna at longitude 180, read `floaty.puff`).
 * `cabin-view`: the leased viewport opens, ten vantage points, drag-to-look, picture size settles.
 * `swap`: stock to Floaty and back, same kittens in the same seats, controlled, refused with the engine on.
 * `messages`: sixteen releases in a row stay inside the hull; footer messages.
@@ -207,6 +210,15 @@ Scenarios in `mods/floaty-mcfloatface/tests/game/scenarios/` (details in the mod
   light lights it, no `_ColMesh` or duplicate-id content errors, no Vulkan validation errors.
 
 # Upgrade history
+
+* **2026.12.16.6121** (from 6067): one break. `ControlAuthority` lost `AttitudeOnly` and `UploadedBurnsOnly` (r6109), so
+  `RcsPuffer.CanTranslate` is now `Authority != NoSignal`, with the game's own wording in the window. Re-verified from
+  source: `Vehicle.PrepareWorker` and `SpawnSubPartDebris`, `VehicleUpdateState`, the viewport, camera, seat, light and
+  collider classes and the interior content are identical; the inherited Mk1 antenna gained `TransmitPower` and `Bands`.
+  Verified: Release build, `check_assets.py --stage`, `validate-stage.py`, `check-release-archive.py`. In game (6121,
+  `low` profile): `smoke` 12, `sardines` 80, `indicators` 194, `cabin` 94, `puff` 134, `cabin-view` 123, `swap` 79 and
+  `messages` 93 steps, all passed. Pictures beside 6067's: the cabin through the windows, the cabin light and the plushies look
+  the same, with no speckle from the screen space shadows; contact shadows differ slightly. The no-signal refusal was seen in the game for the first time, by hand with a scratch craft (`floaty-pod-rcs` with a small probe core and empty seats) behind the Moon: `authority` `NoSignal`, a puff does not fire, it fires with Require Signal off, and stops when the rule comes back; with a crew aboard the same craft keeps full control there.
 
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md)): compiled unchanged. One
   semantic fix: the RCS puff now refuses (and stops) while 6054's comms rule locks a probe-flown vessel's

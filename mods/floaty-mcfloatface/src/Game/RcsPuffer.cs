@@ -106,19 +106,18 @@ internal sealed class RcsPuffer
     /// <summary>Whether this vessel has RCS thrusters at all.</summary>
     public static bool HasRcs(Vehicle vehicle) => vehicle.FlightComputer?.VehicleConfig?.HasRcs == true;
 
-    /// <summary>False while the comms rules lock the vessel's translation out: since KSA 2026.12.7.6067 a vessel
-    /// flown by a probe (no kitten able to fly) that has lost its signal, with the Require Signal rule on, keeps
-    /// attitude control or only its uploaded burns (<c>Vehicle.Authority</c> <c>AttitudeOnly</c> or
-    /// <c>UploadedBurnsOnly</c>), and the game refuses the translation keys
-    /// (<c>Vehicle.ControlsLockout.AlertIfTranslateThrusterLockedOut</c>). The puff follows that rule. A vessel with
+    /// <summary>False while the comms rules lock the vessel out: a vessel flown by a probe (no kitten able to fly)
+    /// that has lost its signal, with the Require Signal rule on, has <c>Vehicle.Authority</c> <c>NoSignal</c>, and
+    /// since KSA 2026.12.16.6121 the game refuses every command to it, the translation keys included
+    /// (<c>CommandDelay</c>, <c>Vehicle.ControlsLockout</c>). The puff follows that rule. A vessel with
     /// no control at all (<c>ControlAuthority.None</c>, such as an uncrewed pod without a probe core) still puffs,
-    /// as before that build: the harness's test vehicles spawn uncrewed.</summary>
+    /// by the owner's choice: the harness's test vehicles spawn uncrewed.</summary>
     public static bool CanTranslate(Vehicle vehicle) =>
-        vehicle.Authority is not (ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly);
+        vehicle.Authority != ControlAuthority.NoSignal;
 
     /// <summary>Why <see cref="CanTranslate"/> is false, for the window and the harness.</summary>
     public static string NoControlText(Vehicle vehicle) =>
-        $"{vehicle.Id} has no signal: its probe keeps attitude control only, so it cannot translate.";
+        $"{vehicle.Id} has no signal: commands are refused until contact.";
 
     /// <summary>Keep <paramref name="pod"/> puffing <paramref name="direction"/> for <paramref name="seconds"/> more
     /// (the window calls this every frame its button is held).</summary>

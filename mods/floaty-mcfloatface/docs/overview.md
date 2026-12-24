@@ -119,7 +119,7 @@ ksa-agent --mod floaty-mcfloatface launch --build && ksa-agent --mod floaty-mcfl
 
 Every game seam and where to look when the game changes is in the touchpoint map
 [docs/upgrade-ksa/mods/floaty-mcfloatface.md](../../../docs/upgrade-ksa/mods/floaty-mcfloatface.md); the last
-upgrade review is [ksa-6067-compatibility.md](ksa-6067-compatibility.md). In short: the stock part ids and subpart keys above,
+upgrade review is [ksa-6121-compatibility.md](ksa-6121-compatibility.md). In short: the stock part ids and subpart keys above,
 `Universe.ExecuteNextVehicleSolvers`, `Vehicle.CreateVehicle`, `Vehicle._threadWorkerUpdateState`,
 `Vehicle.AddToBubble`, `MarkAsDebris`, `GenerateSplitId`, the light seams in [cabin](cabin.md), and the
 `shared/IvaRendering` and `shared/IvaCamera` seams. A moved interior

@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-24
+* **Create**: [KSA 2026.12.16.6121 compatibility review](ksa-6121-compatibility.md); [RCS puff](rcs-puff.md) follows the game's single no-signal tier; [cabin view](cabin-view.md) re-checked.
+
 ## 2026-12-11
 * **Update**: [KSA 6067 compatibility review](ksa-6067-compatibility.md), [game tests](game-tests.md): in-game results on 6067; the `puff` scenario releases its back-puff teddy further aft.
 * **Create**: [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md); the game touchpoints moved to the repository's `docs/upgrade-ksa/mods/floaty-mcfloatface.md` ([overview](overview.md) and `AGENTS.md` point there).
