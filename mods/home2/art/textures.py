@@ -24,6 +24,8 @@ N = sheets.SIZE
 D = json.loads((HERE.parent / 'assets' / 'home2-dims.json').read_text())
 LIGHT = D['roadLights']['sizeM']                    # side of a road light
 PITCH = D['roadLights']['rows'][0]['spacingM']      # the road band has a light every PITCH metres, the first half a pitch in
+SIDE = D['roadLights']['rows'][0]['sideM']           # from the road's centre line to the middle of a light
+assert abs(SIDE + LIGHT / 2 - sheets.HALF_FACET) < 1e-9, 'the lights reach to the edge of the road'
 assert all(r.get('spacingM', PITCH) == PITCH for r in D['roadLights']['rows']) and (sheets.SHEETS['Floor'][0] / PITCH).is_integer(), \
     'the lights along a road must fit the 20 m tile'
 
@@ -280,7 +282,7 @@ def road_light(b, x, y, lit=False):
 
 
 def floor_road(b):
-    """Half a concrete road: v = 0 is the centre line with the row of lights, the far 1.1 m is a walkway behind a kerb line."""
+    """Half a concrete road: v = 0 is the centre line, the far 1.1 m is a walkway behind a kerb line, with the row of lights in it up to the edge."""
     walk = smooth(3.74, 3.78, b.v)
     lane = 1 - walk
     b.color[:] = rgb('#a9a69b')
@@ -339,7 +341,7 @@ def floor_road(b):
     b.shade(1 - .09 * stain)
     b.rough += stain * .05 + (b.fbm(5, 5, 11) - .5) * .12
     b.height += (b.fbm(.8, .8, 105, 3) - .5) * .010
-    road_light(b, (b.u % PITCH) - PITCH / 2, b.v)
+    road_light(b, (b.u % PITCH) - PITCH / 2, b.v - SIDE)
 
 
 # ---- farmland: the three strips between the land. Rows run along the drum and are the same after a flip across the band. ----
@@ -662,7 +664,7 @@ def structure_ports(b):
 
 
 def structure_lamps(b):
-    """A dark strip along a tube with a small red lens every third of the tile: the row of lamps that shows where a weight is."""
+    """A dark strip along a tube with a dark lens every 2 m, red only when it is lit: the row of lamps that shows where a weight is."""
     b.color[:] = rgb('#3d4042')
     b.rough[:] = .58
     b.metal[:] = .3
@@ -677,8 +679,8 @@ def structure_lamps(b):
     lens = 1 - smooth(-.006, .004, d)
     b.height += bezel * .010 - lens * .004
     b.paint(bezel, '#a2a5a3', .42, .7)
-    b.paint(lens, '#4f1210', .22, 0)
-    b.paint(lens * (.5 + .5 * np.cos(x * 2 * np.pi / .035)) * .45, '#7c1c17')      # the ribs of the glass
+    b.paint(lens, '#1d1314', .22, 0)
+    b.paint(lens * (.5 + .5 * np.cos(x * 2 * np.pi / .035)) * .45, '#2e1e1e')      # the ribs of the glass
     near = np.minimum(np.abs(d - .03), np.abs(np.abs(y) - b.high / 2))
     b.wear(near + .02, chips=.4, grime=.6, streak=.5)
     b.rough = np.where(d < -.004, .22 + .12 * b.fbm(6, 6, 77), b.rough)

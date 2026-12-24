@@ -25,11 +25,11 @@ of a ladder on the wall and rides along, three to a cabin. Outside, magnetic boo
 
 **The light bar** on the spine gives the drum its own day and night, 20 minutes long, whatever the sun outside does. The **Lights** tab sets how long a day is and
 can make it dawn, noon, dusk or midnight where you are. It also has the **searchlights** on the spine: tick a kitten or a craft and the nearest free one
-follows it. Lights in the roads go on when something moves by.
+follows it. The lights along both sides of a road go on when something moves by.
 
 **Counterweights** keep the drum turning about its own axis when something heavy is attached to one side. Twelve steel weights slide inside
 the drum: eight on cables beside the spokes, and four along the floor in low tubes that you can
-walk and drive over. The five lamps on a tube that glow red show where its weight is. They need time: half a metre a second. The
+walk and drive over. The five lamps side by side on a tube that glow red show where its weight is. They need time: half a metre a second. The
 **Balance** tab shows what they do, and has a load to try them with. They count what is docked, not what lies on the floor.
 
 **Set of balls beside the kitten** puts down eight balls from foam to tungsten, and **Pop up** throws things off the floor to

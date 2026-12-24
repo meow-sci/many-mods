@@ -488,11 +488,6 @@
       <PartModel Key="Home2_Subpart_LampEnd_Model"><Mesh Ref="Home2_LampEnd" /><Material Ref="Home2_Lamp" /></PartModel>
     </Components>
   </SubPart>
-  <SubPart Id="Home2_Subpart_LampWall">
-    <Components>
-      <PartModel Key="Home2_Subpart_LampWall_Model"><Mesh Ref="Home2_LampWall" /><Material Ref="Home2_Lamp" /></PartModel>
-    </Components>
-  </SubPart>
   <!-- What the mod's code only shows somewhere: no colliders. -->
   <SubPart Id="Home2_Subpart_Turntable">
     <Components>
@@ -639,10 +634,6 @@
       <SubPart Key="Lamp-b-2" Ref="Home2_Subpart_LampEnd"><Transform><Position X="325" Y="-32.352381" Z="120.740728" /><Rotation X="1.832595715" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Lamp-b-3" Ref="Home2_Subpart_LampEnd"><Transform><Position X="325" Y="-120.740728" Z="-32.352381" /><Rotation X="3.403392041" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Lamp-b-4" Ref="Home2_Subpart_LampEnd"><Transform><Position X="325" Y="32.352381" Z="-120.740728" /><Rotation X="4.974188368" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Lamp-trim-1" Ref="Home2_Subpart_LampWall"><Transform><Position X="0" Y="216.850348" Z="58.104876" /><Rotation X="0.261799388" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Lamp-trim-2" Ref="Home2_Subpart_LampWall"><Transform><Position X="0" Y="-58.104876" Z="216.850348" /><Rotation X="1.832595715" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Lamp-trim-3" Ref="Home2_Subpart_LampWall"><Transform><Position X="0" Y="-216.850348" Z="-58.104876" /><Rotation X="3.403392041" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Lamp-trim-4" Ref="Home2_Subpart_LampWall"><Transform><Position X="0" Y="58.104876" Z="-216.850348" /><Rotation X="4.974188368" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Turntable" Ref="Home2_Subpart_Turntable"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Cabin-0" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Cabin-1" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>

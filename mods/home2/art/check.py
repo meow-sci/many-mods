@@ -26,7 +26,7 @@ CABLES = sorted({abs(rod['x']) for rod in D['counterweights']['rods'] if rod['al
 RECTANGLES = [(-HALF, HALF, FLOOR - .05, OUTER), (LIP, HALF, FLOOR - D['lipHeightM'], FLOOR), (IN_X - .2, OUT_X + .45, 0, FLOOR + .4),
               (-IN_X, IN_X, 0, D['spotlights']['lampRadiusM']), *((x - 1.3, x + 1.3, 0, FLOOR) for x in CABLES)]
 MOVING = ('Home2_Turntable', 'Home2_Sled', 'Home2_CabinA', 'Home2_CabinB', 'Home2_Ladder', 'Home2_Head', 'Home2_Strip', 'Home2_WeightEnd',
-          'Home2_WeightWall', 'Home2_LampEnd', 'Home2_LampWall', 'Home2_RoadLightLit', 'Home2_TubeLightLit')      # round their own origin
+          'Home2_WeightWall', 'Home2_LampEnd', 'Home2_RoadLightLit', 'Home2_TubeLightLit')      # round their own origin
 FIXED = ('Home2_Shell', 'Home2_Floor', 'Home2_Farm', 'Home2_EndA', 'Home2_EndB', 'Home2_Spine', 'Home2_Tubes')
 FREE = (*MOVING, 'Home2_Tubes', 'Home2_Tubes_VM')                                       # not bodies of revolution
 EPS = 2e-3
@@ -140,11 +140,11 @@ lights = D['roadLights']
 wanted = []
 for row in lights['rows']:
     if row['along'] == 'axis':
-        wanted += [on_floor(x, a) for a in row['anglesDeg'] for x in steps(row['firstM'], row['lastM'], row['spacingM'])]
+        wanted += [on_floor(x, a + s * math.degrees(math.atan(row['sideM'] / FLOOR))) for s in (-1, 1) for a in row['anglesDeg'] for x in steps(row['firstM'], row['lastM'], row['spacingM'])]
     else:
-        wanted += [on_floor(x, a) for x in row['xsM'] for span in row['spansDeg'] for a in steps(*span, row['spacingDeg'])]
+        wanted += [on_floor(x + s * row['sideM'], a) for s in (-1, 1) for x in row['xsM'] for span in row['spansDeg'] for a in steps(*span, row['spacingDeg'])]
 wanted = np.array(wanted)
-found = painted('Home2_Floor', 'Floor', 'road', lights['rows'][0]['spacingM'], 0.)
+found = painted('Home2_Floor', 'Floor', 'road', lights['rows'][0]['spacingM'], lights['rows'][0]['sideM'])
 miss = nearest(wanted, found)
 expect(miss.max() < .005, f'{len(wanted)} road lights of the dimensions file are painted on the floor, at most {miss.max() * 1000:.1f} mm off')
 extra = found[nearest(found, wanted) > .005]
@@ -244,7 +244,7 @@ for i in range(60000):
 expect(sum(map(len, bad.values())) <= hits / 10000, f'{hits} rays hit front faces first; back faces at (x, radius): {list(bad)[:12]} ({sum(map(len, bad.values()))})')
 drawn = {'Home2_Sled': 5, 'Home2_CabinA': 4, 'Home2_CabinB': 4, 'Home2_Ladder': 24, 'Home2_Head': 2 * (round((D['spotlights']['lastM'] - D['spotlights']['firstM']) / D['spotlights']['spacingM']) + 1),
          'Home2_Strip': D['sunStrip']['pieces'], 'Home2_WeightEnd': len(CABLES) * D['spokeCount'], 'Home2_LampEnd': len(CABLES) * D['spokeCount'],
-         'Home2_WeightWall': len(tubes), 'Home2_LampWall': len(tubes), 'Home2_RoadLightLit': D['litRoadLights'], 'Home2_TubeLightLit': 5 * len(tubes)}
+         'Home2_WeightWall': len(tubes), 'Home2_RoadLightLit': D['litRoadLights'], 'Home2_TubeLightLit': 5 * len(tubes)}
 total = sum(len(m[3]) * drawn.get(n, 1) for n, m in visual.items())
 print('TOTAL', total, 'triangles with everything drawn: five sleds, eight cabins and their ladders, every head, piece of the light bar, weight and lit light')
 expect(total <= 220000, 'the whole drum is at most 220,000 triangles')

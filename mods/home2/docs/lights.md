@@ -23,15 +23,16 @@ the drum; the window shows the one under the body in control.
 
 # Road lights
 
-There are thousands of square lights in the roads, all painted unlit. Only a lit one is a mesh, one of 64 (`litRoadLights`), put over the painted one with a small point light above it.
+Every road has two rows of square lights, one along each side, up to its edge: some 10,000, all painted unlit. Two lights are always opposite each other
+and go on and off together (`RoadLightPair`). Only a lit one is a mesh, one of 64 (`litRoadLights`), put over the painted one with a small point light above it.
 
-* A light goes on when something moves within 2 m of its side, and off 10 s after the last movement (`MotionLights`). Movement is 5 cm from where the body
+* A pair goes on when something moves within 5 m, half a road, of the road's centre between the two, and off 10 s after the last movement (`MotionLights`). Movement is 5 cm from where the body
   moved last; less is it settling on its legs.
-* `RoadLightMap` finds the lights near a body in cells of 10 m, and a body that has not moved is not looked up. When more than 64 are due, those seen last are lit.
+* `RoadLightMap` finds the pairs near a body in cells of 10 m, and a body that has not moved is not looked up. When more than 32 pairs are due, those seen last are lit.
 
-`lights`: a kitten that appears lights one, 13 s of standing still puts it out, and walking lights the ones it passes.
+`lights`: a kitten that appears lights some, 13 s of standing still puts it out, and walking lights the ones it passes.
 
 # Red lamps on the tubes
 
-A row of lamps, 5 m apart, runs along the four tubes of the lengthwise [counterweights](physics.md#counterweights). The five nearest to the weight are red and follow it
+A row of lamps, 2 m apart and 1.6 m long, runs along the four tubes of the lengthwise [counterweights](physics.md#counterweights). The five nearest to the weight are red, side by side, and follow it; nothing else marks its place
 (`TubeLightRow.Nearest`); at the end of the row they are the last five. The game's own glow is white only and lights nothing, so the red comes from a point light over each lamp.

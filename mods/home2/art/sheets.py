@@ -22,7 +22,7 @@ CROPS = ['wheat', 'greens', 'maize', 'lavender', 'soil']
 # The pieces of the light bar on the spine are warm white and glow fully.
 FLAT_SHEETS = {'Lamp': ('#ff6a00', .26), 'TubeLight': ('#ff1408', 0.), 'Strip': ('#fff0d2', 1.)}
 LIGHT_SHEET = 'RoadLight'           # one lit road light, 128 px: the frame and the glowing pane
-TUBE_LAMPS_PER_TILE = 3             # the 'lamps' band has this many lenses along its 16 m; the model maps one spacing onto each
+TUBE_LAMPS_PER_TILE = 8             # the 'lamps' band has this many lenses along its 16 m; the model maps one spacing onto each
 DECALS = ['pad', 'hatch', 'vent', 'equipment']      # four 4 m squares along the 'decal' band
 
 

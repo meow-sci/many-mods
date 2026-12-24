@@ -200,9 +200,11 @@ def settled(d):
 
 
 def moving(d):
-    """The sub-parts that slide: (sub-part, key, rod). A lamp goes with each weight (src/Game/Counterweights.cs finds both by their keys)."""
+    """The sub-parts that slide: (sub-part, key, rod). A lamp goes with each weight on a cable, the row of lamps on a tube shows where the one in it is (src/Game/Counterweights.cs finds both by their keys)."""
     for kind in ("Weight", "Lamp"):
         for rod in d["counterweights"]["rods"]:
+            if kind == "Lamp" and rod["along"] == "axis":
+                continue
             yield kind + ("Wall" if rod["along"] == "axis" else "End"), f"{kind}-{rod['id']}", rod
 
 
@@ -338,7 +340,7 @@ def design_xml(d):
 
 MESHES = ("Home2_Shell", "Home2_Floor", "Home2_Farm", "Home2_EndA", "Home2_EndB", "Home2_Spine", "Home2_Tubes",
           "Home2_Turntable", "Home2_CabinA", "Home2_CabinB", "Home2_Ladder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
-          "Home2_WeightEnd", "Home2_WeightWall", "Home2_LampEnd", "Home2_LampWall",
+          "Home2_WeightEnd", "Home2_WeightWall", "Home2_LampEnd",
           "Home2_Shell_VM", "Home2_EndA_VM", "Home2_EndB_VM", "Home2_Spine_VM", "Home2_Tubes_VM")
 
 

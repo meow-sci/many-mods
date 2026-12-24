@@ -865,15 +865,9 @@ def cover(b, rod):
                 u = [(s - LAMPS['firstM']) * LAMP_STEP / LAMPS['spacingM'] + LAMP_STEP / 2 if band == 'lamps' else s + HALF for s in (s0, s1)]
                 b.face([point(s0, *t0), point(s1, *t0), point(s1, *t1), point(s0, *t1)], band,
                        [(u[0], 0), (u[1], 0), (u[1], v), (u[0], v)], normal)
-        # The channel's side, and the lamp's track with a tick every 10 m.
+        # The channel's side.
         b.face([point(x0, sign * CHANNEL, roof), point(x1, sign * CHANNEL, roof), point(x1, sign * CHANNEL, CHANNEL_FLOOR), point(x0, sign * CHANNEL, CHANNEL_FLOOR)],
                'plate', [(x0 + HALF, 0), (x1 + HALF, 0), (x1 + HALF, 2.5), (x0 + HALF, 2.5)], t_axis * -sign)
-        track = [point(x, sign * t, roof + sunk - .015) for x, t in ((lo, 2.6), (hi, 2.6), (hi, 3.3), (lo, 3.3))]
-        b.face(track, 'truss', [(lo + HALF, 0), (hi + HALF, 0), (hi + HALF, .7), (lo + HALF, .7)], -r_axis)
-        for mark in range(math.ceil(rod['minM'] / 10), int(rod['maxM'] / 10) + 1):
-            tall = .3 if mark % 5 == 0 else .12
-            b.face([point(mark * 10 + s * tall, sign * t, roof + sunk - .025) for s, t in ((-1, 2.6), (1, 2.6), (1, 3.3), (-1, 3.3))], 'accent',
-                   [(0, 0), (2 * tall, 0), (2 * tall, .7), (0, .7)], -r_axis)
         for x, normal in ((x0, -AXIS), (x1, AXIS)):                     # ends, down into the floor
             b.face([point(x, 0, roof + sunk), point(x, sign * half, roof + sunk), point(x, *low), point(x, 0, FLOOR + .3)], 'plate',
                    [(0, 0), (half, 0), (out, 1), (0, 1)], normal)
@@ -901,7 +895,7 @@ def ramp():
 
 
 def tube_light():
-    """One lit lamp of the row along a tube: a quad a hair above its painted lens. Its origin is on the rod's line, as the weight's lamp."""
+    """One lit lamp of the row along a tube: a quad a hair above its painted lens. Its origin is on the rod's line."""
     b = Builder('TubeLight')
     top, down, normal = ramp()
     assert normal.dot(OUTWARDS) < 0
@@ -941,16 +935,6 @@ def weight(size):
         collar = list(half)
         collar[slide] = .45
         b.box(axes[slide] * sign * (half[slide] - .7), axes, collar, 'hazard')
-    return b
-
-
-def lamps_along():
-    b, rod = Builder('Lamp'), TRIMS[0]
-    top = FLOOR - COVER['roofHeightM'] + .04 - rod['radiusM']
-    for sign in (-1, 1):
-        b.box(OUTWARDS * (top - .03) + ROUND_AXIS * sign * 2.95, (AXIS, ROUND_AXIS, OUTWARDS), (1.6, .3, .01), 'lamp', skip={(2, 1)})
-    _, deep, wide = rod['sizeM']
-    b.box(Vector(), (AXIS, ROUND_AXIS, OUTWARDS), (.25, wide / 2 - .05, deep / 2 - .05), 'lamp', skip={(0, -1), (0, 1)})
     return b
 
 
@@ -1033,8 +1017,8 @@ def shown():
     for rod in SYSTEM['rods']:
         a, along = math.radians(rod['angleDeg']), rod['along'] == 'axis'
         place = move(polar(rod['radiusM'] if along else rod['restM'], a, rod['restM'] if along else rod['x'])) @ turn(a)
-        for kind in ('Weight', 'Lamp'):
-            out[f'Home2_{kind}{"Wall" if along else "End"}'].append(place)
+        for name in ('WeightWall',) if along else ('WeightEnd', 'LampEnd'):
+            out[f'Home2_{name}'].append(place)
     out['Home2_Turntable'].append(move(AXIS * -OUT_X) @ turn(SPOKES[0]))
     # A sled on the turntable and one on each spoke; its +X is out of the end.
     flip = Matrix.Rotation(math.pi, 4, 'X')
@@ -1060,7 +1044,7 @@ def shown():
 
 
 MOVING = ('Home2_Turntable', 'Home2_Sled', 'Home2_CabinA', 'Home2_CabinB', 'Home2_Ladder', 'Home2_Head', 'Home2_Strip', 'Home2_WeightEnd',
-          'Home2_WeightWall', 'Home2_LampEnd', 'Home2_LampWall', 'Home2_RoadLightLit', 'Home2_TubeLightLit')
+          'Home2_WeightWall', 'Home2_LampEnd', 'Home2_RoadLightLit', 'Home2_TubeLightLit')
 
 
 def main():
@@ -1073,7 +1057,7 @@ def main():
               ('Home2_CabinA', cabin(-1), 'Structure'), ('Home2_CabinB', cabin(1), 'Structure'), ('Home2_Ladder', ladder(), 'Structure'),
               ('Home2_Head', head(), 'Structure'), ('Home2_Strip', strip(), 'Strip'),
               ('Home2_WeightEnd', weight_end(ACROSS[0]['sizeM']), 'Structure'), ('Home2_WeightWall', weight(TRIMS[0]['sizeM']), 'Structure'),
-              ('Home2_LampEnd', lamps_across(), 'Lamp'), ('Home2_LampWall', lamps_along(), 'Lamp'),
+              ('Home2_LampEnd', lamps_across(), 'Lamp'),
               ('Home2_RoadLightLit', road_light(), sheets.LIGHT_SHEET), ('Home2_TubeLightLit', tube_light(), 'TubeLight')]
     materials = {sheet: material(sheet) for sheet in (*sheets.SHEETS, *sheets.FLAT_SHEETS, sheets.LIGHT_SHEET)}
     objects, places = [], shown()

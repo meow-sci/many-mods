@@ -45,7 +45,7 @@ End A, the docking end, is at X -350, end B at X +350; both have a hub and four 
 * The [counterweights](physics.md#counterweights) along the wall run in tubes whose roof is 1 m above the floor with ramps of 1 in 7.5
   on both sides, so that kittens and rovers get over them; the tubes end at the spokes. The end weights are drums on the cables.
 * Windows in the tubes are framed openings with nothing in them: the game's glass is always three quarters dark. The colliders behind them are
-  solid. The game's glow maps have one channel, white, so the lamps' amber is paint with a weak glow over it. A glowing belt round each weight and, along the wall, a lamp that slides with it on a dark ticked track show where it is.
+  solid. The game's glow maps have one channel, white, so the lamps' amber is paint with a weak glow over it. A glowing belt round each weight on a cable shows where it is; on a tube the row of red lamps does.
 * 271 colliders, all boxes and cylinders: 144 floor boxes; at each end 48 for the lip, 4 for the spokes and a cylinder for the hub; a cylinder for the spine and 8 for the cables; 12 boxes for the tubes.
   What stands out of them is small: rails 4 cm, clamps and guides a hand, the stations' posts.
 * The game draws one material per mesh, so the shell is three meshes: outside hull, and the floor inside as `Home2_Floor` (land,
@@ -66,7 +66,7 @@ Each of these is a mesh round its own origin and a sub-part without a collider (
 | `Home2_Head` | 66, 26 | Its pivot; shines along +X; the lens glows |
 | `Home2_Strip` | 28, 26 | On the axis at its middle; half a tube of 6.15 m radius and 22 m, lit side about +Y; warm white, all of it glows (`Strip` sheet) |
 | `Home2_WeightEnd`, `Home2_LampEnd` | 180 and 32, 8 each | The weight's middle; the cable runs along Y. A drum 6 m across and 8 m long with hazard bands; the lamp is a glowing belt |
-| `Home2_WeightWall`, `Home2_LampWall` | 36 and 28, 4 each | As before |
+| `Home2_WeightWall` | 36, 4 | As before, without a lamp of its own |
 | `Home2_RoadLightLit`, `Home2_TubeLightLit` | 2 each, up to 64 and 20 | See below |
 
 With all of these drawn the drum is about 150,000 triangles (`art/check.py` prints the sum and fails above 220,000): hull 68,064, floor
@@ -90,22 +90,23 @@ the sheets named.
 * **Farmland** is five crops (`sheets.CROPS`) in fields of about 45 by 54 m, never the same crop in two fields that touch. Rows run
   along the drum and are the same after a flip across the band; each quad takes another piece of its crop's band, flipped or not, so
   that no stripe repeats. An irrigation channel in grass runs along the middle of each half strip, and across where no lane crosses.
-* **Road lights** are painted unlit into the road band: a dark pane in a metal frame every 4 m on the centre line. Where they are is
+* **Road lights** are painted unlit into the road band: a dark pane in a metal frame every 4 m on the walkway of each side, up to the edge of the road. Where they are is
   `roadLights` in the dimensions file, and the model takes the roads themselves from it: a road along the drum lies on each angle of
   a row along the axis, a cross road on each x of a row round it. Each span of a row round the drum has its own first angle, chosen so
   that no light is cut by a road junction or by the foot of a tube's ramp. `art/check.py` finds every painted light on the mesh and
   compares with the file, both ways; the only lights painted and not listed lie under a ramp.
-* **Tube lamps** are red lenses 1.2 m long on a dark strip at the top of one ramp of each tube, `tubeLights` in the dimensions file.
+* **Tube lamps** are dark lenses 1.6 m long, one every 2 m, on a dark strip at the top of one ramp of each tube, `tubeLights` in the dimensions file.
 
 ## Lights in the dimensions file
 
 ```json
 "roadLights": { "sizeM": 1.0, "liftM": 0.025, "rows": [
-  {"along": "axis",  "anglesDeg": [...], "firstM": -338, "lastM": 338, "spacingM": 4},
-  {"along": "round", "xsM": [...], "spacingDeg": 1, "spansDeg": [[first, last], ...]} ] },
-"tubeLights": { "firstM": -320, "lastM": 320, "spacingM": 5, "insetM": 0.4, "sizeM": [1.2, 0.5] }
+  {"along": "axis",  "sideM": 4.388, "anglesDeg": [...], "firstM": -338, "lastM": 338, "spacingM": 4},
+  {"along": "round", "sideM": 4.4885, "xsM": [...], "spacingDeg": 1, "spansDeg": [[first, last], ...]} ] },
+"tubeLights": { "firstM": -320, "lastM": 320, "spacingM": 2, "insetM": 0.4, "sizeM": [1.6, 0.5] }
 ```
 
+* Every row stands for a road: its lights lie `sideM` to both sides of the centre line given here.
 * A row along the axis: at each angle of `anglesDeg` a light at x = `firstM`, `firstM` + `spacingM`, ... up to `lastM`.
 * A row round the drum: at each x of `xsM`, and in each span, a light at `first`, `first` + `spacingDeg`, ... up to `last` degrees.
   One degree is 3.91 m of floor.
@@ -115,7 +116,7 @@ the sheets named.
   also on the edge between two facets.
 * A tube lamp: for each rod along the axis one at x = `firstM`, `firstM` + `spacingM`, ... `lastM`, `insetM` down the ramp of rising
   angle from the roof's edge. `Home2_TubeLightLit` (sub-part `Home2_Subpart_TubeLight`) is one lit lamp: its origin goes on the
-  rod's line (`radiusM`, `angleDeg`) at the lamp's x, turned about X by the angle, exactly as `Lamp-<rod>` is placed.
+  rod's line (`radiusM`, `angleDeg`) at the lamp's x, turned about X by the angle.
 * The code moves a few of each to where they are due (`src/Game/Fittings.cs`). The glow map adds white: the lit road light glows, the
   lit tube lamp does not glow at all. It is bright red paint, and the code puts a small red light over it.
 * The rows along the axis are the same at both ends (`firstM` = -`lastM`); the farmland ends at the next 10 m after their last light.

@@ -66,7 +66,7 @@ internal static class Fittings
 
     /// <summary>Lit lights in the roads, and how many are due.</summary>
     public static (int Lit, int Due) RoadLightsOf(DrumInfo info)
-        => States.TryGetValue(info.Part, out State? state) ? (state.Motion.Slots.Count(s => s >= 0), state.Motion.Due) : (0, 0);
+        => States.TryGetValue(info.Part, out State? state) ? (2 * state.Motion.Slots.Count(s => s >= 0), 2 * state.Motion.Due) : (0, 0);
 
     public static void Frame()
     {
@@ -96,7 +96,7 @@ internal static class Fittings
             if (drum.IsDisposed || !DrumIndex.TryGet(drum, out DrumInfo info) || !States.TryGetValue(info.Part, out State? state)) continue;
             double4x4 drum2Ego = info.ToEgo(drum, camera);
             Shine(state.Glows, RoadColour, 1.6f, 7f, 150.0);
-            Shine(state.Reds, RedColour, 5f, 9f, 700.0);
+            Shine(state.Reds, RedColour, 2.5f, 8f, 700.0);
 
             void Shine(List<Glow> glows, float3 colour, float intensity, float range, double seenM)
             {
@@ -117,7 +117,7 @@ internal static class Fittings
         {
             Table = new Piece(parts.GetValueOrDefault("Turntable")),
             Cabins = All("Cabin"), Ladders = All("Ladder"), Heads = All("Head"), Strips = All("Strip"), RoadLights = All("RoadLight"), TubeLights = All("TubeLight"),
-            Motion = new MotionLights(dims.LitRoadLights),
+            Motion = new MotionLights(dims.LitRoadLights / 2),
         };
         foreach (Piece light in state.RoadLights) light.Hide();
         return state;
@@ -196,11 +196,11 @@ internal static class Fittings
         state.Glows.Clear();
         for (int i = 0; i < state.RoadLights.Length; i++)
         {
-            int light = i < state.Motion.Slots.Length ? state.Motion.Slots[i] : -1;
-            if (light < 0) state.RoadLights[i].Hide();
+            int pair = i / 2 < state.Motion.Slots.Length ? state.Motion.Slots[i / 2] : -1;
+            if (pair < 0) state.RoadLights[i].Hide();
             else
             {
-                (Vec3 place, double angle) = (_roads.Lights[light].Place, _roads.Lights[light].Angle);
+                (_, double angle, Vec3 place) = i % 2 == 0 ? _roads.Pairs[pair].One : _roads.Pairs[pair].Other;
                 state.RoadLights[i].Put(place.ToDouble3(), About(angle * 180.0 / Math.PI));
                 state.Glows.Add(new Glow((place - OverRoadM * new Vec3(0, Math.Cos(angle), Math.Sin(angle))).ToDouble3()));
             }

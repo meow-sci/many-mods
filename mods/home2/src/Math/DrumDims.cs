@@ -78,7 +78,7 @@ internal sealed record DrumDims
     public required RoadLightRows RoadLights { get; init; }
     public required TubeLightRow TubeLights { get; init; }
 
-    /// <summary>How many lights in the roads can be lit at a time.</summary>
+    /// <summary>How many lights in the roads can be lit at a time: two for a pair.</summary>
     public required int LitRoadLights { get; init; }
 
     private ProfileRect[]? _profile;

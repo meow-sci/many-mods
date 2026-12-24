@@ -14,8 +14,8 @@ internal static class FloorLightChecks
         SizeM = 1, LiftM = 0.025,
         Rows =
         [
-            new LightRows { Along = "axis", AnglesDeg = [0, 90, 359], FirstM = -300, LastM = 300, SpacingM = 4 },
-            new LightRows { Along = "round", XsM = [5, 105], SpacingDeg = 1, SpansDeg = [[10, 20], [170, 190]] },
+            new LightRows { Along = "axis", SideM = 4.388, AnglesDeg = [0, 90, 359], FirstM = -300, LastM = 300, SpacingM = 4 },
+            new LightRows { Along = "round", SideM = 4.4885, XsM = [5, 105], SpacingDeg = 1, SpansDeg = [[10, 20], [170, 190]] },
         ],
     };
 
@@ -23,8 +23,8 @@ internal static class FloorLightChecks
 
     public static readonly (string Name, Action Run)[] All =
     [
-        ("every light of the roads is there once, on the floor", Counts),
-        ("the map finds the lights near a point that a search of all finds", Finds),
+        ("every pair of road lights is there once, on the floor, one on each side of the road", Counts),
+        ("the map finds the pairs near a point that a search of all finds", Finds),
         ("a light goes on for what moves by, and off ten seconds after", Stays),
         ("with more lights due than can be lit the latest stay, each in its place", Few),
         ("the five lamps nearest a weight are lit, the last five at the end", Tubes),
@@ -32,8 +32,16 @@ internal static class FloorLightChecks
 
     private static void Counts()
     {
-        Equal(Map.Lights.Length, 3 * 151 + 2 * (11 + 21));
-        foreach (RoadLight light in Map.Lights) Near(DrumFrame.ToCylindrical(light.Place).Radius, DrumFrame.FloorRadiusAt(Dims, light.Angle));
+        Equal(Map.Pairs.Length, 3 * 151 + 2 * (11 + 21));
+        foreach (RoadLightPair pair in Map.Pairs)
+        {
+            foreach (RoadLight light in new[] { pair.One, pair.Other })
+            {
+                Near(DrumFrame.ToCylindrical(light.Place).Radius, DrumFrame.FloorRadiusAt(Dims, light.Angle));
+                True(Math.Abs((light.Place - pair.Centre).Length - 4.44) < 0.07);
+            }
+            True((pair.One.Place - pair.Other.Place).Length > 8.7);
+        }
     }
 
     private static void Finds()
@@ -45,7 +53,7 @@ internal static class FloorLightChecks
             Vec3 point = DrumFrame.FromCylindrical(new Cylindrical(700 * random.NextDouble() - 350, 224 - 60 * random.NextDouble() * random.NextDouble(), 7 * random.NextDouble() - 3.5));
             var found = new HashSet<int>();
             Map.Near(point, reach, found);
-            int all = Map.Lights.Count(l => (l.Place - point).Length <= reach);
+            int all = Map.Pairs.Count(p => (p.Centre - point).Length <= reach);
             Equal(found.Count, all);
         }
     }

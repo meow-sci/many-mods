@@ -3,10 +3,13 @@ using System.Collections.Generic;
 
 namespace MeowSci.Home2.Core;
 
-/// <summary>Rows of lights in the roads. Along the axis: one row at each angle; round the drum: one at each x, within each span.</summary>
+/// <summary>Roads with two rows of lights each. Along the axis: a road at each angle; round the drum: one at each x, within each span.</summary>
 internal sealed record LightRows
 {
     public required string Along { get; init; }
+
+    /// <summary>From the road's centre line to the middle of a light on either side.</summary>
+    public required double SideM { get; init; }
     public double[] AnglesDeg { get; init; } = [];
     public double FirstM { get; init; }
     public double LastM { get; init; }
@@ -50,7 +53,11 @@ internal sealed record TubeLightRow
 /// <summary>One light in a road, in the drum's frame.</summary>
 internal readonly record struct RoadLight(double X, double Angle, Vec3 Place);
 
-/// <summary>All the lights in the roads, found by where they are.</summary>
+/// <summary>Two lights opposite each other, one on each side of a road; they go on and off together.</summary>
+/// <param name="Centre">On the road's centre line between them: from here it is measured what is near.</param>
+internal readonly record struct RoadLightPair(Vec3 Centre, RoadLight One, RoadLight Other);
+
+/// <summary>All the lights in the roads, in pairs, found by where they are.</summary>
 internal sealed class RoadLightMap
 {
     private const double CellM = 10.0;
@@ -61,37 +68,39 @@ internal sealed class RoadLightMap
     public RoadLightMap(DrumDims dims, RoadLightRows rows)
     {
         _around = (int)Math.Floor(2.0 * Math.PI * dims.FloorRadiusM / CellM);
-        var lights = new List<RoadLight>();
+        var pairs = new List<RoadLightPair>();
         foreach (LightRows row in rows.Rows)
         {
             if (row.Along == "axis")
             {
+                double aside = Math.Atan(row.SideM / dims.FloorRadiusM);
                 foreach (double angle in row.AnglesDeg)
-                    foreach (double x in Steps(row.FirstM, row.LastM, row.SpacingM)) Add(x, angle);
+                    foreach (double x in Steps(row.FirstM, row.LastM, row.SpacingM)) Add(x, angle, 0.0, aside);
             }
             else
             {
                 foreach (double x in row.XsM)
                     foreach (double[] span in row.SpansDeg)
-                        foreach (double angle in Steps(span[0], span[1], row.SpacingDeg)) Add(x, angle);
+                        foreach (double angle in Steps(span[0], span[1], row.SpacingDeg)) Add(x, angle, row.SideM, 0.0);
             }
         }
-        Lights = lights.ToArray();
+        Pairs = pairs.ToArray();
 
-        void Add(double x, double angleDeg)
+        RoadLight At(double x, double angle) => new(x, angle, DrumFrame.FromCylindrical(new Cylindrical(x, DrumFrame.FloorRadiusAt(dims, angle), angle)));
+
+        void Add(double x, double angleDeg, double sideX, double sideAngle)
         {
             double angle = angleDeg * Math.PI / 180.0;
-            var place = DrumFrame.FromCylindrical(new Cylindrical(x, DrumFrame.FloorRadiusAt(dims, angle), angle));
             (int, int) cell = Cell(x, angle);
             if (!_cells.TryGetValue(cell, out List<int>? list)) _cells[cell] = list = [];
-            list.Add(lights.Count);
-            lights.Add(new RoadLight(x, angle, place));
+            list.Add(pairs.Count);
+            pairs.Add(new RoadLightPair(At(x, angle).Place, At(x - sideX, angle - sideAngle), At(x + sideX, angle + sideAngle)));
         }
     }
 
-    public RoadLight[] Lights { get; }
+    public RoadLightPair[] Pairs { get; }
 
-    /// <summary>Adds every light no further than this from a point.</summary>
+    /// <summary>Adds every pair whose centre is no further than this from a point.</summary>
     public void Near(Vec3 point, double reach, ICollection<int> found)
     {
         Cylindrical at = DrumFrame.ToCylindrical(point);
@@ -103,8 +112,8 @@ internal sealed class RoadLightMap
             for (int j = row - rows; j <= row + rows; j++)
             {
                 if (!_cells.TryGetValue((i, ((j % _around) + _around) % _around), out List<int>? cell)) continue;
-                foreach (int light in cell)
-                    if ((Lights[light].Place - point).Length <= reach) found.Add(light);
+                foreach (int pair in cell)
+                    if ((Pairs[pair].Centre - point).Length <= reach) found.Add(pair);
             }
     }
 
@@ -122,13 +131,13 @@ internal sealed class RoadLightMap
 }
 
 /// <summary>
-/// Which lights are on: those that something moves by, and for a while after it has stopped or gone. There are only so many that can be
+/// Which lights (in the roads: pairs of them) are on: those that something moves by, and for a while after it has stopped or gone. There are only so many that can be
 /// lit; when more are due, the ones seen last keep theirs.
 /// </summary>
 internal sealed class MotionLights(int slots)
 {
-    /// <summary>From a light to the nearest side of what moves, m.</summary>
-    public const double ReachM = 2.0;
+    /// <summary>From the road's centre between two lights to the nearest side of what moves, m: half the width of a road.</summary>
+    public const double ReachM = 5.0;
 
     /// <summary>How long a light stays on after the last movement, s.</summary>
     public const double StaySeconds = 10.0;

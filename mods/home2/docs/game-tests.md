@@ -97,7 +97,11 @@ The shot list `camera` has four views without and with the floor under the camer
 
 # Last run
 
-2026-12-24, KSA 2026.12.16.6121, with the camera held on the floor: `camera-floor`, `kitten-moves` and `walk` passed. The others were not run again.
+2026-12-24, KSA 2026.12.16.6121, the drum with the spine, no other game running.
+
+* All 43 scenarios passed, each in its last run. In one long game 17 of them failed first: ten `rover-*` had no Out of Alignment Rovers, and the rest found bodies or searchlights left over from
+  the scenario before, or asked for something the spine has changed (`fly-in` came close behind a cable, `warp-matrix` floated a body where it no longer stays).
+* After that only the lights and how they look were changed: `lights` ran again and passed, with pictures. The other 42 were not run again.
 
 ## The 700 m drum with counterweights
 

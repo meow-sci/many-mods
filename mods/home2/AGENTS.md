@@ -18,6 +18,8 @@ hooks and scenarios in general: [docs/agent-maintenance.md](../../docs/agent-mai
   patch counts its calls in `Hits`, shown by `home2.state`.
 - No patch may let an exception into the solver: catch, count with `Hits.Fault`, go on with the game's own behaviour.
   Every scenario ends with `faults` 0.
+- Accidents to craft and kittens in the drum are part of the fun: add no protections against them and no tests that they stay safe.
+  The maximum spin and the red warning in the window stay.
 
 ## Which docs to update for which change
 
