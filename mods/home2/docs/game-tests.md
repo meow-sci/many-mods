@@ -27,7 +27,7 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.launch` | A turning drum into orbit; takes control of it |
 | `home2.places`, `home2.spawn` | What can be put where, and putting it there |
 | `home2.spin` | A new spin, at once or over some seconds |
-| `home2.approach`, `home2.undock` | A ship in front of one of the hub's ports, closing in; and letting it go |
+| `home2.approach`, `home2.undock` | For tests: a ship in front of one of the hub's ports, closing in, not turning; and letting it go |
 | `home2.inside`, `home2.bodies` | One body, or all, in the drum's frame: phase, slip, height, g, distance moved since a mark |
 | `home2.trace` | A body's motion every frame for some seconds |
 | `home2.measureWarp` | Sets a time warp and measures what is reached, with the solver's own account of its steps |
@@ -54,8 +54,9 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `save-load` | Parked bodies and the spin survive a save | 20 s |
 | `window` | The window's main buttons, pressed with a pointer | 40 s |
 | `spin-change` | [Changing the spin](physics.md#changing-the-spin): alone, with things parked, with things awake, and refused past the safe rate | 70 s |
-| `dock-outside`, `dock-inside` | [Docking](physics.md#docking) at each port, turning with the drum and not; undocking; 1,000x while docked | 70 s each |
+| `dock-outside`, `dock-inside` | [Docking](physics.md#docking) at each port by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
 | `docked-thrusters` | A docked ship pushing the drum and holding attitude | 55 s |
+| `docked-roll` | A docked ship's thrusters [change the spin](physics.md#thrusters-and-the-drums-inertia) by torque times time over inertia, both ways | 40 s |
 | `dock-pictures` | Pictures only | 25 s |
 | `fly-in` | [Flying in](physics.md#flying-in) along the axis at 10x and 100x | 20 s |
 | `kitten-moves` | Running, jumping, jumping while running, and the jetpack at 0.1 rpm. Leave the game in front: held keys are dropped without focus | 65 s |

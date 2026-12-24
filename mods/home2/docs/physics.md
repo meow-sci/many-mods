@@ -148,20 +148,38 @@ game's own test it touches the drum all the way.
 
 # Docking
 
+**Docking is the game's own, and the mod does nothing to help it.** The ports are stock parts. The game latches two of them that touch hard
+enough, within 0.5 m and 10 degrees of straight (`ConstraintSim.DetectDockingEvent`, `DockingPort.Within...`); it does not look at how fast
+either craft turns, so a ship can dock without turning with the drum. `home2.approach` puts a ship in front of a port for the tests, not turning.
+
 The hub's two ports sit on the axis, so a ship of 9.6 t adds no wobble that matters to 626,263 t (`dock-outside`, `dock-inside`):
 
-| | Turning with the drum | Not turning |
-|---|---|---|
-| Spin after docking at 0.5 m/s | 0.0000003 rpm less | 0.000015 rpm less |
-| Wobble | at most 0.008 degrees | at most 0.007 degrees |
-| Time warp docked, asked for 1,000x | 997x or more | 1,000x |
-| A probe parked on the floor | stays parked, within 0.5 mm | stays parked, within 0.7 mm |
+| | A ship that does not turn |
+|---|---|
+| Spin after docking at 0.5 m/s | 0.000015 rpm less |
+| Wobble | at most 0.007 degrees |
+| Time warp docked, asked for 1,000x | 1,000x |
+| A probe parked on the floor | stays parked, within 0.7 mm |
 
 The drum stays `Axisymmetric` and on rails with the ship on it. Undocking changes the spin by 0.0000001 rpm. Docking changes the drum's
 mass, which lets what is parked go for a moment.
 
 A docked ship that pushes takes the drum off its rails and wakes what is parked. After 5 s of it the spin was the same to 0.00000002 rpm,
-the probe had moved 1.4 mm and parked again. Attitude hold fires nothing: no thruster can turn that much mass (`docked-thrusters`).
+the probe had moved 1.4 mm and parked again (`docked-thrusters`).
+
+# Thrusters and the drum's inertia
+
+Mass, inertia and inverse inertia are floats in the game (`MassProperties`), while positions, speeds and turning rates are doubles.
+`Symmetric3x3.Invert` multiplies the three moments on the way to the inverse. For the drum that is about 10^40, past the largest float, 3.4 x 10^38,
+so the inverse came out as 0: no thruster or contact could turn the drum, and a step off rails would have stopped it dead. The inverse itself, some 10^-14, fits
+a float.
+
+* `HeavyInertia` works the inverse out in doubles after the game has recomputed a craft's mass, and only where the game got 0.
+* That is not enough off rails: the game takes the turning rate through the inertia and its inverse as floats twice a step, which rounds the
+  rate by up to 1 part in 10^7 each time, a thousand times more than thrusters change the drum's. So a free drum off rails is turned by
+  `RigidTurn`, in doubles, with the torque the game worked out for the step.
+* In a step with contacts the contact solver holds rates as floats. At 2 rpm it cannot see a change under 7 x 10^-9 rad/s in a step, so while something loose
+  touches the drum a push of less than about 10^7 N m about its axis is lost.
 
 # Changing the spin
 

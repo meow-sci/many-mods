@@ -29,7 +29,7 @@ internal static partial class AgentCommands
         using var p = Parse(parameters);
         if (Flag(p.RootElement, "resetHits") == true)
             Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
-                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.DrumTurned = Hits.Followed = Hits.Rewritten = 0;
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.Followed = Hits.Rewritten = 0;
         bool mark = Flag(p.RootElement, "mark") == true;
         DrumIndex.Refresh();
         var drums = new JsonArray();
@@ -54,6 +54,7 @@ internal static partial class AgentCommands
                 ["cameraFrame"] = Hits.CameraFrame,
                 ["wokenInStep"] = Hits.WokenInStep,
                 ["drumTurned"] = Hits.DrumTurned,
+                ["inertiaMended"] = Hits.InertiaMended,
                 ["bodiesFollowed"] = Hits.Followed,
                 ["bodiesRewritten"] = Hits.Rewritten,
             },
@@ -139,10 +140,10 @@ internal static partial class AgentCommands
         return new JsonObject { ["drum"] = drum.Id, ["fromRpm"] = change.FromRpm, ["rpm"] = change.Rpm, ["maxRpm"] = change.MaxRpm, ["clamped"] = change.Clamped }.ToJsonString();
     }
 
-    [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing one of the hub's, closing in on it. Docking is the game's own.",
+    [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing one of the hub's, closing in on it and not turning. For tests; docking is the game's own.",
         Params = ["id:string - vehicle id of a ship that is at the drum", "design:string - or make one from this saved or shipped design",
             "port:string - outer (default) or inner", "distance:number - between the ports, m, default 30", "speed:number - m/s, default 0.5",
-            "matchSpin:bool - turning with the drum, default true", "control:bool - take control of the ship", "drum:string - default the first drum"])]
+            "control:bool - take control of the ship", "drum:string - default the first drum"])]
     internal static string Approach(string parameters)
     {
         using var p = Parse(parameters);
@@ -152,7 +153,7 @@ internal static partial class AgentCommands
         Vehicle ship = Text(e, "id") is { } id ? FindVehicle(id)
             : InsideSpawner.Spawn(drum, new SpawnItem("ship", "Ship", SpawnKind.Design, Text(e, "design") ?? throw new ArgumentException("id or design is required"), new Vec3(1, 0, 0)),
                 new SpawnAnchor("approach", "Approach", port == HubPort.Outer ? -180 : 0, 0, 0, Corotate: false), keepClear: false);
-        Docking.Approach(drum, ship, port, Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5, Flag(e, "matchSpin") ?? true);
+        Docking.Approach(drum, ship, port, Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5);
         if (Flag(e, "control") == true)
         {
             Program.ControlledVehicle = ship;
@@ -386,7 +387,11 @@ internal static partial class AgentCommands
         double3 rates = drum.BodyRates;
         double3 axis = new double3(1, 0, 0).Transform(drum.Body2Cce);
         double rpm = DrumDims.OmegaToRpm(rates.Length());
-        if (mark) DrumMarks[drum] = (axis, rpm);
+        if (mark)
+        {
+            DrumMarks[drum] = (axis, rpm);
+            DrumPush.Reset();
+        }
         bool marked = DrumMarks.TryGetValue(drum, out var from);
         PrincipalAxes principal = VehiclePropertiesEx.SolvePrincipalAxes(in states.Props.TotalMassPropsAsmb.Props.Inertia);
         PhysicsBubble? bubble = InsideSpawner.Worker(drum).Bubble;
@@ -410,6 +415,11 @@ internal static partial class AgentCommands
             ["axisMovedDeg"] = marked ? Math.Asin(Math.Min(double3.Cross(axis, from.Axis).Length(), 1.0)) * 180 / Math.PI : null,
             ["inertiaType"] = principal.InertiaType.ToString(),
             ["mass"] = states.Props.TotalMass,
+            ["inverseInertia"] = new JsonArray(states.Props.TotalMassPropsInvAsmb.Props.Inertia.XX, states.Props.TotalMassPropsInvAsmb.Props.Inertia.YY,
+                states.Props.TotalMassPropsInvAsmb.Props.Inertia.ZZ),
+            // What thrusters did to the drum since the mark, and the change of spin that makes; rpmChange has to be the same.
+            ["pushNms"] = new JsonArray(DrumPush.Impulse.X, DrumPush.Impulse.Y, DrumPush.Impulse.Z),
+            ["rpmChangeByPush"] = marked && from.Rpm > 0 ? DrumDims.OmegaToRpm(DrumPush.Impulse.X / states.Props.TotalMassPropsAsmb.Props.Inertia.XX) / from.Rpm : null,
             ["situation"] = drum.Situation.ToString(),
             ["onRails"] = drum.Situation.IsOnRails(),
             ["altitudeKm"] = (drum.Orbit.StateVectors.PositionCci.Length() - drum.Parent.MeanRadius) / 1000.0,

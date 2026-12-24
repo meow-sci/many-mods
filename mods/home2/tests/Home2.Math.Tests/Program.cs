@@ -42,6 +42,7 @@ internal static class Program
         ("the mass model gives the declared numbers", Mass),
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
         .. ToyChecks.All,
+        .. TurnChecks.All,
         ("a spin change comes at once or evenly over its time, and ends on the target", SpinPlans),
         ("a rate the game rounded in a save is told from any other, and the one meant comes back", SavedRates),
     ];
