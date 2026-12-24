@@ -15,7 +15,7 @@ internal static class LandingRisk
 {
     /// <summary>
     /// Where the warning starts, m/s. No craft seen in the game broke below its number. Craft differ: a Scout broke at 7.7,
-    /// a ship lost parts at 9.8, probe cores broke from 9 and capsules from 12. Kittens mostly live to 23.1, but one died at about 18 and one at 21.3,
+    /// a ship lost parts at 9.8, probe cores broke from 9 and capsules from 12. Kittens mostly live to 23.1, but 3 of 29 died at about 18 and 2 of 41 at 21.3,
     /// below the number. It is luck for a while (docs/physics.md, "Pop up").
     /// </summary>
     public const double CraftMps = 7.0, KittenMps = 21.5;
