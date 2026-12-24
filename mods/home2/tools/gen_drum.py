@@ -361,7 +361,7 @@ def design_xml(d):
 
 # ---- mesh -----------------------------------------------------------------------------------------------------------
 
-MESHES = ("Home2_Shell", "Home2_Floor", "Home2_SpokeEnd", "Home2_OpenRing", "Home2_Tubes", "Home2_WeightEnd", "Home2_WeightWall",
+MESHES = ("Home2_Shell", "Home2_Floor", "Home2_Farm", "Home2_RoadLightLit", "Home2_TubeLightLit", "Home2_SpokeEnd", "Home2_OpenRing", "Home2_Tubes", "Home2_WeightEnd", "Home2_WeightWall",
           "Home2_LampEnd", "Home2_LampWall", "Home2_Shell_VM", "Home2_SpokeEnd_VM", "Home2_OpenRing_VM", "Home2_Tubes_VM", "_ColMesh_Home2_Foot")
 
 
@@ -382,20 +382,29 @@ def with_length(d, length):
     rods = [dict(rod, minM=rod["minM"] - grow, maxM=rod["maxM"] + grow) if rod["along"] == "axis"
             else dict(rod, x=rod["x"] + math.copysign(grow, rod["x"])) for rod in system["rods"]]
     cover = dict(system["cover"], minX=system["cover"]["minX"] - grow, maxX=system["cover"]["maxX"] + grow)
+    def longer(row, key="spacingM"):
+        """A row along the axis reaches as much further as whole lights fit; the cross roads stay where they are."""
+        more = math.floor(grow / row[key]) * row[key] if grow > 0 else -math.ceil(-grow / row[key]) * row[key]
+        return dict(row, firstM=row["firstM"] - more, lastM=row["lastM"] + more) if "firstM" in row else row
+    lights = dict(d["roadLights"], rows=[longer(row) for row in d["roadLights"]["rows"]])
     d = dict(d, lengthM=length, spokeSlabMinX=d["spokeSlabMinX"] - grow, spokeSlabMaxX=d["spokeSlabMaxX"] - grow,
              portOuterMountX=d["portOuterMountX"] - grow, portInnerMountX=d["portInnerMountX"] - grow,
-             counterweights=dict(system, cover=cover, rods=rods))
+             counterweights=dict(system, cover=cover, rods=rods), roadLights=lights, tubeLights=longer(d["tubeLights"]))
     d = settled(d)
     corner = math.hypot(d["floorRadiusM"] + d["shellThicknessM"], FLOOR_BOX_WIDTH / 2)
     return dict(d, boundingRadiusM=round(math.hypot(length / 2, corner) + 0.5, 1))
 
 
 def dims_text(d):
-    """JSON with one line for each rod."""
-    rods = d["counterweights"]["rods"]
-    text = json.dumps(dict(d, counterweights=dict(d["counterweights"], rods=["@%d" % i for i in range(len(rods))])), indent=2)
-    for i, rod in enumerate(rods):
-        text = text.replace('"@%d"' % i, json.dumps(rod))
+    """JSON with one line for each rod and for each group of rows of road lights."""
+    rods, rows = d["counterweights"]["rods"], d["roadLights"]["rows"]
+    short = rods + rows + [d["tubeLights"]["sizeM"]]
+    marks = iter("@%d" % i for i in range(len(short)))
+    text = json.dumps(dict(d, counterweights=dict(d["counterweights"], rods=[next(marks) for _ in rods]),
+                           roadLights=dict(d["roadLights"], rows=[next(marks) for _ in rows]),
+                           tubeLights=dict(d["tubeLights"], sizeM=next(marks))), indent=2)
+    for i, item in reversed(list(enumerate(short))):
+        text = text.replace('"@%d"' % i, json.dumps(item))
     return text + "\n"
 
 
@@ -453,10 +462,10 @@ def check(d):
     expect(set(hulls) == {m for m in MESHES if m.startswith("_Col")}, f"meshes in {HULLS.name}: {sorted(hulls)}")
     half, outer = d["lengthM"] / 2, d["floorRadiusM"] + d["shellThicknessM"]
     for name, (low, high) in bounds.items():
-        if name.startswith(("Home2_Weight", "Home2_Lamp", "Home2_Tubes")):
+        if name.startswith(("Home2_Weight", "Home2_Lamp", "Home2_Tubes", "Home2_RoadLight", "Home2_TubeLight")):
             continue
         # Along the axis to the centimetre; across it a polygon's corners may fall short of the round radius.
-        span = {"Home2_Shell": (-half + 4, half - 4), "Home2_Floor": (-half, half - RING_LENGTH), "Home2_Shell_VM": (-half, half),
+        span = {"Home2_Shell": (-half + 4, half - 4), "Home2_Floor": (-half, half - RING_LENGTH), "Home2_Farm": (-half, half - RING_LENGTH), "Home2_Shell_VM": (-half, half),
                 "Home2_OpenRing": (half - RING_LENGTH, half), "Home2_OpenRing_VM": (half - 4, half)}.get(name, (-half, d["spokeSlabMaxX"]))
         if name == "Home2_SpokeEnd":
             span = (-half, max(d["spokeSlabMaxX"], -half + 4))
