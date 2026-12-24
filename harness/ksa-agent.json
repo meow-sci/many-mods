@@ -23,7 +23,7 @@
     "path": "",
     // Written to settings.toml as system.lastVersion (a different value opens the changelog window at
     // start) and into the meta.toml of vehicle designs. Empty: read from KSA.dll.
-    "version": "v2026.12.7.6067"
+    "version": "v2026.12.16.6121"
   },
 
   // The mod loader. A pinned version with its sha256 needs no GitHub API call; "latest" asks GitHub.
@@ -91,8 +91,11 @@
         "display.antialiasing": "Disabled",
         "graphics.IVARayTracing": false,
         "graphics.vesselCascadeShadows": true,
-        "graphics.shadowMapCascadeCount": 4,
+        // With 4, KSA 6121 ends the nearest cascade at 8 m instead of 2 m: too coarse for small parts.
+        "graphics.shadowMapCascadeCount": 6,
         "graphics.cascadedShadowMapSize": 2048,
+        // Contact shadows would stay when a view turns its shadows off.
+        "graphics.screenSpaceShadowsQuality": "Off",
         "interface.frameStatistics": false,
         "interface.crewPortraitCameras": false
       },
