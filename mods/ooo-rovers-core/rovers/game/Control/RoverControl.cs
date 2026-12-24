@@ -193,13 +193,13 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             if (mine && canDrive && rover.OnWheels)
                 current = Current is { } previous && ReferenceEquals(previous.Rover, rover)
                     && previous.On == on && previous.InAir == inAir ? previous : new Controlled(rover, on, inAir);
-            // The game leaves an uncrewed rover out of comms range attitude control only: our keys then do nothing, and
-            // the HUD says so. The game's comms rule stands.
+            // The game refuses every command to an uncrewed rover without signal and leaves it only its SAS hold: our keys
+            // then do nothing, and the HUD says so. The game's comms rule stands.
             if (!rover.Vehicle.IsDisposed && DriveRules.ShowsHud(mine, rover.Layout.Core >= 0, rover.Rig != null,
                     rover.Layout.OtherControl, rover.Stood, rover.Recovery.CanReset(rover)))
             {
                 ControlAuthority authority = rover.Vehicle.Authority;
-                bool signalLost = authority is ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly;
+                bool signalLost = authority == ControlAuthority.NoSignal;
                 HudText.Blocked why = HudText.Why(power.Out, signalLost, rover.Vehicle.IsControllable,
                     rover.PowerOn && !rover.SwitchedOff, rover.OnWheels);
                 showing = Showing is { } previousShown && ReferenceEquals(previousShown.Rover, rover)
