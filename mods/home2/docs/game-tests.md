@@ -30,6 +30,7 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.approach`, `home2.undock` | For tests: a ship in front of one of the hub's ports, closing in, not turning; and letting it go |
 | `home2.sled` | A new sled at a place of the docking end, or one sent to another place, where it joins the drum; `home2.state` lists them |
 | `home2.inside`, `home2.bodies` | One body, or all, in the drum's frame: phase, slip, height, g, distance moved since a mark |
+| `home2.camera` | Where the main camera is in the drum, how far from its focus, and how far that is off the middle of the picture; `ground` switches the floor off for it |
 | `home2.trace` | A body's motion every frame for some seconds |
 | `home2.measureWarp` | Sets a time warp and measures what is reached, with the solver's own account of its steps |
 | `home2.park`, `home2.unpark` | Switches and thresholds of parking; letting go |
@@ -64,6 +65,7 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `balance-dock` | The weights take in a ship that docks and leaves. In a fresh game, so that the drum does not wobble | 25 s |
 | `dock-pictures` | Pictures only | 25 s |
 | `fly-in` | [Flying in](physics.md#flying-in) along the axis at 10x and 100x | 20 s |
+| `camera-floor` | [The camera](physics.md#the-camera-and-the-floor) low and far behind a kitten stays on the floor in every frame and comes back; it rises over the lip, and beyond the end nothing holds it; the drum as focus and Earth's terrain as before | 30 s |
 | `kitten-moves` | Running, jumping, jumping while running, and the jetpack at 0.1 rpm. Leave the game in front: held keys are dropped without focus | 65 s |
 | `balls` | [Balls](physics.md#balls): masses, coming to rest, 1,000x, one knocking another away | 35 s |
 | `pop-up` | [Pop up](physics.md#pop-up): flown against predicted | 55 s |
@@ -80,7 +82,13 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 The `rover-*` scenarios and the shot list `rovers` (each rover close up on its wheels, one driving) need `--mod home2,ooo-rovers`. Kittens lost
 with a removed rover do not come back: after about ten runs with a crew, launch the game afresh ("no free kitten on the roster").
 
+The shot list `camera` has four views without and with the floor under the camera, and one from outside.
+
 # Last run
+
+2026-12-24, KSA 2026.12.16.6121, with the camera held on the floor: `camera-floor`, `kitten-moves` and `walk` passed. The others were not run again.
+
+## The 700 m drum with counterweights
 
 2026-12-24, KSA 2026.12.16.6121, the drum of 700 m with counterweights, the same PC, up to four games side by side, `warp-matrix` alone.
 

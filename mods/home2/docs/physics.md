@@ -122,6 +122,21 @@ It also ran 14.5 m at 4.9 m/s, jumped 0.85 m and landed 4 cm aside, jumped while
 jetpack gives 0.34 m/s^2: at 2 rpm it cannot lift off. At 0.1 rpm it flew from the floor to 25 m from the axis, upright to 0.95
 (`kitten-moves`).
 
+# The camera and the floor
+
+The game keeps a camera out of terrain in one place: after a view's controller has put the camera down, `Camera.ClampCamera` asks
+`Camera.TryGetSurfaceClampPositionEcl` whether it is less than 0.5 m over the ground, and if so sets it 0.5 m over the ground straight above or below
+where it was. It does not turn it. `CameraPatch.AfterSurfaceClamp` gives that question a second answer: when a view circles something that is in a
+drum, the floor is the ground and up is towards the axis. The geometry is `src/Math/CameraGround.cs`, worked out from `DrumDims.Profile`.
+
+* **Floor and tubes**: the game's own rule. A camera asked for 40 m behind a kitten and 30 degrees under the floor is 31.6 m away and 0.5 m over it; 60 m on
+  Earth's launch pad become 52.7 (`camera-floor`). Zoom and angle stay as set, so it is back at 40 m when the angle goes up again.
+* **Lips**: higher ground, as a hill would be, with a ramp of 6 m in front so that the camera does not hop. They are read from the profile: whatever stands
+  on the floor at an end.
+* **Ignored**: hub, spokes, the counterweights' columns and feet, docked ships and anything on the axis. Beyond the drum's ends there is no ground.
+* **Only the game's rule**: the camera is never brought nearer along its line of sight. Alex wants the game's own terrain logic and no camera system of ours.
+* **Left alone**: the free, map, seat and fixed cameras, the drum itself as the focus, and a focus outside.
+
 # Rovers
 
 The rovers of Out of Alignment Rovers are solved by ooo-rovers-core, which needs to know that a floor can move

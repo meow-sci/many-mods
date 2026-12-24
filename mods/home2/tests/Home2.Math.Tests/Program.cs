@@ -43,6 +43,7 @@ internal static class Program
         .. ToyChecks.All,
         .. SledChecks.All, .. DayChecks.All, .. TurnChecks.All,
         .. BalanceChecks.All,
+        .. CameraChecks.All,
         ("a spin change comes at once or evenly over its time, and ends on the target", SpinPlans),
         ("a rate the game rounded in a save is told from any other, and the one meant comes back", SavedRates),
     ];
