@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.57.0 (2026-12-24)
+
+Changes since [`ooo-rovers-core-1.54.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.54.0...ooo-rovers-core-1.57.0).
+
+### Fixes
+
+- support KSA 2026.12.16.6121 (3a97e31)
+
 ## 1.54.0 (2026-12-24)
 
 Changes since [`ooo-rovers-core-1.51.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.51.0...ooo-rovers-core-1.54.0).
