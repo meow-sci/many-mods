@@ -200,7 +200,8 @@ internal static class SledControl
 
     private static string Name(Part sled) => sled.InstanceId.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>Gives a new drum its sleds, as soon as it can hold them: one in the middle, one waiting on each spoke.</summary>
+    /// <summary>Gives a new drum its sleds, as soon as it can hold them: one in the middle, one waiting on each spoke but the first, which
+    /// stays free to make room for the one in the middle.</summary>
     public static void Equip(Vehicle drum) => Bare.Add(drum);
 
     private static void EquipNew()
@@ -210,8 +211,7 @@ internal static class SledControl
             if (!drum.IsDisposed && (InsideSpawner.Worker(drum).Bubble == null || !DrumIndex.TryGet(drum, out _))) continue;
             Bare.Remove(drum);
             if (drum.IsDisposed) continue;
-            foreach (SledPlace place in Mod.Dims!.Sleds.Places)
-                if (place.IsHub || place.Id.EndsWith("near", StringComparison.Ordinal)) Add(drum, place, lockIt: true);
+            foreach (string place in (string[])["hub", "2-near", "3-near", "4-near"]) Add(drum, Mod.Dims!.Sleds.Place(place), lockIt: true);
         }
     }
 
@@ -227,7 +227,8 @@ internal static class SledControl
         Vehicle craft = InsideSpawner.Spawn(drum, new SpawnItem("sled", "Sled", SpawnKind.Design, Path.Combine(Mod.Folder, DesignFile), new Vec3(1, 0, 0)),
             new SpawnAnchor("sled", "Sled", -Mod.Dims.SpokeOuterX - 2.0, place.RadiusM, place.AngleDeg, Corotate: true), keepClear: false);
         Part sled = SledOf(craft) ?? throw new InvalidOperationException($"the sled's design holds no {system.PartId}");
-        var state = new State { Path = SledPath.Standing(place.Pose), Target = place, LockThere = lockIt };
+        // A moment for the bubble's thread to put it there.
+        var state = new State { Path = SledPath.Standing(place.Pose, Universe.GetElapsedSeconds() + 0.1), Target = place, LockThere = lockIt };
         States.Add(sled, state);
         Hold(craft, sled, state);
         return craft;

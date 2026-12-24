@@ -5,14 +5,13 @@ using static Home2.Tests.Program;
 
 namespace Home2.Tests;
 
-/// <summary>The elevators' cabins and how riders change from one floor to the other.</summary>
+/// <summary>The elevators' cabins, their ladders and the deck.</summary>
 internal static class ElevatorChecks
 {
     public static readonly (string Name, Action Run)[] All =
     [
         ("a place in a cabin and in the drum are the same place", RoundTrip),
-        ("a rider stands on the floor below and on the deck above, as deep in the cabin", TurnsOver),
-        ("a rider found on the deck goes down to where it would have stood", FoundAbove),
+        ("who holds on to a ladder is in the cabin, and it moves no faster than the game's grip", Holds),
         ("two cabins at each spoke, one on each side", Cabins),
         ("boots hold on the spokes and the hub, not beside them", Deck),
     ];
@@ -25,28 +24,18 @@ internal static class ElevatorChecks
         Near(DrumFrame.ToCylindrical(new CabinPoint(1, 0, 0).InDrum(Dims, 15, 224)).Radius, 224, 1e-9);
     }
 
-    private static void TurnsOver()
+    private static void Holds()
     {
         ElevatorSystem e = Dims.Elevators;
-        Near(ElevatorRide.Turned(e, Dims.FloorRadiusM), 0, 0);
-        Near(ElevatorRide.Turned(e, e.TopRadiusM), 1, 0);
-        CabinPoint top = ElevatorRide.Shift(new CabinPoint(1.5, 0.5, 8), 1);
-        Near(top.Out, 0.5, 1e-9); Near(top.In, 1.5, 1e-9); Near(top.Along, 8, 0);
-        for (double t = 0; t <= 1; t += 0.05)
-        {
-            CabinPoint at = ElevatorRide.Shift(new CabinPoint(1.5, 0.5, 8), t);
-            True(at.Out > 0.49 && at.In > 0.49);
-        }
-    }
-
-    private static void FoundAbove()
-    {
-        var stood = new CabinPoint(1.5, 0.5, 8);
-        foreach (double t in new[] { 0, 0.3, 0.7, 1.0 })
-        {
-            CabinPoint back = ElevatorRide.Unshift(ElevatorRide.Shift(stood, t), t);
-            Near(back.Out, 1.5, 1e-9); Near(back.In, 0.5, 1e-9);
-        }
+        for (int i = 0; i < CabinLadders.PerCabin; i++)
+            foreach (int side in new[] { -1, 1 })
+            {
+                CabinPoint foot = CabinLadders.Foot(e, i, side);
+                True(CabinLadders.IsInside(e, foot with { In = 0.5, Along = foot.Along + side * 0.65 }, side));
+            }
+        Near(CabinLadders.RungAt(0.4), 0, 1e-9); Near(CabinLadders.RungAt(1.0), 2, 1e-9); Near(CabinLadders.RungAt(0.1), 0, 0);
+        // The game holds a kitten to a moving rung at 5 m/s at most: half a cosine is pi/2 times the mean at its fastest.
+        True(e.SpeedMps * Math.PI / 2.0 < 5.0);
     }
 
     private static void Cabins()
@@ -54,8 +43,8 @@ internal static class ElevatorChecks
         ElevatorCabin[] all = ElevatorCabin.All(Dims);
         Equal(all.Length, 8);
         Equal(all.Select(c => c.Name).Distinct().Count(), 8);
-        True(all.All(c => ElevatorRide.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, c.Side * 8), c.Side)));
-        True(!ElevatorRide.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, 8), -1));
+        True(all.All(c => CabinLadders.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, c.Side * 8), c.Side)));
+        True(!CabinLadders.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, 8), -1));
     }
 
     private static void Deck()

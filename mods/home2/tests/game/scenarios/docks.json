@@ -1,0 +1,318 @@
+{
+  "name": "docks",
+  "description": "A drum with four sleds: the one on spoke 2 is asked to the hub, so the one there makes room on its own and the turntable turns. About 2 minutes of simulated time.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "params": {
+        "sleds": true
+      },
+      "save": "launch"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 8
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "a"
+    },
+    {
+      "log": "launched with sleds: table ${a.drums[0].tableDeg} orders ${a.drums[0].sledOrders} problem ${a.drums[0].sledProblem} sleds ${a.drums[0].sleds} rpm ${a.drums[0].rpm} nutation ${a.drums[0].nutationDeg} faults ${a.faults} ${a.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[0].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[1].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[2].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[3].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[0].lockErrorDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[1].lockErrorDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[2].lockErrorDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].sleds[3].lockErrorDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "call": "home2.sled",
+      "params": {
+        "id": "${a.drums[0].sleds[1].id}",
+        "to": "hub"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "b"
+    },
+    {
+      "log": "ordered to the hub: table ${b.drums[0].tableDeg} orders ${b.drums[0].sledOrders} problem ${b.drums[0].sledProblem} sleds ${b.drums[0].sleds} rpm ${b.drums[0].rpm} nutation ${b.drums[0].nutationDeg} faults ${b.faults} ${b.lastFault}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 20
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c0"
+    },
+    {
+      "log": "after 22 s: table ${c0.drums[0].tableDeg} orders ${c0.drums[0].sledOrders} problem ${c0.drums[0].sledProblem} sleds ${c0.drums[0].sleds} rpm ${c0.drums[0].rpm} nutation ${c0.drums[0].nutationDeg} faults ${c0.faults} ${c0.lastFault}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 20
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c1"
+    },
+    {
+      "log": "after 42 s: table ${c1.drums[0].tableDeg} orders ${c1.drums[0].sledOrders} problem ${c1.drums[0].sledProblem} sleds ${c1.drums[0].sleds} rpm ${c1.drums[0].rpm} nutation ${c1.drums[0].nutationDeg} faults ${c1.faults} ${c1.lastFault}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 20
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c2"
+    },
+    {
+      "log": "after 62 s: table ${c2.drums[0].tableDeg} orders ${c2.drums[0].sledOrders} problem ${c2.drums[0].sledProblem} sleds ${c2.drums[0].sleds} rpm ${c2.drums[0].rpm} nutation ${c2.drums[0].nutationDeg} faults ${c2.faults} ${c2.lastFault}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 20
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c3"
+    },
+    {
+      "log": "after 82 s: table ${c3.drums[0].tableDeg} orders ${c3.drums[0].sledOrders} problem ${c3.drums[0].sledProblem} sleds ${c3.drums[0].sleds} rpm ${c3.drums[0].rpm} nutation ${c3.drums[0].nutationDeg} faults ${c3.faults} ${c3.lastFault}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 20
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c4"
+    },
+    {
+      "log": "after 102 s: table ${c4.drums[0].tableDeg} orders ${c4.drums[0].sledOrders} problem ${c4.drums[0].sledProblem} sleds ${c4.drums[0].sleds} rpm ${c4.drums[0].rpm} nutation ${c4.drums[0].nutationDeg} faults ${c4.faults} ${c4.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sledProblem",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sledOrders",
+        "equals": []
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.faults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[0].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[1].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[2].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[3].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[0].lockErrorDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[1].lockErrorDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[2].lockErrorDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[3].lockErrorDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[0].lockErrorM",
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[1].lockErrorM",
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[2].lockErrorM",
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "c4.drums[0].sleds[3].lockErrorM",
+        "max": 0.1
+      }
+    }
+  ]
+}

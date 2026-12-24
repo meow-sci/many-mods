@@ -1,0 +1,685 @@
+{
+  "name": "deck",
+  "description": "Kittens on the outside of the docking end: they stand up on their boots, walk, jump and come back, on the hub and on a spoke. Under a minute of simulated time.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "params": {},
+      "save": "launch"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "deck-hub",
+        "control": true
+      },
+      "save": "k"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "h0"
+    },
+    {
+      "log": "deck-hub 0.5 s: x ${h0.x} r ${h0.radius} angle ${h0.angleDeg} phase ${h0.phase} ${h0.reason} slip ${h0.slip} mode ${h0.mode} energy ${h0.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "h0",
+      "warmFrames": 6
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "h1"
+    },
+    {
+      "log": "deck-hub 1.5 s: x ${h1.x} r ${h1.radius} angle ${h1.angleDeg} phase ${h1.phase} ${h1.reason} slip ${h1.slip} mode ${h1.mode} energy ${h1.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "h1",
+      "warmFrames": 6
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "h2"
+    },
+    {
+      "log": "deck-hub 3.5 s: x ${h2.x} r ${h2.radius} angle ${h2.angleDeg} phase ${h2.phase} ${h2.reason} slip ${h2.slip} mode ${h2.mode} energy ${h2.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "h2",
+      "warmFrames": 6
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "h3"
+    },
+    {
+      "log": "deck-hub 7.5 s: x ${h3.x} r ${h3.radius} angle ${h3.angleDeg} phase ${h3.phase} ${h3.reason} slip ${h3.slip} mode ${h3.mode} energy ${h3.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "h3",
+      "warmFrames": 6
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "hw"
+    },
+    {
+      "log": "walking: x ${hw.x} r ${hw.radius} angle ${hw.angleDeg} phase ${hw.phase} ${hw.reason} slip ${hw.slip} mode ${hw.mode} energy ${hw.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "hw",
+      "warmFrames": 6
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "hs"
+    },
+    {
+      "log": "stopped: x ${hs.x} r ${hs.radius} angle ${hs.angleDeg} phase ${hs.phase} ${hs.reason} slip ${hs.slip} mode ${hs.mode} energy ${hs.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "hs",
+      "warmFrames": 6
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateUp",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.25
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateUp",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "hj"
+    },
+    {
+      "log": "jumped: x ${hj.x} r ${hj.radius} angle ${hj.angleDeg} phase ${hj.phase} ${hj.reason} slip ${hj.slip} mode ${hj.mode} energy ${hj.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "hj",
+      "warmFrames": 6
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "hl"
+    },
+    {
+      "log": "landed: x ${hl.x} r ${hl.radius} angle ${hl.angleDeg} phase ${hl.phase} ${hl.reason} slip ${hl.slip} mode ${hl.mode} energy ${hl.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "hl",
+      "warmFrames": 6
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "deck-spoke",
+        "control": true
+      },
+      "save": "k"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s0"
+    },
+    {
+      "log": "deck-spoke 0.5 s: x ${s0.x} r ${s0.radius} angle ${s0.angleDeg} phase ${s0.phase} ${s0.reason} slip ${s0.slip} mode ${s0.mode} energy ${s0.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "s0",
+      "warmFrames": 6
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s1"
+    },
+    {
+      "log": "deck-spoke 1.5 s: x ${s1.x} r ${s1.radius} angle ${s1.angleDeg} phase ${s1.phase} ${s1.reason} slip ${s1.slip} mode ${s1.mode} energy ${s1.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "s1",
+      "warmFrames": 6
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s2"
+    },
+    {
+      "log": "deck-spoke 3.5 s: x ${s2.x} r ${s2.radius} angle ${s2.angleDeg} phase ${s2.phase} ${s2.reason} slip ${s2.slip} mode ${s2.mode} energy ${s2.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "s2",
+      "warmFrames": 6
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s3"
+    },
+    {
+      "log": "deck-spoke 7.5 s: x ${s3.x} r ${s3.radius} angle ${s3.angleDeg} phase ${s3.phase} ${s3.reason} slip ${s3.slip} mode ${s3.mode} energy ${s3.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "s3",
+      "warmFrames": 6
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "sw"
+    },
+    {
+      "log": "walking: x ${sw.x} r ${sw.radius} angle ${sw.angleDeg} phase ${sw.phase} ${sw.reason} slip ${sw.slip} mode ${sw.mode} energy ${sw.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "sw",
+      "warmFrames": 6
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "ss"
+    },
+    {
+      "log": "stopped: x ${ss.x} r ${ss.radius} angle ${ss.angleDeg} phase ${ss.phase} ${ss.reason} slip ${ss.slip} mode ${ss.mode} energy ${ss.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "ss",
+      "warmFrames": 6
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateUp",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.25
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateUp",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "sj"
+    },
+    {
+      "log": "jumped: x ${sj.x} r ${sj.radius} angle ${sj.angleDeg} phase ${sj.phase} ${sj.reason} slip ${sj.slip} mode ${sj.mode} energy ${sj.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "sj",
+      "warmFrames": 6
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "sl"
+    },
+    {
+      "log": "landed: x ${sl.x} r ${sl.radius} angle ${sl.angleDeg} phase ${sl.phase} ${sl.reason} slip ${sl.slip} mode ${sl.mode} energy ${sl.energy}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "shot": "sl",
+      "warmFrames": 6
+    },
+    {
+      "call": "home2.state",
+      "save": "w"
+    },
+    {
+      "log": "faults ${w.faults} ${w.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "w.faults",
+        "equals": 0
+      }
+    }
+  ]
+}

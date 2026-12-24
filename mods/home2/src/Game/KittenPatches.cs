@@ -45,6 +45,9 @@ internal static class KittenPatches
     /// <summary>What magnetic boots pull a kitten to the deck with over the drum's end, m/s^2. They also hold it against the spin.</summary>
     private const double BootPull = 5.0;
 
+    /// <summary>And up to this far from it, m.</summary>
+    private const double BootReachM = 3.0;
+
     /// <summary>A kitten seen from the drum it is in. Vectors are in the physics frame.</summary>
     /// <param name="Slip">Its velocity against the floor.</param>
     /// <param name="Gravity">What presses it to what is under it, m/s^2.</param>
@@ -52,7 +55,7 @@ internal static class KittenPatches
     /// <param name="Boots">What its boots do to it, m/s^2: nothing on the drum's floor.</param>
     private readonly record struct Seen(double3 Up, double3 Slip, doubleQuat Body2Phys, double3 Turning, double Gravity, bool Stands, double3 Boots);
 
-    /// <summary>False for a kitten that is not low over a drum's floor or deck and in no elevator, or on a ladder.</summary>
+    /// <summary>False for a kitten that is not low over a drum's floor or deck, or on a ladder.</summary>
     private static bool TrySee(VehicleUpdateState kitten, ConstraintSim? sim, out Seen seen)
     {
         seen = default;
@@ -67,22 +70,18 @@ internal static class KittenPatches
         Vec3 inDrum = (inBody - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
         double radius = DrumFrame.ToCylindrical(inDrum).Radius;
         double height = dims.FloorRadiusM - radius;
-        if (parked && ElevatorControl.RiderOf(kitten) is { } rider)
-        {
-            double3 upright = ElevatorControl.UpOf(rider, bubble.SimStep.NextTime.Seconds()).ToDouble3().Transform(info.Drum2Body).Transform(d.Body2Phys);
-            seen = new Seen(upright, double3.Zero, doubleQuat.Concatenate(entry!.Body2Drum, d.Body2Phys), d.AngularVelocityPhys, BootPull, true, double3.Zero);
-            return true;
-        }
         if (FloorStand.IsOverDeck(dims, inDrum, out double overDeck))
         {
             double3 away = new double3(Math.Sign(inDrum.X), 0, 0).Transform(info.Drum2Body).Transform(d.Body2Phys);
             double3 gliding = parked ? double3.Zero : kitten.Kinematic.VelocityPhys - d.VelocityPhys - double3.Cross(d.AngularVelocityPhys, from);
             // On a sled it stands a little higher.
             bool close = overDeck <= kitten.GetReadOnlyProps().BoundingSphereRadiusBody + FloorStand.ReachM + dims.Sleds.LiftM && double3.Dot(gliding, away) < 1.0;
+            // After a jump or a ladder the boots bring it back; the jetpack beats them.
+            bool pulled = close || overDeck < BootReachM && kitten.LocomotionState.Mode != LocomotionMode.Mmu;
             double3 centre = info.CentreBody.Transform(d.Body2Phys);
             double3 inward = double3.Cross(d.AngularVelocityPhys, double3.Cross(d.AngularVelocityPhys, from - centre));
             seen = new Seen(away, gliding, parked ? doubleQuat.Concatenate(entry!.Body2Drum, d.Body2Phys) : kitten.Kinematic.Body2Phys, d.AngularVelocityPhys,
-                BootPull, close && (parked || IsPushed(kitten, sim)), close ? inward - BootPull * away : double3.Zero);
+                BootPull, close && (parked || IsPushed(kitten, sim)), pulled ? inward - BootPull * away : double3.Zero);
             return true;
         }
         if (!(height > 0.0 && height < NearFloorM) || Math.Abs(inDrum.X) > dims.LengthM / 2.0) return false;

@@ -38,39 +38,22 @@ internal readonly record struct CabinPoint(double Out, double In, double Along)
     }
 }
 
-/// <summary>
-/// How riders are taken along. At the drum's floor "down" is away from the axis; on the deck, where the boots hold them, it is into the
-/// drum's end. So on the last metres to the hub a rider is turned over from the one floor of the cabin to the other.
-/// </summary>
-internal static class ElevatorRide
+/// <summary>The ladders on a cabin's wall to the spoke: who rides along holds on to one.</summary>
+internal static class CabinLadders
 {
-    /// <summary>The cabin turns its riders over this much of its way before the top, m.</summary>
-    private const double TurnOverM = 12.0;
+    public const int PerCabin = 3;
 
-    /// <summary>0 on the floor square to the radius, 1 on the one level with the deck.</summary>
-    public static double Turned(ElevatorSystem system, double cornerM)
-    {
-        double share = Math.Clamp((system.TopRadiusM + TurnOverM - cornerM) / TurnOverM, 0.0, 1.0);
-        return share * share * (3.0 - 2.0 * share);
-    }
+    /// <summary>From the cabin's wall to the rungs, m, and from the cabin's floor to the lowest one and between two (assets/Home2.xml).</summary>
+    private const double FirstRungM = 0.4, RungM = 0.3;
 
-    /// <summary>Where one that stands at a place on the first floor is when it has been turned this far: as deep on the other as it was on this.</summary>
-    public static CabinPoint Shift(CabinPoint standing, double turned)
-    {
-        double from = Math.Atan2(standing.In, standing.Out), to = Math.PI / 2.0 - from, far = Math.Sqrt(standing.In * standing.In + standing.Out * standing.Out);
-        double at = from + turned * (to - from);
-        return standing with { Out = far * Math.Cos(at), In = far * Math.Sin(at) };
-    }
+    /// <summary>A little off the wall's edge at the drum's end, then side by side, m.</summary>
+    private const double FirstOutM = 0.5, ApartM = 0.75;
 
-    /// <summary>The other way round: where it stands on the first floor when it was found at a place, turned this far.</summary>
-    public static CabinPoint Unshift(CabinPoint found, double turned)
-    {
-        double at = Math.Atan2(found.In, found.Out), far = Math.Sqrt(found.In * found.In + found.Out * found.Out);
-        // at = from + turned (pi/2 - 2 from); halfway over every place comes to lie on the diagonal.
-        double left = 1.0 - 2.0 * turned;
-        double from = Math.Abs(left) < 1e-3 ? Math.PI / 4.0 : Math.Clamp((at - turned * Math.PI / 2.0) / left, 0.0, Math.PI / 2.0);
-        return found with { Out = far * Math.Cos(from), In = far * Math.Sin(from) };
-    }
+    /// <summary>The foot of a ladder on its wall.</summary>
+    public static CabinPoint Foot(ElevatorSystem system, int ladder, int side) => new(FirstOutM + ladder * ApartM, 0.0, side * system.NearM);
+
+    /// <summary>The place on a ladder beside someone whose middle is this high over the floor, counted in rungs.</summary>
+    public static double RungAt(double heightM) => Math.Max((heightM - FirstRungM) / RungM, 0.0);
 
     /// <summary>Whether a body's middle is in the cabin.</summary>
     public static bool IsInside(ElevatorSystem system, CabinPoint at, int side)

@@ -7,7 +7,6 @@
 
   <!-- The mesh comes from tools/blender_drum.py, the textures from art/textures.py (art/build.sh). -->
   <MeshAtlas Id="Home2_Atlas" Path="Meshes/Home2.glb" />
-  <MeshAtlas Id="Home2_CollisionAtlas" Path="Meshes/Home2_Collision.glb" HostOnly="true" />
 
   <Texture Id="Home2_Hull_Diffuse" Path="Textures/Hull_Diffuse.png" Category="Vessel" />
   <Texture Id="Home2_Hull_Normal" Path="Textures/Hull_Normal.png" Category="Vessel" />
@@ -72,7 +71,7 @@
     <Emissive Ref="Home2_RoadLight_Emissive" />
   </PbrMaterial>
 
-  <!-- One lit lamp of the row along a tube (home2-dims.json: tubeLights): red paint under a weak glow, as the game's glow is white. -->
+  <!-- One lit lamp of the row along a tube (home2-dims.json: tubeLights): bright red paint that does not glow, as the game's glow is white; the code puts a red light over it. -->
   <Texture Id="Home2_TubeLight_Diffuse" Path="Textures/TubeLight_Diffuse.png" Category="Vessel" />
   <Texture Id="Home2_TubeLight_Normal" Path="Textures/TubeLight_Normal.png" Category="Vessel" />
   <Texture Id="Home2_TubeLight_ORM" Path="Textures/TubeLight_ORM.png" Category="Vessel" />
@@ -82,6 +81,18 @@
     <Normal Ref="Home2_TubeLight_Normal" />
     <AoRoughMetal Ref="Home2_TubeLight_ORM" />
     <Emissive Ref="Home2_TubeLight_Emissive" />
+  </PbrMaterial>
+
+  <!-- A piece of the light bar on the spine: warm white, all of it glows. -->
+  <Texture Id="Home2_Strip_Diffuse" Path="Textures/Strip_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Strip_Normal" Path="Textures/Strip_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Strip_ORM" Path="Textures/Strip_ORM.png" Category="Vessel" />
+  <Texture Id="Home2_Strip_Emissive" Path="Textures/Strip_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Strip">
+    <Diffuse Ref="Home2_Strip_Diffuse" />
+    <Normal Ref="Home2_Strip_Normal" />
+    <AoRoughMetal Ref="Home2_Strip_ORM" />
+    <Emissive Ref="Home2_Strip_Emissive" />
   </PbrMaterial>
 
   <SubPart Id="Home2_Subpart_Shell">
@@ -493,14 +504,72 @@
     </Components>
   </SubPart>
 
-  <SubPart Id="Home2_Subpart_Cabin">
+  <SubPart Id="Home2_Subpart_CabinA">
     <Components>
-      <PartModel Key="Home2_Subpart_Cabin_Model">
-        <Mesh Ref="Home2_Cabin" />
+      <PartModel Key="Home2_Subpart_CabinA_Model">
+        <Mesh Ref="Home2_CabinA" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
+  </SubPart>
+
+  <SubPart Id="Home2_Subpart_CabinB">
+    <Components>
+      <PartModel Key="Home2_Subpart_CabinB_Model">
+        <Mesh Ref="Home2_CabinB" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+
+  <!-- In the elevators. The game's kittens climb and hold on to it by themselves (CabinLadders in src/Math/Elevators.cs has the rungs too). -->
+  <SubPart Id="Home2_Subpart_Ladder">
+    <Components>
+      <PartModel Key="Home2_Subpart_Ladder_Model">
+        <Mesh Ref="Home2_Ladder" />
+        <Material Ref="Home2_Structure" />
+      </PartModel>
+    </Components>
+    <Grabs>
+      <Grab Key="rung1">
+        <Position X="0" Y="0.4" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+      <Grab Key="rung2">
+        <Position X="0" Y="0.7" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+      <Grab Key="rung3">
+        <Position X="0" Y="1.0" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+      <Grab Key="rung4">
+        <Position X="0" Y="1.3" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+      <Grab Key="rung5">
+        <Position X="0" Y="1.6" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+      <Grab Key="rung6">
+        <Position X="0" Y="1.9" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+      <Grab Key="rung7">
+        <Position X="0" Y="2.2" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+      <Grab Key="rung8">
+        <Position X="0" Y="2.5" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+      <Grab Key="rung9">
+        <Position X="0" Y="2.8" Z="0.15" />
+        <Normal X="0" Y="0" Z="1" />
+      </Grab>
+    </Grabs>
   </SubPart>
 
   <SubPart Id="Home2_Subpart_Head">
@@ -516,7 +585,7 @@
     <Components>
       <PartModel Key="Home2_Subpart_Strip_Model">
         <Mesh Ref="Home2_Strip" />
-        <Material Ref="Home2_Lamp" />
+        <Material Ref="Home2_Strip" />
       </PartModel>
     </Components>
   </SubPart>
@@ -575,14 +644,38 @@
       <SubPart Key="Lamp-trim-3" Ref="Home2_Subpart_LampWall"><Transform><Position X="0" Y="-216.850348" Z="-58.104876" /><Rotation X="3.403392041" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Lamp-trim-4" Ref="Home2_Subpart_LampWall"><Transform><Position X="0" Y="58.104876" Z="-216.850348" /><Rotation X="4.974188368" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Turntable" Ref="Home2_Subpart_Turntable"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-0" Ref="Home2_Subpart_Cabin"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-1" Ref="Home2_Subpart_Cabin"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-2" Ref="Home2_Subpart_Cabin"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-3" Ref="Home2_Subpart_Cabin"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-4" Ref="Home2_Subpart_Cabin"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-5" Ref="Home2_Subpart_Cabin"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-6" Ref="Home2_Subpart_Cabin"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-7" Ref="Home2_Subpart_Cabin"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-0" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-1" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-2" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-3" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-4" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-5" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-6" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-7" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-0" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-1" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-2" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-3" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-4" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-5" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-6" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-7" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-8" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-9" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-10" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-11" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-12" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-13" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-14" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-15" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-16" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-17" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-18" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-19" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-20" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-21" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-22" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Ladder-23" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Head-0" Ref="Home2_Subpart_Head"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Head-1" Ref="Home2_Subpart_Head"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Head-2" Ref="Home2_Subpart_Head"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
@@ -726,18 +819,18 @@
       <!-- Index 0: the fixed port of end B, facing out along +X. -->
       <Connector Key="PortB"><Transform><Position X="345" Y="0" Z="0" /></Transform></Connector>
       <!-- Where the docking sleds lock into end A, facing out along -X. On the turntable one for each spoke. -->
-      <Connector Key="Hub15"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Hub105"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Hub195"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Hub285"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled1Near"><Transform><Position X="-345" Y="57.95555" Z="15.529143" /><Rotation X="0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled1Far"><Transform><Position X="-345" Y="106.251841" Z="28.470095" /><Rotation X="0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled2Near"><Transform><Position X="-345" Y="-15.529143" Z="57.95555" /><Rotation X="1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled2Far"><Transform><Position X="-345" Y="-28.470095" Z="106.251841" /><Rotation X="1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled3Near"><Transform><Position X="-345" Y="-57.95555" Z="-15.529143" /><Rotation X="3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled3Far"><Transform><Position X="-345" Y="-106.251841" Z="-28.470095" /><Rotation X="3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled4Near"><Transform><Position X="-345" Y="15.529143" Z="-57.95555" /><Rotation X="4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled4Far"><Transform><Position X="-345" Y="28.470095" Z="-106.251841" /><Rotation X="4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Hub15"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Hub105"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Hub195"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Hub285"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled1Near"><Transform><Position X="-345" Y="57.95555" Z="15.529143" /><Rotation X="-0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled1Far"><Transform><Position X="-345" Y="106.251841" Z="28.470095" /><Rotation X="-0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled2Near"><Transform><Position X="-345" Y="-15.529143" Z="57.95555" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled2Far"><Transform><Position X="-345" Y="-28.470095" Z="106.251841" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled3Near"><Transform><Position X="-345" Y="-57.95555" Z="-15.529143" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled3Far"><Transform><Position X="-345" Y="-106.251841" Z="-28.470095" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled4Near"><Transform><Position X="-345" Y="15.529143" Z="-57.95555" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled4Far"><Transform><Position X="-345" Y="28.470095" Z="-106.251841" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
       <!-- /gen:Connectors -->
     </Connectors>
     <InertMasses>

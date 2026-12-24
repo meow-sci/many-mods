@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parent.parent
 DIMS = ROOT / "assets" / "home2-dims.json"
 XML = ROOT / "assets" / "Home2.xml"
 GLB = ROOT / "assets" / "Meshes" / "Home2.glb"
-HULLS = GLB.with_name("Home2_Collision.glb")   # HostOnly: the game drops _Col... meshes from an atlas it draws from
 DESIGN = ROOT / "tests" / "game" / "vehicles" / "home2-drum" / "vehicle.xml"
 SLED = ROOT / "tests" / "game" / "vehicles" / "home2-sled" / "vehicle.xml"
 
@@ -212,10 +211,10 @@ def shown(d):
     lights, strip = d["spotlights"], d["sunStrip"]
     heads = 2 * (round((lights["lastM"] - lights["firstM"]) / lights["spacingM"]) + 1)
     yield "Turntable", "Turntable"
-    for kind, count in (("Cabin", 2 * d["spokeCount"]), ("Head", heads), ("Strip", strip["pieces"]),
+    for kind, count in (("Cabin", 2 * d["spokeCount"]), ("Ladder", 3 * 2 * d["spokeCount"]), ("Head", heads), ("Strip", strip["pieces"]),
                         ("RoadLight", d["litRoadLights"]), ("TubeLight", 5 * sum(rod["along"] == "axis" for rod in d["counterweights"]["rods"]))):
         for i in range(count):
-            yield kind, f"{kind}-{i}"
+            yield kind + ("AB"[i % 2] if kind == "Cabin" else ""), f"{kind}-{i}"
 
 
 def moving_xml(d):
@@ -291,11 +290,11 @@ def port_xml(d, first_id, x, facing):
 
 
 def sled_connector(d, place, hub_angle=None):
-    """Where a sled locks into the end: turned to face out, then round the axis. SledPlace.ConnectorAt in src/Math/SledTrack.cs has the names."""
+    """Where a sled locks into the end: turned to face out and round the axis (the game turns about X first, so the other way). SledPlace.ConnectorAt in src/Math/SledTrack.cs has the names."""
     angle = place["angleDeg"] if hub_angle is None else hub_angle
     turn, key = math.radians(angle), place["connector"] + ("" if hub_angle is None else str(round(angle)))
     return (f'<Connector Key="{key}"><Transform><Position X="{num(-d["spokeOuterX"])}" Y="{num(place["radiusM"] * math.cos(turn))}" '
-            f'Z="{num(place["radiusM"] * math.sin(turn))}" /><Rotation X="{num(turn, 9)}" Y="0" Z="3.141592654" /></Transform></Connector>')
+            f'Z="{num(place["radiusM"] * math.sin(turn))}" /><Rotation X="{num(-turn, 9)}" Y="0" Z="3.141592654" /></Transform></Connector>')
 
 
 def sled_design_xml(d):
@@ -338,7 +337,7 @@ def design_xml(d):
 # ---- mesh -----------------------------------------------------------------------------------------------------------
 
 MESHES = ("Home2_Shell", "Home2_Floor", "Home2_Farm", "Home2_EndA", "Home2_EndB", "Home2_Spine", "Home2_Tubes",
-          "Home2_Turntable", "Home2_Cabin", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
+          "Home2_Turntable", "Home2_CabinA", "Home2_CabinB", "Home2_Ladder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
           "Home2_WeightEnd", "Home2_WeightWall", "Home2_LampEnd", "Home2_LampWall",
           "Home2_Shell_VM", "Home2_EndA_VM", "Home2_EndB_VM", "Home2_Spine_VM", "Home2_Tubes_VM")
 
@@ -434,13 +433,15 @@ def check(d):
     expect(abs(axial - d["ixxPerKg"]) <= 0.05, f"axial inertia {axial} against {d['ixxPerKg']}")
     expect(abs(transverse - d["iyyPerKg"]) <= 0.05, f"transverse inertia {transverse} against {d['iyyPerKg']}")
     expect(d["iyyPerKg"] == d["izzPerKg"], "both transverse moments are one number")
-    bounds, hulls = mesh_bounds(GLB), mesh_bounds(HULLS)
-    expect(set(bounds) == {m for m in MESHES if not m.startswith("_Col")}, f"meshes in {GLB.name}: {sorted(bounds)}")
-    expect(set(hulls) == {m for m in MESHES if m.startswith("_Col")}, f"meshes in {HULLS.name}: {sorted(hulls)}")
+    bounds = mesh_bounds(GLB)
+    expect(set(bounds) == set(MESHES), f"meshes in {GLB.name}: {sorted(bounds)}")
+    # The farmland ends where the roads do: at the apron of deck plates, the next 10 m after the last road light.
+    last = max(row["lastM"] + row["spacingM"] / 2 for row in d["roadLights"]["rows"] if row["along"] == "axis")
+    apron = 10 * math.ceil(last / 10)
     half, outer = d["lengthM"] / 2, d["floorRadiusM"] + d["shellThicknessM"]
     for name, (low, high) in bounds.items():
         # Along the axis to the centimetre; across it a polygon's corners may fall short of the round radius.
-        span = {"Home2_Shell": (-half + 4, half - 4), "Home2_Floor": (-half, half), "Home2_Farm": (-half, half), "Home2_Shell_VM": (-half, half)}.get(name)
+        span = {"Home2_Shell": (-half + 4, half - 4), "Home2_Floor": (-half, half), "Home2_Farm": (-apron, apron), "Home2_Shell_VM": (-half, half)}.get(name)
         if span is None:
             continue
         expect(abs(low[0] - span[0]) < 0.01 and abs(high[0] - span[1]) < 0.01, f"{name}: x {low[0]} to {high[0]}, not {span}")

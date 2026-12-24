@@ -110,16 +110,14 @@ internal static class ParkPatches
             ParkEntry entry = park.Entries[body];
             bool letGo = ParkRegistry.TakeUnpark(body.ReadOnlyVehicle) || letAllGo;
             double energy = entry.Energy;
-            HeldSled? sled = SledControl.HeldBy(body);
-            Rider? rider = sled == null ? ElevatorControl.RiderOf(body) : null;
-            if (sled != null || rider != null)
+            ElevatorControl.Carry(body, info!, time, bubble.SimStep.NextTime.Seconds());
+            if (SledControl.HeldBy(body) is { } held)
             {
                 RestState was = entry.Rest;
                 entry.IsHeld = true;
                 if (!entry.IsParked) entry.Rest = new RestState(ParkPhase.Parked, time, ParkReason.None);
                 Freeze(entry, drum, info!);
-                if (sled != null) SledControl.Place(entry, sled, info!, time);
-                else ElevatorControl.Place(entry, rider!, info!, time);
+                SledControl.Place(entry, held, info!, time);
                 Carry(entry, bubble, park, drum);
                 ParkRegistry.Publish(body, was, entry.Rest, energy);
                 continue;

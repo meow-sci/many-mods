@@ -700,7 +700,7 @@ def cabin(spoke):
         for height in (.55, 1.1):
             b.box(run * (long - .06) + up * height, (across, run, up), (half, .04, .04), 'accent', skip={(0, -1), (0, 1)})
     # The wall: both its faces and its two free edges.
-    thick = .1
+    thick = .03                                                         # thin: the ladders' feet stand on the plane Z = -2 or 2
     corners = [(0, 0), (deep, 0), (deep, high), (0, high)]
     for z, normal in ((-half + thick, across), (-half, -across)):
         b.face([-AXIS * s + OUTWARDS * t + across * z for s, t in corners], 'plate', [(s, t) for s, t in corners], normal)
@@ -1050,8 +1050,8 @@ def shown():
             place = move(radial(angle) * corner + radial(angle + math.pi / 2) * side * half + AXIS * -OUT_X) @ turn(angle + math.pi)
             out['Home2_CabinA' if side < 0 else 'Home2_CabinB'].append(place)
             for i in range(3):
-                # On the wall's inner face, the rungs towards the open side.
-                wall = Vector((0, side * (ELEV['farM'] - ELEV['nearM']) / 2 - side * .1, -.55 - .7 * i))
+                # As CabinLadders.Foot in src/Math/Elevators.cs: on the wall, the rungs towards the open side.
+                wall = Vector((0, side * (ELEV['farM'] - ELEV['nearM']) / 2, -.5 - .75 * i))
                 out['Home2_Ladder'].append(place @ move(wall) @ Matrix.Rotation(math.pi / 2 * (side + 1), 4, 'X'))
     for x, angle in head_places():
         out['Home2_Head'].append(move(polar(SPOT['lampRadiusM'], angle, x)) @ turn(angle) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
