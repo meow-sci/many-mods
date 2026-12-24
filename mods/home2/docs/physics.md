@@ -231,7 +231,7 @@ probably by whether it ends in one step or is spread over two. At 2 rpm (`pop-up
 | Kitten | 10 m, 14.4 m/s | 15 m, 18 m/s (3 of 29); 20 m, 21.3 m/s (2 of 41); 25 of 25 lived at 18 m and 18 of 18 at 22 m | not found: 3 of 3 lived at 35 m, 1 of 3 at 40 m |
 | The mod's balls | 40 m, 32.6 m/s | never: `BallStrength` keeps what the game counts at 20 g | |
 
-The window warns above 7 m/s for craft and 21.5 m/s for kittens (`LandingRisk`), so at a slower spin only from higher up.
+The window warns above 7 m/s for craft and 14.4 m/s for kittens (`LandingRisk`), so at a slower spin only from higher up.
 The game's code for this is the same on 6067 and 6121. A stop in one full step of 1/60 s gives 50 g from 8.2 m/s and 125 g from 20.4 m/s. That is no
 lower limit: the last step of a frame can be shorter, which gives more g, and probably that killed the kittens at 18 m/s.
 

@@ -35,9 +35,7 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
   time; see [the table](physics.md#pop-up).
 * **Why**: the game's own limit on g. The floor stops a body in a step or two, and only the mod's balls are kept whole.
 * **Done**: the window warns when the height picked can break what would go up.
-* **Open**: for kittens it warns from 21.5 m/s (`LandingRisk.KittenMps`), and five died below that without a warning, three of 29 at about 18 m/s
-  (15 m at 2 rpm) and two of 41 at 21.3 m/s (20 m); see [the table](physics.md#pop-up). Where it starts is not known: none died from 10 m, 14.4 m/s.
-  Next: lower the number to 14.4.
+  For kittens that is from 14.4 m/s, the fastest landing none of them died of; most still live from twice that height.
 
 # A docked ship without a crew does not push without signal
 

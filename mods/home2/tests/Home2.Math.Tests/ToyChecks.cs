@@ -115,14 +115,14 @@ internal static class ToyChecks
     {
         LandingKind[] all = [LandingKind.Ball, LandingKind.Kitten, LandingKind.Craft];
         // The kitten that lived came down from 20 m, the craft from 2 m.
-        True(PopUpMath.UpSpeed(Omega * 224, 224, 20) < LandingRisk.KittenMps && PopUpMath.UpSpeed(Omega * 224, 224, 26) > LandingRisk.KittenMps);
+        True(PopUpMath.UpSpeed(Omega * 224, 224, 9) < LandingRisk.KittenMps && PopUpMath.UpSpeed(Omega * 224, 224, 11) > LandingRisk.KittenMps);
         True(PopUpMath.UpSpeed(Omega * 224, 224, 2) < LandingRisk.CraftMps && PopUpMath.UpSpeed(Omega * 224, 224, 3) > LandingRisk.CraftMps);
         Equal(LandingRisk.Warning(Omega, 224, 200, [LandingKind.Ball]), null);
         Equal(LandingRisk.Warning(Omega, 224, 200, []), null);
         Equal(LandingRisk.Warning(Omega, 224, 1, all), null);
-        Equal(LandingRisk.Warning(Omega, 224, 20, [LandingKind.Kitten]), null);
-        True(LandingRisk.Warning(Omega, 224, 20, all) is { } some && some.Contains("craft") && !some.Contains("kitten") && some.Contains("balls"));
-        True(LandingRisk.Warning(-Omega, 224, 30, all) is { } both && both.Contains("craft") && both.Contains("kitten"));
+        Equal(LandingRisk.Warning(Omega, 224, 9, [LandingKind.Kitten]), null);
+        True(LandingRisk.Warning(Omega, 224, 9, all) is { } some && some.Contains("craft") && !some.Contains("kitten") && some.Contains("balls"));
+        True(LandingRisk.Warning(-Omega, 224, 15, all) is { } both && both.Contains("craft") && both.Contains("kitten"));
         // Slower drum, softer landing; a still one, none.
         Equal(LandingRisk.Warning(Omega / 4, 224, 20, all), null);
         Equal(LandingRisk.Warning(0, 224, 20, all), null);
