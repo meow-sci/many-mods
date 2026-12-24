@@ -40,7 +40,7 @@ repository = "https://github.com/meow-sci/many-mods/tree/main/mods/magic-legs"
 bugtracker = "https://github.com/meow-sci/many-mods/issues"
 
 [compatibility]
-game_min = "2026.12.7.6067"
+game_min = "2026.12.16.6121"
 
 [images.icon]
 url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/magic-legs/docs/media/borea_thumbnail.webp"
