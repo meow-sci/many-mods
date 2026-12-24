@@ -2,6 +2,12 @@
 
 Stable releases of `ooo-rovers`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.33.0 (2026-12-24)
+
+Changes since [`ooo-rovers-ooa-1.30.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-ooa-1.30.0...ooo-rovers-ooa-1.33.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.30.0 (2026-12-22)
 
 Changes since [`ooo-rovers-ooa-1.25.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-ooa-1.25.0...ooo-rovers-ooa-1.30.0).
