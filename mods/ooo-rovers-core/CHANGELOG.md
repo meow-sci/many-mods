@@ -2,6 +2,18 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.54.0 (2026-12-24)
+
+Changes since [`ooo-rovers-core-1.51.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.51.0...ooo-rovers-core-1.54.0).
+
+### Features
+
+- rovers drive on the floor of a spinning space station (84e425a)
+
+### Fixes
+
+- the driving HUD never shows orbital speed for a rover thrown off a station floor (5ad84fb)
+
 ## 1.51.0 (2026-12-24)
 
 Changes since [`ooo-rovers-core-1.48.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.48.0...ooo-rovers-core-1.51.0).
