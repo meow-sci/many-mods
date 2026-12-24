@@ -63,6 +63,10 @@ its craft in orbit.
 
 # Status
 
+KSA 2026.12.16.6121, 2026-12-24: `smoke steering pair bowl comms launch flyer editor small profiler` all pass, with no change to the mod.
+`fly-to-orbit.py`: 164 x 473 km after 609 s with 16.0 t left to burn, 4.50 g at most. `beauty` was not run. `flyer` clicks a stock
+Deploy button on a craft with no crew, which the game refuses without signal since this build: if its battery stays flat, look at the signal first.
+
 KSA 2026.12.7.6067, 2026-12-12: all pass with the real art (8.2 MB glb, 16 textures), the 2 m part and the flying
 Parkes. `fly-to-orbit.py`, launched from the editor: 164 x 496 km after 608 s with 15.9 t left to burn, 4.52 g at most. On an RTX 5090 at 2560x1440 the
 dish adds 0.25 to 0.4 ms of GPU time to a 6.3 to 7.1 ms frame. It adds about 1 s to a 10 s load, 0.55 s of it in the

@@ -36,7 +36,8 @@ On the part, as a stock deployable does: its right-click menu and its details wi
 the azimuth and zenith sliders) right after "Control From Here", where stock Deploy and Retract are drawn, in the
 game's own two columns so that they line up with the Power Switch. The Mods window has the same controls for any dish,
 plus the link and the speed option; its rows are the same in every mode, so nothing jumps. Both call the same two
-methods of `DishController`, and neither asks for signal or power, as stock deployables do not.
+methods of `DishController`, and neither asks for signal or power. The stock deployables' own buttons do ask for signal since KSA 2026.12.16.6121: on a craft with no able crew
+and no signal the game refuses them.
 
 # Flight stow
 
