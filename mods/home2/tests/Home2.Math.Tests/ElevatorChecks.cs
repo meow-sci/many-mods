@@ -13,6 +13,7 @@ internal static class ElevatorChecks
         ("a place in a cabin and in the drum are the same place", RoundTrip),
         ("who holds on to a ladder is in the cabin, and it moves no faster than the game's grip", Holds),
         ("two cabins at each spoke, one on each side", Cabins),
+        ("the hub is sunk between the spokes to where the elevators stop, with a ramp up in each quarter", Ramp),
         ("boots hold on the spokes and the hub, not beside them", Deck),
     ];
 
@@ -42,7 +43,7 @@ internal static class ElevatorChecks
     {
         ElevatorCabin[] all = ElevatorCabin.All(Dims);
         Equal(all.Length, 8);
-        Equal(all.Select(c => c.Name).Distinct().Count(), 8);
+        Equal(string.Join(" ", all.Select(c => $"{c.Number}:{c.Spoke}")), "1:1 2:1 3:2 4:2 5:3 6:3 7:4 8:4");
         True(all.All(c => CabinLadders.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, c.Side * 8), c.Side)));
         True(!CabinLadders.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, 8), -1));
     }
@@ -51,12 +52,42 @@ internal static class ElevatorChecks
     {
         double x = -Dims.SpokeOuterX - 0.5, a = Dims.SpokePhaseDeg * Math.PI / 180.0;
         Vec3 At(double r, double angle, double px) => DrumFrame.FromCylindrical(new Cylindrical(px, r, angle));
-        True(FloorStand.IsOverDeck(Dims, At(100, a, x), out double height));
+        True(FloorStand.IsOverDeck(Dims, At(100, a, x), out double height, out Vec3 up));
         Near(height, 0.5, 1e-9);
-        True(FloorStand.IsOverDeck(Dims, At(5, a + 1, x), out _));
-        True(FloorStand.IsOverDeck(Dims, At(100, a, -x), out _));
-        True(!FloorStand.IsOverDeck(Dims, At(100, a + 0.5, x), out _));
-        True(!FloorStand.IsOverDeck(Dims, At(100, a, x + 5), out _));
-        True(!FloorStand.IsOverDeck(Dims, At(Dims.FloorRadiusM - 1, a, x), out _));
+        Near(up.X, -1);
+        True(FloorStand.IsOverDeck(Dims, At(5, a + 1, x), out _, out _));
+        True(FloorStand.IsOverDeck(Dims, At(100, a, -x), out _, out _));
+        True(!FloorStand.IsOverDeck(Dims, At(100, a + 0.5, x), out _, out _));
+        True(!FloorStand.IsOverDeck(Dims, At(100, a, x + 5), out _, out _));
+        True(!FloorStand.IsOverDeck(Dims, At(Dims.FloorRadiusM - 1, a, x), out _, out _));
+    }
+
+    private static void Ramp()
+    {
+        ElevatorSystem e = Dims.Elevators;
+        double middle = (Dims.SpokePhaseDeg + 45) * Math.PI / 180;
+        (double Height, Vec3 Up) Over(double r, double angle, double out_)
+        {
+            True(FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(-out_, r, angle)), out double height, out Vec3 up));
+            return (height, up);
+        }
+        // Out of a cabin at the hub, along the rim and up the middle.
+        Vec3 cabin = new CabinPoint(0.5, 1.5, 8).InDrum(Dims, Dims.SpokePhaseDeg, e.TopRadiusM);
+        True(ElevatorCabin.IsInShaft(Dims, cabin));
+        Cylindrical at = DrumFrame.ToCylindrical(cabin);
+        Near(Over(at.Radius, at.Angle, -cabin.X).Height, 0.5, 1e-9);
+        Near(Over(24, middle, e.InnerX + 0.5).Height, 0.5, 1e-9);
+        double x = (e.InnerX + Dims.SpokeOuterX) / 2, r = (e.DeckRadiusM + e.RampFootM) / 2;
+        var (height, up) = Over(r, middle, x + 0.5);
+        True(height is > 0.3 and < 0.5);
+        Near(up.Length, 1);
+        True(up.X < -0.7 && up.Y * Math.Cos(middle) + up.Z * Math.Sin(middle) > 0.5);
+        True(!FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(-x + 0.1, r, middle)), out _, out _));
+        Near(Over(e.DeckRadiusM - 0.1, middle, Dims.SpokeOuterX + 0.5).Height, 0.5, 1e-9);
+        // The other end is flat.
+        True(!FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(e.InnerX + 1, 24, middle)), out _, out _));
+        Cylindrical half = DrumFrame.ToCylindrical(new CabinPoint(1, 1, -8).InDrum(Dims, 105, 120));
+        True(ElevatorCabin.IsInShaft(Dims, DrumFrame.FromCylindrical(half)));
+        True(!ElevatorCabin.IsInShaft(Dims, DrumFrame.FromCylindrical(half with { X = -345 })));
     }
 }

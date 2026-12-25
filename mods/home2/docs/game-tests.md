@@ -28,7 +28,7 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.places`, `home2.spawn` | What can be put where, and putting it there |
 | `home2.spin` | A new spin, at once or over some seconds |
 | `home2.approach`, `home2.undock` | For tests: a ship in front of one of the hub's ports, closing in, not turning; and letting it go |
-| `home2.sled` | A new sled at a place of the docking end, or one sent to another place, where it joins the drum; `home2.state` lists them |
+| `home2.sled` | A new sled at a place of the docking end, or one sent to another place, where it joins the drum; `home2.state` lists them by number, with what stopped one |
 | `home2.inside`, `home2.bodies` | One body, or all, in the drum's frame: phase, slip, height, g, distance moved since a mark |
 | `home2.camera` | Where the main camera is in the drum, how far from its focus, and how far that is off the middle of the picture; `ground` switches the floor off for it |
 | `home2.trace` | A body's motion every frame for some seconds |
@@ -36,8 +36,8 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.park`, `home2.unpark` | Switches and thresholds of parking; letting go |
 | `home2.balls`, `home2.popUp`, `home2.flights`, `home2.rolling` | The balls, throwing things up, flown against predicted, rolling resistance |
 | `home2.spotlight` | Puts [searchlights](searchlights.md) on things, or takes them off; returns which head lights what |
-| `home2.elevators` | Where the cabins are and who rides; sends one |
-| `home2.day` | The hour, length and brightness of the light bar's day |
+| `home2.elevators`, `home2.elevator` | Where the cabins are and who rides; what the buttons do: drum, hub, hold, stop |
+| `home2.day` | The hour, length and brightness of the light bar's day, its mode and lit angle; safety lights |
 | `home2.beamCost` | GPU time of the frame and of the searchlights' beams |
 | `home2.window` | Opens the window, sets its pickers, returns where its controls are ([the window](window.md#in-a-test)) |
 
@@ -62,11 +62,11 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `spin-change` | [Changing the spin](physics.md#changing-the-spin): alone, with things parked, with things awake, and held to the maximum | 70 s |
 | `spin-fast` | The fastest spin, 7.5 rpm: launched high enough, held to the maximum, steady at 1,000x; nothing sinks into the floor, not even balls thrown with the spin | 45 s |
 | `dock-outside`, `dock-far` | [Docking](physics.md#docking) at a sled in the hub and at the fixed port of the other end by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
-| `docks` | [The turntable and the sleds](docking-end.md#sleds-and-turntable): another sled ordered to the hub, the one there makes room | 130 s |
-| `elevator` | [A rider](docking-end.md#elevators) up to the hub and down again on a ladder | 180 s |
-| `deck` | [Boots](docking-end.md#on-the-outside) hold a kitten to the hub's and a spoke's outside; it walks, stops, parks, jumps and leaves by jetpack | 60 s |
-| `lights` | [Road lights](lights.md#road-lights) go on and off with movement, the day follows its own clock | 30 s |
-| `window-docks` | The Docks and Lights tabs pressed with a pointer | 80 s |
+| `docks` | [The turntable and the sleds](docking-end.md#sleds-and-turntable): orders refused because a sled is in the way, one that goes round by the hub, one that stops before a kitten | 400 s |
+| `elevator` | [A rider](docking-end.md#elevators) up to the hub on a ladder, held and stopped on the way, and down again | 180 s |
+| `deck` | [Boots](docking-end.md#on-the-outside) hold a kitten to the hub's and a spoke's outside; it walks, stops, parks, jumps and leaves by jetpack; and up a ramp, with both [cameras](physics.md#the-camera-and-the-floor), whose view must not go round with it | 90 s |
+| `lights` | [Road lights](lights.md#road-lights) go on and off with movement, the day follows its own clock; pictures of a small lit part, the bar always on and off, and the [safety lights](lights.md#safety-lights) | 45 s |
+| `window-docks` | The Docks, Elevators and Lights tabs pressed with a pointer | 200 s |
 | `sled` | A ship docks to a [sled](physics.md#sleds), rides out along a spoke and back and leaves; the empty sled goes to the far place; nothing parked wakes | 270 s |
 | `sled-save` | A sled with a ship saved and loaded, joined and on its way | 200 s |
 | `docked-thrusters` | A docked ship pushing the drum and holding attitude | 55 s |
@@ -101,7 +101,8 @@ The shot list `camera` has four views without and with the floor under the camer
 
 * All 43 scenarios passed, each in its last run. In one long game 17 of them failed first: ten `rover-*` had no Out of Alignment Rovers, and the rest found bodies or searchlights left over from
   the scenario before, or asked for something the spine has changed (`fly-in` came close behind a cable, `warp-matrix` floated a body where it no longer stays).
-* After that only the lights and how they look were changed: `lights` ran again and passed, with pictures. The other 42 were not run again.
+* After that the lights, the docking end, the camera of kittens and the counterweights were changed. These ran again and passed, up to four games side by side: `docks`, `window-docks`, `elevator`, `deck`, `lights`,
+  `sled`, `sled-save`, `balance`, `balance-dock`, `camera-floor`, `spawn-places`, `window`, `dock-outside`, `fly-in` and `spotlight`, and the photo list `drum`. The others were not run again.
 
 ## The 700 m drum with counterweights
 

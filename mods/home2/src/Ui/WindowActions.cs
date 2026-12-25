@@ -78,25 +78,60 @@ internal static class WindowActions
         Vehicle found = FindDrum(drum);
         SledView view = SledControl.Views(found).FirstOrDefault(s => s.Part.InstanceId.ToString(CultureInfo.InvariantCulture) == sled) ?? throw new ArgumentException("That sled is gone");
         SledControl.Order(found, view.Part, Mod.Dims!.Sleds.Place(place));
-        return place == "hub" ? "The sled goes to the hub" : $"The sled goes to {place}";
+        return $"Sled {view.Number} goes to {StatusFeed.PlaceName(place)}";
     });
 
     public static void NewSled(string drum, string place) => Run("docks", () =>
     {
         SledControl.Add(FindDrum(drum), Mod.Dims!.Sleds.Place(place), lockIt: true);
-        return $"A new sled stands at {place}";
+        return $"A new sled stands at {StatusFeed.PlaceName(place)}";
     });
 
     public static void StopSleds(string drum) => Run("docks", () =>
     {
         SledControl.Cancel(FindDrum(drum));
-        return "The rest is forgotten";
+        return "The sleds stop";
     });
 
-    public static void Elevator(string drum, int cabin, bool up) => Run("elevators", () =>
+    public static void Elevator(string drum, int cabin, ElevatorStop goal) => Run("elevators", () =>
     {
-        int riders = ElevatorControl.Send(FindDrum(drum), cabin, up);
-        return $"The elevator goes {(up ? "up" : "down")} {(riders == 0 ? "empty" : $"with {riders}")}";
+        int riders = ElevatorControl.Send(FindDrum(drum), cabin, goal);
+        return $"Elevator {cabin + 1} goes to the {(goal == ElevatorStop.Hub ? "hub" : "drum")} {(riders == 0 ? "empty" : $"with {riders}")}";
+    });
+
+    public static void HoldElevator(string drum, int cabin) => Run("elevators", () => $"Elevator {cabin + 1} {(ElevatorControl.Hold(FindDrum(drum), cabin) ? "waits" : "goes on")}");
+
+    public static void StopElevator(string drum, int cabin) => Run("elevators", () =>
+    {
+        ElevatorControl.Stop(FindDrum(drum), cabin);
+        return $"Elevator {cabin + 1} stops";
+    });
+
+    public static void Light(BarLight mode) => Run("day", () =>
+    {
+        Daylight.Mode = mode;
+        return mode switch { BarLight.AlwaysOn => "The light bar is on all round", BarLight.Off => "The light bar is off", _ => "The light bar makes day and night" };
+    });
+
+    public static void LitAngle(double degrees) => Run("day", () =>
+    {
+        Daylight.Cycle = Daylight.Cycle with { LitDeg = degrees };
+        return Text($"{degrees:0} degrees of the drum have day");
+    });
+
+    public static void SafetyLights(bool on) => Run("day", () =>
+    {
+        Daylight.SafetyLights = on;
+        return on ? "The safety lights come on where it is dark" : "The safety lights are off";
+    });
+
+    /// <summary>The game's own camera frames: one that turns with what it follows, or one that is level with what is under it.</summary>
+    public static void CameraFollows(bool follows) => Run("camera", () =>
+    {
+        Vehicle mine = Program.ControlledVehicle is { IsDisposed: false } vehicle ? vehicle : throw new InvalidOperationException("You control nothing");
+        mine.OrbitView.ReferenceFrame = follows ? CameraReferenceFrame.Chase : CameraReferenceFrame.Surface;
+        if (follows) mine.OrbitView.Azimuth = 0.0;
+        return follows ? $"The camera turns with {mine.Id}" : "The camera stays level";
     });
 
     public static void DayLength(double minutes) => Run("day", () =>

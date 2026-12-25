@@ -11,8 +11,10 @@ namespace MeowSci.Home2.Game;
 
 /// <summary>A cabin as the window and tests see it.</summary>
 /// <param name="FloorM">From the axis to its floor.</param>
+/// <param name="At">Null between the two.</param>
+/// <param name="Goal">Where it is on its way to, also while it is held.</param>
 /// <param name="Riders">Kittens on its ladders.</param>
-internal readonly record struct CabinView(ElevatorCabin Cabin, double FloorM, bool IsMoving, bool GoesUp, double SecondsLeft, int Riders);
+internal readonly record struct CabinView(ElevatorCabin Cabin, double FloorM, ElevatorStop? At, ElevatorStop? Goal, bool IsHeld, bool IsMoving, double SecondsLeft, int Riders);
 
 /// <summary>
 /// The elevators along the spokes of the docking end. A cabin is a picture without contacts, but its ladders are the game's own: they are
@@ -28,6 +30,8 @@ internal static class ElevatorControl
     {
         public readonly ElevatorCabin[] Cabins = ElevatorCabin.All(dims);
         public readonly SledPath[] Paths = [.. ElevatorCabin.All(dims).Select(c => SledPath.Standing(new SledPose(dims.FloorRadiusM, c.AngleDeg)))];
+        public readonly ElevatorStop?[] Goals = new ElevatorStop?[2 * dims.SpokeCount];
+        public readonly bool[] Held = new bool[2 * dims.SpokeCount];
 
         /// <summary>By cabin, then along the wall.</summary>
         public readonly Part?[] Ladders = [.. Enumerable.Range(0, dims.SpokeCount * 2 * CabinLadders.PerCabin)
@@ -62,24 +66,25 @@ internal static class ElevatorControl
         return state.Cabins.Select(c =>
         {
             SledPath path = state.Paths[c.Index];
-            return new CabinView(c, path.At(now).RadiusM, path.EndTime > now, path.End.RadiusM < Mod.Dims!.FloorRadiusM / 2.0,
-                Math.Max(0.0, path.EndTime - now), LaddersOf(state, c.Index).Count(l => l != null && held.Contains(l)));
+            double floor = path.At(now).RadiusM;
+            bool moves = path.EndTime > now, isHeld = state.Held[c.Index];
+            ElevatorStop? at = moves ? null : Math.Abs(floor - Mod.Dims!.FloorRadiusM) < 0.01 ? ElevatorStop.Drum : Math.Abs(floor - Mod.Dims.Elevators.TopRadiusM) < 0.01 ? ElevatorStop.Hub : null;
+            return new CabinView(c, floor, at, moves || isHeld ? state.Goals[c.Index] : null, isHeld, moves, Math.Max(0.0, path.EndTime - now), LaddersOf(state, c.Index).Count(l => l != null && held.Contains(l)));
         }).ToArray();
     }
 
     /// <summary>
-    /// At the simulation point: sends a cabin up to the deck or down to the floor. Kittens who stand in it and hold on to nothing take
+    /// At the simulation point: sends a cabin to the hub or down to the drum's floor. Kittens who stand in it and hold on to nothing take
     /// hold of a free ladder first.
     /// </summary>
     /// <returns>How many ride along.</returns>
-    public static int Send(Vehicle drum, int cabin, bool up)
+    public static int Send(Vehicle drum, int cabin, ElevatorStop goal)
     {
-        if (!DrumIndex.TryGet(drum, out DrumInfo info) || Mod.Dims is not { } dims) throw new ArgumentException($"{drum.Id} holds no drum");
-        State state = Of(info);
-        if (cabin < 0 || cabin >= state.Cabins.Length) throw new ArgumentException($"there is no cabin {cabin}");
+        State state = Find(drum, cabin, out DrumInfo info);
+        DrumDims dims = Mod.Dims!;
         double now = Universe.GetElapsedSeconds();
         ElevatorCabin at = state.Cabins[cabin];
-        SledPose start = state.Paths[cabin].At(now), to = start with { RadiusM = up ? dims.Elevators.TopRadiusM : dims.FloorRadiusM };
+        SledPose start = state.Paths[cabin].At(now), to = start with { RadiusM = goal == ElevatorStop.Hub ? dims.Elevators.TopRadiusM : dims.FloorRadiusM };
 
         List<KittenEva> kittens = [.. Kittens(drum)];
         List<Part> free = [.. LaddersOf(state, cabin).OfType<Part>().Where(l => kittens.TrueForAll(k => k.LadderHostPart != l))];
@@ -96,10 +101,48 @@ internal static class ElevatorControl
             wait = GraspSeconds;
             riders++;
         }
-        SledPath path = state.Paths[cabin] = SledPath.Plan(start, to, now + wait, dims.Elevators.SpeedMps, 1.0);
+        (state.Goals[cabin], state.Held[cabin]) = (goal, false);
+        Take(state, cabin, SledPath.Plan(start, to, now + wait, dims.Elevators.SpeedMps, 1.0));
+        return riders;
+    }
+
+    /// <summary>Stops a cabin on its way, which it goes on with when this is asked again.</summary>
+    /// <returns>Whether it is held now.</returns>
+    public static bool Hold(Vehicle drum, int cabin)
+    {
+        State state = Find(drum, cabin, out _);
+        if (state.Held[cabin] && state.Goals[cabin] is { } goal)
+        {
+            Send(drum, cabin, goal);
+            return false;
+        }
+        double now = Universe.GetElapsedSeconds();
+        if (now >= state.Paths[cabin].EndTime) throw new InvalidOperationException($"Elevator {cabin + 1} is not on its way");
+        Take(state, cabin, state.Paths[cabin].Brake(now));
+        return state.Held[cabin] = true;
+    }
+
+    /// <summary>Stops a cabin where it is and forgets where it was going.</summary>
+    public static void Stop(Vehicle drum, int cabin)
+    {
+        State state = Find(drum, cabin, out _);
+        double now = Universe.GetElapsedSeconds();
+        if (now < state.Paths[cabin].EndTime) Take(state, cabin, state.Paths[cabin].Brake(now));
+        (state.Goals[cabin], state.Held[cabin]) = (null, false);
+    }
+
+    private static State Find(Vehicle drum, int cabin, out DrumInfo info)
+    {
+        if (!DrumIndex.TryGet(drum, out info)) throw new ArgumentException($"{drum.Id} holds no drum");
+        State state = Of(info);
+        return cabin >= 0 && cabin < state.Cabins.Length ? state : throw new ArgumentException($"there is no elevator {cabin + 1}");
+    }
+
+    private static void Take(State state, int cabin, SledPath path)
+    {
+        state.Paths[cabin] = path;
         foreach (Part? ladder in LaddersOf(state, cabin))
             if (ladder != null) Rides[ladder.InstanceId] = new Ride(path);
-        return riders;
     }
 
     // ---- the bubble's thread ------------------------------------------------------------------------

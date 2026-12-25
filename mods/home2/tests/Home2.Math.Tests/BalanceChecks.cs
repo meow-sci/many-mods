@@ -76,8 +76,8 @@ internal static class BalanceChecks
         var random = new Random(3);
         for (int n = 0; n < 200; n++)
         {
-            // 500 t anywhere.
-            MassSum others = Loaded(500 * random.NextDouble(), (random.NextDouble() - 0.5) * 660, random.NextDouble() * 360);
+            // 3,500 t anywhere.
+            MassSum others = Loaded(3500 * random.NextDouble(), (random.NextDouble() - 0.5) * 660, random.NextDouble() * 360);
             double[] at = Balance.Solve(Rods, others, Half);
             for (int i = 0; i < Rods.Length; i++) True(at[i] >= Rods[i].MinM && at[i] <= Rods[i].MaxM);
             Balance.Left left = Balance.Of(Rods, at, others, Half), rest = Balance.Of(Rods, Balance.AtRest(Rods), others, Half);
@@ -91,7 +91,7 @@ internal static class BalanceChecks
 
     private static void Saturates()
     {
-        MassSum others = Loaded(5000, 0, 60);
+        MassSum others = Loaded(15000, 0, 60);
         double[] at = Balance.Solve(Rods, others, Half);
         Balance.Left left = Balance.Of(Rods, at, others, Half), rest = Balance.Of(Rods, Balance.AtRest(Rods), others, Half);
         True(left.OffsetM > 0.1 && left.OffsetM < 0.7 * rest.OffsetM);

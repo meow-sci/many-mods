@@ -1,6 +1,6 @@
 {
   "name": "window-docks",
-  "description": "Clicks through the docks and lights tabs: picks a sled in the plan and sends it to the hub, sends an elevator with a kitten in it, makes it midnight and puts a searchlight on a probe. About two and a half minutes of simulated time.",
+  "description": "Clicks through the docks, elevators and lights tabs: sends a sled by its button and another in the plan, sends an elevator with a kitten in it, holds it and stops it, makes it midnight with the safety lights on and puts a searchlight on a probe. About 3 minutes of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -117,6 +117,121 @@
     },
     {
       "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.controls}"
+    },
+    {
+      "shot": "docks",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Sled1-1-far"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Sled1-1-far.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Sled1-1-far.x}",
+        "y": "${w.controls.h2Sled1-1-far.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "docks"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "under-way",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 75
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "b"
+    },
+    {
+      "expect": {
+        "path": "b.drums[0].sleds[0].radius",
+        "min": 149,
+        "max": 149.5
+      }
+    },
+    {
+      "call": "home2.window",
       "params": {
         "scrollTo": "h2Place-2-near"
       },
@@ -125,7 +240,7 @@
     {
       "call": "bridge.wait",
       "params": {
-        "frames": 8
+        "frames": 20
       }
     },
     {
@@ -168,21 +283,19 @@
       "save": "w"
     },
     {
-      "shot": "picked",
-      "ui": true,
-      "warmFrames": 6
+      "log": "${w.last}"
     },
     {
       "call": "home2.window",
       "params": {
-        "scrollTo": "h2SledHub"
+        "scrollTo": "h2Place-hub"
       },
       "save": "w"
     },
     {
       "call": "bridge.wait",
       "params": {
-        "frames": 8
+        "frames": 20
       }
     },
     {
@@ -191,15 +304,15 @@
     },
     {
       "expect": {
-        "path": "w.controls.h2SledHub.visible",
+        "path": "w.controls.h2Place-hub.visible",
         "equals": true
       }
     },
     {
       "call": "ui.pointer",
       "params": {
-        "x": "${w.controls.h2SledHub.x}",
-        "y": "${w.controls.h2SledHub.y}"
+        "x": "${w.controls.h2Place-hub.x}",
+        "y": "${w.controls.h2Place-hub.y}"
       }
     },
     {
@@ -223,6 +336,9 @@
     {
       "call": "home2.window",
       "save": "w"
+    },
+    {
+      "log": "${w.last}"
     },
     {
       "expect": {
@@ -239,9 +355,22 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 3
+        "seconds": 60
       },
       "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c"
+    },
+    {
+      "log": "${c.drums[0].sleds}"
+    },
+    {
+      "expect": {
+        "path": "c.drums[0].sleds[1].radius",
+        "max": 0.1
+      }
     },
     {
       "call": "bridge.wait",
@@ -250,47 +379,22 @@
       }
     },
     {
-      "shot": "under-way",
-      "ui": true,
-      "warmFrames": 6
-    },
-    {
-      "call": "home2.state",
-      "save": "a"
-    },
-    {
-      "log": "ordered: table ${a.drums[0].tableDeg} orders ${a.drums[0].sledOrders} problem ${a.drums[0].sledProblem} sleds ${a.drums[0].sleds} rpm ${a.drums[0].rpm} nutation ${a.drums[0].nutationDeg} faults ${a.faults} ${a.lastFault}"
-    },
-    {
-      "call": "time.advance",
-      "params": {
-        "seconds": 110
-      },
-      "timeoutMs": 240000
-    },
-    {
-      "call": "home2.state",
-      "save": "b"
-    },
-    {
-      "log": "done: table ${b.drums[0].tableDeg} orders ${b.drums[0].sledOrders} problem ${b.drums[0].sledProblem} sleds ${b.drums[0].sleds} rpm ${b.drums[0].rpm} nutation ${b.drums[0].nutationDeg} faults ${b.faults} ${b.lastFault}"
-    },
-    {
       "shot": "arrived",
-      "ui": true,
-      "warmFrames": 6
+      "warmFrames": 6,
+      "ui": true
     },
     {
       "call": "home2.window",
       "params": {
-        "scrollTo": "h2Lift-1b"
+        "scrollTo": "h2Lift2-Hub",
+        "tab": "Elevators"
       },
       "save": "w"
     },
     {
       "call": "bridge.wait",
       "params": {
-        "frames": 8
+        "frames": 20
       }
     },
     {
@@ -299,15 +403,15 @@
     },
     {
       "expect": {
-        "path": "w.controls.h2Lift-1b.visible",
+        "path": "w.controls.h2Lift2-Hub.visible",
         "equals": true
       }
     },
     {
       "call": "ui.pointer",
       "params": {
-        "x": "${w.controls.h2Lift-1b.x}",
-        "y": "${w.controls.h2Lift-1b.y}"
+        "x": "${w.controls.h2Lift2-Hub.x}",
+        "y": "${w.controls.h2Lift2-Hub.y}"
       }
     },
     {
@@ -331,6 +435,9 @@
     {
       "call": "home2.window",
       "save": "w"
+    },
+    {
+      "log": "${w.last}"
     },
     {
       "expect": {
@@ -356,7 +463,7 @@
       "save": "l"
     },
     {
-      "log": "cabin ${l.cabins[1]}"
+      "log": "elevator 2: ${l.cabins[1]}"
     },
     {
       "expect": {
@@ -371,15 +478,276 @@
       }
     },
     {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift2-Hold"
+      },
+      "save": "w"
+    },
+    {
       "call": "bridge.wait",
       "params": {
-        "frames": 10
+        "frames": 20
       }
     },
     {
-      "shot": "elevator",
-      "ui": true,
-      "warmFrames": 6
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift2-Hold.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift2-Hold.x}",
+        "y": "${w.controls.h2Lift2-Hold.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "elevators"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "log": "held: ${l.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[1].held",
+        "equals": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "elevators",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift2-Hold"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift2-Hold.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift2-Hold.x}",
+        "y": "${w.controls.h2Lift2-Hold.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "elevators"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "log": "goes on: ${l.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[1].moving",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift2-Stop"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift2-Stop.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift2-Stop.x}",
+        "y": "${w.controls.h2Lift2-Stop.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "elevators"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "log": "stopped: ${l.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[1].goal",
+        "equals": null
+      }
     },
     {
       "call": "home2.window",
@@ -392,7 +760,7 @@
     {
       "call": "bridge.wait",
       "params": {
-        "frames": 8
+        "frames": 20
       }
     },
     {
@@ -435,6 +803,9 @@
       "save": "w"
     },
     {
+      "log": "${w.last}"
+    },
+    {
       "expect": {
         "path": "w.last.error",
         "equals": false
@@ -447,17 +818,97 @@
       }
     },
     {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Safety"
+      },
+      "save": "w"
+    },
+    {
       "call": "bridge.wait",
       "params": {
         "frames": 20
       }
     },
     {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Safety.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Safety.x}",
+        "y": "${w.controls.h2Safety.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "day"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
       "call": "home2.state",
       "save": "n"
     },
     {
-      "log": "noon ${n.drums[0].noonDeg}"
+      "log": "noon ${n.drums[0].noonDeg} safety slices ${n.drums[0].safetySlices}"
+    },
+    {
+      "expect": {
+        "path": "n.drums[0].safetySlices",
+        "min": 11,
+        "max": 13
+      }
+    },
+    {
+      "shot": "lights",
+      "warmFrames": 6,
+      "ui": true
     },
     {
       "call": "home2.window",
@@ -469,7 +920,7 @@
     {
       "call": "bridge.wait",
       "params": {
-        "frames": 8
+        "frames": 20
       }
     },
     {
@@ -512,6 +963,9 @@
       "save": "w"
     },
     {
+      "log": "${w.last}"
+    },
+    {
       "expect": {
         "path": "w.last.error",
         "equals": false
@@ -531,10 +985,6 @@
       "timeoutMs": 240000
     },
     {
-      "call": "home2.state",
-      "save": "n"
-    },
-    {
       "call": "bridge.wait",
       "params": {
         "frames": 10
@@ -542,8 +992,8 @@
     },
     {
       "shot": "searchlight",
-      "ui": true,
-      "warmFrames": 6
+      "warmFrames": 6,
+      "ui": true
     },
     {
       "call": "home2.window",
@@ -555,7 +1005,7 @@
     {
       "call": "bridge.wait",
       "params": {
-        "frames": 8
+        "frames": 20
       }
     },
     {
@@ -598,6 +1048,9 @@
       "save": "w"
     },
     {
+      "log": "${w.last}"
+    },
+    {
       "expect": {
         "path": "w.last.error",
         "equals": false
@@ -620,6 +1073,12 @@
       "expect": {
         "path": "z.faults",
         "equals": 0
+      }
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "safety": false
       }
     },
     {

@@ -14,7 +14,7 @@ SHEETS = {
                     ('soil', HALF_FACET), ('ditch', HALF_FACET)]),
     'Hull': (20.0, [('light', 5.0), ('dark', 5.0), ('window', 5.0), ('rib', 2.5), ('longeron', 2.5)]),
     'Structure': (16.0, [('plate', 4.0), ('decal', 4.0), ('hazard', 1.0), ('truss', 2.0), ('tread', 2.0), ('accent', 1.0),
-                         ('ports', 2.0), ('lamps', 0.8), ('cable', 1.0), ('lens', 1.0)]),
+                         ('ports', 2.0), ('lamps', 0.8), ('cable', 1.0), ('lens', 1.0), ('digits', 1.0)]),
 }
 CROPS = ['wheat', 'greens', 'maize', 'lavender', 'soil']
 # One lit colour each, tiny, no bands: (paint, glow). The game's glow is white, so the colour of the lamp that slides with a counterweight
@@ -23,6 +23,7 @@ CROPS = ['wheat', 'greens', 'maize', 'lavender', 'soil']
 FLAT_SHEETS = {'Lamp': ('#ff6a00', .26), 'TubeLight': ('#ff1408', 0.), 'Strip': ('#fff0d2', 1.)}
 LIGHT_SHEET = 'RoadLight'           # one lit road light, 128 px: the frame and the glowing pane
 TUBE_LAMPS_PER_TILE = 8             # the 'lamps' band has this many lenses along its 16 m; the model maps one spacing onto each
+DIGITS = 8                          # the 'digits' band: number plates 1 to 8, each 1 m wide and 2 m high, lying on their sides along the band
 DECALS = ['pad', 'hatch', 'vent', 'equipment']      # four 4 m squares along the 'decal' band
 
 

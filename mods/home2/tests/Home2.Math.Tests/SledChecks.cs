@@ -16,6 +16,7 @@ internal static class SledChecks
         ("a sled to another spoke goes in, turns on the axis the short way and goes out", RoundCorner),
         ("a sled on its way has no jumps", Smooth),
         ("an angle a save has rounded sends no sled to the axis first", Rounded),
+        ("a sled that brakes stands within 3 m and a second, and never past its goal", Brakes),
         ("the nearest place is found on the axis and between two", Nearest),
     ];
 
@@ -61,10 +62,25 @@ internal static class SledChecks
         True(SledPath.Plan(new SledPose(70, 1), new SledPose(60, 0), 5, 1.0, 3.0).EndTime > 130);
     }
 
+    private static void Brakes()
+    {
+        SledPath path = SledPath.Plan(new SledPose(0, 0), new SledPose(150, 0), 0, 3.0, 12.0);
+        foreach (double share in new[] { 0.02, 0.3, 0.5, 0.9, 0.995 })
+        {
+            double now = share * path.EndTime, from = path.At(now).RadiusM;
+            SledPath brake = path.Brake(now);
+            Near(brake.At(now).RadiusM, from, 1e-9);
+            Near(brake.SpeedAt(now + 0.02), path.SpeedAt(now + 0.02), 0.15);
+            True(brake.End.RadiusM >= from && brake.End.RadiusM <= 150 && brake.End.RadiusM - from < 3.1);
+            Near(brake.At(now + 1).RadiusM, brake.End.RadiusM, 1e-9);
+        }
+        Near(path.Brake(-1).End.RadiusM, 0);
+    }
+
     private static void Nearest()
     {
         True(Sleds.Nearest(new SledPose(0.02, 171)).Place.Id == "hub");
-        (SledPlace place, double away) = Sleds.Nearest(new SledPose(58, 16));
+        (SledPlace place, double away) = Sleds.Nearest(new SledPose(77, 16));
         True(place.Id == "1-near");
         True(away is > 2 and < 3);
     }

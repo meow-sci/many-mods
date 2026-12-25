@@ -11,15 +11,15 @@ using MeowSci.Ui;
 namespace MeowSci.Home2.Ui;
 
 /// <summary>
-/// The window opened from the Mods menu, in the game's console style (shared/ConsoleUi), signature MSC-HOM. Four tabs:
-/// Inside (spawn, pop up, what is there), Docks (sleds and elevators), Lights (day and searchlights), Drum (launch one, spin it), Balance (its counterweights) and Warp. It draws <see cref="StatusFeed.Now"/> and
+/// The window opened from the Mods menu, in the game's console style (shared/ConsoleUi), signature MSC-HOM. Its tabs:
+/// Inside (spawn, pop up, what is there, the camera), Docks (sleds), Elevators, Lights (day and searchlights), Drum (launch one, spin it), Balance (its counterweights) and Warp. It draws <see cref="StatusFeed.Now"/> and
 /// queues <see cref="WindowActions"/>; it reads and changes no game state itself.
 /// </summary>
 internal sealed partial class Home2Window
 {
     internal const string Signature = "MSC-HOM";
 
-    internal static readonly string[] TabNames = ["Inside", "Docks", "Lights", "Drum", "Balance", "Warp"];
+    internal static readonly string[] TabNames = ["Inside", "Docks", "Elevators", "Lights", "Drum", "Balance", "Warp"];
 
     private const long OutcomeMilliseconds = 8000;
 
@@ -63,7 +63,7 @@ internal sealed partial class Home2Window
 
         ConsoleUi.PlaceFirstUse(0.985f, 0.06f, new float2(1f, 0f));
         bool open = true;
-        var (size, condition) = _fit.Next(ConsoleUi.InitialSize(31f, 42f));
+        var (size, condition) = _fit.Next(ConsoleUi.InitialSize(34f, 42f));
         if (!ConsoleStyle.BeginWindow("home2", "HOME2", Signature, ref open, size,
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition))
             return; // it has already ended the window
@@ -82,9 +82,10 @@ internal sealed partial class Home2Window
                 if (Mod.StartupError is { } error) ConsoleUi.Error("HOME2 did not start: " + error);
                 else if (_tab == 0) DrawInside(status);
                 else if (_tab == 1) DrawDocks(status);
-                else if (_tab == 2) DrawLights(status);
-                else if (_tab == 3) DrawDrum(status);
-                else if (_tab == 4) DrawBalance(status);
+                else if (_tab == 2) DrawElevators(status);
+                else if (_tab == 3) DrawLights(status);
+                else if (_tab == 4) DrawDrum(status);
+                else if (_tab == 5) DrawBalance(status);
                 else DrawWarp(status);
                 _fit.MeasureBody();
             }
@@ -107,7 +108,7 @@ internal sealed partial class Home2Window
     private void FitShape(Status status)
     {
         var shape = (_tab, status.Current != null, status.Drums.Count > 1, WindowActions.Last is { IsError: true } last ? last.Text : null, _notice, _debug,
-            _tab == 1 ? (status.Docks.Problem != null ? 1 : 0) : _tab == 2 ? status.Lights.Bodies.Count : 0);
+            _tab == 1 ? (status.Docks.Problem != null ? 1 : 0) + 10 * SledRows(status.Docks) : _tab == 3 ? status.Lights.Bodies.Count + 1000 * (int)Daylight.Mode : 0);
         if (shape != _shape) _fit.Request();
         _shape = shape;
     }

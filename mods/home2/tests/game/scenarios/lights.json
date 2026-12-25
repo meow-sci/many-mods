@@ -1,6 +1,6 @@
 {
   "name": "lights",
-  "description": "Road lights go on for a kitten that moves and off ten seconds after it stands still; day, dusk and night from the light bar; the red lights at a counterweight. Under a minute of simulated time.",
+  "description": "Road lights go on for a kitten that moves and off ten seconds after it stands still; day, dusk and night from the light bar; the red lights at a counterweight; a small lit part, the bar always on and off, with the safety lights. Under a minute of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -377,6 +377,182 @@
     {
       "shot": "tube-far",
       "warmFrames": 10
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "mode": "dayAndNight",
+        "litDeg": 60,
+        "noonDeg": 0,
+        "safety": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "part"
+    },
+    {
+      "log": "part: safety slices ${part.drums[0].safetySlices}"
+    },
+    {
+      "expect": {
+        "path": "part.drums[0].safetySlices",
+        "min": 19,
+        "max": 21
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${t.id}",
+        "frame": "Surface",
+        "azimuth": 30,
+        "elevation": -15,
+        "distance": 10
+      }
+    },
+    {
+      "shot": "part-near",
+      "warmFrames": 10
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${t.id}",
+        "frame": "Surface",
+        "azimuth": 90,
+        "elevation": -25,
+        "distance": 120
+      }
+    },
+    {
+      "shot": "part-wide",
+      "warmFrames": 10
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "mode": "alwaysOn"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "full"
+    },
+    {
+      "log": "full: safety slices ${full.drums[0].safetySlices}"
+    },
+    {
+      "expect": {
+        "path": "full.drums[0].safetySlices",
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${t.id}",
+        "frame": "Surface",
+        "azimuth": 30,
+        "elevation": -15,
+        "distance": 10
+      }
+    },
+    {
+      "shot": "full-near",
+      "warmFrames": 10
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${t.id}",
+        "frame": "Surface",
+        "azimuth": 90,
+        "elevation": -25,
+        "distance": 120
+      }
+    },
+    {
+      "shot": "full-wide",
+      "warmFrames": 10
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "mode": "off"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "off"
+    },
+    {
+      "log": "off: safety slices ${off.drums[0].safetySlices}"
+    },
+    {
+      "expect": {
+        "path": "off.drums[0].safetySlices",
+        "min": 24,
+        "max": 24
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${t.id}",
+        "frame": "Surface",
+        "azimuth": 30,
+        "elevation": -15,
+        "distance": 10
+      }
+    },
+    {
+      "shot": "off-near",
+      "warmFrames": 10
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${t.id}",
+        "frame": "Surface",
+        "azimuth": 90,
+        "elevation": -25,
+        "distance": 120
+      }
+    },
+    {
+      "shot": "off-wide",
+      "warmFrames": 10
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "mode": "dayAndNight",
+        "litDeg": 180,
+        "safety": false
+      }
     },
     {
       "call": "home2.state",

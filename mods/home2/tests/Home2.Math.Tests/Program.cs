@@ -232,7 +232,7 @@ internal static class Program
     // ---- wall distance ------------------------------------------------------------------------------
 
     /// <summary>The drum's end, the spokes' inner face, and where the weights on their cables begin.</summary>
-    private static readonly double End = Dims.LengthM / 2, Spokes = Dims.SpokeInnerX, Weights = 322;
+    private static readonly double End = Dims.LengthM / 2, Spokes = Dims.SpokeInnerX, Weights = 319;
 
     /// <summary>Radius of the tubes' roofs.</summary>
     private static readonly double Tubes = Dims.FloorRadiusM - Dims.Counterweights.Cover.RoofHeightM;
@@ -391,7 +391,7 @@ internal static class Program
         foreach (SpawnAnchor a in list.Anchors)
             if (a.AheadOfKitten != null) continue;
             else if (a.Id.StartsWith("deck-"))
-                True(FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, a.Radius!.Value, a.AngleDeg * Deg)), out double over) && over is > 0.5 and < 1.5);
+                True(FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, a.Radius!.Value, a.AngleDeg * Deg)), out double over, out _) && over is > 0.5 and < 1.5);
             else if (a.Radius is { } radius)
                 True(WallDistance.FromSphere(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, radius, a.AngleDeg * Deg)), 3) > 2);
             else True(FloorStand.IsAtFloor(Dims, new Vec3(a.X, 223.5, 0), 0.7));

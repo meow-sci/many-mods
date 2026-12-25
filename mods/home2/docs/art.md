@@ -32,12 +32,13 @@ End A, the docking end, is at X -350, end B at X +350; both have a hub and four 
 * Three strips of land and three of farmland, 60 degrees each, where O'Neill drew land and windows in 1974. The farmland is paint: the
   floor is one flat quad for every half facet and 10 m whatever is on it, and `art/check.py` holds its triangle count.
 * **Both ends are alike**: a lip 3 m high to stop what slides, four closed square spokes 12 m wide with rounded corners (1.5 m) and
-  bolted clamps where their lengths join, and a round hub of 25 m radius and the spokes' depth with two rows of windows in its side.
+  bolted clamps where their lengths join, and a round hub of 25 m radius with rows of windows in its side.
   The faces of a hub are plated in strips of 4 m beside each spoke's line, mitred between two spokes.
-* **End A** carries what docks: the turntable's well in the hub (12.5 m radius), a track of two rails 4 m apart on each spoke's outer
-  face from the well to 15 m past the last sled place, the cabins' slots in the deck (0.4 m deep, 6 to 10 m beside each spoke's line,
-  from 14 m out through the hub's edge), a guide for each cabin along the spoke's side by its outer edge, and tread plates between
+* **End A** carries what docks: the turntable's well in the hub's round deck (12.5 of 13 m radius). Between the spokes the hub is
+  sunk by 7.25 m and open at the rim, with a ramp up to the deck in each quarter, a track of two rails 4 m apart on each spoke's outer
+  face from the well to 15 m past the last sled place, two guide cables for each cabin half way up the spoke's side, and tread plates between
   hazard stripes on the floor where a cabin comes down. The clamps stay clear of track and cabins there.
+* **Pillars**: at both ends a beam of 3 m stands 12 m out from the rim over each spoke, with a lamp on either side (`endBeams`).
 * **End B** has the pad of the fixed docking port in the middle of its hub.
 * **The spine** is a tube of 6 m radius from hub to hub. Thirteen stations, rings 2 m wide and 1 m high every 50 m, each carry two
   posts on opposite sides for the searchlights' heads, every other station turned by 90 degrees (as `SpotlightHeads.Places`). The
@@ -46,7 +47,7 @@ End A, the docking end, is at X -350, end B at X +350; both have a hub and four 
   on both sides, so that kittens and rovers get over them; the tubes end at the spokes. The end weights are drums on the cables.
 * Windows in the tubes are framed openings with nothing in them: the game's glass is always three quarters dark. The colliders behind them are
   solid. The game's glow maps have one channel, white, so the lamps' amber is paint with a weak glow over it. A glowing belt round each weight on a cable shows where it is; on a tube the row of red lamps does.
-* 271 colliders, all boxes and cylinders: 144 floor boxes; at each end 48 for the lip, 4 for the spokes and a cylinder for the hub; a cylinder for the spine and 8 for the cables; 12 boxes for the tubes.
+* 284 colliders, all boxes and cylinders: 144 floor boxes; at each end 48 for the lip, 4 for the spokes, 4 for the pillars and a cylinder for the hub; at end A one more cylinder for the deck and 4 boxes for the ramps; a cylinder for the spine and 8 for the cables; 12 boxes for the tubes.
   What stands out of them is small: rails 4 cm, clamps and guides a hand, the stations' posts.
 * The game draws one material per mesh, so the shell is three meshes: outside hull, and the floor inside as `Home2_Floor` (land,
   roads and aprons) and `Home2_Farm` (farmland).
@@ -61,16 +62,17 @@ Each of these is a mesh round its own origin and a sub-part without a collider (
 |---|---|---|
 | `Home2_Turntable` | 102, 1 | On the axis in end A's outer face; its deck at X = 0 looks along -X; one track along Y; hazard stripes round its rim |
 | `Home2_Sled` | 22, up to 5 | Its middle; +X up, 10 m along Y, 6 m along Z, 0.6 m thick: the port's plate in the middle, tread plate to stand on at both ends |
-| `Home2_CabinA`, `Home2_CabinB` | 112 each, 4 each | The middle of the edge where the two floors meet; -X out of the end, +Y to the axis, Z from -2 to 2. One floor faces -X (to stand on at the hub), one +Y (at the drum's floor), a guard rail on the far edge of each, a wall on the spoke's side: at Z = -2 in A, at Z = +2 in B. Both get the same turn, about X by the spoke's angle + 180 degrees |
-| `Home2_Ladder` | 128, 24 | The foot of its wall side: X across (0.45 m), Y up (3 m), standing off a wall at Z = 0 towards +Z; nine yellow rungs from Y 0.4 every 0.3 m at Z 0.15. In a cabin B it is turned half round about Y |
+| `Home2_Cabin1` to `Home2_Cabin8` | 54 each | The middle of the edge where the two floors meet; -X out of the end, +Y to the axis, Z from -2 to 2. One floor faces -X (to stand on at the hub), one +Y (at the drum's floor), all other sides closed but the one away from the spoke: open at Z = +2 with odd numbers, at Z = -2 with even ones. The number is on both walls, outside and inside, and on the roof (band `digits` of the structure sheet). All get the same turn, about X by the spoke's angle + 180 degrees |
+| `Home2_Ladder` | 128, 24 | The foot of its wall side: X across (0.45 m), Y up (3 m), standing off a wall at Z = 0 towards +Z; nine yellow rungs from Y 0.4 every 0.3 m at Z 0.15. In an even cabin it is turned half round about Y |
 | `Home2_Head` | 66, 26 | Its pivot; shines along +X; the lens glows |
-| `Home2_Strip` | 28, 26 | On the axis at its middle; half a tube of 6.15 m radius and 22 m, lit side about +Y; warm white, all of it glows (`Strip` sheet) |
-| `Home2_WeightEnd`, `Home2_LampEnd` | 180 and 32, 8 each | The weight's middle; the cable runs along Y. A drum 6 m across and 8 m long with hazard bands; the lamp is a glowing belt |
+| `Home2_Strip` | 36 | On the axis at its middle; a slice of 10 degrees of a tube of 6.15 m radius, as long as the spine, about +Y; warm white, all of it glows (`Strip` sheet) |
+| `Home2_WeightEnd`, `Home2_LampEnd` | 180 and 32, 8 each | The weight's middle; the cable runs along Y. A drum 12 m across and 14 m long with hazard bands; the lamp is a glowing belt |
 | `Home2_WeightWall` | 36, 4 | As before, without a lamp of its own |
-| `Home2_RoadLightLit`, `Home2_TubeLightLit` | 2 each, up to 64 and 20 | See below |
+| `Home2_RoadLightLit`, `Home2_TubeLightLit` | 2 each, up to 128 and 20 | See below |
+| `Home2_SafetyLights00` to `23` | half the road lights | In the drum's own axes: the lit [safety lights](lights.md#safety-lights) of 15 degrees; put 2 m outwards they are in the hull |
 
-With all of these drawn the drum is about 150,000 triangles (`art/check.py` prints the sum and fails above 220,000): hull 68,064, floor
-48,224, tubes 12,792, end A 5,120, end B 4,696, spine 2,468.
+With all of these drawn the drum is about 160,000 triangles (`art/check.py` prints the sum and fails above 220,000), of which the hull has 68,064, the floor
+48,224 and the tubes 12,792.
 
 # Textures
 

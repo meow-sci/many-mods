@@ -41,7 +41,8 @@ internal static partial class AgentCommands
     }
 
     [AgentCommand("home2.day", Summary = "The light bar's day: its length, where noon is now, and for pictures how bright it shines.",
-        Params = ["periodS:number - one day and night in simulated seconds", "noonDeg:number - the angle round the axis under the bar's middle now", "brightness:number - 0 (out) to 1, not saved"])]
+        Params = ["periodS:number - one day and night in simulated seconds", "noonDeg:number - the angle round the axis under the bar's middle now", "brightness:number - 0 (out) to 1, not saved",
+            "mode:string - dayAndNight, alwaysOn or off", "litDeg:number - how much of the circle has day, 0 to 360", "safety:bool - the safety lights"])]
     internal static string Day(string parameters)
     {
         using var p = Parse(parameters);
@@ -50,7 +51,11 @@ internal static partial class AgentCommands
             Daylight.Cycle = Daylight.Cycle.WithPeriod(period >= 10.0 ? period : throw new ArgumentException("a day is 10 s or longer"), now);
         if (Number(p.RootElement, "noonDeg") is { } noon) Daylight.Cycle = Daylight.Cycle.WithNoonAt(noon, now);
         if (Number(p.RootElement, "brightness") is { } bright) Daylight.Brightness = Math.Clamp(bright, 0.0, 1.0);
-        return new JsonObject { ["periodS"] = Daylight.Cycle.PeriodS, ["noonDeg"] = Daylight.Cycle.NoonDeg(now), ["brightness"] = Daylight.Brightness }.ToJsonString();
+        if (Text(p.RootElement, "mode") is { } mode) Daylight.Mode = Enum.Parse<BarLight>(mode, ignoreCase: true);
+        if (Number(p.RootElement, "litDeg") is { } lit) Daylight.Cycle = Daylight.Cycle with { LitDeg = Math.Clamp(lit, 0.0, 360.0) };
+        Daylight.SafetyLights = Flag(p.RootElement, "safety") ?? Daylight.SafetyLights;
+        return new JsonObject { ["mode"] = Daylight.Mode.ToString(), ["litDeg"] = Daylight.Cycle.LitDeg, ["safety"] = Daylight.SafetyLights,
+            ["periodS"] = Daylight.Cycle.PeriodS, ["noonDeg"] = Daylight.Cycle.NoonDeg(now), ["brightness"] = Daylight.Brightness }.ToJsonString();
     }
 
     private static JsonObject DescribeSpotlights() => new()

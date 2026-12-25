@@ -183,7 +183,7 @@ internal static partial class AgentCommands
         return """{"ok":true}""";
     }
 
-    [AgentCommand("home2.sled", Summary = "Makes a docking sled at a place of the drum's end, or sends one to a place, where it locks into the drum; the turntable and sleds in the way move as needed. "
+    [AgentCommand("home2.sled", Summary = "Makes a docking sled at a place of the drum's end, or sends one to a place, where it locks into the drum; the turntable turns as needed, and what is in the way stops it. "
         + "home2.state lists the sleds.",
         Params = ["id:string - of the sled to send; without it a new one is made", "to:string! - a place of home2-dims.json: hub, 1-near, 1-far to 4-far",
             "lock:bool - whether a new one locks, default true", "drum:string - default the first drum"])]
@@ -207,24 +207,33 @@ internal static partial class AgentCommands
         {
             ["cabins"] = new JsonArray([.. ElevatorControl.Views(FindDrum(Text(p.RootElement, "drum"))).Select(c => (JsonNode)new JsonObject
             {
-                ["cabin"] = c.Cabin.Name, ["floorM"] = c.FloorM, ["moving"] = c.IsMoving, ["riders"] = c.Riders, ["secondsLeft"] = c.SecondsLeft,
+                ["cabin"] = c.Cabin.Number, ["spoke"] = c.Cabin.Spoke, ["floorM"] = c.FloorM, ["at"] = c.At?.ToString(), ["goal"] = c.Goal?.ToString(), ["held"] = c.IsHeld, ["moving"] = c.IsMoving, ["riders"] = c.Riders, ["secondsLeft"] = c.SecondsLeft,
             })]),
         }.ToJsonString();
     }
 
-    [AgentCommand("home2.elevator", Summary = "Sends an elevator of the drum's docking end up to the deck or down to the floor ; kittens in it take hold of its ladders and ride along. home2.elevators lists them.",
-        Params = ["cabin:string! - 1a, 1b to 4b: the spoke and its side", "up:bool! - to the deck, or down to the floor", "drum:string - default the first drum"])]
+    [AgentCommand("home2.elevator", Summary = "Sends an elevator of the drum's docking end to the hub or down to the drum's floor, holds it on its way or lets it go on, or stops it; kittens in it take hold "
+        + "of its ladders and ride along. home2.elevators lists them.",
+        Params = ["cabin:number! - 1 to 8, as on its walls", "do:string! - drum, hub, hold or stop", "drum:string - default the first drum"])]
     internal static string Elevator(string parameters)
     {
         using var p = Parse(parameters);
         JsonElement e = p.RootElement;
         Vehicle drum = FindDrum(Text(e, "drum"));
         CabinView[] all = [.. ElevatorControl.Views(drum)];
-        string name = Text(e, "cabin") ?? throw new ArgumentException("cabin is required");
-        int at = Array.FindIndex(all, c => c.Cabin.Name == name);
-        if (at < 0) throw new ArgumentException($"cabin: '{name}' is not one of {string.Join(", ", all.Select(c => c.Cabin.Name))}");
-        int riders = ElevatorControl.Send(drum, at, Flag(e, "up") ?? throw new ArgumentException("up is required"));
-        return new JsonObject { ["riders"] = riders, ["seconds"] = ElevatorControl.Views(drum).ElementAt(at).SecondsLeft }.ToJsonString();
+        int at = (int)(Number(e, "cabin") ?? throw new ArgumentException("cabin is required")) - 1;
+        if (at < 0 || at >= all.Length) throw new ArgumentException($"cabin: 1 to {all.Length}");
+        int? riders = null; // Those who are only taking hold are not on a ladder yet.
+        switch (Text(e, "do"))
+        {
+            case "drum": riders = ElevatorControl.Send(drum, at, ElevatorStop.Drum); break;
+            case "hub": riders = ElevatorControl.Send(drum, at, ElevatorStop.Hub); break;
+            case "hold": ElevatorControl.Hold(drum, at); break;
+            case "stop": ElevatorControl.Stop(drum, at); break;
+            default: throw new ArgumentException("do: drum, hub, hold or stop");
+        }
+        CabinView now = ElevatorControl.Views(drum).ElementAt(at);
+        return new JsonObject { ["riders"] = riders ?? now.Riders, ["seconds"] = now.SecondsLeft }.ToJsonString();
     }
 
     [AgentCommand("home2.inside", Summary = "How a body moves in the drum: place in the drum's frame, height of its centre over the floor, gap under its bounding box, "
@@ -497,7 +506,7 @@ internal static partial class AgentCommands
         bool docked = Docking.PortOf(s.Part).Docked;
         return new JsonObject
         {
-            ["id"] = s.Part.InstanceId.ToString(), ["craft"] = s.Craft.Id, ["locked"] = s.IsLocked, ["radius"] = s.Pose.RadiusM, ["angleDeg"] = s.Pose.AngleDeg,
+            ["id"] = s.Part.InstanceId.ToString(), ["number"] = s.Number, ["craft"] = s.Craft.Id, ["locked"] = s.IsLocked, ["radius"] = s.Pose.RadiusM, ["angleDeg"] = s.Pose.AngleDeg,
             ["target"] = s.Target?.Id, ["secondsLeft"] = s.SecondsLeft, ["docked"] = docked, ["lockErrorM"] = s.LockErrorM, ["lockErrorDeg"] = s.LockErrorDeg,
         };
     }
@@ -554,12 +563,13 @@ internal static partial class AgentCommands
             ["bubbleVehicles"] = bubble?.NumVehicles ?? 0,
             ["parts"] = drum.Parts.Parts.Length,
             ["docked"] = (info?.Docked.Count ?? 0) - SledControl.Views(drum).Count(s => s.IsLocked && !Docking.PortOf(s.Part).Docked),
-            ["sleds"] = new JsonArray([.. SledControl.Views(drum).Select(Describe)]),
+            ["sleds"] = new JsonArray([.. SledControl.Views(drum).Select(Describe).OrderBy(s => (int?)s["number"])]),
             ["sledOrders"] = new JsonArray([.. SledControl.Work(drum).Orders.Select(o => (JsonNode)$"{o.Sled.InstanceId} to {o.Goal.Id}")]),
             ["sledProblem"] = SledControl.Work(drum).Problem,
             ["tableDeg"] = info == null ? null : SledControl.TableDeg(info.Part, Universe.GetElapsedSeconds()),
             ["roadLights"] = info == null ? null : Fittings.RoadLightsOf(info).Lit,
             ["noonDeg"] = Daylight.Cycle.NoonDeg(Universe.GetElapsedSeconds()),
+            ["safetySlices"] = info == null ? null : Fittings.SafetySlicesOf(info),
             ["rcs"] = drum.FlightComputer.RCSMode.ToString(),
             ["attitudeMode"] = drum.FlightComputer.AttitudeMode.ToString(),
             ["spinTargetRpm"] = SpinControl.TargetRpm(drum),

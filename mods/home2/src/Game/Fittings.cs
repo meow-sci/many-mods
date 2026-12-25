@@ -11,20 +11,30 @@ namespace MeowSci.Home2.Game;
 
 /// <summary>
 /// The drum's sub-parts that the code moves and that are nothing but a picture: turntable, elevators, searchlight heads, the light bar's
-/// pieces, and the few lit lights that are put over the painted ones where they are due. Once a frame at the simulation point.
+/// slices, and the lit lights that are put over the painted ones where they are due. Once a frame at the simulation point.
 /// </summary>
 internal static class Fittings
 {
     /// <summary>In the drum's hull, between the floor and the outer skin.</summary>
     private static readonly double3 Hidden = new(0.0, 226.0, 0.0);
 
-    /// <summary>From one searchlight station to the middles of the two pieces of the light bar after it, m.</summary>
-    private const double FirstPieceM = 13.0, SecondPieceM = 37.0;
+    /// <summary>How far into the hull the safety lights sink that are off, m.</summary>
+    private const double SunkM = 2.0;
+
+    /// <summary>The nearest safety lights shine on what is round them: no further than this from the camera, m, and no more.</summary>
+    private const double SafetySeenM = 45.0;
+    private const int MostSafetyGlows = 32;
+
+    /// <summary>
+    /// The light of a lamp on the beams at the ends: so much at the hub, in the game's units. It really comes from far behind the lamp, or
+    /// what stands half way to the hub would be burnt out before the hub was lit. Full light to the first angle, none beyond the second.
+    /// </summary>
+    private const double EndLight = 0.4, EndBehindM = 150.0, EndEvenDeg = 7.0, EndEdgeDeg = 15.0, EndSeenM = 5000.0;
 
     /// <summary>From a lamp to the light over it, m.</summary>
     private const double OverRoadM = 0.6, OverTubeM = 0.8;
 
-    private static readonly float3 RoadColour = new(1.0f, 0.93f, 0.80f), RedColour = new(1.0f, 0.03f, 0.02f);
+    private static readonly float3 RoadColour = new(1.0f, 0.93f, 0.80f), EndColour = new(0.93f, 0.97f, 1.0f), RedColour = new(1.0f, 0.03f, 0.02f);
 
     private sealed class Piece(Part? part)
     {
@@ -47,12 +57,14 @@ internal static class Fittings
     private sealed class State
     {
         public required Piece Table;
-        public required Piece[] Cabins, Ladders, Heads, Strips, RoadLights, TubeLights;
+        public required Piece[] Cabins, Ladders, Heads, Strips, RoadLights, TubeLights, Safety;
+        public required bool[] IsSafe;
         public required MotionLights Motion;
 
         /// <summary>What shines on what is round it, in the drum's frame.</summary>
         public readonly List<Glow> Glows = [];
         public readonly List<Glow> Reds = [];
+        public readonly List<Glow> SafetyGlows = [];
 
         /// <summary>Where each body was when it moved last.</summary>
         public readonly Dictionary<Vehicle, Vec3> Marks = [];
@@ -63,6 +75,9 @@ internal static class Fittings
     private static RoadLightMap? _roads;
 
     public static void Reset() => States.Clear();
+
+    /// <summary>How many slices of the safety lights are on.</summary>
+    public static int SafetySlicesOf(DrumInfo info) => States.TryGetValue(info.Part, out State? state) ? state.IsSafe.Count(on => on) : 0;
 
     /// <summary>Lit lights in the roads, and how many are due.</summary>
     public static (int Lit, int Due) RoadLightsOf(DrumInfo info)
@@ -80,6 +95,7 @@ internal static class Fittings
             ShowCabins(state, info, dims, now);
             ShowHeads(state, drum, dims);
             ShowStrips(state, dims, now);
+            ShowSafetyLights(state, now);
             ShowRoadLights(state, drum, dims, now);
             ShowTubeLights(state, drum, dims);
         }
@@ -97,6 +113,9 @@ internal static class Fittings
             double4x4 drum2Ego = info.ToEgo(drum, camera);
             Shine(state.Glows, RoadColour, 1.6f, 7f, 150.0);
             Shine(state.Reds, RedColour, 2.5f, 8f, 700.0);
+            Vec3 eye = EyeIn(drum2Ego);
+            Shine(SafetyGlows(state, eye), RoadColour, 1.6f, 7f, 150.0);
+            LightEnds(view, eye, drum2Ego);
 
             void Shine(List<Glow> glows, float3 colour, float intensity, float range, double seenM)
             {
@@ -109,6 +128,50 @@ internal static class Fittings
         }
     }
 
+    /// <summary>The camera's place in the drum's frame: it is the origin of what the game draws in.</summary>
+    private static Vec3 EyeIn(double4x4 drum2Ego)
+    {
+        double3 middle = double3.Zero.Transform(drum2Ego);
+        double Along(double3 axis) => -double3.Dot(middle, axis.Transform(drum2Ego) - middle);
+        return new Vec3(Along(double3.UnitX), Along(double3.UnitY), Along(double3.UnitZ));
+    }
+
+    private static List<Glow> SafetyGlows(State state, Vec3 eye)
+    {
+        state.SafetyGlows.Clear();
+        if (!Daylight.SafetyLights || _roads == null) return state.SafetyGlows;
+        Near.Clear();
+        _roads.Near(eye, SafetySeenM, Near);
+        double slice = 2.0 * Math.PI / state.IsSafe.Length;
+        foreach (RoadLight light in Near.Select(i => _roads.Pairs[i].Safety).OrderBy(l => (l.Place - eye).Length))
+        {
+            double turns = light.Angle / (2.0 * Math.PI);
+            if (!state.IsSafe[Math.Min((int)((turns - Math.Floor(turns)) * 2.0 * Math.PI / slice), state.IsSafe.Length - 1)]) continue;
+            state.SafetyGlows.Add(Over(light));
+            if (state.SafetyGlows.Count == MostSafetyGlows) break;
+        }
+        return state.SafetyGlows;
+    }
+
+    private static Glow Over(RoadLight light) => new((light.Place - OverRoadM * new Vec3(0, Math.Cos(light.Angle), Math.Sin(light.Angle))).ToDouble3());
+
+    /// <summary>The lamps on the beams over the ends of the spokes, for whoever sees that end from outside.</summary>
+    private static void LightEnds(IViewport view, Vec3 eye, in double4x4 drum2Ego)
+    {
+        DrumDims dims = Mod.Dims!;
+        int side = Math.Sign(eye.X);
+        if (Math.Abs(eye.X) < dims.SpokeInnerX || eye.Length > EndSeenM) return;
+        var hub = new Vec3(side * dims.SpokeOuterX, 0, 0);
+        foreach (Vec3 lamp in EndLamps.Of(dims, side))
+        {
+            Vec3 way = hub - lamp;
+            double far = way.Length + EndBehindM;
+            double3 from = (hub - far / way.Length * way).ToDouble3().Transform(drum2Ego), to = hub.ToDouble3().Transform(drum2Ego);
+            Program.LightSystem.CreateLightInstance(Light.CreateSpotLight(from, (to - from).NormalizeOrZero(), (float)(3.0 * far), (float)(EndEdgeDeg * Math.PI / 180.0),
+                (float)(EndEvenDeg * Math.PI / 180.0), EndColour, (float)(EndLight * far * far), ELightFlags.None), view);
+        }
+    }
+
     private static State Find(Part drum, DrumDims dims)
     {
         var parts = new Dictionary<string, Part>();
@@ -116,7 +179,8 @@ internal static class Fittings
         var state = new State
         {
             Table = new Piece(parts.GetValueOrDefault("Turntable")),
-            Cabins = All("Cabin"), Ladders = All("Ladder"), Heads = All("Head"), Strips = All("Strip"), RoadLights = All("RoadLight"), TubeLights = All("TubeLight"),
+            Cabins = All("Cabin"), Ladders = All("Ladder"), Heads = All("Head"), Strips = All("Strip"), RoadLights = All("RoadLight"), TubeLights = All("TubeLight"), Safety = All("Safety"),
+            IsSafe = new bool[dims.SafetySlices],
             Motion = new MotionLights(dims.LitRoadLights / 2),
         };
         foreach (Piece light in state.RoadLights) light.Hide();
@@ -167,15 +231,26 @@ internal static class Fittings
 
     private static void ShowStrips(State state, DrumDims dims, double now)
     {
-        // In tenths of a degree: smooth to the eye, and most frames move nothing.
-        doubleQuat turned = About(Math.Round(Daylight.Cycle.NoonDeg(now), 1));
-        SpotlightRow row = dims.Spotlights;
+        DayCycle day = Daylight.Now;
+        // In tenths of a degree: smooth to the eye, and most frames move nothing. Lit all round it need not turn at all.
+        double noon = day.LitDeg < 360.0 ? Math.Round(day.NoonDeg(now), 1) : 0.0;
         for (int i = 0; i < state.Strips.Length; i++)
         {
-            // One beyond the last station at each end, two between each pair.
-            double x = i == 0 ? row.FirstM - FirstPieceM
-                : row.FirstM + (i - 1) / 2 * row.SpacingM + ((i & 1) == 1 ? FirstPieceM : SecondPieceM);
-            state.Strips[i].Put(new double3(x, 0, 0), turned);
+            if (day.LitDeg > 0.0) state.Strips[i].Put(double3.Zero, About(noon + dims.SunStrip.SliceAt(i, day.LitDeg)));
+            // Its face is a radius out from its middle.
+            else state.Strips[i].Put(Hidden - new double3(0, dims.SunStrip.RadiusM, 0), doubleQuat.Identity);
+        }
+    }
+
+    /// <summary>A slice of the safety lights is in its place where it is dark, else in the hull under it.</summary>
+    private static void ShowSafetyLights(State state, double now)
+    {
+        for (int i = 0; i < state.Safety.Length; i++)
+        {
+            double middle = (i + 0.5) * 360.0 / state.Safety.Length, a = middle * Math.PI / 180.0;
+            bool on = Daylight.SafetyLights && Daylight.IsDark(middle, now);
+            state.Safety[i].Put(on ? double3.Zero : new double3(0, SunkM * Math.Cos(a), SunkM * Math.Sin(a)), doubleQuat.Identity);
+            state.IsSafe[i] = on;
         }
     }
 
@@ -189,7 +264,7 @@ internal static class Fittings
             if (state.Marks.TryGetValue(body, out Vec3 was) && (at - was).Length < MotionLights.MotionM) continue;
             // New in the drum counts as moving.
             state.Marks[body] = at;
-            _roads.Near(at, MotionLights.ReachM + body.BoundingSphereRadiusBody, Near);
+            _roads.Near(at, MotionLights.ReachM, Near);
         }
         foreach (Vehicle gone in state.Marks.Keys.Where(v => v.IsDisposed).ToArray()) state.Marks.Remove(gone);
         if (!state.Motion.Update(now, Near)) return;
@@ -200,9 +275,9 @@ internal static class Fittings
             if (pair < 0) state.RoadLights[i].Hide();
             else
             {
-                (_, double angle, Vec3 place) = i % 2 == 0 ? _roads.Pairs[pair].One : _roads.Pairs[pair].Other;
-                state.RoadLights[i].Put(place.ToDouble3(), About(angle * 180.0 / Math.PI));
-                state.Glows.Add(new Glow((place - OverRoadM * new Vec3(0, Math.Cos(angle), Math.Sin(angle))).ToDouble3()));
+                RoadLight light = i % 2 == 0 ? _roads.Pairs[pair].One : _roads.Pairs[pair].Other;
+                state.RoadLights[i].Put(light.Place.ToDouble3(), About(light.Angle * 180.0 / Math.PI));
+                state.Glows.Add(Over(light));
             }
         }
     }

@@ -53,6 +53,21 @@ internal sealed partial class Home2Window
         DrawSpawn(status, drum);
         DrawPopUp(status, drum);
         DrawBodies(status);
+        DrawCamera(status);
+    }
+
+    private static readonly string[] CameraNames = ["Level", "Turns with it"];
+
+    private static void DrawCamera(Status status)
+    {
+        ConsoleUi.Section("Camera");
+        int follows = status.Camera is { Follows: true } ? 1 : 0;
+        if (status.Camera == null) ImGui.BeginDisabled();
+        if (ConsoleUi.ChoiceRow("On what you control", "h2Camera", CameraNames, ref follows, "Level: up is away from the floor, or from the deck of the hub and spokes. "
+                + "Turns with it: goes round with a ship, and swings in behind a kitten as it walks. The game's camera key switches too: these are its Surface and Chase."))
+            WindowActions.CameraFollows(follows == 1);
+        if (status.Camera == null) ImGui.EndDisabled();
+        Failure("camera");
     }
 
     // ---- spawn --------------------------------------------------------------------------------------

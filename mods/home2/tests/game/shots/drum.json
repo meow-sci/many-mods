@@ -174,7 +174,7 @@
       "exact": true,
       "x": -346,
       "angleDeg": 60,
-      "radius": 18
+      "radius": 11.5
      }
     },
     {
@@ -211,6 +211,36 @@
       "azimuth": 240,
       "elevation": -15,
       "distance": 9,
+      "fieldOfView": 70
+     }
+    }
+   ]
+  },
+  {
+   "name": "hub-high",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "azimuth": 20,
+      "elevation": -50,
+      "distance": 45,
+      "fieldOfView": 70
+     }
+    }
+   ]
+  },
+  {
+   "name": "hub-from-the-rim",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "azimuth": 200,
+      "elevation": -15,
+      "distance": 60,
       "fieldOfView": 70
      }
     }
@@ -309,10 +339,10 @@
     {
      "call": "camera.orbit",
      "params": {
-      "frame": "Chase",
-      "azimuth": 172,
+      "frame": "Surface",
+      "azimuth": 0,
       "elevation": -8,
-      "distance": 6,
+      "distance": 5.5,
       "fieldOfView": 70
      }
     }
@@ -343,14 +373,6 @@
      }
     },
     {
-     "call": "home2.spawn",
-     "params": {
-      "what": "kitten",
-      "where": "lift",
-      "control": true
-     }
-    },
-    {
      "call": "time.advance",
      "params": {
       "seconds": 1
@@ -359,8 +381,8 @@
     {
      "call": "home2.elevator",
      "params": {
-      "cabin": "1b",
-      "up": true
+      "cabin": 2,
+      "do": "hub"
      }
     },
     {
@@ -858,6 +880,171 @@
       "elevation": -12,
       "distance": 8,
       "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "safety-length",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.day",
+     "params": {
+      "safety": true
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "safety-high",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -35,
+      "distance": 120,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "part-lit",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.day",
+     "params": {
+      "litDeg": 60,
+      "noonDeg": 60
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "always-on",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.day",
+     "params": {
+      "mode": "alwaysOn"
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "always-off",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.day",
+     "params": {
+      "mode": "off"
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "half-again",
+   "picture": false,
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.day",
+     "params": {
+      "mode": "dayAndNight",
+      "litDeg": 180,
+      "noonDeg": 270,
+      "safety": false
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
      }
     }
    ]

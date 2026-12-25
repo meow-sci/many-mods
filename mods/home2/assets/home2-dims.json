@@ -31,7 +31,7 @@
   "ixxPerKg": 48695.7,
   "iyyPerKg": 67527.9,
   "izzPerKg": 67527.9,
-  "boundingRadiusM": 418.2,
+  "boundingRadiusM": 428.3,
   "counterweights": {
     "slewMps": 0.5,
     "cableRadiusM": 0.5,
@@ -43,18 +43,18 @@
       "footHalfWidthM": 11.0
     },
     "rods": [
-      {"id": "a-1", "along": "radius", "angleDeg": 15.0, "x": -325.0, "minM": 35.0, "maxM": 215.0, "restM": 125.0, "massKg": 1000000.0, "sizeM": [6.0, 8.0, 6.0]},
-      {"id": "a-2", "along": "radius", "angleDeg": 105.0, "x": -325.0, "minM": 35.0, "maxM": 215.0, "restM": 125.0, "massKg": 1000000.0, "sizeM": [6.0, 8.0, 6.0]},
-      {"id": "a-3", "along": "radius", "angleDeg": 195.0, "x": -325.0, "minM": 35.0, "maxM": 215.0, "restM": 125.0, "massKg": 1000000.0, "sizeM": [6.0, 8.0, 6.0]},
-      {"id": "a-4", "along": "radius", "angleDeg": 285.0, "x": -325.0, "minM": 35.0, "maxM": 215.0, "restM": 125.0, "massKg": 1000000.0, "sizeM": [6.0, 8.0, 6.0]},
-      {"id": "b-1", "along": "radius", "angleDeg": 15.0, "x": 325.0, "minM": 35.0, "maxM": 215.0, "restM": 125.0, "massKg": 1000000.0, "sizeM": [6.0, 8.0, 6.0]},
-      {"id": "b-2", "along": "radius", "angleDeg": 105.0, "x": 325.0, "minM": 35.0, "maxM": 215.0, "restM": 125.0, "massKg": 1000000.0, "sizeM": [6.0, 8.0, 6.0]},
-      {"id": "b-3", "along": "radius", "angleDeg": 195.0, "x": 325.0, "minM": 35.0, "maxM": 215.0, "restM": 125.0, "massKg": 1000000.0, "sizeM": [6.0, 8.0, 6.0]},
-      {"id": "b-4", "along": "radius", "angleDeg": 285.0, "x": 325.0, "minM": 35.0, "maxM": 215.0, "restM": 125.0, "massKg": 1000000.0, "sizeM": [6.0, 8.0, 6.0]},
-      {"id": "trim-1", "along": "axis", "angleDeg": 15.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 250000.0, "sizeM": [4.0, 1.6, 5.0]},
-      {"id": "trim-2", "along": "axis", "angleDeg": 105.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 250000.0, "sizeM": [4.0, 1.6, 5.0]},
-      {"id": "trim-3", "along": "axis", "angleDeg": 195.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 250000.0, "sizeM": [4.0, 1.6, 5.0]},
-      {"id": "trim-4", "along": "axis", "angleDeg": 285.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 250000.0, "sizeM": [4.0, 1.6, 5.0]}
+      {"id": "a-1", "along": "radius", "angleDeg": 15.0, "x": -325.0, "minM": 38.0, "maxM": 212.0, "restM": 125.0, "massKg": 5000000.0, "sizeM": [12.0, 14.0, 12.0]},
+      {"id": "a-2", "along": "radius", "angleDeg": 105.0, "x": -325.0, "minM": 38.0, "maxM": 212.0, "restM": 125.0, "massKg": 5000000.0, "sizeM": [12.0, 14.0, 12.0]},
+      {"id": "a-3", "along": "radius", "angleDeg": 195.0, "x": -325.0, "minM": 38.0, "maxM": 212.0, "restM": 125.0, "massKg": 5000000.0, "sizeM": [12.0, 14.0, 12.0]},
+      {"id": "a-4", "along": "radius", "angleDeg": 285.0, "x": -325.0, "minM": 38.0, "maxM": 212.0, "restM": 125.0, "massKg": 5000000.0, "sizeM": [12.0, 14.0, 12.0]},
+      {"id": "b-1", "along": "radius", "angleDeg": 15.0, "x": 325.0, "minM": 38.0, "maxM": 212.0, "restM": 125.0, "massKg": 5000000.0, "sizeM": [12.0, 14.0, 12.0]},
+      {"id": "b-2", "along": "radius", "angleDeg": 105.0, "x": 325.0, "minM": 38.0, "maxM": 212.0, "restM": 125.0, "massKg": 5000000.0, "sizeM": [12.0, 14.0, 12.0]},
+      {"id": "b-3", "along": "radius", "angleDeg": 195.0, "x": 325.0, "minM": 38.0, "maxM": 212.0, "restM": 125.0, "massKg": 5000000.0, "sizeM": [12.0, 14.0, 12.0]},
+      {"id": "b-4", "along": "radius", "angleDeg": 285.0, "x": 325.0, "minM": 38.0, "maxM": 212.0, "restM": 125.0, "massKg": 5000000.0, "sizeM": [12.0, 14.0, 12.0]},
+      {"id": "trim-1", "along": "axis", "angleDeg": 15.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 700000.0, "sizeM": [11.0, 1.6, 5.0]},
+      {"id": "trim-2", "along": "axis", "angleDeg": 105.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 700000.0, "sizeM": [11.0, 1.6, 5.0]},
+      {"id": "trim-3", "along": "axis", "angleDeg": 195.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 700000.0, "sizeM": [11.0, 1.6, 5.0]},
+      {"id": "trim-4", "along": "axis", "angleDeg": 285.0, "radiusM": 224.5, "minM": -305.0, "maxM": 305.0, "restM": 0.0, "massKg": 700000.0, "sizeM": [11.0, 1.6, 5.0]}
     ]
   },
   "sleds": {
@@ -65,28 +65,41 @@
     "liftM": 0.35,
     "places": [
       {"id": "hub", "connector": "Hub", "radiusM": 0.0, "angleDeg": 15.0},
-      {"id": "1-near", "connector": "Sled1Near", "radiusM": 60.0, "angleDeg": 15.0},
-      {"id": "1-far", "connector": "Sled1Far", "radiusM": 110.0, "angleDeg": 15.0},
-      {"id": "2-near", "connector": "Sled2Near", "radiusM": 60.0, "angleDeg": 105.0},
-      {"id": "2-far", "connector": "Sled2Far", "radiusM": 110.0, "angleDeg": 105.0},
-      {"id": "3-near", "connector": "Sled3Near", "radiusM": 60.0, "angleDeg": 195.0},
-      {"id": "3-far", "connector": "Sled3Far", "radiusM": 110.0, "angleDeg": 195.0},
-      {"id": "4-near", "connector": "Sled4Near", "radiusM": 60.0, "angleDeg": 285.0},
-      {"id": "4-far", "connector": "Sled4Far", "radiusM": 110.0, "angleDeg": 285.0}
+      {"id": "1-near", "connector": "Sled1Near", "radiusM": 74.667, "angleDeg": 15.0},
+      {"id": "1-far", "connector": "Sled1Far", "radiusM": 149.333, "angleDeg": 15.0},
+      {"id": "2-near", "connector": "Sled2Near", "radiusM": 74.667, "angleDeg": 105.0},
+      {"id": "2-far", "connector": "Sled2Far", "radiusM": 149.333, "angleDeg": 105.0},
+      {"id": "3-near", "connector": "Sled3Near", "radiusM": 74.667, "angleDeg": 195.0},
+      {"id": "3-far", "connector": "Sled3Far", "radiusM": 149.333, "angleDeg": 195.0},
+      {"id": "4-near", "connector": "Sled4Near", "radiusM": 74.667, "angleDeg": 285.0},
+      {"id": "4-far", "connector": "Sled4Far", "radiusM": 149.333, "angleDeg": 285.0}
     ]
   },
   "sunStrip": {
-    "pieces": 26,
+    "slices": 36,
+    "sliceDeg": 10.0,
     "radiusM": 6.15
   },
-  "litRoadLights": 64,
+  "safetySlices": 24,
+  "endBeams": {
+    "reachM": 12.0,
+    "sizeM": 3.0,
+    "radiusM": 225.5,
+    "lampOutM": 10.5,
+    "lampAsideM": 2.4
+  },
+  "litRoadLights": 128,
   "elevators": {
     "speedMps": 3.0,
     "nearM": 6.0,
     "farM": 10.0,
+    "innerX": 337.75,
     "depthM": 2.5,
     "heightM": 3.0,
-    "topRadiusM": 17.0
+    "topRadiusM": 20.0,
+    "deckRadiusM": 13.0,
+    "rampFootM": 22.0,
+    "rampWidthM": 5.0
   },
   "spotlights": {
     "firstM": -300.0,

@@ -16,16 +16,18 @@ releases are tagged `home2-1.N.0`. Requires StarMap 0.5 or later.
 A spine runs along the axis from end to end, held by four square spokes at each end. Between the spokes the ends are open, so ships can fly in and out. One
 end has a fixed docking port on its outside. The other is the docking end.
 
-**The docking end** has a sled with a docking port in the middle of its hub. Dock to it, then open the **Docks** tab, click the sled and
-then a place on one of the spokes: the turntable turns, the sled takes your ship there, and the hub is free for the next one. An empty sled is sent to the
-hub the same way. Sleds that are in the way make room by themselves.
+**The docking end** has a sled with a docking port in the middle of its hub. Dock to it, then open the **Docks** tab: it has a button for
+every place that sled can go to. The turntable turns, the sled takes your ship there, and the hub is free for the next one. Send an empty sled to the
+hub the same way. A sled stops for what is in its way, and the tab says in red what that is.
 
-**Elevators** run along both sides of each spoke between the floor and the hub. Walk a kitten in and send the cabin up in the **Docks** tab: it takes hold
-of a ladder on the wall and rides along, three to a cabin. Outside, magnetic boots hold kittens to the hub and the spokes.
+**Elevators** run along both sides of each spoke between the floor and the hub, each with its number on the walls. Walk a kitten in and press **Hub** for that number in the **Elevators** tab: it takes hold
+of a ladder on the wall and rides along, three to a cabin. Up there a ramp leads from the cabins to the hub's deck. Outside, magnetic boots hold kittens to the hub and the spokes.
+
+**The camera** can stay level with the floor or the deck, or turn with what you control: the **Inside** tab has the choice, and the game's camera key works too.
 
 **The light bar** on the spine gives the drum its own day and night, 20 minutes long, whatever the sun outside does. The **Lights** tab sets how long a day is and
-can make it dawn, noon, dusk or midnight where you are. It also has the **searchlights** on the spine: tick a kitten or a craft and the nearest free one
-follows it. The lights along both sides of a road go on when something moves by.
+how much of the drum has it, and can make it dawn, noon, dusk or midnight where you are, or leave the light on or off for good. It also has the **searchlights** on the spine: tick a kitten or a craft and the nearest free one
+follows it. The lights along both sides of a road go on when something moves by, and half of them can serve as safety lights wherever it is dark.
 
 **Counterweights** keep the drum turning about its own axis when something heavy is attached to one side. Twelve steel weights slide inside
 the drum: eight on cables beside the spokes, and four along the floor in low tubes that you can
@@ -48,8 +50,8 @@ The **Warp** tab shows the time warp asked for, the warp reached, and what holds
 - What lies still on the floor for a second is *parked*: it rides with the drum and costs next to nothing, at any time
   warp. It wakes when you use it, or when something moves towards it.
 - Loose things inside are followed step by step while they are close to a wall, and that does limit time warp.
-- The drum weighs 1.5 million tonnes. Its counterweights, 9,000 tonnes in all, can balance about 1,700 tonnes on the floor at
-  mid length, and 900 near an end. With more than that on one side the drum turns a little beside its axis, and the Balance tab says so.
+- The drum weighs 1.5 million tonnes. Its counterweights, 42,800 tonnes in all, can balance about 7,700 tonnes on the floor at
+  mid length, and 3,800 near an end. With more than that on one side the drum turns a little beside its axis, and the Balance tab says so.
 - Docking is the game's own: no help from the mod. The ports are on the axis, and the drum turns.
 - A docked ship that holds its attitude fires against the turning drum the whole time, and the drum cannot warp meanwhile. Switch
   the hold off.

@@ -131,7 +131,7 @@ To the game a kitten has ground only on terrain, up is away from the planet, and
 surface. Near the drum's floor `KittenPatches` says instead: the floor is ground, up is towards the axis, still is
 moving with the floor. The game's own walking does the rest. Two of its strengths are raised, because two vehicles rub at 0.95
 where terrain gives a kitten 0.4. A kitten walked 10.4 m at 1.8 m/s, upright to 0.98, stopped and parked again (`walk`).
-`CameraPatch` turns the camera's Surface frame with the drum, or "ahead" would go round twice a minute.
+`CameraPatch` turns the camera with the drum, or "ahead" would go round twice a minute ([the camera](#the-camera-and-the-floor)).
 
 It also ran 14.5 m at 4.9 m/s, jumped 0.85 m and landed 4 cm aside, jumped while running and landed on its feet, and parked after each. Its
 jetpack gives 0.34 m/s^2: at 2 rpm it cannot lift off. At 0.1 rpm it flew from the floor to 25 m from the axis, upright to 0.95
@@ -139,7 +139,14 @@ jetpack gives 0.34 m/s^2: at 2 rpm it cannot lift off. At 0.1 rpm it flew from t
 
 # The camera and the floor
 
-The game keeps a camera out of terrain in one place: after a view's controller has put the camera down, `Camera.ClampCamera` asks
+**Which way is up.** Two of the game's own views are given the drum's idea of up (`CameraPatch`, `TrailView`), and the window's **Camera** switches between them:
+
+* **Level** (Surface): up is away from what the body is on, the floor, or the outside of hub, spokes and ramps, and the view turns with the drum. In an elevator the one turns into the other on the way.
+* **Turns with it** (Chase): ships and rovers have the game's own, fixed to the craft. A kitten walks to where the camera looks, so a camera fixed to the kitten would turn it round and
+  round. Its camera takes only its up from what it stands on and swings round behind it while it walks, 1.6 rad/s at most, no matter how far aside the player has turned it.
+* Away from floor and deck both are the game's own again, a kitten's blending over a few metres.
+
+**Out of the ground.** The game keeps a camera out of terrain in one place: after a view's controller has put the camera down, `Camera.ClampCamera` asks
 `Camera.TryGetSurfaceClampPositionEcl` whether it is less than 0.5 m over the ground, and if so sets it 0.5 m over the ground straight above or below
 where it was. It does not turn it. `CameraPatch.AfterSurfaceClamp` gives that question a second answer: when a view circles something that is in a
 drum, the floor is the ground and up is towards the axis. The geometry is `src/Math/CameraGround.cs`, worked out from `DrumDims.Profile`.
@@ -236,8 +243,8 @@ are a change there, in the model and in the colliders; the code takes any list.
 
 | Rods | Where | Weights | For |
 |---|---|---|---|
-| `a-1` to `a-4`, `b-1` to `b-4` | cables beside the four spokes of each end, 35 to 215 m from the axis | 1,000 t each | Centre of mass and tilt |
-| `trim-1` to `trim-4`, along the drum | in the tubes on the floor, between the ends | 250 t each, 305 m either way | Centre of mass along the axis, and what tilt is left |
+| `a-1` to `a-4`, `b-1` to `b-4` | cables beside the four spokes of each end, 38 to 212 m from the axis | 5,000 t each | Centre of mass and tilt |
+| `trim-1` to `trim-4`, along the drum | in the tubes on the floor, between the ends | 700 t each, 305 m either way | Centre of mass along the axis, and what tilt is left |
 
 * **Where they go** (`Balance.Solve`): the least sum of three squares, the centre's distance from the axis, the tilt (how far off the axis the drum
   would like to turn, measured at its ends) and the distance from mid length, with every weight between its limits and as near its rest as that leaves free.
@@ -245,19 +252,18 @@ are a change there, in the model and in the colliders; the code takes any list.
 * **What is counted**: every part of the vehicle but the drum, with its propellant. Loose and parked things are vehicles of their own that the floor pushes; they
   are not counted.
 * **How fast**: 0.5 m a second, of simulated time. New targets only come when they are 5 cm from the old, so burning fuel does not keep them running.
-* **What can be balanced**, by calculation, to within 1 cm for centre and tilt: 1,680 t to 2,340 t on the floor at mid length, 930 t to 1,220 t at 300 m
+* **What can be balanced**, by calculation, to within 1 cm for centre and tilt: 7,700 t to 10,900 t on the floor at mid length, 5,400 t to 7,500 t at 150 m and 3,800 t to 5,400 t at 330 m
   towards either end. The least is for a load right at a spoke. Past that a weight stays at its end and
-  some is left: 4,000 t at mid length, 45 degrees from the spokes, move the centre 0.57 m with the weights at rest, 0.25 m with them at their ends.
+  some is left. 3,500 t can be anywhere.
 * **What a slide does to the drum**: nothing outside pushes, so its angular momentum and the course of its centre of mass stay. The hull moves the other way by
   itself, because a vehicle's position in the game *is* its centre of mass. The spin follows the changed inertia: `Balance.Keep`, on the solver's
   thread. Things parked on the floor stay parked; their places are shifted with the centre.
 * The game has a mass for a part that is set once. `BalanceControl` writes the drum's anew every frame while weights move, at the simulation point.
 * A drum that is loaded or launched has its weights in place at once.
 
-Measured (`balance`, `balance-dock`): 300 t on the floor 100 m from mid length put the centre of mass 4.4 cm beside the axis; a minute later the game
-itself had it within 0.01 mm. Things parked on the floor moved by 0.03 mm meanwhile, a loose probe by 13 mm in 10 s of sliding. 4,000 t moved the centre 58 cm, and
-the weights stopped at their ends with 33 cm left, as calculated; the spin was 0.08% slower and an hour at 1,000x ran as before. A ship of 9.4 t at the outer
-port moved the lengthwise weights 3.3 m.
+Measured (`balance`): 300 t on the floor 100 m from mid length, which would put the centre of mass 4.2 cm beside the axis, had it 0.9 mm off while the load was still growing and
+within 0.1 mm afterwards. Things parked on the floor moved by 0.02 mm meanwhile, a loose probe by 9 mm in 10 s of sliding. 12,000 t would move the centre 1.68 m, and
+the weights stopped at their ends with 0.59 m left; the spin was 0.1% slower and an hour at 1,000x ran as before. A weight stops within 5 cm of its place, which leaves some tenths of a millimetre.
 
 **Longer than wide.** At 700 m the drum turns about the axis of its *least* moment of inertia (49,454 against 68,038 m^2). A rigid body does that steadily, and the
 game's drum is one: over 100 orbits its spin and axis stay as before (`spin-on-rails`). A real one, with water and air in it, would slowly tumble over, which is one

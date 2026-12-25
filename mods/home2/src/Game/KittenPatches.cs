@@ -70,9 +70,9 @@ internal static class KittenPatches
         Vec3 inDrum = (inBody - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
         double radius = DrumFrame.ToCylindrical(inDrum).Radius;
         double height = dims.FloorRadiusM - radius;
-        if (FloorStand.IsOverDeck(dims, inDrum, out double overDeck))
+        if (FloorStand.IsOverDeck(dims, inDrum, out double overDeck, out Vec3 deckUp))
         {
-            double3 away = new double3(Math.Sign(inDrum.X), 0, 0).Transform(info.Drum2Body).Transform(d.Body2Phys);
+            double3 away = deckUp.ToDouble3().Transform(info.Drum2Body).Transform(d.Body2Phys);
             double3 gliding = parked ? double3.Zero : kitten.Kinematic.VelocityPhys - d.VelocityPhys - double3.Cross(d.AngularVelocityPhys, from);
             // On a sled it stands a little higher.
             bool close = overDeck <= kitten.GetReadOnlyProps().BoundingSphereRadiusBody + FloorStand.ReachM + dims.Sleds.LiftM && double3.Dot(gliding, away) < 1.0;

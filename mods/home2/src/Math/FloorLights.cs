@@ -55,7 +55,29 @@ internal readonly record struct RoadLight(double X, double Angle, Vec3 Place);
 
 /// <summary>Two lights opposite each other, one on each side of a road; they go on and off together.</summary>
 /// <param name="Centre">On the road's centre line between them: from here it is measured what is near.</param>
-internal readonly record struct RoadLightPair(Vec3 Centre, RoadLight One, RoadLight Other);
+/// <param name="Step">Its number along its road.</param>
+internal readonly record struct RoadLightPair(Vec3 Centre, RoadLight One, RoadLight Other, int Step)
+{
+    /// <summary>The one that is a safety light too: half of all lights, on alternating sides of the road.</summary>
+    public RoadLight Safety => (Step & 1) == 0 ? One : Other;
+}
+
+/// <summary>The lamps on the beams over the ends of the spokes.</summary>
+internal static class EndLamps
+{
+    /// <summary>Two for each beam of an end, in the drum's frame.</summary>
+    /// <param name="side">-1 for the docking end, 1 for the other.</param>
+    public static IEnumerable<Vec3> Of(DrumDims dims, int side)
+    {
+        EndBeams beams = dims.EndBeams;
+        for (int i = 0; i < 2 * dims.SpokeCount; i++)
+        {
+            double a = (dims.SpokePhaseDeg + i / 2 * 360.0 / dims.SpokeCount) * Math.PI / 180.0, aside = (i % 2 == 0 ? -1 : 1) * beams.LampAsideM;
+            yield return new Vec3(side * (dims.LengthM / 2.0 + beams.LampOutM), beams.RadiusM * Math.Cos(a) - aside * Math.Sin(a),
+                beams.RadiusM * Math.Sin(a) + aside * Math.Cos(a));
+        }
+    }
+}
 
 /// <summary>All the lights in the roads, in pairs, found by where they are.</summary>
 internal sealed class RoadLightMap
@@ -75,26 +97,26 @@ internal sealed class RoadLightMap
             {
                 double aside = Math.Atan(row.SideM / dims.FloorRadiusM);
                 foreach (double angle in row.AnglesDeg)
-                    foreach (double x in Steps(row.FirstM, row.LastM, row.SpacingM)) Add(x, angle, 0.0, aside);
+                    foreach (var (x, step) in Steps(row.FirstM, row.LastM, row.SpacingM)) Add(x, angle, 0.0, aside, step);
             }
             else
             {
                 foreach (double x in row.XsM)
                     foreach (double[] span in row.SpansDeg)
-                        foreach (double angle in Steps(span[0], span[1], row.SpacingDeg)) Add(x, angle, row.SideM, 0.0);
+                        foreach (var (angle, step) in Steps(span[0], span[1], row.SpacingDeg)) Add(x, angle, row.SideM, 0.0, step);
             }
         }
         Pairs = pairs.ToArray();
 
         RoadLight At(double x, double angle) => new(x, angle, DrumFrame.FromCylindrical(new Cylindrical(x, DrumFrame.FloorRadiusAt(dims, angle), angle)));
 
-        void Add(double x, double angleDeg, double sideX, double sideAngle)
+        void Add(double x, double angleDeg, double sideX, double sideAngle, int step)
         {
             double angle = angleDeg * Math.PI / 180.0;
             (int, int) cell = Cell(x, angle);
             if (!_cells.TryGetValue(cell, out List<int>? list)) _cells[cell] = list = [];
             list.Add(pairs.Count);
-            pairs.Add(new RoadLightPair(At(x, angle).Place, At(x - sideX, angle - sideAngle), At(x + sideX, angle + sideAngle)));
+            pairs.Add(new RoadLightPair(At(x, angle).Place, At(x - sideX, angle - sideAngle), At(x + sideX, angle + sideAngle), step));
         }
     }
 
@@ -123,10 +145,10 @@ internal sealed class RoadLightMap
         return ((int)Math.Floor(x / CellM), Math.Min((int)((turn - Math.Floor(turn)) * _around), _around - 1));
     }
 
-    private static IEnumerable<double> Steps(double first, double last, double step)
+    private static IEnumerable<(double At, int Step)> Steps(double first, double last, double step)
     {
         int count = (int)Math.Floor((last - first) / step + 1e-6);
-        for (int i = 0; i <= count; i++) yield return first + i * step;
+        for (int i = 0; i <= count; i++) yield return (first + i * step, i);
     }
 }
 
@@ -136,8 +158,8 @@ internal sealed class RoadLightMap
 /// </summary>
 internal sealed class MotionLights(int slots)
 {
-    /// <summary>From the road's centre between two lights to the nearest side of what moves, m: half the width of a road.</summary>
-    public const double ReachM = 5.0;
+    /// <summary>From the road's centre between two lights to the middle of what moves, m.</summary>
+    public const double ReachM = 10.0;
 
     /// <summary>How long a light stays on after the last movement, s.</summary>
     public const double StaySeconds = 10.0;

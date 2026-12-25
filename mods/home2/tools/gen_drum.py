@@ -37,6 +37,7 @@ HUB_KG = 3.0e6
 SPINE_KG = 20.0e6
 LIP_KG = 6.0e6
 CABLE_KG_PER_M = 1000.0
+RAMP_BOX_DEPTH = 4.0        # into the hub behind the ramp's face
 
 PORT = 1000    # its part id in both designs; its sub-parts follow on from it
 
@@ -81,13 +82,48 @@ def colliders(d):
         sets["End" + end] = (
             ring("Lip" + end, d["lipFacets"], 0.0, 2, side * (length - d["lipThicknessM"]) / 2, lip_r,
                  (d["lipThicknessM"], d["lipHeightM"], LIP_BOX_WIDTH))
-            + ring("Spoke" + end, d["spokeCount"], d["spokePhaseDeg"], 1, side * slab, (r + hub) / 2, (slab_len, r - hub, d["spokeWidthM"]))
-            + [{"key": "Hub" + end, "kind": "Cylinder", "angle": 0.0, "turn": (0, 0, math.pi / 2), "centre": (side * slab, 0.0, 0.0),
-                "size": (hub, slab_len)}])
+            + ring("Spoke" + end, d["spokeCount"], d["spokePhaseDeg"], 1, side * slab, (r + spoke_from(d, end)) / 2,
+                   (slab_len, r - spoke_from(d, end), d["spokeWidthM"]))
+            + (docking_hub(d) if end == "A" else [disc("Hub" + end, side * slab, hub, slab_len)])
+            + ring("Beam" + end, d["spokeCount"], d["spokePhaseDeg"], 1, side * (length + d["endBeams"]["reachM"]) / 2, d["endBeams"]["radiusM"],
+                   (d["endBeams"]["reachM"], d["endBeams"]["sizeM"], d["endBeams"]["sizeM"])))
     sets["Spine"] = [{"key": "Spine", "kind": "Cylinder", "angle": 0.0, "turn": (0, 0, math.pi / 2), "centre": (0.0, 0.0, 0.0),
                       "size": (spine, 2 * d["spokeInnerX"])}] + cables(d)
     sets["Tubes"] = covers(d, d["counterweights"]["cover"], d["counterweights"]["rods"])
     return sets
+
+
+def disc(key, x, radius, long):
+    return {"key": key, "kind": "Cylinder", "angle": 0.0, "turn": (0, 0, math.pi / 2), "centre": (x, 0.0, 0.0), "size": (radius, long)}
+
+
+def spoke_from(d, end):
+    """From the axis to where a spoke's box begins: at the hub's rim, at end A inside the round piece of its deck."""
+    return d["hubRadiusM"] if end == "B" else math.floor(math.sqrt(d["elevators"]["deckRadiusM"] ** 2 - (d["spokeWidthM"] / 2) ** 2))
+
+
+def docking_hub(d):
+    """End A's hub is sunk between the spokes, down to where the cabins stop: a disc at that depth, a round deck in the middle at the spokes'
+    height, and in each quarter a ramp up to it from the rim."""
+    lift, inner, outer = d["elevators"], d["spokeInnerX"], d["spokeOuterX"]
+    out = [disc("HubA", -(inner + outer) / 2, lift["deckRadiusM"], outer - inner),
+           disc("HubBackA", -(inner + lift["innerX"]) / 2, d["hubRadiusM"], lift["innerX"] - inner)]
+    rise, run = outer - lift["innerX"], lift["rampFootM"] - lift["deckRadiusM"]
+    tilt = math.atan2(rise, run)
+    x = -(outer + lift["innerX"]) / 2 + RAMP_BOX_DEPTH / 2 * math.cos(tilt)
+    r = (lift["rampFootM"] + lift["deckRadiusM"]) / 2 - RAMP_BOX_DEPTH / 2 * math.sin(tilt)
+    for i in range(d["spokeCount"]):
+        a = math.radians(d["spokePhaseDeg"] + 360 * (i + 0.5) / d["spokeCount"])
+        out.append({"key": f"LiftRamp{i}", "kind": "Box", "angle": a, "turn": tilted(-tilt, a), "centre": (x, r * math.cos(a), r * math.sin(a)),
+                    "size": (RAMP_BOX_DEPTH, math.hypot(rise, run), lift["rampWidthM"])})
+    return out
+
+
+def tilted(about_z, about_x):
+    """The game's angles (first about X, then Y, then Z, all fixed) of a turn about Z and then about X."""
+    cz, sz, cx, sx = math.cos(about_z), math.sin(about_z), math.cos(about_x), math.sin(about_x)
+    # Rows of Rx Rz: (cz, -sz, 0), (cx sz, cx cz, -sx), (sx sz, sx cz, cx).
+    return math.atan2(sx * cz, cx), -math.asin(sx * sz), math.atan2(cx * sz, cz)
 
 
 def cables(d):
@@ -213,10 +249,13 @@ def shown(d):
     lights, strip = d["spotlights"], d["sunStrip"]
     heads = 2 * (round((lights["lastM"] - lights["firstM"]) / lights["spacingM"]) + 1)
     yield "Turntable", "Turntable"
-    for kind, count in (("Cabin", 2 * d["spokeCount"]), ("Ladder", 3 * 2 * d["spokeCount"]), ("Head", heads), ("Strip", strip["pieces"]),
+    for kind, count in (("Cabin", 2 * d["spokeCount"]), ("Ladder", 3 * 2 * d["spokeCount"]), ("Head", heads), ("Strip", strip["slices"]),
                         ("RoadLight", d["litRoadLights"]), ("TubeLight", 5 * sum(rod["along"] == "axis" for rod in d["counterweights"]["rods"]))):
         for i in range(count):
-            yield kind + ("AB"[i % 2] if kind == "Cabin" else ""), f"{kind}-{i}"
+            yield kind + (str(i + 1) if kind == "Cabin" else ""), f"{kind}-{i}"
+    # Half of the lights in the roads, all of one slice round the drum in one: each slice is a mesh of its own.
+    for i in range(d["safetySlices"]):
+        yield f"SafetyLights{i:02d}", f"Safety-{i}"
 
 
 def moving_xml(d):
@@ -226,6 +265,16 @@ def moving_xml(d):
         lines.append(f'<SubPart Key="{key}" Ref="Home2_Subpart_{sub}"><Transform><Position X="{num(x)}" Y="{num(y)}" Z="{num(z)}" />'
                      f'<Rotation X="{num(math.radians(rod["angleDeg"]), 9)}" Y="0" Z="0" /></Transform></SubPart>')
     return lines + [f'<SubPart Key="{key}" Ref="Home2_Subpart_{sub}"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>' for sub, key in shown(d)]
+
+
+def safety_xml(mesh, sub):
+    return [f'<SubPart Id="{sub}">', "  <Components>", f'    <PartModel Key="{sub}_Model">', f'      <Mesh Ref="{mesh}" />',
+            '      <Material Ref="Home2_RoadLight" />', "    </PartModel>", "  </Components>", "</SubPart>"]
+
+
+def cabin_xml(mesh, sub):
+    return [f'<SubPart Id="{sub}">', "  <Components>", f'    <PartModel Key="{sub}_Model">', f'      <Mesh Ref="{mesh}" />',
+            '      <Material Ref="Home2_Structure" />', "      <RayTracing>Enabled</RayTracing>", "    </PartModel>", "  </Components>", "</SubPart>"]
 
 
 def mass_xml(d):
@@ -267,6 +316,8 @@ def fill_xml(text, d):
         spokes = [d["spokePhaseDeg"] + 360 * i / d["spokeCount"] for i in range(d["spokeCount"])] if place["radiusM"] == 0 else [None]
         blocks["Connectors"] += [sled_connector(d, place, angle) for angle in spokes]
     blocks["Moving"] = moving_xml(d)
+    blocks["Cabins"] = [line for i in range(1, 2 * d["spokeCount"] + 1) for line in cabin_xml(f"Home2_Cabin{i}", f"Home2_Subpart_Cabin{i}")]
+    blocks["Safety"] = [line for i in range(d["safetySlices"]) for line in safety_xml(f"Home2_SafetyLights{i:02d}", f"Home2_Subpart_SafetyLights{i:02d}")]
     for name, lines in blocks.items():
         pattern = re.compile(rf"([ \t]*)<!-- gen:{name} -->.*?<!-- /gen:{name} -->", re.S)
         if len(pattern.findall(text)) != 1:
@@ -319,7 +370,7 @@ def sled_design_xml(d):
 
 def design_xml(d):
     subs = "\n".join(f'    <SubPartRef InstanceOf="Home2_Subpart_{s}" LocalInstanceId="{i}" Stage="0" />'
-                     for i, s in enumerate(["Shell", "EndA", "EndB", "Spine", "Tubes"] + [name for name, _, _ in moving(d)] + [name for name, _ in shown(d)], 2))
+                     for i, s in enumerate(["Shell", "EndA", "EndB", "Spine", "Tubes", "EndLamps"] + [name for name, _, _ in moving(d)] + [name for name, _ in shown(d)], 2))
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <VehicleSaveData Id="{d['designId']}" ActiveSequence="0">
   <RootPartRef InstanceOf="{d['partId']}" LocalInstanceId="1" Stage="0">
@@ -339,8 +390,8 @@ def design_xml(d):
 # ---- mesh -----------------------------------------------------------------------------------------------------------
 
 MESHES = ("Home2_Shell", "Home2_Floor", "Home2_Farm", "Home2_EndA", "Home2_EndB", "Home2_Spine", "Home2_Tubes",
-          "Home2_Turntable", "Home2_CabinA", "Home2_CabinB", "Home2_Ladder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
-          "Home2_WeightEnd", "Home2_WeightWall", "Home2_LampEnd",
+          "Home2_Turntable", *(f"Home2_Cabin{i}" for i in range(1, 9)), "Home2_Ladder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
+          "Home2_WeightEnd", "Home2_WeightWall", "Home2_LampEnd", "Home2_EndLamps", *(f"Home2_SafetyLights{i:02d}" for i in range(24)),
           "Home2_Shell_VM", "Home2_EndA_VM", "Home2_EndB_VM", "Home2_Spine_VM", "Home2_Tubes_VM")
 
 
@@ -367,10 +418,11 @@ def with_length(d, length):
         return dict(row, firstM=row["firstM"] - more, lastM=row["lastM"] + more) if "firstM" in row else row
     lights = dict(d["roadLights"], rows=[longer(row) for row in d["roadLights"]["rows"]])
     d = dict(d, lengthM=length, spokeOuterX=d["spokeOuterX"] + grow, spokeInnerX=d["spokeInnerX"] + grow, portMountX=d["portMountX"] + grow,
+             elevators=dict(d["elevators"], innerX=d["elevators"]["innerX"] + grow),
              counterweights=dict(system, cover=cover, rods=rods), roadLights=lights, tubeLights=longer(d["tubeLights"]))
     d = settled(d)
     corner = math.hypot(d["floorRadiusM"] + d["shellThicknessM"], FLOOR_BOX_WIDTH / 2)
-    return dict(d, boundingRadiusM=round(math.hypot(length / 2, corner) + 0.5, 1))
+    return dict(d, boundingRadiusM=round(math.hypot(length / 2 + d["endBeams"]["reachM"], corner) + 0.5, 1))
 
 
 def dims_text(d):
@@ -403,8 +455,8 @@ def check(d):
     sets = colliders(d)
     rods = d["counterweights"]["rods"]
     ends, walls = sum(rod["along"] == "radius" for rod in rods), sum(rod["along"] == "axis" for rod in rods)
-    # Floor; at each end lip, spokes and hub; the spine and its cables; a roof and two ramps for each tube along the wall.
-    expect(sum(map(len, sets.values())) == d["floorFacets"] + 2 * (d["lipFacets"] + d["spokeCount"] + 1) + 1 + ends + 3 * walls, "number of colliders")
+    # Floor; at each end lip, spokes, a beam over each of them and the hub (at end A in two discs, with ramps); the spine and its cables; a roof and two ramps for each tube along the wall.
+    expect(sum(map(len, sets.values())) == d["floorFacets"] + 2 * (d["lipFacets"] + 2 * d["spokeCount"] + 1) + 1 + d["spokeCount"] + 1 + ends + 3 * walls, "number of colliders")
     keys = [s["key"] for shapes in sets.values() for s in shapes]
     expect(len(set(keys)) == len(keys), "collider keys are unique")
     # From the written XML, not from the numbers above: the inner face's centre is the box centre moved by minus half its
@@ -414,7 +466,8 @@ def check(d):
                      r'<LengthX M="([^"]+)" /><LengthY M="([^"]+)" /><LengthZ M="([^"]+)" />')
     faces = {"Floor": (d["floorRadiusM"], d["floorFacets"], d["floorFacetPhaseDeg"]),
              **{"Lip" + end: (d["floorRadiusM"] - d["lipHeightM"], d["lipFacets"], 0.0) for end, _ in ENDS},
-             **{"Spoke" + end: (d["hubRadiusM"], d["spokeCount"], d["spokePhaseDeg"]) for end, _ in ENDS}}
+             **{"Spoke" + end: (spoke_from(d, end), d["spokeCount"], d["spokePhaseDeg"]) for end, _ in ENDS},
+             **{"Beam" + end: (d["endBeams"]["radiusM"] - d["endBeams"]["sizeM"] / 2, d["spokeCount"], d["spokePhaseDeg"]) for end, _ in ENDS}}
     seen = dict.fromkeys(faces, 0)
     for name, index, x, y, z, turn, lx, ly, lz in box.findall(text):
         radius, count, phase = faces[name]

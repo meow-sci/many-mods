@@ -26,6 +26,7 @@ internal static class CameraChecks
         ("anywhere between the ends a camera is over the ground and never further off than asked", Anywhere),
         ("sinking under the floor and sliding on to a lip move the camera without a jump", NoJump),
         ("a focus outside or in an end's plane has no floor", Outside),
+        ("a trailing camera swings behind a kitten that walks, and a kitten that walks where it looks goes straight", Trails),
     ];
 
     /// <summary>A place over the floor: along the drum, height, and degrees round from the middle of a facet, clear of the tubes.</summary>
@@ -147,5 +148,33 @@ internal static class CameraChecks
     {
         True(Ground.IsInside(At(0, 1)) && Ground.IsInside(Vec3.Zero) && Ground.IsInside(new Vec3(-Half + 1, 100, 0)));
         True(!Ground.IsInside(new Vec3(Half, 0, 0)) && !Ground.IsInside(new Vec3(-Half - 60, 0, 0)) && !Ground.IsInside(At(0, -5)));
+    }
+
+    private static void Trails()
+    {
+        Vec3 up = new(-1, 0, 0);
+        Vec3 Level(double angle) => new(0, Math.Cos(angle), Math.Sin(angle));
+        // Looking where it goes, whichever way the player has turned the camera.
+        foreach (double aside in new[] { 0.0, 1.0, -2.5 })
+        {
+            var view = new TrailView();
+            view.Start(up, Level(0.3));
+            Vec3 start = view.Ahead;
+            Vec3 look = Math.Cos(aside) * start + Math.Sin(aside) * Vec3.Cross(up, start);
+            for (int i = 0; i < 300; i++) view.Step(up, look, aside, walks: true, 1 / 60.0);
+            True((view.Ahead - start).Length < 1e-6);
+            // Standing it may turn as it likes.
+            view.Step(up, Level(2), aside, walks: false, 1);
+            True((view.Ahead - start).Length < 1e-6);
+        }
+        // It walks its own way: the camera comes round behind it within a few seconds.
+        var behind = new TrailView();
+        behind.Start(up, Level(0));
+        for (int i = 0; i < 300; i++) behind.Step(up, Level(2.0), 0, walks: true, 1 / 60.0);
+        True(Vec3.Dot(behind.Ahead, Level(2.0)) > 0.99);
+        // Up turns, as in an elevator: ahead stays level.
+        behind.Step(new Vec3(0, -1, 0), Level(2.0), 0, walks: false, 1 / 60.0);
+        Near(Vec3.Dot(behind.Ahead, new Vec3(0, -1, 0)), 0, 1e-9);
+        Near(behind.Ahead.Length, 1, 1e-9);
     }
 }

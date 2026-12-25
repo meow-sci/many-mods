@@ -22,10 +22,11 @@ somewhere: what, where, **Spawn**.
 | Inside | No drum yet | One button that launches a drum with the defaults (800 km round the home body, 2 rpm) |
 | | Spawn | **What** and **Where** from `assets/home2-spawn.json`, **Angle** round the drum, **Motion**. **Spawn and control** also takes the camera and the controls there. **Set of balls beside the kitten** |
 | | Pop up | Pushes the selected body, what is near the kitten, or everything off the floor to a height, with a sideways speed along the drum. **Show paths** draws where they flew. Warns when what would go up can break or die at the speed it [comes down with](physics.md#pop-up) |
+| | Camera | Level with the floor or deck, or turning with what you control: the game's Surface and Chase views, [made to fit the drum](physics.md#the-camera-and-the-floor) |
 | | In and around the drum | Everything in the drum's bubble with its state, the g it feels and its speed against the drum. Look at, Control, Delete, Unpark all |
-| Docks | Docking sleds | The end from outside with its spokes, turntable and sleds. Click a sled, then the place it is to go to; the turntable and sleds in the way [follow by themselves](docking-end.md#sleds-and-turntable). **To the hub**, **New sled here** on a free place, **Stop** |
-| | Elevators | Each cabin up or down, how long it still takes, and who is on board |
-| Lights | Day and night | The hour here, how long a day lasts, brightness, and dawn, noon, dusk or midnight here at once |
+| Docks | Docking sleds | The end from outside with its spokes, turntable and sleds, numbered. For each sled where it is and a button for every place it [can reach now](docking-end.md#sleds-and-turntable); clicking it and then the place in the plan does the same. In red what a sled stopped for. **New sled here** on a free place, **Stop** |
+| Elevators | Elevators | For each, by the number on its walls: where it is, who is on board, and **Drum**, **Hub**, **Hold** (again: goes on) and **Stop** |
+| Lights | Day and night | The hour here; the light bar as day and night, always on or off; how many degrees are lit, how long a day lasts, how bright it is, and dawn, noon, dusk or midnight here at once; the [safety lights](lights.md#safety-lights) |
 | | Searchlights | Everything in the drum with a tick for the [searchlight](searchlights.md) that follows it |
 | Drum | New drum | Body, altitude, spin. Says so when the height is too low for the spin and what it will use instead |
 | | This drum | Spin, floor gravity and speed, wobble. Look at, Control, Delete (press twice) |

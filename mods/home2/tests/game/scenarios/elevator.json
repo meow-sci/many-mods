@@ -1,6 +1,6 @@
 {
   "name": "elevator",
-  "description": "A kitten in an elevator takes hold of a ladder there, rides to the hub and, ten times as fast, down again. About 5 minutes of simulated time.",
+  "description": "A kitten in elevator 2 takes hold of a ladder and rides up; the cabin is held on its way, goes on, is stopped, sent on to the hub and, ten times as fast, down again. About 5 minutes of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -80,7 +80,8 @@
       "call": "home2.spawn",
       "params": {
         "what": "kitten",
-        "where": "lift"
+        "where": "lift",
+        "control": true
       },
       "save": "k"
     },
@@ -99,25 +100,29 @@
       "save": "k0"
     },
     {
-      "log": "in the cabin: x ${k0.x} r ${k0.radius} angle ${k0.angleDeg} phase ${k0.phase} ${k0.reason} slip ${k0.slip}"
+      "log": "in the cabin: x ${k0.x} r ${k0.radius} angle ${k0.angleDeg} phase ${k0.phase} ${k0.reason} slip ${k0.slip} mode ${k0.mode}"
     },
     {
-      "call": "home2.elevators",
-      "save": "lk0"
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": -60,
+        "elevation": -10,
+        "distance": 5
+      }
     },
     {
-      "log": "   ${lk0.cabins[1]}"
+      "shot": "in-the-cabin",
+      "warmFrames": 8
     },
     {
       "call": "home2.elevator",
       "params": {
-        "cabin": "1b",
-        "up": true
+        "cabin": 2,
+        "do": "hub"
       },
       "save": "up"
-    },
-    {
-      "log": "${up}"
     },
     {
       "expect": {
@@ -128,159 +133,229 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 1
+        "seconds": 10
       },
       "timeoutMs": 240000
     },
     {
-      "call": "home2.inside",
-      "params": {
-        "id": "${k.id}"
-      },
-      "save": "r0"
-    },
-    {
-      "log": "up 1 s: x ${r0.x} r ${r0.radius} angle ${r0.angleDeg} phase ${r0.phase} ${r0.reason} slip ${r0.slip}"
-    },
-    {
       "call": "home2.elevators",
-      "save": "lr0"
+      "save": "l1"
     },
     {
-      "log": "   ${lr0.cabins[1]}"
-    },
-    {
-      "call": "time.advance",
-      "params": {
-        "seconds": 4
-      },
-      "timeoutMs": 240000
-    },
-    {
-      "call": "home2.inside",
-      "params": {
-        "id": "${k.id}"
-      },
-      "save": "r1"
-    },
-    {
-      "log": "up 5 s: x ${r1.x} r ${r1.radius} angle ${r1.angleDeg} phase ${r1.phase} ${r1.reason} slip ${r1.slip}"
-    },
-    {
-      "call": "home2.elevators",
-      "save": "lr1"
-    },
-    {
-      "log": "   ${lr1.cabins[1]}"
-    },
-    {
-      "call": "time.advance",
-      "params": {
-        "seconds": 20
-      },
-      "timeoutMs": 240000
-    },
-    {
-      "call": "home2.inside",
-      "params": {
-        "id": "${k.id}"
-      },
-      "save": "r2"
-    },
-    {
-      "log": "up 25 s: x ${r2.x} r ${r2.radius} angle ${r2.angleDeg} phase ${r2.phase} ${r2.reason} slip ${r2.slip}"
-    },
-    {
-      "call": "home2.elevators",
-      "save": "lr2"
-    },
-    {
-      "log": "   ${lr2.cabins[1]}"
-    },
-    {
-      "call": "time.advance",
-      "params": {
-        "seconds": 20
-      },
-      "timeoutMs": 240000
-    },
-    {
-      "call": "home2.inside",
-      "params": {
-        "id": "${k.id}"
-      },
-      "save": "r3"
-    },
-    {
-      "log": "up 45 s: x ${r3.x} r ${r3.radius} angle ${r3.angleDeg} phase ${r3.phase} ${r3.reason} slip ${r3.slip}"
-    },
-    {
-      "call": "home2.elevators",
-      "save": "lr3"
-    },
-    {
-      "log": "   ${lr3.cabins[1]}"
-    },
-    {
-      "call": "time.advance",
-      "params": {
-        "seconds": 40
-      },
-      "timeoutMs": 240000
-    },
-    {
-      "call": "home2.inside",
-      "params": {
-        "id": "${k.id}"
-      },
-      "save": "r4"
-    },
-    {
-      "log": "up 85 s: x ${r4.x} r ${r4.radius} angle ${r4.angleDeg} phase ${r4.phase} ${r4.reason} slip ${r4.slip}"
-    },
-    {
-      "call": "home2.elevators",
-      "save": "lr4"
-    },
-    {
-      "log": "   ${lr4.cabins[1]}"
-    },
-    {
-      "call": "time.advance",
-      "params": {
-        "seconds": 40
-      },
-      "timeoutMs": 240000
-    },
-    {
-      "call": "home2.inside",
-      "params": {
-        "id": "${k.id}"
-      },
-      "save": "r5"
-    },
-    {
-      "log": "up 125 s: x ${r5.x} r ${r5.radius} angle ${r5.angleDeg} phase ${r5.phase} ${r5.reason} slip ${r5.slip}"
-    },
-    {
-      "call": "home2.elevators",
-      "save": "lr5"
-    },
-    {
-      "log": "   ${lr5.cabins[1]}"
+      "log": "up 10 s: ${l1.cabins[1]}"
     },
     {
       "expect": {
-        "path": "r5.radius",
-        "min": 14,
-        "max": 18
+        "path": "l1.cabins[1].goal",
+        "equals": "Hub"
       }
     },
     {
       "expect": {
-        "path": "lr5.cabins[1].riders",
+        "path": "l1.cabins[1].moving",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "hold"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l2"
+    },
+    {
+      "log": "held: ${l2.cabins[1]}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l3"
+    },
+    {
+      "log": "still held: ${l3.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l3.cabins[1].held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "l3.cabins[1].moving",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "l3.cabins[1].floorM",
+        "equals": "${l2.cabins[1].floorM}"
+      }
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "k1"
+    },
+    {
+      "log": "held: x ${k1.x} r ${k1.radius} angle ${k1.angleDeg} phase ${k1.phase} ${k1.reason} slip ${k1.slip} mode ${k1.mode}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": -60,
+        "elevation": -10,
+        "distance": 6
+      }
+    },
+    {
+      "shot": "held",
+      "warmFrames": 8
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "hold"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 10
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l4"
+    },
+    {
+      "log": "goes on: ${l4.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l4.cabins[1].moving",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "stop"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l5"
+    },
+    {
+      "log": "stopped: ${l5.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l5.cabins[1].goal",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "l5.cabins[1].moving",
+        "equals": false
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "hub"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 115
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l6"
+    },
+    {
+      "log": "at the hub: ${l6.cabins[1]}"
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "k2"
+    },
+    {
+      "log": "at the hub: x ${k2.x} r ${k2.radius} angle ${k2.angleDeg} phase ${k2.phase} ${k2.reason} slip ${k2.slip} mode ${k2.mode}"
+    },
+    {
+      "expect": {
+        "path": "l6.cabins[1].at",
+        "equals": "Hub"
+      }
+    },
+    {
+      "expect": {
+        "path": "l6.cabins[1].riders",
         "equals": 1
       }
+    },
+    {
+      "expect": {
+        "path": "k2.radius",
+        "min": 17,
+        "max": 22
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": -60,
+        "elevation": -20,
+        "distance": 6
+      }
+    },
+    {
+      "shot": "at-the-hub",
+      "warmFrames": 8
     },
     {
       "call": "time.set",
@@ -291,46 +366,51 @@
     {
       "call": "home2.elevator",
       "params": {
-        "cabin": "1b",
-        "up": false
-      },
-      "save": "down"
+        "cabin": 2,
+        "do": "drum"
+      }
     },
     {
       "call": "time.advance",
       "params": {
-        "seconds": 125
+        "seconds": 130
       },
       "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l7"
+    },
+    {
+      "log": "down: ${l7.cabins[1]}"
     },
     {
       "call": "home2.inside",
       "params": {
         "id": "${k.id}"
       },
-      "save": "v"
+      "save": "k3"
     },
     {
-      "log": "down again at 10x: x ${v.x} r ${v.radius} angle ${v.angleDeg} phase ${v.phase} ${v.reason} slip ${v.slip}"
-    },
-    {
-      "call": "home2.elevators",
-      "save": "lv"
-    },
-    {
-      "log": "   ${lv.cabins[1]}"
+      "log": "down: x ${k3.x} r ${k3.radius} angle ${k3.angleDeg} phase ${k3.phase} ${k3.reason} slip ${k3.slip} mode ${k3.mode}"
     },
     {
       "expect": {
-        "path": "v.radius",
-        "min": 221,
-        "max": 224
+        "path": "l7.cabins[1].at",
+        "equals": "Drum"
       }
     },
     {
       "expect": {
-        "path": "lv.cabins[1].riders",
+        "path": "l7.cabins[1].riders",
         "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "k3.radius",
+        "min": 221,
+        "max": 224
       }
     },
     {

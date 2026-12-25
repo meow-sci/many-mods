@@ -17,7 +17,11 @@ internal sealed record BodyLine(string Id, ParkPhase Phase, LandingKind Kind, bo
 internal sealed record DrumLine(string Id, double Rpm, double SafeRpm, bool HasAir, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble, BalanceView? Balance);
 
 /// <summary>A docking sled. <paramref name="Id"/> is that of its part, <paramref name="Place"/> the nearest.</summary>
-internal sealed record SledLine(string Id, string Place, double RadiusM, double AngleDeg, bool IsLocked, bool HasShip);
+/// <param name="IsThere">Whether it is at that place, not between two.</param>
+/// <param name="Target">Where it is on its way to, or null.</param>
+/// <param name="Options">The places it can be sent to now.</param>
+internal sealed record SledLine(string Id, int Number, string Place, bool IsThere, double RadiusM, double AngleDeg, bool IsLocked, bool HasShip, string? Target, double SecondsLeft,
+    IReadOnlyList<string> Options);
 
 /// <summary>The docking end of the drum the window is about.</summary>
 internal sealed record DockLine(IReadOnlyList<SledLine> Sleds, double TableDeg, bool IsBusy, string Work, string? Problem, IReadOnlyList<CabinView> Cabins)
@@ -34,6 +38,9 @@ internal sealed record LightLine(string Hour, IReadOnlyList<LitLine> Bodies)
     public static readonly LightLine None = new("-", []);
 }
 
+/// <summary>The camera on the craft or kitten under control: whether it turns with it.</summary>
+internal sealed record CameraLine(string Id, bool Follows);
+
 /// <summary>A body a drum can be put round. Lengths in metres.</summary>
 internal sealed record OrbitBody(string Id, double Mu, double MeanRadius, double AirHeight);
 
@@ -45,9 +52,9 @@ internal sealed record WarpLine(string Requested, string Achieved, bool Slowed, 
 
 /// <summary>Everything the window shows, built at the simulation point and read by the window. Never changed once made.</summary>
 internal sealed record Status(IReadOnlyList<OrbitBody> OrbitBodies, int HomeBody, IReadOnlyList<DrumLine> Drums, int Drum,
-    IReadOnlyList<BodyLine> Bodies, int Parked, int Resting, int Awake, WarpLine Warp, DockLine Docks, LightLine Lights)
+    IReadOnlyList<BodyLine> Bodies, int Parked, int Resting, int Awake, WarpLine Warp, DockLine Docks, LightLine Lights, CameraLine? Camera)
 {
-    public static readonly Status Empty = new([], 0, [], -1, [], 0, 0, 0, WarpLine.None, DockLine.None, LightLine.None);
+    public static readonly Status Empty = new([], 0, [], -1, [], 0, 0, 0, WarpLine.None, DockLine.None, LightLine.None, null);
 
     public DrumLine? Current => Drum >= 0 && Drum < Drums.Count ? Drums[Drum] : null;
 }
@@ -116,7 +123,8 @@ internal static class StatusFeed
         if (warpDue) FinishWarp(now, loose);
         FindOrbitBodies();
         Now = new Status(_orbitBodies, _homeBody, drums.Select(Line).ToList(), index, bodies, parked, resting, awake, _warp,
-            drum == null ? DockLine.None : Docks(drum), drum == null ? LightLine.None : Lights(drum));
+            drum == null ? DockLine.None : Docks(drum), drum == null ? LightLine.None : Lights(drum),
+            Program.ControlledVehicle is { IsDisposed: false } mine ? new CameraLine(mine.Id, mine.OrbitView.ReferenceFrame == CameraReferenceFrame.Chase) : null);
     }
 
     private static DockLine Docks(Vehicle drum)
@@ -127,18 +135,26 @@ internal static class StatusFeed
         var (orders, problem) = SledControl.Work(drum);
         double left = sleds.Count == 0 ? 0.0 : sleds.Max(s => s.SecondsLeft);
         string work = orders.Count == 0 && left <= 0.0 ? "Nothing"
-            : (orders.Count > 0 ? $"To {(orders[0].Goal.IsHub ? "the hub" : orders[0].Goal.Id)}" : "Last run")
+            : (orders.Count > 0 ? $"Sled {sleds.Find(s => s.Part == orders[0].Sled)?.Number} to {PlaceName(orders[0].Goal.Id)}" : "Last run")
               + (left > 0.0 ? Text($", this run {left:0} s") : "") + (orders.Count > 1 ? $", {orders.Count - 1} more" : "");
-        return new DockLine([.. sleds.Select(s => new SledLine(s.Part.InstanceId.ToString(CultureInfo.InvariantCulture), system.Nearest(s.Pose).Place.Id,
-                s.Pose.RadiusM, s.Pose.AngleDeg, s.IsLocked, Docking.PortOf(s.Part).Docked))],
+        return new DockLine([.. sleds.OrderBy(s => s.Number).Select(s =>
+            {
+                (SledPlace place, double away) = system.Nearest(s.Pose);
+                string? target = orders.Where(o => o.Sled == s.Part).Select(o => o.Goal.Id).FirstOrDefault() ?? (s.SecondsLeft > 0.0 ? s.Target?.Id : null);
+                return new SledLine(s.Part.InstanceId.ToString(CultureInfo.InvariantCulture), s.Number, place.Id, away < 1.0, s.Pose.RadiusM, s.Pose.AngleDeg, s.IsLocked,
+                    Docking.PortOf(s.Part).Docked, target, s.SecondsLeft, [.. SledControl.Reachable(drum, s).Select(p => p.Id)]);
+            })],
             SledControl.TableDeg(info.Part, Universe.GetElapsedSeconds()), orders.Count > 0, work, problem, [.. ElevatorControl.Views(drum)]);
     }
+
+    /// <summary>As the buttons name a place for the sleds: the spokes' nodes count from the hub.</summary>
+    public static string PlaceName(string place) => place == "hub" ? "Hub" : $"Spoke {place[0]} node {(place.EndsWith("near", StringComparison.Ordinal) ? 1 : 2)}";
 
     private static LightLine Lights(Vehicle drum)
     {
         double hour = Daylight.Cycle.HourAt(AngleHere(drum), Universe.GetElapsedSeconds());
         HashSet<Vehicle> lit = [.. Spotlights.Lit.Where(l => l.Drum == drum).Select(l => l.Target)], waiting = [.. Spotlights.WaitingIn(drum)];
-        return new LightLine(Text($"{(int)hour:00}:{(int)(hour % 1.0 * 60.0):00}"),
+        return new LightLine(Daylight.Mode switch { BarLight.AlwaysOn => "Always day", BarLight.Off => "Always night", _ => Text($"{(int)hour:00}:{(int)(hour % 1.0 * 60.0):00}") },
             [.. InsideSpawner.LooseIn(drum).OrderBy(v => v.Id, StringComparer.Ordinal).Select(v => new LitLine(v.Id, lit.Contains(v) || waiting.Contains(v), lit.Contains(v)))]);
     }
 

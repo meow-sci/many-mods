@@ -107,8 +107,9 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
 # Docking end
 
 * **Boots on a sled were not tried in the game.** A kitten should stand on a sled's top like on the deck; the code gives it 35 cm more reach there.
-* **A cabin has no colliders**: a kitten that lets go on the way falls through its floor. Its guard rails are for the eye.
-* **Elevators and the day are not saved**: after loading the cabins are down, and after a restart of the game a day lasts 20 minutes again.
+* **A cabin has no colliders**: its walls look solid, but a kitten walks through them, and one that lets go on the way falls through the floor. Colliders of a part do not move with its sub-parts; a cabin would
+  have to be a craft of its own, as the sleds are.
+* **Elevators, sled numbers and the light bar are not saved**: after loading the cabins are down, sleds are numbered afresh, and after a restart of the game a day lasts 20 minutes again.
 
 # Two drums close to each other
 

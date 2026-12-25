@@ -1,6 +1,6 @@
 {
   "name": "deck",
-  "description": "Kittens on the outside of the docking end: they stand up on their boots, walk, and leave on a jump, on the hub and on a spoke. Under a minute of simulated time.",
+  "description": "Kittens on the outside of the docking end: they stand up on their boots, walk, and leave on a jump, on the hub and on a spoke; one walks up a ramp; and with the camera that turns with them they walk straight. About 80 seconds of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -667,6 +667,621 @@
     {
       "shot": "sl",
       "warmFrames": 6
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "x": -338.4,
+        "radius": 23.4,
+        "angleDeg": 60,
+        "exact": true,
+        "control": true
+      },
+      "save": "k"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "k0"
+    },
+    {
+      "log": "at the foot of the ramp: x ${k0.x} r ${k0.radius} angle ${k0.angleDeg} phase ${k0.phase} ${k0.reason} slip ${k0.slip} mode ${k0.mode}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 225,
+        "elevation": -20,
+        "distance": 6
+      }
+    },
+    {
+      "shot": "ramp-surface",
+      "warmFrames": 8
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s0"
+    },
+    {
+      "log": "Surface, up the ramp 1 s: x ${s0.x} r ${s0.radius} angle ${s0.angleDeg} phase ${s0.phase} ${s0.reason} slip ${s0.slip} mode ${s0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s1"
+    },
+    {
+      "log": "Surface, up the ramp 2 s: x ${s1.x} r ${s1.radius} angle ${s1.angleDeg} phase ${s1.phase} ${s1.reason} slip ${s1.slip} mode ${s1.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s2"
+    },
+    {
+      "log": "Surface, up the ramp 3 s: x ${s2.x} r ${s2.radius} angle ${s2.angleDeg} phase ${s2.phase} ${s2.reason} slip ${s2.slip} mode ${s2.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s3"
+    },
+    {
+      "log": "Surface, up the ramp 4 s: x ${s3.x} r ${s3.radius} angle ${s3.angleDeg} phase ${s3.phase} ${s3.reason} slip ${s3.slip} mode ${s3.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "s4"
+    },
+    {
+      "log": "Surface, up the ramp 5 s: x ${s4.x} r ${s4.radius} angle ${s4.angleDeg} phase ${s4.phase} ${s4.reason} slip ${s4.slip} mode ${s4.mode}"
+    },
+    {
+      "expect": {
+        "path": "s4.x",
+        "max": -341
+      }
+    },
+    {
+      "expect": {
+        "path": "s4.mode",
+        "equals": "Grounded"
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "shot": "ramp-up",
+      "warmFrames": 8
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "deck-spoke",
+        "control": true
+      },
+      "save": "m"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${m.id}",
+        "frame": "Chase",
+        "azimuth": 0,
+        "elevation": -20,
+        "distance": 5
+      }
+    },
+    {
+      "shot": "spoke-chase",
+      "warmFrames": 8
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${m.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${m.id}",
+        "mark": true
+      },
+      "save": "c0"
+    },
+    {
+      "log": "Chase on the spoke 1 s: x ${c0.x} r ${c0.radius} angle ${c0.angleDeg} phase ${c0.phase} ${c0.reason} slip ${c0.slip} mode ${c0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${m.id}"
+      },
+      "save": "c1"
+    },
+    {
+      "log": "Chase on the spoke 2 s: x ${c1.x} r ${c1.radius} angle ${c1.angleDeg} phase ${c1.phase} ${c1.reason} slip ${c1.slip} mode ${c1.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${m.id}"
+      },
+      "save": "c2"
+    },
+    {
+      "log": "Chase on the spoke 3 s: x ${c2.x} r ${c2.radius} angle ${c2.angleDeg} phase ${c2.phase} ${c2.reason} slip ${c2.slip} mode ${c2.mode}"
+    },
+    {
+      "expect": {
+        "path": "c2.movedM",
+        "min": 3.0
+      }
+    },
+    {
+      "expect": {
+        "path": "c2.mode",
+        "equals": "Grounded"
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${m.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "shot": "spoke-chase-walked",
+      "warmFrames": 8
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "floor-mid",
+        "control": true
+      },
+      "save": "f"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${f.id}",
+        "frame": "Chase",
+        "azimuth": 0,
+        "elevation": -20,
+        "distance": 5
+      }
+    },
+    {
+      "shot": "floor-chase",
+      "warmFrames": 8
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${f.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}",
+        "mark": true
+      },
+      "save": "f0"
+    },
+    {
+      "log": "Chase on the floor 1 s: x ${f0.x} r ${f0.radius} angle ${f0.angleDeg} phase ${f0.phase} ${f0.reason} slip ${f0.slip} mode ${f0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "f1"
+    },
+    {
+      "log": "Chase on the floor 2 s: x ${f1.x} r ${f1.radius} angle ${f1.angleDeg} phase ${f1.phase} ${f1.reason} slip ${f1.slip} mode ${f1.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "f2"
+    },
+    {
+      "log": "Chase on the floor 3 s: x ${f2.x} r ${f2.radius} angle ${f2.angleDeg} phase ${f2.phase} ${f2.reason} slip ${f2.slip} mode ${f2.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "f3"
+    },
+    {
+      "log": "Chase on the floor 4 s: x ${f3.x} r ${f3.radius} angle ${f3.angleDeg} phase ${f3.phase} ${f3.reason} slip ${f3.slip} mode ${f3.mode}"
+    },
+    {
+      "expect": {
+        "path": "f3.movedM",
+        "min": 4.5
+      }
+    },
+    {
+      "expect": {
+        "path": "f3.mode",
+        "equals": "Grounded"
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${f.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${f.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${f.id}",
+        "frame": "Chase",
+        "azimuth": 60,
+        "elevation": -20,
+        "distance": 5
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}",
+        "mark": true
+      },
+      "save": "g0"
+    },
+    {
+      "log": "Chase, camera turned aside 60 1 s: x ${g0.x} r ${g0.radius} angle ${g0.angleDeg} phase ${g0.phase} ${g0.reason} slip ${g0.slip} mode ${g0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "g1"
+    },
+    {
+      "log": "Chase, camera turned aside 60 2 s: x ${g1.x} r ${g1.radius} angle ${g1.angleDeg} phase ${g1.phase} ${g1.reason} slip ${g1.slip} mode ${g1.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "g2"
+    },
+    {
+      "log": "Chase, camera turned aside 60 3 s: x ${g2.x} r ${g2.radius} angle ${g2.angleDeg} phase ${g2.phase} ${g2.reason} slip ${g2.slip} mode ${g2.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "g3"
+    },
+    {
+      "log": "Chase, camera turned aside 60 4 s: x ${g3.x} r ${g3.radius} angle ${g3.angleDeg} phase ${g3.phase} ${g3.reason} slip ${g3.slip} mode ${g3.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "g4"
+    },
+    {
+      "log": "Chase, camera turned aside 60 5 s: x ${g4.x} r ${g4.radius} angle ${g4.angleDeg} phase ${g4.phase} ${g4.reason} slip ${g4.slip} mode ${g4.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "g5"
+    },
+    {
+      "log": "Chase, camera turned aside 60 6 s: x ${g5.x} r ${g5.radius} angle ${g5.angleDeg} phase ${g5.phase} ${g5.reason} slip ${g5.slip} mode ${g5.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "g6"
+    },
+    {
+      "log": "Chase, camera turned aside 60 7 s: x ${g6.x} r ${g6.radius} angle ${g6.angleDeg} phase ${g6.phase} ${g6.reason} slip ${g6.slip} mode ${g6.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${f.id}"
+      },
+      "save": "g7"
+    },
+    {
+      "log": "Chase, camera turned aside 60 8 s: x ${g7.x} r ${g7.radius} angle ${g7.angleDeg} phase ${g7.phase} ${g7.reason} slip ${g7.slip} mode ${g7.mode}"
+    },
+    {
+      "expect": {
+        "path": "g7.movedM",
+        "min": 11.0
+      }
+    },
+    {
+      "expect": {
+        "path": "g7.mode",
+        "equals": "Grounded"
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${f.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "shot": "floor-chase-aside",
+      "warmFrames": 8
     },
     {
       "call": "home2.state",

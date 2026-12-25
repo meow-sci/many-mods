@@ -330,11 +330,20 @@
           <Box Key="LipA_45"><LocationAsmb X="-349" Y="205.563196" Z="-85.147064" /><Collider2Asmb X="5.890486225" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
           <Box Key="LipA_46"><LocationAsmb X="-349" Y="214.918496" Z="-57.587238" /><Collider2Asmb X="6.021385919" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
           <Box Key="LipA_47"><LocationAsmb X="-349" Y="220.596482" Z="-29.042078" /><Collider2Asmb X="6.152285613" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
-          <Box Key="SpokeA_0"><LocationAsmb X="-339" Y="120.257765" Z="32.222971" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
-          <Box Key="SpokeA_1"><LocationAsmb X="-339" Y="-32.222971" Z="120.257765" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
-          <Box Key="SpokeA_2"><LocationAsmb X="-339" Y="-120.257765" Z="-32.222971" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
-          <Box Key="SpokeA_3"><LocationAsmb X="-339" Y="32.222971" Z="-120.257765" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
-          <Cylinder Key="HubA"><LocationAsmb X="-339" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="1.570796327" /><LengthY M="12" /><Radius M="25" /></Cylinder>
+          <Box Key="SpokeA_0"><LocationAsmb X="-339" Y="113.496285" Z="30.411238" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="213" /><LengthZ M="12" /></Box>
+          <Box Key="SpokeA_1"><LocationAsmb X="-339" Y="-30.411238" Z="113.496285" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="213" /><LengthZ M="12" /></Box>
+          <Box Key="SpokeA_2"><LocationAsmb X="-339" Y="-113.496285" Z="-30.411238" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="213" /><LengthZ M="12" /></Box>
+          <Box Key="SpokeA_3"><LocationAsmb X="-339" Y="30.411238" Z="-113.496285" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="12" /><LengthY M="213" /><LengthZ M="12" /></Box>
+          <Cylinder Key="HubA"><LocationAsmb X="-339" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="1.570796327" /><LengthY M="12" /><Radius M="13" /></Cylinder>
+          <Cylinder Key="HubBackA"><LocationAsmb X="-335.375" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="1.570796327" /><LengthY M="4.75" /><Radius M="25" /></Cylinder>
+          <Box Key="LiftRamp0"><LocationAsmb X="-339.817492" Y="8.12267" Z="14.068878" /><Collider2Asmb X="0.932836792" Y="0.574342991" Z="-0.382898717" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="LiftRamp1"><LocationAsmb X="-339.817492" Y="-14.068878" Z="8.12267" /><Collider2Asmb X="2.719059956" Y="0.31905013" Z="0.609134648" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="LiftRamp2"><LocationAsmb X="-339.817492" Y="-8.12267" Z="-14.068878" /><Collider2Asmb X="-2.208755862" Y="-0.574342991" Z="0.382898717" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="LiftRamp3"><LocationAsmb X="-339.817492" Y="14.068878" Z="-8.12267" /><Collider2Asmb X="-0.422532698" Y="-0.31905013" Z="-0.609134648" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="BeamA_0"><LocationAsmb X="-356" Y="217.816274" Z="58.363695" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
+          <Box Key="BeamA_1"><LocationAsmb X="-356" Y="-58.363695" Z="217.816274" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
+          <Box Key="BeamA_2"><LocationAsmb X="-356" Y="-217.816274" Z="-58.363695" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
+          <Box Key="BeamA_3"><LocationAsmb X="-356" Y="58.363695" Z="-217.816274" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
         </Colliders>
       </Collider>
       <!-- /gen:EndA -->
@@ -407,6 +416,10 @@
           <Box Key="SpokeB_2"><LocationAsmb X="339" Y="-120.257765" Z="-32.222971" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
           <Box Key="SpokeB_3"><LocationAsmb X="339" Y="32.222971" Z="-120.257765" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
           <Cylinder Key="HubB"><LocationAsmb X="339" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="1.570796327" /><LengthY M="12" /><Radius M="25" /></Cylinder>
+          <Box Key="BeamB_0"><LocationAsmb X="356" Y="217.816274" Z="58.363695" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
+          <Box Key="BeamB_1"><LocationAsmb X="356" Y="-58.363695" Z="217.816274" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
+          <Box Key="BeamB_2"><LocationAsmb X="356" Y="-217.816274" Z="-58.363695" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
+          <Box Key="BeamB_3"><LocationAsmb X="356" Y="58.363695" Z="-217.816274" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
         </Colliders>
       </Collider>
       <!-- /gen:EndB -->
@@ -499,25 +512,81 @@
     </Components>
   </SubPart>
 
-  <SubPart Id="Home2_Subpart_CabinA">
+  <!-- One for each elevator, with its number on the walls. -->
+  <!-- gen:Cabins -->
+  <SubPart Id="Home2_Subpart_Cabin1">
     <Components>
-      <PartModel Key="Home2_Subpart_CabinA_Model">
-        <Mesh Ref="Home2_CabinA" />
+      <PartModel Key="Home2_Subpart_Cabin1_Model">
+        <Mesh Ref="Home2_Cabin1" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
   </SubPart>
-
-  <SubPart Id="Home2_Subpart_CabinB">
+  <SubPart Id="Home2_Subpart_Cabin2">
     <Components>
-      <PartModel Key="Home2_Subpart_CabinB_Model">
-        <Mesh Ref="Home2_CabinB" />
+      <PartModel Key="Home2_Subpart_Cabin2_Model">
+        <Mesh Ref="Home2_Cabin2" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
   </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin3">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin3_Model">
+        <Mesh Ref="Home2_Cabin3" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin4">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin4_Model">
+        <Mesh Ref="Home2_Cabin4" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin5">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin5_Model">
+        <Mesh Ref="Home2_Cabin5" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin6">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin6_Model">
+        <Mesh Ref="Home2_Cabin6" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin7">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin7_Model">
+        <Mesh Ref="Home2_Cabin7" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin8">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin8_Model">
+        <Mesh Ref="Home2_Cabin8" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <!-- /gen:Cabins -->
 
   <!-- In the elevators. The game's kittens climb and hold on to it by themselves (CabinLadders in src/Math/Elevators.cs has the rungs too). -->
   <SubPart Id="Home2_Subpart_Ladder">
@@ -594,6 +663,212 @@
     </Components>
   </SubPart>
 
+  <!-- Half of the lights in the roads, lit: a slice of the floor each. The mod's code lifts a slice out of the hull where the safety lights are on. -->
+  <!-- gen:Safety -->
+  <SubPart Id="Home2_Subpart_SafetyLights00">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights00_Model">
+        <Mesh Ref="Home2_SafetyLights00" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights01">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights01_Model">
+        <Mesh Ref="Home2_SafetyLights01" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights02">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights02_Model">
+        <Mesh Ref="Home2_SafetyLights02" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights03">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights03_Model">
+        <Mesh Ref="Home2_SafetyLights03" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights04">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights04_Model">
+        <Mesh Ref="Home2_SafetyLights04" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights05">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights05_Model">
+        <Mesh Ref="Home2_SafetyLights05" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights06">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights06_Model">
+        <Mesh Ref="Home2_SafetyLights06" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights07">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights07_Model">
+        <Mesh Ref="Home2_SafetyLights07" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights08">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights08_Model">
+        <Mesh Ref="Home2_SafetyLights08" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights09">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights09_Model">
+        <Mesh Ref="Home2_SafetyLights09" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights10">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights10_Model">
+        <Mesh Ref="Home2_SafetyLights10" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights11">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights11_Model">
+        <Mesh Ref="Home2_SafetyLights11" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights12">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights12_Model">
+        <Mesh Ref="Home2_SafetyLights12" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights13">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights13_Model">
+        <Mesh Ref="Home2_SafetyLights13" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights14">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights14_Model">
+        <Mesh Ref="Home2_SafetyLights14" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights15">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights15_Model">
+        <Mesh Ref="Home2_SafetyLights15" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights16">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights16_Model">
+        <Mesh Ref="Home2_SafetyLights16" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights17">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights17_Model">
+        <Mesh Ref="Home2_SafetyLights17" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights18">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights18_Model">
+        <Mesh Ref="Home2_SafetyLights18" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights19">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights19_Model">
+        <Mesh Ref="Home2_SafetyLights19" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights20">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights20_Model">
+        <Mesh Ref="Home2_SafetyLights20" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights21">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights21_Model">
+        <Mesh Ref="Home2_SafetyLights21" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights22">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights22_Model">
+        <Mesh Ref="Home2_SafetyLights22" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SafetyLights23">
+    <Components>
+      <PartModel Key="Home2_Subpart_SafetyLights23_Model">
+        <Mesh Ref="Home2_SafetyLights23" />
+        <Material Ref="Home2_RoadLight" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <!-- /gen:Safety -->
+
+  <!-- The lamps on the beams at both ends. -->
+  <SubPart Id="Home2_Subpart_EndLamps">
+    <Components>
+      <PartModel Key="Home2_Subpart_EndLamps_Model">
+        <Mesh Ref="Home2_EndLamps" />
+        <Material Ref="Home2_Strip" />
+      </PartModel>
+    </Components>
+  </SubPart>
+
   <SubPart Id="Home2_Subpart_TubeLight">
     <Components>
       <PartModel Key="Home2_Subpart_TubeLight_Model">
@@ -613,6 +888,7 @@
       <SubPart Key="EndB" Ref="Home2_Subpart_EndB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Spine" Ref="Home2_Subpart_Spine"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Tubes" Ref="Home2_Subpart_Tubes"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="EndLamps" Ref="Home2_Subpart_EndLamps"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <!-- gen:Moving -->
       <SubPart Key="Weight-a-1" Ref="Home2_Subpart_WeightEnd"><Transform><Position X="-325" Y="120.740728" Z="32.352381" /><Rotation X="0.261799388" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Weight-a-2" Ref="Home2_Subpart_WeightEnd"><Transform><Position X="-325" Y="-32.352381" Z="120.740728" /><Rotation X="1.832595715" Y="0" Z="0" /></Transform></SubPart>
@@ -635,14 +911,14 @@
       <SubPart Key="Lamp-b-3" Ref="Home2_Subpart_LampEnd"><Transform><Position X="325" Y="-120.740728" Z="-32.352381" /><Rotation X="3.403392041" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Lamp-b-4" Ref="Home2_Subpart_LampEnd"><Transform><Position X="325" Y="32.352381" Z="-120.740728" /><Rotation X="4.974188368" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Turntable" Ref="Home2_Subpart_Turntable"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-0" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-1" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-2" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-3" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-4" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-5" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-6" Ref="Home2_Subpart_CabinA"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Cabin-7" Ref="Home2_Subpart_CabinB"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-0" Ref="Home2_Subpart_Cabin1"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-1" Ref="Home2_Subpart_Cabin2"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-2" Ref="Home2_Subpart_Cabin3"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-3" Ref="Home2_Subpart_Cabin4"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-4" Ref="Home2_Subpart_Cabin5"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-5" Ref="Home2_Subpart_Cabin6"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-6" Ref="Home2_Subpart_Cabin7"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Cabin-7" Ref="Home2_Subpart_Cabin8"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Ladder-0" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Ladder-1" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Ladder-2" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
@@ -719,6 +995,16 @@
       <SubPart Key="Strip-23" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Strip-24" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Strip-25" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-26" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-27" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-28" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-29" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-30" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-31" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-32" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-33" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-34" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Strip-35" Ref="Home2_Subpart_Strip"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="RoadLight-0" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="RoadLight-1" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="RoadLight-2" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
@@ -783,6 +1069,70 @@
       <SubPart Key="RoadLight-61" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="RoadLight-62" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="RoadLight-63" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-64" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-65" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-66" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-67" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-68" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-69" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-70" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-71" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-72" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-73" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-74" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-75" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-76" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-77" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-78" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-79" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-80" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-81" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-82" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-83" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-84" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-85" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-86" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-87" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-88" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-89" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-90" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-91" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-92" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-93" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-94" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-95" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-96" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-97" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-98" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-99" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-100" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-101" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-102" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-103" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-104" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-105" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-106" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-107" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-108" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-109" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-110" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-111" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-112" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-113" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-114" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-115" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-116" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-117" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-118" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-119" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-120" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-121" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-122" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-123" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-124" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-125" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-126" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="RoadLight-127" Ref="Home2_Subpart_RoadLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="TubeLight-0" Ref="Home2_Subpart_TubeLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="TubeLight-1" Ref="Home2_Subpart_TubeLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="TubeLight-2" Ref="Home2_Subpart_TubeLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
@@ -803,6 +1153,30 @@
       <SubPart Key="TubeLight-17" Ref="Home2_Subpart_TubeLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="TubeLight-18" Ref="Home2_Subpart_TubeLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="TubeLight-19" Ref="Home2_Subpart_TubeLight"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-0" Ref="Home2_Subpart_SafetyLights00"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-1" Ref="Home2_Subpart_SafetyLights01"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-2" Ref="Home2_Subpart_SafetyLights02"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-3" Ref="Home2_Subpart_SafetyLights03"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-4" Ref="Home2_Subpart_SafetyLights04"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-5" Ref="Home2_Subpart_SafetyLights05"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-6" Ref="Home2_Subpart_SafetyLights06"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-7" Ref="Home2_Subpart_SafetyLights07"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-8" Ref="Home2_Subpart_SafetyLights08"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-9" Ref="Home2_Subpart_SafetyLights09"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-10" Ref="Home2_Subpart_SafetyLights10"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-11" Ref="Home2_Subpart_SafetyLights11"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-12" Ref="Home2_Subpart_SafetyLights12"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-13" Ref="Home2_Subpart_SafetyLights13"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-14" Ref="Home2_Subpart_SafetyLights14"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-15" Ref="Home2_Subpart_SafetyLights15"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-16" Ref="Home2_Subpart_SafetyLights16"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-17" Ref="Home2_Subpart_SafetyLights17"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-18" Ref="Home2_Subpart_SafetyLights18"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-19" Ref="Home2_Subpart_SafetyLights19"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-20" Ref="Home2_Subpart_SafetyLights20"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-21" Ref="Home2_Subpart_SafetyLights21"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-22" Ref="Home2_Subpart_SafetyLights22"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Safety-23" Ref="Home2_Subpart_SafetyLights23"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <!-- /gen:Moving -->
     </SubParts>
     <Connectors>
@@ -814,14 +1188,14 @@
       <Connector Key="Hub105"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
       <Connector Key="Hub195"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
       <Connector Key="Hub285"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled1Near"><Transform><Position X="-345" Y="57.95555" Z="15.529143" /><Rotation X="-0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled1Far"><Transform><Position X="-345" Y="106.251841" Z="28.470095" /><Rotation X="-0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled2Near"><Transform><Position X="-345" Y="-15.529143" Z="57.95555" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled2Far"><Transform><Position X="-345" Y="-28.470095" Z="106.251841" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled3Near"><Transform><Position X="-345" Y="-57.95555" Z="-15.529143" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled3Far"><Transform><Position X="-345" Y="-106.251841" Z="-28.470095" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled4Near"><Transform><Position X="-345" Y="15.529143" Z="-57.95555" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
-      <Connector Key="Sled4Far"><Transform><Position X="-345" Y="28.470095" Z="-106.251841" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled1Near"><Transform><Position X="-345" Y="72.122784" Z="19.325242" /><Rotation X="-0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled1Far"><Transform><Position X="-345" Y="144.244601" Z="38.650224" /><Rotation X="-0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled2Near"><Transform><Position X="-345" Y="-19.325242" Z="72.122784" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled2Far"><Transform><Position X="-345" Y="-38.650224" Z="144.244601" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled3Near"><Transform><Position X="-345" Y="-72.122784" Z="-19.325242" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled3Far"><Transform><Position X="-345" Y="-144.244601" Z="-38.650224" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled4Near"><Transform><Position X="-345" Y="19.325242" Z="-72.122784" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Sled4Far"><Transform><Position X="-345" Y="38.650224" Z="-144.244601" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
       <!-- /gen:Connectors -->
     </Connectors>
     <InertMasses>
@@ -831,18 +1205,18 @@
         <Mass Kg="1546949000" />
         <MassSpecificInertia Ixx="48695.7" Iyy="67527.9" Izz="67527.9" />
       </CustomMass>
-      <CustomMass><LocationAsmb X="-325" Y="120.740728" Z="32.352381" /><Mass Kg="1000000" /><MassSpecificInertia Ixx="7.556" Iyy="7.556" Izz="7.556" /></CustomMass>
-      <CustomMass><LocationAsmb X="-325" Y="-32.352381" Z="120.740728" /><Mass Kg="1000000" /><MassSpecificInertia Ixx="7.556" Iyy="7.556" Izz="7.556" /></CustomMass>
-      <CustomMass><LocationAsmb X="-325" Y="-120.740728" Z="-32.352381" /><Mass Kg="1000000" /><MassSpecificInertia Ixx="7.556" Iyy="7.556" Izz="7.556" /></CustomMass>
-      <CustomMass><LocationAsmb X="-325" Y="32.352381" Z="-120.740728" /><Mass Kg="1000000" /><MassSpecificInertia Ixx="7.556" Iyy="7.556" Izz="7.556" /></CustomMass>
-      <CustomMass><LocationAsmb X="325" Y="120.740728" Z="32.352381" /><Mass Kg="1000000" /><MassSpecificInertia Ixx="7.556" Iyy="7.556" Izz="7.556" /></CustomMass>
-      <CustomMass><LocationAsmb X="325" Y="-32.352381" Z="120.740728" /><Mass Kg="1000000" /><MassSpecificInertia Ixx="7.556" Iyy="7.556" Izz="7.556" /></CustomMass>
-      <CustomMass><LocationAsmb X="325" Y="-120.740728" Z="-32.352381" /><Mass Kg="1000000" /><MassSpecificInertia Ixx="7.556" Iyy="7.556" Izz="7.556" /></CustomMass>
-      <CustomMass><LocationAsmb X="325" Y="32.352381" Z="-120.740728" /><Mass Kg="1000000" /><MassSpecificInertia Ixx="7.556" Iyy="7.556" Izz="7.556" /></CustomMass>
-      <CustomMass><LocationAsmb X="0" Y="216.850348" Z="58.104876" /><Mass Kg="250000" /><MassSpecificInertia Ixx="2.42" Iyy="2.42" Izz="2.42" /></CustomMass>
-      <CustomMass><LocationAsmb X="0" Y="-58.104876" Z="216.850348" /><Mass Kg="250000" /><MassSpecificInertia Ixx="2.42" Iyy="2.42" Izz="2.42" /></CustomMass>
-      <CustomMass><LocationAsmb X="0" Y="-216.850348" Z="-58.104876" /><Mass Kg="250000" /><MassSpecificInertia Ixx="2.42" Iyy="2.42" Izz="2.42" /></CustomMass>
-      <CustomMass><LocationAsmb X="0" Y="58.104876" Z="-216.850348" /><Mass Kg="250000" /><MassSpecificInertia Ixx="2.42" Iyy="2.42" Izz="2.42" /></CustomMass>
+      <CustomMass><LocationAsmb X="-325" Y="120.740728" Z="32.352381" /><Mass Kg="5000000" /><MassSpecificInertia Ixx="26.889" Iyy="26.889" Izz="26.889" /></CustomMass>
+      <CustomMass><LocationAsmb X="-325" Y="-32.352381" Z="120.740728" /><Mass Kg="5000000" /><MassSpecificInertia Ixx="26.889" Iyy="26.889" Izz="26.889" /></CustomMass>
+      <CustomMass><LocationAsmb X="-325" Y="-120.740728" Z="-32.352381" /><Mass Kg="5000000" /><MassSpecificInertia Ixx="26.889" Iyy="26.889" Izz="26.889" /></CustomMass>
+      <CustomMass><LocationAsmb X="-325" Y="32.352381" Z="-120.740728" /><Mass Kg="5000000" /><MassSpecificInertia Ixx="26.889" Iyy="26.889" Izz="26.889" /></CustomMass>
+      <CustomMass><LocationAsmb X="325" Y="120.740728" Z="32.352381" /><Mass Kg="5000000" /><MassSpecificInertia Ixx="26.889" Iyy="26.889" Izz="26.889" /></CustomMass>
+      <CustomMass><LocationAsmb X="325" Y="-32.352381" Z="120.740728" /><Mass Kg="5000000" /><MassSpecificInertia Ixx="26.889" Iyy="26.889" Izz="26.889" /></CustomMass>
+      <CustomMass><LocationAsmb X="325" Y="-120.740728" Z="-32.352381" /><Mass Kg="5000000" /><MassSpecificInertia Ixx="26.889" Iyy="26.889" Izz="26.889" /></CustomMass>
+      <CustomMass><LocationAsmb X="325" Y="32.352381" Z="-120.740728" /><Mass Kg="5000000" /><MassSpecificInertia Ixx="26.889" Iyy="26.889" Izz="26.889" /></CustomMass>
+      <CustomMass><LocationAsmb X="0" Y="216.850348" Z="58.104876" /><Mass Kg="700000" /><MassSpecificInertia Ixx="8.253" Iyy="8.253" Izz="8.253" /></CustomMass>
+      <CustomMass><LocationAsmb X="0" Y="-58.104876" Z="216.850348" /><Mass Kg="700000" /><MassSpecificInertia Ixx="8.253" Iyy="8.253" Izz="8.253" /></CustomMass>
+      <CustomMass><LocationAsmb X="0" Y="-216.850348" Z="-58.104876" /><Mass Kg="700000" /><MassSpecificInertia Ixx="8.253" Iyy="8.253" Izz="8.253" /></CustomMass>
+      <CustomMass><LocationAsmb X="0" Y="58.104876" Z="-216.850348" /><Mass Kg="700000" /><MassSpecificInertia Ixx="8.253" Iyy="8.253" Izz="8.253" /></CustomMass>
       <!-- /gen:Mass -->
     </InertMasses>
     <Components>

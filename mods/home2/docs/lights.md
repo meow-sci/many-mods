@@ -1,7 +1,7 @@
 ---
 type: Design Document
 title: Day, night and the lights in the floor
-description: The light bar on the axis with a day of its own, the road lights that go on when something moves by, and the red lamps that show where a counterweight is.
+description: The light bar on the axis with a day of its own, the road lights that go on when something moves by or as safety lights in the dark, the lamps on the pillars at the ends, and the red lamps that show where a counterweight is.
 tags: [lights, rendering, home2]
 generated: { by: claude-code/opus-5.6, at: 2026-12-24T21:30:00Z }
 status: stable
@@ -11,26 +11,40 @@ The [searchlights](searchlights.md) have their own page.
 
 # The light bar
 
-Half of the spine shines, and that half turns slowly round the axis, so day and night go round the floor. `src/Math/DayCycle.cs` has the time: one day lasts 20 minutes of
-simulated time unless the window says otherwise, and goes by its own clock, not by the drum's spin nor the sun outside. The hour differs with the angle round
+Part of the spine shines, half of it unless the window says otherwise, and that part turns slowly round the axis, so day and night go round the floor. `src/Math/DayCycle.cs` has the time: one day lasts 20
+minutes of simulated time by default, and goes by its own clock, not by the drum's spin nor the sun outside. The hour differs with the angle round
 the drum; the window shows the one under the body in control.
 
-* **What is seen** is 26 half tubes that glow, turned in steps of a tenth of a degree (`Fittings.ShowStrips`).
-* **What lights the floor** is a row of ten spot lights a view (`Daylight.Submit`). A point's light falls with the square of the distance, and from the bar itself it would
-  burn out what flies past before it lit the floor. So they stand 100 m behind the bar, on the night side, and cast no shadows.
+* **Modes** (`Daylight.Mode`): day and night, with a lit part of 0 to 360 degrees; always on, which is all of the circle without a cycle, as bright as **Illumination** says; and off.
+* **What is seen** is 36 slices of 10 degrees that glow, each as long as the spine. They are spread evenly over the lit part and lie over each other where that is small, turned in steps of a
+  tenth of a degree (`Fittings.ShowStrips`, `SunStrip.SliceAt`). Off, they are in the hull.
+* **What lights the floor** is a row of ten spot lights a view, two rows side by side for more than half the circle, and 20 in a row for less than a quarter, whose narrow beams reach less far along the drum
+  (`LampRow`, `Daylight.Submit`). A point's light falls with the square of the distance, and from the bar itself it would
+  burn out what flies past before it lit the floor. So they stand 100 m behind the bar, on the other side of the axis, and cast no shadows.
 * Sunlight from outside does not come in: the hull is closed, and shades itself with `RayTracing`.
-* Length of day and brightness are not saved.
+* None of this is saved.
 
 # Road lights
 
 Every road has two rows of square lights, one along each side, up to its edge: some 10,000, all painted unlit. Two lights are always opposite each other
-and go on and off together (`RoadLightPair`). Only a lit one is a mesh, one of 64 (`litRoadLights`), put over the painted one with a small point light above it.
+and go on and off together (`RoadLightPair`). Only a lit one is a mesh, one of 128 (`litRoadLights`), put over the painted one with a small point light above it.
 
-* A pair goes on when something moves within 5 m, half a road, of the road's centre between the two, and off 10 s after the last movement (`MotionLights`). Movement is 5 cm from where the body
+* A pair goes on when something moves and its middle is within 10 m of the road's centre between the two, and off 10 s after the last movement (`MotionLights`). Movement is 5 cm from where the body
   moved last; less is it settling on its legs.
-* `RoadLightMap` finds the pairs near a body in cells of 10 m, and a body that has not moved is not looked up. When more than 32 pairs are due, those seen last are lit.
+* `RoadLightMap` finds the pairs near a body in cells of 10 m, and a body that has not moved is not looked up. When more than 64 pairs are due, those seen last are lit.
 
 `lights`: a kitten that appears lights some, 13 s of standing still puts it out, and walking lights the ones it passes.
+
+# Safety lights
+
+With **Safety lights** ticked, half of the road lights, every second one on alternating sides, shine wherever the bar leaves it darker than half its light at noon (`Daylight.IsDark`). They are 24 meshes, one for
+each 15 degrees round the drum (`Home2_SafetyLights00` to `23`), that are in their place or 2 m down in the hull (`Fittings.ShowSafetyLights`). The nearest 32 within 45 m of the camera also have a point light;
+further off the glow of the lights themselves is all there is to see. Another group of lights can ask `Daylight.IsDark` the same way.
+
+# Pillars at the ends
+
+Over the end of each spoke a beam stands out 12 m from the rim, at both ends, with a lamp on either side aimed at the middle of the hub (`EndLamps`). The light is submitted only for the
+end that the camera is outside of. As with the bar, it really comes from 150 m behind the lamp, so that a ship half way is not burnt out.
 
 # Red lamps on the tubes
 

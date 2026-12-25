@@ -781,6 +781,34 @@ def structure_decal(b):
     b.wear(np.where(pad, 9, np.minimum(np.abs(d), 9)), chips=.35, grime=.7, streak=.2)
 
 
+def structure_digits(b):
+    """The cabins' number plates, 1 to 8: dark plates 1 m wide and 2 m high with a stencilled white digit, lying on their sides: a
+    digit's top is towards lower U, its left side at the band's top."""
+    k = np.clip(np.floor(b.u / 2), 0, sheets.DIGITS - 1)
+    y, x = b.u - 2 * k, b.v
+    b.color[:] = rgb('#2c3134')
+    b.rough[:] = .62
+    b.metal[:] = .15
+    edge = np.minimum(np.minimum(x, 1 - x), np.minimum(y, 2 - y))
+    worn = smooth(.22, .42, b.fbm(3, 3, 41))
+    b.paint(stripe(edge, .075, .022) * (.65 + .35 * worn), '#e3dfd0', .6, 0)
+    segments = {'A': (.28, .36, .72, .36), 'B': (.72, .36, .72, 1.), 'C': (.72, 1., .72, 1.64), 'D': (.28, 1.64, .72, 1.64),
+                'E': (.28, 1., .28, 1.64), 'F': (.28, .36, .28, 1.), 'G': (.28, 1., .72, 1.)}
+    near = np.full_like(b.u, 9.)
+    for i, lit in enumerate(('BC', 'ABGED', 'ABGCD', 'FGBC', 'AFGCD', 'AFGECD', 'ABC', 'ABCDEFG')):
+        bars = [segments[name] for name in lit]
+        if i == 0:                                                      # a one stands in the middle, with a flag and a foot
+            bars = [(.5, .36, .5, 1.64), (.3, .36, .5, .36), (.3, 1.64, .7, 1.64)]
+        for x0, y0, x1, y1 in bars:
+            # A bar with square ends that just reach its neighbours, so the corners are cut.
+            cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, abs(x1 - x0) / 2, abs(y1 - y0) / 2
+            reach = np.maximum(np.abs(x - cx) - max(hx - .05, 0), np.abs(y - cy) - max(hy - .05, 0))
+            near = np.where(k == i, np.minimum(near, reach), near)
+    bridge = np.minimum(np.abs(y - .68), np.abs(y - 1.32)) > .022      # the stencil's bridges, across the upright bars
+    b.paint((1 - smooth(.088, .100, near)) * bridge * (.7 + .3 * worn), '#e3dfd0', .6, 0)
+    b.wear(edge, chips=.3, grime=.6, streak=.3)
+
+
 SEEDS = {'Floor': 1, 'Hull': 6, 'Structure': 11, 'Farm': 21}        # of each sheet's first band: a new band leaves the others as they were
 
 
