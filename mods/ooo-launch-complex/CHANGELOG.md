@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-launch-complex`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.36.0 (2026-12-25)
+
+Changes since [`ooo-launch-complex-1.33.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.33.0...ooo-launch-complex-1.36.0).
+
+### Fixes
+
+- a craft too large for the assembly hall is built in the game's own editor room (23009f4)
+
 ## 1.33.0 (2026-12-24)
 
 Changes since [`ooo-launch-complex-1.30.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.30.0...ooo-launch-complex-1.33.0).
