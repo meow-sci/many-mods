@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+Documented per-owner visual size, key bindings and the size scenario.
+
 Added vehicle traversal and the optional crewed MoonBuggy driving scenario.
 
 Added mesh targeting, unrestricted distance, per-kitten ownership, save persistence and game tests for each.

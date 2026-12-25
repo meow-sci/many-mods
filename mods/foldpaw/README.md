@@ -10,6 +10,9 @@ Extract the release ZIP into your StarMap instance's Mods directory so that `fol
 2. **Left-click** for hot pink. Aim elsewhere and click for yellow. A gray reticle means the shot is unavailable. Leave at least 1.4 m between gate centres.
 3. Walk, run or jump into either doorway from the side facing you when you fired. The view through the opening shows the exit. On the back you see only a moving ring of mist and sparks.
 4. Click again to move pink, then yellow. **P** stows the gun. The gates stay open. Press **O** as their owner, even with the gun stowed, to clear both and prime pink.
+5. With the gun out, use **[** to shrink the portals and **]** to enlarge them. Each press changes the size by 25 percentage points, from 50% to 400%. Press **\\** to return to 100%. Both colors update together. Each kitten keeps their own setting, even after clearing the pair.
+
+Size changes the visible opening, mist and sparks. The physical crossing area stays 1.15 × 1.70 m. Aim the center of a wide rover at the middle of the original opening.
 
 Each kitten owns one pair. Switching vehicles, boarding, or equipping another kitten leaves the first pair working. EVA kittens and vehicles in active surface physics can travel through either gate. Drive the center of the vehicle through the opening from the front. Even a wide rover transfers as a whole when its center crosses. Leave space on both sides, since solid objects still block vehicles. Saves keep the pairs and next colors in `foldpaw.json` beside `universe.xml`.
 

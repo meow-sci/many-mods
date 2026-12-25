@@ -21,6 +21,14 @@ public sealed class Mod
     private static readonly ConditionalWeakTable<Vehicle, Traversal> Trips = new();
     private static readonly List<Link> Links = [];
     internal static readonly Dictionary<string, PortalPair> Pairs = new(StringComparer.Ordinal);
+    internal static readonly Dictionary<string, float> Sizes = new(StringComparer.Ordinal);
+    internal static float SizeFor(string id) => Sizes.GetValueOrDefault(id, 1f);
+
+    internal static void Resize(string id, float scale)
+    {
+        if (!float.IsFinite(scale) || scale == 1) Sizes.Remove(id);
+        else Sizes[id] = Math.Clamp(scale, .5f, 4f);
+    }
     // Owner is only the live hand binding. EVADoor reuses the roster ID on later EVAs.
     internal static KittenEva? Owner { get; private set; }
     internal static Celestial? Body => (Program.ControlledVehicle as KittenEva)?.Parent as Celestial;
@@ -91,6 +99,7 @@ public sealed class Mod
     {
         Stow();
         Pairs.Clear();
+        Sizes.Clear();
         Trips.Clear();
         GateViews.ReleaseViews();
     }

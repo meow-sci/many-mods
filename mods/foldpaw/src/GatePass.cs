@@ -24,7 +24,7 @@ internal static partial class GateViews
     }
 
     private const double RadiusX = Gate.HalfWidth + .035, RadiusY = Gate.HalfHeight + .035;
-    private const double CullRadius = 1.5;
+    private static double CullRadius(float scale) => RadiusY * scale + .70;
     private readonly record struct Passes(VkPipeline Image, VkPipeline Mist);
     private static readonly Dictionary<TargetKey, Passes> Pipelines = new();
     private static DescriptorSetLayoutEx? _binding;
@@ -181,8 +181,8 @@ internal static partial class GateViews
     {
         if (lens.Gate is not { } gate) return;
         var camera = Program.MainViewport.GetCamera();
-        var delta = gate.Center.Transform(body.GetCcf2Cce()) - body.GetPositionCce(camera);
-        if (camera.IsSphereOutsideFrustum(delta, CullRadius)) return;
+        var delta = gate.Visual(lens.Scale).Center.Transform(body.GetCcf2Cce()) - body.GetPositionCce(camera);
+        if (camera.IsSphereOutsideFrustum(delta, CullRadius(lens.Scale))) return;
         PushFrame(commands, lens, body, gate);
         // Seven diametral slices swept around the ellipse, then smoke and spark billboards.
         commands.Draw(2 * (128 + 1), 7, 0, 0);
@@ -193,6 +193,7 @@ internal static partial class GateViews
 
     private static void PushFrame(CommandBuffer commands, Lens lens, Celestial body, Gate gate)
     {
+        gate = gate.Visual(lens.Scale);
         var camera = Program.MainViewport.GetCamera();
         var rotation = body.GetCcf2Cce();
         var eye = body.GetPositionCce(camera).Transform(rotation.Inverse()) - gate.Center;
@@ -208,7 +209,7 @@ internal static partial class GateViews
         {
             Mvp = float4x4.Pack(in model) * camera.MVP.viewProjection,
             ColorTime = lens.Pink ? new float4(1, .007f, .31f, phase) : new float4(1, .76f, .005f, phase),
-            Extent = new float4((float)RadiusX, (float)RadiusY, lens.Pink ? 1 : -1, lens.Exit.HasValue ? 1 : 0),
+            Extent = new float4((float)RadiusX * lens.Scale, (float)RadiusY * lens.Scale, lens.Pink ? 1 : -1, lens.Exit.HasValue ? 1 : 0),
             Eye = new float4((float)double3.Dot(eye, gate.Right), (float)double3.Dot(eye, gate.Up),
                 (float)double3.Dot(eye, gate.Normal), 0)
         };

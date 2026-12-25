@@ -25,7 +25,7 @@ Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release 
 |---|---|---|---|---|---|
 | src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, Universe.CurrentSystem | lifecycle | StarMap.API, KSA/Program.cs | silent-inert | medium |
 | src/Mod.cs | Program.OnFrameViewports, Program.Dispose before device shutdown | harmony-prefix | KSA/Program.cs, Universe.cs | patch-install | high |
-| src/Sight.cs | ImGui IO capture, P/O and mouse buttons, Program.IsModalOpen, CursorTarget.IsHitTestViewport, Cursor.ToViewportLocal, Camera.ScreenToEgoRay, EgoToScreen, FramebufferSize | imgui | Brutal.ImGuiApi/ImGui.cs, KSA/{Cursor,CursorTarget,Camera}.cs | wrong-draw | medium |
+| src/Sight.cs | ImGui IO capture, P/O, LeftBracket, RightBracket, Backslash and mouse buttons, Program.IsModalOpen, CursorTarget.IsHitTestViewport, Cursor.ToViewportLocal, Camera.ScreenToEgoRay, EgoToScreen, FramebufferSize | imgui | Brutal.ImGuiApi/ImGui.cs, KSA/{Cursor,CursorTarget,Camera}.cs | wrong-draw | medium |
 | src/Placement.cs | Celestial.MeanRadius, MaxTerrainRadius, GetTerrainHeightFromDirCcf, GetPositionCce, GetCce2Ccf | typed-call | KSA/{Celestial,CelestialTerrain}.cs | wrong-draw | medium |
 | src/Commands.cs | Universe.CurrentSystem.All, EnsureHabitatZones, Seats, AssignedKittenHash, Universe.KittenRoster.Find, EVADoor.PerformEvaForSeat, BaseCamera.SetFollow | typed-call | KSA/{EVADoor,PartTree,Camera}.cs | silent-inert | medium |
 | src/PortalSaves.cs | UncompressedSave.Write and ApplyLoaded, Directory, Universe.CreateSystem(string), DeserializeSave(UniverseData) | harmony-postfix | KSA/{UncompressedSave,Universe}.cs | silent-inert | high |
@@ -67,8 +67,8 @@ Check solver dispatch order, physics frame changes, rig or suit updates, camera 
 
 # In-game acceptance
 
-Check mist with the HUD off for animated rings before and after pairing and depth at a grazing angle. Run controls and pair for input, hand pose, color changes and camera release. Check split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Verify range, owners and mesh in that order. Use the separate MoonBuggy drive to verify non-EVA physics and camera rotation. Inspect the log on shutdown.
+Check mist with the HUD off for animated rings before and after pairing and depth at a grazing angle. Run controls and pair for input, hand pose, color changes and camera release. Check split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Verify size, range, owners and mesh in that order. Use the separate MoonBuggy drive to verify non-EVA physics and camera rotation. Inspect the log on shutdown.
 
 # Upgrade history
 
-- [6121](../builds/2026.12.16.6121.md) introduced Foldpaw on the existing pin. Release build, managed checks and six live scenarios passed. Version 0.1.1 passed all seven, including the mist check, on the same build.
+- [6121](../builds/2026.12.16.6121.md) introduced Foldpaw on the existing pin. Release build, managed checks and six live scenarios passed. Version 0.1.1 passed all seven, including the mist check, on the same build. Version 0.2.0 passed twelve scenarios including size, ownership, mesh picking, range and the prebuilt MoonBuggy drive.

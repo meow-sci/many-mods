@@ -11,7 +11,7 @@ internal static class PortalSaves
 {
     private const string FileName = "foldpaw.json";
     private sealed record Item(string Owner, string Body, double[] Pink, double[]? Yellow, bool NextPink);
-    private sealed record Snapshot(int Version, Item[] Pairs);
+    private sealed record Snapshot(int Version, Item[] Pairs, Dictionary<string, float>? Sizes);
 
     internal static void Install(Harmony hooks)
     {
@@ -30,13 +30,13 @@ internal static class PortalSaves
     }
 
     private static double[] Pack(Gate g) => [g.Center.X, g.Center.Y, g.Center.Z,
-        g.Normal.X, g.Normal.Y, g.Normal.Z, g.Up.X, g.Up.Y, g.Up.Z, g.StandOff];
+        g.Normal.X, g.Normal.Y, g.Normal.Z, g.Up.X, g.Up.Y, g.Up.Z, g.StandOff, g.Ceiling ? 1 : 0];
 
     private static Gate? Unpack(double[]? data)
     {
-        if (data is not { Length: 10 } || !data.All(double.IsFinite)) return null;
+        if (data is not { Length: 10 or 11 } || !data.All(double.IsFinite)) return null;
         var g = new Gate(new(data[0], data[1], data[2]), new(data[3], data[4], data[5]),
-            new(data[6], data[7], data[8]), data[9]);
+            new(data[6], data[7], data[8]), data[9], data.Length == 11 && data[10] == 1);
         return Math.Abs(g.Up.LengthSquared() - 1) < 1e-6 && Math.Abs(g.Normal.LengthSquared() - 1) < 1e-6 &&
             Math.Abs(double3.Dot(g.Normal, g.Up)) < 1e-6 && g.StandOff is >= 0 and <= 1 &&
             double.IsFinite(g.Center.LengthSquared()) ? g : null;
@@ -44,7 +44,7 @@ internal static class PortalSaves
 
     private static void Write(UncompressedSave __instance, bool __result, bool __runOriginal)
     {
-        if (!__result || !__runOriginal || Mod.Pairs.Count == 0) return;
+        if (!__result || !__runOriginal || (Mod.Pairs.Count == 0 && Mod.Sizes.Count == 0)) return;
         try
         {
             var pairs = new List<Item>();
@@ -52,7 +52,7 @@ internal static class PortalSaves
                 if (pair.Pink is { } first)
                     pairs.Add(new(pair.OwnerId, pair.Body.Id, Pack(first), pair.Yellow is { } second ? Pack(second) : null, pair.NextPink));
             var path = Path.Combine(__instance.Directory.FullName, FileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(1, pairs.ToArray())));
+            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(1, pairs.ToArray(), Mod.Sizes)));
         }
         catch (Exception ex) { Console.WriteLine($"[foldpaw] Cannot save portals: {ex}"); }
     }
@@ -64,7 +64,9 @@ internal static class PortalSaves
         {
             var path = Path.Combine(__instance.Directory.FullName, FileName);
             if (!File.Exists(path)) return;
-            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1, Pairs: { } pairs }) return;
+            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1, Pairs: { } pairs } save) return;
+            if (save.Sizes != null)
+                foreach (var (owner, scale) in save.Sizes) Mod.Resize(owner, scale);
             foreach (var item in pairs)
             {
                 if (item == null || string.IsNullOrWhiteSpace(item.Owner) || Unpack(item.Pink) is not { } pink) continue;

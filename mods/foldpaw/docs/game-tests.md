@@ -13,6 +13,7 @@ harness/ksa-agent --mod foldpaw launch --profile high --build
 harness/ksa-agent --mod foldpaw run controls
 harness/ksa-agent --mod foldpaw run pair
 harness/ksa-agent --mod foldpaw run mist
+harness/ksa-agent --mod foldpaw run size
 harness/ksa-agent --mod foldpaw run split
 harness/ksa-agent --mod foldpaw run walk
 harness/ksa-agent --mod foldpaw run jump
@@ -23,7 +24,7 @@ harness/ksa-agent --mod foldpaw run mesh
 harness/ksa-agent --mod foldpaw stop
 ```
 
-Run on a disposable startup scene. The owners test requests a second EVA and writes Foldpaw_Test_Owners in the isolated save directory. Run mesh last because it relocates the startup Rocket. All ten passed on Windows, KSA 2026.12.16.6121 and StarMap 0.5.4 on 2026-12-24.
+Run on a disposable startup scene. The owners test requests a second EVA and writes Foldpaw_Test_Owners in the isolated save directory. Run mesh last because it relocates the startup Rocket. Tested on Windows, KSA 2026.12.16.6121 and StarMap 0.5.4 on 2026-12-24.
 
 | Scenario | Evidence |
 |---|---|
@@ -35,6 +36,7 @@ Run on a disposable startup scene. The owners test requests a second EVA and wri
 | jump | Native TranslateForward and TranslateUp, arrival above ground with the expected speed. |
 | traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. |
 | range | Real pointer shots inside 1.2 m and beyond 2 km. |
+| size | Shrink to the 50% minimum, grow to 225%, check that the stowed gun ignores adjustments and reset to 100%. The owners scenario checks saved size isolation. |
 | owners | Stowed crossing under rocket control, two EVA owners, four feeds, a save round trip, separate charge state and O clearing one pair. |
 | mesh | Real rocket hull and boulder picks, alignment with the suit, stowed crossing into the hull and speed preservation. |
 
@@ -49,6 +51,8 @@ harness/ksa-agent --mod foldpaw,ooo-rovers-core,ooo-rovers --instance foldpaw-bu
 ```
 
 The owner stows a pair on Luna. The prebuilt MoonBuggy takes a crew member, drives east into pink under wheel power and exits heading south. Check the actor ID, single crossing, conserved speed, final latitude, drive speed, crew mass, four wheel contacts and solver counters. There is no scripted launch impulse.
+
+On 2026-12-24 all twelve scenarios passed on the 6121 high profile with the rover packages installed. The crewed MoonBuggy crossed at 2.823 m/s and continued at 3.39 m/s on a heading of 180.29° with all four wheels touching. A separate drive at 275% visual size crossed at 2.974 m/s. Both runs preserved speed at handoff.
 
 # Bridge commands
 

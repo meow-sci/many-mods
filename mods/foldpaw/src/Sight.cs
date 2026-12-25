@@ -53,6 +53,9 @@ internal static class Sight
         if (ImGui.IsKeyPressed(ImGuiKey.P, false)) Mod.Equip(Mod.Owner == null);
         if (ImGui.IsKeyPressed(ImGuiKey.O, false)) Mod.Clear();
         if (Mod.Owner != kitten || Mod.Body is not { } body) return;
+        if (ImGui.IsKeyPressed(ImGuiKey.LeftBracket)) Mod.Resize(kitten.Id, Mod.SizeFor(kitten.Id) - .25f);
+        if (ImGui.IsKeyPressed(ImGuiKey.RightBracket)) Mod.Resize(kitten.Id, Mod.SizeFor(kitten.Id) + .25f);
+        if (ImGui.IsKeyPressed(ImGuiKey.Backslash, false)) Mod.Resize(kitten.Id, 1);
         if (Mod.Current is { } pair && pair.Body != body) return;
         if (io.WantCaptureMouse || !CursorTarget.IsHitTestViewport(viewport) ||
             !viewport.Visible || ImGui.IsMouseDown(ImGuiMouseButton.Right)) return;
@@ -119,7 +122,7 @@ internal static class Sight
         }
         var label = Projector.Failure ?? (Mod.Current is { } pair && pair.Body != Mod.Body ? $"Gates on {pair.Body.Id}    O  Clear" :
             GateViews.Problem.Length > 0 ? GateViews.Problem :
-            (Mod.NextPink ? "PINK" : "YELLOW") + "    LMB  Fire    O  Clear    P  Stow");
+            (Mod.NextPink ? "PINK" : "YELLOW") + $"    LMB  Fire    [ ]  Size {Mod.SizeFor(Mod.Owner!.Id) * 100:0}%    \\  Reset size    O  Clear    P  Stow");
         var pos = ui.Pos + new float2((ui.Size.X - ImGui.CalcTextSize(label).X) / 2, ui.Size.Y * .82f);
         draw.AddRectFilled(pos - new float2(13, 7) * scale, pos + ImGui.CalcTextSize(label) + new float2(13, 7) * scale, shadow, 5 * scale);
         draw.AddText(pos, ImColor8.White, label);

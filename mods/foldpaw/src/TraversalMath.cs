@@ -4,11 +4,16 @@ namespace Foldpaw;
 
 /// <summary>A rectangular opening in metres, fixed to the parent body's rotating frame (CCF).
 /// Normal faces the shooter. Both axes must be perpendicular unit vectors.</summary>
-internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up, double StandOff = 0)
+internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up, double StandOff = 0, bool Ceiling = false)
 {
     internal const double HalfWidth = 0.575;
     internal const double HalfHeight = 0.85;
     internal double3 Right => double3.Cross(Up, Normal);
+
+    // Grow from the sill, from the lintel on ceilings, or around the hit on walls.
+    // Only the drawing pass uses this frame. The physical plane never moves.
+    internal Gate Visual(double scale) => StandOff > 0 ? this :
+        this with { Center = Center + Up * ((scale - 1) * HalfHeight * (Ceiling ? -1 : 1)) };
 
     // Keep the picture on the wall, but transfer before a solid collider stops the suit.
     internal Gate Transit => StandOff == 0 ? this : this with { Center = Center + Normal * StandOff, StandOff = 0 };
@@ -29,7 +34,7 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
         // Offset by the rectangle's support distance along the face normal. This
         // leaves 5 cm between the nearest edge and a tilted plane, even upside down.
         double reach = HalfHeight * Math.Abs(slope) + HalfWidth * Math.Abs(double3.Dot(n, double3.Cross(up, forward)));
-        return new Gate(hit + n * (.05 + reach), forward, up, deck ? 0 : .50);
+        return new Gate(hit + n * (.05 + reach), forward, up, deck ? 0 : .50, deck && slope < 0);
     }
 
     internal static double3 Perpendicular(double3 up) =>

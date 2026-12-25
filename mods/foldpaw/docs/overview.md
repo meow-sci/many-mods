@@ -35,6 +35,8 @@ Both frames use body-fixed CCF metres. A half turn about local up maps the incom
 
 ## Rendering the rim
 
+The size keys update a per-owner multiplier. `Gate.Visual` shifts the drawing center to keep the sill fixed on terrain and decks, or the upper edge fixed under a ceiling. A wall scales about the shot. Both the gate and mist shaders receive scaled radii. The HUD fallback and frustum checks use the same size. The crossing tests and pose transfer always use the original opening.
+
 The image shader feathers the remote view into an ellipse with radii 0.61 and 0.885 m. The iris and the walk-through region deliberately differ at the corners. Neither the crossing math nor the mapped camera transform depends on the texture.
 
 The main pass writes depth for both remote images first. It then draws the mist with depth testing and no depth writes. Both pipelines blend premultiplied RGB and preserve destination alpha. The mist pass requires no texture descriptor, so even a first shot has depth-tested effects with the HUD off.

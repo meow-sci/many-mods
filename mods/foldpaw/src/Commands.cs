@@ -106,6 +106,7 @@ internal static class Commands
         {
             equipped = Mod.Owner != null, pink = Mod.Pink != null, yellow = Mod.Yellow != null,
             owners = Mod.Pairs.Count, owner = Mod.Current?.OwnerId,
+            size = Program.ControlledVehicle is KittenEva active ? Mod.SizeFor(active.Id) : (float?)null,
             nextPink = Mod.NextPink, crossings = Mod.Crossings, entry = Mod.LastEntry, traveller = Mod.LastTraveller,
             before = Mod.LastEntrySpeed, after = Mod.LastExitSpeed, speed = vel.Length(),
             speedError = Math.Abs(Mod.LastExitSpeed - Mod.LastEntrySpeed),

@@ -14,6 +14,7 @@ internal static partial class GateViews
         internal Gate? Gate, Exit;
         internal Celestial Body = null!;
         internal bool Pink;
+        internal float Scale;
         internal IGameViewport? View;
         internal bool Posed;
         private float _originalFov;
@@ -25,6 +26,7 @@ internal static partial class GateViews
         {
             if (Gate != target.Gate || Exit != target.Exit || Body != target.Body) Posed = false;
             (Gate, Exit, Body, Pink) = (target.Gate, target.Exit, target.Body, target.Pink);
+            Scale = target.Scale;
             if (Exit == null)
             {
                 Release();
@@ -72,10 +74,10 @@ internal static partial class GateViews
             var rotation = body.GetCcf2Cce();
             var inverse = rotation.Inverse();
             var eye = body.GetPositionCce(main).Transform(inverse);
-            var delta = (source.Center - eye).Transform(rotation);
+            var delta = (source.Visual(Scale).Center - eye).Transform(rotation);
             // Offscreen cameras still get OnFrame. Suspend their render until the aperture returns.
             Posed = false;
-            if (main.IsSphereOutsideFrustum(delta, CullRadius))
+            if (main.IsSphereOutsideFrustum(delta, CullRadius(Scale)))
             {
                 view.SetVisible(false);
                 return;
@@ -107,7 +109,7 @@ internal static partial class GateViews
         }
     }
 
-    private readonly record struct Endpoint(Celestial Body, Gate Gate, Gate? Exit, bool Pink, double Score);
+    private readonly record struct Endpoint(Celestial Body, Gate Gate, Gate? Exit, bool Pink, float Scale, double Score);
     private static readonly List<Endpoint> Targets = [];
     private static readonly List<Lens> Lenses = [];
     private static string _fault = "";
@@ -135,8 +137,9 @@ internal static partial class GateViews
         {
             foreach (var pair in Mod.Pairs.Values)
             {
-                Add(pair.Body, pair.Pink, pair.Yellow, true);
-                Add(pair.Body, pair.Yellow, pair.Pink, false);
+                float scale = Mod.SizeFor(pair.OwnerId);
+                Add(pair.Body, pair.Pink, pair.Yellow, true, scale);
+                Add(pair.Body, pair.Yellow, pair.Pink, false, scale);
             }
         }
         // Only the feeds are scarce. Give nearby, visible entrances first choice.
@@ -156,20 +159,20 @@ internal static partial class GateViews
         }
         if (Targets.Count != 0) PreparePass();
 
-        static void Add(Celestial body, Gate? source, Gate? exit, bool pink)
+        static void Add(Celestial body, Gate? source, Gate? exit, bool pink, float scale)
         {
             if (source is not { } gate) return;
             var camera = Program.MainViewport.GetCamera();
             var rotation = body.GetCcf2Cce();
-            var delta = gate.Center.Transform(rotation) - body.GetPositionCce(camera);
+            var delta = gate.Visual(scale).Center.Transform(rotation) - body.GetPositionCce(camera);
             double score = double.PositiveInfinity;
             if (exit.HasValue)
             {
                 _paired++;
-                score = camera.IsSphereOutsideFrustum(delta, CullRadius) || double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0
+                score = camera.IsSphereOutsideFrustum(delta, CullRadius(scale)) || double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0
                     ? double.MaxValue : delta.LengthSquared();
             }
-            Targets.Add(new(body, gate, exit, pink, score));
+            Targets.Add(new(body, gate, exit, pink, scale, score));
         }
     }
 
@@ -231,10 +234,10 @@ internal static partial class GateViews
             return;
         var camera = Program.MainViewport.GetCamera();
         var rotation = lens.Body.GetCcf2Cce();
-        var center = gate.Center.Transform(rotation) - lens.Body.GetPositionCce(camera);
-        if (camera.IsSphereOutsideFrustum(center, CullRadius)) return;
-        var right = gate.Right.Transform(rotation) * RadiusX;
-        var up = gate.Up.Transform(rotation) * RadiusY;
+        var center = gate.Visual(lens.Scale).Center.Transform(rotation) - lens.Body.GetPositionCce(camera);
+        if (camera.IsSphereOutsideFrustum(center, CullRadius(lens.Scale))) return;
+        var right = gate.Right.Transform(rotation) * (RadiusX * lens.Scale);
+        var up = gate.Up.Transform(rotation) * (RadiusY * lens.Scale);
         const int count = 64;
         Span<float2> p = stackalloc float2[count + 1], uv = stackalloc float2[count + 1];
         var screen = ImGui.GetMainViewport();
