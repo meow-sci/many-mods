@@ -21,11 +21,21 @@ internal static class Projector
 
     // KSA snapshots the material handle in its mesh constructor. Switch only this instance's
     // handle, leaving both the GLB and the shared material objects untouched.
-    private sealed class Mesh(SuperMeshRenderSystem system, int pink, int yellow) : StaticMeshRenderable(
+    private sealed class Mesh(SuperMeshRenderSystem system) : StaticMeshRenderable(
         system.MeshRendererStaticPbr, new AssetName("OutOfOptions_Foldpaw_Projector"),
         system.MeshRendererStaticPrePass)
     {
-        internal void Charge(bool nextPink) => Array.Fill(MaterialIndices, nextPink ? pink : yellow);
+        private readonly Dictionary<string, int> _handles = [];
+        internal void Charge(Lamp lamp)
+        {
+            if (!_handles.TryGetValue(lamp.Name, out var id))
+            {
+                id = Program.Instance.SuperMeshRenderSystem.MaterialSystem
+                    .GetOrLoad(new AssetName("OutOfOptions_Foldpaw_" + lamp.Name)).Handle;
+                _handles.Add(lamp.Name, id);
+            }
+            Array.Fill(MaterialIndices, id);
+        }
     }
 
     internal static void Update(KittenEva? kitten, double3 aimPointCcf, bool nextPink)
@@ -49,14 +59,8 @@ internal static class Projector
         }
         try
         {
-            if (_mesh == null)
-            {
-                var system = Program.Instance.SuperMeshRenderSystem;
-                int pink = system.MaterialSystem.GetOrLoad(new AssetName("OutOfOptions_Foldpaw_Pink")).Handle;
-                int yellow = system.MaterialSystem.GetOrLoad(new AssetName("OutOfOptions_Foldpaw_Yellow")).Handle;
-                _mesh = new Mesh(system, pink, yellow);
-            }
-            _mesh.Charge(nextPink);
+            _mesh ??= new Mesh(Program.Instance.SuperMeshRenderSystem);
+            _mesh.Charge(Lamp.For(Mod.Channel, nextPink));
             if (_hand == null)
             {
                 if (Avatar?.GetValue(kitten.Renderable) is not CharacterAvatar avatar)

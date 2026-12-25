@@ -53,7 +53,7 @@ internal static class Commands
         return State();
     }
 
-    [AgentCommand("foldpaw.clear", Summary = "Clear the pair and prime pink.")]
+    [AgentCommand("foldpaw.clear", Summary = "Clear the current kitten’s gates on this channel.")]
     internal static string Clear()
     {
         Mod.Clear();
@@ -110,8 +110,11 @@ internal static class Commands
             equipped = Mod.Owner != null, pink = Mod.Pink != null, yellow = Mod.Yellow != null,
             body = Mod.Body?.Id, pinkHost = Mod.Current?.Pink?.VehicleId, yellowHost = Mod.Current?.Yellow?.VehicleId,
             pinkBody = Mod.Current?.Pink?.Resolve()?.Body.Id, yellowBody = Mod.Current?.Yellow?.Resolve()?.Body.Id,
-            owners = Mod.Pairs.Count, owner = Mod.Current?.OwnerId,
-            size = Program.ControlledVehicle is KittenEva active ? Mod.SizeFor(active.Id) : (float?)null,
+            channels = Mod.Pairs.Count, channel = Mod.Channel, firstOwner = Mod.Current?.PinkOwner, secondOwner = Mod.Current?.YellowOwner,
+            firstColor = Lamp.For(Mod.Channel, true).Name, secondColor = Lamp.For(Mod.Channel, false).Name,
+            comboX = (int)Sight.Selector.X, comboY = (int)Sight.Selector.Y,
+            rowX = (int)Sight.Rows[0].X, row0 = (int)Sight.Rows[0].Y, row1 = (int)Sight.Rows[1].Y, row9 = (int)Sight.Rows[9].Y,
+            size = Program.ControlledVehicle is KittenEva ? Mod.SizeFor(Mod.Channel) : (float?)null,
             minusX = (int)Sight.Smaller.X, plusX = (int)Sight.Larger.X, sizeY = (int)Sight.Larger.Y,
             nextPink = Mod.NextPink, crossings = Mod.Crossings, entry = Mod.LastEntry, traveller = Mod.LastTraveller,
             before = Mod.LastEntrySpeed, after = Mod.LastExitSpeed, speed = vel.Length(),

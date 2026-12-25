@@ -27,7 +27,7 @@ harness/ksa-agent --mod foldpaw run mesh
 harness/ksa-agent --mod foldpaw stop
 ```
 
-Run on a disposable startup scene. The owners test requests a second EVA and writes Foldpaw_Test_Owners in the isolated save directory. Run mesh last because it relocates the startup Rocket. Tested on Windows, KSA 2026.12.16.6121 and StarMap 0.5.4 on 2026-12-24.
+Use a fresh startup for mesh so other EVA kittens or debris do not obscure the two target pixels. Run on a disposable startup scene. The owners test requests a second EVA and writes Foldpaw_Test_Owners in the isolated save directory. Run mesh last because it relocates the startup Rocket. Tested on Windows, KSA 2026.12.16.6121 and StarMap 0.5.4 on 2026-12-24.
 
 | Scenario | Evidence |
 |---|---|
@@ -39,13 +39,16 @@ Run on a disposable startup scene. The owners test requests a second EVA and wri
 | jump | Native TranslateForward and TranslateUp, arrival above ground with the expected speed. |
 | traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. |
 | range | Real pointer shots inside 1.2 m and beyond 2 km. |
+| channels | Run last in a separate fresh 1280 × 720 high-profile scene. Use the dropdown for all ten channels. Verify every shot, all ten links, four leased cameras, material loading and a crossing through the back-facing channel 9 entrance from its playable side. |
 | size | Click the actual HUD controls for 90%, 100% and 110%. Check stow and automatic reset. |
 | swap | Right-click to start yellow, fire it, then swap again. |
 | clip | Inspect the cut from behind both gates around handoff. |
 | planets | Place on Earth and Mars and check both directions. |
 | drum | Optional Home2 fixture. Load Home2 alongside Foldpaw and run drum on a fresh scene. Check host identity, walking, slip and ground contact. |
-| owners | Stowed crossing under rocket control, two EVA owners, four feeds, a save round trip, separate charge state and O clearing one pair. |
+| owners | Stowed crossing under rocket control, shared default channel, dropdown selection of 9, four feeds, save round trip, a link built by two kittens and clearing only the owned half. |
 | mesh | Real rocket hull and boulder picks, alignment with the suit, stowed crossing into the hull and speed preservation. |
+
+The channels test deliberately leaves all twenty gates active for inspection. Use `harness/ksa-agent --mod foldpaw run channels` on its own instance. Stop it before launching another. The owner scenario uses measured menu coordinates. The channels test assumes the standard high-profile font scale for the intermediate rows.
 
 # Optional MoonBuggy test
 
@@ -61,6 +64,8 @@ The owner stows a pair on Luna. The prebuilt MoonBuggy takes a crew member, driv
 
 On 2026-12-24 all twelve scenarios passed on the 6121 high profile with the rover packages installed. The crewed MoonBuggy crossed at 2.823 m/s and continued at 3.39 m/s on a heading of 180.29° with all four wheels touching. A separate drive at 275% visual size crossed at 2.974 m/s. Both runs preserved speed at handoff.
 
+Foldpaw 0.3.0 passed all 17 scenarios on KSA 6121 with the high profile. The channel test exercised all 20 gates, four live views and a channel 9 traversal at 14.922 m/s. The Home2 test measured a gate-relative speed change under 0.000001 m/s. The MoonBuggy crossed at 2.808 m/s. The planets test verified a Mars to Earth round trip.
+
 # Bridge commands
 
 - `foldpaw.kitten` requests EVA or selects an existing EVA. Call again after a few frames to obtain the ID.
@@ -68,6 +73,6 @@ On 2026-12-24 all twelve scenarios passed on the 6121 high profile with the rove
 - `foldpaw.equip enabled=true|false` and `foldpaw.clear` use the keyboard actions' methods.
 - `foldpaw.fire east=2 north=0` selects a terrain point in local metres and uses the normal placement and shot logic. The controls scenario also exercises ray picking.
 - `foldpaw.launch pink=true speed=5 up=1.1` injects a single CCF velocity in m/s toward a placed gate. It never calls the crossing detector.
-- `foldpaw.state` reports equip and gate flags, charge, distances, speed, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports owner counts, current owner, mesh stand-off, alignment and pick errors.
+- `foldpaw.state` reports equip and gate flags, charge, distances, speed, gate-relative handoff speeds, channel colors, HUD coordinates, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports active channel counts, both gate owners, mesh stand-off, alignment and pick errors.
 
 Managed checks cover transforms, aperture misses, reverse entry, overshoot, arm reach and alignment. They cannot verify skinning, terrain interaction or visual clipping. Check extreme camera angles, other mods competing for camera slots and unusual suit cosmetics manually.

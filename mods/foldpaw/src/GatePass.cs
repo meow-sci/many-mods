@@ -207,7 +207,7 @@ internal static partial class GateViews
         var push = new GatePush
         {
             Mvp = float4x4.Pack(in model) * camera.MVP.viewProjection,
-            ColorTime = lens.Pink ? new float4(1, .007f, .31f, phase) : new float4(1, .76f, .005f, phase),
+            ColorTime = new float4(lens.Color.Linear, phase),
             Extent = new float4((float)RadiusX * lens.Scale, (float)RadiusY * lens.Scale, lens.Pink ? 1 : -1, lens.Exit.HasValue ? 1 : 0),
             Eye = new float4((float)double3.Dot(eye, gate.Right), (float)double3.Dot(eye, gate.Up),
                 (float)double3.Dot(eye, gate.Normal), 0)

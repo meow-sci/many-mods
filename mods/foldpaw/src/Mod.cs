@@ -6,9 +6,11 @@ using StarMap.API;
 
 namespace Foldpaw;
 
-internal sealed class PortalPair(string ownerId)
+internal sealed class PortalPair(int channel)
 {
-    internal readonly string OwnerId = ownerId;
+    internal readonly int Channel = channel;
+    // Pink and Yellow identify the first and second slots in the original save format.
+    internal string? PinkOwner, YellowOwner;
     internal Mount? Pink, Yellow;
     internal bool NextPink = true;
 }
@@ -20,11 +22,24 @@ public sealed class Mod
     private static readonly ConditionalWeakTable<Vehicle, Traversal> Trips = new();
     private static readonly List<Link> Links = [];
     private static readonly List<(Surface Pink, Surface Yellow)> Ends = [];
-    internal static readonly Dictionary<string, PortalPair> Pairs = new(StringComparer.Ordinal);
-    internal static readonly Dictionary<string, float> Sizes = new(StringComparer.Ordinal);
-    internal static float SizeFor(string id) => Sizes.GetValueOrDefault(id, 1f);
+    internal static readonly Dictionary<int, PortalPair> Pairs = [];
+    internal static readonly Dictionary<string, int> Selections = new(StringComparer.Ordinal);
+    internal static readonly Dictionary<int, float> Sizes = [];
+    internal static int Channel => Program.ControlledVehicle is KittenEva k ? Selections.GetValueOrDefault(k.Id) : 0;
+    internal static float SizeFor(int id) => Sizes.GetValueOrDefault(id, 1f);
 
-    internal static void Resize(string id, float scale)
+    internal static void Tune(int channel)
+    {
+        if (Owner == null || Owner != Program.ControlledVehicle || Channel == channel ||
+            (uint)channel >= ChannelColors.Pairs.Length) return;
+        if (channel == 0) Selections.Remove(Owner.Id);
+        else Selections[Owner.Id] = channel;
+        _startYellow = false;
+        Sight.Reset();
+        SurfacePick.Reset();
+    }
+
+    internal static void Resize(int id, float scale)
     {
         if (!float.IsFinite(scale) || scale == 1) Sizes.Remove(id);
         else Sizes[id] = Math.Clamp(scale, .5f, 4f);
@@ -32,7 +47,7 @@ public sealed class Mod
     // Owner is only the live hand binding. EVADoor reuses the roster ID on later EVAs.
     internal static KittenEva? Owner { get; private set; }
     internal static Celestial? Body => (Program.ControlledVehicle as KittenEva)?.Parent as Celestial;
-    internal static PortalPair? Current => Program.ControlledVehicle is KittenEva k ? Pairs.GetValueOrDefault(k.Id) : null;
+    internal static PortalPair? Current => Program.ControlledVehicle is KittenEva ? Pairs.GetValueOrDefault(Channel) : null;
     internal static Gate? Pink => Current?.Pink?.Resolve()?.Gate;
     internal static Gate? Yellow => Current?.Yellow?.Resolve()?.Gate;
     private static bool _startYellow;
@@ -79,7 +94,7 @@ public sealed class Mod
         if (Owner == kitten) return;
         Stow();
         Owner = kitten;
-        Resize(kitten.Id, 1);
+        Resize(Channel, 1);
         Crossings = LastEntry = 0;
         LastTraveller = null;
         LastEntrySpeed = LastExitSpeed = 0;
@@ -100,7 +115,15 @@ public sealed class Mod
         _startYellow = false;
         Sight.Reset();
         SurfacePick.Reset();
-        if (Pairs.Remove(kitten.Id) && Pairs.Count == 0) Trips.Clear();
+        if (Current is not { } pair) return;
+        if (pair.PinkOwner == kitten.Id) { pair.Pink = null; pair.PinkOwner = null; }
+        if (pair.YellowOwner == kitten.Id) { pair.Yellow = null; pair.YellowOwner = null; }
+        if (pair.Pink == null && pair.Yellow == null)
+        {
+            Pairs.Remove(Channel);
+            if (Pairs.Count == 0) Trips.Clear();
+        }
+        else if (pair.Pink == null || pair.Yellow == null) pair.NextPink = pair.Pink == null;
         GateViews.ResetCount();
     }
 
@@ -109,6 +132,7 @@ public sealed class Mod
         Stow();
         Pairs.Clear();
         Sizes.Clear();
+        Selections.Clear();
         Trips.Clear();
         Links.Clear();
         Ends.Clear();
@@ -128,9 +152,9 @@ public sealed class Mod
         if (Owner == null || Owner != Program.ControlledVehicle || mount.Resolve() is not { } placed ||
             !Separated(placed.Gate, placed.Body)) return false;
         var gate = placed.Gate;
-        var pair = Current ?? (Pairs[Owner.Id] = new(Owner.Id) { NextPink = !_startYellow });
-        if (pair.NextPink) pair.Pink = mount;
-        else pair.Yellow = mount;
+        var pair = Current ?? (Pairs[Channel] = new(Channel) { NextPink = !_startYellow });
+        if (pair.NextPink) { pair.Pink = mount; pair.PinkOwner = Owner.Id; }
+        else { pair.Yellow = mount; pair.YellowOwner = Owner.Id; }
         Sight.Shot(gate, pair.NextPink);
         pair.NextPink = !pair.NextPink;
         return true;

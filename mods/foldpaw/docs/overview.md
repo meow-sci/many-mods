@@ -15,7 +15,7 @@ python mods/foldpaw/tools/projector.py --check
 python tools/release/validate-stage.py artifacts/stage/foldpaw --mod-id foldpaw --project mods/foldpaw/Foldpaw.csproj
 ```
 
-The standard-library Python generator authors the induction coils, housing, grip and five surface maps. The entry assembly includes the bridge attribute. It loads independently of the harness and Purr2D2.
+The standard-library Python generator authors the induction coils, housing, grip and 41 surface maps and the matching C# and XML palette definitions. The entry assembly includes the bridge attribute. It loads independently of the harness and Purr2D2.
 
 # Projection
 
@@ -37,7 +37,9 @@ Each endpoint has its own celestial frame in CCF metres. The crossing test carri
 
 ## Rendering the rim
 
-The HUD buttons update a per-owner multiplier. `Gate.Visual` shifts the drawing center to keep the sill fixed on terrain and decks, or the upper edge fixed under a ceiling. A wall scales about the shot. Both the gate and mist shaders receive scaled radii. The HUD fallback and frustum checks use the same size. The crossing tests and pose transfer always use the original opening.
+The HUD button opens a ten-row list above the controls. Each row selects the shared pair with that number. `tools/projector.py` generates the two materials per channel and `ChannelColors.g.cs` together. The emitter, beam and reticle use the active slot. Each rim keeps its own slot color even if the shooter changes channel. `Lamp.Linear` converts the sRGB palette to linear values for the HDR target.
+
+The HUD buttons update a per-channel multiplier. `Gate.Visual` shifts the drawing center to keep the sill fixed on terrain and decks, or the upper edge fixed under a ceiling. A wall scales about the shot. Both the gate and mist shaders receive scaled radii. The HUD fallback and frustum checks use the same size. The crossing tests and pose transfer always use the original opening.
 
 The image shader feathers the remote view into an ellipse with radii 0.61 and 0.885 m. The iris and the walk-through region deliberately differ at the corners. Neither the crossing math nor the mapped camera transform depends on the texture.
 
@@ -47,6 +49,6 @@ Seven intersecting strips sweep a soft density profile around an elliptical tube
 
 ## Ownership and saves
 
-Each roster ID owns a pair and a next color. Equipping binds the hand and resets the visual size. Every vehicle simulated in an active physics bubble can traverse a pair, including EVA kittens. A vehicle crosses as one body when its center enters the aperture. Only kittens use the extra pose and the locomotion servo correction. Rover wheel state and crew remain with the same vehicle. One segment per traveller is checked against all pairs on that body. The earliest intersection wins. Stowing, boarding, changing vehicle control and hiding the HUD leave those gates intact. O clears only the controlled kitten's pair.
+Each channel has a pair, a shared next color and one roster ID per placed end. New guns select zero. Changing a gun’s channel cancels queued pointer samples, leaving the gates intact. Equipping binds the hand and resets the visual size. Every vehicle simulated in an active physics bubble can traverse a pair, including EVA kittens. A vehicle crosses as one body when its center enters the aperture. Only kittens use the extra pose and the locomotion servo correction. Rover wheel state and crew remain with the same vehicle. One segment per traveller is checked against all pairs on that body. The earliest intersection wins. Stowing, boarding, changing vehicle control and hiding the HUD leave those gates intact. O clears only the controlled kitten's ends on the selected channel.
 
-`PortalSaves` writes versioned numeric frames beside the native universe after a successful uncompressed save. Replacing the world releases old leases and clears runtime references. Applying a save restores frames and charge by owner, celestial ID and optional host vehicle ID. No camera, actor, animation or Vulkan handle is serialized.
+`PortalSaves` writes versioned numeric frames beside the native universe after a successful uncompressed save. Replacing the world releases old leases and clears runtime references. Applying a save restores frames and charge by channel, owner, celestial ID and optional host vehicle ID. Version 3 also saves each kitten’s selection. Older saves migrate one pair per channel in file order. No camera, actor, animation or Vulkan handle is serialized.

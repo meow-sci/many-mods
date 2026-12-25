@@ -11,8 +11,10 @@ internal static class PortalSaves
 {
     private const string FileName = "foldpaw.json";
     private sealed record Item(string Owner, string Body, double[]? Pink, double[]? Yellow, bool NextPink,
-        string? YellowBody = null, string? PinkHost = null, string? YellowHost = null);
-    private sealed record Snapshot(int Version, Item[] Pairs, Dictionary<string, float>? Sizes);
+        string? YellowBody = null, string? PinkHost = null, string? YellowHost = null,
+        int Channel = 0, string? SecondOwner = null);
+    private sealed record Snapshot(int Version, Item[] Pairs, Dictionary<string, float>? Sizes,
+        Dictionary<string, int>? Selections = null, Dictionary<int, float>? ChannelSizes = null);
 
     internal static void Install(Harmony hooks)
     {
@@ -45,17 +47,17 @@ internal static class PortalSaves
 
     private static void Write(UncompressedSave __instance, bool __result, bool __runOriginal)
     {
-        if (!__result || !__runOriginal || (Mod.Pairs.Count == 0 && Mod.Sizes.Count == 0)) return;
+        if (!__result || !__runOriginal || (Mod.Pairs.Count == 0 && Mod.Sizes.Count == 0 && Mod.Selections.Count == 0)) return;
         try
         {
             var pairs = new List<Item>();
             foreach (var pair in Mod.Pairs.Values)
                 if ((pair.Pink ?? pair.Yellow) is { } anchor)
-                    pairs.Add(new(pair.OwnerId, anchor.Planet.Id, pair.Pink is { } first ? Pack(first.Local) : null,
+                    pairs.Add(new(pair.PinkOwner ?? pair.YellowOwner!, anchor.Planet.Id, pair.Pink is { } first ? Pack(first.Local) : null,
                         pair.Yellow is { } second ? Pack(second.Local) : null, pair.NextPink, pair.Yellow?.Planet.Id,
-                        pair.Pink?.VehicleId, pair.Yellow?.VehicleId));
+                        pair.Pink?.VehicleId, pair.Yellow?.VehicleId, pair.Channel, pair.YellowOwner));
             var path = Path.Combine(__instance.Directory.FullName, FileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(2, pairs.ToArray(), Mod.Sizes)));
+            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(3, pairs.ToArray(), null, Mod.Selections, Mod.Sizes)));
         }
         catch (Exception ex) { Console.WriteLine($"[foldpaw] Cannot save portals: {ex}"); }
     }
@@ -67,9 +69,13 @@ internal static class PortalSaves
         {
             var path = Path.Combine(__instance.Directory.FullName, FileName);
             if (!File.Exists(path)) return;
-            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1 or 2, Pairs: { } pairs } save) return;
-            if (save.Sizes != null)
-                foreach (var (owner, scale) in save.Sizes) Mod.Resize(owner, scale);
+            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1 or 2 or 3, Pairs: { } pairs } save) return;
+            if (save.Selections != null)
+                foreach (var (owner, id) in save.Selections)
+                    if (id is > 0 and < 10) Mod.Selections[owner] = id;
+            if (save.ChannelSizes != null)
+                foreach (var (id, scale) in save.ChannelSizes)
+                    if (id is >= 0 and < 10) Mod.Resize(id, scale);
             foreach (var item in pairs)
             {
                 if (item == null || string.IsNullOrWhiteSpace(item.Owner)) continue;
@@ -85,8 +91,19 @@ internal static class PortalSaves
                         if (body.Id == (item.YellowBody ?? item.Body)) b = body;
                     }
                 if (a == null || b == null) continue;
-                Mod.Pairs.TryAdd(item.Owner, new PortalPair(item.Owner)
+                // Old saves had one independent pair per owner. Give each its
+                // own channel instead of overwriting the first pair on channel 0.
+                int id = save.Version < 3 ? Mod.Pairs.Count : item.Channel;
+                if (id is < 0 or >= 10) continue;
+                if (save.Version < 3)
                 {
+                    Mod.Selections[item.Owner] = id;
+                    if (save.Sizes?.TryGetValue(item.Owner, out var scale) == true) Mod.Resize(id, scale);
+                }
+                Mod.Pairs.TryAdd(id, new PortalPair(id)
+                {
+                    PinkOwner = pink.HasValue ? item.Owner : null,
+                    YellowOwner = yellow.HasValue ? item.SecondOwner ?? item.Owner : null,
                     Pink = pink is { } p ? new(a, p, item.PinkHost) : null,
                     Yellow = yellow is { } g ? new(b, g, item.YellowHost) : null,
                     NextPink = item.NextPink

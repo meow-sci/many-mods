@@ -14,6 +14,7 @@ internal static partial class GateViews
         internal Gate? Gate, Exit;
         internal Celestial Body = null!, ExitBody = null!;
         internal bool Pink;
+        internal Lamp Color;
         internal float Scale;
         internal IGameViewport? View;
         internal bool Posed;
@@ -24,11 +25,14 @@ internal static partial class GateViews
 
         internal void Update(Endpoint target)
         {
-            if (Gate != target.Gate || Exit != target.Exit || Body != target.Body) Posed = false;
+            if (Gate != target.Gate || Exit != target.Exit || Body != target.Body || ExitBody != target.ExitBody) Posed = false;
             (Gate, Exit, Body, Pink) = (target.Gate, target.Exit, target.Body, target.Pink);
             ExitBody = target.ExitBody;
+            Color = target.Color;
             Scale = target.Scale;
-            if (Exit == null)
+            // The descriptor ring is indexed by lens within a retired resource frame.
+            // Channels may supply more endpoints than KSA has viewport slots.
+            if (Exit == null || Index >= ViewportRegistry.MAX_VIEWPORTS)
             {
                 Release();
                 return;
@@ -112,13 +116,13 @@ internal static partial class GateViews
         }
     }
 
-    private readonly record struct Endpoint(Celestial Body, Gate Gate, Celestial ExitBody, Gate? Exit, bool Pink, float Scale, double Score);
+    private readonly record struct Endpoint(Celestial Body, Gate Gate, Celestial ExitBody, Gate? Exit, bool Pink, Lamp Color, float Scale, double Score);
     private static readonly List<Endpoint> Targets = [];
     private static readonly List<Lens> Lenses = [];
     private static string _fault = "";
     internal static int LiveCount { get; private set; }
     internal static string Problem => _fault.Length > 0 ? _fault
-        : LiveCount < _paired ? "Close an extra camera window to free a gate view." : "";
+        : LiveCount < _paired ? "Live views prioritize nearby gates." : "";
     private static int _paired;
 
     internal static void Apply(Harmony harmony)
@@ -140,11 +144,11 @@ internal static partial class GateViews
         {
             foreach (var pair in Mod.Pairs.Values)
             {
-                float scale = Mod.SizeFor(pair.OwnerId);
+                float scale = Mod.SizeFor(pair.Channel);
                 var pink = pair.Pink?.Resolve();
                 var yellow = pair.Yellow?.Resolve();
-                Add(pink, yellow, true, scale);
-                Add(yellow, pink, false, scale);
+                Add(pink, yellow, true, scale, pair.Channel);
+                Add(yellow, pink, false, scale, pair.Channel);
             }
         }
         // Only the feeds are scarce. Give nearby, visible entrances first choice.
@@ -164,7 +168,7 @@ internal static partial class GateViews
         }
         if (Targets.Count != 0) PreparePass();
 
-        static void Add(Surface? source, Surface? exit, bool pink, float scale)
+        static void Add(Surface? source, Surface? exit, bool pink, float scale, int channel)
         {
             if (source is not { } surface) return;
             var body = surface.Body;
@@ -179,7 +183,7 @@ internal static partial class GateViews
                 score = camera.IsSphereOutsideFrustum(delta, CullRadius(scale)) || double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0
                     ? double.MaxValue : delta.LengthSquared();
             }
-            Targets.Add(new(body, gate, exit?.Body ?? body, exit?.Gate, pink, scale, score));
+            Targets.Add(new(body, gate, exit?.Body ?? body, exit?.Gate, pink, Lamp.For(channel, pink), scale, score));
         }
     }
 
@@ -267,7 +271,7 @@ internal static partial class GateViews
                 draw.AddImageQuad(view.ImGuiTexture, p[count], p[i], p[i+1], p[j], uv[count], uv[i], uv[i+1], uv[j]);
             }
         }
-        ImColor8 Tint(byte alpha) => lens.Pink ? new(255, 23, 141, alpha) : new(255, 219, 2, alpha);
+        ImColor8 Tint(byte alpha) => lens.Color.Tint(alpha);
         float t = (float)ImGui.GetTime() * (lens.Pink ? 1 : -1);
         float width = Math.Clamp((p[16] - p[48]).Length() * .055f, 2f, 48f);
         for (int i = 0; i < count; i++)
