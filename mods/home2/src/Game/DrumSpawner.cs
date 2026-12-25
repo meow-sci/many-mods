@@ -24,16 +24,20 @@ internal static class DrumSpawner
             body = system.All.TryGet(bodyId, out Astronomical? found) && found is IParentBody parent
                 ? parent : throw new ArgumentException($"'{bodyId}' is no body with orbits around it");
 
-        double omega = DrumDims.RpmToOmega(rpm);
+        if (!double.IsFinite(rpm)) throw new ArgumentException("the spin must be a number");
         double air = Math.Max((double)body.GetAtmosphereRadius() - body.MeanRadius, 0.0);
-        double safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, air, Math.Abs(omega) * dims.FloorRadiusM);
+        double omega = DrumDims.RpmToOmega(Math.Clamp(rpm, -dims.MaxRpm, dims.MaxRpm)), rim = Math.Abs(omega) * dims.FloorRadiusM;
+        double safe = rim <= Inertia.FastestSafeRim(body.Mu, body.MeanRadius, air)
+            ? Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, air, rim)
+            // Too fast for this body at any height: the window has said so, and going up does not help.
+            : Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, air, 0.0);
         double altitude = Math.Max(altitudeKm * 1000.0, safe);
 
         PartTree tree = Designs.LoadTree(Path.Combine(Mod.Folder, DesignFile));
         UniverseTime now = Universe.GetElapsedTime();
         Orbit orbit = Orbit.Create(body, new OrbitData(now, body.Mass, body.MeanRadius + altitude, 0.0, 0.0, 0.0, 0.0),
             KSA.FlightPlan.FirstPatchColor);
-        // The spin axis along the orbit's normal: the sun and the ground go round the hull, not through the open end.
+        // The spin axis along the orbit's normal: the sun and the ground go round the hull, not through end B.
         StateVectors at = orbit.GetStateVectorsAt(now);
         double3 axis = double3.Cross(at.PositionCci, at.VelocityCci).NormalizeOrZero();
         double3 outward = at.PositionCci.NormalizeOrZero();

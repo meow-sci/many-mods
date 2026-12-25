@@ -12,10 +12,45 @@ internal static class FloorStand
     /// <param name="centre">In the drum's frame.</param>
     public static bool IsAtFloor(DrumDims dims, Vec3 centre, double boundingRadius)
     {
-        if (!(centre.X > dims.SpokeSlabMaxX && centre.X < dims.LengthM / 2.0 - dims.LipThicknessM)) return false;
+        if (!(Math.Abs(centre.X) < dims.LengthM / 2.0 - dims.LipThicknessM)) return false;
         Cylindrical at = DrumFrame.ToCylindrical(centre);
         double height = dims.FloorRadiusM - dims.Counterweights.GroundRise(at.X, at.Angle, dims.FloorRadiusM) - at.Radius;
         return height > 0.0 && height <= boundingRadius + ReachM;
+    }
+
+    /// <summary>Over the drum's end, m: this far out a kitten is judged by the deck.</summary>
+    public const double NearDeckM = 10.0;
+
+    /// <summary>
+    /// The outer faces of the spokes and hubs, where magnetic boots hold: whether a place is over one of them, away from the drum's floor.
+    /// Between the spokes the hubs are sunk to where the elevators stop, with a ramp up in each quarter.
+    /// </summary>
+    /// <param name="height">Out from the face, m.</param>
+    /// <param name="up">Away from the face, in the drum's frame.</param>
+    public static bool IsOverDeck(DrumDims dims, Vec3 centre, out double height, out Vec3 up)
+    {
+        height = Math.Abs(centre.X) - dims.SpokeOuterX;
+        up = new Vec3(Math.Sign(centre.X), 0, 0);
+        Cylindrical at = DrumFrame.ToCylindrical(centre);
+        double spokes = 2.0 * Math.PI / dims.SpokeCount, off = Math.IEEERemainder(at.Angle - dims.SpokePhaseDeg * Math.PI / 180.0, spokes);
+        bool overSpoke = Math.Abs(at.Radius * Math.Sin(off)) <= dims.SpokeWidthM / 2.0;
+        ElevatorSystem lift = dims.Elevators;
+        if (!overSpoke && at.Radius > lift.DeckRadiusM && at.Radius <= dims.HubRadiusM)
+        {
+            height = Math.Abs(centre.X) - lift.InnerX;
+            // From the middle line between two spokes, where the ramp is.
+            double turn = Math.Abs(off) - spokes / 2.0, along = at.Radius * Math.Cos(turn), aside = at.Radius * Math.Sin(turn);
+            double rise = dims.SpokeOuterX - lift.InnerX, run = lift.RampFootM - lift.DeckRadiusM, length = Math.Sqrt(rise * rise + run * run);
+            double overRamp = (height * run - (lift.RampFootM - along) * rise) / length;
+            if (Math.Abs(aside) <= lift.RampWidthM / 2.0 && along < lift.RampFootM && overRamp < height)
+            {
+                height = overRamp;
+                double middle = at.Angle - Math.Sign(off) * turn;
+                up = new Vec3(Math.Sign(centre.X) * run / length, rise / length * Math.Cos(middle), rise / length * Math.Sin(middle));
+            }
+        }
+        else if (at.Radius > dims.HubRadiusM && (!overSpoke || at.Radius > dims.FloorRadiusM - NearDeckM)) return false;
+        return height > 0.0 && height < NearDeckM;
     }
 
     /// <summary>

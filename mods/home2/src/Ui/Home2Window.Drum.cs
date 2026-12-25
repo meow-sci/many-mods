@@ -28,17 +28,19 @@ internal sealed partial class Home2Window
             if (status.OrbitBodies[i].Id == Around) around = i;
         if (_bodyPicker.Row("Around", status.OrbitBodies, b => b.Id, around, out int picked)) Around = status.OrbitBodies[picked].Id;
         ConsoleUi.DragRow("Altitude", "h2Altitude", ref AltitudeKm, 100f, 1_000_000f, 5f, 0, " km", "Drag, or double-click to type.");
-        ConsoleUi.DragRow("Spin", "h2LaunchRpm", ref LaunchRpm, 0f, 4f, 0.01f, 2, " rpm");
-        double omega = DrumDims.RpmToOmega(LaunchRpm), rim = omega * Mod.Dims!.FloorRadiusM;
-        ConsoleUi.Readout("Floor gravity", ConsoleUi.Number(omega * rim / 9.80665, 2, " g"));
+        ConsoleUi.DragRow("Spin", "h2LaunchRpm", ref LaunchRpm, 0f, (float)Mod.Dims!.MaxRpm, 0.01f, 2, " rpm");
+        double omega = DrumDims.RpmToOmega(LaunchRpm), rim = omega * Mod.Dims.FloorRadiusM, safe = 0.0;
         if (around < status.OrbitBodies.Count)
         {
             OrbitBody body = status.OrbitBodies[around];
-            double safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, body.AirHeight, rim) / 1000.0;
-            _notice = AltitudeKm < safe;
-            if (_notice)
-                ConsoleUi.Warning($"Too low for this spin: it goes to {Math.Ceiling(safe):0} km, where nothing on the turning floor dips into the air.");
+            double most = SpinControl.Hundredths(DrumDims.OmegaToRpm(Inertia.FastestSafeRim(body.Mu, body.MeanRadius, body.AirHeight) / Mod.Dims.FloorRadiusM));
+            TooFast(LaunchRpm, most, body.AirHeight > 0.0, $"around {body.Id}, at any height");
+            if (LaunchRpm <= most + 0.005) safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, body.AirHeight, rim) / 1000.0;
         }
+        ConsoleUi.Readout("Floor gravity", ConsoleUi.Number(omega * rim / 9.80665, 2, " g"));
+        _notice = AltitudeKm < safe;
+        if (_notice)
+            ConsoleUi.Warning($"Too low for this spin: it goes to {Math.Ceiling(safe):0} km, where nothing on the turning floor dips into the air.");
         ConsoleUi.Gap();
         if (ConsoleUi.Button("Launch to orbit", ConsoleUi.FullWidth, ConsoleButton.Primary, "h2Launch"))
             WindowActions.Launch(Around, AltitudeKm, LaunchRpm);
@@ -69,12 +71,43 @@ internal sealed partial class Home2Window
         Failure("drum");
 
         ConsoleUi.Section("Change the spin");
-        ConsoleUi.DragRow("New spin", "h2Rpm", ref TargetRpm, -4f, 4f, 0.01f, 2, " rpm", "Below 0 turns the other way.");
+        ConsoleUi.DragRow("New spin", "h2Rpm", ref TargetRpm, -(float)Mod.Dims.MaxRpm, (float)Mod.Dims.MaxRpm, 0.01f, 2, " rpm", "Below 0 turns the other way.");
+        TooFast(Math.Abs(TargetRpm), drum.SafeRpm, drum.HasAir, "at this height");
         ConsoleUi.DragRow("Over", "h2Ramp", ref RampSeconds, 0f, 600f, 0.5f, 0, " s", "Simulated time. 0: at once.");
         ConsoleUi.Hint("Parked things go along. Loose ones feel the floor change speed under them.");
         ConsoleUi.Gap();
         if (ConsoleUi.Button("Set the spin", ConsoleUi.FullWidth, id: "h2SetSpin")) WindowActions.Spin(drum.Id, TargetRpm, RampSeconds);
         Failure("spin");
+
+        ConsoleUi.Section("Point the axis");
+        ConsoleUi.Readout("Axis", drum.Axis, "The mode of the drum's flight computer; the navball sets it too.");
+        ConsoleUi.Hint("It keeps spinning and turns 0.1 degrees a second. Loose things feel the floor sway.");
+        ConsoleUi.Gap();
+        float half = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("Normal, as launched", half, id: "h2AxisNormal", tip: "End B looks along the normal of the orbit, end A the other way. A new drum starts like this."))
+            WindowActions.Point(drum.Id, AttitudeWish.Normal);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("Antinormal", half, id: "h2AxisAnti", tip: "End A looks along the normal of the orbit, end B the other way."))
+            WindowActions.Point(drum.Id, AttitudeWish.AntiNormal);
+        if (ConsoleUi.Button("Hold in ECL", half, id: "h2AxisHold", tip: "Keeps the axis as it points now against the stars, whatever the orbit does."))
+            WindowActions.Point(drum.Id, AttitudeWish.Hold);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("Let go", half, id: "h2AxisFree", tip: "Nothing turns the drum. Alone it keeps its axis anyway."))
+            WindowActions.Point(drum.Id, AttitudeWish.Free);
+        Failure("axis");
+    }
+
+    /// <summary>Red text for a spin over the recommended one: why, and what can happen. It stops nobody.</summary>
+    private static void TooFast(double rpm, double orbitRpm, bool hasAir, string where)
+    {
+        bool falls = rpm > orbitRpm + 0.005, tumbles = rpm > DrumDims.WalkingRpm + 0.005;
+        if (!falls && !tumbles) return;
+        string text = FormattableString.Invariant($"Faster than the recommended {Math.Min(orbitRpm, DrumDims.WalkingRpm):0.00} rpm {where}.");
+        if (falls)
+            text += " The rim is so fast that what comes off the drum, such as a kitten falling from the outside deck, can be thrown out of orbit and "
+                + (hasAir ? "fall into the atmosphere." : "crash into the ground.");
+        if (tumbles) text += FormattableString.Invariant($" Above {DrumDims.WalkingRpm:0} rpm, 6 g at the floor, kittens fall over when they walk.");
+        ConsoleUi.Error(text);
     }
 
     // ---- warp ---------------------------------------------------------------------------------------

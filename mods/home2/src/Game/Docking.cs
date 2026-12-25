@@ -1,41 +1,55 @@
 using System;
+using System.Linq;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.Home2.Core;
 
 namespace MeowSci.Home2.Game;
 
-/// <summary>The drum's two docking ports, on its axis on both sides of the hub.</summary>
-internal enum HubPort { Outer, Inner }
+/// <summary>There is no free port at the hub of an end.</summary>
+internal sealed class HubTakenException(string message) : InvalidOperationException(message);
 
 /// <summary>
-/// Finds the drum's docking ports, and for tests brings ships to them and lets them go. Docking is the game's own: nothing in this mod helps it. Main thread, at the simulation point.
+/// Finds the drum's docking ports, puts a ship on one, and for tests brings ships to them and lets them go. Docking is the game's own: nothing in this mod helps it. Main thread, at the simulation point.
 /// </summary>
 internal static class Docking
 {
-    /// <summary>The drum's own port on one side of the hub, whatever is docked to it.</summary>
-    public static DockingPort PortOf(Vehicle drum, HubPort which)
+    /// <summary>The sled that is locked in the middle of an end, or null.</summary>
+    public static SledView? HubSled(Vehicle drum, DrumEnd end)
+        => SledControl.Views(drum, end).FirstOrDefault(s => s.IsLocked && Mod.Dims!.Sleds.Nearest(s.Pose) is { Place.IsHub: true, AwayM: < 1.0 });
+
+    /// <summary>
+    /// Makes a ship that is docked to the sled in the middle of an end from the start, joined by the game's own docking, so that its port's menu lets it go.
+    /// Makes nothing when a ship is there already or no sled is.
+    /// </summary>
+    /// <exception cref="HubTakenException">With the reason, for the window's warning.</exception>
+    public static SledView DockAtHub(Vehicle drum, DrumEnd end, SpawnItem item)
     {
-        if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
-        foreach (Part part in info.Part.TreeChildren)
-        {
-            Span<DockingPort> ports = part.Modules.Get<DockingPort>();
-            if (ports.Length == 0) continue;
-            double3 facing = double3.UnitX.Transform(ports[0].Connector.Asmb2VehicleAsmb).Transform(info.Drum2Body.Inverse());
-            if (facing.X < 0.0 == (which == HubPort.Outer)) return ports[0];
-        }
-        throw new InvalidOperationException($"{drum.Id} has no {which} port");
+        SledView sled = HubSled(drum, end) ?? throw new HubTakenException($"End {end.Letter} hub: no sled stands there");
+        DockingPort port = PortOf(sled.Part);
+        if (port.Docked) throw new HubTakenException($"End {end.Letter} hub: Sled {sled.Name} has a ship already");
+        Vehicle ship = InsideSpawner.Spawn(drum, item, new SpawnAnchor("hub", "Hub", end.Turn(new Vec3(-Mod.Dims!.SpokeOuterX - 40.0, 0, 0)).X, 0, 0, Corotate: true), keepClear: false);
+        Approach(drum, ship, port, 0.0, 0.0);
+        // The game averages the two motions: with the drum's own, the drum keeps its spin.
+        KinematicStates host = drum.GetPhysicsStatesMutable().Kinematic;
+        PhysicsStates state = ship.GetPhysicsStatesMutable();
+        state.Kinematic.VelocityPhys = host.VelocityPhys + double3.Cross(host.AngularVelocityPhys, state.Kinematic.PositionPhys - host.PositionPhys);
+        state.Kinematic.AngularVelocityPhys = host.AngularVelocityPhys;
+        if (FreePort(ship).Dock(ship, drum, port, out PoseChange _) != drum || !port.Docked) throw new InvalidOperationException($"{ship.Id} does not dock to Sled {sled.Name}");
+        DrumIndex.Refresh();
+        return sled;
     }
 
     /// <summary>
     /// For tests: puts a ship on the axis with its free port facing the hub's, closing in on it. It does not turn with the drum.
     /// </summary>
     /// <param name="distanceM">Between the two port faces.</param>
-    public static void Approach(Vehicle drum, Vehicle ship, HubPort which, double distanceM, double speed)
+    /// <param name="asideM">Off the axis, at <paramref name="asideDeg"/> of the drum: to fly in between two spokes.</param>
+    public static void Approach(Vehicle drum, Vehicle ship, DockingPort hub, double distanceM, double speed, double asideM = 0.0, double asideDeg = 0.0)
     {
         if (ship == drum) throw new ArgumentException("the drum cannot dock with itself");
-        DockingPort hub = PortOf(drum, which), own = FreePort(ship);
-        if (hub.Docked) throw new InvalidOperationException($"the {which} port is taken");
+        DockingPort own = FreePort(ship);
+        if (hub.Docked) throw new InvalidOperationException("the port is taken");
         PhysicsBubble bubble = InsideSpawner.Worker(drum).Bubble ?? throw new InvalidOperationException($"{drum.Id} is not in a physics bubble yet");
         if (InsideSpawner.Worker(ship).Bubble != bubble) throw new InvalidOperationException($"{ship.Id} is not at the drum: make it with home2.spawn");
         if (drum.Situation == Situation.Freefall)
@@ -48,6 +62,9 @@ internal static class Docking
             hub.Connector.Asmb2VehicleAsmb);
         double3 facing = double3.UnitX.Transform(hub.Connector.Asmb2VehicleAsmb).Transform(host.Body2Phys);
         double3 hubFace = (hub.Connector.PositionVehicleAsmb - drum.CenterOfMassAsmb).Transform(host.Body2Phys);
+        double angle = asideDeg * Math.PI / 180.0;
+        double3 aside = DrumIndex.TryGet(drum, out DrumInfo info)
+            ? (asideM * new double3(0, Math.Cos(angle), Math.Sin(angle))).Transform(info.Drum2Body).Transform(host.Body2Phys) : double3.Zero;
         doubleQuat body2Phys = doubleQuat.Concatenate(ship2Drum, host.Body2Phys);
         double3 ownFace = (own.Connector.PositionVehicleAsmb - ship.CenterOfMassAsmb).Transform(body2Phys);
 
@@ -56,7 +73,7 @@ internal static class Docking
         PhysicsStates state = ship.GetPhysicsStatesMutable();
         // The teleport gave it an origin of its own; the bubble's others share one.
         if (!state.TryUpdateKinematicOrigin(in bubble.Origin, ship.Id, out _, out _)) throw new InvalidOperationException($"{ship.Id} cannot be brought to the drum's origin");
-        state.Kinematic.PositionPhys = host.PositionPhys + hubFace + facing * distanceM - ownFace;
+        state.Kinematic.PositionPhys = host.PositionPhys + hubFace + aside + facing * distanceM - ownFace;
         state.Kinematic.VelocityPhys = host.VelocityPhys - facing * speed;
         state.Kinematic.Body2Phys = body2Phys;
         state.Kinematic.AngularVelocityPhys = double3.Zero;
@@ -66,11 +83,19 @@ internal static class Docking
     }
 
     /// <summary>Lets the ship at a port go, as the game's own Undock entry does.</summary>
-    public static void Undock(Vehicle drum, HubPort which)
+    public static void Undock(DockingPort port)
     {
-        DockingPort port = PortOf(drum, which);
-        if (!port.Docked) throw new InvalidOperationException($"nothing is docked to the {which} port");
-        InputEvents.VehicleDockingInputBuffer.Add(new InputEvents.VehicleDockingInputData { Vehicle = drum, DockingPort = port, Undock = true });
+        if (!port.Docked) throw new InvalidOperationException("nothing is docked to the port");
+        Vehicle craft = port.Parent.FullPart.Tree?.OwningVehicle ?? throw new InvalidOperationException("the port is on no craft");
+        InputEvents.VehicleDockingInputBuffer.Add(new InputEvents.VehicleDockingInputData { Vehicle = craft, DockingPort = port, Undock = true });
+    }
+
+    /// <summary>The port on top of a sled.</summary>
+    public static DockingPort PortOf(Part sled)
+    {
+        foreach (Part.Connector connector in sled.Connectors)
+            if (connector.Connection?.OtherPart(sled) is { } part && part.Modules.Get<DockingPort>() is { Length: > 0 } ports) return ports[0];
+        throw new InvalidOperationException("the sled has no port");
     }
 
     private static DockingPort FreePort(Vehicle ship)

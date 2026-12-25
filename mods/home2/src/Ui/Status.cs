@@ -14,7 +14,32 @@ namespace MeowSci.Home2.Ui;
 internal sealed record BodyLine(string Id, ParkPhase Phase, LandingKind Kind, bool NearKitten, bool Controlled, string State, string FeltG, string Slip);
 
 /// <summary>One drum, as the window shows it.</summary>
-internal sealed record DrumLine(string Id, double Rpm, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble, BalanceView? Balance);
+internal sealed record DrumLine(string Id, double Rpm, double SafeRpm, bool HasAir, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble, BalanceView? Balance, string Axis);
+
+/// <summary>A docking sled. <paramref name="Id"/> is that of its part, <paramref name="Place"/> the nearest.</summary>
+/// <param name="IsThere">Whether it is at that place, not between two.</param>
+/// <param name="Target">Where it is on its way to, or null.</param>
+/// <param name="Options">The places it can be sent to now.</param>
+internal sealed record SledLine(string Id, int Number, string Name, string Place, bool IsThere, double RadiusM, double AngleDeg, bool IsLocked, bool HasShip, string? Target, double SecondsLeft,
+    IReadOnlyList<string> Options);
+
+/// <summary>The docking end that the window is about, <see cref="StatusFeed.WantedEnd"/>. Angles and places are in the end's frame.</summary>
+internal sealed record DockLine(EndId End, IReadOnlyList<SledLine> Sleds, double TableDeg, bool IsBusy, string Work, string? Problem, IReadOnlyList<CabinView> Cabins)
+{
+    public static readonly DockLine None = new(EndId.A, [], 0.0, false, "-", null, []);
+}
+
+/// <summary>Something in the drum that a searchlight can follow.</summary>
+internal sealed record LitLine(string Id, bool IsWanted, bool IsLit);
+
+/// <summary>The time of day where the player is, and the searchlights.</summary>
+internal sealed record LightLine(string Hour, IReadOnlyList<LitLine> Bodies)
+{
+    public static readonly LightLine None = new("-", []);
+}
+
+/// <summary>The camera on the craft or kitten under control: whether it turns with it.</summary>
+internal sealed record CameraLine(string Id, bool Follows);
 
 /// <summary>A body a drum can be put round. Lengths in metres.</summary>
 internal sealed record OrbitBody(string Id, double Mu, double MeanRadius, double AirHeight);
@@ -27,9 +52,9 @@ internal sealed record WarpLine(string Requested, string Achieved, bool Slowed, 
 
 /// <summary>Everything the window shows, built at the simulation point and read by the window. Never changed once made.</summary>
 internal sealed record Status(IReadOnlyList<OrbitBody> OrbitBodies, int HomeBody, IReadOnlyList<DrumLine> Drums, int Drum,
-    IReadOnlyList<BodyLine> Bodies, int Parked, int Resting, int Awake, WarpLine Warp)
+    IReadOnlyList<BodyLine> Bodies, int Parked, int Resting, int Awake, WarpLine Warp, DockLine Docks, LightLine Lights, CameraLine? Camera)
 {
-    public static readonly Status Empty = new([], 0, [], -1, [], 0, 0, 0, WarpLine.None);
+    public static readonly Status Empty = new([], 0, [], -1, [], 0, 0, 0, WarpLine.None, DockLine.None, LightLine.None, null);
 
     public DrumLine? Current => Drum >= 0 && Drum < Drums.Count ? Drums[Drum] : null;
 }
@@ -59,6 +84,9 @@ internal static class StatusFeed
 
     /// <summary>The drum the window is about; null or gone: the first.</summary>
     public static string? WantedDrum { get; set; }
+
+    /// <summary>And which of its ends.</summary>
+    public static EndId WantedEnd { get; set; }
 
     public static void Reset()
     {
@@ -97,8 +125,47 @@ internal static class StatusFeed
             }
         if (warpDue) FinishWarp(now, loose);
         FindOrbitBodies();
-        Now = new Status(_orbitBodies, _homeBody, drums.Select(Line).ToList(), index, bodies, parked, resting, awake, _warp);
+        Now = new Status(_orbitBodies, _homeBody, drums.Select(Line).ToList(), index, bodies, parked, resting, awake, _warp,
+            drum == null ? DockLine.None : Docks(drum), drum == null ? LightLine.None : Lights(drum),
+            Program.ControlledVehicle is { IsDisposed: false } mine ? new CameraLine(mine.Id, mine.OrbitView.ReferenceFrame == CameraReferenceFrame.Chase) : null);
     }
+
+    private static DockLine Docks(Vehicle drum)
+    {
+        if (!DrumIndex.TryGet(drum, out DrumInfo info)) return DockLine.None;
+        DrumEnd end = DrumEnd.Of(Mod.Dims!, WantedEnd);
+        SledSystem system = Mod.Dims!.Sleds;
+        List<SledView> sleds = [.. SledControl.Views(drum, end)];
+        var (orders, problem) = SledControl.Work(drum, end);
+        double left = sleds.Count == 0 ? 0.0 : sleds.Max(s => s.SecondsLeft);
+        string work = orders.Count == 0 && left <= 0.0 ? "Nothing"
+            : (orders.Count > 0 ? $"Sled {sleds.Find(s => s.Part == orders[0].Sled)?.Name} to {PlaceName(orders[0].Goal.Id)}" : "Last run")
+              + (left > 0.0 ? Text($", this run {left:0} s") : "") + (orders.Count > 1 ? $", {orders.Count - 1} more" : "");
+        return new DockLine(end.Id, [.. sleds.OrderBy(s => s.Number).Select(s =>
+            {
+                (SledPlace place, double away) = system.Nearest(s.Pose);
+                string? target = orders.Where(o => o.Sled == s.Part).Select(o => o.Goal.Id).FirstOrDefault() ?? (s.SecondsLeft > 0.0 ? s.Target?.Id : null);
+                return new SledLine(s.Part.InstanceId.ToString(CultureInfo.InvariantCulture), s.Number, s.Name, place.Id, away < 1.0, s.Pose.RadiusM, s.Pose.AngleDeg, s.IsLocked,
+                    Docking.PortOf(s.Part).Docked, target, s.SecondsLeft, [.. SledControl.Reachable(drum, s).Select(p => p.Id)]);
+            })],
+            SledControl.TableDeg(info.Part, end, Universe.GetElapsedSeconds()), orders.Count > 0, work, problem, [.. ElevatorControl.Views(drum).Where(c => c.Cabin.End == end)]);
+    }
+
+    /// <summary>As the buttons name a place for the sleds: the spokes' nodes count from the hub.</summary>
+    public static string PlaceName(string place) => place == "hub" ? "Hub" : $"Spoke {place[0]} node {(place.EndsWith("near", StringComparison.Ordinal) ? 1 : 2)}";
+
+    private static LightLine Lights(Vehicle drum)
+    {
+        double hour = Daylight.Cycle.HourAt(AngleHere(drum), Universe.GetElapsedSeconds());
+        HashSet<Vehicle> lit = [.. Spotlights.Lit.Where(l => l.Drum == drum).Select(l => l.Target).OfType<Vehicle>()], waiting = [.. Spotlights.WaitingIn(drum)];
+        return new LightLine(Daylight.Mode switch { BarLight.AlwaysOn => "Always day", BarLight.Off => "Always night", _ => Text($"{(int)hour:00}:{(int)(hour % 1.0 * 60.0):00}") },
+            [.. InsideSpawner.LooseIn(drum).OrderBy(v => v.Id, StringComparer.Ordinal).Select(v => new LitLine(v.Id, lit.Contains(v) || waiting.Contains(v), lit.Contains(v)))]);
+    }
+
+    /// <summary>Round the axis: where the craft under control is, or at the first spoke.</summary>
+    public static double AngleHere(Vehicle drum)
+        => Program.ControlledVehicle is { IsDisposed: false } mine && mine != drum && InsideSpawner.LooseIn(drum).Contains(mine)
+            ? Readout.Of(mine, drum).AngleDeg : Mod.Dims!.SpokePhaseDeg;
 
     private static BodyLine Line(Vehicle body, Vehicle drum, ParkPhase phase, bool near)
     {
@@ -123,8 +190,25 @@ internal static class StatusFeed
         InertiaType inertia = VehiclePropertiesEx.SolvePrincipalAxes(in states.Props.TotalMassPropsAsmb.Props.Inertia).InertiaType;
         double wobble = Math.Atan2(Math.Sqrt(drum.BodyRates.Y * drum.BodyRates.Y + drum.BodyRates.Z * drum.BodyRates.Z), Math.Abs(drum.BodyRates.X))
                         * 180.0 / Math.PI;
-        return new DrumLine(drum.Id, rpm, Text($"{rpm:0.000} rpm"), Text($"{DrumFrame.SpinGravity(omega, radius) / 9.80665:0.00} g"),
-            Text($"{omega * radius:0.0} m/s"), inertia.ToString(), omega > 1e-6 ? Text($"{wobble:0.000} deg") : "-", BalanceControl.View(drum));
+        return new DrumLine(drum.Id, rpm, SpinControl.SafeRpm(drum), (double)drum.Parent.GetAtmosphereRadius() > drum.Parent.MeanRadius, Text($"{rpm:0.000} rpm"), Text($"{DrumFrame.SpinGravity(omega, radius) / 9.80665:0.00} g"),
+            Text($"{omega * radius:0.0} m/s"), inertia.ToString(), omega > 1e-6 ? Text($"{wobble:0.000} deg") : "-", BalanceControl.View(drum), Axis(AttitudeControl.View(drum)));
+    }
+
+    private static string Axis(AttitudeView view)
+    {
+        string name = view.Target switch
+        {
+            FlightComputerAttitudeTrackTarget.None => "Free",
+            FlightComputerAttitudeTrackTarget.Normal => "Normal",
+            FlightComputerAttitudeTrackTarget.AntiNormal => "Antinormal",
+            FlightComputerAttitudeTrackTarget.Custom => view.Frame == VehicleReferenceFrame.EclBody ? "Held in ECL" : "Custom",
+            var other => other.ToString(),
+        };
+        if (view.Target == FlightComputerAttitudeTrackTarget.None) return name;
+        if (!view.HasAim) return name + ", no target";
+        if (view.IsThere) return name + ", on target";
+        double seconds = SteerPlan.SecondsToGo(view.ToGo, view.Rate);
+        return name + Text($", {view.ToGo * 180.0 / Math.PI:0.0} deg to go, ") + (seconds < 90.0 ? Text($"{seconds:0} s") : Text($"{seconds / 60.0:0} min"));
     }
 
     // ---- time warp ----------------------------------------------------------------------------------

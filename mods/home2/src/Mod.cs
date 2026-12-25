@@ -52,10 +52,14 @@ public sealed class Mod
             _harmony = new Harmony(HarmonyId);
             SimPoint.Apply(_harmony);
             ParkPatches.Apply(_harmony);
+            CabinBodies.Apply(_harmony);
             WakePatch.Apply(_harmony);
+            AttitudeControl.Apply(_harmony);
             CameraPatch.Apply(_harmony);
             PathLines.Apply(_harmony);
             BallStrength.Apply(_harmony);
+            Spotlights.Apply(_harmony);
+            SpotlightBeams.Apply(_harmony);
         }
         catch (Exception ex)
         {
@@ -63,6 +67,7 @@ public sealed class Mod
             _harmony?.UnpatchAll(HarmonyId);
             Console.WriteLine($"home2: initialization: {ex}");
         }
+        EditorRoom.Apply();
 
         Window = new Home2Window();
         try { _menuItem = _menu.AddModMenuItem(MenuLabel, () => Window?.Toggle()); }
@@ -85,11 +90,21 @@ public sealed class Mod
         Window = null;
         _harmony?.UnpatchAll(HarmonyId);
         _harmony = null;
+        EditorRoom.Remove();
         DrumIndex.Clear();
         ParkRegistry.ClearViews();
         SpinControl.Clear();
+        AttitudeControl.Clear();
         BalanceControl.Reset();
+        Fittings.Reset();
+        ElevatorControl.Reset();
+        Daylight.Reset();
+        SledControl.Reset();
         Trace.Clear();
+        SwayMeter.Clear();
         PopUps.Clear();
+        Spotlights.Clear();
+        DiscoShow.Reset();
+        SpotlightBeams.Release();
     }
 }

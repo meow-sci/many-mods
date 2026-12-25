@@ -119,8 +119,24 @@ internal static class VabRoom
         if (!ComplexOptions.EditorRoom || !ComplexOptions.Draw || _failures >= FailuresBeforeOff || !_eligible) return false;
         if (Program.Editor is not { } editor || !ReferenceEquals(editor, _session) || SiteRenderer.Current == null) return false;
         if (!system.TryGetSite(out _)) return false;
+        if (system.Layout is { } layout && !Fits(editor, layout)) return false;
         if (ComplexOptions.EditorRoomEverywhere || Launch.EditorVisit.Opener != null) return true;
         return Launch.LaunchLocations.ChosenLocation() is { } key && LaunchComplexSystem.IsOurs(key);
+    }
+
+    /// <summary>
+    /// A craft larger than the hall itself (another mod's space station) stands in the game's own room, which such a mod may enlarge.
+    /// </summary>
+    private static bool Fits(VehicleEditor editor, Core.SiteLayout layout)
+    {
+        double height = layout.Vab.TopZ, width = 2.0 * layout.Vab.BulgeRadius;
+        foreach (Part part in editor.EditingSpace.AllParts)
+        {
+            var (min, max) = part.BoundingBoxVehicleAsmb;
+            double3 size = max - min;
+            if (size.X > height || size.Y > width || size.Z > width) return false;
+        }
+        return true;
     }
 
     private static void AfterBuild(VehicleEditor __instance, Vehicle? existingVehicle, bool newVehicle)

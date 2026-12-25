@@ -1,0 +1,255 @@
+{
+ "name": "camera",
+ "description": "The camera low behind a kitten, far behind it, along the drum and over the lip, each without the drum's floor as ground for the camera (before) and with it (after); and from outside, where nothing holds it. About 20 seconds.",
+ "defaults": {
+  "warmFrames": 12
+ },
+ "shots": [
+  {
+   "name": "scene",
+   "picture": false,
+   "calls": [
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": false
+     }
+    },
+    {
+     "call": "home2.launch",
+     "params": {}
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4000,
+      "speed": 1000
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 2
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 0,
+      "angleDeg": 60
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "capsule",
+      "exact": true,
+      "x": 335,
+      "angleDeg": 60
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "kitten-low-before",
+   "calls": [
+    {
+     "call": "home2.camera",
+     "params": {
+      "ground": false
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "azimuth": 0,
+      "elevation": 20,
+      "distance": 12,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "kitten-low-after",
+   "calls": [
+    {
+     "call": "home2.camera",
+     "params": {
+      "ground": true
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "azimuth": 0,
+      "elevation": 20,
+      "distance": 12,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "kitten-far-before",
+   "calls": [
+    {
+     "call": "home2.camera",
+     "params": {
+      "ground": false
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "azimuth": 0,
+      "elevation": -5,
+      "distance": 200,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "kitten-far-after",
+   "calls": [
+    {
+     "call": "home2.camera",
+     "params": {
+      "ground": true
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "azimuth": 0,
+      "elevation": -5,
+      "distance": 200,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "kitten-along-before",
+   "calls": [
+    {
+     "call": "home2.camera",
+     "params": {
+      "ground": false
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "azimuth": -90,
+      "elevation": 25,
+      "distance": 40,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "kitten-along-after",
+   "calls": [
+    {
+     "call": "home2.camera",
+     "params": {
+      "ground": true
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "azimuth": -90,
+      "elevation": 25,
+      "distance": 40,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "capsule-lip-before",
+   "calls": [
+    {
+     "call": "home2.camera",
+     "params": {
+      "ground": false
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "home2-capsule-1",
+      "frame": "Surface",
+      "azimuth": -90,
+      "elevation": 10,
+      "distance": 14,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "capsule-lip-after",
+   "calls": [
+    {
+     "call": "home2.camera",
+     "params": {
+      "ground": true
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "home2-capsule-1",
+      "frame": "Surface",
+      "azimuth": -90,
+      "elevation": 10,
+      "distance": 14,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  },
+  {
+   "name": "capsule-from-outside",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "home2-capsule-1",
+      "frame": "Surface",
+      "azimuth": -90,
+      "elevation": 4,
+      "distance": 50,
+      "fieldOfView": 50
+     }
+    }
+   ]
+  }
+ ]
+}

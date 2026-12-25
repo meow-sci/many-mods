@@ -9,9 +9,9 @@ namespace MeowSci.Home2.Game;
 
 /// <summary>What became of a wish for a spin.</summary>
 /// <param name="FromRpm">The drum's rate when it was asked.</param>
-/// <param name="Rpm">What it is changed to: the wish to a hundredth, and no more than <paramref name="MaxRpm"/>.</param>
-/// <param name="MaxRpm">The fastest that keeps the orbits of parked bodies out of the air at the drum's height.</param>
-internal readonly record struct SpinChange(double FromRpm, double Rpm, double MaxRpm, bool Clamped);
+/// <param name="Rpm">What it is changed to: the wish to a hundredth, and no more than the drum may turn at all.</param>
+/// <param name="SafeRpm">The fastest that keeps the orbits of parked bodies out of the air at the drum's height: only advice.</param>
+internal readonly record struct SpinChange(double FromRpm, double Rpm, double SafeRpm, bool Clamped);
 
 /// <summary>
 /// Sets how fast a drum turns, at once or over a while. Nothing pushes it: the rate is written into its state, about the
@@ -34,24 +34,28 @@ internal static class SpinControl
     {
         if (drum.IsDisposed || !DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
         if (!double.IsFinite(rpm)) throw new ArgumentException("the spin must be a number");
-        double max = MaxRpm(drum);
+        double max = Mod.Dims!.MaxRpm;
         // Whole hundredths survive the game's rounding in saves (SavedRate).
-        double wanted = Math.Round(rpm, 2), target = Math.Clamp(wanted, -Math.Floor(max * 100.0) / 100.0, Math.Floor(max * 100.0) / 100.0);
+        double wanted = Math.Round(rpm, 2), target = Math.Clamp(wanted, -max, max);
         double from = Rate(drum, info);
         Plans[drum] = new SpinPlan(from, DrumDims.RpmToOmega(target), Universe.GetElapsedSeconds(), rampSeconds);
-        return new SpinChange(DrumDims.OmegaToRpm(from), target, max, target != wanted);
+        return new SpinChange(DrumDims.OmegaToRpm(from), target, SafeRpm(drum), target != wanted);
     }
+
+    /// <summary>Down to a whole hundredth; an orbit that was chosen for a spin allows that spin, whatever the last digits say.</summary>
+    public static double Hundredths(double rpm) => Math.Floor(rpm * 100.0 + 0.01) / 100.0;
 
     /// <summary>The rate a running change ends at, or null when none is running.</summary>
     public static double? TargetRpm(Vehicle drum) => Plans.TryGetValue(drum, out SpinPlan plan) ? DrumDims.OmegaToRpm(plan.To) : null;
 
-    /// <summary>The fastest spin that is safe at the drum's height (see <see cref="Inertia.MinSafeAltitude"/>).</summary>
-    public static double MaxRpm(Vehicle drum)
+    /// <summary>The fastest spin that is safe at the drum's height (see <see cref="Inertia.MinSafeAltitude"/>), to a hundredth. Nothing holds the drum to it; the window warns.</summary>
+    public static double SafeRpm(Vehicle drum)
     {
         IParentBody body = drum.Parent;
         double air = Math.Max((double)body.GetAtmosphereRadius() - body.MeanRadius, 0.0);
         double low = (double)drum.Orbit.Periapsis - body.MeanRadius;
-        return DrumDims.OmegaToRpm(Inertia.MaxRimSpeed(body.Mu, body.MeanRadius, air, low) / Mod.Dims!.FloorRadiusM);
+        DrumDims dims = Mod.Dims!;
+        return Hundredths(DrumDims.OmegaToRpm(Inertia.MaxRimSpeed(body.Mu, body.MeanRadius, air, low) / dims.FloorRadiusM));
     }
 
     /// <summary>Once a frame at the simulation point: gives a drum that has just come into the game the rate back that a save rounded.</summary>

@@ -1,0 +1,621 @@
+{
+  "name": "spin-fast",
+  "description": "A drum at its fastest, 7.5 rpm and 14 g at the floor: launched high enough by itself, never faster, steady at 1,000x. A probe, balls and a kitten lie on the floor; the balls are thrown with the spin and the kitten tries to sprint, and nothing sinks into the floor (at 14 g the kitten falls over). Needs a fresh game. About a minute of simulated time.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "params": {
+        "altitudeKm": 800,
+        "rpm": 30
+      },
+      "save": "launch"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.drums[0].rpm",
+        "min": 7.4999,
+        "max": 7.5001
+      }
+    },
+    {
+      "call": "home2.spin",
+      "params": {
+        "rpm": 30
+      },
+      "save": "more"
+    },
+    {
+      "expect": {
+        "path": "more.clamped",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "more.rpm",
+        "max": 7.5
+      }
+    },
+    {
+      "log": "at ${launch.altitudeKm} km: ${s.drums[0].rpm} rpm, recommended up to ${more.safeRpm}"
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "probe",
+        "where": "floor-mid",
+        "x": -20
+      },
+      "save": "probe"
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "ball-steel",
+        "where": "floor-mid",
+        "x": 20
+      },
+      "save": "ball"
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "ball-wood",
+        "where": "floor-mid",
+        "x": 30
+      },
+      "save": "foam"
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "floor-mid",
+        "x": 0,
+        "control": true
+      },
+      "save": "k"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.bodies",
+      "save": "b0"
+    },
+    {
+      "log": "lying: ${b0.bodies}"
+    },
+    {
+      "expect": {
+        "path": "b0.parked",
+        "equals": 4
+      }
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${ball.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${foam.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "home2.popUp",
+      "params": {
+        "id": "${ball.id}",
+        "height": 0.1,
+        "spinward": 5
+      }
+    },
+    {
+      "call": "home2.popUp",
+      "params": {
+        "id": "${foam.id}",
+        "height": 0.1,
+        "spinward": 5
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5.2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${ball.id}"
+      },
+      "save": "t5"
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${foam.id}"
+      },
+      "save": "u5"
+    },
+    {
+      "expect": {
+        "path": "t5.minGap",
+        "min": -0.25
+      }
+    },
+    {
+      "expect": {
+        "path": "u5.minGap",
+        "min": -0.25
+      }
+    },
+    {
+      "log": "thrown with the spin at 5 m/s: steel ${t5}"
+    },
+    {
+      "log": "  wood ${u5}"
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${ball.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${foam.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "home2.popUp",
+      "params": {
+        "id": "${ball.id}",
+        "height": 0.1,
+        "spinward": 10
+      }
+    },
+    {
+      "call": "home2.popUp",
+      "params": {
+        "id": "${foam.id}",
+        "height": 0.1,
+        "spinward": 10
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5.2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${ball.id}"
+      },
+      "save": "t10"
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${foam.id}"
+      },
+      "save": "u10"
+    },
+    {
+      "expect": {
+        "path": "t10.minGap",
+        "min": -0.25
+      }
+    },
+    {
+      "expect": {
+        "path": "u10.minGap",
+        "min": -0.25
+      }
+    },
+    {
+      "log": "thrown with the spin at 10 m/s: steel ${t10}"
+    },
+    {
+      "log": "  wood ${u10}"
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${ball.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${foam.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "home2.popUp",
+      "params": {
+        "id": "${ball.id}",
+        "height": 0.1,
+        "spinward": 15
+      }
+    },
+    {
+      "call": "home2.popUp",
+      "params": {
+        "id": "${foam.id}",
+        "height": 0.1,
+        "spinward": 15
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5.2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${ball.id}"
+      },
+      "save": "t15"
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${foam.id}"
+      },
+      "save": "u15"
+    },
+    {
+      "expect": {
+        "path": "t15.minGap",
+        "min": -0.25
+      }
+    },
+    {
+      "expect": {
+        "path": "u15.minGap",
+        "min": -0.25
+      }
+    },
+    {
+      "log": "thrown with the spin at 15 m/s: steel ${t15}"
+    },
+    {
+      "log": "  wood ${u15}"
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${ball.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${foam.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "home2.popUp",
+      "params": {
+        "id": "${ball.id}",
+        "height": 0.1,
+        "spinward": 20
+      }
+    },
+    {
+      "call": "home2.popUp",
+      "params": {
+        "id": "${foam.id}",
+        "height": 0.1,
+        "spinward": 20
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5.2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${ball.id}"
+      },
+      "save": "t20"
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${foam.id}"
+      },
+      "save": "u20"
+    },
+    {
+      "expect": {
+        "path": "t20.minGap",
+        "min": -0.25
+      }
+    },
+    {
+      "expect": {
+        "path": "u20.minGap",
+        "min": -0.25
+      }
+    },
+    {
+      "log": "thrown with the spin at 20 m/s: steel ${t20}"
+    },
+    {
+      "log": "  wood ${u20}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.bodies",
+      "save": "b1"
+    },
+    {
+      "log": "after: ${b1.bodies}"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "home2.measureWarp",
+      "params": {
+        "speed": 1000,
+        "seconds": 3,
+        "warmUp": 1.5
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4.8
+      }
+    },
+    {
+      "call": "home2.measureWarp",
+      "save": "warp"
+    },
+    {
+      "expect": {
+        "path": "warp.fraction",
+        "min": 0.95
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "end"
+    },
+    {
+      "log": "after 1,000x (${warp.fraction}): ${end.drums[0].rpm} rpm, nutation ${end.drums[0].nutationDeg}"
+    },
+    {
+      "expect": {
+        "path": "end.drums[0].rpm",
+        "min": 7.4999,
+        "max": 7.5001
+      }
+    },
+    {
+      "expect": {
+        "path": "end.drums[0].nutationDeg",
+        "max": 0.01
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 0,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${k.id}",
+        "seconds": 5
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "Sprint",
+        "state": "press"
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "run"
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "Sprint",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2.2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.trace",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "tk"
+    },
+    {
+      "log": "kitten sprinting: ${run.mode} slip ${run.slip} gap ${run.gap}, moved ${tk.movedM}, lowest gap ${tk.minGap}, upright ${tk.minUpright}"
+    },
+    {
+      "expect": {
+        "path": "tk.minGap",
+        "min": -0.35
+      }
+    },
+    {
+      "call": "home2.state",
+      "save": "end"
+    },
+    {
+      "expect": {
+        "path": "end.faults",
+        "equals": 0
+      }
+    }
+  ]
+}

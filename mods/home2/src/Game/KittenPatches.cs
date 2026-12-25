@@ -42,12 +42,20 @@ internal static class KittenPatches
                                                ?? throw new MissingMethodException($"PhysicsBubble.{name} not found");
     }
 
+    /// <summary>What magnetic boots pull a kitten to the deck with over the drum's end, m/s^2. They also hold it against the spin.</summary>
+    private const double BootPull = 5.0;
+
+    /// <summary>And up to this far from it, m.</summary>
+    private const double BootReachM = 3.0;
+
     /// <summary>A kitten seen from the drum it is in. Vectors are in the physics frame.</summary>
     /// <param name="Slip">Its velocity against the floor.</param>
+    /// <param name="Gravity">What presses it to what is under it, m/s^2.</param>
     /// <param name="Stands">On the floor: touching it, or parked there.</param>
-    private readonly record struct Seen(double3 Up, double3 Slip, doubleQuat Body2Phys, double3 Turning, double Gravity, bool Stands);
+    /// <param name="Boots">What its boots do to it, m/s^2: nothing on the drum's floor.</param>
+    private readonly record struct Seen(double3 Up, double3 Slip, doubleQuat Body2Phys, double3 Turning, double Gravity, bool Stands, double3 Boots);
 
-    /// <summary>False for a kitten that is not low over a drum's floor, or on a ladder.</summary>
+    /// <summary>False for a kitten that is not in an elevator or low over a drum's floor or deck, or on a ladder.</summary>
     private static bool TrySee(VehicleUpdateState kitten, ConstraintSim? sim, out Seen seen)
     {
         seen = default;
@@ -62,14 +70,39 @@ internal static class KittenPatches
         Vec3 inDrum = (inBody - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
         double radius = DrumFrame.ToCylindrical(inDrum).Radius;
         double height = dims.FloorRadiusM - radius;
-        if (!(height > 0.0 && height < NearFloorM) || inDrum.X < dims.SpokeSlabMaxX || inDrum.X > dims.LengthM / 2.0) return false;
+        if (ElevatorControl.TryStandIn(info, dims, inDrum, park.Now, out CabinGround cabin))
+        {
+            // A cabin has the ground that it is, and no boots: its floor carries, wherever it is on its way.
+            double3 above = cabin.Up.ToDouble3().Transform(info.Drum2Body).Transform(d.Body2Phys);
+            double3 sliding = parked ? double3.Zero : kitten.Kinematic.VelocityPhys - d.VelocityPhys - double3.Cross(d.AngularVelocityPhys, from)
+                - cabin.Speed.ToDouble3().Transform(info.Drum2Body).Transform(d.Body2Phys);
+            bool isDown = cabin.HeightM <= kitten.GetReadOnlyProps().BoundingSphereRadiusBody + FloorStand.ReachM;
+            seen = new Seen(above, sliding, parked ? doubleQuat.Concatenate(entry!.Body2Drum, d.Body2Phys) : kitten.Kinematic.Body2Phys, d.AngularVelocityPhys,
+                DrumFrame.SpinGravity(d.AngularVelocityPhys.Length(), radius), isDown && (parked || double3.Dot(sliding, above) < 1.0 && IsPushed(kitten, sim)), double3.Zero);
+            return true;
+        }
+        if (FloorStand.IsOverDeck(dims, inDrum, out double overDeck, out Vec3 deckUp))
+        {
+            double3 away = deckUp.ToDouble3().Transform(info.Drum2Body).Transform(d.Body2Phys);
+            double3 gliding = parked ? double3.Zero : kitten.Kinematic.VelocityPhys - d.VelocityPhys - double3.Cross(d.AngularVelocityPhys, from);
+            // On a sled it stands a little higher.
+            bool close = overDeck <= kitten.GetReadOnlyProps().BoundingSphereRadiusBody + FloorStand.ReachM + dims.Sleds.LiftM && double3.Dot(gliding, away) < 1.0;
+            // After a jump or a ladder the boots bring it back; the jetpack beats them.
+            bool pulled = close || overDeck < BootReachM && kitten.LocomotionState.Mode != LocomotionMode.Mmu;
+            double3 centre = info.CentreBody.Transform(d.Body2Phys);
+            double3 inward = double3.Cross(d.AngularVelocityPhys, double3.Cross(d.AngularVelocityPhys, from - centre));
+            seen = new Seen(away, gliding, parked ? doubleQuat.Concatenate(entry!.Body2Drum, d.Body2Phys) : kitten.Kinematic.Body2Phys, d.AngularVelocityPhys,
+                BootPull, close && (parked || IsPushed(kitten, sim)), pulled ? inward - BootPull * away : double3.Zero);
+            return true;
+        }
+        if (!(height > 0.0 && height < NearFloorM) || Math.Abs(inDrum.X) > dims.LengthM / 2.0) return false;
         double3 up = (new double3(0, -inDrum.Y, -inDrum.Z) / radius).Transform(info.Drum2Body).Transform(d.Body2Phys);
         double3 slip = parked ? double3.Zero : kitten.Kinematic.VelocityPhys - d.VelocityPhys - double3.Cross(d.AngularVelocityPhys, from);
         bool stands = FloorStand.IsAtFloor(dims, inDrum, kitten.GetReadOnlyProps().BoundingSphereRadiusBody)
                       // Leaving the floor (a jump, PopUps): the contacts of the step before are still listed.
                       && (parked || (double3.Dot(slip, up) < 1.0 && IsPushed(kitten, sim)));
         seen = new Seen(up, slip, parked ? doubleQuat.Concatenate(entry!.Body2Drum, d.Body2Phys) : kitten.Kinematic.Body2Phys, d.AngularVelocityPhys,
-            DrumFrame.SpinGravity(d.AngularVelocityPhys.Length(), radius), stands);
+            DrumFrame.SpinGravity(d.AngularVelocityPhys.Length(), radius), stands, double3.Zero);
         return true;
     }
 
@@ -155,7 +188,13 @@ internal static class KittenPatches
         foreach (ParkEntry entry in park.Entries.Values)
         {
             VehicleUpdateState kitten = entry.Body;
-            if (entry.IsParked || !kitten.IsKitten || !(kitten.KittenServoImpulseBudget > 0f) || !TrySee(kitten, sim, out Seen seen)) continue;
+            if (entry.IsParked || !kitten.IsKitten || !TrySee(kitten, sim, out Seen seen)) continue;
+            if (!seen.Boots.IsExactlyZero())
+            {
+                Hits.Count(ref Hits.BootsPulled);
+                sim.Simulation.Bodies[kitten.BepuHandles.Body].Velocity.Linear += (stepTime * seen.Boots).ToBepu();
+            }
+            if (!(kitten.KittenServoImpulseBudget > 0f)) continue;
             ref KittenServoPrecomp servo = ref kitten.KittenServoPrecomp;
             if (servo.LadderActive || !servo.ServoOwnsAngularRate) continue;
             Hits.Count(ref Hits.KittenServo);

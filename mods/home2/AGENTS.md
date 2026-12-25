@@ -18,6 +18,8 @@ hooks and scenarios in general: [docs/agent-maintenance.md](../../docs/agent-mai
   patch counts its calls in `Hits`, shown by `home2.state`.
 - No patch may let an exception into the solver: catch, count with `Hits.Fault`, go on with the game's own behaviour.
   Every scenario ends with `faults` 0.
+- Accidents to craft and kittens in the drum are part of the fun: add no protections against them and no tests that they stay safe.
+  The maximum spin and the red warning in the window stay.
 
 ## Which docs to update for which change
 
@@ -26,6 +28,7 @@ hooks and scenarios in general: [docs/agent-maintenance.md](../../docs/agent-mai
 | A patch, typed game call, content id or lifecycle hook | its row in [docs/upgrade-ksa/mods/home2.md](../../docs/upgrade-ksa/mods/home2.md) |
 | Parking, free flight, walking, spin, docking, balls, pop-up | [docs/physics.md](docs/physics.md) and the checks in `tests/Home2.Math.Tests` |
 | The window | [docs/window.md](docs/window.md), `home2.window` and the `window` scenario |
+| The searchlights | [docs/searchlights.md](docs/searchlights.md) and `SpotlightChecks.cs` |
 | Model, textures, dimensions | [docs/art.md](docs/art.md) |
 | A feature | its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |
 | A fault found or left open | [docs/known-issues.md](docs/known-issues.md) |

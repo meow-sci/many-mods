@@ -24,11 +24,21 @@ internal sealed class ParkEntry(VehicleUpdateState body)
     /// <summary>The drum vehicle's mass then. Another mass means another centre, and the offset no longer holds.</summary>
     public float DrumMass;
 
+    /// <summary>The drum's centre from its craft's centre of mass, and how many parts that craft had: what the offset was measured with.</summary>
+    public double3 DrumCentre;
+    public int DrumParts;
+
+    /// <summary>A sled on its way: put where its path says, whatever touches it.</summary>
+    public bool IsHeld;
+
     /// <summary>For throwing out entries of bodies that left the bubble.</summary>
     public long Tick;
 
     /// <summary>Of this sub-step, against the drum's material: rest energy and speed.</summary>
     public double Energy, Slip;
+
+    /// <summary>Its centre of mass in the drum's frame, of the last step.</summary>
+    public Vec3 InDrum;
 
     public bool IsParked => Rest.Phase == ParkPhase.Parked;
 }
@@ -43,6 +53,9 @@ internal sealed class BubblePark
     public readonly List<VehicleUpdateState> Leaving = [];
     public long Tick;
     public int UnparkSeen;
+
+    /// <summary>The time that the bodies' states are of, s.</summary>
+    public double Now;
 }
 
 /// <summary>What the worker last knew about a body, for the main thread.</summary>

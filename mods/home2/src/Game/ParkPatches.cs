@@ -60,6 +60,7 @@ internal static class ParkPatches
         catch (Exception ex) { Hits.Fault(ex); }
     }
 
+
     private static void Tick(PhysicsBubble bubble, double time)
     {
         List<VehicleUpdateState> states = StatesOf(bubble);
@@ -86,9 +87,12 @@ internal static class ParkPatches
         park.Drum = drum;
         park.Info = info;
         park.Tick++;
+        park.Now = time;
         park.Parked.Clear();
+        MakeUnit(drum);
         BalanceControl.Tick(drum, info!, park);
         SpinControl.Tick(drum, info!, time);
+        AttitudeControl.Tick(drum, info!, time);
         PopUps.Apply(states, park, drum, info!, time);
 
         int unparkAll = ParkRegistry.UnparkAllCount;
@@ -101,7 +105,8 @@ internal static class ParkPatches
             if (body == drum) continue;
             if (!park.Entries.TryGetValue(body, out ParkEntry? entry)) park.Entries.Add(body, entry = new ParkEntry(body));
             entry.Tick = park.Tick;
-            Measure(entry, drum);
+            Rebase(entry, drum, info!);
+            Measure(entry, drum, info!);
         }
         foreach (VehicleUpdateState body in states)
         {
@@ -109,19 +114,28 @@ internal static class ParkPatches
             ParkEntry entry = park.Entries[body];
             bool letGo = ParkRegistry.TakeUnpark(body.ReadOnlyVehicle) || letAllGo;
             double energy = entry.Energy;
+            ElevatorControl.Carry(body, info!, time, bubble.SimStep.NextTime.Seconds());
+            if (SledControl.HeldBy(body) is { } held)
+            {
+                RestState was = entry.Rest;
+                entry.IsHeld = true;
+                if (!entry.IsParked) entry.Rest = new RestState(ParkPhase.Parked, time, ParkReason.None);
+                Freeze(entry, drum, info!);
+                SledControl.Place(entry, held, info!, time);
+                Carry(entry, bubble, park, drum);
+                ParkRegistry.Publish(body, was, entry.Rest, energy);
+                continue;
+            }
+            entry.IsHeld = false;
             ParkReason block = Block(entry, drum, info!, dims, letGo);
+            if (block == ParkReason.None && ElevatorControl.IsInTheWay(info!, dims, entry.InDrum, body.GetReadOnlyProps().BoundingSphereRadiusBody, time, bubble.SimStep.NextTime.Seconds()))
+                block = ParkReason.Elevator;
             if (block == ParkReason.None && IsThreatened(park, entry, settings)) block = ParkReason.Threat;
             RestState before = entry.Rest;
             entry.Rest = RestTest.Advance(before, new RestFacts(time, energy, drumOnRails, block), settings);
             if (before.Phase == ParkPhase.Parked && !entry.IsParked) Unpark(entry, drum, entry.Rest.Reason != ParkReason.DrumMassChanged);
-            else if (before.Phase != ParkPhase.Parked && entry.IsParked) Park(entry, drum);
-            if (entry.IsParked)
-            {
-                // The game's rails decision has just run for the body alone; it rides with the drum.
-                body.GetNewProps().Situation = drum.GetReadOnlyProps().Situation;
-                if (AnalyticWrite.ExpiresBefore(body, bubble.SimStep.NextTime)) AnalyticWrite.HoldPlan(body);
-                park.Parked.Add(entry);
-            }
+            else if (before.Phase != ParkPhase.Parked && entry.IsParked) Park(entry, drum, info!);
+            if (entry.IsParked) Carry(entry, bubble, park, drum);
             ParkRegistry.Publish(body, before, entry.Rest, energy);
         }
 
@@ -137,7 +151,46 @@ internal static class ParkPatches
         park.Leaving.Clear();
     }
 
-    private static void Measure(ParkEntry entry, VehicleUpdateState drum)
+    /// <summary>
+    /// A step with contacts leaves the attitude rounded to floats, a ten-millionth off length 1. On rails the game turns the rates into space
+    /// and back by it at every step, which tilts them by that much each time and always the same way: a wobble of centimetres builds up.
+    /// </summary>
+    private static void MakeUnit(VehicleUpdateState drum)
+    {
+        ref KinematicStates state = ref drum.Kinematic;
+        double off = state.Body2Phys.LengthSquared() - 1.0;
+        if (Math.Abs(off) < 1e-14) return;
+        state.Body2Phys = state.Body2Phys.NormalizedOrZero();
+        Hits.Count(ref Hits.AttitudeMended);
+    }
+
+    private static void Carry(ParkEntry entry, PhysicsBubble bubble, BubblePark park, VehicleUpdateState drum)
+    {
+        // The game's rails decision has just run for the body alone; it rides with the drum.
+        entry.Body.GetNewProps().Situation = drum.GetReadOnlyProps().Situation;
+        if (AnalyticWrite.ExpiresBefore(entry.Body, bubble.SimStep.NextTime)) AnalyticWrite.HoldPlan(entry.Body);
+        park.Parked.Add(entry);
+    }
+
+    /// <summary>
+    /// Something docked to the drum or left it, a sled perhaps: its centre of mass is somewhere else, the drum itself is not, and a parked body
+    /// keeps its place in it.
+    /// </summary>
+    private static void Rebase(ParkEntry entry, VehicleUpdateState drum, DrumInfo info)
+    {
+        if (!entry.IsParked || entry.DrumParts == info.PartCount) return;
+        entry.Offset += info.CentreBody - entry.DrumCentre;
+        Freeze(entry, drum, info);
+    }
+
+    private static void Freeze(ParkEntry entry, VehicleUpdateState drum, DrumInfo info)
+    {
+        entry.DrumMass = drum.GetReadOnlyProps().TotalMass;
+        entry.DrumCentre = info.CentreBody;
+        entry.DrumParts = info.PartCount;
+    }
+
+    private static void Measure(ParkEntry entry, VehicleUpdateState drum, DrumInfo info)
     {
         ref KinematicStates b = ref entry.Body.Kinematic;
         ref KinematicStates d = ref drum.Kinematic;
@@ -145,6 +198,7 @@ internal static class ParkPatches
         Vec3 omega = d.AngularVelocityPhys.ToVec3();
         entry.Energy = RestTest.Energy(from, speed, omega, b.AngularVelocityPhys.ToVec3(), entry.Arm);
         entry.Slip = RestTest.Slip(from, speed, omega).Length;
+        entry.InDrum = (from.ToDouble3().Transform(d.Body2Phys.Inverse()) - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
     }
 
     /// <summary>Whether a body on the move comes close to this one. All entries are measured.</summary>
@@ -177,12 +231,12 @@ internal static class ParkPatches
         return (body.Kinematic.PositionPhys - centre).Length() > dims.BoundingRadiusM ? ParkReason.Outside : ParkReason.None;
     }
 
-    private static void Park(ParkEntry entry, VehicleUpdateState drum)
+    private static void Park(ParkEntry entry, VehicleUpdateState drum, DrumInfo info)
     {
         ref KinematicStates b = ref entry.Body.Kinematic;
         ref KinematicStates d = ref drum.Kinematic;
         LadderPark.FreezeOffset(b.PositionPhys, b.Body2Phys, d.PositionPhys, d.Body2Phys, out entry.Offset, out entry.Body2Drum);
-        entry.DrumMass = drum.GetReadOnlyProps().TotalMass;
+        Freeze(entry, drum, info);
     }
 
     /// <summary>Lets a parked body go at once, moving with the wall, for something that is about to push it.</summary>
@@ -321,12 +375,14 @@ internal static class ParkPatches
 
     // ---- P3: before the contact solver looks and steps ----------------------------------------------
 
-    private static void BeforeDetectCollisions(ConstraintSim __instance)
+    private static void BeforeDetectCollisions(ConstraintSim __instance, double dt)
     {
         Hits.Count(ref Hits.DetectCollisions);
         try
         {
-            if (ParkOf(__instance) is { Parked.Count: > 0, Drum: { } drum } park) SuppressContacts(park, drum);
+            if (ParkOf(__instance) is not { Drum: { } drum } park) return;
+            if (park.Info is { } info && Mod.Dims is { } dims) CabinBodies.Place(__instance, park, drum, info, dims, park.Now, dt);
+            if (park.Parked.Count > 0) SuppressContacts(park, drum);
         }
         catch (Exception ex) { Hits.Fault(ex); }
     }
@@ -337,8 +393,17 @@ internal static class ParkPatches
         try
         {
             if (ParkOf(__instance) is not { Drum: { } drum } park) return;
+            if (park.Info is { } info && Mod.Dims is { } dims)
+            {
+                park.Now = simStep.PreviousTime.Seconds();
+                foreach (ParkEntry entry in park.Entries.Values)
+                    if (!entry.IsParked) Measure(entry, drum, info);
+                CabinBodies.Place(__instance, park, drum, info, dims, park.Now, simStep.DeltaTime);
+            }
             KittenPatches.BeforeSimulate(__instance, park, drum, simStep.DeltaTime);
             BallRolling.BeforeSimulate(__instance, park, drum, simStep.DeltaTime);
+            // What the kittens are told after the step is of its end.
+            park.Now = simStep.NextTime.Seconds();
             if (park.Parked.Count == 0) return;
             // Without a wall to push it a parked body flies straight on between two steps: put it back before each.
             BodyReference host = __instance.Simulation.Bodies[drum.BepuHandles.Body];
@@ -381,6 +446,7 @@ internal static class ParkPatches
             for (int i = park.Parked.Count - 1; i >= 0; i--)
             {
                 ParkEntry parked = park.Parked[i];
+                if (parked.IsHeld) continue;
                 double gap = (Double3Ex.FromBepu(sim.Simulation.Bodies[parked.Body.BepuHandles.Body].Pose.Position) - position).Length()
                              - Radii(mover, parked);
                 if (!RestTest.Threatens(gap, energy, slip, settings)) continue;

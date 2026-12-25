@@ -69,8 +69,7 @@ internal static class PathLines
         if (record.EndedAt is { } ended && Universe.GetElapsedSeconds() > ended + KeepSeconds) return;
         Camera camera = viewport.GetCamera();
         if (camera.GetPositionEgo(record.Drum).Length() > FarM) return;
-        double4x4 asmb2Ego = record.Drum.GetMatrixAsmb2Ego(camera);
-        double4x4 drum2Ego = double4x4.CreateFromQuaternion(info.Drum2Body) * double4x4.CreateTranslation(info.Part.PositionVehicleAsmb) * asmb2Ego;
+        double4x4 drum2Ego = info.ToEgo(record.Drum, camera);
 
         List<FlightSample> flown = record.Samples;
         int step = Math.Max((flown.Count + MostPoints - 1) / MostPoints, 1);

@@ -1,0 +1,7 @@
+<Assets>
+  <!-- The searchlights' beams (src/Game/SpotlightBeams.cs): the lit air, and the specks of dust in it. -->
+  <Shader Id="Home2_Beam_Vert" Path="Shaders/Beam.vert" />
+  <Shader Id="Home2_Beam_Frag" Path="Shaders/Beam.frag" />
+  <Shader Id="Home2_Mote_Vert" Path="Shaders/Mote.vert" />
+  <Shader Id="Home2_Mote_Frag" Path="Shaders/Mote.frag" />
+</Assets>

@@ -2,37 +2,205 @@
   "name": "balance-dock",
   "description": "The counterweights take in a ship that docks at the outer port, and its going. Needs a drum that does not wobble: launch the game afresh. About 40 seconds.",
   "steps": [
-    {"call": "time.set", "params": {"speed": 1}},
-    {"call": "ui.set", "params": {"visible": false}},
-    {"call": "bridge.pacing", "params": {"fps": 60, "idleFps": 0}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow", "value": false}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost", "value": false}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow", "value": false}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition", "value": false}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation", "value": false}},
-    {"call": "home2.launch", "save": "launch"},
-    {"call": "home2.park", "params": {"enabled": true, "freeFlight": true, "walking": true}},
-    {"call": "time.advance", "params": {"seconds": 2}, "timeoutMs": 120000},
-    {"log": "a ship docked at the outer port"},
-    {"call": "home2.approach", "params": {"design": "home2-visitor", "port": "outer", "distance": 5, "speed": 0.5}, "save": "ship"},
-    {"call": "time.advance", "params": {"seconds": 16, "speed": 5}, "timeoutMs": 120000},
-    {"call": "home2.state", "save": "d0"},
-    {"expect": {"path": "d0.drums[0].docked", "equals": 1}},
-    {"call": "time.advance", "params": {"seconds": 60, "speed": 10}, "timeoutMs": 120000},
-    {"call": "home2.balance", "save": "d1"},
-    {"expect": {"path": "d1.attachedKg", "min": 2000}},
-    {"expect": {"path": "d1.now.offsetM", "max": 0.001}},
-    {"expect": {"path": "d1.now.alongM", "min": -0.001, "max": 0.001}},
-    {"log": "d1: load ${d1.testKg} kg, centre off ${d1.now.offsetM} m (at rest ${d1.rest.offsetM}), tilt ${d1.now.tiltM} m, along ${d1.now.alongM} m; hub a ${d1.weights.hub-a.at}, hub b ${d1.weights.hub-b.at}, open ${d1.weights.open-1.at} ${d1.weights.open-2.at} ${d1.weights.open-3.at} ${d1.weights.open-4.at}, along ${d1.weights.trim-1.at} ${d1.weights.trim-2.at} ${d1.weights.trim-3.at} ${d1.weights.trim-4.at}"},
-    {"log": "attached ${d1.attachedKg} kg"},
-    {"call": "home2.undock", "params": {"port": "outer"}},
-    {"call": "time.advance", "params": {"seconds": 30, "speed": 5}, "timeoutMs": 120000},
-    {"call": "home2.balance", "save": "d2"},
-    {"expect": {"path": "d2.attachedKg", "max": 1000}},
-    {"expect": {"path": "d2.now.offsetM", "max": 0.001}},
-    {"call": "home2.state", "save": "end"},
-    {"expect": {"path": "end.startupError", "equals": null}},
-    {"expect": {"path": "end.patches.massWritten", "min": 2}},
-    {"expect": {"path": "end.faults", "equals": 0}}
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "save": "launch"
+    },
+    {
+      "call": "home2.sled",
+      "params": {
+        "to": "hub"
+      },
+      "save": "sled"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "log": "a ship docked at the outer port"
+    },
+    {
+      "call": "home2.approach",
+      "params": {
+        "design": "home2-visitor",
+        "sled": "${sled.id}",
+        "distance": 5,
+        "speed": 0.5
+      },
+      "save": "ship"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 16,
+        "speed": 5
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "home2.state",
+      "save": "d0"
+    },
+    {
+      "expect": {
+        "path": "d0.drums[0].docked",
+        "equals": 1
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 60,
+        "speed": 10
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "home2.balance",
+      "save": "d1"
+    },
+    {
+      "expect": {
+        "path": "d1.attachedKg",
+        "min": 2000
+      }
+    },
+    {
+      "expect": {
+        "path": "d1.now.offsetM",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "d1.now.alongM",
+        "min": -0.001,
+        "max": 0.001
+      }
+    },
+    {
+      "log": "d1: load ${d1.testKg} kg, centre off ${d1.now.offsetM} m (at rest ${d1.rest.offsetM}), tilt ${d1.now.tiltM} m, along ${d1.now.alongM} m; weights a ${d1.weights.a-1.at} ${d1.weights.a-2.at} ${d1.weights.a-3.at} ${d1.weights.a-4.at}, b ${d1.weights.b-1.at} ${d1.weights.b-2.at} ${d1.weights.b-3.at} ${d1.weights.b-4.at}"
+    },
+    {
+      "log": "attached ${d1.attachedKg} kg"
+    },
+    {
+      "call": "home2.undock",
+      "params": {
+        "sled": "${sled.id}"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 30,
+        "speed": 5
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "home2.balance",
+      "save": "d2"
+    },
+    {
+      "expect": {
+        "path": "d2.attachedKg",
+        "max": 9000
+      }
+    },
+    {
+      "expect": {
+        "path": "d2.now.offsetM",
+        "max": 0.001
+      }
+    },
+    {
+      "call": "home2.state",
+      "save": "end"
+    },
+    {
+      "expect": {
+        "path": "end.startupError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "end.patches.massWritten",
+        "min": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "end.faults",
+        "equals": 0
+      }
+    }
   ]
 }

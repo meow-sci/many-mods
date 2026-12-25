@@ -7,7 +7,7 @@ internal readonly record struct Cylindrical(double X, double Radius, double Angl
 
 /// <summary>Where a body is put: its centre and the three directions it lines up with, all in the drum's frame.</summary>
 /// <param name="Up">Towards the spin axis: what a body standing there calls up.</param>
-/// <param name="Axial">Along the drum, towards the open end.</param>
+/// <param name="Axial">Along the drum, towards end B.</param>
 /// <param name="Spinward">The way the floor moves.</param>
 internal readonly record struct AnchorPose(Vec3 Position, Vec3 Up, Vec3 Axial, Vec3 Spinward);
 
@@ -33,7 +33,7 @@ internal static class DrumFrame
             Vec3.Cross(new Vec3(1, 0, 0), outward));
     }
 
-    /// <summary>The same place for a body turned about its up axis: at 90 degrees what looked with the spin looks at the open end.</summary>
+    /// <summary>The same place for a body turned about its up axis: at 90 degrees what looked with the spin looks at end B.</summary>
     public static AnchorPose Turned(in AnchorPose anchor, double headingDeg)
     {
         double heading = headingDeg * Math.PI / 180.0;
@@ -42,7 +42,7 @@ internal static class DrumFrame
 
     /// <summary>
     /// The directions of a body's +X, +Y and +Z in the drum's frame when its <paramref name="bodyUp"/> axis points at the
-    /// spin axis and the axis after it (X, Y, Z, X...) along the drum to the open end. A kitten, up along -Z, looks along its
+    /// spin axis and the axis after it (X, Y, Z, X...) along the drum to end B. A kitten, up along -Z, looks along its
     /// +X that way.
     /// </summary>
     public static (Vec3 X, Vec3 Y, Vec3 Z) Stand(in AnchorPose anchor, Vec3 bodyUp)

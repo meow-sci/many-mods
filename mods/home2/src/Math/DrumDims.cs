@@ -42,19 +42,46 @@ internal sealed record DrumDims
     public required int SpokeCount { get; init; }
     public required double SpokePhaseDeg { get; init; }
     public required double SpokeWidthM { get; init; }
-    public required double SpokeSlabMinX { get; init; }
-    public required double SpokeSlabMaxX { get; init; }
+    /// <summary>The spokes' and hubs' outer faces: the decks that the docking sleds run on.</summary>
+    public required double SpokeOuterX { get; init; }
+    /// <summary>And their inner faces, where the spine begins.</summary>
+    public required double SpokeInnerX { get; init; }
     public required double HubRadiusM { get; init; }
-    public required double PortInnerMountX { get; init; }
+    public required double TurntableRadiusM { get; init; }
+    public required double SpineRadiusM { get; init; }
+    /// <summary>As far as anything on the spine stands out from the axis.</summary>
+    public required double SpineReachM { get; init; }
     public required double NominalRpm { get; init; }
+    /// <summary>The fastest kittens still walk and run at without falling over, 6 g at the floor (docs/physics.md).</summary>
+    public const double WalkingRpm = 5.0;
+
+    /// <summary>
+    /// The fastest that can be asked for, either way round. Over some 8 rpm things sink through the floor: the game's contacts push
+    /// two bodies apart by 1.5 m/s at most.
+    /// </summary>
+    public required double MaxRpm { get; init; }
     public required double MassKg { get; init; }
-    /// <summary>Of the drum without its counterweights: beside the middle, so that with them at rest and both ports on all is centred.</summary>
+    /// <summary>Of the drum without its counterweights.</summary>
     public required double MassCentreX { get; init; }
     public required double IxxPerKg { get; init; }
     public required double IyyPerKg { get; init; }
     public required double IzzPerKg { get; init; }
     public required double BoundingRadiusM { get; init; }
     public required WeightSystem Counterweights { get; init; }
+    public required SledSystem Sleds { get; init; }
+    public required SpotlightRow Spotlights { get; init; }
+    public required SunStrip SunStrip { get; init; }
+    public required EndBeams EndBeams { get; init; }
+    public required ElevatorSystem Elevators { get; init; }
+
+    public required RoadLightRows RoadLights { get; init; }
+    public required TubeLightRow TubeLights { get; init; }
+
+    /// <summary>How many lights in the roads can be lit at a time: two for a pair.</summary>
+    public required int LitRoadLights { get; init; }
+
+    /// <summary>The safety lights are switched in this many slices round the drum.</summary>
+    public required int SafetySlices { get; init; }
 
     private ProfileRect[]? _profile;
 
@@ -66,7 +93,7 @@ internal sealed record DrumDims
         return hull;
     }
 
-    /// <summary>The solid as a body of revolution: shell, spoke slab, hub with its ports, lip, and the counterweights' columns and tubes.</summary>
+    /// <summary>The solid as a body of revolution: shell, and at both ends lip, spokes, hub and the weights on their cables; the spine; the tubes.</summary>
     public ProfileRect[] Profile => _profile ??= BuildProfile();
 
     public static double RpmToOmega(double rpm) => rpm * Math.PI / 30.0;
@@ -87,18 +114,64 @@ internal sealed record DrumDims
         var solid = new List<ProfileRect>
         {
             new ProfileRect(-half, half, FloorRadiusM, outerCorner),
-            new ProfileRect(SpokeSlabMinX, SpokeSlabMaxX, 0.0, FloorRadiusM),
-            new ProfileRect(SpokeSlabMinX - PortReachM, SpokeSlabMaxX + PortReachM, 0.0, HubRadiusM),
-            new ProfileRect(half - LipThicknessM, half, FloorRadiusM - LipHeightM, FloorRadiusM),
-            new ProfileRect(SpokeSlabMaxX, PortInnerMountX + PortReachM, 0.0, w.ColumnWidthM),
+            new ProfileRect(-SpokeInnerX, SpokeInnerX, 0.0, SpineReachM),
             new ProfileRect(w.Cover.MinX, w.Cover.MaxX, FloorRadiusM - w.Cover.RoofHeightM, FloorRadiusM),
         };
-        foreach (WeightRod rod in w.Rods)
+        foreach (int side in new[] { -1, 1 })
         {
-            if (rod.IsAlongAxis) continue;
-            solid.Add(new ProfileRect(rod.X - w.ColumnWidthM / 2.0, rod.X + w.ColumnWidthM / 2.0, Math.Max(rod.MinM - rod.SizeM[1], 0.0), FloorRadiusM));
-            solid.Add(new ProfileRect(rod.X - w.ColumnFootWidthM / 2.0, rod.X + w.ColumnFootWidthM / 2.0, FloorRadiusM - w.ColumnFootHeightM, FloorRadiusM));
+            // A sled with its port stands on the hub's and the spokes' outer face.
+            solid.Add(Ring(side, SpokeInnerX, SpokeOuterX + PortReachM, 0.0, FloorRadiusM));
+            solid.Add(Ring(side, half - LipThicknessM, half, FloorRadiusM - LipHeightM, FloorRadiusM));
+            solid.Add(Ring(side, half, half + EndBeams.ReachM, EndBeams.RadiusM - EndBeams.SizeM / 2.0, outerCorner));
         }
+        foreach (WeightRod rod in w.Rods)
+            if (!rod.IsAlongAxis) solid.Add(new ProfileRect(rod.X - rod.SizeM[0] / 2.0, rod.X + rod.SizeM[0] / 2.0, 0.0, FloorRadiusM));
         return solid.Distinct().ToArray();
     }
+
+    private static ProfileRect Ring(int side, double from, double to, double minR, double maxR)
+        => side > 0 ? new ProfileRect(from, to, minR, maxR) : new ProfileRect(-to, -from, minR, maxR);
+}
+
+/// <summary>The searchlights' stations along the spine, two heads each.</summary>
+/// <param name="LampRadiusM">From the axis to a lamp.</param>
+internal sealed record SpotlightRow(double FirstM, double LastM, double SpacingM, double LampRadiusM);
+
+/// <summary>The light bar: slices round the spine, each from hub to hub, which lie over each other where less is lit.</summary>
+internal sealed record SunStrip(int Slices, double SliceDeg, double RadiusM)
+{
+    /// <summary>From noon to the middle of a slice, so that together they light this much of the circle; it takes at least one.</summary>
+    public double SliceAt(int slice, double litDeg) => litDeg <= SliceDeg ? 0.0 : (litDeg - SliceDeg) * (slice / (Slices - 1.0) - 0.5);
+}
+
+/// <summary>The beams that stand out from the rim at both ends, one over the end of each spoke, with a lamp on both sides that shines at the hub.</summary>
+/// <param name="ReachM">Out from the end.</param>
+/// <param name="RadiusM">From the axis to their middle.</param>
+/// <param name="LampOutM">A lamp's place out from the end, and <paramref name="LampAsideM"/> from the beam's middle.</param>
+/// <param name="ShadeM">How far the shade round a lamp stands out along its beam, and <paramref name="ShadeHalfM"/> half its width inside.</param>
+internal sealed record EndBeams(double ReachM, double SizeM, double RadiusM, double LampOutM, double LampAsideM, double ShadeM, double ShadeHalfM);
+
+/// <summary>The elevators at each end, one on each side of every spoke.</summary>
+/// <param name="NearM">From the spoke's middle to a cabin's near side, along the floor, and <paramref name="FarM"/> to its far side.</param>
+/// <param name="InnerX">Of the sunk part of the hub, which a cabin's wall towards the drum's middle passes with <paramref name="GapM"/> between.</param>
+/// <param name="DepthM">From that wall to the one on the side of the end, outside. The cabin is at the middle of the spoke's side.</param>
+/// <param name="WallM">How thick a cabin's floor, roof and walls are.</param>
+/// <param name="TopRadiusM">Of the cabin's floor when it is at the hub, underneath, and <paramref name="RestRadiusM"/> when it is down in the
+/// drum: just over the highest edge of the floor's facets under it.</param>
+/// <param name="SillM">How far a sloped plate reaches out from the floor at the open side, for kittens to walk up; at its end its top is <paramref name="SillEndM"/> over
+/// the underside of the floor.</param>
+/// <param name="DeckRadiusM">Of the round middle of the hub, which is as high as the spokes; between the spokes ramps lead up to it from
+/// <paramref name="RampFootM"/>.</param>
+/// <param name="LadderRadiusM">Of the ladders at the hub, up the spokes' sides from the sunk part.</param>
+internal sealed record ElevatorSystem(double SpeedMps, double NearM, double FarM, double InnerX, double DepthM, double HeightM, double GapM, double WallM, double SillM, double SillEndM, double SillThickM,
+    double TopRadiusM, double RestRadiusM, double DeckRadiusM, double RampFootM, double RampWidthM, double LadderRadiusM)
+{
+    /// <summary>Of a cabin's wall towards the drum's middle, outside.</summary>
+    public double CabinX => InnerX + GapM;
+
+    /// <summary>From the spoke's middle to a cabin's.</summary>
+    public double MiddleM => (NearM + FarM) / 2.0;
+
+    /// <summary>Across a cabin, from the spoke's side to its open side.</summary>
+    public double WidthM => FarM - NearM;
 }

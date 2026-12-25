@@ -11,6 +11,7 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsKsaMod>true</IsKsaMod>
     <ModId>home2</ModId>
     <UseStarMapApi>true</UseStarMapApi>
@@ -23,18 +24,28 @@
     <Compile Include="src/**/*.cs" />
     <ModContent Include="assets/Home2.xml" />
     <ModContent Include="assets/Home2Balls.xml" />
+    <ModContent Include="assets/Home2Shaders.xml" />
+    <ModContent Include="assets/Shaders/**/*" ModPath="Shaders/%(RecursiveDir)%(Filename)%(Extension)" />
     <!-- One dimensions file for the asset tools and the code. -->
     <ModContent Include="assets/home2-dims.json" ModPath="home2-dims.json" />
     <ModContent Include="assets/home2-spawn.json" ModPath="home2-spawn.json" />
     <ModContent Include="assets/Meshes/Home2.glb" ModPath="Meshes/Home2.glb" />
-    <ModContent Include="assets/Meshes/Home2_Collision.glb" ModPath="Meshes/Home2_Collision.glb" />
     <ModContent Include="assets/Meshes/Home2Balls.glb" ModPath="Meshes/Home2Balls.glb" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
     <!-- The drum the mod launches is the very one the game tests fly (tools/gen_drum.py). -->
     <ModContent Include="tests/game/vehicles/home2-drum/vehicle.xml" ModPath="Vehicles/home2-drum.xml" />
+    <!-- A design for each sled's name (tools/gen_drum.py). -->
+    <ModContent Include="tests/game/vehicles/home2-sled-1a/vehicle.xml" ModPath="Vehicles/home2-sled-1a.xml" />
+    <ModContent Include="tests/game/vehicles/home2-sled-2a/vehicle.xml" ModPath="Vehicles/home2-sled-2a.xml" />
+    <ModContent Include="tests/game/vehicles/home2-sled-3a/vehicle.xml" ModPath="Vehicles/home2-sled-3a.xml" />
+    <ModContent Include="tests/game/vehicles/home2-sled-4a/vehicle.xml" ModPath="Vehicles/home2-sled-4a.xml" />
+    <ModContent Include="tests/game/vehicles/home2-sled-1b/vehicle.xml" ModPath="Vehicles/home2-sled-1b.xml" />
+    <ModContent Include="tests/game/vehicles/home2-sled-2b/vehicle.xml" ModPath="Vehicles/home2-sled-2b.xml" />
+    <ModContent Include="tests/game/vehicles/home2-sled-3b/vehicle.xml" ModPath="Vehicles/home2-sled-3b.xml" />
+    <ModContent Include="tests/game/vehicles/home2-sled-4b/vehicle.xml" ModPath="Vehicles/home2-sled-4b.xml" />
     <!-- A crewed ship of stock parts with thrusters and a docking port, to fly to the drum. -->
     <ModContent Include="tests/game/vehicles/home2-visitor/vehicle.xml" ModPath="Vehicles/home2-visitor.xml" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Glfw;Brutal.Memory;Brutal.Strings;Brutal.Render.Common;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />
   </ItemGroup>
   <!-- The window's console style, shared as source (docs/shared-code.md). -->
   <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />

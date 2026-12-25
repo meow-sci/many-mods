@@ -9,7 +9,7 @@ namespace Home2.Tests;
 internal static class Program
 {
     private const double Deg = Math.PI / 180.0;
-    private static readonly DrumDims Dims = DrumDims.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-dims.json")));
+    internal static readonly DrumDims Dims = DrumDims.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "home2-dims.json")));
     private static readonly double Omega = DrumDims.RpmToOmega(Dims.NominalRpm);
 
     private static readonly (string Name, Action Run)[] Checks =
@@ -37,12 +37,15 @@ internal static class Program
         ("a flying kitten's view keeps the floor's up to near the axis and loses it evenly", ViewShares),
         ("the servo's aim is ahead by what makes it turn at the drum's rate", ServoAims),
         ("a direction carried for a while turns with the drum", Carries),
+        ("the editor's room is the game's for a small craft and holds a large one, its camera and its lamps", EditorRooms),
         ("the shipped spawn list has the planned places and reads its fields", Spawns),
         ("a spawn list with a mistake says which", BadSpawns),
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
         .. ToyChecks.All,
-        .. TurnChecks.All,
-        .. BalanceChecks.All,
+        .. SledChecks.All, .. SledPlanChecks.All, .. ElevatorChecks.All, .. DiscoChecks.All, .. DayChecks.All, .. TurnChecks.All,
+        .. BalanceChecks.All, .. AxisChecks.All,
+        .. CameraChecks.All,
+        .. SpotlightChecks.All, .. FloorLightChecks.All,
         ("a spin change comes at once or evenly over its time, and ends on the target", SpinPlans),
         ("a rate the game rounded in a save is told from any other, and the one meant comes back", SavedRates),
     ];
@@ -68,6 +71,21 @@ internal static class Program
     }
 
     // ---- drum frame ---------------------------------------------------------------------------------
+
+    private static void EditorRooms()
+    {
+        foreach (double reach in (double[])[0.0, 2.0, 100.0, double.NaN, double.PositiveInfinity])
+            True(EditorSpace.For(reach).IsGame);
+        foreach (double reach in (double[])[101.0, 476.0])
+        {
+            EditorSpace room = EditorSpace.For(reach);
+            True(room.OrbitM + room.PanM < room.RoomM);
+            True(EditorSpace.StandOff * reach < room.OrbitM);
+            True(room.WallLampM > reach && room.LampM > reach);
+            double wall = room.RoomM - room.WallLampM;
+            True(1.0 / (wall * wall) > EditorSpace.DarkBelow);
+        }
+    }
 
     private static void RoundTrip()
     {
@@ -229,28 +247,25 @@ internal static class Program
 
     // ---- wall distance ------------------------------------------------------------------------------
 
-    /// <summary>The open end, and the inner face of the spokes; the outer one is at -End.</summary>
-    private static readonly double End = Dims.LengthM / 2, Spokes = Dims.SpokeSlabMaxX, Port = Dims.PortInnerMountX;
+    /// <summary>The drum's end, the spokes' inner face, and where the weights on their cables begin.</summary>
+    private static readonly double End = Dims.LengthM / 2, Spokes = Dims.SpokeInnerX, Weights = 319;
 
-    /// <summary>Radius of the tubes' roofs, and of the free way in between the columns at the open end.</summary>
-    private static readonly double Tubes = Dims.FloorRadiusM - Dims.Counterweights.Cover.RoofHeightM, Mouth = 53 - 5.03;
+    /// <summary>Radius of the tubes' roofs.</summary>
+    private static readonly double Tubes = Dims.FloorRadiusM - Dims.Counterweights.Cover.RoofHeightM;
 
     private static void Distances()
     {
-        Near(WallDistance.FromSphere(Dims, new Vec3(0, 0, 0), 1), Math.Min(Tubes, -Port - 1) - 1);
-        Near(WallDistance.FromSphere(Dims, new Vec3(60, 0, 0), 1), Math.Min(Tubes, 59 - Port) - 1);
+        double spine = Dims.SpineReachM;
+        Near(WallDistance.FromSphere(Dims, new Vec3(0, 40, 0), 1), 39 - spine);
         Near(WallDistance.FromSphere(Dims, new Vec3(0, 220, 0), 1), Tubes - 221);
         Near(WallDistance.FromSphere(Dims, new Vec3(0, 0, -223.5), 1), -1);
-        Near(WallDistance.FromSphere(Dims, new Vec3(End - 10, 222, 0), 0), 2);
-        Near(WallDistance.FromSphere(Dims, new Vec3(End - 5, 222, 0), 0), 2);
-        Near(WallDistance.FromSphere(Dims, new Vec3(End - 2.5, 222, 0), 0), 0.5);
-        // Beside the crossing columns, and in front of the inner port.
-        Near(WallDistance.FromSphere(Dims, new Vec3(Port + 9, 100, 0), 0), 10);
-        Near(WallDistance.FromSphere(Dims, new Vec3(Port + 9, 0, 5), 0), 8);
-        Near(WallDistance.FromSphere(Dims, new Vec3(-End - 41, 0, 0), 0), 40);
-        Near(WallDistance.FromSphere(Dims, new Vec3(330, 0, 0), 0), Mouth);
+        foreach (int side in new[] { -1, 1 })
+        {
+            Near(WallDistance.FromSphere(Dims, new Vec3(side * (Weights - 9), 100, 0), 0), 9);
+            Near(WallDistance.FromSphere(Dims, new Vec3(side * 347.5, 222, 0), 0), 0.5);
+            Near(WallDistance.FromSphere(Dims, new Vec3(side * (End + 41), 0, 0), 0), End + 41 - Dims.SpokeOuterX - 1);
+        }
         True(WallDistance.FromSphere(Dims, new Vec3(0, 300, 0), 0) is > 71.9 and < 72.0);
-        Near(WallDistance.FromSphere(Dims, new Vec3(End + 60, 0, 0), 0), Math.Sqrt(76 * 76 + Mouth * Mouth));
     }
 
     /// <summary>The colliders of tools/gen_drum.py as oriented boxes (the hub, a cylinder, apart).</summary>
@@ -262,9 +277,9 @@ internal static class Program
         for (int i = 0; i < Dims.FloorFacets; i++)
             Add(0, Dims.FloorRadiusM + Dims.ShellThicknessM / 2, 2 * Math.PI * i / Dims.FloorFacets, Dims.LengthM, Dims.ShellThicknessM, 10);
         for (int i = 0; i < Dims.LipFacets; i++)
-            Add(End - 1, 222.5, 2 * Math.PI * i / Dims.LipFacets, 2, 3, 29.5);
+            foreach (int side in new[] { -1, 1 }) Add(side * (End - 1), 222.5, 2 * Math.PI * i / Dims.LipFacets, 2, 3, 29.5);
         for (int i = 0; i < Dims.SpokeCount; i++)
-            Add(-End + 6, 124.5, 2 * Math.PI * i / Dims.SpokeCount, 10, 199, 10);
+            foreach (int side in new[] { -1, 1 }) Add(side * 339, 124.5, Dims.SpokePhaseDeg * Deg + 2 * Math.PI * i / Dims.SpokeCount, 12, 199, 12);
         WeightSystem w = Dims.Counterweights;
         foreach (WeightRod rod in w.Rods)
         {
@@ -274,11 +289,7 @@ internal static class Program
                 Add((w.Cover.MinX + w.Cover.MaxX) / 2, 223.5, rod.AngleDeg * Deg, w.Cover.MaxX - w.Cover.MinX, 1, 2 * w.Cover.RoofHalfWidthM);
                 continue;
             }
-            double inner = rod.MinM < 0 ? -224 : rod.MinM - 3;
-            Add(rod.X, (inner + 224) / 2, rod.AngleDeg * Deg, w.ColumnWidthM, 224 - inner, w.ColumnWidthM);
-            // Round the feet: a box as wide as the foot at the wall.
-            Add(rod.X, 221, rod.AngleDeg * Deg, w.ColumnFootWidthM, 6, w.ColumnFootWidthM);
-            if (rod.MinM < 0) Add(rod.X, -221, rod.AngleDeg * Deg, w.ColumnFootWidthM, 6, w.ColumnFootWidthM);
+            Add(rod.X, (6 + 224) / 2.0, rod.AngleDeg * Deg, 2 * w.CableRadiusM, 218, 2 * w.CableRadiusM);
         }
         return boxes;
     }
@@ -293,7 +304,8 @@ internal static class Program
             double r = n % 2 == 0 ? 215 + random.NextDouble() * 20 : random.NextDouble() * 300;
             double angle = random.NextDouble() * 2 * Math.PI;
             var p = new Vec3((random.NextDouble() - 0.5) * (Dims.LengthM + 120), r * Math.Cos(angle), r * Math.Sin(angle));
-            double nearest = new ProfileRect(-End, Spokes, 0, 25).Distance(p.X, r);
+            double nearest = Math.Min(new ProfileRect(-Spokes, Spokes, 0, Dims.SpineRadiusM).Distance(p.X, r),
+                new ProfileRect(Spokes, Dims.SpokeOuterX, 0, Dims.HubRadiusM).Distance(Math.Abs(p.X), r));
             foreach (var (centre, half, turn) in boxes)
             {
                 Vec3 d = p - centre;
@@ -341,7 +353,7 @@ internal static class Program
         True(!FloorStand.IsAtFloor(Dims, new Vec3(0, 222.9, 0), 0.7));
         True(!FloorStand.IsAtFloor(Dims, new Vec3(0, 226, 0), 0.7));
         True(!FloorStand.IsAtFloor(Dims, new Vec3(End - 1, 223.4, 0), 0.7));
-        True(!FloorStand.IsAtFloor(Dims, new Vec3(-End + 6, 223.4, 0), 0.7));
+        True(!FloorStand.IsAtFloor(Dims, new Vec3(-End + 1, 223.4, 0), 0.7));
         True(!FloorStand.IsAtFloor(Dims, Vec3.Zero, 0.7));
     }
 
@@ -386,14 +398,16 @@ internal static class Program
                      "outside-open", "outside-hub" }) list.Anchor(id);
         Equal(list.Anchor("floor-mid").Radius, null);
         Equal(list.Anchor("halfway").Radius, 112.0);
-        Equal(list.Anchor("floor-spokes").X, Dims.SpokeSlabMaxX + 18);
+        Equal(list.Anchor("floor-spokes").X, -Dims.SpokeInnerX + 18);
         Equal(list.Anchor("outside-open").X, End + 60);
         True(list.Anchor("halfway").Corotate && !list.Anchor("axis-centre").Corotate);
         Equal(list.Item("kitten").Up, new Vec3(0, 0, -1));
         Equal(list.Item("probe").Up, new Vec3(1, 0, 0));
-        // Every place is clear of the walls for something of 3 m.
+        // Every place is clear of the walls for something of 3 m, or on the deck.
         foreach (SpawnAnchor a in list.Anchors)
             if (a.AheadOfKitten != null) continue;
+            else if (a.Id.StartsWith("deck-"))
+                True(FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, a.Radius!.Value, a.AngleDeg * Deg)), out double over, out _) && over is > 0.5 and < 1.5);
             else if (a.Radius is { } radius)
                 True(WallDistance.FromSphere(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, radius, a.AngleDeg * Deg)), 3) > 2);
             else True(FloorStand.IsAtFloor(Dims, new Vec3(a.X, 223.5, 0), 0.7));
@@ -438,6 +452,16 @@ internal static class Program
         True(low > air + 45e3);
         Near(Inertia.MaxRimSpeed(mu, radius, air, altitude), rim, 0.01);
         Equal(Inertia.MaxRimSpeed(mu, radius, air, 120e3), 0.0);
+        // At the most a drum may turn the height still fits to the metre.
+        double most = DrumDims.RpmToOmega(Dims.MaxRpm) * 224;
+        Near(Inertia.MaxRimSpeed(mu, radius, air, Inertia.MinSafeAltitude(mu, radius, air, most)), most, 1e-6);
+        // Round the Moon nothing is high enough for that: the best there is, and what it allows.
+        const double moonMu = 4.905e12, moon = 1.7374e6;
+        double peak = Inertia.FastestSafeRim(moonMu, moon, 0);
+        True(DrumDims.OmegaToRpm(peak / 224) is > 6 and < 8);
+        double best = Inertia.MinSafeAltitude(moonMu, moon, 0, most);
+        Near(Inertia.MaxRimSpeed(moonMu, moon, 0, best), peak, 1e-6);
+        True(Inertia.MaxRimSpeed(moonMu, moon, 0, best * 1.1) < peak && Inertia.MaxRimSpeed(moonMu, moon, 0, best * 0.9) < peak);
     }
 
     // ---- spin ---------------------------------------------------------------------------------------

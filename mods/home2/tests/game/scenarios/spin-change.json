@@ -18,7 +18,7 @@
     {"call": "home2.state", "save": "s15"},
     {"expect": {"path": "s15.drums[0].rpm", "min": 1.4999985, "max": 1.5000014999999998}},
     {"expect": {"path": "s15.drums[0].onRails", "equals": true}},
-    {"log": "alone: ${alone.fromRpm} -> ${s15.drums[0].rpm}, fastest safe ${alone.maxRpm}"},
+    {"log": "alone: ${alone.fromRpm} -> ${s15.drums[0].rpm}, fastest safe ${alone.safeRpm}"},
     {"call": "home2.spin", "params": {"rpm": 2}},
     {"call": "time.advance", "params": {"seconds": 1}, "timeoutMs": 120000},
     {"call": "home2.spawn", "params": {"what": "probe", "where": "floor-mid"}, "save": "probe"},

@@ -17,7 +17,7 @@ internal static class BalanceChecks
     public static readonly (string Name, Action Run)[] All =
     [
         ("mass sums follow the parallel axis theorem about any place", Sums),
-        ("the drum with its weights at rest and both ports on is centred and round", Centred),
+        ("the drum with its weights at rest is centred and round", Centred),
         ("weights balance a load anywhere on the floor within their limits, and stay on their rods", Balances),
         ("more than they can carry leaves the weights at their ends and still better than at rest", Saturates),
         ("nothing to balance keeps every weight at rest", Idle),
@@ -28,15 +28,7 @@ internal static class BalanceChecks
         ("a kitten stands on a tube's roof", StandsOnTube),
     ];
 
-    private static MassSum Drum()
-    {
-        // As in game: the two docking ports hang on it.
-        MassSum sum = Dims.Hull();
-        const double port = 261.3, offset = 0.3014;
-        sum.Add(port, new Vec3(-Half - offset, 0, 0));
-        sum.Add(port, new Vec3(Dims.PortInnerMountX + offset, 0, 0));
-        return sum;
-    }
+    private static MassSum Drum() => Dims.Hull();
 
     private static MassSum Loaded(double tonnes, double x, double angleDeg, double radius = 224)
     {
@@ -78,8 +70,8 @@ internal static class BalanceChecks
         var random = new Random(3);
         for (int n = 0; n < 200; n++)
         {
-            // 500 t anywhere.
-            MassSum others = Loaded(500 * random.NextDouble(), (random.NextDouble() - 0.5) * 660, random.NextDouble() * 360);
+            // 3,500 t anywhere.
+            MassSum others = Loaded(3500 * random.NextDouble(), (random.NextDouble() - 0.5) * 660, random.NextDouble() * 360);
             double[] at = Balance.Solve(Rods, others, Half);
             for (int i = 0; i < Rods.Length; i++) True(at[i] >= Rods[i].MinM && at[i] <= Rods[i].MaxM);
             Balance.Left left = Balance.Of(Rods, at, others, Half), rest = Balance.Of(Rods, Balance.AtRest(Rods), others, Half);
@@ -93,7 +85,7 @@ internal static class BalanceChecks
 
     private static void Saturates()
     {
-        MassSum others = Loaded(5000, 0, 60);
+        MassSum others = Loaded(15000, 0, 60);
         double[] at = Balance.Solve(Rods, others, Half);
         Balance.Left left = Balance.Of(Rods, at, others, Half), rest = Balance.Of(Rods, Balance.AtRest(Rods), others, Half);
         True(left.OffsetM > 0.1 && left.OffsetM < 0.7 * rest.OffsetM);

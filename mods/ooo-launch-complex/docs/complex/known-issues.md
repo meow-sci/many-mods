@@ -87,6 +87,9 @@ built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 * **`rover-editor-six` stops with 5 of 6 wheels touching after braking** (three of three runs on 2026.12.16.6121). It lands on six. One middle wheel carries
   nothing at rest; a copy without this check passed all 127 steps. No run on 2026.12.7.6067 was found, so whether it is new is not known. Next: run it with a 2026.12.7.6067
   game, then compare the wheel loads at rest.
+* **`complex-editor` stops at step 87** (`h3.parts` has no second part) on 2026.12.16.6121, three of three runs on 2026-12-24, also without that day's change to `VabRoom`: the scripted
+  press on the end of the lying tank does not attach the held tank there. The steps before it (the hall, the camera kept inside, the fixed origin) pass. Whether a hand on the mouse
+  attaches it was not checked. Next: look at the window at step 84, then at what `VehicleEditor` wants of the pointer on this build.
 * **Run `complex-walk-full` with no other game starting**: the game drops held keys when its window loses the focus (`Program.OnFocus`), and the kitten
   stops on open paving as "stuck". Seen twice on 2026-12-24, each time in another place; alone the same route arrives.
 * **No walk route is tested** through the Science Center's airlock and labs, up to the deck of engine stand 1 or into its bunker. Next: add routes to

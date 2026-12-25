@@ -19,6 +19,16 @@ status: stable
   the warp measurements.
 * **Why**: not looked into. Parked bodies do not (below 0.01 mm), so it only shows with **Park things at rest** off.
 
+# The camera on the floor
+
+* **What it looks at slides out of the picture**: push the camera far under the floor, or zoom out more than about 270 m round the drum. The game lifts the
+  camera out of the ground without turning it, on terrain too: 34 degrees off the middle at 40 m and 30 degrees under a kitten, 20 for a Gemini on the launch
+  pad at 60 m. Left as the game has it.
+* **Near an end it can still look through the lip from outside**: past the end there is no ground, so a camera low and far behind something near an end
+  leaves the drum, drops to where it was asked to be and sees the outside of the lip or the shell (the picture `capsule-from-outside`). Terrain has no walls or edges, so the game has no rule for it.
+* **It goes through** the hub, spokes, columns and their feet ([what is ignored](physics.md#the-camera-and-the-floor)), and the free camera goes through everything.
+* **Not tested**: a second viewport. Each view's camera is asked for by itself.
+
 # Rovers on the floor
 
 Scout, Surveyor and Moon Buggy stand on their wheels, drive, turn, brake, park and land from a push (`rover-*` in
@@ -44,20 +54,18 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
   as before. By the game's code its own Undock button is refused the same way, and the HOME2 window has none (`home2.undock` is for tests):
   such a ship stays docked until there is signal, a crew on board, or the rule is off. The button was not tried in the game.
 
-# Attitude hold on a docked ship holds back time warp
+# A centimetre of wobble can stay
 
-* **See it**: `docked-thrusters`. A docked ship with attitude hold on fires against the spin for as long as it has propellant. The drum stays off its
-  rails meanwhile, and the warp with it.
-* **Why**: the ship holds an attitude, and the drum turns. Its thrusters do slow the drum, by torque times time over inertia.
-* **Next**: nothing planned. Switch the hold off before warping.
+* **See it**: `wobble`, or the readout **Wobble at the ends** in the Balance tab. With a sled out on a spoke or a load on one side up to 2 cm at the ends stay, 6 cm at 7.5 rpm. Above some 40x time warp a
+  wobble under 0.4 m stays until the warp is lower.
+* **Why**: the game takes such a wobble for none, and [the way round that](physics.md#wobble) is not finer.
+* **Next**: nothing planned. A port may be 0.5 m off when it latches.
 
-# A wobble stays
+# A docked ship cannot hold an attitude
 
-* **See it**: `balance`. A heavy load that comes on far from mid length tilts the axis the drum would like to turn about before the weights have
-  taken it out: 300 t at x 100 left a wobble of 0.01 to 0.02 degrees, and after 4,000 t on and off it was 0.02 to 0.06. At 0.06 the ports sway by about 0.4 m, and a ship
-  sent straight at one missed it.
-* **Why**: nothing in the game damps a turning rigid body; a real drum's air and water would. Ships of some tonnes at the ports leave under 0.01 degrees.
-* **Next**: the lengthwise weights could move against the wobble. At 0.5 m a second they have enough reach to take out 0.06 degrees in some tens of minutes, by estimate.
+* **See it**: `docked-thrusters`. In Auto the drum's axis follows the flight computer at its own slow rate, and no thruster fires. In Manual they fire by hand as ever.
+* **Why**: the ship's thrusters would fire against the spin until they are empty, and hold back the warp meanwhile, as they did before.
+* **Next**: nothing planned.
 
 # Small pushes are lost while something touches the drum
 
@@ -72,6 +80,39 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
 * **See it**: once in `many-parked`, in a game that had run many other scenarios: `Cannot construct a UniverseTime from NaN`, thrown in the
   game's own `PatchedConic.ClosestApproachSolver` out of `BubbleMergePredicate`. It did not come again in a fresh game.
 * **Next**: note the vehicles about if it returns.
+
+# Searchlights: what is not there yet
+
+* **A target throws no shadow into the beam.** See it in the photo list `spotlight`, `beside-the-beam`: the air behind the kitten is as bright as beside it. Its shadow on the floor is
+  there. The beam's shader does not read the light's shadow map. A next step is a dark cylinder behind the target, from its place and radius; the push constants are full at 128
+  bytes, so that takes a buffer.
+* **Glass and translucent things are drawn before the beams**, which add their light over them. Not looked at from a cockpit.
+* **By day a beam is faint**: with all the drum's lamps on it shows against the sky and dark floor, hardly against the lit fields (`by-day-across`).
+* What is lit is forgotten in a save.
+* Not tested: multisampling and other quality settings than the harness's `low` profile, and two drums with lit heads.
+
+# The spin is held to 7.5 rpm
+
+* **See it**: set `maxRpm` in `assets/home2-dims.json` to 12 and put a ball on the floor. It sinks some 30 cm a second.
+* **Why**: the game's contacts push two bodies apart by 1.5 m/s at most ([changing the spin](physics.md#changing-the-spin)).
+* **Tried**: moving what touches the floor back by what the contacts miss, before every step. It held up to 10 rpm; at 12 rpm things jittered and did not park. Taken out: 7.5 rpm is enough.
+
+# Kittens fall over in a fast drum
+
+* **See it**: walk at 6 rpm or more. At 6 rpm a kitten gets up again, at 7 it stays down.
+* **Why**: not looked into further. The legs push as hard as the game lets them, against 9 g at 6 rpm. The window recommends 5 rpm.
+
+# Docking ends
+
+* **Boots on a sled were not tried in the game.** A kitten should stand on a sled's top like on the deck; the code gives it 35 cm more reach there.
+* **A cabin feels nothing of its load**: it is kinematic, so it lifts any weight and the drum does not feel the push. Crafts held by the drum (sleds, parked things) pass through a cabin and it through them.
+* **A kitten that walks out of a cabin at end B's hub often loses its footing.** In five runs of `elevator-b` at 2 rpm it stood on the deck afterwards once; twice it lay and slid outwards at 1 m/s,
+  and twice its jetpack had started and it floated off at 2 to 3 m/s. At end A (`elevator`) it falls too, and gets up again.
+  * **See it**: `elevator-b`, the log line "on the hub's deck". The scenario checks that it is out of the cabin, not that it stands.
+  * **Why**: not proved. Its up turns by 90 degrees between the cabin's floor and the deck, and at end B the same walk goes the other way round against the spin, so it leaves at the full 2 m/s where end A slows it to 1.1 to 1.5.
+  * **Next step**: walk out at both ends with the spin reversed; if the ends change places, it is the spin.
+* **Kittens may slide in a cabin near the hub at 1 rpm and less**, by the figures; tried only at 2 rpm.
+* **Elevators and the light bar are not saved**: after loading the cabins are down, and after a restart of the game a day lasts 20 minutes again.
 
 # Two drums close to each other
 

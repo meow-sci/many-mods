@@ -1,0 +1,1626 @@
+{
+  "name": "window-docks",
+  "description": "Clicks through the docks, elevators and lights tabs: sends a sled by its button and another in the plan, sends an elevator with a kitten in it, holds it and stops it, makes it midnight with the safety lights on, puts a searchlight on a probe, has a disco, and does a sled and an elevator of end B. About 3 minutes of simulated time.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "params": {
+        "sleds": true
+      },
+      "save": "launch"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "lift",
+        "control": true
+      },
+      "save": "k"
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "probe",
+        "where": "floor-mid"
+      },
+      "save": "p"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "tab": "Docks"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.controls}"
+    },
+    {
+      "shot": "docks",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Sled1-1-far"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Sled1-1-far.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Sled1-1-far.x}",
+        "y": "${w.controls.h2Sled1-1-far.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "docks"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "under-way",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 75
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "b"
+    },
+    {
+      "expect": {
+        "path": "b.drums[0].sleds[0].radius",
+        "min": 149,
+        "max": 149.5
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Place-2-near"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Place-2-near.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Place-2-near.x}",
+        "y": "${w.controls.h2Place-2-near.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Place-hub"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Place-hub.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Place-hub.x}",
+        "y": "${w.controls.h2Place-hub.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "docks"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 60
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c"
+    },
+    {
+      "log": "${c.drums[0].sleds}"
+    },
+    {
+      "expect": {
+        "path": "c.drums[0].sleds[1].radius",
+        "max": 0.1
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "arrived",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift2-Hub",
+        "tab": "Elevators"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift2-Hub.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift2-Hub.x}",
+        "y": "${w.controls.h2Lift2-Hub.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "elevators"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 8
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "log": "elevator 2: ${l.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[1].riders",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "l.cabins[1].moving",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift2-Hold"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift2-Hold.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift2-Hold.x}",
+        "y": "${w.controls.h2Lift2-Hold.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "elevators"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "log": "held: ${l.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[1].held",
+        "equals": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "shot": "elevators",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift2-Hold"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift2-Hold.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift2-Hold.x}",
+        "y": "${w.controls.h2Lift2-Hold.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "elevators"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "log": "goes on: ${l.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[1].moving",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift2-Stop"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift2-Stop.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift2-Stop.x}",
+        "y": "${w.controls.h2Lift2-Stop.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "elevators"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "log": "stopped: ${l.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[1].goal",
+        "equals": null
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2DayMidnight",
+        "tab": "Lights"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2DayMidnight.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2DayMidnight.x}",
+        "y": "${w.controls.h2DayMidnight.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "day"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Safety"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Safety.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Safety.x}",
+        "y": "${w.controls.h2Safety.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "day"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "n"
+    },
+    {
+      "log": "noon ${n.drums[0].noonDeg} safety slices ${n.drums[0].safetySlices}"
+    },
+    {
+      "expect": {
+        "path": "n.drums[0].safetySlices",
+        "min": 11,
+        "max": 13
+      }
+    },
+    {
+      "shot": "lights",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lit-home2-probe-1"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lit-home2-probe-1.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lit-home2-probe-1.x}",
+        "y": "${w.controls.h2Lit-home2-probe-1.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "lights"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "shot": "searchlight",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2LitOff"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2LitOff.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2LitOff.x}",
+        "y": "${w.controls.h2LitOff.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "w.last.section",
+        "equals": "lights"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Disco"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Disco.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Disco.x}",
+        "y": "${w.controls.h2Disco.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "home2.disco",
+      "save": "on"
+    },
+    {
+      "expect": {
+        "path": "on.lit",
+        "min": 26
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2DiscoShuffle"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2DiscoShuffle.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2DiscoShuffle.x}",
+        "y": "${w.controls.h2DiscoShuffle.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "call": "home2.disco",
+      "save": "other"
+    },
+    {
+      "expect": {
+        "path": "other.seed",
+        "min": 2
+      }
+    },
+    {
+      "shot": "disco",
+      "ui": true,
+      "warmFrames": 6
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Disco"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Disco.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Disco.x}",
+        "y": "${w.controls.h2Disco.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "home2.disco",
+      "save": "off"
+    },
+    {
+      "expect": {
+        "path": "off.lit",
+        "equals": 0
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2End-1",
+        "tab": "Docks"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2End-1.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2End-1.x}",
+        "y": "${w.controls.h2End-1.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "h2End-1: ${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.end",
+        "equals": "B"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Sled1-1-near"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Sled1-1-near.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Sled1-1-near.x}",
+        "y": "${w.controls.h2Sled1-1-near.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "h2Sled1-1-near: ${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "shot": "docks-b",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 50
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "bb"
+    },
+    {
+      "expect": {
+        "path": "bb.drums[0].sleds[4].radius",
+        "min": 74.5,
+        "max": 74.8
+      }
+    },
+    {
+      "expect": {
+        "path": "bb.drums[0].sleds[4].name",
+        "equals": "1B"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift3-Hub",
+        "tab": "Elevators"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift3-Hub.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift3-Hub.x}",
+        "y": "${w.controls.h2Lift3-Hub.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "h2Lift3-Hub: ${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "shot": "elevators-b",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[10].moving",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "l.cabins[2].moving",
+        "equals": false
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2End-0"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2End-0.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2End-0.x}",
+        "y": "${w.controls.h2End-0.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "h2End-0: ${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.end",
+        "equals": "A"
+      }
+    },
+    {
+      "call": "home2.state",
+      "save": "z"
+    },
+    {
+      "log": "faults ${z.faults} ${z.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "z.faults",
+        "equals": 0
+      }
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "safety": false
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "tab": "Inside",
+        "visible": false
+      },
+      "save": "w"
+    }
+  ]
+}

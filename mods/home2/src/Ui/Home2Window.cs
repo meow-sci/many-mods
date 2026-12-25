@@ -11,15 +11,15 @@ using MeowSci.Ui;
 namespace MeowSci.Home2.Ui;
 
 /// <summary>
-/// The window opened from the Mods menu, in the game's console style (shared/ConsoleUi), signature MSC-HOM. Four tabs:
-/// Inside (spawn, pop up, what is there), Drum (launch one, spin it), Balance (its counterweights) and Warp. It draws <see cref="StatusFeed.Now"/> and
+/// The window opened from the Mods menu, in the game's console style (shared/ConsoleUi), signature MSC-HOM. Its tabs:
+/// Inside (spawn, pop up, what is there, the camera), Docks (sleds), Elevators, Lights (day and searchlights), Drum (launch one, spin it), Balance (its counterweights) and Warp. It draws <see cref="StatusFeed.Now"/> and
 /// queues <see cref="WindowActions"/>; it reads and changes no game state itself.
 /// </summary>
 internal sealed partial class Home2Window
 {
     internal const string Signature = "MSC-HOM";
 
-    internal static readonly string[] TabNames = ["Inside", "Drum", "Balance", "Warp"];
+    internal static readonly string[] TabNames = ["Inside", "Docks", "Elevators", "Lights", "Drum", "Balance", "Warp"];
 
     private const long OutcomeMilliseconds = 8000;
 
@@ -27,7 +27,7 @@ internal sealed partial class Home2Window
 
     private readonly ConsoleWindowFit _fit = new() { MinHeightEm = 14f };
     private int _tab;
-    private (int Tab, bool Drum, bool Several, string? Failure, bool Notice, bool Debug) _shape;
+    private (int Tab, bool Drum, bool Several, string? Failure, bool Notice, bool Debug, int Rows) _shape;
     private bool _notice, _debug;
 
     public bool Visible { get; private set; }
@@ -63,7 +63,7 @@ internal sealed partial class Home2Window
 
         ConsoleUi.PlaceFirstUse(0.985f, 0.06f, new float2(1f, 0f));
         bool open = true;
-        var (size, condition) = _fit.Next(ConsoleUi.InitialSize(31f, 42f));
+        var (size, condition) = _fit.Next(ConsoleUi.InitialSize(34f, 42f));
         if (!ConsoleStyle.BeginWindow("home2", "HOME2", Signature, ref open, size,
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition))
             return; // it has already ended the window
@@ -81,8 +81,11 @@ internal sealed partial class Home2Window
                 ConsoleUi.Gap();
                 if (Mod.StartupError is { } error) ConsoleUi.Error("HOME2 did not start: " + error);
                 else if (_tab == 0) DrawInside(status);
-                else if (_tab == 1) DrawDrum(status);
-                else if (_tab == 2) DrawBalance(status);
+                else if (_tab == 1) DrawDocks(status);
+                else if (_tab == 2) DrawElevators(status);
+                else if (_tab == 3) DrawLights(status);
+                else if (_tab == 4) DrawDrum(status);
+                else if (_tab == 5) DrawBalance(status);
                 else DrawWarp(status);
                 _fit.MeasureBody();
             }
@@ -104,7 +107,8 @@ internal sealed partial class Home2Window
     /// <summary>Asks for a new height when there is more or less to show than in the last frame.</summary>
     private void FitShape(Status status)
     {
-        var shape = (_tab, status.Current != null, status.Drums.Count > 1, WindowActions.Last is { IsError: true } last ? last.Text : null, _notice, _debug);
+        var shape = (_tab, status.Current != null, status.Drums.Count > 1, WindowActions.Last is { IsError: true } last ? last.Text : null, _notice, _debug,
+            _tab == 1 ? (status.Docks.Problem != null ? 1 : 0) + 10 * SledRows(status.Docks) : _tab == 3 ? status.Lights.Bodies.Count + 1000 * (int)Daylight.Mode : 0);
         if (shape != _shape) _fit.Request();
         _shape = shape;
     }
@@ -118,10 +122,17 @@ internal sealed partial class Home2Window
         ConsoleStyle.EndFooter();
     }
 
-    /// <summary>Why the last button of this section did nothing.</summary>
+    private const long FlashMilliseconds = 3000, BlinkMilliseconds = 250;
+
+    /// <summary>Why the last button of this section did nothing. A place that is taken blinks before it stays.</summary>
     private static void Failure(string section)
     {
-        if (WindowActions.Last is { IsError: true } last && last.Section == section) ConsoleUi.Message(last.Text, isError: true);
+        if (WindowActions.Last is not { IsError: true } last || last.Section != section) return;
+        long since = Environment.TickCount64 - last.At;
+        bool dim = last.Flash && since < FlashMilliseconds && since / BlinkMilliseconds % 2 == 1;
+        if (dim) ImGui.PushStyleVar(ImGuiStyleVar.Alpha, 0.25f * ImGui.GetStyle().Alpha);
+        ConsoleUi.Message(last.Text, isError: true);
+        if (dim) ImGui.PopStyleVar();
     }
 
     /// <summary>A dropdown as wide as the window allows, for names that need the room.</summary>
@@ -141,6 +152,25 @@ internal sealed partial class Home2Window
         }
         ConsoleUi.EndWideRow(tip);
         return changed;
+    }
+
+    private static readonly string[] EndNames = ["A", "B"];
+
+    /// <summary>The end that the sleds, the elevators and the docked ship are at: one choice for all of them.</summary>
+    public EndId End
+    {
+        get => StatusFeed.WantedEnd;
+        set
+        {
+            if (value != End) (Sled, FreePlace) = (null, null);
+            StatusFeed.WantedEnd = value;
+        }
+    }
+
+    private void PickEnd()
+    {
+        int end = (int)End;
+        if (ConsoleUi.ChoiceRow("End", "h2End", EndNames, ref end, "The drum's two docking ends are alike, each with its own sleds, turntable and elevators. The letter is on the hull, the sleds and the cabins.")) End = (EndId)end;
     }
 
     /// <summary>Which drum the window is about, when there is more than one.</summary>
