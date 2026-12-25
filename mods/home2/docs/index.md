@@ -19,6 +19,7 @@ releases, commits, harness) is in [../../../docs/index.md](../../../docs/index.m
 * [The docking end](docking-end.md) - How ships are moved between the hub and the spokes on sleds and a turntable, how the elevators carry what stands in them by contact, and how they stand on the outside of the drum.
 * [Day, night and the lights in the floor](lights.md) - The light bar on the axis with a day of its own, the road lights that go on when something moves by, and the red lamps that show where a counterweight is.
 * [Searchlights](searchlights.md) - Lamps on the drum's axis that light what is picked inside it: which head lights what, the light itself, the disco, and how the beam in dusty air is drawn, with what it costs.
+* [The editor's room](editor.md) - How the vehicle editor's room, its lamps and the camera's reach grow with a craft too large for them, what limits the light, and what happens beside the launch complex.
 * [The model and its textures](art.md) - The one dimensions file, what is generated from it, the rules the shape keeps, and how to rebuild and check the art.
 
 ## Validation and upgrades

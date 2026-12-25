@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-25
+* **Create**: [The editor's room](editor.md): the vehicle editor's room, lamps and camera grow with the drum. New game test `editor-room`, command `home2.editor`.
+
 ## 2026-12-24
 * **Update**: [The elevators](docking-end.md#elevators) have bodies in the contact solver and carry what stands in them; ladders from the hub to the spokes' outside; [the lamps at the ends](lights.md#pillars-at-the-ends) have shades that keep their light out of the drum; the searchlights' [disco](searchlights.md#disco).
 * **Update**: [The docking end](docking-end.md): sleds stop for what is in the way and nothing makes room by itself, elevators half way up the spokes' sides with a sunk hub and ramps, hold and stop; [lights](lights.md): the bar's modes and lit angle, safety lights, pillars at the ends; [the two cameras](physics.md#the-camera-and-the-floor); an Elevators tab in [the window](window.md); larger [counterweights](physics.md#counterweights).

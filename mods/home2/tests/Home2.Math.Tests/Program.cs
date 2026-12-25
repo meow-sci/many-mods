@@ -37,6 +37,7 @@ internal static class Program
         ("a flying kitten's view keeps the floor's up to near the axis and loses it evenly", ViewShares),
         ("the servo's aim is ahead by what makes it turn at the drum's rate", ServoAims),
         ("a direction carried for a while turns with the drum", Carries),
+        ("the editor's room is the game's for a small craft and holds a large one, its camera and its lamps", EditorRooms),
         ("the shipped spawn list has the planned places and reads its fields", Spawns),
         ("a spawn list with a mistake says which", BadSpawns),
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
@@ -70,6 +71,21 @@ internal static class Program
     }
 
     // ---- drum frame ---------------------------------------------------------------------------------
+
+    private static void EditorRooms()
+    {
+        foreach (double reach in (double[])[0.0, 2.0, 100.0, double.NaN, double.PositiveInfinity])
+            True(EditorSpace.For(reach).IsGame);
+        foreach (double reach in (double[])[101.0, 476.0])
+        {
+            EditorSpace room = EditorSpace.For(reach);
+            True(room.OrbitM + room.PanM < room.RoomM);
+            True(EditorSpace.StandOff * reach < room.OrbitM);
+            True(room.WallLampM > reach && room.LampM > reach);
+            double wall = room.RoomM - room.WallLampM;
+            True(1.0 / (wall * wall) > EditorSpace.DarkBelow);
+        }
+    }
 
     private static void RoundTrip()
     {

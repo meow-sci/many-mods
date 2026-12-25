@@ -40,6 +40,7 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.elevators`, `home2.elevator` | Where the cabins are and how much is in each; what the buttons do: drum, hub, hold, stop |
 | `home2.day` | The hour, length and brightness of the light bar's day, its mode and lit angle; safety lights |
 | `home2.beamCost` | GPU time of the frame and of the searchlights' beams |
+| `home2.editor` | How large the [editor's room](editor.md) is and where its camera stands; scrolls, turns or sets that camera |
 | `home2.window` | Opens the window, sets its pickers, returns where its controls are ([the window](window.md#in-a-test)) |
 
 # Scenarios
@@ -70,6 +71,7 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `hub-ladder` | A kitten takes hold of the [ladder](docking-end.md#elevators) at the hub with the game's key, climbs over the edge and stands on the spoke's outside | 30 s |
 | `hub-lamps` | Pictures only: [the pillars' lamps](lights.md#pillars-at-the-ends) in the planet's shadow light the spokes and the hub, nothing in the drum | 20 s |
 | `lights` | [Road lights](lights.md#road-lights) go on and off with movement, the day follows its own clock; pictures of a small lit part, the bar always on and off, and the [safety lights](lights.md#safety-lights) | 45 s |
+| `editor-room` | [The editor's room](editor.md) is the game's for a capsule, grows for the drum with camera and panning, and is the game's again | 27 s |
 | `window-docks` | The Docks, Elevators and Lights tabs pressed with a pointer | 200 s |
 | `sled` | A ship docks to a [sled](physics.md#sleds), rides out along a spoke and back and leaves; the empty sled goes to the far place; nothing parked wakes | 270 s |
 | `sled-save` | A sled with a ship saved and loaded, joined and on its way | 200 s |

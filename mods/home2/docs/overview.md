@@ -40,6 +40,7 @@ the drum ([window](window.md)), balls and a pop-up show the physics, [sleds and 
 | `src/Game/Daylight.cs`, `Fittings.cs` | The [light bar's light](lights.md), and everything on the drum that is moved for the eye: turntable, cabins, lamp heads, road lights, red lamps |
 | `src/Game/PopUps.cs`, `PathLines.cs`, `BallRolling.cs`, `BallStrength.cs` | Throwing things off the floor, their drawn paths, and what makes the balls roll out and survive |
 | `src/Game/Spotlights.cs`, `SpotlightBeams.cs` | The [searchlights](searchlights.md): their light, and the beam drawn in the dust |
+| `src/Math/EditorSpace.cs`, `src/Game/EditorRoom.cs` | The [vehicle editor's room](editor.md), large enough for the drum |
 | `src/Game/Readout.cs`, `WarpMeter.cs`, `Hits.cs` | Measuring: a body in the drum's frame, the time warp reached, how often each patch ran |
 | `src/Ui/` | The window, its status snapshot, its actions and its test command |
 | `src/AgentCommands*.cs` | The harness's `home2.*` commands |

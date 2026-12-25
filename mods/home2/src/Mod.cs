@@ -66,6 +66,7 @@ public sealed class Mod
             _harmony?.UnpatchAll(HarmonyId);
             Console.WriteLine($"home2: initialization: {ex}");
         }
+        EditorRoom.Apply();
 
         Window = new Home2Window();
         try { _menuItem = _menu.AddModMenuItem(MenuLabel, () => Window?.Toggle()); }
@@ -88,6 +89,7 @@ public sealed class Mod
         Window = null;
         _harmony?.UnpatchAll(HarmonyId);
         _harmony = null;
+        EditorRoom.Remove();
         DrumIndex.Clear();
         ParkRegistry.ClearViews();
         SpinControl.Clear();

@@ -34,7 +34,7 @@ python3 mods/home2/tools/gen_drum.py check
 P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/current/decomp/KSA
 for f in PhysicsBubble ConstraintSim LadderPark CollisionAvoidancePair PairFreeFlight PhysicsStates VehicleUpdateState \
          KinematicStates KittenLocomotion KittenServoPrecomp LocomotionFacts PoseIntegratorCallbacks VehiclePropertiesEx \
-         InputEvents OrbitController Camera KittenEva EVADoor DockingPort VehicleStructuralLimits OrbitLinePass Vehicle LightModule \
+         InputEvents OrbitController FlyController VehicleEditor VehicleEditingSpace Camera KittenEva EVADoor DockingPort VehicleStructuralLimits OrbitLinePass Vehicle LightModule \
          SuperMeshRenderSystem GpuProfiler NarrowPhaseCallbacks GrabRail; do
   cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
 rg -n 'UpdateLadderParkStates|UpdateOriginFrame|ComputeBubbleUnconstrainedTime' $N/PhysicsBubble.cs   # order in the sub-step
@@ -147,6 +147,17 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 |---|---|---|---|---|---|
 | `src/Ui/Home2Window*.cs` | `ConsoleStyle`, `ConsoleWidgets` through [shared ConsoleUi](shared.md); an ImGui table inside a child | imgui | `decomp/KSA/ConsoleStyle.cs`, `ConsoleWidgets.cs` | compile, wrong-draw | low |
 | `src/Mod.cs` | `[StarMapAllModsLoaded]`, `[StarMapAfterGui]`, `[StarMapUnload]`, `IModMenuService.AddModMenuItem` | lifecycle | StarMap 0.5 | silent-inert | medium |
+
+## The vehicle editor
+
+All in `src/Game/EditorRoom.cs`, under the Harmony id `meow.sci.home2.editor`. A number that is gone takes all of these off and nothing else.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `EditorRoom.cs:Constants` | `VehicleEditor.UpdateRenderData(ref double4x4 matrixVehicleAsmb2Ego, IViewport viewport, ...)`: 150.0 three times (box), 130.0 and -130.0 three times each (lamps), 380f (range) and 10000f (strength) once each. ooo-launch-complex prefixes the same method and may skip it | harmony-transpiler, constants | `decomp/KSA/VehicleEditor.cs` | logged, the game's room | medium |
+| `EditorRoom.cs:Constants` | `OrbitController.OnCursorPos` 100.0; private `EditorOnScroll` 100.0, ±50.0; `FlyController.ClampEditorCamera` 500.0 twice; `FlyController.GetCurrentSpeed` 15.0 | harmony-transpiler, reflection-string, constants | `decomp/KSA/OrbitController.cs`, `FlyController.cs` | logged, the game's room | medium |
+| `EditorRoom.cs:AfterDraw` | `Program.LightSystem.CreateLightInstance(Light.CreateSpotLight(...), IViewport)`; a lamp is dropped below `ATT_EPSILON` 1e-7 before its strength counts | harmony-postfix, typed-call, shader | `decomp/KSA/Rendering/Lighting/`, `Content/Core/Shaders/Lighting/LightPrePass.comp` | compile; dark walls | low |
+| `EditorRoom.cs:BeforeFrame`, `BeforeScroll`, `AfterScroll` | `VehicleEditor.OnFrame`, `EditingSpace.AllParts`, `Part.BoundingBoxVehicleAsmb` (inside out until measured), `EditingSpace.OrbitView.DistancePower`, `VehicleEditor.CameraOffset`, `Program.Editor` | harmony-prefix, harmony-postfix, typed-call | `decomp/KSA/VehicleEditor.cs`, `VehicleEditingSpace.cs`, `Part.cs` | compile; camera inside the spine | medium |
 
 # Watch signals
 

@@ -1,0 +1,322 @@
+{
+  "name": "editor-room",
+  "description": "The vehicle editor's room is the game's own for a small craft and grows for the drum: walls, lamps and how far the camera backs off and pans. Then small again. Half a minute.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "CoreCommandA_Prefab_MediumCapsuleVariantA"
+      },
+      "save": "r"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {},
+      "save": "small"
+    },
+    {
+      "log": "editor: ${small}"
+    },
+    {
+      "expect": {
+        "path": "small.grows",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "small.isGame",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "small.orbitMaxM",
+        "equals": 100
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {
+        "scroll": -60,
+        "sprint": true
+      },
+      "save": "z"
+    },
+    {
+      "log": "editor: ${z}"
+    },
+    {
+      "expect": {
+        "path": "z.orbitM",
+        "max": 111
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "Home2_Prefab_Drum"
+      },
+      "save": "d"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {},
+      "save": "drum"
+    },
+    {
+      "log": "editor: ${drum}"
+    },
+    {
+      "expect": {
+        "path": "drum.isGame",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "drum.roomM",
+        "min": 1700
+      }
+    },
+    {
+      "expect": {
+        "path": "drum.cameraM",
+        "min": 1200
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {
+        "azimuthDeg": 0,
+        "elevationDeg": 10
+      },
+      "save": "e"
+    },
+    {
+      "log": "editor: ${e}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 90
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {
+        "azimuthDeg": -40,
+        "elevationDeg": 25
+      },
+      "save": "e"
+    },
+    {
+      "log": "editor: ${e}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 90
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {
+        "azimuthDeg": 120,
+        "elevationDeg": -20
+      },
+      "save": "e"
+    },
+    {
+      "log": "editor: ${e}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 90
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {
+        "scroll": -60,
+        "sprint": true
+      },
+      "save": "far"
+    },
+    {
+      "log": "editor: ${far}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 90
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {},
+      "save": "far"
+    },
+    {
+      "log": "editor: ${far}"
+    },
+    {
+      "expect": {
+        "path": "far.cameraM",
+        "min": 1450
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {
+        "scroll": 80
+      },
+      "save": "up"
+    },
+    {
+      "log": "editor: ${up}"
+    },
+    {
+      "expect": {
+        "path": "up.offsetM",
+        "min": 340,
+        "max": 370
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {
+        "scroll": -40
+      },
+      "save": "down"
+    },
+    {
+      "log": "editor: ${down}"
+    },
+    {
+      "call": "home2.editor",
+      "params": {
+        "azimuthDeg": 80,
+        "elevationDeg": 5,
+        "distance": 60
+      },
+      "save": "e"
+    },
+    {
+      "log": "editor: ${e}"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 90
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "CoreCommandA_Prefab_MediumCapsuleVariantA"
+      },
+      "save": "r2"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "home2.editor",
+      "params": {},
+      "save": "again"
+    },
+    {
+      "log": "editor: ${again}"
+    },
+    {
+      "expect": {
+        "path": "again.isGame",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "again.orbitM",
+        "max": 100
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "home2.state",
+      "save": "w"
+    },
+    {
+      "log": "faults ${w.faults} ${w.lastFault} cabin contacts ${w.patches.cabinPairs}"
+    },
+    {
+      "expect": {
+        "path": "w.faults",
+        "equals": 0
+      }
+    }
+  ]
+}

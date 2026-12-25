@@ -44,6 +44,7 @@ The **Warp** tab shows the time warp asked for, the warp reached, and what holds
 
 ## Good to know
 
+- The drum is a part in the vehicle editor too. The editor's room, light and camera grow to hold it, or any other craft over 100 m.
 - Only what touches the drum feels gravity. Something let go **Halfway to the floor** drifts out and meets the
   floor after 8 seconds at about 40 m/s, which breaks a craft. Choose **Floating** and it takes a quarter of an hour or
   more to drift down.
