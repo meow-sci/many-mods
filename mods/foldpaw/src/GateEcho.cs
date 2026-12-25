@@ -103,12 +103,11 @@ internal static partial class GateViews
             var eye = body.GetPositionCce(viewport.GetCamera()).Transform(inverse);
             foreach (var lens in Lenses)
             {
-                if (lens.ExitBody != body || lens.Exit is not { } entry || lens.Gate is not { } exit) continue;
+                if (lens.Closing || lens.ExitBody != body || lens.Exit is not { } entry || lens.Gate is not { } exit) continue;
                 var a = entry.Transit;
                 var b = exit.Transit;
                 double d = a.Depth(center);
-                if (d is < 0 or >= .65 || Math.Abs(double3.Dot(center - a.Center, a.Right)) > Gate.HalfWidth ||
-                    Math.Abs(double3.Dot(center - a.Center, a.Up)) > Gate.HalfHeight) continue;
+                if (d is < 0 or >= .65 || !a.Contains(center - a.Center)) continue;
                 // KSA culls the other planet's character scene independently.
                 // Do not submit a planet-scale translation to a float mesh buffer.
                 if (lens.Body != body)

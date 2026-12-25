@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-25
+
+Documented surface placement, the radial editor, animated trapezoid rendering, scaled crossings, version 4 saves and the adjust, options and fall checks.
+
 ## 2026-12-24
 
 Added ten shared channels with individual gate owners, saved gun selections and matching HUD, projector and gate palettes.

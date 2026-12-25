@@ -2,9 +2,10 @@ using Brutal.Numerics;
 
 namespace Foldpaw;
 
-/// <summary>A rectangular opening in metres, fixed to the parent body's rotating frame (CCF).
+/// <summary>A trapezoidal opening in metres, fixed to the parent body's rotating frame (CCF).
 /// Normal faces the shooter. Both axes must be perpendicular unit vectors.</summary>
-internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up, double StandOff = 0, bool Ceiling = false)
+internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
+    double StandOff = 0, float Scale = 1, bool Hinged = false, double3 Support = default)
 {
     internal const double HalfWidth = 0.575;
     internal const double HalfHeight = 0.85;
@@ -13,7 +14,8 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
     internal Gate Transform(double3 translation, doubleQuat rotation) => this with
     {
         Center = translation + double3.Transform(Center, rotation),
-        Normal = double3.Transform(Normal, rotation), Up = double3.Transform(Up, rotation)
+        Normal = double3.Transform(Normal, rotation), Up = double3.Transform(Up, rotation),
+        Support = double3.Transform(Support, rotation)
     };
 
     // Express the previous sample in the current frame of the same moving gate.
@@ -24,31 +26,64 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
             + Normal * double3.Dot(v, previous.Normal);
     }
 
-    // Grow from the sill, from the lintel on ceilings, or around the hit on walls.
-    // Only the drawing pass uses this frame. The physical plane never moves.
-    internal Gate Visual(double scale) => StandOff > 0 ? this :
-        this with { Center = Center + Up * ((scale - 1) * HalfHeight * (Ceiling ? -1 : 1)) };
+    internal double3 Bottom => Center - Up * (HalfHeight * Scale);
 
-    // Keep the picture on the wall, but transfer before a solid collider stops the suit.
+    internal Gate Resize(float scale) => this with
+    {
+        Center = Hinged ? Bottom + Up * (HalfHeight * scale) : Center,
+        Scale = scale
+    };
+
+    // The image is on the surface. The traveller's centre must reach the
+    // transfer plane before the solid wall or floor arrests the suit.
     internal Gate Transit => StandOff == 0 ? this : this with { Center = Center + Normal * StandOff, StandOff = 0 };
 
-    // n points out of the picked face. Project its yaw into the kitten's horizontal
-    // plane. A floor or ceiling has no stable yaw, so face the shooter there.
     internal static Gate? OnFace(double3 hit, double3 n, double3 up, double3 towardShooter)
     {
         n = double3.NormalizeOrZero(n);
         up = double3.NormalizeOrZero(up);
         if (!(n.LengthSquared() > .99 && up.LengthSquared() > .99)) return null;
         double slope = double3.Dot(n, up);
-        var planar = n - up * slope;
-        bool deck = planar.LengthSquared() < .03;
-        var forward = double3.NormalizeOrZero(deck ? towardShooter - up * double3.Dot(towardShooter, up) : planar);
-        if (!(forward.LengthSquared() > .99)) forward = Perpendicular(up);
+        // On a deck the near edge is the hinge. Pulling up raises the far
+        // edge and leaves the open side facing the shooter.
+        var vertical = Math.Abs(slope) > .85 ? -towardShooter : up;
+        var tangent = double3.NormalizeOrZero(vertical - n * double3.Dot(n, vertical));
+        if (!(tangent.LengthSquared() > .99)) tangent = Perpendicular(n);
+        double clearance = Math.Abs(slope) > .65 ? .7 : .5;
+        return new Gate(hit + n * .05, n, tangent, clearance, Support: n * clearance);
+    }
 
-        // Offset by the rectangle's support distance along the face normal. This
-        // leaves 5 cm between the nearest edge and a tilted plane, even upside down.
-        double reach = HalfHeight * Math.Abs(slope) + HalfWidth * Math.Abs(double3.Dot(n, double3.Cross(up, forward)));
-        return new Gate(hit + n * (.05 + reach), forward, up, deck ? 0 : .50, deck && slope < 0);
+    internal static float Snap(float degrees)
+    {
+        degrees = Math.Clamp(degrees, -180, 180);
+        float stop = MathF.Round(degrees / 90) * 90;
+        return Math.Abs(degrees - stop) <= 6 ? stop : degrees;
+    }
+
+    // Always rotate the initial frame, never the previous mouse sample.
+    internal Gate Rotate(float degrees, bool pivot)
+    {
+        if (degrees == 0) return this;
+        var (sin, cos) = Math.SinCos(degrees * Math.PI / 180);
+        var up = pivot ? Up * cos + Normal * sin : Up;
+        var normal = Normal * cos + (pivot ? -Up : Right) * sin;
+        // Recompute from the original support so lowering a standing gate
+        // to the deck restores its clearance, even across separate drags.
+        double clearance = double3.Dot(Support, normal);
+        return this with
+        {
+            Normal = normal,
+            Up = up,
+            Center = pivot ? Bottom + up * (HalfHeight * Scale) : Center,
+            Hinged = (pivot || Hinged) && (Support.LengthSquared() == 0 || double3.Dot(up, Support) > .001),
+            StandOff = clearance > .001 ? clearance : 0
+        };
+    }
+
+    internal bool Contains(double3 offset)
+    {
+        double y = double3.Dot(offset, Up) / (HalfHeight * Scale);
+        return Math.Abs(y) <= 1 && Math.Abs(double3.Dot(offset, Right)) <= HalfWidth * Scale * (1.1 - .1 * y);
     }
 
     internal static double3 Perpendicular(double3 up) =>
@@ -83,8 +118,7 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
         if (!(start > 0 && end <= 0)) return double.PositiveInfinity;
         double t = start / (start - end);
         double3 offset = previous - Center + (current - previous) * t;
-        return Math.Abs(double3.Dot(offset, Right)) <= HalfWidth &&
-               Math.Abs(double3.Dot(offset, Up)) <= HalfHeight ? t : double.PositiveInfinity;
+        return Contains(offset) ? t : double.PositiveInfinity;
     }
 }
 
@@ -127,6 +161,16 @@ internal sealed class Crossing
         }
         if (hit == 0) return 0;
         destination = entry.MapPoint(current, exit);
+        if (entry.Scale != exit.Scale)
+        {
+            // Scale the contact point within the aperture, never velocity,
+            // the traveller's body or the rest of the physics step.
+            ref readonly var link = ref links[LinkIndex];
+            var old = hit == 1 ? link.OldPink : link.OldYellow;
+            var start = old is { } g ? entry.Follow(g.Transit, previous.Value) : previous.Value;
+            var contact = start - entry.Center + (current - start) * best;
+            destination += entry.MapDirection(contact, exit) * ((double)exit.Scale / entry.Scale - 1);
+        }
         // Keep the remainder of the step. Even an exact plane hit should
         // emerge clear of numerical jitter. Never sweep the teleport itself.
         const double clearance = 0.04;

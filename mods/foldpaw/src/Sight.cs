@@ -17,6 +17,7 @@ internal static class Sight
 
     internal static void Reset()
     {
+        Adjust.Reset();
         _preview = _last = null;
         _swapping = _menuOpen = false;
         _hudMin = _hudMax = Smaller = Larger = Selector = default;
@@ -32,8 +33,8 @@ internal static class Sight
 
     internal static double3 Target(KittenEva kitten)
     {
-        if (_last is { } shot && Stopwatch.GetElapsedTime(_fired).TotalSeconds < .23) return shot.Center - shot.Up * .4;
-        if (_preview is { } gate) return gate.Center - gate.Up * .4;
+        if (_last is { } shot && Stopwatch.GetElapsedTime(_fired).TotalSeconds < .23) return shot.Center;
+        if (_preview is { } gate) return gate.Center;
         kitten.GetPhysicsStates().GetStatesCcf(out var pos, out _, out var facing);
         return pos + double3.UnitX.Transform(facing) * 10 - pos.Normalized() * 1.2;
     }
@@ -48,6 +49,7 @@ internal static class Sight
         if (Program.ControlledVehicle is not KittenEva kitten || Program.EditorFlag ||
             Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen())
         {
+            Adjust.Reset();
             SurfacePick.Reset();
             return;
         }
@@ -55,12 +57,14 @@ internal static class Sight
         var viewport = Program.MainViewport;
         var local = Cursor.ToViewportLocal(viewport, io.MousePos);
         var uv = local / viewport.GetCamera().ScreenSize;
-        var completed = SurfacePick.BeginFrame(uv, out bool matched);
-        if (io.WantTextInput || io.WantCaptureKeyboard) return;
+        var completed = SurfacePick.BeginFrame(uv, out bool matched, out int shotId, out var shot);
+        if (shotId != 0) Adjust.Complete(shotId, shot);
+        bool keyboard = !io.WantTextInput && !io.WantCaptureKeyboard && !io.KeyCtrl && !io.KeyAlt && !io.KeySuper;
+        if (keyboard && ImGui.IsKeyPressed(ImGuiKey.P, false)) Mod.Equip(Mod.Owner == null);
+        if (keyboard && ImGui.IsKeyPressed(ImGuiKey.O, false)) Mod.Clear();
+        if (Mod.Owner == kitten && !_menuOpen && Adjust.Input(io.MousePos, local, keyboard)) return;
+        if (!keyboard) return;
         if (_menuOpen && ImGui.IsKeyPressed(ImGuiKey.Escape, false)) _menuOpen = false;
-        if (io.KeyCtrl || io.KeyAlt || io.KeySuper) return;
-        if (ImGui.IsKeyPressed(ImGuiKey.P, false)) Mod.Equip(Mod.Owner == null);
-        if (ImGui.IsKeyPressed(ImGuiKey.O, false)) Mod.Clear();
         if (Mod.Owner != kitten || Mod.Body is not { } body) return;
         if (io.MousePos.X >= _hudMin.X && io.MousePos.X < _hudMax.X &&
             io.MousePos.Y >= _hudMin.Y && io.MousePos.Y < _hudMax.Y) return;
@@ -83,20 +87,11 @@ internal static class Sight
         bool click = ImGui.IsMouseClicked(ImGuiMouseButton.Left);
         kitten.GetPhysicsStates().GetStatesCcf(out var pos, out _, out var facing);
         // KSA's EVA solver defines body up as -Z, including when the suit is tilted.
-        bool queued = SurfacePick.RequestPick(uv, pos, (-double3.UnitZ).Transform(facing), click);
-        Gate? candidate = completed;
-        if (!queued)
-        {
-            var camera = viewport.GetCamera();
-            var ray = camera.ScreenToEgoRay(local);
-            var ccf = body.GetCce2Ccf();
-            var eye = (body.GetPositionCce(camera) + ray.Origin).Transform(ccf);
-            candidate = Placement.Aim(body, pos, eye, ray.Direction.Transform(ccf));
-        }
-        else if (!matched) return;
-        if (candidate == null || !Mod.Separated(candidate.Value, body)) return;
-        _preview = candidate;
-        if (!queued && click) Mod.Fire(candidate.Value);
+        int id = click ? Adjust.NewShot() : 0;
+        var immediate = SurfacePick.RequestPick(uv, pos, (-double3.UnitZ).Transform(facing), id);
+        if (click) Adjust.Press(id, _cursor, immediate);
+        var candidate = SurfacePick.Failure != null || click ? immediate?.Resolve()?.Gate : matched ? completed : null;
+        if (candidate is { } aim && Mod.Separated(aim, body)) _preview = aim;
     }
 
     internal static void Draw()
@@ -127,7 +122,7 @@ internal static class Sight
             var camera = Program.MainViewport.GetCamera();
             var eye = body.GetPositionCce(camera);
             var a = start.Transform(body.GetCcf2Cce()) - eye;
-            var b = (shot.Center - shot.Up * .4).Transform(body.GetCcf2Cce()) - eye;
+            var b = shot.Center.Transform(body.GetCcf2Cce()) - eye;
             if (double3.Dot(a, camera.GetForwardEcl()) > .01 && double3.Dot(b, camera.GetForwardEcl()) > .01)
             {
                 var size = camera.FramebufferSize;
@@ -138,6 +133,8 @@ internal static class Sight
                 draw.AddLine(p, q, Tint(_lastPink), 2 * scale);
             }
         }
+        Adjust.Draw();
+        if (Adjust.Open || Adjust.Active != Tool.None) return;
         var warning = Projector.Failure ?? GateViews.Problem;
         ImGui.SetNextWindowPos(ui.Pos + ui.Size * new float2(.5f, .642f), ImGuiCond.Always, new float2(.5f));
         ImGui.PushStyleColor(ImGuiCol.WindowBg, shadow);
@@ -158,13 +155,13 @@ internal static class Sight
             ImGui.Text(Lamp.For(Mod.Channel, Mod.NextPink).Name);
             ImGui.PopStyleColor();
             ImGui.SameLine();
-            ImGui.Text(" LMB Fire   RMB Swap   Size"u8);
+            ImGui.Text(" LMB Place / drag   RMB Swap   G Adjust   Pair"u8);
             int tenths = (int)MathF.Round(Mod.SizeFor(Mod.Channel) * 10);
             Smaller = Step("-"u8, -1);
             ImGui.SameLine();
             string value = $"{tenths * 10}%";
             var slot = ImGui.GetCursorScreenPos();
-            var width = ImGui.CalcTextSize("400%"u8).X;
+            var width = ImGui.CalcTextSize("500%"u8).X;
             ImGui.GetWindowDrawList().AddText(slot + new float2((width - ImGui.CalcTextSize(value).X) / 2,
                 (ImGui.GetFrameHeight() - ImGui.GetFontSize()) / 2), ImColor8.White, value);
             ImGui.Dummy(new float2(width, ImGui.GetFrameHeight()));
@@ -176,7 +173,7 @@ internal static class Sight
             float2 Step(ReadOnlySpan<byte> label, int delta)
             {
                 ImGui.SameLine();
-                ImGui.BeginDisabled(tenths + delta is < 5 or > 40);
+                ImGui.BeginDisabled(tenths + delta is < 5 or > 50);
                 if (ImGui.Button(label, new float2(ImGui.GetFrameHeight() * 1.35f, ImGui.GetFrameHeight())))
                     Mod.Resize(Mod.Channel, (tenths + delta) / 10f);
                 ImGui.EndDisabled();

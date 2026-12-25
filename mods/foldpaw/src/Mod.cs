@@ -1,8 +1,11 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using HarmonyLib;
 using KSA;
+using MeowSci.KsaAbstractions;
 using StarMap.API;
+using StarMap.API.Services;
 
 namespace Foldpaw;
 
@@ -13,11 +16,19 @@ internal sealed class PortalPair(int channel)
     internal string? PinkOwner, YellowOwner;
     internal Mount? Pink, Yellow;
     internal bool NextPink = true;
+    internal Mount? LastShot;
+}
+
+internal readonly record struct ClosingGate(Mount Mount, Mount? Exit, int Channel, bool Pink)
+{
+    internal float Scale => Mount.Scale;
 }
 
 [StarMapMod]
-public sealed class Mod
+public sealed class Mod(IModMenuService menu)
 {
+    private IDisposable? _menuItem;
+    internal static readonly List<ClosingGate> Closing = [];
     private static readonly Harmony Hooks = new("meow-sci.foldpaw");
     private static readonly ConditionalWeakTable<Vehicle, Traversal> Trips = new();
     private static readonly List<Link> Links = [];
@@ -41,8 +52,12 @@ public sealed class Mod
 
     internal static void Resize(int id, float scale)
     {
-        if (!float.IsFinite(scale) || scale == 1) Sizes.Remove(id);
-        else Sizes[id] = Math.Clamp(scale, .5f, 4f);
+        scale = float.IsFinite(scale) ? Math.Clamp(scale, .5f, 5f) : 1;
+        if (scale == 1) Sizes.Remove(id);
+        else Sizes[id] = scale;
+        if (Pairs.GetValueOrDefault(id) is not { } pair) return;
+        if (pair.Pink is { } a) a.Local = a.Local.Resize(scale);
+        if (pair.Yellow is { } b) b.Local = b.Local.Resize(scale);
     }
     // Owner is only the live hand binding. EVADoor reuses the roster ID on later EVAs.
     internal static KittenEva? Owner { get; private set; }
@@ -69,6 +84,9 @@ public sealed class Mod
     {
         try
         {
+            Options.Load();
+            HotkeyGuard.Patch(Hooks);
+            Adjust.Install(Hooks);
             GateViews.Apply(Hooks);
             SurfacePick.Install(Hooks);
             Hooks.Patch(AccessTools.DeclaredMethod(typeof(Program), nameof(Program.Dispose)),
@@ -78,6 +96,7 @@ public sealed class Mod
             Hooks.Patch(AccessTools.Method(typeof(Universe), nameof(Universe.ApplyVehicleSolvers)),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(Settled)));
             PortalSaves.Install(Hooks);
+            _menuItem = menu.AddModMenuItem("Foldpaw", Options.Toggle);
         }
         catch (Exception e)
         {
@@ -94,7 +113,12 @@ public sealed class Mod
         if (Owner == kitten) return;
         Stow();
         Owner = kitten;
-        Resize(Channel, 1);
+        // Reset the HUD preset. Explicit per-gate edits survive re-equipping.
+        if (Sizes.Remove(Channel, out var preset) && Current is { } pair)
+        {
+            if (pair.Pink is { } a && a.Scale == preset) a.Local = a.Local.Resize(1);
+            if (pair.Yellow is { } b && b.Scale == preset) b.Local = b.Local.Resize(1);
+        }
         Crossings = LastEntry = 0;
         LastTraveller = null;
         LastEntrySpeed = LastExitSpeed = 0;
@@ -109,6 +133,13 @@ public sealed class Mod
         SurfacePick.Reset();
     }
 
+    private static void Retire(PortalPair pair, bool pink)
+    {
+        if ((pink ? pair.Pink : pair.Yellow) is not { } gate) return;
+        gate.Animate(closing: true);
+        Closing.Add(new(gate, pink ? pair.Yellow : pair.Pink, pair.Channel, pink));
+    }
+
     internal static void Clear()
     {
         if (Program.ControlledVehicle is not KittenEva kitten) return;
@@ -116,8 +147,11 @@ public sealed class Mod
         Sight.Reset();
         SurfacePick.Reset();
         if (Current is not { } pair) return;
+        if (pair.PinkOwner == kitten.Id) Retire(pair, true);
+        if (pair.YellowOwner == kitten.Id) Retire(pair, false);
         if (pair.PinkOwner == kitten.Id) { pair.Pink = null; pair.PinkOwner = null; }
         if (pair.YellowOwner == kitten.Id) { pair.Yellow = null; pair.YellowOwner = null; }
+        if (pair.LastShot != pair.Pink && pair.LastShot != pair.Yellow) pair.LastShot = null;
         if (pair.Pink == null && pair.Yellow == null)
         {
             Pairs.Remove(Channel);
@@ -131,6 +165,7 @@ public sealed class Mod
     {
         Stow();
         Pairs.Clear();
+        Closing.Clear();
         Sizes.Clear();
         Selections.Clear();
         Trips.Clear();
@@ -153,6 +188,10 @@ public sealed class Mod
             !Separated(placed.Gate, placed.Body)) return false;
         var gate = placed.Gate;
         var pair = Current ?? (Pairs[Channel] = new(Channel) { NextPink = !_startYellow });
+        Retire(pair, pair.NextPink);
+        mount.Local = mount.Local.Resize(SizeFor(Channel));
+        mount.Animate(closing: false);
+        pair.LastShot = mount;
         if (pair.NextPink) { pair.Pink = mount; pair.PinkOwner = Owner.Id; }
         else { pair.Yellow = mount; pair.YellowOwner = Owner.Id; }
         Sight.Shot(gate, pair.NextPink);
@@ -191,7 +230,9 @@ public sealed class Mod
                         a.Body == actor.Parent, b.Body == actor.Parent));
                     Ends.Add((a, b));
                 }
-                if (Links.Count == 0) { Trips.Remove(actor); continue; }
+                // Keep a sample while aiming the second end so a falling
+                // shooter can cross on the first physics step after firing.
+                if (Links.Count == 0 && actor != Owner) { Trips.Remove(actor); continue; }
                 var travel = Trips.GetValue(actor, static _ => new Traversal());
                 int entry = travel.Step(actor, CollectionsMarshal.AsSpan(Links), CollectionsMarshal.AsSpan(Ends));
                 if (entry == 0) continue;
@@ -211,6 +252,14 @@ public sealed class Mod
         {
             if (Owner != null && Owner != Program.ControlledVehicle) Stow();
             Sight.Input();
+            long now = Stopwatch.GetTimestamp();
+            foreach (var pair in Pairs.Values)
+            {
+                pair.Pink?.Tick(now);
+                pair.Yellow?.Tick(now);
+            }
+            for (int i = Closing.Count - 1; i >= 0; i--)
+                if (Closing[i].Mount.Tick(now)) Closing.RemoveAt(i);
             GateViews.Update();
             if (Owner != null) Projector.Update(Owner, Sight.Target(Owner), NextPink);
         }
@@ -220,9 +269,10 @@ public sealed class Mod
     [StarMapAfterGui]
     public void Draw(double dt)
     {
-        if (Program.MainViewport.Mode == CameraMode.Map) return;
         try
         {
+            Options.Draw();
+            if (Program.MainViewport.Mode == CameraMode.Map) return;
             GateViews.Draw();
             if (Owner != null) Sight.Draw();
         }
@@ -239,6 +289,9 @@ public sealed class Mod
     [StarMapUnload]
     public void Unload()
     {
+        _menuItem?.Dispose();
+        _menuItem = null;
+        HotkeyGuard.Unpatch(Hooks);
         ChangeWorld();
         Projector.Dispose();
         GateViews.Clear();

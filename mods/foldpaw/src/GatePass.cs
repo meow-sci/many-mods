@@ -23,8 +23,8 @@ internal static partial class GateViews
         public float4 Eye;
     }
 
-    private const double RadiusX = Gate.HalfWidth + .035, RadiusY = Gate.HalfHeight + .035;
-    private static double CullRadius(float scale) => RadiusY * scale + .70;
+    private const double RadiusX = Gate.HalfWidth, RadiusY = Gate.HalfHeight;
+    private static double CullRadius(float scale) => Math.Sqrt(RadiusY * RadiusY + 1.44 * RadiusX * RadiusX) * scale + .85;
     private readonly record struct Passes(VkPipeline Image, VkPipeline Mist);
     private static readonly Dictionary<TargetKey, Passes> Pipelines = new();
     private static DescriptorSetLayoutEx? _binding;
@@ -180,19 +180,19 @@ internal static partial class GateViews
     {
         if (lens.Gate is not { } gate) return;
         var camera = Program.MainViewport.GetCamera();
-        var delta = gate.Visual(lens.Scale).Center.Transform(body.GetCcf2Cce()) - body.GetPositionCce(camera);
+        var delta = gate.Center.Transform(body.GetCcf2Cce()) - body.GetPositionCce(camera);
         if (camera.IsSphereOutsideFrustum(delta, CullRadius(lens.Scale))) return;
         PushFrame(commands, lens, body, gate);
-        // Seven diametral slices swept around the ellipse, then smoke and spark billboards.
+        // Seven diametral slices swept around the trapezoid, then smoke and spark billboards.
         commands.Draw(2 * (128 + 1), 7, 0, 0);
         commands.Draw(4, 112 + 208, 0, 7);
+        if (lens.Reveal < 1) commands.Draw(4, 1, 0, 327);
     }
 
     private static readonly long Started = Stopwatch.GetTimestamp();
 
     private static void PushFrame(CommandBuffer commands, Lens lens, Celestial body, Gate gate)
     {
-        gate = gate.Visual(lens.Scale);
         var camera = Program.MainViewport.GetCamera();
         var rotation = body.GetCcf2Cce();
         var eye = body.GetPositionCce(camera).Transform(rotation.Inverse()) - gate.Center;
@@ -210,7 +210,7 @@ internal static partial class GateViews
             ColorTime = new float4(lens.Color.Linear, phase),
             Extent = new float4((float)RadiusX * lens.Scale, (float)RadiusY * lens.Scale, lens.Pink ? 1 : -1, lens.Exit.HasValue ? 1 : 0),
             Eye = new float4((float)double3.Dot(eye, gate.Right), (float)double3.Dot(eye, gate.Up),
-                (float)double3.Dot(eye, gate.Normal), 0)
+                (float)double3.Dot(eye, gate.Normal), lens.Reveal)
         };
         commands.PushConstants(_layout, Stages, ByteSize.Zero, push);
     }

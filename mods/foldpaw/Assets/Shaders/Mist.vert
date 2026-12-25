@@ -4,14 +4,29 @@ layout(push_constant) uniform GatePush {
     mat4 mvp;
     vec4 colorTime;
     vec4 extent; // radii, flow direction, linked
-    vec4 eye;
+    vec4 eye; // local eye xyz, reveal fraction
 } gate;
 layout(location = 0) out vec3 coord;
 layout(location = 1) flat out vec3 particle; // family, lifetime fade, seed
+layout(location = 2) out float height;
 const float tau = 6.28318530718;
 
 float random(float x) {
     return fract(sin(x * 13.134 + 5.319) * 4175.139);
+}
+
+// One lap, with a vertex exactly at every corner of each tube slice.
+vec2 perimeter(float lap, out vec2 normal) {
+    float u = fract(lap) * 4.0;
+    float f = fract(u) * 2.0 - 1.0;
+    vec2 p = u < 1.0 ? vec2(-f, 1) : u < 2.0 ? vec2(-1, -f)
+           : u < 3.0 ? vec2(f, -1) : vec2(1, f);
+    p.x *= 1.1 - .1 * p.y;
+    float slope = .1 * gate.extent.x / gate.extent.y;
+    vec2 side = normalize(vec2(sign(p.x), slope));
+    normal = abs(p.y) < 1.0 ? side : vec2(0, p.y);
+    if (f == -1.0) normal = normalize(side + vec2(0, p.y));
+    return p * gate.extent.xy;
 }
 
 void main() {
@@ -20,37 +35,44 @@ void main() {
     float spin = gate.extent.z;
     int id = gl_InstanceIndex;
     vec3 pos;
-    if (id < 7) {
-        // Cross the tube on seven different diameters. Sweep them about the
-        // ellipse so the ring has thickness even when viewed edge-on.
-        float theta = tau * float(gl_VertexIndex / 2) / 128.0;
+    if (id == 327) {
+        // Both scan lines share a single distance field so they merge at the centre.
+        vec2 uv = vec2(gl_VertexIndex & 1, gl_VertexIndex >> 1) * 2.0 - 1.0;
+        pos = vec3(uv * vec2(1.56, gate.eye.w + .13) * radii, .003);
+        coord = vec3(pos.xy / radii, 0);
+        particle = vec3(3, 1, 0);
+    } else if (id < 7) {
+        float lap = float(gl_VertexIndex / 2) / 128.0;
+        float theta = tau * lap;
         vec2 unit = vec2(cos(theta), sin(theta));
-        vec2 normal = normalize(unit / radii);
+        vec2 normal;
+        vec2 rim = perimeter(lap, normal);
         float roll = float(id) * tau / 14.0;
         float side = float(gl_VertexIndex & 1) * 2.0 - 1.0;
         float lift = .008 * sin(9.0 * theta - spin * time * 3.2)
                    + .006 * sin(16.0 * theta + spin * time * 2.3);
         vec3 axis = vec3(normal * cos(roll), sin(roll));
-        pos = vec3(radii * unit + normal * lift, .014 * sin(theta * 6.0 + time * spin))
+        pos = vec3(rim + normal * lift, .014 * sin(theta * 6.0 + time * spin))
             + axis * side * .165;
         coord = vec3(unit, side);
         particle = vec3(0, 1, float(id) / 7.0);
     } else {
-        // Plumes and embers share a toroidal emitter, each on its own clock.
+        // Plumes and embers follow the trapezoid, each on its own clock.
         bool smoke = id < 119;
         float seed = float(id) + spin * 53.0;
         float r = random(seed + 21.0), s = random(seed + 45.0);
         float age = fract(random(seed) + time * mix(.42, .83, r) * (smoke ? 1.0 : 1.72));
         float theta = tau * random(seed + 63.0) + spin * (time * .44 + age * (.18 + s * .66));
-        vec2 unit = vec2(cos(theta), sin(theta));
+        vec2 normal;
+        vec2 rim = perimeter(theta / tau, normal);
         float roll = tau * random(seed + 87.0) + age * spin * 1.9;
-        vec3 radial = vec3(normalize(unit / radii), 0);
+        vec3 radial = vec3(normal, 0);
         vec3 drift = radial * (.38 + .62 * cos(roll)) + vec3(0, 0, sin(roll) * .76);
-        pos = vec3(unit * radii, 0) + drift * (.025 + age * mix(.11, .32, s));
+        pos = vec3(rim, 0) + drift * (.025 + age * mix(.11, .32, s));
         pos.y += age * age * (smoke ? .155 : .086);
 
         vec3 view = normalize(gate.eye.xyz - pos);
-        vec3 tangent = vec3(-unit.y * radii.x, unit.x * radii.y, 0);
+        vec3 tangent = vec3(-normal.y, normal.x, 0);
         vec3 shortAxis = cross(view, tangent);
         if (dot(shortAxis, shortAxis) < .0001) shortAxis = cross(view, vec3(0,0,1));
         shortAxis = normalize(shortAxis);
@@ -61,5 +83,6 @@ void main() {
         coord = vec3(uv, age);
         particle = vec3(smoke ? 1 : 2, smoothstep(0.0, .13, age) * (1.0 - smoothstep(.32, 1.0, age)), s);
     }
+    height = pos.y / radii.y;
     gl_Position = gate.mvp * vec4(pos, 1);
 }

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Brutal.Numerics;
 using KSA;
 
@@ -8,8 +9,43 @@ namespace Foldpaw;
 internal sealed class Mount(Celestial planet, Gate local, string? vehicleId = null)
 {
     internal readonly Celestial Planet = planet;
-    internal readonly Gate Local = local;
-    internal readonly string? VehicleId = vehicleId;
+    internal Gate Local = local;
+    internal float Scale => Local.Scale;
+    internal float Reveal { get; private set; } = 1;
+    private long _started;
+    private float _from, _duration;
+    private bool _closing;
+
+    internal void Animate(bool closing)
+    {
+        _closing = closing;
+        _from = closing ? Reveal : 0;
+        Reveal = _from;
+        _started = 0;
+        _duration = Options.Duration;
+    }
+
+    internal bool Tick(long now)
+    {
+        if (_duration == 0) return false;
+        // Start on the first actual frame, including the single centre line.
+        if (_started == 0) _started = now;
+        float t = Math.Clamp((float)Stopwatch.GetElapsedTime(_started, now).TotalMilliseconds / _duration, 0, 1);
+        float remaining = (1 - t) * (1 - t);
+        Reveal = _closing ? _from * remaining : 1 - remaining;
+        if (t < 1) return false;
+        _duration = 0;
+        return _closing;
+    }
+    internal string? VehicleId { get; private set; } = vehicleId;
+
+    internal void Refine(Mount hit)
+    {
+        VehicleId = hit.VehicleId;
+        Local = hit.Local.Resize(Scale);
+        // Refining the pressed pixel is not physical motion of a gate.
+        Previous = Physics = null;
+    }
     internal Surface? Previous, Physics;
 
     internal void Advance()
@@ -37,8 +73,10 @@ internal sealed class Mount(Celestial planet, Gate local, string? vehicleId = nu
 
     // Capture at the same time as the depth buffer. By the time the GPU
     // returns a clicked pixel a fast target can have moved hundreds of metres.
-    internal readonly record struct Hit(string Id, double3 Origin, doubleQuat Attitude, double Range)
+    internal readonly record struct Hit(string Id, double3 Origin, doubleQuat Attitude, double3 Offset, double3 Normal)
     {
+        internal bool Matches(double3 point) => Math.Abs(Offset.Length() - point.Length()) <= .12 + .003 * Offset.Length();
+
         internal Mount Attach(Celestial body, Gate gate)
         {
             var inverse = Attitude.Inverse();
@@ -60,15 +98,23 @@ internal sealed class Mount(Celestial planet, Gate local, string? vehicleId = nu
             var matrix = vehicle.GetMatrixAsmb2Ego(camera);
             foreach (var part in vehicle.Parts.Parts)
             {
-                if (!part.RayCastEgo(in matrix, ray, out double near, out double far,
-                    out _, out _, out _, out _, out _, out _) &&
-                    !part.RayCastEgoColliders(in matrix, ray, out near, out _, out _)) continue;
-                double t = near > 0 ? near : far;
+                double t;
+                double3 normal;
+                if (part.RayCastEgo(in matrix, ray, out double near, out double far,
+                    out _, out var nearNormal, out _, out var farNormal, out var first, out var last))
+                {
+                    // Mesh normals are in subpart space. Collider normals already use vehicle axes.
+                    t = near > 0 ? near : far;
+                    var subpart = near > 0 ? first : last;
+                    normal = (near > 0 ? nearNormal : farNormal).Transform((subpart ?? part).Asmb2VehicleAsmb);
+                }
+                else if (!part.RayCastEgoColliders(in matrix, ray, out t, out normal, out _)) continue;
                 if (!(t > 0 && double.IsFinite(t))) continue;
-                double range = (ray.Origin + ray.Direction * t).Length();
-                if (hit is { } last && last.Range <= range) continue;
+                var offset = ray.Origin + ray.Direction * t;
+                if (hit is { } previous && previous.Offset.LengthSquared() <= offset.LengthSquared()) continue;
+                var attitude = doubleQuat.Concatenate(vehicle.Body2Cce, inverse);
                 hit = new(vehicle.Id, (body.GetPositionCce(camera) + matrix.Translation).Transform(inverse),
-                    doubleQuat.Concatenate(vehicle.Body2Cce, inverse), range);
+                    attitude, offset.Transform(inverse), double3.NormalizeOrZero(normal.Transform(attitude)));
             }
         }
         return hit;

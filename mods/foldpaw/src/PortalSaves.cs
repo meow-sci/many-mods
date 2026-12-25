@@ -33,16 +33,20 @@ internal static class PortalSaves
     }
 
     private static double[] Pack(Gate g) => [g.Center.X, g.Center.Y, g.Center.Z,
-        g.Normal.X, g.Normal.Y, g.Normal.Z, g.Up.X, g.Up.Y, g.Up.Z, g.StandOff, g.Ceiling ? 1 : 0];
+        g.Normal.X, g.Normal.Y, g.Normal.Z, g.Up.X, g.Up.Y, g.Up.Z, g.StandOff, g.Hinged ? 1 : 0, g.Scale,
+        g.Support.X, g.Support.Y, g.Support.Z];
 
     private static Gate? Unpack(double[]? data)
     {
-        if (data is not { Length: 10 or 11 } || !data.All(double.IsFinite)) return null;
-        var g = new Gate(new(data[0], data[1], data[2]), new(data[3], data[4], data[5]),
-            new(data[6], data[7], data[8]), data[9], data.Length == 11 && data[10] == 1);
+        if (data is not { Length: 10 or 11 or 15 } || !data.All(double.IsFinite)) return null;
+        bool legacy = data.Length < 15;
+        var normal = new double3(data[3], data[4], data[5]);
+        var g = new Gate(new(data[0], data[1], data[2]), normal, new(data[6], data[7], data[8]), data[9],
+            legacy ? 1 : (float)data[11], legacy ? data[9] == 0 : data[10] == 1,
+            legacy ? normal * data[9] : new double3(data[12], data[13], data[14]));
         return Math.Abs(g.Up.LengthSquared() - 1) < 1e-6 && Math.Abs(g.Normal.LengthSquared() - 1) < 1e-6 &&
-            Math.Abs(double3.Dot(g.Normal, g.Up)) < 1e-6 && g.StandOff is >= 0 and <= 1 &&
-            double.IsFinite(g.Center.LengthSquared()) ? g : null;
+            Math.Abs(double3.Dot(g.Normal, g.Up)) < 1e-6 && g.StandOff is >= 0 and <= 1 && g.Scale is >= .5f and <= 5 &&
+            g.Support.LengthSquared() <= 1 && double.IsFinite(g.Center.LengthSquared()) ? g : null;
     }
 
     private static void Write(UncompressedSave __instance, bool __result, bool __runOriginal)
@@ -57,7 +61,7 @@ internal static class PortalSaves
                         pair.Yellow is { } second ? Pack(second.Local) : null, pair.NextPink, pair.Yellow?.Planet.Id,
                         pair.Pink?.VehicleId, pair.Yellow?.VehicleId, pair.Channel, pair.YellowOwner));
             var path = Path.Combine(__instance.Directory.FullName, FileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(3, pairs.ToArray(), null, Mod.Selections, Mod.Sizes)));
+            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(4, pairs.ToArray(), null, Mod.Selections, Mod.Sizes)));
         }
         catch (Exception ex) { Console.WriteLine($"[foldpaw] Cannot save portals: {ex}"); }
     }
@@ -69,7 +73,7 @@ internal static class PortalSaves
         {
             var path = Path.Combine(__instance.Directory.FullName, FileName);
             if (!File.Exists(path)) return;
-            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1 or 2 or 3, Pairs: { } pairs } save) return;
+            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1 or 2 or 3 or 4, Pairs: { } pairs } save) return;
             if (save.Selections != null)
                 foreach (var (owner, id) in save.Selections)
                     if (id is > 0 and < 10) Mod.Selections[owner] = id;
@@ -99,6 +103,11 @@ internal static class PortalSaves
                 {
                     Mod.Selections[item.Owner] = id;
                     if (save.Sizes?.TryGetValue(item.Owner, out var scale) == true) Mod.Resize(id, scale);
+                }
+                if (save.Version < 4)
+                {
+                    pink = pink?.Resize(Mod.SizeFor(id));
+                    yellow = yellow?.Resize(Mod.SizeFor(id));
                 }
                 Mod.Pairs.TryAdd(id, new PortalPair(id)
                 {

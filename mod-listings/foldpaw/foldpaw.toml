@@ -1,0 +1,61 @@
+spec_version = 1
+id = "foldpaw"
+type = "mod"
+name = "Foldpaw"
+authors = ["Alex", "aka tomservo"]
+abstract = "A handheld projector that links two walk-through gates for EVA kittens"
+description = """
+Press **P** on EVA, then click two visible surfaces, including terrain, rocks and vehicle hulls. Choose one of ten color pairs from the channel dropdown. Guns on the same channel share their gates.
+
+- Walk, jump or drive into the front of either gate and carry your momentum through the other. A wide rover transfers when its center crosses.
+- Place a trapezoidal gate flat on the surface or drag up to stand it upright. Press **G** to pivot, tilt or resize one end from 50% to 500%.
+- Set the reveal time and menu transparency in **Mods > Foldpaw**. Right-click to choose the next color. Gates can follow moving hulls or link two planets.
+- Start on channel 0 with hot pink and yellow. Stow with **P** or change channels and the gates stay open.
+- Fire again to move the next color. Press **O** to clear your own gates on the selected channel.
+
+## Media
+
+![screen1](ksa-image:screen1)
+
+![screen2](ksa-image:screen2)"""
+license = "MIT"
+tags = ["eva", "kittens", "gameplay"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "foldpaw-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/foldpaw"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/foldpaw"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.16.6121"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"
+
+[images.icon]
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/3eefb228f70bdad9d565503e54d5a348a412bbe971fbee206a2e47c22e9c48cb/mods/foldpaw/docs/media/borea_thumbnail.webp"
+sha256 = "8cc52fa994d3a444fa180f2aa1953e47841145c617f95d5a0e581267ea6662af"
+width = 720
+height = 720
+size = 124546
+
+[[images.description]]
+id = "screen1"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/3eefb228f70bdad9d565503e54d5a348a412bbe971fbee206a2e47c22e9c48cb/mods/foldpaw/docs/media/screen1.webp"
+sha256 = "2c6203a0566d0632effd3d87a39913aa019db8cf8b99dc4db2cda836b5c68432"
+width = 1280
+height = 720
+size = 263480
+
+[[images.description]]
+id = "screen2"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/3eefb228f70bdad9d565503e54d5a348a412bbe971fbee206a2e47c22e9c48cb/mods/foldpaw/docs/media/screen2.webp"
+sha256 = "227b8b73e443d7c1cc135a1e54a802d913f68c291d6189c689f17c632401e07a"
+width = 1280
+height = 720
+size = 262900

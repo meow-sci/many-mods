@@ -4,10 +4,11 @@ layout(push_constant) uniform GatePush {
     mat4 mvp;
     vec4 colorTime;
     vec4 extent; // radii, flow direction, linked
-    vec4 eye;
+    vec4 eye; // local eye xyz, reveal fraction
 } gate;
 layout(location = 0) in vec3 coord;
 layout(location = 1) flat in vec3 particle;
+layout(location = 2) in float height;
 layout(location = 0) out vec4 color;
 
 float hash(vec2 p) {
@@ -31,6 +32,21 @@ float clouds(vec2 p) {
 void main() {
     float t = gate.colorTime.w * gate.extent.z;
     vec3 tint = gate.colorTime.rgb;
+    float reveal = gate.eye.w;
+    if (particle.x > 2.5) {
+        // Half-length is 120% of the bottom half-width (1.2 x 1.2).
+        vec2 d = vec2(max(0.0, abs(coord.x) - 1.44), abs(coord.y) - reveal);
+        float r = length(d);
+        float aa = min(.025, fwidth(coord.y) + .001);
+        float core = 1.0 - smoothstep(.009, .016 + aa, r);
+        float halo = exp(-r * r * 340.0);
+        float fade = 1.0 - smoothstep(.94, 1.0, reveal);
+        color = vec4(tint * (4.0 * core + 1.22 * halo) + vec3(.68 * core),
+                     max(core, .5 * halo)) * fade;
+        return;
+    }
+    // Interpolate actual local height even across tilted particle billboards.
+    if (reveal < 1.0 && abs(height) >= reveal) discard;
     float alpha;
     vec3 light;
     if (particle.x < .5) {

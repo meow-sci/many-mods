@@ -9,6 +9,7 @@ on:
       - 'mods/foldpaw/**'
       - '!mods/foldpaw/docs/**'
       - '!mods/foldpaw/CHANGELOG.md'
+      - 'shared/KsaAbstractions/HotkeyGuard.cs'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

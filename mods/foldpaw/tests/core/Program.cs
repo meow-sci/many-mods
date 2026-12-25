@@ -30,7 +30,7 @@ Check(sweep.Step(origin + new double3(-5, -2, 0.9), a, b, out var jumped) == 1,
 Near(jumped, b.Center + new double3(-2, 5, 0.9), "remaining travel");
 Near(a.MapDirection(new double3(-10, -4, 1.2), b), new double3(-4, 10, 1.2), "vertical velocity");
 
-foreach (double3 miss in new[] { a.Right * (Gate.HalfWidth + 0.001), a.Up * (Gate.HalfHeight + 0.001) })
+foreach (double3 miss in new[] { a.Right * (Gate.HalfWidth * 1.1 + 0.001), a.Up * (Gate.HalfHeight + 0.001) })
 {
     sweep.Reset();
     Check(Step(origin + miss + a.Normal) == 0 && Step(origin + miss - a.Normal) == 0, "outside rim");
@@ -48,14 +48,32 @@ var wall = Gate.OnFace(origin, double3.UnitX, double3.UnitZ, double3.UnitX)!.Val
 Near(wall.Center, origin + double3.UnitX * .05, "wall offset");
 Near(wall.Normal, double3.UnitX, "wall normal");
 var ceiling = Gate.OnFace(origin, -double3.UnitZ, double3.UnitZ, double3.UnitX)!.Value;
-Near(ceiling.Center, origin - double3.UnitZ * .90, "ceiling clearance");
-Near(ceiling.Normal, double3.UnitX, "ceiling faces shooter");
-var deck = Gate.OnFace(origin, double3.UnitZ, double3.UnitZ, double3.UnitZ)!.Value;
-Near(deck.Center, origin + double3.UnitZ * .90, "directly underneath");
-Near(deck.Visual(3).Center, deck.Center + double3.UnitZ * 1.70, "scaled deck keeps its sill");
-Near(ceiling.Visual(2).Center, ceiling.Center - double3.UnitZ * .85, "scaled ceiling keeps its top");
-Near(wall.Visual(.5).Center, wall.Center, "wall keeps its center");
-Near(deck.Center, origin + double3.UnitZ * .90, "resizing never moves physical plane");
+Near(ceiling.Center, origin - double3.UnitZ * .05, "ceiling clearance");
+Near(ceiling.Normal, -double3.UnitZ, "ceiling faces down");
+var deck = Gate.OnFace(origin, double3.UnitZ, double3.UnitZ, double3.UnitX)!.Value;
+Near(deck.Center, origin + double3.UnitZ * .05, "floor clearance");
+Near(deck.Normal, double3.UnitZ, "floor faces up");
+var stood = deck.Rotate(90, true);
+Near(stood.Bottom, deck.Bottom, "bottom hinge");
+Near(stood.Rotate(-90, true).Transit.Center, deck.Transit.Center, "restore deck clearance");
+Near(stood.Normal, double3.UnitX, "upright faces shooter");
+Near(stood.Up, double3.UnitZ, "upright vertical");
+Near(stood.Resize(5).Bottom, deck.Bottom, "resize at sill");
+Near(deck.Resize(5).Center, deck.Center, "resize flush at hit");
+Near(stood.Rotate(90, false).Up, stood.Up, "tilt axis");
+Near(stood.Rotate(90, false).Normal, stood.Right, "tilt normal");
+Check(Gate.Snap(85) == 90 && Gate.Snap(-94) == -90 && Gate.Snap(78) == 78 && Gate.Snap(4) == 0, "quarter-turn stops");
+Check(a.Contains(a.Right * .68 - a.Up * .8) && !a.Contains(a.Right * .60 + a.Up * .8), "trapezoid taper");
+Check(a.Resize(5).Contains(a.Right * 3) && !a.Resize(.5f).Contains(a.Right * .33), "scaled crossing bounds");
+sweep.Reset();
+sweep.Step(origin + double3.UnitZ * 2, deck, b, out _);
+Check(sweep.Step(origin + double3.UnitZ * .65, deck, b, out _) == 1, "fall through before contact");
+sweep.Reset();
+var large = a.Resize(4);
+var small = b.Resize(.5f);
+sweep.Step(origin + a.Right * 2 + a.Normal, large, small, out _);
+Check(sweep.Step(origin + a.Right * 2 - a.Normal, large, small, out var scaled) == 1, "large entrance");
+Near(scaled, b.Center - b.Right * .25 + b.Normal, "exit coordinates scale but overshoot does not");
 Check(Gate.OnFace(origin, double3.Zero, double3.UnitZ, double3.UnitX) == null, "invalid face");
 sweep.Reset();
 var distant = b with { Center = origin + double3.UnitY * 120000 };
@@ -90,7 +108,7 @@ for (int i = 0; i < 1000; i++)
         random.NextDouble() * 6, random.NextDouble() * 6);
     var tilted = new Gate(b.Center, double3.Transform(b.Normal, turn), double3.Transform(b.Up, turn));
     var face = Gate.OnFace(origin, tilted.Normal, a.Up, a.Normal)!.Value;
-    Near(face.Up, a.Up, "vertical relative to suit");
+    Near(face.Normal, tilted.Normal, "parallel to picked surface");
     Check(Math.Abs(double3.Dot(face.Normal, face.Up)) < 1e-9, "orthogonal frame");
     double nearest = double.PositiveInfinity;
     foreach (int signX in new[] { -1, 1 })

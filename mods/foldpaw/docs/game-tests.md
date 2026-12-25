@@ -11,6 +11,9 @@ Use the standard high profile at 1280 × 720. The pointer checks depend on that 
 ```sh
 harness/ksa-agent --mod foldpaw launch --profile high --build
 harness/ksa-agent --mod foldpaw run controls
+harness/ksa-agent --mod foldpaw run adjust
+harness/ksa-agent --mod foldpaw run options
+harness/ksa-agent --mod foldpaw run fall
 harness/ksa-agent --mod foldpaw run pair
 harness/ksa-agent --mod foldpaw run mist
 harness/ksa-agent --mod foldpaw run size
@@ -31,7 +34,10 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 
 | Scenario | Evidence |
 |---|---|
-| controls | ImGui P, two game-routed pointer clicks, pink then yellow, O clears, P stows. Inspect HUD and scene captures. |
+| adjust | Verify placement with the button held, a horizontal surface normal, a 90° drag with horizontal drift, G and each radial wedge, both rotation snaps, 50% and 500%, no second shot and retirement. Inspect the ring and gauge. |
+| options | Select Mods > Foldpaw in a Foldpaw-only instance. Set 1,000 ms and 0%, inspect split lines on opening and closing while paused, then restore 250 ms and 50%. |
+| fall | Let gravity take an EVA kitten through a flat pointer shot below it on Mars. Check one handoff and unchanged relative speed. |
+| controls | ImGui P, two game-routed pointer clicks, pink then yellow, G targets the older gate under the pointer without resizing its partner, O clears, P stows. Inspect HUD and scene captures. |
 | pair | Both camera slots, native pipeline, held model and next charge. Overlap rejection, replacement, reset and release. |
 | mist | A pulsing first shot with no camera slot, then two shots from a fixed camera while simulation time is paused. Compare drift-a and drift-b for smoke and spark movement. Check edge for visible depth. |
 | split | Pause just before handoff, check for mapped draw calls before any physical crossing, then advance past the plane. Look at both screenshots for occlusion. A local rock can obscure one gate. |
@@ -44,9 +50,9 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 | swap | Right-click to start yellow, fire it, then swap again. |
 | clip | Inspect the cut from behind both gates around handoff. |
 | planets | Place on Earth and Mars and check both directions. |
-| drum | Optional Home2 fixture. Load Home2 alongside Foldpaw and run drum on a fresh scene. Check host identity, walking, slip and ground contact. |
+| drum | Optional Home2 fixture. Load Home2 alongside Foldpaw and run drum on a fresh scene. Drag the two floor shots upright. Check host identity, walking, slip and ground contact. |
 | owners | Stowed crossing under rocket control, shared default channel, dropdown selection of 9, four feeds, save round trip, a link built by two kittens and clearing only the owned half. |
-| mesh | Real rocket hull and boulder picks, alignment with the suit, stowed crossing into the hull and speed preservation. |
+| mesh | Real rocket hull and boulder picks, alignment with the hull slope (normal dotted with radial up near 0.08, independent of the suit’s lean), stowed crossing into the hull and speed preservation. |
 
 The channels test deliberately leaves all twenty gates active for inspection. Use `harness/ksa-agent --mod foldpaw run channels` on its own instance. Stop it before launching another. The owner scenario uses measured menu coordinates. The channels test assumes the standard high-profile font scale for the intermediate rows.
 
@@ -66,13 +72,16 @@ On 2026-12-24 all twelve scenarios passed on the 6121 high profile with the rove
 
 Foldpaw 0.3.0 passed all 17 scenarios on KSA 6121 with the high profile. The channel test exercised all 20 gates, four live views and a channel 9 traversal at 14.922 m/s. The Home2 test measured a gate-relative speed change under 0.000001 m/s. The MoonBuggy crossed at 2.808 m/s. The planets test verified a Mars to Earth round trip.
 
+On 2026-12-25 all 20 scenarios passed during the placement work on Windows with KSA 6121 and StarMap 0.5.4. The high-profile adjustment run checked the radial controls, 90° snaps and both size limits. The gravity drop used a real surface shot on Mars. The Home2 run raised the gates by dragging on a rotating deck. The settings run exercised the Mods menu and restored the defaults. Harness keys enter through ImGui, so the native Supplies shortcut conflict still needs a hardware-key check.
+
 # Bridge commands
 
 - `foldpaw.kitten` requests EVA or selects an existing EVA. Call again after a few frames to obtain the ID.
 - `foldpaw.second` requests another seated crew member for the ownership scenario.
 - `foldpaw.equip enabled=true|false` and `foldpaw.clear` use the keyboard actions' methods.
-- `foldpaw.fire east=2 north=0` selects a terrain point in local metres and uses the normal placement and shot logic. The controls scenario also exercises ray picking.
+- `foldpaw.fire east=2 north=0` places an upright test fixture at a terrain point in local metres using the normal firing logic. The controls scenario also exercises ray picking.
 - `foldpaw.launch pink=true speed=5 up=1.1` injects a single CCF velocity in m/s toward a placed gate. It never calls the crossing detector.
-- `foldpaw.state` reports equip and gate flags, charge, distances, speed, gate-relative handoff speeds, channel colors, HUD coordinates, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports active channel counts, both gate owners, mesh stand-off, alignment and pick errors.
+- `foldpaw.options` toggles the same window as the Mods menu.
+- `foldpaw.state` reports equip and gate flags, charge, distances, speed, gate-relative handoff speeds, channel colors, HUD coordinates, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports active channel counts, both gate owners, mesh stand-off, alignment, current tool and value, wedge and settings coordinates, reveal fraction and pick errors.
 
 Managed checks cover transforms, aperture misses, reverse entry, overshoot, arm reach and alignment. They cannot verify skinning, terrain interaction or visual clipping. Check extreme camera angles, other mods competing for camera slots and unusual suit cosmetics manually.

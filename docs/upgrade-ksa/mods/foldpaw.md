@@ -11,7 +11,7 @@ status: stable
 
 # Summary
 
-Foldpaw moves EVA kittens and vehicles between terrain and vehicle gates and composites two KSA camera images into the main view. The riskiest dependency is sampling the secondary color image during the opaque pass. A changed image layout can cause a GPU error. Managed setup errors are logged, and an unavailable pipeline falls back to a HUD oval.
+Foldpaw moves EVA kittens and vehicles between terrain and vehicle gates and composites two KSA camera images into the main view. The riskiest dependency is sampling the secondary color image during the opaque pass. A changed image layout can cause a GPU error. Managed setup errors are logged, and an unavailable pipeline falls back to a HUD trapezoid.
 
 # Fast path
 
@@ -25,7 +25,10 @@ Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release 
 |---|---|---|---|---|---|
 | src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, Universe.CurrentSystem | lifecycle | StarMap.API, KSA/Program.cs | silent-inert | medium |
 | src/Mod.cs | Program.OnFrameViewports, Program.Dispose before device shutdown | harmony-prefix | KSA/Program.cs, Universe.cs | patch-install | high |
-| src/Sight.cs | ImGui IO capture, P/O, channel dropdown, HUD size buttons, right-click selection and mouse buttons, Program.IsModalOpen, CursorTarget.IsHitTestViewport, Cursor.ToViewportLocal, Camera.ScreenToEgoRay, EgoToScreen, FramebufferSize | imgui | Brutal.ImGuiApi/ImGui.cs, KSA/{Cursor,CursorTarget,Camera}.cs | wrong-draw | medium |
+| src/Options.cs, src/Mod.cs | IModMenuService.AddModMenuItem, SliderInt, Constants.DocumentsFolderPath and instance settings | imgui | StarMap.API.Services, KSA/Constants.cs, Brutal.ImGuiApi/ImGui.cs | silent-inert | medium |
+| src/Adjust.cs, src/AdjustHud.cs | KittenEva.OnKey (G / Supplies), Program.OnMouseButton (left press after ImGui queue), Program.DrawUI, GlfwKeyEvent, ImGui mouse state, foreground draw list, AddConcavePolyFilled, CalcTextSizeA | harmony-prefix | KSA/{Program,KittenEva,ImGuiBackendGlfwImpl}.cs, RenderCore.Input/GlfwKeyEvent.cs, Brutal.ImGuiApi/ImDrawListExtensions.cs | wrong-draw | high |
+| shared/KsaAbstractions/HotkeyGuard.cs | GameSettings.OnKeyAll, ConsoleWindow.IsOpen, WantTextInput | harmony-prefix | KSA/GameSettings.cs | silent-inert | medium |
+| src/Sight.cs | ImGui IO capture, P/O/G, channel dropdown, HUD size buttons, right-click selection and mouse buttons, Program.IsModalOpen, CursorTarget.IsHitTestViewport, Cursor.ToViewportLocal, Camera.ScreenToEgoRay, EgoToScreen, FramebufferSize | imgui | Brutal.ImGuiApi/ImGui.cs, KSA/{Cursor,CursorTarget,Camera}.cs | wrong-draw | medium |
 | src/Placement.cs | Celestial.MeanRadius, MaxTerrainRadius, GetTerrainHeightFromDirCcf, GetPositionCce, GetCce2Ccf | typed-call | KSA/{Celestial,CelestialTerrain}.cs | wrong-draw | medium |
 | src/Commands.cs | Universe.CurrentSystem.All, EnsureHabitatZones, Seats, AssignedKittenHash, Universe.KittenRoster.Find, EVADoor.PerformEvaForSeat, BaseCamera.SetFollow | typed-call | KSA/{EVADoor,PartTree,Camera}.cs | silent-inert | medium |
 | src/PortalSaves.cs | UncompressedSave.Write and ApplyLoaded, Directory, Universe.CreateSystem(string), DeserializeSave(UniverseData) | harmony-postfix | KSA/{UncompressedSave,Universe}.cs | silent-inert | high |
@@ -49,7 +52,7 @@ Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release 
 | Assets/foldpaw.xml | OutOfOptions_Foldpaw_Projector, _Pink, _Yellow, EmptyNormal, GltfFile material 0, diffuse, ORM and emission maps | xml-schema | KSA/{GltfFileReference,PbrMaterialReference}.cs, Core | wrong-draw | high |
 | src/GateEcho.cs | KittenRenderable.UpdateRenderData, AnimatedRenderable.Draw, StaticMeshRenderable.Draw, CatFurRenderable.SubmitShells, MeshPassBucketSystem.DrawMeshInstance and DrawMeshInstanceAllPasses | harmony-transpiler | KSA and RenderCore.Systems | wrong-draw | high |
 | src/ClipShaders.cs | SuperMeshRenderSystem and CharacterRenderResources SetShaders, SetShadersWithCustomOptions, affine InstanceData, varying 3, ShaderModuleUtils.FromString | harmony-postfix | KSA, RenderCore and Shaders/Mesh | wrong-draw | high |
-| src/Mount.cs | Part.RayCastEgo and RayCastEgoColliders, Vehicle.GetMatrixAsmb2Ego, CenterOfMassAsmb, GetStatesCcf and GetBodyRates | typed-call | KSA/{Part,Vehicle,PhysicsStates}.cs | wrong-draw | high |
+| src/Mount.cs | Part.RayCastEgo and RayCastEgoColliders, Part.Asmb2VehicleAsmb, Vehicle.GetMatrixAsmb2Ego, CenterOfMassAsmb, GetStatesCcf and GetBodyRates | typed-call | KSA/{Part,Vehicle,PhysicsStates}.cs | wrong-draw | high |
 
 ## Renderer and viewports
 
@@ -60,8 +63,8 @@ Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release 
 | src/GateViews.cs | FixedController.OnFrame(IViewport,double), GameViewport.DrawImGui for owned slots only | harmony-prefix | KSA/{FixedController,GameViewport}.cs | patch-install | high |
 | src/GateViews.cs | ViewportRegistry.TryClaimSecondaryViewport/TryGetOwned/ReleaseSecondaryViewport, RequestResize, SetVisible, BaseCamera, Fixed mode, PositionCce, WorldRotation, LookAtRotation, FOV radians to degrees, AspectRatio, ClampCamera, NearbyCelestial and altitude, IsSphereOutsideFrustum, EgoToClipDouble, ImGuiTexture | typed-call | KSA/{ViewportRegistry,Camera,ViewportBase}.cs | wrong-draw | medium |
 | src/GatePass.cs | SuperMeshRenderSystem.RenderMainPass main viewport only, RenderGame secondaries before main, dynamic color and reverse-Z writing depth, RenderTarget.SetupGraphicsPipeline with target formats and samples | harmony-postfix | KSA/{Program,SuperMeshRenderSystem}.cs, KSA.Rendering/RenderTarget.cs | crash | high |
-| src/GatePass.cs, Assets/Gates.xml, Assets/Shaders/Gate.vert and Gate.frag | ModLibrary ShaderReference Foldpaw_Gate_Vert/Frag, 112-byte GatePush (matrix, color and time, radii and flags, local eye), OffscreenTarget.ColorImage.ImageView in ShaderReadOnlyOptimal, set 0 binding 0 combined LinearClampedSampler, ViewportRegistry.MAX_VIEWPORTS sets per ResourceFrameIndex, MaxFramesInFlight, Camera.MVP.viewProjection, WaitIdle before release | descriptor-layout | KSA/Program.cs RenderViewport, KSA.Rendering/{RenderImage,RenderTarget}.cs | validation-error | high |
-| src/GatePass.cs, Assets/Shaders/Mist.vert and Mist.frag | Foldpaw_Mist_Vert/Frag, same GatePush, ReverseZDepthStencil.DepthTestNoWrite, RGB-only premultiplied blend, TriangleStrip, Draw firstInstance 0 for tube slices and 7 for smoke and sparks | pipeline-format | KSA/SuperMeshRenderSystem.cs, KSA.Rendering/RenderTarget.cs, Brutal.VulkanApi/CommandBuffer.cs | wrong-draw | high |
+| src/GatePass.cs, Assets/Gates.xml, Assets/Shaders/Gate.vert and Gate.frag | ModLibrary ShaderReference Foldpaw_Gate_Vert/Frag, 112-byte GatePush (matrix, color and time, trapezoid extents and flags, local eye with eased reveal in w), OffscreenTarget.ColorImage.ImageView in ShaderReadOnlyOptimal, set 0 binding 0 combined LinearClampedSampler, ViewportRegistry.MAX_VIEWPORTS sets per ResourceFrameIndex, MaxFramesInFlight, Camera.MVP.viewProjection, WaitIdle before release | descriptor-layout | KSA/Program.cs RenderViewport, KSA.Rendering/{RenderImage,RenderTarget}.cs | validation-error | high |
+| src/GatePass.cs, Assets/Shaders/Mist.vert and Mist.frag | Foldpaw_Mist_Vert/Frag, same GatePush, ReverseZDepthStencil.DepthTestNoWrite, RGB-only premultiplied blend, TriangleStrip, Draw firstInstance 0 for tube slices and 7 for smoke and sparks, 327 for the split-line mask | pipeline-format | KSA/SuperMeshRenderSystem.cs, KSA.Rendering/RenderTarget.cs, Brutal.VulkanApi/CommandBuffer.cs | wrong-draw | high |
 
 # Watch signals
 
@@ -69,9 +72,11 @@ Check solver dispatch order, physics frame changes, rig or suit updates, camera 
 
 # In-game acceptance
 
-Check mist with the HUD off for animated rings before and after pairing and depth at a grazing angle. Run controls and pair for input, hand pose, color changes and camera release. Check swap for manual color selection, clip for the two back faces, planets for a round trip, drum with Home2 for orbital motion, split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Verify size, range, owners and mesh. Check both channel colors in the dropdown, emissive materials and live effects. Confirm a second kitten can finish a link. Run channels with all twenty gates to catch descriptor indexing and viewport exhaustion issues. Use the separate MoonBuggy drive to verify non-EVA physics and camera rotation. Inspect the log on shutdown.
+Run adjust for immediate surface placement, ring and gauge input, options for the menu sliders and timed mask, and fall for pre-contact traversal. Verify G opens EVA supplies again after stowing. Check mist with the HUD off for animated rings before and after pairing and depth at a grazing angle. Run controls and pair for input, hand pose, color changes and camera release. Check swap for manual color selection, clip for the two back faces, planets for a round trip, drum with Home2 for orbital motion, split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Verify size, range, owners and mesh. Check both channel colors in the dropdown, emissive materials and live effects. Confirm a second kitten can finish a link. Run channels with all twenty gates to catch descriptor indexing and viewport exhaustion issues. Use the separate MoonBuggy drive to verify non-EVA physics and camera rotation. Inspect the log on shutdown.
 
 # Upgrade history
+
+- 2026-12-25 on 6121. The placement branch passed all 20 scenarios across the high-profile runs, including surface entry, radial adjustments, settings and rotating-deck pivots.
 
 - Version 0.3.0 passed 17 live scenarios on 6121, including the 20-gate channel test, shared save round trip, clipping, Home2 and travel between planets.
 

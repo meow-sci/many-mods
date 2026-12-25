@@ -18,9 +18,10 @@ internal static class SurfacePick
     private const VkDescriptorType Image = VkDescriptorType.CombinedImageSampler;
     private const VkDescriptorType Storage = VkDescriptorType.StorageBuffer;
     private struct Push { public float4x4 InverseVP; public float2 Uv; }
-    private readonly record struct Request(float2 Uv, double3 Shooter, double3 Up, bool Click);
-    private readonly record struct Sample(Request Request, double3 Eye, doubleQuat Cce2Ccf, double3 Direction,
+    private readonly record struct Request(float2 Uv, double3 Shooter, double3 Up, int ShotId);
+    private readonly record struct Sample(Request Request, double3 Eye, double3 Origin, doubleQuat Cce2Ccf, double3 Direction,
         Celestial Body, Mount.Hit? Target);
+    private readonly record struct Result(Sample Sample, double3 Offset, double3 Normal, Mount? Mount);
     private sealed class Slot(BufferEx buffer)
     {
         internal readonly BufferEx Buffer = buffer;
@@ -30,7 +31,7 @@ internal static class SurfacePick
 
     private static Slot?[] _slots = [];
     private static Request? _request;
-    private static (float2 Uv, Mount? Mount, bool Click)? _result;
+    private static Result? _result, _hover;
     private static DescriptorSetLayoutEx? _binding;
     private static DescriptorPoolEx? _pool;
     private static VkDescriptorSet[] _sets = [];
@@ -50,32 +51,73 @@ internal static class SurfacePick
     internal static void Reset()
     {
         _request = null;
-        _result = null;
+        _result = _hover = null;
         foreach (var slot in _slots)
             if (slot != null) slot.Sample = null;
     }
 
-    // Only completed clicks can consume a charge. Never fire from an old hover.
-    internal static Gate? BeginFrame(float2 uv, out bool matched)
+    internal static Gate? BeginFrame(float2 uv, out bool matched, out int shotId, out Mount? shot)
     {
         _request = null;
         var result = _result;
         _result = null;
-        if (result is { Click: true, Mount: { } shot }) Mod.Fire(shot);
-        matched = result is { } r && (r.Uv - uv).LengthSquared() < .0001f;
+        shotId = result?.Sample.Request.ShotId ?? 0;
+        shot = shotId != 0 ? result?.Mount : null;
+        _hover = shotId == 0 ? result : null;
+        matched = result is { } r && (r.Sample.Request.Uv - uv).LengthSquared() < .0001f;
         return result?.Mount?.Resolve()?.Gate;
     }
 
-    internal static bool RequestPick(float2 uv, double3 shooter, double3 up, bool click)
+    internal static Mount? RequestPick(float2 uv, double3 shooter, double3 up, int shotId)
     {
-        if (Failure != null) return false;
-        try
+        if (Mod.Body is not { } body) return null;
+        var request = new Request(uv, shooter, up, shotId);
+        if (Failure == null)
         {
-            if (!_ready) Prepare();
-            _request = new(uv, shooter, up, click);
-            return true;
+            try
+            {
+                if (!_ready) Prepare();
+                _request = request;
+                if (shotId == 0) return null;
+            }
+            catch (Exception ex) { Fail(ex); }
         }
-        catch (Exception ex) { Fail(ex); return false; }
+
+        var camera = Program.MainViewport.GetCamera();
+        var sample = Capture(camera, body, request);
+        // The preview tolerates slight cursor motion. A shot requires the same ray,
+        // including camera pose, and rechecks the host at press time. Sky stays sky.
+        if (_hover is { } hover && hover.Sample.Body == body &&
+            (hover.Sample.Request.Uv - uv).LengthSquared() == 0 &&
+            (hover.Sample.Eye - sample.Eye).LengthSquared() < 1e-6 &&
+            (hover.Sample.Origin - sample.Origin).LengthSquared() < 1e-6 &&
+            (hover.Sample.Direction - sample.Direction).LengthSquared() < 1e-14)
+            return Resolve(sample, hover.Offset, hover.Normal);
+
+        var limit = sample.Target is { } vehicle
+            ? (sample.Eye + vehicle.Offset - sample.Origin).Length() : double.PositiveInfinity;
+        if (Placement.Aim(body, sample.Origin, sample.Direction, limit) is { } ground)
+            return Resolve(sample with { Target = null }, ground - sample.Eye, Placement.TerrainNormal(body, ground));
+        return sample.Target is { } hit ? Resolve(sample, hit.Offset, hit.Normal) : null;
+    }
+
+    private static Sample Capture(Camera camera, Celestial body, Request request)
+    {
+        var rotation = body.GetCce2Ccf();
+        var ray = camera.ScreenToEgoRay(request.Uv * camera.ScreenSize);
+        var eye = body.GetPositionCce(camera).Transform(rotation);
+        return new(request, eye, eye + ray.Origin.Transform(rotation), rotation, ray.Direction.Transform(rotation),
+            body, request.ShotId != 0 || Failure != null ? Mount.Trace(camera, body, request.Uv) : null);
+    }
+
+    private static Mount? Resolve(Sample sample, double3 offset, double3 normal)
+    {
+        var request = sample.Request;
+        if (Placement.Pick(request.Shooter, request.Up, sample.Eye, sample.Direction, offset, normal) is not { } gate)
+            return null;
+        // The visible pixel wins over a vehicle hidden behind scenery.
+        return sample.Target is { } hit && hit.Matches(offset)
+            ? hit.Attach(sample.Body, gate) : new Mount(sample.Body, gate);
     }
 
     private static void Fail(Exception ex)
@@ -94,30 +136,18 @@ internal static class SurfacePick
             if (slot.Sample is { } sample)
             {
                 slot.Sample = null;
-                var request = sample.Request;
                 var positions = slot.Memory.AsSpan<float4>();
                 var point = double3.Unpack(positions[0].XYZ);
-                var normal = FaceNormal(positions, point);
-                var gate = Placement.Pick(sample.Body, request.Shooter, request.Up, sample.Eye, sample.Direction,
-                    point.Transform(sample.Cce2Ccf), normal.Transform(sample.Cce2Ccf));
-                Mount? mount = null;
-                if (gate is { } frame && sample.Body == body)
-                {
-                    // A foreground pixel must win over an occluded vehicle.
-                    mount = sample.Target is { } hit && Math.Abs(hit.Range - point.Length()) <= .12 + .003 * hit.Range
-                        ? hit.Attach(body, frame) : new Mount(body, frame);
-                }
-                _result = (request.Uv, mount, request.Click);
+                var normal = FaceNormal(positions, point).Transform(sample.Cce2Ccf);
+                var offset = point.Transform(sample.Cce2Ccf);
+                _result = new(sample, offset, normal, sample.Body == body ? Resolve(sample, offset, normal) : null);
             }
             if (_request is not { } next) return;
             _request = null;
             var camera = renderedViewport.GetCamera();
-            var rotation = body.GetCce2Ccf();
-            var ray = camera.ScreenToEgoRay(next.Uv * camera.ScreenSize);
             var push = new Push { InverseVP = camera.VPInv.viewProjection, Uv = next.Uv };
             Record(commandBuffer, __instance, slot, _sets[frameIndex], push);
-            slot.Sample = new(next, body.GetPositionCce(camera).Transform(rotation), rotation, ray.Direction.Transform(rotation),
-                body, next.Click ? Mount.Trace(camera, body, next.Uv) : null);
+            slot.Sample = Capture(camera, body, next);
         }
         catch (Exception ex) { Fail(ex); }
     }

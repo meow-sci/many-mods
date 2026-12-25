@@ -1,0 +1,215 @@
+using Brutal.GlfwApi;
+using Brutal.ImGuiApi;
+using Brutal.Numerics;
+using HarmonyLib;
+using KSA;
+using RenderCore.Input;
+
+namespace Foldpaw;
+
+internal static class Adjust
+{
+    private sealed class Drag(Tool tool, float2 origin, bool pink, Mount? mount, int shotId = 0)
+    {
+        internal readonly Tool Tool = tool;
+        internal readonly float2 Origin = origin;
+        internal readonly bool Pink = pink;
+        internal readonly int ShotId = shotId;
+        internal Mount? Mount = mount;
+        internal Gate Start = mount?.Local ?? default;
+        internal bool Moved;
+        internal float Value = tool == Tool.Size ? (mount?.Scale ?? 1) * 100 : 0;
+
+        internal void Apply()
+        {
+            if (Mount != null)
+                Mount.Local = Tool == Tool.Size ? Start.Resize(Value / 100) : Start.Rotate(Value, Tool == Tool.Pivot);
+        }
+    }
+
+    private static Drag? _drag, _pending;
+    private static int _serial;
+    private static Mount? _target;
+    private static float2 _center;
+    private static Tool _hover;
+    private static double _hintUntil;
+    internal static float2 Pivot, Tilt, Size;
+    internal static bool Open => _target != null;
+    internal static Tool Active => _drag?.Tool ?? Tool.None;
+    internal static float Value => _drag?.Value ?? 0;
+    private static bool Enabled => Mod.Owner != null && Mod.Owner == Program.ControlledVehicle &&
+        !Program.EditorFlag && Program.MainViewport.Mode != CameraMode.Map && !Program.IsModalOpen();
+
+    internal static void Install(Harmony hooks)
+    {
+        hooks.Patch(AccessTools.DeclaredMethod(typeof(KittenEva), nameof(KittenEva.OnKey)),
+            prefix: new HarmonyMethod(typeof(Adjust), nameof(BeforeKey)));
+        hooks.Patch(AccessTools.DeclaredMethod(typeof(Program), nameof(Program.OnMouseButton)),
+            prefix: new HarmonyMethod(typeof(Adjust), nameof(BeforeButton)));
+    }
+
+    // G normally toggles EVA supplies. Leave it alone when the projector is stowed.
+    private static bool BeforeKey(KittenEva __instance, GlfwKeyEvent keyEvent, ref bool __result)
+    {
+        if (keyEvent.Key != GlfwKey.G || __instance != Mod.Owner || !Enabled || !Program.DrawUI ||
+            (keyEvent.Mods & (GlfwModifier.Control | GlfwModifier.Alt | GlfwModifier.Super)) != 0 ||
+            ImGui.GetIO().WantCaptureKeyboard || ImGui.GetIO().WantTextInput) return true;
+        __result = true;
+        return false;
+    }
+
+    // The GLFW backend has already queued the ImGui event. Don't start a fly
+    // camera drag or pick a part beneath the ring. Always allow releases.
+    private static bool BeforeButton(GlfwMouseButton button, GlfwButtonAction action, GlfwModifier mods)
+    {
+        if (action != GlfwButtonAction.Press || button != GlfwMouseButton.Left || !Enabled ||
+            (mods & (GlfwModifier.Control | GlfwModifier.Alt | GlfwModifier.Super)) != 0) return true;
+        var io = ImGui.GetIO();
+        return !Open && (io.WantCaptureMouse || io.WantCaptureKeyboard || io.WantTextInput ||
+            !CursorTarget.IsHitTestViewport(Program.MainViewport));
+    }
+
+    internal static void Reset()
+    {
+        _target = null;
+        _drag = _pending = null;
+        _hintUntil = 0;
+    }
+
+    internal static int NewShot() => ++_serial;
+
+    internal static void Press(int id, float2 mouse, Mount? hit)
+    {
+        _hintUntil = 0;
+        var pink = Mod.NextPink;
+        var placed = hit != null && Mod.Fire(hit) ? hit : null;
+        _drag = new(Tool.Pivot, mouse, pink, placed, id);
+        _pending = SurfacePick.Failure == null ? _drag : null;
+    }
+
+    // A depth-only rock may precede the terrain found on mouse-down. Rebase
+    // the same drag, even if the player already released the button.
+    internal static void Complete(int id, Mount? hit)
+    {
+        if (_pending is not { } drag || drag.ShotId != id) return;
+        _pending = null;
+        if (hit == null) return;
+        if (drag.Mount is { } mount)
+        {
+            if ((drag.Pink ? Mod.Current?.Pink : Mod.Current?.Yellow) != mount ||
+                hit.Resolve() is not { } surface || surface.Body != Mod.Body) return;
+            var other = (drag.Pink ? Mod.Current?.Yellow : Mod.Current?.Pink)?.Resolve();
+            if (other?.Body == surface.Body && !Placement.Separated(surface.Gate, other.Value.Gate)) return;
+            mount.Refine(hit);
+        }
+        else
+        {
+            if (drag.Pink != Mod.NextPink || !Mod.Fire(hit)) return;
+            drag.Mount = hit;
+        }
+        drag.Start = drag.Mount.Local;
+        drag.Apply();
+    }
+
+    private static Mount? Select(float2 local)
+    {
+        if (Mod.Current is not { } pair || Mod.Body is not { } body) return null;
+        var camera = Program.MainViewport.GetCamera();
+        var ray = camera.ScreenToEgoRay(local);
+        var rotation = body.GetCce2Ccf();
+        var eye = (body.GetPositionCce(camera) + ray.Origin).Transform(rotation);
+        var dir = ray.Direction.Transform(rotation);
+        Mount? best = null;
+        double range = double.PositiveInfinity;
+        void Test(Mount? mount)
+        {
+            if (mount?.Resolve() is not { } surface || surface.Body != body) return;
+            var g = surface.Gate;
+            double t = -g.Depth(eye) / double3.Dot(dir, g.Normal);
+            if (!(t > 0 && t < range) || !g.Contains(eye + dir * t - g.Center)) return;
+            best = mount;
+            range = t;
+        }
+        Test(pair.Pink);
+        Test(pair.Yellow);
+        if (best != null) return best;
+        if (pair.LastShot != null && (pair.LastShot == pair.Pink || pair.LastShot == pair.Yellow) &&
+            pair.LastShot.Resolve()?.Body == body) return pair.LastShot;
+        return pair.Pink?.Resolve()?.Body == body ? pair.Pink : pair.Yellow?.Resolve()?.Body == body ? pair.Yellow : null;
+    }
+
+    internal static bool Input(float2 mouse, float2 local, bool keyboard)
+    {
+        if (Open && !Program.DrawUI) Reset();
+        if (keyboard && (Open || _drag != null) && ImGui.IsKeyPressed(ImGuiKey.Escape, false))
+        {
+            if (_drag is { Mount: { } target } drag) target.Local = drag.Start;
+            Reset();
+            return true;
+        }
+        if (_drag is { } d)
+        {
+            // Fit a full stroke even near a screen edge. A tiny dead zone keeps
+            // a quick click flat. Horizontal travel has no effect.
+            var ui = ImGui.GetMainViewport();
+            float dy = d.Origin.Y - mouse.Y;
+            if (ImGui.IsMousePosValid() && float.IsFinite(dy))
+            {
+                float room = dy >= 0 ? d.Origin.Y - ui.Pos.Y : ui.Pos.Y + ui.Size.Y - d.Origin.Y;
+                float span = Math.Clamp(room - 5, 32, Math.Clamp(ImGui.GetFontSize() * 12, 150, 300));
+                if (d.Tool == Tool.Size)
+                {
+                    float start = d.Start.Scale * 100;
+                    float rate = Math.Max(1.5f, (dy >= 0 ? 500 - start : start - 50) / span);
+                    d.Value = Math.Clamp(MathF.Round(start + dy * rate), 50, 500);
+                }
+                else d.Value = Gate.Snap(dy * 180 / span);
+                d.Moved |= d.Value != 0;
+                d.Apply();
+            }
+            if (!ImGui.IsMouseDown(ImGuiMouseButton.Left)) _drag = null;
+            return true;
+        }
+        if (keyboard && ImGui.IsKeyPressed(ImGuiKey.G, false))
+        {
+            if (Open) _target = null;
+            else if (Program.DrawUI && ImGui.IsMousePosValid() && !ImGui.GetIO().WantCaptureMouse)
+            {
+                _target = Select(local);
+                _hintUntil = _target == null ? ImGui.GetTime() + 1.6 : 0;
+                _center = AdjustHud.ClampCenter(mouse);
+                _hover = Tool.None;
+            }
+            return true;
+        }
+        if (_target == null) return false;
+        _hover = AdjustHud.Hit(_center, mouse);
+        if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+        {
+            if (_hover != Tool.None)
+            {
+                _pending = null;
+                _drag = new(_hover, mouse, _target == Mod.Current?.Pink, _target);
+            }
+            _target = null;
+        }
+        else if (ImGui.IsMouseClicked(ImGuiMouseButton.Right)) _target = null;
+        return true;
+    }
+
+    internal static void Draw()
+    {
+        if (ImGui.GetTime() < _hintUntil)
+            ImGui.SetTooltip("Place a gate here first, then press G to adjust it."u8);
+        if (_target != null)
+        {
+            var origin = ImGui.GetMainViewport().Pos;
+            Pivot = AdjustHud.Button(_center, Tool.Pivot) - origin;
+            Tilt = AdjustHud.Button(_center, Tool.Tilt) - origin;
+            Size = AdjustHud.Button(_center, Tool.Size) - origin;
+            AdjustHud.Ring(_center, _hover, Lamp.For(Mod.Channel, _target == Mod.Current?.Pink), Options.Transparency);
+        }
+        if (_drag is { Mount: not null } d && (d.ShotId == 0 || d.Moved))
+            AdjustHud.Gauge(d.Origin, d.Tool, d.Value, Lamp.For(Mod.Channel, d.Pink));
+    }
+}
