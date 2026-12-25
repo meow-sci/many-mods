@@ -6,11 +6,10 @@ using StarMap.API;
 
 namespace Foldpaw;
 
-internal sealed class PortalPair(string ownerId, Celestial body)
+internal sealed class PortalPair(string ownerId)
 {
     internal readonly string OwnerId = ownerId;
-    internal readonly Celestial Body = body;
-    internal Gate? Pink, Yellow;
+    internal Mount? Pink, Yellow;
     internal bool NextPink = true;
 }
 
@@ -20,6 +19,7 @@ public sealed class Mod
     private static readonly Harmony Hooks = new("meow-sci.foldpaw");
     private static readonly ConditionalWeakTable<Vehicle, Traversal> Trips = new();
     private static readonly List<Link> Links = [];
+    private static readonly List<(Surface Pink, Surface Yellow)> Ends = [];
     internal static readonly Dictionary<string, PortalPair> Pairs = new(StringComparer.Ordinal);
     internal static readonly Dictionary<string, float> Sizes = new(StringComparer.Ordinal);
     internal static float SizeFor(string id) => Sizes.GetValueOrDefault(id, 1f);
@@ -33,9 +33,15 @@ public sealed class Mod
     internal static KittenEva? Owner { get; private set; }
     internal static Celestial? Body => (Program.ControlledVehicle as KittenEva)?.Parent as Celestial;
     internal static PortalPair? Current => Program.ControlledVehicle is KittenEva k ? Pairs.GetValueOrDefault(k.Id) : null;
-    internal static Gate? Pink => Current?.Pink;
-    internal static Gate? Yellow => Current?.Yellow;
-    internal static bool NextPink => Current?.NextPink ?? true;
+    internal static Gate? Pink => Current?.Pink?.Resolve()?.Gate;
+    internal static Gate? Yellow => Current?.Yellow?.Resolve()?.Gate;
+    private static bool _startYellow;
+    internal static bool NextPink => Current?.NextPink ?? !_startYellow;
+    internal static void Swap()
+    {
+        if (Current is { } pair) pair.NextPink = !pair.NextPink;
+        else _startYellow = !_startYellow;
+    }
     internal static int Crossings { get; private set; }
     internal static int LastEntry { get; private set; }
     internal static string? LastTraveller { get; private set; }
@@ -73,6 +79,7 @@ public sealed class Mod
         if (Owner == kitten) return;
         Stow();
         Owner = kitten;
+        Resize(kitten.Id, 1);
         Crossings = LastEntry = 0;
         LastTraveller = null;
         LastEntrySpeed = LastExitSpeed = 0;
@@ -82,6 +89,7 @@ public sealed class Mod
     {
         Projector.Unbind();
         Owner = null;
+        _startYellow = false;
         Sight.Reset();
         SurfacePick.Reset();
     }
@@ -89,6 +97,7 @@ public sealed class Mod
     internal static void Clear()
     {
         if (Program.ControlledVehicle is not KittenEva kitten) return;
+        _startYellow = false;
         Sight.Reset();
         SurfacePick.Reset();
         if (Pairs.Remove(kitten.Id) && Pairs.Count == 0) Trips.Clear();
@@ -101,17 +110,27 @@ public sealed class Mod
         Pairs.Clear();
         Sizes.Clear();
         Trips.Clear();
+        Links.Clear();
+        Ends.Clear();
         GateViews.ReleaseViews();
     }
 
-    internal static bool Fire(Gate gate)
+    internal static bool Separated(Gate gate, Celestial body)
     {
-        if (Owner == null || Owner != Program.ControlledVehicle || Body is not { } body ||
-            !Placement.Separated(gate, NextPink ? Yellow : Pink)) return false;
-        var pair = Current ?? (Pairs[Owner.Id] = new(Owner.Id, body));
-        if (pair.Body != body) return false;
-        if (pair.NextPink) pair.Pink = gate;
-        else pair.Yellow = gate;
+        var other = (NextPink ? Current?.Yellow : Current?.Pink)?.Resolve();
+        return other == null || other.Value.Body != body || Placement.Separated(gate, other.Value.Gate);
+    }
+
+    internal static bool Fire(Gate gate) => Body is { } body && Fire(new Mount(body, gate));
+
+    internal static bool Fire(Mount mount)
+    {
+        if (Owner == null || Owner != Program.ControlledVehicle || mount.Resolve() is not { } placed ||
+            !Separated(placed.Gate, placed.Body)) return false;
+        var gate = placed.Gate;
+        var pair = Current ?? (Pairs[Owner.Id] = new(Owner.Id) { NextPink = !_startYellow });
+        if (pair.NextPink) pair.Pink = mount;
+        else pair.Yellow = mount;
         Sight.Shot(gate, pair.NextPink);
         pair.NextPink = !pair.NextPink;
         return true;
@@ -125,6 +144,11 @@ public sealed class Mod
             if (Owner is { } owner && (owner.IsDisposed || Program.ControlledVehicle != owner || Program.EditorFlag ||
                 owner.System != Universe.CurrentSystem || !owner.IsControllable)) Stow();
             if (Pairs.Count == 0 || Program.EditorFlag || Universe.CurrentSystem is not { } system) return;
+            foreach (var pair in Pairs.Values)
+            {
+                pair.Pink?.Advance();
+                pair.Yellow?.Advance();
+            }
             foreach (var item in system.All.AsSpan())
             {
                 if (item is not Vehicle { IsDisposed: false } actor) continue;
@@ -134,18 +158,22 @@ public sealed class Mod
                     continue;
                 }
                 Links.Clear();
+                Ends.Clear();
                 foreach (var pair in Pairs.Values)
-                    if (pair.Body == actor.Parent && pair.Pink is { } a && pair.Yellow is { } b)
-                        Links.Add(new(a, b));
+                {
+                    if (pair.Pink?.Physics is not { } a || pair.Yellow?.Physics is not { } b ||
+                        a.Host == actor || b.Host == actor || (a.Body != actor.Parent && b.Body != actor.Parent)) continue;
+                    Links.Add(new(a.Gate, b.Gate, pair.Pink.Previous?.Gate, pair.Yellow.Previous?.Gate,
+                        a.Body == actor.Parent, b.Body == actor.Parent));
+                    Ends.Add((a, b));
+                }
                 if (Links.Count == 0) { Trips.Remove(actor); continue; }
                 var travel = Trips.GetValue(actor, static _ => new Traversal());
-                actor.GetPhysicsStates().GetStatesCcf(out _, out var velocity, out _);
-                int entry = travel.Step(actor, CollectionsMarshal.AsSpan(Links));
+                int entry = travel.Step(actor, CollectionsMarshal.AsSpan(Links), CollectionsMarshal.AsSpan(Ends));
                 if (entry == 0) continue;
                 LastTraveller = actor.Id;
-                LastEntrySpeed = velocity.Length();
-                actor.GetPhysicsStates().GetStatesCcf(out _, out velocity, out _);
-                LastExitSpeed = velocity.Length();
+                LastEntrySpeed = travel.RelativeIn;
+                LastExitSpeed = travel.RelativeOut;
                 LastEntry = entry;
                 Crossings++;
             }

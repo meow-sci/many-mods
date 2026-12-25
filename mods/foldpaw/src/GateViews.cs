@@ -12,7 +12,7 @@ internal static partial class GateViews
     {
         internal readonly int Index = index;
         internal Gate? Gate, Exit;
-        internal Celestial Body = null!;
+        internal Celestial Body = null!, ExitBody = null!;
         internal bool Pink;
         internal float Scale;
         internal IGameViewport? View;
@@ -26,6 +26,7 @@ internal static partial class GateViews
         {
             if (Gate != target.Gate || Exit != target.Exit || Body != target.Body) Posed = false;
             (Gate, Exit, Body, Pink) = (target.Gate, target.Exit, target.Body, target.Pink);
+            ExitBody = target.ExitBody;
             Scale = target.Scale;
             if (Exit == null)
             {
@@ -83,33 +84,35 @@ internal static partial class GateViews
                 return;
             }
             var camera = view.BaseCamera;
-            if (!ReferenceEquals(camera.Following, body))
-                camera.SetFollow(body, tidalLocking: false, changeControl: false, alert: false);
+            var remote = ExitBody;
+            var remoteRotation = remote.GetCcf2Cce();
+            if (!ReferenceEquals(camera.Following, remote))
+                camera.SetFollow(remote, tidalLocking: false, changeControl: false, alert: false);
             var mapped = source.MapPoint(eye, exit);
             // A virtual eye behind a wall would see its back or the inside of the
             // vehicle. Move it to the open side of the face.
             if (exit.StandOff > 0 && exit.Depth(mapped) < 0)
                 mapped = exit.Center + exit.Normal * .02;
-            camera.PositionCce = mapped.Transform(rotation);
-            var look = source.MapDirection(main.GetForwardEcl().Transform(inverse), exit).Transform(rotation);
-            var up = source.MapDirection(main.GetUpEcl().Transform(inverse), exit).Transform(rotation);
+            camera.PositionCce = mapped.Transform(remoteRotation);
+            var look = source.MapDirection(main.GetForwardEcl().Transform(inverse), exit).Transform(remoteRotation);
+            var up = source.MapDirection(main.GetUpEcl().Transform(inverse), exit).Transform(remoteRotation);
             camera.WorldRotation = Camera.LookAtRotation(look, up);
             // The view can have fewer pixels, but every normalized screen ray must correspond.
             camera.AspectRatio = main.AspectRatio;
             camera.SetFieldOfView(main.GetFieldOfView() * (180f / MathF.PI));
-            camera.NearbyCelestial = body;
+            camera.NearbyCelestial = remote;
             camera.ClampCamera();
             double distance = camera.PositionCce.Length();
             camera.DistanceToNearbyCelestialKm = distance * .001;
-            camera.DistanceToNearbyCelestialSurfaceMeanKm = (distance - body.MeanRadius) * .001;
-            camera.NearbyCelestialTerrainHeight = body.GetTerrainHeight(camera) * .001;
+            camera.DistanceToNearbyCelestialSurfaceMeanKm = (distance - remote.MeanRadius) * .001;
+            camera.NearbyCelestialTerrainHeight = remote.GetTerrainHeight(camera) * .001;
             camera.CurrentAltitudeKm = camera.DistanceToNearbyCelestialSurfaceMeanKm - camera.NearbyCelestialTerrainHeight;
             view.SetVisible(true);
             Posed = true;
         }
     }
 
-    private readonly record struct Endpoint(Celestial Body, Gate Gate, Gate? Exit, bool Pink, float Scale, double Score);
+    private readonly record struct Endpoint(Celestial Body, Gate Gate, Celestial ExitBody, Gate? Exit, bool Pink, float Scale, double Score);
     private static readonly List<Endpoint> Targets = [];
     private static readonly List<Lens> Lenses = [];
     private static string _fault = "";
@@ -138,8 +141,10 @@ internal static partial class GateViews
             foreach (var pair in Mod.Pairs.Values)
             {
                 float scale = Mod.SizeFor(pair.OwnerId);
-                Add(pair.Body, pair.Pink, pair.Yellow, true, scale);
-                Add(pair.Body, pair.Yellow, pair.Pink, false, scale);
+                var pink = pair.Pink?.Resolve();
+                var yellow = pair.Yellow?.Resolve();
+                Add(pink, yellow, true, scale);
+                Add(yellow, pink, false, scale);
             }
         }
         // Only the feeds are scarce. Give nearby, visible entrances first choice.
@@ -159,9 +164,11 @@ internal static partial class GateViews
         }
         if (Targets.Count != 0) PreparePass();
 
-        static void Add(Celestial body, Gate? source, Gate? exit, bool pink, float scale)
+        static void Add(Surface? source, Surface? exit, bool pink, float scale)
         {
-            if (source is not { } gate) return;
+            if (source is not { } surface) return;
+            var body = surface.Body;
+            var gate = surface.Gate;
             var camera = Program.MainViewport.GetCamera();
             var rotation = body.GetCcf2Cce();
             var delta = gate.Visual(scale).Center.Transform(rotation) - body.GetPositionCce(camera);
@@ -172,7 +179,7 @@ internal static partial class GateViews
                 score = camera.IsSphereOutsideFrustum(delta, CullRadius(scale)) || double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0
                     ? double.MaxValue : delta.LengthSquared();
             }
-            Targets.Add(new(body, gate, exit, pink, scale, score));
+            Targets.Add(new(body, gate, exit?.Body ?? body, exit?.Gate, pink, scale, score));
         }
     }
 

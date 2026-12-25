@@ -10,6 +10,20 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
     internal const double HalfHeight = 0.85;
     internal double3 Right => double3.Cross(Up, Normal);
 
+    internal Gate Transform(double3 translation, doubleQuat rotation) => this with
+    {
+        Center = translation + double3.Transform(Center, rotation),
+        Normal = double3.Transform(Normal, rotation), Up = double3.Transform(Up, rotation)
+    };
+
+    // Express the previous sample in the current frame of the same moving gate.
+    internal double3 Follow(Gate previous, double3 point)
+    {
+        var v = point - previous.Center;
+        return Center + Right * double3.Dot(v, previous.Right) + Up * double3.Dot(v, previous.Up)
+            + Normal * double3.Dot(v, previous.Normal);
+    }
+
     // Grow from the sill, from the lintel on ceilings, or around the hit on walls.
     // Only the drawing pass uses this frame. The physical plane never moves.
     internal Gate Visual(double scale) => StandOff > 0 ? this :
@@ -74,13 +88,15 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
     }
 }
 
-internal readonly record struct Link(Gate Pink, Gate Yellow);
+internal readonly record struct Link(Gate Pink, Gate Yellow, Gate? OldPink = null, Gate? OldYellow = null,
+    bool EnterPink = true, bool EnterYellow = true);
 
 /// <summary>One segment per traveller. Test every gate before committing the earliest hit.</summary>
 internal sealed class Crossing
 {
     private double3? _previous;
 
+    internal int LinkIndex { get; private set; }
     internal void Reset() => _previous = null;
 
     internal int Step(double3 current, Gate first, Gate second, out double3 destination) =>
@@ -89,18 +105,23 @@ internal sealed class Crossing
     internal int Step(double3 current, ReadOnlySpan<Link> links, out double3 destination, out Gate entry, out Gate exit)
     {
         destination = current;
-        double3 previous = _previous ?? current;
+        var previous = _previous;
         _previous = current;
-        double best = double.PositiveInfinity;
         entry = exit = default;
+        if (!previous.HasValue) return 0;
+        double best = double.PositiveInfinity;
         int hit = 0;
-        foreach (ref readonly var link in links)
+        for (int i = 0; i < links.Length; i++)
         {
+            ref readonly var link = ref links[i];
             var first = link.Pink.Transit;
             var second = link.Yellow.Transit;
-            double a = first.CrossingFraction(previous, current);
-            double b = second.CrossingFraction(previous, current);
+            double a = link.EnterPink ? first.CrossingFraction(link.OldPink is { } p
+                ? first.Follow(p.Transit, previous.Value) : previous.Value, current) : double.PositiveInfinity;
+            double b = link.EnterYellow ? second.CrossingFraction(link.OldYellow is { } y
+                ? second.Follow(y.Transit, previous.Value) : previous.Value, current) : double.PositiveInfinity;
             if (!(Math.Min(a, b) < best)) continue;
+            LinkIndex = i;
             best = Math.Min(a, b);
             (entry, exit, hit) = a <= b ? (first, second, 1) : (second, first, 2);
         }

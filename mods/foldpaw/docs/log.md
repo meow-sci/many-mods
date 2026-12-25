@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+Added two-sided EVA clipping, HUD resizing with reset, right-click selection, vehicle-local mounts and interplanetary links. Added swap, clip, drum and planets scenarios.
+
 Documented per-owner visual size, key bindings and the size scenario.
 
 Added vehicle traversal and the optional crewed MoonBuggy driving scenario.

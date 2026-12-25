@@ -19,7 +19,8 @@ internal static class SurfacePick
     private const VkDescriptorType Storage = VkDescriptorType.StorageBuffer;
     private struct Push { public float4x4 InverseVP; public float2 Uv; }
     private readonly record struct Request(float2 Uv, double3 Shooter, double3 Up, bool Click);
-    private readonly record struct Sample(Request Request, double3 Eye, doubleQuat Cce2Ccf, double3 Direction);
+    private readonly record struct Sample(Request Request, double3 Eye, doubleQuat Cce2Ccf, double3 Direction,
+        Celestial Body, Mount.Hit? Target);
     private sealed class Slot(BufferEx buffer)
     {
         internal readonly BufferEx Buffer = buffer;
@@ -29,7 +30,7 @@ internal static class SurfacePick
 
     private static Slot?[] _slots = [];
     private static Request? _request;
-    private static (float2 Uv, Gate? Gate, bool Click)? _result;
+    private static (float2 Uv, Mount? Mount, bool Click)? _result;
     private static DescriptorSetLayoutEx? _binding;
     private static DescriptorPoolEx? _pool;
     private static VkDescriptorSet[] _sets = [];
@@ -60,9 +61,9 @@ internal static class SurfacePick
         _request = null;
         var result = _result;
         _result = null;
-        if (result is { Click: true, Gate: { } shot }) Mod.Fire(shot);
+        if (result is { Click: true, Mount: { } shot }) Mod.Fire(shot);
         matched = result is { } r && (r.Uv - uv).LengthSquared() < .0001f;
-        return result?.Gate;
+        return result?.Mount?.Resolve()?.Gate;
     }
 
     internal static bool RequestPick(float2 uv, double3 shooter, double3 up, bool click)
@@ -97,9 +98,16 @@ internal static class SurfacePick
                 var positions = slot.Memory.AsSpan<float4>();
                 var point = double3.Unpack(positions[0].XYZ);
                 var normal = FaceNormal(positions, point);
-                var gate = Placement.Pick(body, request.Shooter, request.Up, sample.Eye, sample.Direction,
+                var gate = Placement.Pick(sample.Body, request.Shooter, request.Up, sample.Eye, sample.Direction,
                     point.Transform(sample.Cce2Ccf), normal.Transform(sample.Cce2Ccf));
-                _result = (request.Uv, gate, request.Click);
+                Mount? mount = null;
+                if (gate is { } frame && sample.Body == body)
+                {
+                    // A foreground pixel must win over an occluded vehicle.
+                    mount = sample.Target is { } hit && Math.Abs(hit.Range - point.Length()) <= .12 + .003 * hit.Range
+                        ? hit.Attach(body, frame) : new Mount(body, frame);
+                }
+                _result = (request.Uv, mount, request.Click);
             }
             if (_request is not { } next) return;
             _request = null;
@@ -108,7 +116,8 @@ internal static class SurfacePick
             var ray = camera.ScreenToEgoRay(next.Uv * camera.ScreenSize);
             var push = new Push { InverseVP = camera.VPInv.viewProjection, Uv = next.Uv };
             Record(commandBuffer, __instance, slot, _sets[frameIndex], push);
-            slot.Sample = new(next, body.GetPositionCce(camera).Transform(rotation), rotation, ray.Direction.Transform(rotation));
+            slot.Sample = new(next, body.GetPositionCce(camera).Transform(rotation), rotation, ray.Direction.Transform(rotation),
+                body, next.Click ? Mount.Trace(camera, body, next.Uv) : null);
         }
         catch (Exception ex) { Fail(ex); }
     }

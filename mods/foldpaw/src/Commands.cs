@@ -83,14 +83,15 @@ internal static class Commands
     {
         using var doc = JsonDocument.Parse(parameters);
         var args = doc.RootElement;
-        var gate = (args.GetProperty("pink").GetBoolean() ? Mod.Pink : Mod.Yellow)
+        var surface = (args.GetProperty("pink").GetBoolean() ? Mod.Current?.Pink : Mod.Current?.Yellow)?.Resolve()
             ?? throw new ArgumentException("Place the target first.");
         var kitten = (KittenEva)Program.ControlledVehicle!;
         kitten.GetPhysicsStates().GetStatesCcf(out var pos, out _, out _);
+        var gate = surface.Gate;
         var d = gate.Center - pos;
         var flat = double3.NormalizeOrZero(d - gate.Up * double3.Dot(gate.Up, d));
         var velocity = flat * args.GetProperty("speed").GetDouble() + gate.Up * args.GetProperty("up").GetDouble();
-        if (!(velocity.Length() <= 60) || !Traversal.Launch(kitten, velocity))
+        if (!(velocity.Length() <= 60) || !Traversal.Launch(kitten, velocity + surface.SpeedAt(pos)))
             throw new ArgumentException("Test impulse unavailable.");
         return State();
     }
@@ -99,24 +100,29 @@ internal static class Commands
     internal static string State()
     {
         double3 pos = default, vel = default;
+        double? Distance(Mount? mount) => mount?.Resolve() is { } surface && surface.Body == Mod.Body
+            ? (surface.Gate.Center - pos).Length() : null;
         doubleQuat attitude = default;
         if (Program.ControlledVehicle is KittenEva { IsDisposed: false } kitten)
             kitten.GetPhysicsStates().GetStatesCcf(out pos, out vel, out attitude);
         return JsonSerializer.Serialize(new
         {
             equipped = Mod.Owner != null, pink = Mod.Pink != null, yellow = Mod.Yellow != null,
+            body = Mod.Body?.Id, pinkHost = Mod.Current?.Pink?.VehicleId, yellowHost = Mod.Current?.Yellow?.VehicleId,
+            pinkBody = Mod.Current?.Pink?.Resolve()?.Body.Id, yellowBody = Mod.Current?.Yellow?.Resolve()?.Body.Id,
             owners = Mod.Pairs.Count, owner = Mod.Current?.OwnerId,
             size = Program.ControlledVehicle is KittenEva active ? Mod.SizeFor(active.Id) : (float?)null,
+            minusX = (int)Sight.Smaller.X, plusX = (int)Sight.Larger.X, sizeY = (int)Sight.Larger.Y,
             nextPink = Mod.NextPink, crossings = Mod.Crossings, entry = Mod.LastEntry, traveller = Mod.LastTraveller,
             before = Mod.LastEntrySpeed, after = Mod.LastExitSpeed, speed = vel.Length(),
             speedError = Math.Abs(Mod.LastExitSpeed - Mod.LastEntrySpeed),
-            pinkDistance = (Mod.Pink?.Center - pos)?.Length(), yellowDistance = (Mod.Yellow?.Center - pos)?.Length(),
+            pinkDistance = Distance(Mod.Current?.Pink), yellowDistance = Distance(Mod.Current?.Yellow),
             altitude = Mod.Body is { } body ? pos.Length() - Placement.Surface(body, pos.Normalized()) : 0,
             views = GateViews.LiveCount, native = GateViews.NativeReady, viewProblem = GateViews.Problem,
-            echoes = GateViews.EchoCount, hand = Projector.TryGetMuzzle(out _), handProblem = Projector.Failure,
+            clipping = ClipShaders.Ready, echoes = GateViews.EchoCount, hand = Projector.TryGetMuzzle(out _), handProblem = Projector.Failure,
             pickProblem = SurfacePick.Failure, pinkOffset = Mod.Pink?.StandOff, yellowOffset = Mod.Yellow?.StandOff,
             pinkUp = Mod.Pink is { } p ? double3.Dot(p.Up, (-double3.UnitZ).Transform(attitude)) : (double?)null,
-            pinkAltitude = Mod.Pink is { } g && Mod.Body is { } world ? g.Center.Length() - Placement.Surface(world, g.Center.Normalized()) : (double?)null,
+            pinkAltitude = Mod.Current?.Pink?.Resolve() is { Gate: var g, Body: var world } ? g.Center.Length() - Placement.Surface(world, g.Center.Normalized()) : (double?)null,
             fault = Mod.Fault
         });
     }

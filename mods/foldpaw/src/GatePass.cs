@@ -40,8 +40,7 @@ internal static partial class GateViews
     {
         harmony.Patch(AccessTools.Method(typeof(SuperMeshRenderSystem), nameof(SuperMeshRenderSystem.RenderMainPass)),
             postfix: new HarmonyMethod(typeof(GateViews), nameof(AfterOpaque)));
-        harmony.Patch(AccessTools.Method(typeof(KittenRenderable), nameof(KittenRenderable.UpdateRenderData)),
-            postfix: new HarmonyMethod(typeof(GateViews), nameof(AfterKitten)));
+        InstallSlice(harmony);
     }
 
     // Build outside command recording. KSA retains the same device on resize and graphics changes.

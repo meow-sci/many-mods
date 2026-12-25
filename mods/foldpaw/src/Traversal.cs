@@ -9,15 +9,15 @@ internal sealed class Traversal
 {
     private readonly Crossing _crossing = new();
     private IParentBody? _parent;
+    internal double RelativeIn { get; private set; }
+    internal double RelativeOut { get; private set; }
 
-    // This is a surface device. In a CCF bubble both kinematic offsets are
-    // expressed in the gate basis even as the floating origin recentres.
     private static bool CanMove(Vehicle actor) =>
         !actor.IsDisposed && actor.HasPhysicsBubble &&
-        actor.BubbleOrigin.BubFrame == BubbleFrame.Ccf && actor.BubbleOrigin.Parent == actor.Parent &&
+        actor.BubbleOrigin.Parent == actor.Parent &&
         actor is not KittenEva { LocomotionState.Mode: LocomotionMode.Ladder or LocomotionMode.Swimming };
 
-    internal int Step(Vehicle actor, ReadOnlySpan<Link> links)
+    internal int Step(Vehicle actor, ReadOnlySpan<Link> links, ReadOnlySpan<(Surface Pink, Surface Yellow)> ends)
     {
         if (!CanMove(actor))
         {
@@ -31,16 +31,57 @@ internal sealed class Traversal
         }
 
         var state = actor.GetPhysicsStatesMutable();
-        int hit = _crossing.Step(state.GetPositionBub(), links, out var destination, out var entry, out var exit);
+        state.GetStatesCcf(out var point, out var velocity, out var attitude);
+        int hit = _crossing.Step(point, links, out var destination, out var entry, out var exit);
         if (hit == 0) return 0;
-        doubleQuat turn = entry.RotationTo(exit);
-        var motion = state.Kinematic;
-        motion.PositionPhys = destination - state.Origin.PositionBub;
-        motion.Body2Phys = doubleQuat.Normalize(doubleQuat.Concatenate(motion.Body2Phys, turn));
-        motion.AngularVelocityPhys = double3.Transform(motion.AngularVelocityPhys, turn);
-        Commit(actor, state, motion, entry.MapDirection(state.GetVelocityBub(), exit));
-        RotateView(actor, turn, state.Origin.GetBub2Cce());
+        var pair = ends[_crossing.LinkIndex];
+        var (start, finish) = hit == 1 ? pair : (pair.Yellow, pair.Pink);
+        var turn = entry.RotationTo(exit);
+        var speed = entry.MapDirection(velocity - start.SpeedAt(point), exit) + finish.SpeedAt(destination);
+        var newAttitude = doubleQuat.Normalize(doubleQuat.Concatenate(attitude, turn));
+        var spin = state.GetBodyRates().Transform(attitude) - start.Body.GetBodyRates();
+        var newSpin = entry.MapDirection(spin - start.Spin, exit) + finish.Spin;
+        var oldFrame = state.Origin.GetBub2Cce();
+        var worldTurn = doubleQuat.Concatenate(start.Body.GetCce2Ccf(),
+            doubleQuat.Concatenate(turn, finish.Body.GetCcf2Cce()));
+
+        if (start.Body != finish.Body)
+        {
+            // KSA owns the bubble change. Never write coordinates from another
+            // planet into the current bubble or sweep the interplanetary jump.
+            var body = finish.Body;
+            var q = body.GetCcf2Cci(state.Origin.Time);
+            VehicleReferenceFrameEx.CcfStatesToCci(q, body.GetBodyRates(), destination, speed, out var p, out var v);
+            var orbit = Orbit.CreateFromStateCci(body, state.Origin.Time, p, v, actor.OrbitColor);
+            var rates = (newSpin + body.GetBodyRates()).Transform(newAttitude.Inverse());
+            actor.Teleport(orbit, doubleQuat.Concatenate(newAttitude, body.GetCcf2Cce()), rates);
+            _crossing.Reset();
+            if (actor.Parent != body) return 0;
+            actor.UpdatePerFrameData();
+        }
+        else
+        {
+            var motion = state.Kinematic;
+            if (state.Origin.BubFrame == BubbleFrame.Cci)
+            {
+                var q = finish.Body.GetCcf2Cci(state.Origin.Time);
+                var rotation = finish.Body.GetBodyRates();
+                VehicleReferenceFrameEx.CcfStatesToCci(q, rotation, destination, speed, out destination, out speed);
+                newAttitude = doubleQuat.Concatenate(newAttitude, q);
+                newSpin = newSpin.Transform(q) + rotation;
+            }
+            motion.PositionPhys = destination - state.Origin.PositionBub;
+            motion.Body2Phys = newAttitude;
+            motion.AngularVelocityPhys = newSpin;
+            Commit(actor, state, motion, speed);
+        }
+        // Compare the two actual physics states relative to the moving surfaces.
+        actor.GetPhysicsStates().GetStatesCcf(out var arrival, out var actual, out _);
+        RelativeIn = (velocity - start.SpeedAt(point)).Length();
+        RelativeOut = (actual - finish.SpeedAt(arrival)).Length();
+        RotateView(actor, worldTurn);
         if (actor is not KittenEva kitten) return hit;
+        turn = doubleQuat.Concatenate(oldFrame, doubleQuat.Concatenate(worldTurn, actor.BubbleOrigin.GetBub2Cce().Inverse()));
 
         // PrepareCharacterFromVehicle copies controls but keeps its own servo
         // state across frames. Rotate its targets, keeping jump timers intact.
@@ -55,13 +96,20 @@ internal sealed class Traversal
     {
         if (!CanMove(kitten) || !double.IsFinite(velocityCcf.LengthSquared())) return false;
         var state = kitten.GetPhysicsStatesMutable();
+        if (state.Origin.BubFrame == BubbleFrame.Cci)
+        {
+            state.GetStatesCcf(out var pos, out _, out _);
+            var body = (Celestial)state.Origin.Parent;
+            VehicleReferenceFrameEx.CcfStatesToCci(body.GetCcf2Cci(state.Origin.Time), body.GetBodyRates(),
+                pos, velocityCcf, out _, out velocityCcf);
+        }
         Commit(kitten, state, state.Kinematic, velocityCcf);
         return true;
     }
 
-    private static void Commit(Vehicle actor, PhysicsStates state, KinematicStates motion, double3 velocityCcf)
+    private static void Commit(Vehicle actor, PhysicsStates state, KinematicStates motion, double3 velocityBub)
     {
-        motion.VelocityPhys = velocityCcf - state.Origin.VelocityBub;
+        motion.VelocityPhys = velocityBub - state.Origin.VelocityBub;
         // Build the replacement plan before touching live state. The game
         // samples analytic data for rendering and copies kinematics for Bepu.
         var orbit = PhysicsStates.ComputeOrbit(in state.Origin, in motion, actor.OrbitColor);
@@ -70,11 +118,11 @@ internal sealed class Traversal
         state.Props.SetOnRails(false);
         SetBody2Cce(actor, state.GetBody2Cce());
         SetBodyRates(actor, state.GetBodyRates());
-        if (actor is KittenEva) Worker(actor).KittenSurfaceVelocity = velocityCcf;
+        if (actor is KittenEva) Worker(actor).KittenSurfaceVelocity = velocityBub;
         actor.UpdatePerFrameData();
     }
 
-    private static void RotateView(Vehicle actor, doubleQuat turn, doubleQuat ccf2Cce)
+    private static void RotateView(Vehicle actor, doubleQuat worldTurn)
     {
         var viewport = Program.MainViewport;
         var camera = Program.GetMainCamera();
@@ -84,7 +132,6 @@ internal sealed class Traversal
 
         // PrepareWorker reads the camera before OrbitController.OnFrame. Set both
         // the current orientation and the controller's smoothed aim in its own frame.
-        var worldTurn = doubleQuat.Concatenate(doubleQuat.Inverse(ccf2Cce), doubleQuat.Concatenate(turn, ccf2Cce));
         camera.WorldRotation = doubleQuat.Normalize(doubleQuat.Concatenate(camera.WorldRotation, worldTurn));
         var frame = FrameToEcl(controller, actor, view.ReferenceFrame);
         var forward = double3.Transform(camera.GetForwardEcl(), doubleQuat.Inverse(frame));

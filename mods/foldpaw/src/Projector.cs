@@ -83,7 +83,6 @@ internal static class Projector
     private static doubleQuat BodyToCcf(KittenEva kitten) =>
         doubleQuat.Concatenate(kitten.Body2Cce, kitten.Parent.GetCce2Ccf());
 
-    internal static StaticMeshRenderable? MainViewMesh => _frame == Program.FrameNumber ? _mesh : null;
 
     internal static bool TryGetMuzzle(out double3 muzzleCcf)
     {

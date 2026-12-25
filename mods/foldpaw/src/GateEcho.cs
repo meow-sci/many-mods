@@ -1,28 +1,95 @@
-using System.Runtime.CompilerServices;
+using System.Reflection.Emit;
 using Brutal.Numerics;
+using HarmonyLib;
 using KSA;
+using RenderCore.Systems;
 
 namespace Foldpaw;
 
 internal static partial class GateViews
 {
-    private static bool EchoEnabled { get; set; } = true;
+    private readonly record struct Slice(float4x4 Transfer, float4 Here, float4 There, bool LocalOnly);
+    [ThreadStatic] private static Slice? _slice;
     internal static int EchoCount { get; private set; }
     internal static void ResetCount() => EchoCount = 0;
 
-    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_characterAvatar")]
-    private static extern ref CharacterAvatar Avatar(KittenRenderable kitten);
-
-    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "MemberwiseClone")]
-    private static extern object Snapshot(object source);
-
-    // Draw the already skinned model a second time in the same pass. KSA's Draw copies
-    // the transform and skinning index into its instance bucket. The temporary wrappers
-    // only borrow mesh handles and skeleton data. They must never own or dispose them.
-    private static void AfterKitten(KittenRenderable __instance, IViewport viewport)
+    private static void InstallSlice(Harmony harmony)
     {
-        if (!EchoEnabled || !viewport.IsMain() || LiveCount == 0 || !NativeReady ||
-            Universe.CurrentSystem is not { } system) return;
+        ClipShaders.Install(harmony);
+        harmony.Patch(AccessTools.Method(typeof(KittenRenderable), nameof(KittenRenderable.UpdateRenderData)),
+            prefix: new HarmonyMethod(typeof(GateViews), nameof(BeforeKitten)),
+            finalizer: new HarmonyMethod(typeof(GateViews), nameof(EndKitten)));
+        foreach (var method in new[] { AccessTools.Method(typeof(AnimatedRenderable), "Draw"),
+            AccessTools.Method(typeof(StaticMeshRenderable), "Draw"), AccessTools.Method(typeof(CatFurRenderable), "SubmitShells") })
+            harmony.Patch(method, transpiler: new HarmonyMethod(typeof(GateViews), nameof(RouteInstances)));
+    }
+
+    // Intercept only the character draw calls' value copies. Skeleton transforms,
+    // sockets, shadow data, mesh ownership and KSA's original objects stay intact.
+    private static IEnumerable<CodeInstruction> RouteInstances(IEnumerable<CodeInstruction> instructions)
+    {
+        var type = typeof(MeshPassBucketSystem<InstanceData>);
+        var one = AccessTools.Method(type, "DrawMeshInstance");
+        var all = AccessTools.Method(type, "DrawMeshInstanceAllPasses");
+        foreach (var code in instructions)
+        {
+            string? target = code.Calls(one) ? nameof(Submit) : code.Calls(all) ? nameof(SubmitAll) : null;
+            if (target != null)
+            {
+                code.opcode = OpCodes.Call;
+                code.operand = AccessTools.Method(typeof(GateViews), target);
+            }
+            yield return code;
+        }
+    }
+
+    private static void Submit(MeshPassBucketSystem<InstanceData> buckets, in GlobalMeshBucketHandle handle,
+        InstanceData data, ViewHandle view, PassId pass)
+    {
+        if (_slice is { LocalOnly: true } local) Encode(ref data.model, local.Here);
+        else if (_slice is { } slice)
+            buckets.DrawMeshInstance(in handle, Split(ref data, slice), view, pass);
+        buckets.DrawMeshInstance(in handle, data, view, pass);
+    }
+
+    private static void SubmitAll(MeshPassBucketSystem<InstanceData> buckets, in GlobalMeshBucketHandle handle,
+        InstanceData data, ViewHandle view)
+    {
+        if (_slice is { LocalOnly: true } local) Encode(ref data.model, local.Here);
+        else if (_slice is { } slice)
+            buckets.DrawMeshInstanceAllPasses(in handle, Split(ref data, slice), view);
+        buckets.DrawMeshInstanceAllPasses(in handle, data, view);
+    }
+
+    private static InstanceData Split(ref InstanceData here, Slice slice)
+    {
+        var there = here;
+        there.model *= slice.Transfer;
+        if (ClipShaders.Ready)
+        {
+            Encode(ref here.model, slice.Here);
+            Encode(ref there.model, slice.There);
+        }
+        return there;
+    }
+
+    // An affine matrix's spare homogeneous row normally reads (0,0,0,1).
+    // Mark the plane with X in [3,5]. The vertex shader restores that row.
+    private static void Encode(ref float4x4 m, float4 plane)
+    {
+        m.X.W = plane.X + 4;
+        m.Y.W = plane.Y;
+        m.Z.W = plane.Z;
+        m.W.W = plane.W;
+    }
+
+    private static void EndKitten() => _slice = null;
+
+    private static void BeforeKitten(KittenRenderable __instance, IViewport viewport)
+    {
+        _slice = null;
+        if (LiveCount == 0 || !NativeReady || Universe.CurrentSystem is not { } system) return;
+        if (!viewport.IsMain() && (!ClipShaders.Ready || !Lenses.Any(lens => lens.View == viewport))) return;
         try
         {
             KittenEva? kitten = null;
@@ -34,72 +101,41 @@ internal static partial class GateViews
             var rotation = body.GetCcf2Cce();
             var inverse = rotation.Inverse();
             var eye = body.GetPositionCce(viewport.GetCamera()).Transform(inverse);
-            // Look for a visible exit whose linked entry the actor is straddling.
-            Lens? target = null;
             foreach (var lens in Lenses)
-                if (lens.Body == body && lens.Posed && lens.Gate is { } dest && dest.Depth(eye) > .1 &&
-                    lens.Exit is { } src && Straddling(src.Transit, center))
-                { target = lens; break; }
-            if (target?.Exit is not { } a || target.Gate is not { } b) return;
-            a = a.Transit;
-            double3 MapAxis(double3 v) => a.MapDirection(v.Transform(inverse), b).Transform(rotation);
-            var map = new double4x4
             {
-                X = new double4(MapAxis(double3.UnitX), 0),
-                Y = new double4(MapAxis(double3.UnitY), 0),
-                Z = new double4(MapAxis(double3.UnitZ), 0),
-                W = new double4((a.MapPoint(eye, b) - eye).Transform(rotation), 1)
-            };
-            var transfer = float4x4.Pack(in map);
-            var view = Program.Instance.SuperMeshRenderSystem.ViewForViewport(viewport);
-
-            void DrawAnimated(AnimatedRenderable? source)
-            {
-                if (source == null)
+                if (lens.ExitBody != body || lens.Exit is not { } entry || lens.Gate is not { } exit) continue;
+                var a = entry.Transit;
+                var b = exit.Transit;
+                double d = a.Depth(center);
+                if (d is < 0 or >= .65 || Math.Abs(double3.Dot(center - a.Center, a.Right)) > Gate.HalfWidth ||
+                    Math.Abs(double3.Dot(center - a.Center, a.Up)) > Gate.HalfHeight) continue;
+                // KSA culls the other planet's character scene independently.
+                // Do not submit a planet-scale translation to a float mesh buffer.
+                if (lens.Body != body)
+                {
+                    if (ClipShaders.Ready) _slice = new(default, Plane(a), default, true);
                     return;
-                var echo = (AnimatedRenderable)Snapshot(source);
-                echo.Transform *= transfer;
-                echo.CastShadows = false;
-                echo.Draw(view);
-            }
+                }
+                if (!ClipShaders.Ready && (!lens.Posed || b.Depth(eye) <= .1)) continue;
 
-            void DrawStatic(StaticMeshRenderable? source)
-            {
-                if (source == null)
-                    return;
-                var echo = (StaticMeshRenderable)Snapshot(source);
-                echo.Transform *= transfer;
-                echo.CastShadows = false;
-                echo.Draw(view);
+                double3 MapAxis(double3 v) => a.MapDirection(v.Transform(inverse), b).Transform(rotation);
+                var map = new double4x4
+                {
+                    X = new double4(MapAxis(double3.UnitX), 0),
+                    Y = new double4(MapAxis(double3.UnitY), 0),
+                    Z = new double4(MapAxis(double3.UnitZ), 0),
+                    W = new double4((a.MapPoint(eye, b) - eye).Transform(rotation), 1)
+                };
+                float4 Plane(Gate gate)
+                {
+                    var n = gate.Normal.Transform(rotation);
+                    return new((float)n.X, (float)n.Y, (float)n.Z, (float)gate.Depth(eye));
+                }
+                _slice = new(float4x4.Pack(in map), Plane(a), Plane(b), false);
+                if (viewport.IsMain()) EchoCount++;
+                return;
             }
-
-            var avatar = Avatar(__instance);
-            DrawAnimated(avatar.Core.CharacterModel);
-            if (kitten == Mod.Owner) DrawStatic(Projector.MainViewMesh);
-            var attachments = avatar.Attachments;
-            if (attachments.Helmet.HasAttachment)
-            {
-                DrawStatic(attachments.Helmet.HelmetMesh);
-                DrawStatic(attachments.Helmet.VisorMesh);
-            }
-            if (attachments.Mmu.HasAttachment)
-                DrawAnimated(attachments.Mmu.MmuMesh);
-            foreach (var item in attachments.CosmeticAttachments)
-                DrawStatic(item.Mesh);
-            EchoCount++;
         }
-        catch (Exception ex)
-        {
-            EchoEnabled = false;
-            Report("crossing copy", ex);
-        }
-    }
-
-    private static bool Straddling(Gate gate, double3 center)
-    {
-        double d = gate.Depth(center);
-        return d is >= 0 and < .55
-            && Math.Abs(double3.Dot(center - gate.Center, gate.Right)) < Gate.HalfWidth
-            && Math.Abs(double3.Dot(center - gate.Center, gate.Up)) < Gate.HalfHeight;
+        catch (Exception ex) { Report("crossing copy", ex); }
     }
 }

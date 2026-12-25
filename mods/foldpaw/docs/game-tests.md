@@ -14,6 +14,9 @@ harness/ksa-agent --mod foldpaw run controls
 harness/ksa-agent --mod foldpaw run pair
 harness/ksa-agent --mod foldpaw run mist
 harness/ksa-agent --mod foldpaw run size
+harness/ksa-agent --mod foldpaw run swap
+harness/ksa-agent --mod foldpaw run clip
+harness/ksa-agent --mod foldpaw run planets
 harness/ksa-agent --mod foldpaw run split
 harness/ksa-agent --mod foldpaw run walk
 harness/ksa-agent --mod foldpaw run jump
@@ -36,7 +39,11 @@ Run on a disposable startup scene. The owners test requests a second EVA and wri
 | jump | Native TranslateForward and TranslateUp, arrival above ground with the expected speed. |
 | traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. |
 | range | Real pointer shots inside 1.2 m and beyond 2 km. |
-| size | Shrink to the 50% minimum, grow to 225%, check that the stowed gun ignores adjustments and reset to 100%. The owners scenario checks saved size isolation. |
+| size | Click the actual HUD controls for 90%, 100% and 110%. Check stow and automatic reset. |
+| swap | Right-click to start yellow, fire it, then swap again. |
+| clip | Inspect the cut from behind both gates around handoff. |
+| planets | Place on Earth and Mars and check both directions. |
+| drum | Optional Home2 fixture. Load Home2 alongside Foldpaw and run drum on a fresh scene. Check host identity, walking, slip and ground contact. |
 | owners | Stowed crossing under rocket control, two EVA owners, four feeds, a save round trip, separate charge state and O clearing one pair. |
 | mesh | Real rocket hull and boulder picks, alignment with the suit, stowed crossing into the hull and speed preservation. |
 

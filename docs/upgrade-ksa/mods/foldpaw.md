@@ -11,7 +11,7 @@ status: stable
 
 # Summary
 
-Foldpaw moves EVA kittens and vehicles between planet-fixed gates and composites two KSA camera images into the main view. The riskiest dependency is sampling the secondary color image during the opaque pass. A changed image layout can cause a GPU error. Managed setup errors are logged, and an unavailable pipeline falls back to a HUD oval.
+Foldpaw moves EVA kittens and vehicles between terrain and vehicle gates and composites two KSA camera images into the main view. The riskiest dependency is sampling the secondary color image during the opaque pass. A changed image layout can cause a GPU error. Managed setup errors are logged, and an unavailable pipeline falls back to a HUD oval.
 
 # Fast path
 
@@ -25,7 +25,7 @@ Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release 
 |---|---|---|---|---|---|
 | src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, Universe.CurrentSystem | lifecycle | StarMap.API, KSA/Program.cs | silent-inert | medium |
 | src/Mod.cs | Program.OnFrameViewports, Program.Dispose before device shutdown | harmony-prefix | KSA/Program.cs, Universe.cs | patch-install | high |
-| src/Sight.cs | ImGui IO capture, P/O, LeftBracket, RightBracket, Backslash and mouse buttons, Program.IsModalOpen, CursorTarget.IsHitTestViewport, Cursor.ToViewportLocal, Camera.ScreenToEgoRay, EgoToScreen, FramebufferSize | imgui | Brutal.ImGuiApi/ImGui.cs, KSA/{Cursor,CursorTarget,Camera}.cs | wrong-draw | medium |
+| src/Sight.cs | ImGui IO capture, P/O, HUD size buttons, right-click selection and mouse buttons, Program.IsModalOpen, CursorTarget.IsHitTestViewport, Cursor.ToViewportLocal, Camera.ScreenToEgoRay, EgoToScreen, FramebufferSize | imgui | Brutal.ImGuiApi/ImGui.cs, KSA/{Cursor,CursorTarget,Camera}.cs | wrong-draw | medium |
 | src/Placement.cs | Celestial.MeanRadius, MaxTerrainRadius, GetTerrainHeightFromDirCcf, GetPositionCce, GetCce2Ccf | typed-call | KSA/{Celestial,CelestialTerrain}.cs | wrong-draw | medium |
 | src/Commands.cs | Universe.CurrentSystem.All, EnsureHabitatZones, Seats, AssignedKittenHash, Universe.KittenRoster.Find, EVADoor.PerformEvaForSeat, BaseCamera.SetFollow | typed-call | KSA/{EVADoor,PartTree,Camera}.cs | silent-inert | medium |
 | src/PortalSaves.cs | UncompressedSave.Write and ApplyLoaded, Directory, Universe.CreateSystem(string), DeserializeSave(UniverseData) | harmony-postfix | KSA/{UncompressedSave,Universe}.cs | silent-inert | high |
@@ -36,7 +36,7 @@ Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | src/Mod.cs | Universe.ApplyVehicleSolvers before next dispatch, Vehicle.Situation.IsOnRails, HasPhysicsBubble | harmony-postfix | KSA/Program.cs PrepareFrame, Universe.cs | silent-inert | high |
-| src/Traversal.cs | Vehicle.HasPhysicsBubble, BubbleOrigin.BubFrame/Parent, LocomotionState.Mode, GetPhysicsStatesMutable, GetStatesCcf, GetPositionBub, GetVelocityBub, Origin, KinematicStates, ComputeOrbit, SetFlightPlan, Props.SetOnRails, UpdatePerFrameData | typed-call | KSA/{Vehicle,KittenEva,PhysicsStates,FlightPlan}.cs | silent-inert | high |
+| src/Traversal.cs | Vehicle.HasPhysicsBubble, BubbleOrigin.BubFrame/Parent, LocomotionState.Mode, GetPhysicsStatesMutable, GetStatesCcf, VehicleReferenceFrameEx.CcfStatesToCci, Orbit.CreateFromStateCci, Vehicle.Teleport, Origin, KinematicStates, ComputeOrbit, SetFlightPlan, Props.SetOnRails, UpdatePerFrameData | typed-call | KSA/{Vehicle,KittenEva,PhysicsStates,FlightPlan}.cs | silent-inert | high |
 | src/Traversal.cs | Vehicle._threadWorkerUpdateState, set_Body2Cce, set_BodyRates, VehicleUpdateState.KittenSurfaceVelocity, LocomotionState.FacingDirPhys/UprightDirPhys | field-injector | KSA/{Vehicle,VehicleUpdateState,KittenLocomotion}.cs | silent-inert | high |
 | src/Traversal.cs | OrbitController.GetFrame2Ecl(IFollowable, CameraReferenceFrame), _prevViewAzimuth, _prevViewElevation, View, Azimuth, Elevation, Camera.WorldRotation, GetForwardEcl | field-injector | KSA/{OrbitController,Camera}.cs | wrong-draw | high |
 
@@ -47,7 +47,9 @@ Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release 
 | src/Projector.cs, src/ProjectorPose.cs | KittenRenderable._characterAvatar, CharacterAvatar.Core.CharacterModel.AnimProcessors, Skeleton.BoneNames, NodeInfo, WorldTransforms, Shoulder_R, Elbow_R, Wrist_R, finger roots, Attachments.Mmu.Enabled | reflection-string | KSA/{KittenRenderable,CharacterAvatar}.cs, RenderCore.Animation/Skeleton.cs | wrong-draw | high |
 | src/Projector.cs | IAnimProcessor.UpdateLocalPose/UpdateSkeleton, Core.Scale, CenterOfMassAsmbF, Body2Cce, StaticMeshRenderable.MaterialIndices, MaterialSystem.GetOrLoad, MeshRendererStaticPbr/StaticPrePass, Program.RenderedViewport, ViewForViewport, Draw and Dispose | subclass | KSA/{AnimatedRenderable,StaticMeshRenderable,SuperMeshRenderSystem}.cs | wrong-draw | medium |
 | Assets/foldpaw.xml | OutOfOptions_Foldpaw_Projector, _Pink, _Yellow, EmptyNormal, GltfFile material 0, diffuse, ORM and emission maps | xml-schema | KSA/{GltfFileReference,PbrMaterialReference}.cs, Core | wrong-draw | high |
-| src/GateEcho.cs | KittenRenderable.UpdateRenderData, _characterAvatar, MemberwiseClone of AnimatedRenderable and StaticMeshRenderable, shared animation index, helmet, visor, MMU and cosmetic transforms | harmony-postfix | KSA/{KittenRenderable,AnimatedRenderable,StaticMeshRenderable}.cs | wrong-draw | high |
+| src/GateEcho.cs | KittenRenderable.UpdateRenderData, AnimatedRenderable.Draw, StaticMeshRenderable.Draw, CatFurRenderable.SubmitShells, MeshPassBucketSystem.DrawMeshInstance and DrawMeshInstanceAllPasses | harmony-transpiler | KSA and RenderCore.Systems | wrong-draw | high |
+| src/ClipShaders.cs | SuperMeshRenderSystem and CharacterRenderResources SetShaders, SetShadersWithCustomOptions, affine InstanceData, varying 3, ShaderModuleUtils.FromString | harmony-postfix | KSA, RenderCore and Shaders/Mesh | wrong-draw | high |
+| src/Mount.cs | Part.RayCastEgo and RayCastEgoColliders, Vehicle.GetMatrixAsmb2Ego, CenterOfMassAsmb, GetStatesCcf and GetBodyRates | typed-call | KSA/{Part,Vehicle,PhysicsStates}.cs | wrong-draw | high |
 
 ## Renderer and viewports
 
@@ -67,7 +69,7 @@ Check solver dispatch order, physics frame changes, rig or suit updates, camera 
 
 # In-game acceptance
 
-Check mist with the HUD off for animated rings before and after pairing and depth at a grazing angle. Run controls and pair for input, hand pose, color changes and camera release. Check split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Verify size, range, owners and mesh in that order. Use the separate MoonBuggy drive to verify non-EVA physics and camera rotation. Inspect the log on shutdown.
+Check mist with the HUD off for animated rings before and after pairing and depth at a grazing angle. Run controls and pair for input, hand pose, color changes and camera release. Check swap for manual color selection, clip for the two back faces, planets for a round trip, drum with Home2 for orbital motion, split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Verify size, range, owners and mesh in that order. Use the separate MoonBuggy drive to verify non-EVA physics and camera rotation. Inspect the log on shutdown.
 
 # Upgrade history
 

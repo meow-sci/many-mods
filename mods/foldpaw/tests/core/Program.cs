@@ -68,6 +68,21 @@ Check(sweep.Step(far, links, out _, out _, out _) == 0, "never sweep a long tele
 Check(sweep.Step(distant.Center, links, out var arrival, out _, out _) == 2, "return to wall");
 Near(arrival, origin + double3.UnitX * .59, "emerge outside solid wall");
 
+// A stationary passenger must never cross as the whole drum sweeps past
+// the old position. Then take a real step across that same moving plane.
+var ship = a.Transform(new double3(-7000, 320, 19), doubleQuat.CreateFromYawPitchRoll(.23, -.1, .06));
+sweep.Reset();
+sweep.Step(a.Center + a.Normal, a, b, out _);
+Check(sweep.Step(ship.Center + ship.Normal, [new(ship, b, a)], out _, out _, out _) == 0, "ride the drum");
+var moved = ship with { Center = ship.Center + double3.UnitX * 7000 };
+Check(sweep.Step(moved.Center - moved.Normal * .2, [new(moved, b, ship)], out var through, out _, out _) == 1,
+    "cross the rotating deck");
+Near(through, b.Center + b.Normal * .2, "relative overshoot");
+sweep.Reset();
+sweep.Step(a.Center + a.Normal, a, b, out _);
+Check(sweep.Step(a.Center - a.Normal, [new(a, b, EnterPink: false, EnterYellow: false)], out _, out _, out _) == 0,
+    "other planets cannot trigger a local crossing");
+
 var random = new Random(6121);
 for (int i = 0; i < 1000; i++)
 {

@@ -8,13 +8,16 @@ namespace Foldpaw;
 internal static class Sight
 {
     private static Gate? _preview, _last;
-    private static bool _pointing, _lastPink;
+    private static bool _pointing, _lastPink, _swapping;
     private static long _fired;
-    private static float2 _cursor;
+    private static float2 _cursor, _hudMin, _hudMax;
+    internal static float2 Smaller, Larger;
 
     internal static void Reset()
     {
         _preview = _last = null;
+        _swapping = false;
+        _hudMin = _hudMax = Smaller = Larger = default;
         _pointing = false;
     }
 
@@ -37,6 +40,9 @@ internal static class Sight
     {
         _preview = null;
         _pointing = false;
+        bool swap = _swapping && ImGui.IsMouseReleased(ImGuiMouseButton.Right);
+        if (!ImGui.IsMouseDown(ImGuiMouseButton.Right) || ImGui.IsMouseDragging(ImGuiMouseButton.Right))
+            _swapping = false;
         if (Program.ControlledVehicle is not KittenEva kitten || Program.EditorFlag ||
             Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen())
         {
@@ -53,12 +59,13 @@ internal static class Sight
         if (ImGui.IsKeyPressed(ImGuiKey.P, false)) Mod.Equip(Mod.Owner == null);
         if (ImGui.IsKeyPressed(ImGuiKey.O, false)) Mod.Clear();
         if (Mod.Owner != kitten || Mod.Body is not { } body) return;
-        if (ImGui.IsKeyPressed(ImGuiKey.LeftBracket)) Mod.Resize(kitten.Id, Mod.SizeFor(kitten.Id) - .25f);
-        if (ImGui.IsKeyPressed(ImGuiKey.RightBracket)) Mod.Resize(kitten.Id, Mod.SizeFor(kitten.Id) + .25f);
-        if (ImGui.IsKeyPressed(ImGuiKey.Backslash, false)) Mod.Resize(kitten.Id, 1);
-        if (Mod.Current is { } pair && pair.Body != body) return;
+        if (io.MousePos.X >= _hudMin.X && io.MousePos.X < _hudMax.X &&
+            io.MousePos.Y >= _hudMin.Y && io.MousePos.Y < _hudMax.Y) return;
         if (io.WantCaptureMouse || !CursorTarget.IsHitTestViewport(viewport) ||
-            !viewport.Visible || ImGui.IsMouseDown(ImGuiMouseButton.Right)) return;
+            !viewport.Visible) return;
+        if (ImGui.IsMouseClicked(ImGuiMouseButton.Right)) _swapping = true;
+        if (ImGui.IsMouseDown(ImGuiMouseButton.Right)) return;
+        if (swap) Mod.Swap();
         _cursor = io.MousePos;
         if (!(local.X >= 0 && local.Y >= 0 && local.X < viewport.Width && local.Y < viewport.Height)) return;
         _pointing = true;
@@ -76,7 +83,7 @@ internal static class Sight
             candidate = Placement.Aim(body, pos, eye, ray.Direction.Transform(ccf));
         }
         else if (!matched) return;
-        if (candidate == null || !Placement.Separated(candidate.Value, Mod.NextPink ? Mod.Yellow : Mod.Pink)) return;
+        if (candidate == null || !Mod.Separated(candidate.Value, body)) return;
         _preview = candidate;
         if (!queued && click) Mod.Fire(candidate.Value);
     }
@@ -120,12 +127,55 @@ internal static class Sight
                 draw.AddLine(p, q, Tint(_lastPink), 2 * scale);
             }
         }
-        var label = Projector.Failure ?? (Mod.Current is { } pair && pair.Body != Mod.Body ? $"Gates on {pair.Body.Id}    O  Clear" :
-            GateViews.Problem.Length > 0 ? GateViews.Problem :
-            (Mod.NextPink ? "PINK" : "YELLOW") + $"    LMB  Fire    [ ]  Size {Mod.SizeFor(Mod.Owner!.Id) * 100:0}%    \\  Reset size    O  Clear    P  Stow");
-        var pos = ui.Pos + new float2((ui.Size.X - ImGui.CalcTextSize(label).X) / 2, ui.Size.Y * .82f);
-        draw.AddRectFilled(pos - new float2(13, 7) * scale, pos + ImGui.CalcTextSize(label) + new float2(13, 7) * scale, shadow, 5 * scale);
-        draw.AddText(pos, ImColor8.White, label);
-        draw.AddLine(pos - new float2(8, 2) * scale, pos + new float2(-8, 18) * scale, Tint(Mod.NextPink), 3 * scale);
+        var owner = Mod.Owner!.Id;
+        var warning = Projector.Failure ?? GateViews.Problem;
+        ImGui.SetNextWindowPos(ui.Pos + ui.Size * new float2(.5f, .673f), ImGuiCond.Always, new float2(.5f));
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, shadow);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 7 * scale);
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4 * scale);
+        bool shown = ImGui.Begin("##FoldpawControls"u8, ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoMove |
+            ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoDocking |
+            ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav);
+        try
+        {
+            if (!shown) return;
+            _hudMin = ImGui.GetWindowPos();
+            _hudMax = _hudMin + ImGui.GetWindowSize();
+            ImGui.AlignTextToFramePadding();
+            ImGui.PushStyleColor(ImGuiCol.Text, Tint(Mod.NextPink));
+            ImGui.Text(Mod.NextPink ? "PINK"u8 : "YELLOW"u8);
+            ImGui.PopStyleColor();
+            ImGui.SameLine();
+            ImGui.Text("  LMB  Fire    RMB  Swap     Size"u8);
+            int tenths = (int)MathF.Round(Mod.SizeFor(owner) * 10);
+            Smaller = Step("-"u8, -1);
+            ImGui.SameLine();
+            string value = $"{tenths * 10}%";
+            var slot = ImGui.GetCursorScreenPos();
+            var width = ImGui.CalcTextSize("400%"u8).X;
+            ImGui.GetWindowDrawList().AddText(slot + new float2((width - ImGui.CalcTextSize(value).X) / 2,
+                (ImGui.GetFrameHeight() - ImGui.GetFontSize()) / 2), ImColor8.White, value);
+            ImGui.Dummy(new float2(width, ImGui.GetFrameHeight()));
+            Larger = Step("+"u8, 1);
+            ImGui.SameLine();
+            ImGui.Text("  O  Clear    P  Stow"u8);
+            if (warning.Length > 0) ImGui.Text(warning);
+
+            float2 Step(ReadOnlySpan<byte> label, int delta)
+            {
+                ImGui.SameLine();
+                ImGui.BeginDisabled(tenths + delta is < 5 or > 40);
+                if (ImGui.Button(label, new float2(ImGui.GetFrameHeight() * 1.35f, ImGui.GetFrameHeight())))
+                    Mod.Resize(owner, (tenths + delta) / 10f);
+                ImGui.EndDisabled();
+                return (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - ui.Pos;
+            }
+        }
+        finally
+        {
+            ImGui.End();
+            ImGui.PopStyleVar(2);
+            ImGui.PopStyleColor();
+        }
     }
 }

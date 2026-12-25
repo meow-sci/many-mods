@@ -10,7 +10,8 @@ namespace Foldpaw;
 internal static class PortalSaves
 {
     private const string FileName = "foldpaw.json";
-    private sealed record Item(string Owner, string Body, double[] Pink, double[]? Yellow, bool NextPink);
+    private sealed record Item(string Owner, string Body, double[]? Pink, double[]? Yellow, bool NextPink,
+        string? YellowBody = null, string? PinkHost = null, string? YellowHost = null);
     private sealed record Snapshot(int Version, Item[] Pairs, Dictionary<string, float>? Sizes);
 
     internal static void Install(Harmony hooks)
@@ -49,10 +50,12 @@ internal static class PortalSaves
         {
             var pairs = new List<Item>();
             foreach (var pair in Mod.Pairs.Values)
-                if (pair.Pink is { } first)
-                    pairs.Add(new(pair.OwnerId, pair.Body.Id, Pack(first), pair.Yellow is { } second ? Pack(second) : null, pair.NextPink));
+                if ((pair.Pink ?? pair.Yellow) is { } anchor)
+                    pairs.Add(new(pair.OwnerId, anchor.Planet.Id, pair.Pink is { } first ? Pack(first.Local) : null,
+                        pair.Yellow is { } second ? Pack(second.Local) : null, pair.NextPink, pair.Yellow?.Planet.Id,
+                        pair.Pink?.VehicleId, pair.Yellow?.VehicleId));
             var path = Path.Combine(__instance.Directory.FullName, FileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(1, pairs.ToArray(), Mod.Sizes)));
+            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(2, pairs.ToArray(), Mod.Sizes)));
         }
         catch (Exception ex) { Console.WriteLine($"[foldpaw] Cannot save portals: {ex}"); }
     }
@@ -64,21 +67,30 @@ internal static class PortalSaves
         {
             var path = Path.Combine(__instance.Directory.FullName, FileName);
             if (!File.Exists(path)) return;
-            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1, Pairs: { } pairs } save) return;
+            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1 or 2, Pairs: { } pairs } save) return;
             if (save.Sizes != null)
                 foreach (var (owner, scale) in save.Sizes) Mod.Resize(owner, scale);
             foreach (var item in pairs)
             {
-                if (item == null || string.IsNullOrWhiteSpace(item.Owner) || Unpack(item.Pink) is not { } pink) continue;
+                if (item == null || string.IsNullOrWhiteSpace(item.Owner)) continue;
+                var pink = Unpack(item.Pink);
+                if (pink == null && (item.Pink != null || item.Yellow == null)) continue;
                 var yellow = Unpack(item.Yellow);
                 if (item.Yellow != null && yellow == null) continue;
+                Celestial? a = null, b = null;
                 foreach (var obj in system.All.AsSpan())
-                    if (obj is Celestial body && body.Id == item.Body)
+                    if (obj is Celestial body)
                     {
-                        Mod.Pairs.TryAdd(item.Owner, new PortalPair(item.Owner, body)
-                            { Pink = pink, Yellow = yellow, NextPink = item.NextPink });
-                        break;
+                        if (body.Id == item.Body) a = body;
+                        if (body.Id == (item.YellowBody ?? item.Body)) b = body;
                     }
+                if (a == null || b == null) continue;
+                Mod.Pairs.TryAdd(item.Owner, new PortalPair(item.Owner)
+                {
+                    Pink = pink is { } p ? new(a, p, item.PinkHost) : null,
+                    Yellow = yellow is { } g ? new(b, g, item.YellowHost) : null,
+                    NextPink = item.NextPink
+                });
             }
         }
         catch (Exception ex) { Console.WriteLine($"[foldpaw] Cannot load portals: {ex}"); }
