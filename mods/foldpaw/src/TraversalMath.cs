@@ -28,6 +28,10 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
 
     internal double3 Bottom => Center - Up * (HalfHeight * Scale);
 
+    // Work in the owning mount frame. After any pivot or tilt, these are
+    // still the two tangents of the visible plane, including on moving decks.
+    internal Gate Move(double right, double up) => this with { Center = Center + Right * right + Up * up };
+
     internal Gate Resize(float scale) => this with
     {
         Center = Hinged ? Bottom + Up * (HalfHeight * scale) : Center,

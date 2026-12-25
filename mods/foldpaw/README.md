@@ -8,7 +8,10 @@ Extract the release ZIP into your StarMap instance's Mods directory so that `fol
 
 1. Press **P** to equip. Point at terrain or a visible surface, including rocks, vehicle hulls and decks. There is no minimum or maximum shot distance.
 2. Press the **left mouse button** to place the current color flat against the surface. Hold and drag up to stand the gate on its wide bottom edge. A quarter turn snaps at **90°**. Right-click switches the next color and right-drag moves the camera.
-3. Point at a gate on this channel and press **G**, or press **G** away from both to edit the last shot. Drag a wedge vertically. **Pivot** uses the bottom hinge, **Tilt** turns about the gate’s upright axis, and **Size** adjusts that end from **50% to 500%**. The gauge shows the angle from the start of the drag or the current size. Release to keep the change. Escape cancels.
+3. Point at a gate and press **G**. Away from both gates, **G** returns to the last one you edited or fired. Click **Switch** to edit the other end without changing your next shot. The white outline marks the selected color. With just one gate the button reads **Single**.
+   - Drag any adjustment vertically. Release to keep it or press **Escape** to cancel.
+   - **Move X** slides across the gate. **Move Y** slides along its height. Drag up for right or up as seen from the glowing front, down for the reverse. The gauge shows metres from where you started. Repeat for more than 2 m.
+   - **Pivot** turns about the bottom edge, **Tilt** turns about the gate’s upright axis, and **Size** adjusts that end from **50% to 500%**.
 4. Place the second color at least 1.4 m from the first. Walk, jump, fall or drive through either gate from the glowing front. The back shows only mist and sparks. A gray reticle means the shot is unavailable.
 5. Fire again to replace the indicated gate. **P** stows the gun and leaves the gates active. **O** clears your gates on the selected channel, even while stowed.
 

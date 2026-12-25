@@ -107,6 +107,13 @@ for (int i = 0; i < 1000; i++)
     doubleQuat turn = doubleQuat.CreateFromYawPitchRoll(random.NextDouble() * 6,
         random.NextDouble() * 6, random.NextDouble() * 6);
     var tilted = new Gate(b.Center, double3.Transform(b.Normal, turn), double3.Transform(b.Up, turn));
+    var edited = tilted.Rotate(37, true).Rotate(-64, false).Resize(2.5f);
+    var slid = edited.Move(.43, 0).Move(0, -.78);
+    Near(slid.Center - edited.Center, edited.Right * .43 - edited.Up * .78, "move on rotated gate axes");
+    Check(Math.Abs(edited.Depth(slid.Center)) < 1e-8, "slide stays in plane");
+    Check(slid with { Center = edited.Center } == edited, "preserve orientation, size and hinge");
+    Near(slid.Transform(origin, turn).Center, edited.Transform(origin, turn).Move(.43, -.78).Center,
+        "translation follows rotating host");
     var face = Gate.OnFace(origin, tilted.Normal, a.Up, a.Normal)!.Value;
     Near(face.Normal, tilted.Normal, "parallel to picked surface");
     Check(Math.Abs(double3.Dot(face.Normal, face.Up)) < 1e-9, "orthogonal frame");

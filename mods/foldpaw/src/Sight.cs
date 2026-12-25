@@ -26,6 +26,7 @@ internal static class Sight
 
     internal static void Shot(Gate gate, bool pink)
     {
+        Adjust.OnShot();
         _last = gate;
         _lastPink = pink;
         _fired = Stopwatch.GetTimestamp();

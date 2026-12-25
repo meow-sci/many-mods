@@ -54,7 +54,8 @@ internal static class Options
             ImGui.Text("P    Equip or stow     O    Clear your gates"u8);
             ImGui.Text("Left-click to place. Drag up to stand it up."u8);
             ImGui.Text("Right-click to switch colors."u8);
-            ImGui.Text("G    Adjust the pointed or last gate"u8);
+            ImGui.Text("G    Adjust a gate    Switch    Other end"u8);
+            ImGui.Text("Move X / Y along the gate’s own axes."u8);
             ImGui.TextDisabled("Drag vertically. Angles snap every 90°."u8);
             ImGui.Spacing();
             if (ImGui.Button("Restore defaults"u8))

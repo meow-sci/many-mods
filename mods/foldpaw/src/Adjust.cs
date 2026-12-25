@@ -9,6 +9,8 @@ namespace Foldpaw;
 
 internal static class Adjust
 {
+    internal const float StrokeMetres = 2;
+
     private sealed class Drag(Tool tool, float2 origin, bool pink, Mount? mount, int shotId = 0)
     {
         internal readonly Tool Tool = tool;
@@ -22,18 +24,28 @@ internal static class Adjust
 
         internal void Apply()
         {
-            if (Mount != null)
-                Mount.Local = Tool == Tool.Size ? Start.Resize(Value / 100) : Start.Rotate(Value, Tool == Tool.Pivot);
+            if (Mount == null) return;
+            Mount.Local = Tool switch
+            {
+                Tool.MoveX => Start.Move(Value, 0),
+                Tool.MoveY => Start.Move(0, Value),
+                Tool.Size => Start.Resize(Value / 100),
+                Tool.Pivot or Tool.Tilt => Start.Rotate(Value, Tool == Tool.Pivot),
+                _ => Start
+            };
         }
     }
 
     private static Drag? _drag, _pending;
     private static int _serial;
-    private static Mount? _target;
+    private static Mount? _target, _preferred;
+    private static Mount? Partner => _target == Mod.Current?.Pink ? Mod.Current?.Yellow : Mod.Current?.Pink;
+    internal static bool CanSwitch => Open && Partner?.Resolve() != null;
+    internal static bool? EditingFirst => _target != null ? _target == Mod.Current?.Pink : _drag?.Pink;
     private static float2 _center;
     private static Tool _hover;
     private static double _hintUntil;
-    internal static float2 Pivot, Tilt, Size;
+    internal static float2 Pivot, Tilt, Size, MoveX, MoveY, Switch;
     internal static bool Open => _target != null;
     internal static Tool Active => _drag?.Tool ?? Tool.None;
     internal static float Value => _drag?.Value ?? 0;
@@ -71,10 +83,12 @@ internal static class Adjust
 
     internal static void Reset()
     {
-        _target = null;
+        _target = _preferred = null;
         _drag = _pending = null;
         _hintUntil = 0;
     }
+
+    internal static void OnShot() => _preferred = null;
 
     internal static int NewShot() => ++_serial;
 
@@ -133,6 +147,8 @@ internal static class Adjust
         Test(pair.Pink);
         Test(pair.Yellow);
         if (best != null) return best;
+        if (_preferred != null && (_preferred == pair.Pink || _preferred == pair.Yellow) &&
+            _preferred.Resolve() != null) return _preferred;
         if (pair.LastShot != null && (pair.LastShot == pair.Pink || pair.LastShot == pair.Yellow) &&
             pair.LastShot.Resolve()?.Body == body) return pair.LastShot;
         return pair.Pink?.Resolve()?.Body == body ? pair.Pink : pair.Yellow?.Resolve()?.Body == body ? pair.Yellow : null;
@@ -163,6 +179,12 @@ internal static class Adjust
                     float rate = Math.Max(1.5f, (dy >= 0 ? 500 - start : start - 50) / span);
                     d.Value = Math.Clamp(MathF.Round(start + dy * rate), 50, 500);
                 }
+                else if (d.Tool is Tool.MoveX or Tool.MoveY)
+                {
+                    // Finer near the origin for nudges. A full stroke always reaches the limit.
+                    float t = Math.Clamp(dy / span, -1, 1);
+                    d.Value = MathF.Round(StrokeMetres * t * (.5f + .5f * Math.Abs(t)), 2);
+                }
                 else d.Value = Gate.Snap(dy * 180 / span);
                 d.Moved |= d.Value != 0;
                 d.Apply();
@@ -186,9 +208,16 @@ internal static class Adjust
         _hover = AdjustHud.Hit(_center, mouse);
         if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
         {
+            if (_hover == Tool.Switch)
+            {
+                // Switching edits neither the firing order nor the last-shot record.
+                if (CanSwitch) _target = _preferred = Partner;
+                return true;
+            }
             if (_hover != Tool.None)
             {
                 _pending = null;
+                _preferred = _target;
                 _drag = new(_hover, mouse, _target == Mod.Current?.Pink, _target);
             }
             _target = null;
@@ -207,7 +236,10 @@ internal static class Adjust
             Pivot = AdjustHud.Button(_center, Tool.Pivot) - origin;
             Tilt = AdjustHud.Button(_center, Tool.Tilt) - origin;
             Size = AdjustHud.Button(_center, Tool.Size) - origin;
-            AdjustHud.Ring(_center, _hover, Lamp.For(Mod.Channel, _target == Mod.Current?.Pink), Options.Transparency);
+            MoveX = AdjustHud.Button(_center, Tool.MoveX) - origin;
+            MoveY = AdjustHud.Button(_center, Tool.MoveY) - origin;
+            Switch = AdjustHud.Button(_center, Tool.Switch) - origin;
+            AdjustHud.Ring(_center, _hover, _target == Mod.Current?.Pink, CanSwitch, Options.Transparency);
         }
         if (_drag is { Mount: not null } d && (d.ShotId == 0 || d.Moved))
             AdjustHud.Gauge(d.Origin, d.Tool, d.Value, Lamp.For(Mod.Channel, d.Pink));

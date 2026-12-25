@@ -3,11 +3,12 @@ using Brutal.Numerics;
 
 namespace Foldpaw;
 
-internal enum Tool { None, Pivot, Tilt, Size }
+internal enum Tool { None, Pivot, MoveY, Tilt, Switch, Size, MoveX }
 
 internal static class AdjustHud
 {
-    private const float Inner = 46, Outer = 142, HalfArc = 58 * MathF.PI / 180;
+    private const int Count = (int)Tool.MoveX;
+    private const float Inner = 46, Outer = 142, HalfArc = MathF.PI / Count - .025f;
     private static readonly ImColor8 Shadow = new(0, 0, 0, 210);
     private static readonly ImColor8 Rim = new(235, 242, 255, 155);
 
@@ -26,8 +27,17 @@ internal static class AdjustHud
             Math.Clamp(mouse.Y, ui.Pos.Y + margin, ui.Pos.Y + ui.Size.Y - margin));
     }
 
-    private static ImString Name(Tool tool) => tool == Tool.Size ? "Size"u8 : tool == Tool.Pivot ? "Pivot"u8 : "Tilt"u8;
-    private static float Angle(Tool tool) => ((int)tool - 1) * (MathF.Tau / 3) - MathF.PI / 2;
+    private static ImString Name(Tool tool) => tool switch
+    {
+        Tool.Pivot => "Pivot"u8,
+        Tool.Tilt => "Tilt"u8,
+        Tool.Size => "Size"u8,
+        Tool.MoveX => "Move X"u8,
+        Tool.MoveY => "Move Y"u8,
+        Tool.Switch => "Switch"u8,
+        _ => default
+    };
+    private static float Angle(Tool tool) => ((int)tool - 1) * (MathF.Tau / Count) - MathF.PI / 2;
     private static float2 Unit(float angle) => new(MathF.Cos(angle), MathF.Sin(angle));
 
     internal static float2 Button(float2 center, Tool tool) =>
@@ -39,7 +49,7 @@ internal static class AdjustHud
         float radius = MathF.Sqrt(d.X * d.X + d.Y * d.Y);
         float s = Scale();
         if (radius < Inner * s || radius > Outer * s) return Tool.None;
-        for (var tool = Tool.Pivot; tool <= Tool.Size; tool++)
+        for (var tool = Tool.Pivot; (int)tool <= Count; tool++)
         {
             var axis = Unit(Angle(tool));
             if (d.X * axis.X + d.Y * axis.Y >= radius * MathF.Cos(HalfArc)) return tool;
@@ -55,10 +65,11 @@ internal static class AdjustHud
         draw.AddText(font, size, p, ink, text);
     }
 
-    internal static void Ring(float2 center, Tool hover, Lamp color, int transparency)
+    internal static void Ring(float2 center, Tool hover, bool first, bool canSwitch, int transparency)
     {
         var draw = ImGui.GetForegroundDrawList(ImGui.GetMainViewport());
         float s = Scale();
+        var color = Lamp.For(Mod.Channel, first);
         // Reserve the ring footprint while open so a wedge drawn over another
         // ImGui window never activates the widget behind it.
         ImGui.SetNextWindowPos(center - new float2(Outer * s));
@@ -69,9 +80,9 @@ internal static class AdjustHud
         var fill = new ImColor8(0, 0, 0, (byte)MathF.Round((100 - Math.Clamp(transparency, 0, 100)) * 2.55f));
         const int steps = 36;
         Span<float2> points = stackalloc float2[(steps + 1) * 2];
-        for (var tool = Tool.Pivot; tool <= Tool.Size; tool++)
+        for (var tool = Tool.Pivot; (int)tool <= Count; tool++)
         {
-            bool hot = hover == tool;
+            bool hot = hover == tool && (tool != Tool.Switch || canSwitch);
             // One clockwise concave outline keeps antialiasing off the interior of the sector.
             for (int i = 0; i <= steps; i++)
             {
@@ -86,6 +97,36 @@ internal static class AdjustHud
             if (hot) draw.AddPolyline(points[11..26], ImColor8.White, ImDrawFlags.None, 3 * s);
             var at = Button(center, tool);
             var icon = at - new float2(0, 11 * s);
+            if (tool == Tool.Switch)
+            {
+                // Fixed slot order and an outline make the selection legible
+                // even for channels whose colours look similar.
+                for (int i = 0; i < 2; i++)
+                {
+                    bool selected = first == (i == 0);
+                    var dot = icon + new float2((i == 0 ? -13 : 13) * s, 0);
+                    draw.AddCircleFilled(dot, (selected ? 12 : 9) * s, Shadow);
+                    if (selected) draw.AddCircleFilled(dot, 10 * s, ImColor8.White);
+                    draw.AddCircleFilled(dot, 7 * s, selected || canSwitch ? Lamp.For(Mod.Channel, i == 0).Tint() : Rim);
+                }
+                Text(draw, at + new float2(0, 16 * s), 16 * s, canSwitch ? ImColor8.White : Rim,
+                    canSwitch ? Name(tool) : "Single"u8);
+                if (hover == tool)
+                {
+                    // The foreground ring would obscure a normal ImGui tooltip.
+                    var ui = ImGui.GetMainViewport();
+                    float sign = center.Y + (Outer + 44) * s <= ui.Pos.Y + ui.Size.Y ? 1 : -1;
+                    float x = Math.Clamp(center.X, ui.Pos.X + 175 * s, ui.Pos.X + ui.Size.X - 175 * s);
+                    var hint = new float2(x, center.Y + sign * (Outer + 24) * s);
+                    var half = new float2(169, 16) * s;
+                    draw.AddRectFilled(hint - half, hint + half, Shadow, 8 * s);
+                    if (canSwitch)
+                        Text(draw, hint, 15 * s, ImColor8.White, $"Editing {color.Name}. Switch to {Lamp.For(Mod.Channel, !first).Name}.");
+                    else
+                        Text(draw, hint, 15 * s, ImColor8.White, "Place the other gate to switch ends."u8);
+                }
+                continue;
+            }
             Icon(draw, icon, tool, s, Shadow, 5);
             Icon(draw, icon, tool, s, hot ? ImColor8.White : color.Label, 2.4f);
             Text(draw, at + new float2(0, 18 * s), 17 * s, hot ? color.Label : ImColor8.White, Name(tool));
@@ -96,7 +137,21 @@ internal static class AdjustHud
     {
         float2 At(float x, float y) => p + new float2(x, y) * s;
         void Line(float x, float y, float u, float v) => draw.AddLine(At(x, y), At(u, v), ink, width * s);
-        if (tool == Tool.Size)
+        if (tool is Tool.MoveX or Tool.MoveY)
+        {
+            void Axis(float x, float y, float u, float v)
+            {
+                if (tool == Tool.MoveX) Line(x, y, u, v);
+                else Line(y, x, v, u);
+            }
+            Axis(-14, 0, 14, 0);
+            for (int i = -1; i <= 1; i += 2)
+            {
+                Axis(14 * i, 0, 7 * i, -7);
+                Axis(14 * i, 0, 7 * i, 7);
+            }
+        }
+        else if (tool == Tool.Size)
         {
             Line(-10, 10, 10, -10);
             for (int i = -1; i <= 1; i += 2)
@@ -131,7 +186,9 @@ internal static class AdjustHud
         var draw = ImGui.GetForegroundDrawList(ui);
         float s = Scale();
         bool size = tool == Tool.Size;
-        float min = size ? 50 : -180, max = size ? 500 : 180;
+        bool move = tool is Tool.MoveX or Tool.MoveY;
+        float max = size ? 500 : move ? Adjust.StrokeMetres : 180;
+        float min = size ? 50 : -max;
         value = Math.Clamp(value, min, max);
         // Prefer the outside of the screen, away from the character and gate.
         float left = anchor.X - ui.Pos.X, right = ui.Size.X - left;
@@ -149,14 +206,22 @@ internal static class AdjustHud
         draw.AddRectFilled(center - half, center + half, panel, 15 * s);
         draw.AddRect(center - half, center + half, Rim, 15 * s);
         Text(draw, At(0, -160), 15 * s, ink, Name(tool));
-        Text(draw, At(0, -136), 14 * s, ImColor8.White, size ? "500%"u8 : "+180°"u8);
-        Text(draw, At(0, 136), 14 * s, ImColor8.White, size ? "50%"u8 : "-180°"u8);
+        if (move)
+        {
+            Text(draw, At(0, -136), 14 * s, ImColor8.White, $"+{max:0} m");
+            Text(draw, At(0, 136), 14 * s, ImColor8.White, $"{min:0} m");
+        }
+        else
+        {
+            Text(draw, At(0, -136), 14 * s, ImColor8.White, size ? "500%"u8 : "+180°"u8);
+            Text(draw, At(0, 136), 14 * s, ImColor8.White, size ? "50%"u8 : "-180°"u8);
+        }
         draw.AddLine(At(0, -112), At(0, 112), Rim, 3 * s);
         draw.AddLine(At(0, Row(size ? 100 : 0)), At(0, row), ink, 4 * s);
-        int ticks = size ? 9 : 24;
+        int ticks = size ? 9 : move ? 16 : 24;
         for (int i = 0; i <= ticks; i++)
         {
-            bool major = size ? i % 2 == 1 : i % 3 == 0;
+            bool major = size ? i % 2 == 1 : i % (move ? 4 : 3) == 0;
             float tick = 112 - 224f * i / ticks;
             draw.AddLine(At(-7, tick), At(major ? -21 : -14, tick), major ? ImColor8.White : Rim, (major ? 2 : 1) * s);
         }
@@ -168,7 +233,8 @@ internal static class AdjustHud
         var box = new float2(37, 17) * s;
         draw.AddRectFilled(bubble - box, bubble + box, panel, 9 * s);
         draw.AddRect(bubble - box, bubble + box, ink, 9 * s, thickness: 2 * s);
-        if (size) Text(draw, bubble, 17 * s, ImColor8.White, $"{value:F0}%");
+        if (move) Text(draw, bubble, 15 * s, ImColor8.White, $"{value:+0.00;-0.00;0.00} m");
+        else if (size) Text(draw, bubble, 17 * s, ImColor8.White, $"{value:F0}%");
         else Text(draw, bubble, 17 * s, ImColor8.White, $"{value:+0;-0;0}°");
     }
 }
