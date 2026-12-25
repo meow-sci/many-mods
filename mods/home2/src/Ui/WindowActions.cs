@@ -11,8 +11,9 @@ namespace MeowSci.Home2.Ui;
 
 /// <summary>What came of the last button.</summary>
 /// <param name="Section">The part of the window it belongs to.</param>
+/// <param name="Flash">A place is taken: the text blinks at first.</param>
 /// <param name="At">When, in <see cref="Environment.TickCount64"/>.</param>
-internal sealed record Outcome(string Text, bool IsError, string Section, long At);
+internal sealed record Outcome(string Text, bool IsError, string Section, long At, bool Flash = false);
 
 /// <summary>
 /// What the window's buttons do. Each only queues to <see cref="SimPoint"/>; the work and its outcome come at the next
@@ -78,36 +79,39 @@ internal static class WindowActions
         Vehicle found = FindDrum(drum);
         SledView view = SledControl.Views(found).FirstOrDefault(s => s.Part.InstanceId.ToString(CultureInfo.InvariantCulture) == sled) ?? throw new ArgumentException("That sled is gone");
         SledControl.Order(found, view.Part, Mod.Dims!.Sleds.Place(place));
-        return $"Sled {view.Number} goes to {StatusFeed.PlaceName(place)}";
+        return $"Sled {view.Name} goes to {StatusFeed.PlaceName(place)}";
     });
 
-    public static void NewSled(string drum, string place) => Run("docks", () =>
+    public static void NewSled(string drum, EndId end, string place) => Run("docks", () =>
     {
-        SledControl.Add(FindDrum(drum), Mod.Dims!.Sleds.Place(place), lockIt: true);
-        return $"A new sled stands at {StatusFeed.PlaceName(place)}";
+        Part sled = SledControl.SledOf(SledControl.Add(FindDrum(drum), DrumEnd.Of(Mod.Dims!, end), Mod.Dims!.Sleds.Place(place), lockIt: true))!;
+        return $"Sled {SledControl.NameOf(sled)} stands at {StatusFeed.PlaceName(place)}";
     });
 
-    public static void StopSleds(string drum) => Run("docks", () =>
+    public static void StopSleds(string drum, EndId end) => Run("docks", () =>
     {
-        SledControl.Cancel(FindDrum(drum));
-        return "The sleds stop";
+        SledControl.Cancel(FindDrum(drum), DrumEnd.Of(Mod.Dims!, end));
+        return $"The sleds of end {end} stop";
     });
 
+    /// <param name="cabin">Its slot, as in the two below.</param>
     public static void Elevator(string drum, int cabin, ElevatorStop goal) => Run("elevators", () =>
     {
         Vehicle found = FindDrum(drum);
         ElevatorControl.Send(found, cabin, goal);
         int riders = ElevatorControl.Views(found).ElementAt(cabin).Riders;
-        return $"Elevator {cabin + 1} goes to the {(goal == ElevatorStop.Hub ? "hub" : "drum")} {(riders == 0 ? "empty" : $"with {riders}")}";
+        return $"Elevator {NameOf(cabin)} goes to the {(goal == ElevatorStop.Hub ? "hub" : "drum")} {(riders == 0 ? "empty" : $"with {riders}")}";
     });
 
-    public static void HoldElevator(string drum, int cabin) => Run("elevators", () => $"Elevator {cabin + 1} {(ElevatorControl.Hold(FindDrum(drum), cabin) ? "waits" : "goes on")}");
+    public static void HoldElevator(string drum, int cabin) => Run("elevators", () => $"Elevator {NameOf(cabin)} {(ElevatorControl.Hold(FindDrum(drum), cabin) ? "waits" : "goes on")}");
 
     public static void StopElevator(string drum, int cabin) => Run("elevators", () =>
     {
         ElevatorControl.Stop(FindDrum(drum), cabin);
-        return $"Elevator {cabin + 1} stops";
+        return $"Elevator {NameOf(cabin)} stops";
     });
+
+    private static string NameOf(int cabin) => ElevatorCabin.All(Mod.Dims!)[cabin].Name;
 
     public static void Light(BarLight mode) => Run("day", () =>
     {
@@ -187,12 +191,24 @@ internal static class WindowActions
         return $"{made.Id}: {place.Label}";
     });
 
+    /// <summary>A ship that is docked to the sled at the hub of an end from the start.</summary>
+    public static void SpawnDocked(string? drum, SpawnItem item, EndId end, bool control) => Run("spawn", () =>
+    {
+        Vehicle found = FindDrum(drum);
+        SledView sled;
+        try { sled = Docking.DockAtHub(found, DrumEnd.Of(Mod.Dims!, end), item); }
+        catch (FileNotFoundException) { throw new InvalidOperationException($"{item.Label}: its design is missing"); }
+        // Docked it is a part of the drum, and flies with it.
+        if (control) Follow(found, control: true);
+        return $"A ship is docked to Sled {sled.Name}";
+    });
+
     /// <summary>One ball of each kind beside the kitten under control, else the one nearest to the camera.</summary>
     public static void SpawnBalls(string? drum) => Run("spawn", () => Text($"{InsideSpawner.SpawnBalls(FindDrum(drum)).Count} balls beside the kitten"));
 
     /// <param name="selected">The body picked in the window's list.</param>
     /// <param name="heightM">How high it is to go.</param>
-    /// <param name="sidewaysMps">Along the drum's axis, towards the open end.</param>
+    /// <param name="sidewaysMps">Along the drum's axis, towards end B.</param>
     public static void PopUp(string? drum, PopUpTarget target, string? selected, double heightM, double sidewaysMps) => Run("pop", () =>
     {
         Vehicle? body = target == PopUpTarget.One ? Find(selected ?? throw new ArgumentException("Pick something in the list first")) : null;
@@ -229,8 +245,8 @@ internal static class WindowActions
         try { Last = new Outcome(work(), false, section, Environment.TickCount64); }
         catch (Exception ex)
         {
-            Last = new Outcome(ex.Message, true, section, Environment.TickCount64);
-            Console.WriteLine($"home2: window: {ex}");
+            Last = new Outcome(ex.Message, true, section, Environment.TickCount64, Flash: ex is HubTakenException);
+            if (ex is not HubTakenException) Console.WriteLine($"home2: window: {ex}");
         }
     });
 

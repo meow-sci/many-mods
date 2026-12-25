@@ -6,14 +6,14 @@ using System.Text.Json;
 namespace MeowSci.Home2.Core;
 
 /// <summary>A place in or at the drum.</summary>
-/// <param name="X">Along the axis from the middle of the drum, m; the open end at +X.</param>
+/// <param name="X">Along the axis from the middle of the drum, m; end A at -X, end B at +X.</param>
 /// <param name="Radius">Of the body's centre from the axis, m; null: it stands on the floor.</param>
 /// <param name="Corotate">Moving with the drum there; otherwise with its centre, not turning.</param>
 /// <param name="AheadOfKitten">Not a fixed place but this many metres in front of a kitten, on the floor: the one under control, else the
 /// one nearest to the camera.</param>
 internal sealed record SpawnAnchor(string Id, string Label, double X, double? Radius, double AngleDeg, bool Corotate, double? AheadOfKitten = null)
 {
-    /// <summary>Turned about its up axis: a rover looks with the spin at 0 and at the open end at 90.</summary>
+    /// <summary>Turned about its up axis: a rover looks with the spin at 0 and at end B at 90.</summary>
     public double HeadingDeg { get; init; }
 }
 
@@ -27,6 +27,9 @@ internal sealed record SpawnItem(string Id, string Label, SpawnKind Kind, string
 {
     /// <summary>How far it reaches below its bounding box, m. The game does not count the wheels of a rover, which its own solver carries.</summary>
     public double WheelsBelow { get; init; }
+
+    /// <summary>It is not put at a place but docked to the sled at the hub of an end.</summary>
+    public bool DocksAtHub { get; init; }
 }
 
 /// <summary>
@@ -34,9 +37,9 @@ internal sealed record SpawnItem(string Id, string Label, SpawnKind Kind, string
 /// </summary>
 internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyList<SpawnItem> Items)
 {
-    private sealed record AnchorEntry(string? Id, string? Label, double? X, double? FromSpokes, double? FromOpenEnd, JsonElement Radius, double? AngleDeg, string? Motion, double? AheadOfKitten);
+    private sealed record AnchorEntry(string? Id, string? Label, double? X, double? FromSpokes, double? FromEndB, JsonElement Radius, double? AngleDeg, string? Motion, double? AheadOfKitten);
 
-    private sealed record ItemEntry(string? Id, string? Label, string? Kind, string? Part, string? Design, string? Up, double? BallRadius, double? WheelsBelow);
+    private sealed record ItemEntry(string? Id, string? Label, string? Kind, string? Part, string? Design, string? Up, double? BallRadius, double? WheelsBelow, string? Dock);
 
     private sealed record FileData(List<AnchorEntry>? Anchors, List<ItemEntry>? Spawnables);
 
@@ -94,12 +97,12 @@ internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyLi
             "inertial" => false,
             _ => throw new FormatException($"spawn list: anchor '{id}': motion is corotate or inertial"),
         };
-        double x = (e.X, e.FromSpokes, e.FromOpenEnd) switch
+        double x = (e.X, e.FromSpokes, e.FromEndB) switch
         {
             ({ } middle, null, null) => middle,
             (null, { } spokes, null) => -dims.SpokeInnerX + spokes,
             (null, null, { } open) => dims.LengthM / 2.0 - open,
-            _ => throw new FormatException($"spawn list: anchor '{id}' needs one of x, fromSpokes and fromOpenEnd"),
+            _ => throw new FormatException($"spawn list: anchor '{id}' needs one of x, fromSpokes and fromEndB"),
         };
         return new SpawnAnchor(id, e.Label ?? id, x, radius, e.AngleDeg ?? 0.0, corotate);
     }
@@ -124,6 +127,7 @@ internal sealed record SpawnList(IReadOnlyList<SpawnAnchor> Anchors, IReadOnlyLi
         };
         if (e.BallRadius is { } ball && !(ball > 0.0 && kind == SpawnKind.Part)) throw new FormatException($"spawn list: '{id}': only a part has a ballRadius, over 0");
         if (e.WheelsBelow is { } below && !(below >= 0.0)) throw new FormatException($"spawn list: '{id}': wheelsBelow is metres, not negative");
-        return new SpawnItem(id, e.Label ?? id, kind, source, up, e.BallRadius) { WheelsBelow = e.WheelsBelow ?? 0.0 };
+        if (e.Dock is not (null or "hub") || (e.Dock != null && kind != SpawnKind.Design)) throw new FormatException($"spawn list: '{id}': only a design has a dock, and that is \"hub\"");
+        return new SpawnItem(id, e.Label ?? id, kind, source, up, e.BallRadius) { WheelsBelow = e.WheelsBelow ?? 0.0, DocksAtHub = e.Dock != null };
     }
 }

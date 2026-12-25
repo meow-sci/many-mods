@@ -42,17 +42,15 @@ internal sealed record DrumDims
     public required int SpokeCount { get; init; }
     public required double SpokePhaseDeg { get; init; }
     public required double SpokeWidthM { get; init; }
-    /// <summary>The spokes' and hubs' outer faces: at -X the deck that the docking sleds run on.</summary>
+    /// <summary>The spokes' and hubs' outer faces: the decks that the docking sleds run on.</summary>
     public required double SpokeOuterX { get; init; }
-    /// <summary>And their inner faces, where the spine begins. The other end is the mirror image.</summary>
+    /// <summary>And their inner faces, where the spine begins.</summary>
     public required double SpokeInnerX { get; init; }
     public required double HubRadiusM { get; init; }
     public required double TurntableRadiusM { get; init; }
     public required double SpineRadiusM { get; init; }
     /// <summary>As far as anything on the spine stands out from the axis.</summary>
     public required double SpineReachM { get; init; }
-    /// <summary>Of the one fixed port, at end B.</summary>
-    public required double PortMountX { get; init; }
     public required double NominalRpm { get; init; }
     /// <summary>The fastest kittens still walk and run at without falling over, 6 g at the floor (docs/physics.md).</summary>
     public const double WalkingRpm = 5.0;
@@ -63,7 +61,7 @@ internal sealed record DrumDims
     /// </summary>
     public required double MaxRpm { get; init; }
     public required double MassKg { get; init; }
-    /// <summary>Of the drum without its counterweights: beside the middle, so that with them at rest and both ports on all is centred.</summary>
+    /// <summary>Of the drum without its counterweights.</summary>
     public required double MassCentreX { get; init; }
     public required double IxxPerKg { get; init; }
     public required double IyyPerKg { get; init; }
@@ -121,7 +119,7 @@ internal sealed record DrumDims
         };
         foreach (int side in new[] { -1, 1 })
         {
-            // A sled with its port, or the fixed port, stands on the hub's and the spokes' outer face.
+            // A sled with its port stands on the hub's and the spokes' outer face.
             solid.Add(Ring(side, SpokeInnerX, SpokeOuterX + PortReachM, 0.0, FloorRadiusM));
             solid.Add(Ring(side, half - LipThicknessM, half, FloorRadiusM - LipHeightM, FloorRadiusM));
             solid.Add(Ring(side, half, half + EndBeams.ReachM, EndBeams.RadiusM - EndBeams.SizeM / 2.0, outerCorner));
@@ -153,7 +151,7 @@ internal sealed record SunStrip(int Slices, double SliceDeg, double RadiusM)
 /// <param name="ShadeM">How far the shade round a lamp stands out along its beam, and <paramref name="ShadeHalfM"/> half its width inside.</param>
 internal sealed record EndBeams(double ReachM, double SizeM, double RadiusM, double LampOutM, double LampAsideM, double ShadeM, double ShadeHalfM);
 
-/// <summary>The elevators at the docking end, one on each side of every spoke.</summary>
+/// <summary>The elevators at each end, one on each side of every spoke.</summary>
 /// <param name="NearM">From the spoke's middle to a cabin's near side, along the floor, and <paramref name="FarM"/> to its far side.</param>
 /// <param name="InnerX">Of the sunk part of the hub, which a cabin's wall towards the drum's middle passes with <paramref name="GapM"/> between.</param>
 /// <param name="DepthM">From that wall to the one on the side of the end, outside. The cabin is at the middle of the spoke's side.</param>

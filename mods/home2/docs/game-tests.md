@@ -28,7 +28,7 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.places`, `home2.spawn` | What can be put where, and putting it there |
 | `home2.spin` | A new spin, at once or over some seconds |
 | `home2.approach`, `home2.undock` | For tests: a ship in front of one of the hub's ports, closing in, not turning; and letting it go |
-| `home2.sled` | A new sled at a place of the docking end, or one sent to another place, where it joins the drum; `home2.state` lists them by number, with what stopped one |
+| `home2.sled` | A new sled at a place of an end, or one sent to another place, where it joins the drum; `home2.state` lists end A's and then end B's by number, with what stopped one |
 | `home2.inside`, `home2.bodies` | One body, or all, in the drum's frame: phase, slip, height, g, distance moved since a mark |
 | `home2.camera` | Where the main camera is in the drum, how far from its focus, and how far that is off the middle of the picture; `ground` switches the floor off for it |
 | `home2.trace` | A body's motion every frame for some seconds |
@@ -63,9 +63,11 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `window` | The window's main buttons, pressed with a pointer, and pictures of the red text over the recommended spin | 60 s |
 | `spin-change` | [Changing the spin](physics.md#changing-the-spin): alone, with things parked, with things awake, and held to the maximum | 70 s |
 | `spin-fast` | The fastest spin, 7.5 rpm: launched high enough, held to the maximum, steady at 1,000x; nothing sinks into the floor, not even balls thrown with the spin | 45 s |
-| `dock-outside`, `dock-far` | [Docking](physics.md#docking) at a sled in the hub and at the fixed port of the other end by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
-| `docks` | [The turntable and the sleds](docking-end.md#sleds-and-turntable): orders refused because a sled is in the way, one that goes round by the hub, one that stops before a kitten | 400 s |
-| `elevator` | [Cabins](docking-end.md#elevators) carry a kitten that holds on to nothing and a probe up to the hub, held and stopped on the way; their walls stop the kitten and it walks in and out at both ends | 200 s |
+| `dock-outside`, `dock-far` | [Docking](physics.md#docking) at the sled in the hub of end A and of end B by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
+| `docks`, `docks-b` | At end A and end B: [the turntable and the sleds](docking-end.md#sleds-and-turntable): orders refused because a sled is in the way, one that goes round by the hub, one that stops before a kitten | 400 s each |
+| `dock-test-ship` | The [ship that starts docked](docking-end.md#a-ship-that-starts-docked), with a pointer: at both ends, and the flashing warning when a ship is there or no sled is | 90 s |
+| `ends-pictures` | Pictures only: both ends, their decks and the feet of their elevators, for the labels | 20 s |
+| `elevator`, `elevator-b` | At end A and end B: [cabins](docking-end.md#elevators) carry a kitten that holds on to nothing and a probe up to the hub, held and stopped on the way; their walls stop the kitten and it walks in and out at the floor and at the hub | 200 s each |
 | `disco` | The [disco](searchlights.md#disco) with a searchlight that stays on its target: every light moves on its own and changes its colour without a jump | 30 s |
 | `deck` | [Boots](docking-end.md#on-the-outside) hold a kitten to the hub's and a spoke's outside; it walks, stops, parks, jumps and leaves by jetpack; and up a ramp, with both [cameras](physics.md#the-camera-and-the-floor), whose view must not go round with it | 90 s |
 | `hub-ladder` | A kitten takes hold of the [ladder](docking-end.md#elevators) at the hub with the game's key, climbs over the edge and stands on the spoke's outside | 30 s |
@@ -111,6 +113,8 @@ The shot list `camera` has four views without and with the floor under the camer
   `sled`, `sled-save`, `balance`, `balance-dock`, `camera-floor`, `spawn-places`, `window`, `dock-outside`, `fly-in` and `spotlight`, and the photo list `drum`. The others were not run again.
 * Then the elevators got bodies in the contact solver, the hub ladders, the lamps at the ends their shades and the searchlights the disco. These ran and passed, up to four games side by side: `elevator`, `deck`, `hub-ladder`,
   `hub-lamps`, `disco`, `window-docks`, `lights`, `spawn-places`, `spotlight`, `walk`, `many-parked`, `balls` and `sled`. The others were not run again.
+* Then end B became the same as end A. These ran and passed, up to four games side by side: `docks`, `docks-b`, `elevator`, `elevator-b`, `dock-test-ship`, `window-docks`, `window`, `sled`, `spawn-places` and the pictures `ends-pictures`,
+  all with the finished model; `sled-save`, `dock-far`, `fly-in` and `dock-pictures` with other meshes in place of the cabins and names. The others were not run again.
 
 ## The 700 m drum with counterweights
 

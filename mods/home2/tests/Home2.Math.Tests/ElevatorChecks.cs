@@ -16,15 +16,16 @@ internal static class ElevatorChecks
         ("a cabin's plates are its walls, open on the side away from the spoke, and a person can step in and out", Plates),
         ("a cabin at rest is clear of the floor's facets and of the hub, by no more than a small step", Rest),
         ("the hub is sunk between the spokes to where the elevators stop, with a ramp up in each quarter", Ramp),
+        ("end B is end A turned half round about the first spoke: sleds, cabins and connectors land on spokes", Ends),
         ("boots hold on the spokes and the hub, not beside them", Deck),
     ];
 
     private static void RoundTrip()
     {
         var at = new CabinPoint(1.2, 0.6, -7.5);
-        CabinPoint back = CabinPoint.Of(Dims, at.InDrum(Dims, 105, 90), 105, 90);
+        CabinPoint back = CabinPoint.Of(Dims, at.InEnd(Dims, 105, 90), 105, 90);
         Near(back.Out, 1.2, 1e-9); Near(back.In, 0.6, 1e-9); Near(back.Along, -7.5, 1e-9);
-        Near(DrumFrame.ToCylindrical(new CabinPoint(1, 0, 0).InDrum(Dims, 15, 224)).Radius, 224, 1e-9);
+        Near(DrumFrame.ToCylindrical(new CabinPoint(1, 0, 0).InEnd(Dims, 15, 224)).Radius, 224, 1e-9);
     }
 
     private static void Holds()
@@ -43,8 +44,9 @@ internal static class ElevatorChecks
     private static void Cabins()
     {
         ElevatorCabin[] all = ElevatorCabin.All(Dims);
-        Equal(all.Length, 8);
-        Equal(string.Join(" ", all.Select(c => $"{c.Number}:{c.Spoke}")), "1:1 2:1 3:2 4:2 5:3 6:3 7:4 8:4");
+        Equal(string.Join(" ", all.Select(c => $"{c.Name}:{c.Spoke}")), "1A:1 2A:1 3A:2 4A:2 5A:3 6A:3 7A:4 8A:4 1B:1 2B:1 3B:2 4B:2 5B:3 6B:3 7B:4 8B:4");
+        True(all.Select(c => c.Slot).SequenceEqual(Enumerable.Range(0, 16)));
+        True(all.All(c => Math.Sign(c.Middle(Dims, 100).X) == (c.End.IsTurned ? 1 : -1) && ElevatorCabin.IsInShaft(Dims, c.Middle(Dims, 100))));
         True(all.All(c => CabinLadders.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, c.Side * 8), c.Side)));
         True(!CabinLadders.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, 8), -1));
     }
@@ -59,7 +61,7 @@ internal static class ElevatorChecks
             Vec3 middle = cabin.Middle(Dims, 100);
             Near(cabin.Away(Dims, middle, 100), 0, 0);
             // Half the width further on is the open side, away from the spoke and out of it.
-            CabinPoint door = CabinPoint.Of(Dims, middle + e.WidthM / 2 * away, cabin.AngleDeg, 100);
+            CabinPoint door = cabin.PointOf(Dims, middle + e.WidthM / 2 * away, 100);
             Near(cabin.Side * door.Along, e.FarM, 1e-9);
             Near(cabin.Away(Dims, middle + (e.WidthM / 2 + 1) * away, 100), 1, 1e-9);
             Near(cabin.Away(Dims, middle + (e.HeightM / 2 + 2) * up, 100), 2, 1e-9);
@@ -98,6 +100,28 @@ internal static class ElevatorChecks
         True(e.GapM is > 0.01 and < 0.1);
     }
 
+    private static void Ends()
+    {
+        DrumEnd a = DrumEnd.Of(Dims, EndId.A), b = DrumEnd.Of(Dims, EndId.B);
+        var at = new Vec3(-345, 3, 7);
+        Near(a.Turn(at), at);
+        Near(b.Turn(b.Turn(at)), at);
+        Near(b.Turn(at).X, 345, 1e-9);
+        Near(Vec3.Cross(b.Turn(new Vec3(1, 0, 0)), b.Turn(new Vec3(0, 1, 0))), b.Turn(new Vec3(0, 0, 1)));
+        foreach (double deg in new[] { 15.0, 105, 195, 285, 40 })
+        {
+            Cylindrical there = DrumFrame.ToCylindrical(b.Turn(DrumFrame.FromCylindrical(new Cylindrical(-345, 80, deg * Math.PI / 180))));
+            Near(there.Radius, 80, 1e-9);
+            Near(SledPath.Turn(there.Angle * 180 / Math.PI, b.TurnDeg(deg)), 0, 1e-9);
+        }
+        Equal(string.Join(" ", new[] { 15.0, 105, 195, 285 }.Select(d => (b.TurnDeg(d) + 360) % 360)), "15 285 195 105");
+        Equal(DrumEnd.At(Dims, new Vec3(1, 0, 0)).Letter, 'B');
+        SledSystem sleds = Dims.Sleds;
+        Equal(string.Join(" ", sleds.NamesAt(b)), "1B 2B 3B 4B");
+        Equal(sleds.NameOf(sleds.PartId + "3A"), "3A");
+        True(sleds.NameOf(sleds.PartId) == null && sleds.NameOf("Home2_Prefab_Drum") == null);
+    }
+
     private static void Deck()
     {
         double x = -Dims.SpokeOuterX - 0.5, a = Dims.SpokePhaseDeg * Math.PI / 180.0;
@@ -122,7 +146,7 @@ internal static class ElevatorChecks
             return (height, up);
         }
         // Out of a cabin at the hub, along the rim and up the middle.
-        Vec3 cabin = new CabinPoint(0.5, 1.5, 8).InDrum(Dims, Dims.SpokePhaseDeg, e.TopRadiusM);
+        Vec3 cabin = new CabinPoint(0.5, 1.5, 8).InEnd(Dims, Dims.SpokePhaseDeg, e.TopRadiusM);
         True(ElevatorCabin.IsInShaft(Dims, cabin));
         Cylindrical at = DrumFrame.ToCylindrical(cabin);
         Near(Over(at.Radius, at.Angle, -cabin.X).Height, 0.5 + e.GapM, 1e-9);
@@ -134,9 +158,11 @@ internal static class ElevatorChecks
         True(up.X < -0.7 && up.Y * Math.Cos(middle) + up.Z * Math.Sin(middle) > 0.5);
         True(!FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(-x + 0.1, r, middle)), out _, out _));
         Near(Over(e.DeckRadiusM - 0.1, middle, Dims.SpokeOuterX + 0.5).Height, 0.5, 1e-9);
-        // The other end is flat.
-        True(!FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(e.InnerX + 1, 24, middle)), out _, out _));
-        Cylindrical half = DrumFrame.ToCylindrical(new CabinPoint(1, 1, -8).InDrum(Dims, 105, 120));
+        // The other end is the same.
+        True(FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(x + 0.5, r, middle)), out double there, out Vec3 upThere));
+        Near(there, height, 1e-9);
+        Near(upThere, new Vec3(-up.X, up.Y, up.Z));
+        Cylindrical half = DrumFrame.ToCylindrical(new CabinPoint(1, 1, -8).InEnd(Dims, 105, 120));
         True(ElevatorCabin.IsInShaft(Dims, DrumFrame.FromCylindrical(half)));
         True(!ElevatorCabin.IsInShaft(Dims, DrumFrame.FromCylindrical(half with { X = -345 })));
     }

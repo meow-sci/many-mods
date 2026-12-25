@@ -17,7 +17,7 @@ internal static class BalanceChecks
     public static readonly (string Name, Action Run)[] All =
     [
         ("mass sums follow the parallel axis theorem about any place", Sums),
-        ("the drum with its weights at rest and its port on is centred and round", Centred),
+        ("the drum with its weights at rest is centred and round", Centred),
         ("weights balance a load anywhere on the floor within their limits, and stay on their rods", Balances),
         ("more than they can carry leaves the weights at their ends and still better than at rest", Saturates),
         ("nothing to balance keeps every weight at rest", Idle),
@@ -28,13 +28,7 @@ internal static class BalanceChecks
         ("a kitten stands on a tube's roof", StandsOnTube),
     ];
 
-    private static MassSum Drum()
-    {
-        // As in game: the one fixed port hangs on it.
-        MassSum sum = Dims.Hull();
-        sum.Add(261.3, new Vec3(Dims.PortMountX + 0.3014, 0, 0));
-        return sum;
-    }
+    private static MassSum Drum() => Dims.Hull();
 
     private static MassSum Loaded(double tonnes, double x, double angleDeg, double radius = 224)
     {

@@ -122,10 +122,17 @@ internal sealed partial class Home2Window
         ConsoleStyle.EndFooter();
     }
 
-    /// <summary>Why the last button of this section did nothing.</summary>
+    private const long FlashMilliseconds = 3000, BlinkMilliseconds = 250;
+
+    /// <summary>Why the last button of this section did nothing. A place that is taken blinks before it stays.</summary>
     private static void Failure(string section)
     {
-        if (WindowActions.Last is { IsError: true } last && last.Section == section) ConsoleUi.Message(last.Text, isError: true);
+        if (WindowActions.Last is not { IsError: true } last || last.Section != section) return;
+        long since = Environment.TickCount64 - last.At;
+        bool dim = last.Flash && since < FlashMilliseconds && since / BlinkMilliseconds % 2 == 1;
+        if (dim) ImGui.PushStyleVar(ImGuiStyleVar.Alpha, 0.25f * ImGui.GetStyle().Alpha);
+        ConsoleUi.Message(last.Text, isError: true);
+        if (dim) ImGui.PopStyleVar();
     }
 
     /// <summary>A dropdown as wide as the window allows, for names that need the room.</summary>
@@ -145,6 +152,25 @@ internal sealed partial class Home2Window
         }
         ConsoleUi.EndWideRow(tip);
         return changed;
+    }
+
+    private static readonly string[] EndNames = ["A", "B"];
+
+    /// <summary>The end that the sleds, the elevators and the docked ship are at: one choice for all of them.</summary>
+    public EndId End
+    {
+        get => StatusFeed.WantedEnd;
+        set
+        {
+            if (value != End) (Sled, FreePlace) = (null, null);
+            StatusFeed.WantedEnd = value;
+        }
+    }
+
+    private void PickEnd()
+    {
+        int end = (int)End;
+        if (ConsoleUi.ChoiceRow("End", "h2End", EndNames, ref end, "The drum's two docking ends are alike, each with its own sleds, turntable and elevators. The letter is on the hull, the sleds and the cabins.")) End = (EndId)end;
     }
 
     /// <summary>Which drum the window is about, when there is more than one.</summary>

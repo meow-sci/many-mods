@@ -173,7 +173,7 @@ The rovers of Out of Alignment Rovers are solved by ooo-rovers-core, which needs
 
 # Saves
 
-Nothing extra is saved. The elevators are down after loading, the turntable lies as the sled on it does, and a sled saved on its way goes on to the
+Nothing extra is saved. The elevators are down after loading, the turntable lies as the sled on it does, and a sled keeps its name; one saved on its way goes on to the
 nearest place (`sled-save`). A parked body is an ordinary vehicle that moves with the wall, and parks again after loading. The game rounds turning
 rates in a save to 0.0001 rad/s; the mod puts a drum's rate back to the whole hundredth of an rpm it was
 (`SpinControl.RestoreSaved`).
@@ -190,7 +190,7 @@ game's own test it touches the drum all the way.
 enough, within 0.5 m and 10 degrees of straight (`ConstraintSim.DetectDockingEvent`, `DockingPort.Within...`); it does not look at how fast
 either craft turns, so a ship can dock without turning with the drum. `home2.approach` puts a ship in front of a port for the tests, not turning.
 
-Both ports, on the sled in the hub of one end and fixed at the other end, sit on the axis, so a ship of 9.4 t adds no wobble that matters to 1.5 million t
+The ports on the sleds in the hubs of both ends sit on the axis, so a ship of 9.4 t adds no wobble that matters to 1.5 million t
 (`dock-outside`, `dock-far`):
 
 | | A ship that does not turn |
@@ -208,7 +208,7 @@ the probe had moved 1.4 mm and parked again (`docked-thrusters`).
 
 # Sleds
 
-At the docking end a ship docks to the stock port on a sled, not to the drum. A sled that stands is **part of the drum**: the mod joins its underside to
+A ship docks to the stock port on a sled, not to the drum. A sled that stands is **part of the drum**: the mod joins its underside to
 a connector of the drum with the game's own merging of two craft (`Vehicle.MergeFrom`), as if it were docked, so the ship's weight and
 thrusters act on the drum and the counterweights take it in. To move, it is split off (`Vehicle.Split`, no push) and is a craft of its own
 that is parked like any other body, but at the place its path has for the time, whatever touches it (`SledControl.Place`). At its place it is joined

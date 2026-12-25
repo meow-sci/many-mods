@@ -74,7 +74,7 @@ internal static partial class AgentCommands
 
     [AgentCommand("home2.launch", Summary = "Puts a turning drum into a circular orbit without the editor, its axis along the orbit's normal, and takes control of it.",
         Params = ["body:string - default: the home body", "altitudeKm:number - default 800; raised to the lowest safe one", "rpm:number - default 2",
-            "sleds:bool - with its four docking sleds, as from the window; default false"])]
+            "sleds:bool - with the four docking sleds of each end, as from the window; default false"])]
     internal static string Launch(string parameters)
     {
         using var p = Parse(parameters);
@@ -105,15 +105,18 @@ internal static partial class AgentCommands
         + "When the place is taken it goes to the nearest free one along the axis.",
         Params = ["what:string - default probe", "where:string - default floor-mid", "x:number - along the axis, m, instead of the place's",
             "radius:number - of its centre, m, instead of the place's", "angleDeg:number - instead of the place's; 0 is the middle of a floor facet",
-            "headingDeg:number - turned about its up axis: a rover looks with the spin at 0 (default), at the open end at 90, against the spin at 180",
+            "headingDeg:number - turned about its up axis: a rover looks with the spin at 0 (default), at end B at 90, against the spin at 180",
             "motion:string - corotate or inertial, instead of the place's", "exact:bool - put it there even if something is in the way",
-            "control:bool - take control of it", "drum:string - vehicle id, default the first drum"])]
+            "control:bool - take control of it", "end:string - A (default) or B: for what is docked at the hub, which has no place",
+            "drum:string - vehicle id, default the first drum"])]
     internal static string Spawn(string parameters)
     {
         using var p = Parse(parameters);
         JsonElement e = p.RootElement;
         SpawnList list = Mod.Spawns ?? throw new InvalidOperationException("the mod did not start");
         Vehicle drum = FindDrum(Text(e, "drum"));
+        if (list.Item(Text(e, "what") ?? "probe") is { DocksAtHub: true } docked)
+            return Describe(FindSled(drum, Docking.DockAtHub(drum, End(e), docked).Part.InstanceId.ToString())).ToJsonString();
         SpawnAnchor place = list.Anchor(Text(e, "where") ?? "floor-mid");
         place = place with
         {
@@ -149,9 +152,9 @@ internal static partial class AgentCommands
         return new JsonObject { ["drum"] = drum.Id, ["fromRpm"] = change.FromRpm, ["rpm"] = change.Rpm, ["safeRpm"] = change.SafeRpm, ["clamped"] = change.Clamped }.ToJsonString();
     }
 
-    [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing a sled's or the drum's fixed one, closing in on it and not turning. For tests; docking is the game's own.",
+    [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing a sled's, closing in on it and not turning. For tests; docking is the game's own.",
         Params = ["id:string - vehicle id of a ship that is at the drum", "design:string - or make one from this saved or shipped design",
-            "sled:string - to the port of the sled with this id; default the drum's fixed port", "distance:number - between the ports, m, default 30", "speed:number - m/s, default 0.5",
+            "sled:string - to the port of the sled with this id; default the one at the hub", "end:string - whose hub: A (default) or B", "distance:number - between the ports, m, default 30", "speed:number - m/s, default 0.5",
             "aside:number - off the axis, m, default 0: to fly in beside the spine", "asideDeg:number - towards this angle of the drum, default 0; the spokes are at 15 and every 90 from there",
             "control:bool - take control of the ship", "drum:string - default the first drum"])]
     internal static string Approach(string parameters)
@@ -159,12 +162,12 @@ internal static partial class AgentCommands
         using var p = Parse(parameters);
         JsonElement e = p.RootElement;
         Vehicle drum = FindDrum(Text(e, "drum"));
-        Part? sled = Text(e, "sled") is { } sledId ? FindSled(drum, sledId).Part : null;
-        double outside = (sled != null ? -1.0 : 1.0) * (Mod.Dims!.SpokeOuterX + 40.0);
+        SledView sled = SledOrHub(drum, e);
+        double outside = sled.End.Turn(new Vec3(-Mod.Dims!.SpokeOuterX - 40.0, 0, 0)).X;
         Vehicle ship = Text(e, "id") is { } id ? FindVehicle(id)
             : InsideSpawner.Spawn(drum, new SpawnItem("ship", "Ship", SpawnKind.Design, Text(e, "design") ?? throw new ArgumentException("id or design is required"), new Vec3(1, 0, 0)),
                 new SpawnAnchor("approach", "Approach", outside, 0, 0, Corotate: false), keepClear: false);
-        Docking.Approach(sled?.Tree?.OwningVehicle ?? drum, ship, sled != null ? Docking.PortOf(sled) : Docking.PortOf(drum), Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5,
+        Docking.Approach(sled.Craft, ship, Docking.PortOf(sled.Part), Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5,
             Number(e, "aside") ?? 0.0, Number(e, "asideDeg") ?? 0.0);
         if (Flag(e, "control") == true)
         {
@@ -174,20 +177,20 @@ internal static partial class AgentCommands
         return new JsonObject { ["id"] = ship.Id, ["drum"] = drum.Id, ["mass"] = (double)ship.GetPhysicsStates().Props.TotalMass, ["inside"] = Describe(Readout.Of(ship, drum)) }.ToJsonString();
     }
 
-    [AgentCommand("home2.undock", Summary = "Lets the ship at a port of the drum or of a sled go, as the port's own menu does.",
-        Params = ["sled:string - the sled with this id; default the drum's fixed port", "drum:string - default the first drum"])]
+    [AgentCommand("home2.undock", Summary = "Lets the ship at the port of a sled go, as the port's own menu does.",
+        Params = ["sled:string - the sled with this id; default the one at the hub", "end:string - whose hub: A (default) or B", "drum:string - default the first drum"])]
     internal static string Undock(string parameters)
     {
         using var p = Parse(parameters);
         Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
-        Docking.Undock(Text(p.RootElement, "sled") is { } sled ? Docking.PortOf(FindSled(drum, sled).Part) : Docking.PortOf(drum));
+        Docking.Undock(Docking.PortOf(SledOrHub(drum, p.RootElement).Part));
         return """{"ok":true}""";
     }
 
-    [AgentCommand("home2.sled", Summary = "Makes a docking sled at a place of the drum's end, or sends one to a place, where it locks into the drum; the turntable turns as needed, and what is in the way stops it. "
+    [AgentCommand("home2.sled", Summary = "Makes a docking sled at a place of one of the drum's ends, or sends one to a place, where it locks into the drum; the turntable turns as needed, and what is in the way stops it. "
         + "home2.state lists the sleds.",
         Params = ["id:string - of the sled to send; without it a new one is made", "to:string! - a place of home2-dims.json: hub, 1-near, 1-far to 4-far",
-            "lock:bool - whether a new one locks, default true", "drum:string - default the first drum"])]
+            "end:string - where a new one is made: A (default) or B", "lock:bool - whether a new one locks, default true", "drum:string - default the first drum"])]
     internal static string Sled(string parameters)
     {
         using var p = Parse(parameters);
@@ -196,7 +199,7 @@ internal static partial class AgentCommands
         SledPlace place = Mod.Dims!.Sleds.Place(Text(e, "to") ?? throw new ArgumentException("to is required"));
         Part sled;
         if (Text(e, "id") is { } id) SledControl.Order(drum, sled = FindSled(drum, id).Part, place);
-        else sled = SledControl.SledOf(SledControl.Add(drum, place, Flag(e, "lock") ?? true))!;
+        else sled = SledControl.SledOf(SledControl.Add(drum, End(e), place, Flag(e, "lock") ?? true))!;
         return Describe(FindSled(drum, sled.InstanceId.ToString())).ToJsonString();
     }
 
@@ -208,22 +211,23 @@ internal static partial class AgentCommands
         {
             ["cabins"] = new JsonArray([.. ElevatorControl.Views(FindDrum(Text(p.RootElement, "drum"))).Select(c => (JsonNode)new JsonObject
             {
-                ["cabin"] = c.Cabin.Number, ["spoke"] = c.Cabin.Spoke, ["floorM"] = c.FloorM, ["at"] = c.At?.ToString(), ["goal"] = c.Goal?.ToString(), ["held"] = c.IsHeld, ["moving"] = c.IsMoving, ["riders"] = c.Riders, ["secondsLeft"] = c.SecondsLeft,
+                ["cabin"] = c.Cabin.Number, ["end"] = c.Cabin.End.Id.ToString(), ["name"] = c.Cabin.Name, ["spoke"] = c.Cabin.Spoke, ["floorM"] = c.FloorM, ["at"] = c.At?.ToString(), ["goal"] = c.Goal?.ToString(), ["held"] = c.IsHeld, ["moving"] = c.IsMoving, ["riders"] = c.Riders, ["secondsLeft"] = c.SecondsLeft,
             })]),
         }.ToJsonString();
     }
 
-    [AgentCommand("home2.elevator", Summary = "Sends an elevator of the drum's docking end to the hub or down to the drum's floor, holds it on its way or lets it go on, or stops it; whatever is "
+    [AgentCommand("home2.elevator", Summary = "Sends an elevator of one of the drum's ends to the hub or down to the drum's floor, holds it on its way or lets it go on, or stops it; whatever is "
         + "in it rides along. home2.elevators lists them.",
-        Params = ["cabin:number! - 1 to 8, as on its walls", "do:string! - drum, hub, hold or stop", "drum:string - default the first drum"])]
+        Params = ["cabin:number! - 1 to 8, as on its walls", "end:string - A (default) or B", "do:string! - drum, hub, hold or stop", "drum:string - default the first drum"])]
     internal static string Elevator(string parameters)
     {
         using var p = Parse(parameters);
         JsonElement e = p.RootElement;
         Vehicle drum = FindDrum(Text(e, "drum"));
         CabinView[] all = [.. ElevatorControl.Views(drum)];
-        int at = (int)(Number(e, "cabin") ?? throw new ArgumentException("cabin is required")) - 1;
-        if (at < 0 || at >= all.Length) throw new ArgumentException($"cabin: 1 to {all.Length}");
+        int number = (int)(Number(e, "cabin") ?? throw new ArgumentException("cabin is required"));
+        int at = Array.FindIndex(all, c => c.Cabin.Number == number && c.Cabin.End == End(e));
+        if (at < 0) throw new ArgumentException($"cabin: 1 to {all.Length / 2}");
         switch (Text(e, "do"))
         {
             case "drum": ElevatorControl.Send(drum, at, ElevatorStop.Drum); break;
@@ -501,12 +505,18 @@ internal static partial class AgentCommands
     private static SledView FindSled(Vehicle drum, string id)
         => SledControl.Views(drum).FirstOrDefault(s => s.Part.InstanceId.ToString() == id) ?? throw new ArgumentException($"no sled {id} at {drum.Id}");
 
+    private static DrumEnd End(JsonElement e) => DrumEnd.Of(Mod.Dims!, Enum.Parse<EndId>(Text(e, "end") ?? "A", ignoreCase: true));
+
+    /// <summary>The sled with the id that is asked for, else the one at the hub of the end that is.</summary>
+    private static SledView SledOrHub(Vehicle drum, JsonElement e)
+        => Text(e, "sled") is { } id ? FindSled(drum, id) : Docking.HubSled(drum, End(e)) ?? throw new ArgumentException($"no sled is at the hub of end {End(e).Letter}");
+
     private static JsonNode Describe(SledView s)
     {
         bool docked = Docking.PortOf(s.Part).Docked;
         return new JsonObject
         {
-            ["id"] = s.Part.InstanceId.ToString(), ["number"] = s.Number, ["craft"] = s.Craft.Id, ["locked"] = s.IsLocked, ["radius"] = s.Pose.RadiusM, ["angleDeg"] = s.Pose.AngleDeg,
+            ["id"] = s.Part.InstanceId.ToString(), ["number"] = s.Number, ["end"] = s.End.Id.ToString(), ["name"] = s.Name, ["craft"] = s.Craft.Id, ["locked"] = s.IsLocked, ["radius"] = s.Pose.RadiusM, ["angleDeg"] = s.Pose.AngleDeg,
             ["target"] = s.Target?.Id, ["secondsLeft"] = s.SecondsLeft, ["docked"] = docked, ["lockErrorM"] = s.LockErrorM, ["lockErrorDeg"] = s.LockErrorDeg,
         };
     }
@@ -536,6 +546,9 @@ internal static partial class AgentCommands
                 }
         DrumIndex.TryGet(drum, out DrumInfo? info);
         double3 centre = info is null ? double3.Zero : (-info.CentreBody).Transform(info.Drum2Body.Inverse());
+        DrumEnd a = DrumEnd.Of(Mod.Dims!, EndId.A), b = DrumEnd.Of(Mod.Dims!, EndId.B);
+        JsonArray Orders(DrumEnd end) => new([.. SledControl.Work(drum, end).Orders.Select(o => (JsonNode)$"{o.Sled.InstanceId} to {o.Goal.Id}")]);
+        JsonNode? Table(DrumEnd end) => info == null ? null : SledControl.TableDeg(info.Part, end, Universe.GetElapsedSeconds());
         return new JsonObject
         {
             ["id"] = drum.Id,
@@ -563,10 +576,11 @@ internal static partial class AgentCommands
             ["bubbleVehicles"] = bubble?.NumVehicles ?? 0,
             ["parts"] = drum.Parts.Parts.Length,
             ["docked"] = (info?.Docked.Count ?? 0) - SledControl.Views(drum).Count(s => s.IsLocked && !Docking.PortOf(s.Part).Docked),
-            ["sleds"] = new JsonArray([.. SledControl.Views(drum).Select(Describe).OrderBy(s => (int?)s["number"])]),
-            ["sledOrders"] = new JsonArray([.. SledControl.Work(drum).Orders.Select(o => (JsonNode)$"{o.Sled.InstanceId} to {o.Goal.Id}")]),
-            ["sledProblem"] = SledControl.Work(drum).Problem,
-            ["tableDeg"] = info == null ? null : SledControl.TableDeg(info.Part, Universe.GetElapsedSeconds()),
+            ["sleds"] = new JsonArray([.. SledControl.Views(drum).OrderBy(s => s.End.Id).ThenBy(s => s.Number).Select(Describe)]),
+            ["sledOrders"] = Orders(a),
+            ["sledProblem"] = SledControl.Work(drum, a).Problem,
+            ["tableDeg"] = Table(a),
+            ["endB"] = new JsonObject { ["sledOrders"] = Orders(b), ["sledProblem"] = SledControl.Work(drum, b).Problem, ["tableDeg"] = Table(b) },
             ["roadLights"] = info == null ? null : Fittings.RoadLightsOf(info).Lit,
             ["noonDeg"] = Daylight.Cycle.NoonDeg(Universe.GetElapsedSeconds()),
             ["safetySlices"] = info == null ? null : Fittings.SafetySlicesOf(info),

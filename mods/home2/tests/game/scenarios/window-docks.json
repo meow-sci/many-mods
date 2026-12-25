@@ -1,6 +1,6 @@
 {
   "name": "window-docks",
-  "description": "Clicks through the docks, elevators and lights tabs: sends a sled by its button and another in the plan, sends an elevator with a kitten in it, holds it and stops it, makes it midnight with the safety lights on puts a searchlight on a probe, and has a disco. About 3 minutes of simulated time.",
+  "description": "Clicks through the docks, elevators and lights tabs: sends a sled by its button and another in the plan, sends an elevator with a kitten in it, holds it and stops it, makes it midnight with the safety lights on, puts a searchlight on a probe, has a disco, and does a sled and an elevator of end B. About 3 minutes of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -1290,6 +1290,309 @@
       "expect": {
         "path": "off.lit",
         "equals": 0
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2End-1",
+        "tab": "Docks"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2End-1.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2End-1.x}",
+        "y": "${w.controls.h2End-1.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "h2End-1: ${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.end",
+        "equals": "B"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Sled1-1-near"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Sled1-1-near.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Sled1-1-near.x}",
+        "y": "${w.controls.h2Sled1-1-near.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "h2Sled1-1-near: ${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "shot": "docks-b",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 50
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "bb"
+    },
+    {
+      "expect": {
+        "path": "bb.drums[0].sleds[4].radius",
+        "min": 74.5,
+        "max": 74.8
+      }
+    },
+    {
+      "expect": {
+        "path": "bb.drums[0].sleds[4].name",
+        "equals": "1B"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Lift3-Hub",
+        "tab": "Elevators"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Lift3-Hub.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Lift3-Hub.x}",
+        "y": "${w.controls.h2Lift3-Hub.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "h2Lift3-Hub: ${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "shot": "elevators-b",
+      "warmFrames": 6,
+      "ui": true
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l"
+    },
+    {
+      "expect": {
+        "path": "l.cabins[10].moving",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "l.cabins[2].moving",
+        "equals": false
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2End-0"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2End-0.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2End-0.x}",
+        "y": "${w.controls.h2End-0.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "h2End-0: ${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.end",
+        "equals": "A"
       }
     },
     {

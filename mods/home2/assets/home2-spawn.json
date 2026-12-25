@@ -1,7 +1,7 @@
 // What can be put into the drum, and where. One more entry is one more choice: the code reads this list and nothing else.
 //
-// anchors: along the axis x is metres from the middle (towards the open end), or fromSpokes metres in front of the spokes, or
-// fromOpenEnd metres in from the open end, both negative for a place outside. radius is metres of the body's centre from
+// anchors: along the axis x is metres from the middle (towards end B), or fromSpokes metres in front of end A's spokes, or
+// fromEndB metres in from the rim of end B, both negative for a place outside. radius is metres of the body's centre from
 // the axis or "floor" for standing on it (floor at 224), angleDeg round the axis (0 is the middle of a floor facet),
 // motion "corotate" (moves with the drum there: at rest for someone inside; the default) or "inertial" (does not turn).
 // aheadOfKitten instead of all that is a place on the floor this many metres in front of a kitten.
@@ -10,6 +10,7 @@
 // saved in the game or shipped with it, or the path of its vehicle.xml from the folder the mods are in). up is the body
 // axis that points at the drum's axis: "+X" by default, the way craft stand on a launch pad; "-Z" for a kitten.
 // wheelsBelow is how many metres a rover's wheels hang below its bounding box, which the game measures without them.
+// dock "hub" instead of a place: the design is docked to the sled at the hub of the end picked in the window.
 // ballRadius marks a part as a ball: one of the set that can be put in a row, in this order, and the only things with rolling
 // resistance (assets/Home2Balls.xml holds their sizes and masses).
 {
@@ -18,22 +19,26 @@
     { "id": "halfway", "label": "Halfway to the floor", "x": 0, "radius": 112 },
     { "id": "beside-kitten", "label": "Beside the kitten", "aheadOfKitten": 2 },
     { "id": "floor-mid", "label": "Floor, mid length", "x": 0, "radius": "floor" },
-    { "id": "floor-spokes", "label": "Floor, at the docking end", "fromSpokes": 18, "radius": "floor" },
-    { "id": "lift", "label": "In elevator 2, at the foot of spoke 1", "x": -339, "radius": "floor", "angleDeg": 17.05 },
-    { "id": "deck-hub", "label": "On the hub's deck, outside", "x": -346, "radius": 11.5, "angleDeg": 60 },
-    { "id": "deck-spoke", "label": "On the deck of spoke 1, outside", "x": -346, "radius": 90, "angleDeg": 15 },
+    { "id": "floor-spokes", "label": "Floor, at end A", "fromSpokes": 18, "radius": "floor" },
+    { "id": "lift", "label": "In elevator 2A, at the foot of spoke 1", "x": -339, "radius": "floor", "angleDeg": 17.05 },
+    { "id": "lift-b", "label": "In elevator 2B, at the foot of spoke 1", "x": 339, "radius": "floor", "angleDeg": 12.95 },
+    { "id": "deck-hub", "label": "On the hub's deck, end A", "x": -346, "radius": 11.5, "angleDeg": 60 },
+    { "id": "deck-hub-b", "label": "On the hub's deck, end B", "x": 346, "radius": 11.5, "angleDeg": 330 },
+    { "id": "deck-spoke", "label": "On the deck of spoke 1, end A", "x": -346, "radius": 90, "angleDeg": 15 },
+    { "id": "deck-spoke-b", "label": "On the deck of spoke 1, end B", "x": 346, "radius": 90, "angleDeg": 15 },
     { "id": "halfway-spokes", "label": "Beside the spokes, halfway up", "fromSpokes": 27, "radius": 112, "angleDeg": 30 },
-    { "id": "axis-spokes", "label": "Beside the spine, at the docking end", "fromSpokes": 32, "radius": 20, "motion": "inertial" },
-    { "id": "floor-open", "label": "Floor, at the far end", "fromOpenEnd": 40, "radius": "floor" },
-    { "id": "axis-open", "label": "Beside the spine, at the far end", "fromOpenEnd": 50, "radius": 20, "motion": "inertial" },
-    { "id": "outside-open", "label": "Outside the far end", "fromOpenEnd": -60, "radius": 0, "motion": "inertial" },
-    { "id": "outside-hub", "label": "Outside the docking end", "fromSpokes": -52, "radius": 0, "motion": "inertial" }
+    { "id": "axis-spokes", "label": "Beside the spine, at end A", "fromSpokes": 32, "radius": 20, "motion": "inertial" },
+    { "id": "floor-open", "label": "Floor, at end B", "fromEndB": 40, "radius": "floor" },
+    { "id": "axis-open", "label": "Beside the spine, at end B", "fromEndB": 50, "radius": 20, "motion": "inertial" },
+    { "id": "outside-open", "label": "Outside end B", "fromEndB": -60, "radius": 0, "motion": "inertial" },
+    { "id": "outside-hub", "label": "Outside end A", "fromSpokes": -52, "radius": 0, "motion": "inertial" }
   ],
   "spawnables": [
     { "id": "kitten", "label": "Kitten", "kind": "kitten" },
     { "id": "probe", "label": "Probe core", "kind": "part", "part": "CoreCommandC_Prefab_ProbeCoreLargeA" },
     { "id": "capsule", "label": "Capsule", "kind": "part", "part": "CoreCommandA_Prefab_MediumCapsuleVariantA" },
     { "id": "ship", "label": "Crew ship with thrusters and docking port", "kind": "design", "design": "home2/Vehicles/home2-visitor.xml" },
+    { "id": "ship-docked", "label": "Crew ship, docked to the hub", "kind": "design", "design": "home2/Vehicles/home2-visitor.xml", "dock": "hub" },
     { "id": "gemini", "label": "Gemini 7 (falls over and breaks up on the floor)", "kind": "design", "design": "Gemini7" },
     { "id": "rover", "label": "Scout rover (Out of Alignment Rovers)", "kind": "design", "design": "ooo-rovers/Vehicles/Scout/vehicle.xml", "wheelsBelow": 0.1 },
     { "id": "rover-surveyor", "label": "Surveyor rover (Out of Alignment Rovers)", "kind": "design", "design": "ooo-rovers/Vehicles/Surveyor/vehicle.xml", "wheelsBelow": 0.2 },

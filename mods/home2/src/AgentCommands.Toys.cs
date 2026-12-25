@@ -36,7 +36,7 @@ internal static partial class AgentCommands
         + "Returns for each the push (m/s) and the predicted flight: height, seconds, landing offset with the spin and along the axis (m), landing speed. home2.flights has what they did.",
         Params = ["height:number! - m over where each is", "target:string - one, near (all within radius of a kitten, not the kitten) or all; default one when id is given, else near",
             "id:string - vehicle id for one", "kitten:string - for near; default the one under control, else the nearest to the camera", "radius:number - for near, m, default 15",
-            "spinward:number - m/s along the floor with the spin, negative against it", "axial:number - m/s along the drum towards the open end", "drum:string - default the first drum"])]
+            "spinward:number - m/s along the floor with the spin, negative against it", "axial:number - m/s along the drum towards end B", "drum:string - default the first drum"])]
     internal static string PopUp(string parameters)
     {
         using var p = Parse(parameters);

@@ -19,7 +19,6 @@
   "turntableRadiusM": 12.5,
   "spineRadiusM": 6.0,
   "spineReachM": 9.5,
-  "portMountX": 345.0,
   "portPartId": "CoreCouplingA_Prefab_DockingPort1WAndrogynousA",
   "portKg": 261.3,
   "portMountOffsetM": 0.3014,
@@ -27,7 +26,7 @@
   "nominalRpm": 2.0,
   "maxRpm": 7.5,
   "massKg": 1546949000.0,
-  "massCentreX": -5.8326e-05,
+  "massCentreX": 0.0,
   "ixxPerKg": 48695.7,
   "iyyPerKg": 67527.9,
   "izzPerKg": 67527.9,
@@ -60,6 +59,7 @@
   "sleds": {
     "partId": "Home2_Prefab_Sled",
     "designId": "home2-sled",
+    "perEnd": 4,
     "speedMps": 3.0,
     "turnDegPerSecond": 12.0,
     "liftM": 0.35,
@@ -89,6 +89,16 @@
     "lampAsideM": 2.4,
     "shadeM": 3.0,
     "shadeHalfM": 0.66
+  },
+  "endLetters": {
+    "radiusM": 190.0,
+    "sizeM": 36.0,
+    "thickM": 0.4,
+    "innerRadiusM": 150.0,
+    "innerSizeM": [
+      8.6,
+      26.0
+    ]
   },
   "litRoadLights": 128,
   "elevators": {

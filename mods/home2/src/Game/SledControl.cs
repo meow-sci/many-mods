@@ -13,11 +13,14 @@ namespace MeowSci.Home2.Game;
 /// <summary>What the bubble's thread needs to carry a sled, with all that is docked to it.</summary>
 /// <param name="PartBody">The sled part's origin from the craft's centre of mass, in the craft's body frame.</param>
 /// <param name="Part2Body">The sled part's axes in the craft's body frame.</param>
-internal sealed record HeldSled(SledPath Path, double3 PartBody, doubleQuat Part2Body);
+internal sealed record HeldSled(DrumEnd End, SledPath Path, double3 PartBody, doubleQuat Part2Body);
 
 /// <summary>A sled as the window and tests see it.</summary>
-/// <param name="Number">Its own from when it is made or loaded: 1, 2...</param>
-internal sealed record SledView(Part Part, int Number, Vehicle Craft, bool IsLocked, SledPose Pose, SledPlace? Target, double SecondsLeft, double LockErrorM, double LockErrorDeg);
+/// <param name="Name">As on its label, "2B": number and end.</param>
+internal sealed record SledView(Part Part, string Name, DrumEnd End, Vehicle Craft, bool IsLocked, SledPose Pose, SledPlace? Target, double SecondsLeft, double LockErrorM, double LockErrorDeg)
+{
+    public int Number => Name[0] - '0';
+}
 
 /// <summary>
 /// The docking sleds. One that stands is locked into the drum as a docked ship is, by the game's own joining of two craft: its weight and
@@ -30,8 +33,6 @@ internal sealed record SledView(Part Part, int Number, Vehicle Craft, bool IsLoc
 /// </remarks>
 internal static class SledControl
 {
-    private const string DesignFile = "Vehicles/home2-sled.xml";
-
     /// <summary>The sled's connector on its underside.</summary>
     private const string Bed = "Bed";
 
@@ -48,27 +49,18 @@ internal static class SledControl
         public string? Problem;
     }
 
-    /// <summary>One drum's docking end: its turntable, and what its sleds are asked to do.</summary>
+    /// <summary>One docking end of a drum: its turntable, and what its sleds are asked to do.</summary>
     private sealed class Yard
     {
         /// <summary>The turntable's track, as the pose of a sled in its middle.</summary>
         public required SledPath Table;
         public readonly List<(Part Sled, SledPlace Goal)> Orders = [];
-        public readonly Dictionary<Part, int> Numbers = [];
         public string? Problem;
-
-        public int NumberOf(Part sled)
-        {
-            if (Numbers.TryGetValue(sled, out int number)) return number;
-            number = 1;
-            while (Numbers.ContainsValue(number)) number++;
-            Numbers.Add(sled, number);
-            return number;
-        }
     }
 
     private static readonly ConditionalWeakTable<Part, State> States = [];
-    private static readonly ConditionalWeakTable<Part, Yard> Yards = [];
+    /// <summary>By <see cref="EndId"/>.</summary>
+    private static readonly ConditionalWeakTable<Part, Yard?[]> Yards = [];
 
     /// <summary>Drums just launched that still wait for their sleds.</summary>
     private static readonly HashSet<Vehicle> Bare = [];
@@ -82,13 +74,18 @@ internal static class SledControl
         Held.Clear();
     }
 
-    /// <summary>Where the turntable's track lies.</summary>
-    public static double TableDeg(Part drum, double now)
-        => Yards.TryGetValue(drum, out Yard? yard) ? yard.Table.At(now).AngleDeg : Mod.Dims!.SpokePhaseDeg;
+    /// <summary>What a sled's part says it is called: its number and its end.</summary>
+    public static string NameOf(Part sled) => Mod.Dims!.Sleds.NameOf(sled.Template.Id) ?? throw new ArgumentException($"{sled.Template.Id} is no sled");
+
+    public static DrumEnd EndOf(Part sled) => DrumEnd.Of(Mod.Dims!, NameOf(sled)[^1] == 'B' ? EndId.B : EndId.A);
+
+    /// <summary>Where the turntable's track lies, in the end's frame.</summary>
+    public static double TableDeg(Part drum, DrumEnd end, double now)
+        => Known(drum, end)?.Table.At(now).AngleDeg ?? Mod.Dims!.SpokePhaseDeg;
 
     /// <summary>What is still to be done, and what went wrong last.</summary>
-    public static (IReadOnlyList<(Part Sled, SledPlace Goal)> Orders, string? Problem) Work(Vehicle drum)
-        => DrumIndex.TryGet(drum, out DrumInfo info) && Yards.TryGetValue(info.Part, out Yard? yard) ? ([.. yard.Orders], yard.Problem) : ([], null);
+    public static (IReadOnlyList<(Part Sled, SledPlace Goal)> Orders, string? Problem) Work(Vehicle drum, DrumEnd end)
+        => DrumIndex.TryGet(drum, out DrumInfo info) && Known(info.Part, end) is { } yard ? ([.. yard.Orders], yard.Problem) : ([], null);
 
     /// <summary>
     /// Wants a sled at a place. The turntable turns as needed, one run after another; the orders are followed in turn, and a new one for the
@@ -97,20 +94,20 @@ internal static class SledControl
     public static void Order(Vehicle drum, Part sled, SledPlace goal)
     {
         if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
-        Yard yard = YardOf(info.Part, null);
+        Yard yard = YardOf(info.Part, EndOf(sled), null);
         yard.Orders.RemoveAll(o => o.Sled == sled);
         yard.Orders.Add((sled, goal));
         yard.Problem = null;
     }
 
     /// <summary>Forgets what is still to be done, and a sled on its way stops as soon as it is on a spoke's track.</summary>
-    public static void Cancel(Vehicle drum)
+    public static void Cancel(Vehicle drum, DrumEnd end)
     {
-        if (!DrumIndex.TryGet(drum, out DrumInfo info) || !Yards.TryGetValue(info.Part, out Yard? yard)) return;
+        if (!DrumIndex.TryGet(drum, out DrumInfo info) || Known(info.Part, end) is not { } yard) return;
         yard.Orders.Clear();
         yard.Problem = null;
         double now = Universe.GetElapsedSeconds();
-        foreach (SledView sled in Views(drum))
+        foreach (SledView sled in Views(drum, end))
             if (!sled.IsLocked && States.TryGetValue(sled.Part, out State? state) && now < state.Path.EndTime) state.StopAsked = true;
     }
 
@@ -119,11 +116,10 @@ internal static class SledControl
     /// </summary>
     public static IReadOnlyList<SledPlace> Reachable(Vehicle drum, SledView sled)
     {
-        if (!DrumIndex.TryGet(drum, out DrumInfo info)) return [];
         SledPose from = Standing(sled, sled.SecondsLeft > 0.0 && States.TryGetValue(sled.Part, out State? state) ? state.Path.End : sled.Pose);
-        string[] promised = [.. Views(drum).Where(s => s.Part != sled.Part && s is { SecondsLeft: > 0.0, Target: not null }).Select(s => s.Target!.Id),
-            .. Work(drum).Orders.Where(o => o.Sled != sled.Part).Select(o => o.Goal.Id)];
-        return [.. SledWay.Reachable(Mod.Dims!.Sleds, Mod.Dims.TurntableRadiusM, from, InTheWay(drum, YardOf(info.Part, null), sled.Part), promised)];
+        string[] promised = [.. Views(drum, sled.End).Where(s => s.Part != sled.Part && s is { SecondsLeft: > 0.0, Target: not null }).Select(s => s.Target!.Id),
+            .. Work(drum, sled.End).Orders.Where(o => o.Sled != sled.Part).Select(o => o.Goal.Id)];
+        return [.. SledWay.Reachable(Mod.Dims!.Sleds, Mod.Dims.TurntableRadiusM, from, InTheWay(drum, sled.End, sled.Part), promised)];
     }
 
     /// <summary>A sled's pose as the track has it: on the axis or on a spoke's line.</summary>
@@ -136,22 +132,22 @@ internal static class SledControl
     }
 
     /// <summary>Whatever a sled could run into on the end's face: the other sleds, and what stands or floats low there.</summary>
-    private static List<Blocker> InTheWay(Vehicle drum, Yard yard, Part sled)
+    private static List<Blocker> InTheWay(Vehicle drum, DrumEnd end, Part sled)
     {
         const double lowM = 2.0;
         DrumDims dims = Mod.Dims!;
         var found = new List<Blocker>();
-        foreach (SledView other in Views(drum))
-            if (other.Part != sled) found.Add(new Blocker($"Sled {yard.NumberOf(other.Part)}", other.Pose.RadiusM, other.Pose.AngleDeg, SledWay.HalfLengthM, IsSled: true));
+        foreach (SledView other in Views(drum, end))
+            if (other.Part != sled) found.Add(new Blocker($"Sled {other.Name}", other.Pose.RadiusM, other.Pose.AngleDeg, SledWay.HalfLengthM, IsSled: true));
         if (InsideSpawner.Worker(drum).Bubble is not { } bubble) return found;
         foreach (VehicleUpdateState member in ParkPatches.VehiclesOf(bubble))
         {
             Vehicle craft = member.ReadOnlyVehicle;
             if (craft == drum || craft.IsDisposed || SledOf(craft) != null) continue;
             Readout at = Readout.Of(craft, drum);
-            double height = -at.Position.X - dims.SpokeOuterX, reach = craft.BoundingSphereRadiusBody;
+            double height = -end.Turn(at.Position).X - dims.SpokeOuterX, reach = craft.BoundingSphereRadiusBody;
             if (height > 0.0 && height - reach < lowM && at.Radius < dims.Sleds.OutermostM + 2.0 * SledWay.HalfLengthM + reach)
-                found.Add(new Blocker(craft.Id, at.Radius, at.AngleDeg, reach, IsSled: false));
+                found.Add(new Blocker(craft.Id, at.Radius, end.TurnDeg(at.AngleDeg), reach, IsSled: false));
         }
         return found;
     }
@@ -164,25 +160,24 @@ internal static class SledControl
         if (Math.Abs(speed) < 0.05) return;
         SledPose at = state.Path.At(now);
         double ahead = Math.Min(StopsWithinM, Math.Abs(state.Path.End.RadiusM - at.RadiusM));
-        Blocker? met = SledWay.InLane(at.AngleDeg, at.RadiusM, at.RadiusM + Math.Sign(speed) * ahead, InTheWay(drum, yard, sled));
+        Blocker? met = SledWay.InLane(at.AngleDeg, at.RadiusM, at.RadiusM + Math.Sign(speed) * ahead, InTheWay(drum, EndOf(sled), sled));
         if (met == null && !state.StopAsked) return;
         state.Path = state.Path.Brake(now);
         state.LockThere = state.StopAsked = false;
         state.Target = null;
         yard.Orders.Clear();
-        if (met is { } blocker) yard.Problem = $"Sled {yard.NumberOf(sled)} stopped: {blocker.Name} is in the way";
+        if (met is { } blocker) yard.Problem = $"Sled {NameOf(sled)} stopped: {blocker.Name} is in the way";
         Hold(craft, sled, state);
     }
 
     /// <summary>A sled at its fastest needs 3 m to stop.</summary>
     private const double StopsWithinM = 4.0;
 
-    private static Yard YardOf(Part drum, SledPose? onTable)
-    {
-        if (!Yards.TryGetValue(drum, out Yard? yard))
-            Yards.Add(drum, yard = new Yard { Table = SledPath.Standing(new SledPose(0.0, onTable?.AngleDeg ?? Mod.Dims!.SpokePhaseDeg)) });
-        return yard;
-    }
+    private static Yard? Known(Part drum, DrumEnd end) => Yards.TryGetValue(drum, out Yard?[]? both) ? both[(int)end.Id] : null;
+
+    private static Yard YardOf(Part drum, DrumEnd end, SledPose? onTable)
+        => Yards.GetValue(drum, static _ => new Yard?[2])[(int)end.Id]
+            ??= new Yard { Table = SledPath.Standing(new SledPose(0.0, onTable?.AngleDeg ?? Mod.Dims!.SpokePhaseDeg)) };
 
     // ---- main thread, at the simulation point ---------------------------------------------------------
 
@@ -209,7 +204,7 @@ internal static class SledControl
                     if (Math.Abs(height - system.LiftM) > AdoptM || found.RadiusM > system.OutermostM + AdoptM) continue;
                     States.Add(sled, state = new State { Path = SledPath.Plan(found, to, now, system.SpeedMps, system.TurnDegPerSecond), Target = near, LockThere = true });
                     if (found.RadiusM < Mod.Dims.TurntableRadiusM)
-                        YardOf(info.Part, found).Table = SledPath.Plan(found with { RadiusM = 0.0 }, to with { RadiusM = 0.0 }, now, system.SpeedMps, system.TurnDegPerSecond);
+                        YardOf(info.Part, EndOf(sled), found).Table = SledPath.Plan(found with { RadiusM = 0.0 }, to with { RadiusM = 0.0 }, now, system.SpeedMps, system.TurnDegPerSecond);
                 }
                 if (state is { LockThere: true, Target: { } target } && now >= state.Path.EndTime && state.Problem == null)
                 {
@@ -220,23 +215,23 @@ internal static class SledControl
                         DrumIndex.Refresh();
                         break;
                     }
-                    Console.WriteLine($"home2: sled at {target.Id}: {state.Problem}");
+                    Console.WriteLine($"home2: sled {NameOf(sled)} at {target.Id}: {state.Problem}");
                 }
-                Watch(drum, YardOf(info.Part, null), craft, sled, state, now);
+                Watch(drum, YardOf(info.Part, EndOf(sled), null), craft, sled, state, now);
                 Hold(craft, sled, state);
             }
-            Advance(drum, info, now);
+            foreach (DrumEnd end in DrumEnd.Both(Mod.Dims)) Advance(drum, info, end, now);
         }
     }
 
-    /// <summary>Starts the next run of a drum's sleds when none is under way. The way is worked out anew before each: whatever was moved by hand is taken in.</summary>
-    private static void Advance(Vehicle drum, DrumInfo info, double now)
+    /// <summary>Starts the next run of an end's sleds when none is under way. The way is worked out anew before each: whatever was moved by hand is taken in.</summary>
+    private static void Advance(Vehicle drum, DrumInfo info, DrumEnd end, double now)
     {
         SledSystem system = Mod.Dims!.Sleds;
-        List<SledView> sleds = [.. Views(drum)];
+        List<SledView> sleds = [.. Views(drum, end)];
         if (sleds.Count == 0) return;
         SledView? inHub = sleds.Find(s => s.Pose.RadiusM < Mod.Dims.TurntableRadiusM);
-        Yard yard = YardOf(info.Part, inHub?.Pose);
+        Yard yard = YardOf(info.Part, end, inHub?.Pose);
         yard.Orders.RemoveAll(o => sleds.TrueForAll(s => s.Part != o.Sled));
         if (yard.Orders.Count == 0 || yard.Table.EndTime > now) return;
         foreach (SledView sled in sleds)
@@ -257,9 +252,9 @@ internal static class SledControl
             if (!runner.IsLocked) Send(drum, wanted, goal, goal.IsHub ? from : goal.Pose, true, now);
             return;
         }
-        if (SledWay.InWay(system, Mod.Dims.TurntableRadiusM, from, goal, InTheWay(drum, yard, wanted)) is { } blocker)
+        if (SledWay.InWay(system, Mod.Dims.TurntableRadiusM, from, goal, InTheWay(drum, end, wanted)) is { } blocker)
         {
-            Fail($"Sled {runner.Number} stays: {blocker.Name} is in the way");
+            Fail($"Sled {runner.Name} stays: {blocker.Name} is in the way");
             return;
         }
 
@@ -286,7 +281,7 @@ internal static class SledControl
         }
     }
 
-    /// <summary>Gives a new drum its sleds, as soon as it can hold them: one in the middle, and one waiting on each spoke but the first, which
+    /// <summary>Gives both ends of a new drum their sleds, as soon as it can hold them: one in the middle, and one waiting on each spoke but the first, which
     /// stays free for the one in the middle.</summary>
     public static void Equip(Vehicle drum) => Bare.Add(drum);
 
@@ -297,26 +292,28 @@ internal static class SledControl
             if (!drum.IsDisposed && (InsideSpawner.Worker(drum).Bubble == null || !DrumIndex.TryGet(drum, out _))) continue;
             Bare.Remove(drum);
             if (drum.IsDisposed) continue;
-            foreach (string place in (string[])["hub", "2-near", "3-near", "4-near"]) Add(drum, Mod.Dims!.Sleds.Place(place), lockIt: true);
+            foreach (DrumEnd end in DrumEnd.Both(Mod.Dims!))
+                foreach (string place in (string[])["hub", "2-near", "3-near", "4-near"]) Add(drum, end, Mod.Dims!.Sleds.Place(place), lockIt: true);
         }
     }
 
-    /// <summary>Makes a sled at a place, held there and not yet locked.</summary>
-    public static Vehicle Add(Vehicle drum, SledPlace place, bool lockIt)
+    /// <summary>Makes a sled at a place of an end, held there and not yet locked. It gets the lowest number that is free there.</summary>
+    public static Vehicle Add(Vehicle drum, DrumEnd end, SledPlace place, bool lockIt)
     {
         SledSystem system = Mod.Dims!.Sleds;
         if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
-        foreach (SledView other in Views(drum))
-            if (system.Nearest(other.Pose).Place == place) throw new InvalidOperationException($"a sled stands at {place.Id}");
+        SledView[] others = [.. Views(drum, end)];
+        if (Array.Find(others, s => system.Nearest(s.Pose).Place == place) is { } there) throw new InvalidOperationException($"Sled {there.Name} stands at {place.Id}");
+        string name = system.NamesAt(end).FirstOrDefault(n => Array.TrueForAll(others, s => s.Name != n)) ?? throw new InvalidOperationException($"End {end.Letter} has all its {system.PerEnd} sleds");
         // An empty table is turned to the new sled at once.
-        if (place.IsHub) YardOf(info.Part, null).Table = SledPath.Standing(place.Pose);
-        Vehicle craft = InsideSpawner.Spawn(drum, new SpawnItem("sled", "Sled", SpawnKind.Design, Path.Combine(Mod.Folder, DesignFile), new Vec3(1, 0, 0)),
-            new SpawnAnchor("sled", "Sled", -Mod.Dims.SpokeOuterX - 2.0, place.RadiusM, place.AngleDeg, Corotate: true), keepClear: false);
+        if (place.IsHub) YardOf(info.Part, end, null).Table = SledPath.Standing(place.Pose);
+        string file = Path.Combine(Mod.Folder, "Vehicles", $"{system.DesignId}-{name.ToLowerInvariant()}.xml");
+        Vehicle craft = InsideSpawner.Spawn(drum, new SpawnItem($"sled-{name.ToLowerInvariant()}", $"Sled {name}", SpawnKind.Design, file, new Vec3(1, 0, 0)),
+            new SpawnAnchor("sled", "Sled", end.Turn(new Vec3(-Mod.Dims.SpokeOuterX - 2.0, 0, 0)).X, place.RadiusM, end.TurnDeg(place.AngleDeg), Corotate: true), keepClear: false);
         Part sled = SledOf(craft) ?? throw new InvalidOperationException($"the sled's design holds no {system.PartId}");
         // A moment for the bubble's thread to put it there.
         var state = new State { Path = SledPath.Standing(place.Pose, Universe.GetElapsedSeconds() + 0.1), Target = place, LockThere = lockIt };
         States.Add(sled, state);
-        YardOf(info.Part, null).NumberOf(sled);
         Hold(craft, sled, state);
         return craft;
     }
@@ -352,20 +349,22 @@ internal static class SledControl
         Hold(craft, sled, state);
     }
 
+    public static IEnumerable<SledView> Views(Vehicle drum, DrumEnd end) => Views(drum).Where(s => s.End == end);
+
+    /// <summary>The sleds of both ends.</summary>
     public static IEnumerable<SledView> Views(Vehicle drum)
     {
         if (!DrumIndex.TryGet(drum, out DrumInfo info) || Mod.Dims?.Sleds is not { } system || InsideSpawner.Worker(drum).Bubble is not { } bubble) yield break;
         double now = Universe.GetElapsedSeconds();
-        Yard yard = YardOf(info.Part, null);
         foreach (VehicleUpdateState member in new List<VehicleUpdateState>(ParkPatches.VehiclesOf(bubble)))
         {
             Vehicle craft = member.ReadOnlyVehicle;
             if (craft.IsDisposed) continue;
             foreach (Part part in craft.Parts.Parts.ToArray())
             {
-                if (part.Template.Id != system.PartId) continue;
+                if (system.NameOf(part.Template.Id) is not { } name) continue;
                 States.TryGetValue(part, out State? state);
-                yield return new SledView(part, yard.NumberOf(part), craft, craft == drum, PoseOf(drum, info, craft, part, out _), state?.Target,
+                yield return new SledView(part, name, EndOf(part), craft, craft == drum, PoseOf(drum, info, craft, part, out _), state?.Target,
                     craft == drum || state == null ? 0.0 : Math.Max(state.Path.EndTime - now, 0.0), state?.ErrorM ?? 0.0, state?.ErrorDeg ?? 0.0);
             }
         }
@@ -375,17 +374,17 @@ internal static class SledControl
     {
         if (Mod.Dims?.Sleds is not { } system) return null;
         foreach (Part part in craft.Parts.Parts)
-            if (part.Template.Id == system.PartId) return part;
+            if (system.NameOf(part.Template.Id) != null) return part;
         return null;
     }
 
     private static void Hold(Vehicle craft, Part sled, State state)
-        => Held[craft] = new HeldSled(state.Path, sled.PositionVehicleAsmb - craft.CenterOfMassAsmb, sled.Asmb2VehicleAsmb);
+        => Held[craft] = new HeldSled(EndOf(sled), state.Path, sled.PositionVehicleAsmb - craft.CenterOfMassAsmb, sled.Asmb2VehicleAsmb);
 
     /// <summary>Joins the sled's craft to the drum. Null when it is done, else why not.</summary>
     private static string? Lock(Vehicle drum, DrumInfo info, Vehicle craft, Part sled, SledPlace place, State state)
     {
-        Part.Connector drumSide = info.Part.GetConnectorInstance(place.ConnectorAt(state.Path.End.AngleDeg)), own = sled.GetConnectorInstance(Bed);
+        Part.Connector drumSide = info.Part.GetConnectorInstance(place.ConnectorAt(state.Path.End.AngleDeg, EndOf(sled))), own = sled.GetConnectorInstance(Bed);
         if (drumSide.Connection != null) return "the place is taken";
         (state.ErrorM, state.ErrorDeg) = LockError(drum, craft, drumSide, own);
 
@@ -415,7 +414,7 @@ internal static class SledControl
     {
         Part.Connector own = sled.GetConnectorInstance(Bed);
         if (own.Connection == null) throw new InvalidOperationException("the sled is not locked");
-        return drum.Split(own, 0.0, out _, DrumSpawner.UniqueId(drum.System, Mod.Dims!.Sleds.DesignId))
+        return drum.Split(own, 0.0, out _, DrumSpawner.UniqueId(drum.System, $"{Mod.Dims!.Sleds.DesignId}-{NameOf(sled).ToLowerInvariant()}"))
                ?? throw new InvalidOperationException("the game did not split the sled off");
     }
 
@@ -459,11 +458,12 @@ internal static class SledControl
         return ((at - (host.PositionVehicleAsmb - drum.CenterOfMassAsmb)).Length(), 2.0 * Math.Acos(Math.Min(Math.Abs(off.W), 1.0)) * 180.0 / Math.PI);
     }
 
+    /// <summary>In the frame of its end.</summary>
     /// <param name="height">Of the sled's origin over the end's face.</param>
     private static SledPose PoseOf(Vehicle drum, DrumInfo info, Vehicle craft, Part sled, out double height)
     {
         double3 inDrum;
-        doubleQuat toDrum = info.Drum2Body.Inverse();
+        doubleQuat toDrum = info.ToBody(EndOf(sled)).Inverse();
         doubleQuat sled2Drum;
         if (craft == drum)
         {
@@ -497,8 +497,8 @@ internal static class SledControl
         // Upright out of the end, its length along the spoke: turned by half a turn about Z as the end's connectors are, then round the axis.
         doubleQuat sled2Drum = doubleQuat.Concatenate(doubleQuat.CreateFromAxisAngle(double3.UnitZ, Math.PI), doubleQuat.CreateFromAxisAngle(double3.UnitX, angle));
         var origin = new double3(-dims.SpokeOuterX - dims.Sleds.LiftM, pose.RadiusM * Math.Cos(angle), pose.RadiusM * Math.Sin(angle));
-        doubleQuat body2Drum = doubleQuat.Concatenate(doubleQuat.Concatenate(held.Part2Body.Inverse(), sled2Drum), info.Drum2Body);
-        entry.Offset = info.CentreBody + origin.Transform(info.Drum2Body) - held.PartBody.Transform(body2Drum);
+        doubleQuat body2Drum = doubleQuat.Concatenate(doubleQuat.Concatenate(held.Part2Body.Inverse(), sled2Drum), info.ToBody(held.End));
+        entry.Offset = info.CentreBody + origin.Transform(info.ToBody(held.End)) - held.PartBody.Transform(body2Drum);
         entry.Body2Drum = body2Drum;
     }
 }

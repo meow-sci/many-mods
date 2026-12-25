@@ -128,7 +128,7 @@ internal sealed class PopUpRecord(Vehicle body, Vehicle drum, double wantedHeigh
         if (Samples.Count < MostSamples) Samples.Add(sample);
         else Samples[^1] = sample;
         if (LandedAfter is { } landed && seconds > landed + BounceSeconds) Done = true;
-        // Out through the open end.
+        // Out through end B.
         if (now.Position.X > Mod.Dims!.LengthM / 2.0 && now.Radius > Mod.Dims.FloorRadiusM + 50.0) Done = true;
     }
 }
@@ -167,7 +167,7 @@ internal static class PopUps
     /// <param name="near">For <see cref="PopUpTarget.NearKitten"/>: null means the kitten under control, else the one nearest to the camera.</param>
     /// <param name="heightM">Over where each is now; at most 0.9 of its distance from the axis.</param>
     /// <param name="spinwardMps">Added along the floor, with the spin; negative against it.</param>
-    /// <param name="axialMps">Added along the drum, towards the open end.</param>
+    /// <param name="axialMps">Added along the drum, towards end B.</param>
     public static IReadOnlyList<PopUpRecord> Launch(Vehicle drum, PopUpTarget target, double heightM, double spinwardMps = 0.0, double axialMps = 0.0,
         Vehicle? body = null, Vehicle? near = null, double radiusM = NearM)
     {

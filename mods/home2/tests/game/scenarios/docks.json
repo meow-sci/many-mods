@@ -157,7 +157,7 @@
     {
       "expect": {
         "path": "b.drums[0].sledProblem",
-        "equals": "Sled 2 stays: Sled 1 is in the way"
+        "equals": "Sled 2A stays: Sled 1A is in the way"
       }
     },
     {
@@ -236,7 +236,7 @@
     {
       "expect": {
         "path": "d.drums[0].sledProblem",
-        "equals": "Sled 2 stays: Sled 4 is in the way"
+        "equals": "Sled 2A stays: Sled 4A is in the way"
       }
     },
     {

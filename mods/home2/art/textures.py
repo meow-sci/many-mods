@@ -881,6 +881,117 @@ def structure_sign(b):
         setattr(b, name, np.where(mask, getattr(b, name), getattr(dark, name)))
 
 
+# ---- the names: the ends' letters, the sleds' and the cabins' plates ----
+
+# Stencil letters and digits as strokes in a box 1 wide and 1 high, y down: square, with cut corners, so that they stay readable when a
+# plate is drawn tall and narrow along a spoke.
+LABEL_GLYPHS = {
+    'A': [(0, 1, 0, .3), (0, .3, .3, 0), (.3, 0, .7, 0), (.7, 0, 1, .3), (1, .3, 1, 1), (0, .6, 1, .6)],
+    'B': [(0, 0, 0, 1), (0, 0, .75, 0), (.75, 0, 1, .15), (1, .15, 1, .38), (1, .38, .8, .5), (0, .5, .8, .5), (.8, .5, 1, .62), (1, .62, 1, .85),
+          (1, .85, .75, 1), (.75, 1, 0, 1)],
+    'S': [(1, .14, .82, 0), (.82, 0, .18, 0), (.18, 0, 0, .14), (0, .14, 0, .38), (0, .38, .18, .5), (.18, .5, .82, .5), (.82, .5, 1, .62),
+          (1, .62, 1, .86), (1, .86, .82, 1), (.82, 1, .18, 1), (.18, 1, 0, .86)],
+    'L': GLYPHS['L'], 'E': GLYPHS['E'], 'D': GLYPHS['D'],
+    '1': [(.5, 0, .5, 1), (.12, .2, .5, 0), (.12, 1, .88, 1)],
+    '2': [(0, 0, 1, 0), (1, 0, 1, .5), (1, .5, 0, .5), (0, .5, 0, 1), (0, 1, 1, 1)],
+    '3': [(0, 0, 1, 0), (1, 0, 1, 1), (.25, .5, 1, .5), (0, 1, 1, 1)],
+    '4': [(0, 0, 0, .5), (0, .5, 1, .5), (1, 0, 1, 1)],
+    '5': [(1, 0, 0, 0), (0, 0, 0, .5), (0, .5, 1, .5), (1, .5, 1, 1), (1, 1, 0, 1)],
+    '6': [(1, 0, 0, 0), (0, 0, 0, 1), (0, .5, 1, .5), (1, .5, 1, 1), (1, 1, 0, 1)],
+    '7': [(0, 0, 1, 0), (1, 0, .4, 1)],
+    '8': [(0, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 1), (0, 1, 0, 0), (0, .5, 1, .5)],
+}
+
+
+class Cell(Band):
+    """One plate of the Labels sheet: wide x high metres on px_wide x px_high pixels, the gutter outside the plate's own metres."""
+
+    def __init__(self, wide, high, px_wide, px_high, seed):
+        g = sheets.GUTTER
+        self.pixel = wide / (px_wide - 2 * g), high / (px_high - 2 * g)
+        self.wide, self.tall = wide, high
+        self.tile, self.high, self.steepest, self.top = wide + 2 * g * self.pixel[0], high, .35, 0
+        u, v = np.meshgrid((np.arange(px_wide) + .5 - g) * self.pixel[0], (np.arange(px_high) + .5 - g) * self.pixel[1])
+        self.u, self.v, self.seed = u.astype(np.float32), v.astype(np.float32), seed
+        self.height, self.color = np.zeros_like(self.u), np.zeros((*self.u.shape, 3), np.float32)
+        self.rough, self.metal, self.ao, self.glow = np.full_like(self.u, .6), np.zeros_like(self.u), np.ones_like(self.u), np.zeros_like(self.u)
+
+    def edge(self):
+        return np.maximum(np.minimum(np.minimum(self.u, self.wide - self.u), np.minimum(self.v, self.tall - self.v)), 0)
+
+    def text(self, text, box, tall, step, space, half, bridge):
+        """Stencilled text in the plate's middle: 1 inside the strokes. box, tall: a glyph's size; step: from one to the next; space: a
+        blank's width; half: half a stroke's width; bridge: half the width of the stencil's two bridges across the upright strokes."""
+        long = sum(space if c == ' ' else step for c in text) - (step - box)
+        left, top = (self.wide - long) / 2, (self.tall - tall) / 2
+        near = np.full_like(self.u, 9.)
+        for c in text:
+            for x0, y0, x1, y1 in LABEL_GLYPHS.get(c, ()):
+                near = np.minimum(near, to_segment(self.u, self.v, left + x0 * box, top + y0 * tall, left + x1 * box, top + y1 * tall))
+            left += space if c == ' ' else step
+        soft = .6 * min(self.pixel)
+        open_ = np.minimum(np.abs(self.v - top - .33 * tall), np.abs(self.v - top - .8 * tall)) > bridge
+        return (1 - smooth(half - soft, half + soft, near)) * open_
+
+
+def label_end(b, letter):
+    """An end's letter: off-white on dark plates, the paint thin and streaked."""
+    b.color[:] = rgb('#2a2f33')
+    b.rough[:] = .64
+    b.metal[:] = .12
+    seam = b.plates(b.wide / 4, b.tall / 4, 0, 3, .09, .008, .09)
+    edge = b.edge()
+    worn = smooth(.30, .62, b.fbm(.16, .16, 41))                        # where the paint has held
+    run = smooth(.45, .85, b.fbm(.7, .05, 43))                          # streaks along the spoke
+    thin = np.clip(.60 + .40 * worn - .20 * run, 0, 1) * (.55 + .45 * smooth(.03, .14, seam))
+    ink = np.maximum(b.text(letter, 13.5, 17.0, 13.5, 0, 1.6, .3), stripe(edge, 1.3, .38, .08))
+    b.paint(ink * thin, '#e6e2d3', .58, 0)
+    b.glow = ink * thin * .65                                           # the far end from the sun is black without it
+    b.height += ink * thin * .004
+    b.wear(seam, chips=.8, grime=.9, streak=.8)
+    b.shade(1 - .16 * smooth(.4, .8, b.fbm(.12, .09, 47)))             # broad stains, seen from a ship
+    b.shade(1 - .25 * (1 - smooth(0, .5, edge)))
+
+
+def label_plate(b, text, sled):
+    """A sled's plate (hazard yellow, black) or a cabin's (dark, off-white): a border line and stencilled text, chipped and grimy."""
+    b.color[:] = rgb('#c8961f' if sled else '#2c3134')
+    b.rough[:] = .60
+    b.metal[:] = .05 if sled else .15
+    edge = b.edge()
+    worn = smooth(.22, .42, b.fbm(3, 3, 41))
+    ink = b.text(text, .36, .92, .47, .30, .058, .028) if sled else b.text(text, .29, 1.25, .51, 0, .043, .024)
+    ink = np.maximum(ink, stripe(edge, .09 if sled else .075, .024))
+    b.paint(ink * (.68 + .32 * worn), '#1a1a19' if sled else '#e3dfd0', .62, 0)
+    if not sled:
+        b.glow = ink * (.68 + .32 * worn) * .25
+    b.height += stripe(edge, 0, .012, .006) * -.004
+    for at in ((.05, .05), (b.wide - .05, .05), (.05, b.tall - .05), (b.wide - .05, b.tall - .05)):       # a hex head in each corner
+        d = np.hypot(b.u - at[0], b.v - at[1])
+        head = 1 - smooth(.016, .026, d)
+        b.height += head * .006
+        b.shade(1 - .25 * head)
+    b.wear(edge * 2 + .02, chips=.7 if sled else .4, grime=.7, streak=.5)
+    if sled:                                                            # boots and wheels
+        b.shade(1 - .22 * smooth(.5, .8, b.fbm(.9, 2.2, 53)))
+
+
+def labels():
+    """The Labels sheet: (diffuse, normal, ORM, emissive)."""
+    n = sheets.LABEL_SIZE
+    maps = [np.zeros((n, n, 3), np.float32) for _ in range(4)]
+    for seed, (name, kind) in enumerate(sheets.label_names(), 131):
+        left, top, wide, high = sheets.label_cell(name)
+        cell = Cell(*sheets.LABEL_METRES[kind], wide, high, seed)
+        if kind == 'end':
+            label_end(cell, name)
+        else:
+            label_plate(cell, name, kind == 'sled')
+        for target, layer in zip(maps, cell.finish()):
+            target[top:top + high, left:left + wide] = layer
+    return maps
+
+
 SEEDS = {'Floor': 1, 'Hull': 6, 'Structure': 11, 'Farm': 21}        # of each sheet's first band: a new band leaves the others as they were
 
 
@@ -904,6 +1015,10 @@ def main():
                 continue
             write_png(path, image)
             print('TEXTURE', path.name, path.stat().st_size // 1024, 'KB', flush=True)
+    if sheets.LABELS in chosen or len(chosen) == len(sheets.SHEETS):
+        for kind, image in zip(('Diffuse', 'Normal', 'ORM', 'Emissive'), labels()):
+            write_png(OUT / f'{sheets.LABELS}_{kind}.png', image)
+            print('TEXTURE', f'{sheets.LABELS}_{kind}.png', flush=True)
     for sheet, (colour, glow) in sheets.FLAT_SHEETS.items():
         # Lamp glass: ribbed and a little dirty, lit all over but weakly: the game's glow is always white, so the
         # colour has to come from the paint.

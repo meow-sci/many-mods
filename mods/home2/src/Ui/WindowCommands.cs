@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Brutal.ImGuiApi;
 using KSA;
+using MeowSci.Home2.Core;
 using MeowSci.Home2.Game;
 using MeowSci.Ui;
 
@@ -17,7 +18,7 @@ internal static class WindowCommands
         + "controls are: controls by id, x and y (the middle, in ui.pointer coordinates) and visible (inside the window's clip). They are recorded from the first call on, so "
         + "call it, wait three frames and call it again before a ui.pointer. last is the outcome of the last button.",
         Params = ["visible:bool - default true", "tab:string - Inside, Docks, Elevators, Lights, Drum, Balance or Warp", "what:string - id from home2.places", "where:string - id from home2.places",
-            "angleDeg:number", "floating:bool", "select:string - vehicle id in the list", "popWho:string - one, nearKitten or all", "popHeight:number - m",
+            "end:string - A or B", "angleDeg:number", "floating:bool", "select:string - vehicle id in the list", "popWho:string - one, nearKitten or all", "popHeight:number - m",
             "popSideways:number - m/s", "around:string - body to launch round", "altitudeKm:number", "launchRpm:number", "rpm:number - the new spin", "ramp:number - simulated seconds to get there",
             "testTonnes:number", "testX:number - m", "testAngleDeg:number",
             "scrollTo:string - bring this control into view", "record:bool - default true"])]
@@ -35,6 +36,7 @@ internal static class WindowCommands
             if (Text(e, "what") is { } what) window.What = list.Items.ToList().IndexOf(list.Item(what));
             if (Text(e, "where") is { } where) window.SetPlace(list.Anchors.ToList().IndexOf(list.Anchor(where)));
         }
+        if (Text(e, "end") is { } end) window.End = Enum.Parse<EndId>(end, ignoreCase: true);
         window.AngleDeg = Number(e, "angleDeg") ?? window.AngleDeg;
         window.Floating = Flag(e, "floating") ?? window.Floating;
         window.Selected = Text(e, "select") ?? window.Selected;
@@ -58,8 +60,9 @@ internal static class WindowCommands
             ["visible"] = window.Visible,
             ["drawnFrames"] = window.DrawnFrames,
             ["tab"] = Home2Window.TabNames[window.Tab],
+            ["end"] = window.End.ToString(),
             ["selected"] = window.Selected,
-            ["last"] = WindowActions.Last is { } last ? new JsonObject { ["text"] = last.Text, ["error"] = last.IsError, ["section"] = last.Section } : null,
+            ["last"] = WindowActions.Last is { } last ? new JsonObject { ["text"] = last.Text, ["error"] = last.IsError, ["section"] = last.Section, ["flash"] = last.Flash } : null,
             ["drum"] = status.Current?.Id,
             ["drums"] = status.Drums.Count,
             ["spin"] = status.Current?.Spin,

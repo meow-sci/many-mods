@@ -1,0 +1,879 @@
+{
+  "name": "elevator-b",
+  "description": "A kitten that holds on to nothing walks against the walls of elevator 2B, out over its sill and in again, rides up on its floor, is held and stopped on the way, and walks out at the hub; a probe rides in elevator 1B. About 3 minutes of simulated time.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "params": {},
+      "save": "launch"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "lift-b",
+        "control": true
+      },
+      "save": "k"
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "probe",
+        "x": 339,
+        "angleDeg": 17.05,
+        "radius": "floor"
+      },
+      "save": "b"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 6
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "k0"
+    },
+    {
+      "log": "in cabin 2: x ${k0.x} r ${k0.radius} angle ${k0.angleDeg} phase ${k0.phase} ${k0.reason} slip ${k0.slip} mode ${k0.mode}"
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${b.id}"
+      },
+      "save": "b0"
+    },
+    {
+      "log": "probe in cabin 1: x ${b0.x} r ${b0.radius} angle ${b0.angleDeg} phase ${b0.phase} ${b0.reason} slip ${b0.slip} "
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l0"
+    },
+    {
+      "log": "cabin 1: ${l0.cabins[8]}"
+    },
+    {
+      "expect": {
+        "path": "l0.cabins[8].riders",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "l0.cabins[9].riders",
+        "equals": 1
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 120,
+        "elevation": -10,
+        "distance": 5
+      }
+    },
+    {
+      "shot": "in-the-cabin",
+      "warmFrames": 8
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": -180,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "a0"
+    },
+    {
+      "log": "against the spoke's wall 1 s: x ${a0.x} r ${a0.radius} angle ${a0.angleDeg} phase ${a0.phase} ${a0.reason} slip ${a0.slip} mode ${a0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "a1"
+    },
+    {
+      "log": "against the spoke's wall 2 s: x ${a1.x} r ${a1.radius} angle ${a1.angleDeg} phase ${a1.phase} ${a1.reason} slip ${a1.slip} mode ${a1.mode}"
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "expect": {
+        "path": "a1.angleDeg",
+        "max": 13.45
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": -90,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "b0"
+    },
+    {
+      "log": "against the wall to the drum 1 s: x ${b0.x} r ${b0.radius} angle ${b0.angleDeg} phase ${b0.phase} ${b0.reason} slip ${b0.slip} mode ${b0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "b1"
+    },
+    {
+      "log": "against the wall to the drum 2 s: x ${b1.x} r ${b1.radius} angle ${b1.angleDeg} phase ${b1.phase} ${b1.reason} slip ${b1.slip} mode ${b1.mode}"
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "expect": {
+        "path": "b1.x",
+        "min": 338
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 0,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "c0"
+    },
+    {
+      "log": "out over the lip 1 s: x ${c0.x} r ${c0.radius} angle ${c0.angleDeg} phase ${c0.phase} ${c0.reason} slip ${c0.slip} mode ${c0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "c1"
+    },
+    {
+      "log": "out over the lip 2 s: x ${c1.x} r ${c1.radius} angle ${c1.angleDeg} phase ${c1.phase} ${c1.reason} slip ${c1.slip} mode ${c1.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "c2"
+    },
+    {
+      "log": "out over the lip 3 s: x ${c2.x} r ${c2.radius} angle ${c2.angleDeg} phase ${c2.phase} ${c2.reason} slip ${c2.slip} mode ${c2.mode}"
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "expect": {
+        "path": "c2.angleDeg",
+        "max": 12.35
+      }
+    },
+    {
+      "shot": "outside",
+      "warmFrames": 8
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": -180,
+        "elevation": -15,
+        "distance": 4
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "d0"
+    },
+    {
+      "log": "and in again 1 s: x ${d0.x} r ${d0.radius} angle ${d0.angleDeg} phase ${d0.phase} ${d0.reason} slip ${d0.slip} mode ${d0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "d1"
+    },
+    {
+      "log": "and in again 2 s: x ${d1.x} r ${d1.radius} angle ${d1.angleDeg} phase ${d1.phase} ${d1.reason} slip ${d1.slip} mode ${d1.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "d2"
+    },
+    {
+      "log": "and in again 3 s: x ${d2.x} r ${d2.radius} angle ${d2.angleDeg} phase ${d2.phase} ${d2.reason} slip ${d2.slip} mode ${d2.mode}"
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "expect": {
+        "path": "d2.angleDeg",
+        "min": 12.8
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "hub",
+        "end": "B"
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 1,
+        "do": "hub",
+        "end": "B"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 10
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l1"
+    },
+    {
+      "log": "up 10 s: ${l1.cabins[9]}"
+    },
+    {
+      "expect": {
+        "path": "l1.cabins[9].riders",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "l1.cabins[9].moving",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "hold",
+        "end": "B"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l2"
+    },
+    {
+      "log": "held: ${l2.cabins[9]}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 8
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l3"
+    },
+    {
+      "log": "still held: ${l3.cabins[9]}"
+    },
+    {
+      "expect": {
+        "path": "l3.cabins[9].held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "l3.cabins[9].floorM",
+        "equals": "${l2.cabins[9].floorM}"
+      }
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "k1"
+    },
+    {
+      "log": "held: x ${k1.x} r ${k1.radius} angle ${k1.angleDeg} phase ${k1.phase} ${k1.reason} slip ${k1.slip} mode ${k1.mode}"
+    },
+    {
+      "expect": {
+        "path": "k1.phase",
+        "equals": "Parked"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": -60,
+        "elevation": -10,
+        "distance": 6
+      }
+    },
+    {
+      "shot": "held",
+      "warmFrames": 8
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "hold",
+        "end": "B"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 10
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l4"
+    },
+    {
+      "log": "goes on: ${l4.cabins[9]}"
+    },
+    {
+      "expect": {
+        "path": "l4.cabins[9].moving",
+        "equals": true
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "stop",
+        "end": "B"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l5"
+    },
+    {
+      "log": "stopped: ${l5.cabins[9]}"
+    },
+    {
+      "expect": {
+        "path": "l5.cabins[9].goal",
+        "equals": null
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": 2,
+        "do": "hub",
+        "end": "B"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 118
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l6"
+    },
+    {
+      "log": "at the hub: ${l6.cabins[9]}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "m6"
+    },
+    {
+      "log": "cabin 1: ${m6.cabins[8]}"
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "k2"
+    },
+    {
+      "log": "at the hub: x ${k2.x} r ${k2.radius} angle ${k2.angleDeg} phase ${k2.phase} ${k2.reason} slip ${k2.slip} mode ${k2.mode}"
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${b.id}"
+      },
+      "save": "b2"
+    },
+    {
+      "log": "probe at the hub: x ${b2.x} r ${b2.radius} angle ${b2.angleDeg} phase ${b2.phase} ${b2.reason} slip ${b2.slip} "
+    },
+    {
+      "expect": {
+        "path": "l6.cabins[9].at",
+        "equals": "Hub"
+      }
+    },
+    {
+      "expect": {
+        "path": "l6.cabins[9].riders",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "k2.radius",
+        "min": 17,
+        "max": 22.5
+      }
+    },
+    {
+      "expect": {
+        "path": "m6.cabins[8].riders",
+        "equals": 1
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": -60,
+        "elevation": -20,
+        "distance": 6
+      }
+    },
+    {
+      "shot": "at-the-hub",
+      "warmFrames": 8
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 0,
+        "elevation": -15,
+        "distance": 6
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "h0"
+    },
+    {
+      "log": "out at the hub 1 s: x ${h0.x} r ${h0.radius} angle ${h0.angleDeg} phase ${h0.phase} ${h0.reason} slip ${h0.slip} mode ${h0.mode}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "h1"
+    },
+    {
+      "log": "out at the hub 2 s: x ${h1.x} r ${h1.radius} angle ${h1.angleDeg} phase ${h1.phase} ${h1.reason} slip ${h1.slip} mode ${h1.mode}"
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "h9"
+    },
+    {
+      "log": "on the hub's deck: x ${h9.x} r ${h9.radius} angle ${h9.angleDeg} phase ${h9.phase} ${h9.reason} slip ${h9.slip} mode ${h9.mode}"
+    },
+    {
+      "expect": {
+        "path": "h9.x",
+        "max": 338.4
+      }
+    },
+    {
+      "expect": {
+        "path": "h9.angleDeg",
+        "max": -12
+      }
+    },
+    {
+      "shot": "out-at-the-hub",
+      "warmFrames": 8
+    },
+    {
+      "call": "home2.elevators",
+      "save": "l7"
+    },
+    {
+      "log": "empty: ${l7.cabins[9]}"
+    },
+    {
+      "expect": {
+        "path": "l7.cabins[9].riders",
+        "equals": 0
+      }
+    },
+    {
+      "call": "home2.state",
+      "save": "w"
+    },
+    {
+      "log": "faults ${w.faults} ${w.lastFault} cabin contacts ${w.patches.cabinPairs}"
+    },
+    {
+      "expect": {
+        "path": "w.faults",
+        "equals": 0
+      }
+    }
+  ]
+}

@@ -12,7 +12,7 @@ status: stable
 One part, a drum with a floor radius of 224 m, that turns at 2 rpm in orbit. The XML alone gives a drum that spins and carries
 what touches it, in the game's own physics. The code adds what the game lacks for it: things at rest in the drum stay
 at rest under time warp ([physics](physics.md)), counterweights keep it balanced, kittens can walk on its floor, a window puts the drum into orbit and things into
-the drum ([window](window.md)), balls and a pop-up show the physics, [sleds and elevators](docking-end.md) serve the docking end, a light bar gives the drum [a day of its own](lights.md), and
+the drum ([window](window.md)), balls and a pop-up show the physics, [sleds and elevators](docking-end.md) serve both ends, a light bar gives the drum [a day of its own](lights.md), and
 [searchlights](searchlights.md) light what is picked. Player documentation: [../README.md](../README.md).
 
 # Source map
@@ -35,7 +35,7 @@ the drum ([window](window.md)), balls and a pop-up show the physics, [sleds and 
 | `src/Game/DrumSpawner.cs`, `InsideSpawner.cs`, `Designs.cs` | The drum into orbit without the editor; kittens and craft into the drum |
 | `src/Game/BalanceControl.cs` | Slides the [counterweights](physics.md#counterweights) and writes the drum's mass |
 | `src/Game/SpinControl.cs`, `Docking.cs` | Changing the spin; what happens at the ports |
-| `src/Game/SledControl.cs`, `ElevatorControl.cs`, `CabinBodies.cs` | The [docking end](docking-end.md): sleds and turntable, cabins and where they go, their bodies in the contact solver |
+| `src/Game/SledControl.cs`, `ElevatorControl.cs`, `CabinBodies.cs` | The [docking ends](docking-end.md): sleds and turntable, cabins and where they go, their bodies in the contact solver |
 | `src/Math/Disco.cs`, `src/Game/DiscoShow.cs` | The searchlights' [disco](searchlights.md#disco) |
 | `src/Game/Daylight.cs`, `Fittings.cs` | The [light bar's light](lights.md), and everything on the drum that is moved for the eye: turntable, cabins, lamp heads, road lights, red lamps |
 | `src/Game/PopUps.cs`, `PathLines.cs`, `BallRolling.cs`, `BallStrength.cs` | Throwing things off the floor, their drawn paths, and what makes the balls roll out and survive |

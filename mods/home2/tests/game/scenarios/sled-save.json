@@ -189,6 +189,12 @@
     },
     {
       "expect": {
+        "path": "b.drums[0].sleds[0].name",
+        "equals": "${a.drums[0].sleds[0].name}"
+      }
+    },
+    {
+      "expect": {
         "path": "b.drums[0].sleds[0].locked",
         "equals": true
       }

@@ -1,28 +1,32 @@
 using System;
+using System.Linq;
 
 namespace MeowSci.Home2.Core;
 
-/// <summary>One of the elevators' cabins: its spoke's angle, and the side of the spoke's middle it runs on.</summary>
-/// <param name="Side">+1 or -1, along the growing angle.</param>
-internal readonly record struct ElevatorCabin(int Index, int Spoke, int Side, double AngleDeg)
+/// <summary>One of the elevators' cabins. What it is asked and answers is in the drum's frame; its angle and its <see cref="CabinPoint"/>s are in that of its end.</summary>
+/// <param name="Slot">Among all of a drum's, end A's first, and <paramref name="Index"/> at its end, both from 0.</param>
+/// <param name="AngleDeg">Of its spoke.</param>
+/// <param name="Side">Of the spoke's middle that it runs on: +1 or -1, along the growing angle.</param>
+internal readonly record struct ElevatorCabin(int Slot, int Index, int Spoke, int Side, double AngleDeg, DrumEnd End)
 {
-    /// <summary>Eight: two at each spoke, in the order of the drum's sub-parts.</summary>
+    /// <summary>Both ends', by <see cref="Slot"/>: two at each spoke, in the order of the drum's sub-parts.</summary>
     public static ElevatorCabin[] All(DrumDims dims)
     {
-        var all = new ElevatorCabin[2 * dims.SpokeCount];
-        for (int i = 0; i < all.Length; i++)
-            all[i] = new ElevatorCabin(i, i / 2 + 1, i % 2 == 0 ? -1 : 1, dims.SpokePhaseDeg + i / 2 * 360.0 / dims.SpokeCount);
-        return all;
+        int perEnd = 2 * dims.SpokeCount;
+        return [.. DrumEnd.Both(dims).SelectMany((end, e) => Enumerable.Range(0, perEnd)
+            .Select(i => new ElevatorCabin(e * perEnd + i, i, i / 2 + 1, i % 2 == 0 ? -1 : 1, dims.SpokePhaseDeg + i / 2 * 360.0 / dims.SpokeCount, end)))];
     }
 
-    /// <summary>As on its walls and in the window, from 1.</summary>
     public int Number => Index + 1;
+
+    /// <summary>As on its walls and in the window, "3B".</summary>
+    public string Name => $"{Number}{End.Letter}";
 
     /// <summary>Whether a place is where a cabin goes by, from the floor to the hub.</summary>
     public static bool IsInShaft(DrumDims dims, Vec3 at)
     {
         ElevatorSystem lift = dims.Elevators;
-        double depth = -at.X - lift.CabinX;
+        double depth = Math.Abs(at.X) - lift.CabinX;
         if (depth < 0.0 || depth > lift.DepthM) return false;
         Cylindrical place = DrumFrame.ToCylindrical(at);
         double off = Math.Abs(place.Radius * Math.Sin(Math.IEEERemainder(place.Angle - dims.SpokePhaseDeg * Math.PI / 180.0, 2.0 * Math.PI / dims.SpokeCount)));
@@ -37,19 +41,22 @@ internal readonly record struct ElevatorCabin(int Index, int Spoke, int Side, do
         {
             double a = AngleDeg * Math.PI / 180.0;
             Vec3 up = new(0, -Math.Cos(a), -Math.Sin(a)), away = new(0, -Side * Math.Sin(a), Side * Math.Cos(a));
-            return (Vec3.Cross(up, away), up, away);
+            return (End.Turn(Vec3.Cross(up, away)), End.Turn(up), End.Turn(away));
         }
     }
 
     /// <summary>The middle of a cabin's room, in the drum's frame.</summary>
     public Vec3 Middle(DrumDims dims, double cornerM)
-        => new CabinPoint(dims.Elevators.DepthM / 2.0, dims.Elevators.HeightM / 2.0, Side * dims.Elevators.MiddleM).InDrum(dims, AngleDeg, cornerM);
+        => End.Turn(new CabinPoint(dims.Elevators.DepthM / 2.0, dims.Elevators.HeightM / 2.0, Side * dims.Elevators.MiddleM).InEnd(dims, AngleDeg, cornerM));
+
+    /// <summary>A place in the drum's frame as the cabin has it.</summary>
+    public CabinPoint PointOf(DrumDims dims, Vec3 inDrum, double cornerM) => CabinPoint.Of(dims, End.Turn(inDrum), AngleDeg, cornerM);
 
     /// <summary>How far a place is from the outside of a cabin, m; 0 in it.</summary>
     public double Away(DrumDims dims, Vec3 inDrum, double cornerM)
     {
         ElevatorSystem lift = dims.Elevators;
-        CabinPoint at = CabinPoint.Of(dims, inDrum, AngleDeg, cornerM);
+        CabinPoint at = PointOf(dims, inDrum, cornerM);
         double x = Past(at.Out, 0.0, lift.DepthM), y = Past(at.In, 0.0, lift.HeightM), z = Past(Side * at.Along, lift.NearM, lift.FarM);
         return Math.Sqrt(x * x + y * y + z * z);
 
@@ -81,18 +88,18 @@ internal readonly record struct CabinPlate(Vec3 Centre, Vec3 Size, double LeanRa
 
 /// <summary>
 /// A place in a cabin, from the edge where the outsides of its floor and its inner wall meet: <paramref name="Out"/> towards the end, <paramref name="In"/> towards the
-/// axis and <paramref name="Along"/> the growing angle from the spoke's middle, m.
+/// axis and <paramref name="Along"/> the growing angle from the spoke's middle, m. In the frame of its end.
 /// </summary>
 internal readonly record struct CabinPoint(double Out, double In, double Along)
 {
-    public static CabinPoint Of(DrumDims dims, Vec3 inDrum, double angleDeg, double cornerM)
+    public static CabinPoint Of(DrumDims dims, Vec3 inEnd, double angleDeg, double cornerM)
     {
         double a = angleDeg * Math.PI / 180.0;
-        return new CabinPoint(-dims.Elevators.CabinX - inDrum.X, cornerM - (inDrum.Y * Math.Cos(a) + inDrum.Z * Math.Sin(a)),
-            inDrum.Z * Math.Cos(a) - inDrum.Y * Math.Sin(a));
+        return new CabinPoint(-dims.Elevators.CabinX - inEnd.X, cornerM - (inEnd.Y * Math.Cos(a) + inEnd.Z * Math.Sin(a)),
+            inEnd.Z * Math.Cos(a) - inEnd.Y * Math.Sin(a));
     }
 
-    public Vec3 InDrum(DrumDims dims, double angleDeg, double cornerM)
+    public Vec3 InEnd(DrumDims dims, double angleDeg, double cornerM)
     {
         double a = angleDeg * Math.PI / 180.0, r = cornerM - In;
         return new Vec3(-dims.Elevators.CabinX - Out, r * Math.Cos(a) - Along * Math.Sin(a), r * Math.Sin(a) + Along * Math.Cos(a));

@@ -57,8 +57,12 @@ internal static class Fittings
 
     private sealed class State
     {
-        public required Piece Table;
-        public required Piece[] Cabins, Ladders, Heads, Strips, RoadLights, TubeLights, Safety;
+        /// <summary>By <see cref="EndId"/>.</summary>
+        public required Piece[] Tables;
+
+        /// <summary>By <see cref="ElevatorCabin.Slot"/>, and so many ladders to each.</summary>
+        public required Piece[] Cabins, Ladders;
+        public required Piece[] Heads, Strips, RoadLights, TubeLights, Safety;
         public required bool[] IsSafe;
         public required MotionLights Motion;
 
@@ -92,7 +96,8 @@ internal static class Fittings
         {
             if (drum.IsDisposed || !DrumIndex.TryGet(drum, out DrumInfo info)) continue;
             if (!States.TryGetValue(info.Part, out State? state)) States.Add(info.Part, state = Find(info.Part, dims));
-            state.Table.Put(new double3(-dims.SpokeOuterX, 0, 0), About(SledControl.TableDeg(info.Part, now)));
+            foreach (DrumEnd end in DrumEnd.Both(dims))
+                PutAt(end, state.Tables[(int)end.Id], new Vec3(-dims.SpokeOuterX, 0, 0), About(SledControl.TableDeg(info.Part, end, now)));
             ShowCabins(state, info, dims, now);
             ShowHeads(state, drum, dims);
             ShowStrips(state, dims, now);
@@ -183,8 +188,8 @@ internal static class Fittings
         foreach (Part sub in drum.SubParts) parts[sub.Id] = sub;
         var state = new State
         {
-            Table = new Piece(parts.GetValueOrDefault("Turntable")),
-            Cabins = All("Cabin"), Ladders = All("Ladder"), Heads = All("Head"), Strips = All("Strip"), RoadLights = All("RoadLight"), TubeLights = All("TubeLight"), Safety = All("Safety"),
+            Tables = [new Piece(parts.GetValueOrDefault("Turntable")), new Piece(parts.GetValueOrDefault("TurntableB"))],
+            Cabins = [.. All("Cabin"), .. All("CabinB")], Ladders = [.. All("Ladder"), .. All("LadderB")], Heads = All("Head"), Strips = All("Strip"), RoadLights = All("RoadLight"), TubeLights = All("TubeLight"), Safety = All("Safety"),
             IsSafe = new bool[dims.SafetySlices],
             Motion = new MotionLights(dims.LitRoadLights / 2),
         };
@@ -201,21 +206,24 @@ internal static class Fittings
 
     private static doubleQuat About(double deg) => doubleQuat.CreateFromAxisAngle(double3.UnitX, deg * Math.PI / 180.0);
 
+    /// <summary>Puts a piece where it is in the frame of an end.</summary>
+    private static void PutAt(DrumEnd end, Piece piece, Vec3 place, doubleQuat turned)
+        => piece.Put(end.Turn(place).ToDouble3(), doubleQuat.Concatenate(turned, DrumInfo.HalfTurn(end)));
+
     private static void ShowCabins(State state, DrumInfo info, DrumDims dims, double now)
     {
         foreach (ElevatorCabin cabin in ElevatorCabin.All(dims))
         {
-            if (cabin.Index >= state.Cabins.Length) return;
-            double corner = ElevatorControl.CornerM(info, cabin.Index, now);
+            if (cabin.Slot >= state.Cabins.Length) return;
+            double corner = ElevatorControl.CornerM(info, cabin.Slot, now);
             // Up to the axis, and out of the end as it is modelled; the two sides have a model each.
             doubleQuat turned = About(cabin.AngleDeg + 180.0);
-            state.Cabins[cabin.Index].Put(new CabinPoint(0, 0, cabin.Side * (dims.Elevators.NearM + dims.Elevators.FarM) / 2.0)
-                .InDrum(dims, cabin.AngleDeg, corner).ToDouble3(), turned);
+            PutAt(cabin.End, state.Cabins[cabin.Slot], new CabinPoint(0, 0, cabin.Side * dims.Elevators.MiddleM).InEnd(dims, cabin.AngleDeg, corner), turned);
             // A ladder's rungs look away from the spoke.
             doubleQuat ladder = cabin.Side < 0 ? turned : doubleQuat.Concatenate(doubleQuat.CreateFromAxisAngle(double3.UnitY, Math.PI), turned);
             for (int i = 0; i < CabinLadders.PerCabin; i++)
-                if (cabin.Index * CabinLadders.PerCabin + i < state.Ladders.Length)
-                    state.Ladders[cabin.Index * CabinLadders.PerCabin + i].Put(CabinLadders.Foot(dims.Elevators, i, cabin.Side).InDrum(dims, cabin.AngleDeg, corner).ToDouble3(), ladder);
+                if (cabin.Slot * CabinLadders.PerCabin + i < state.Ladders.Length)
+                    PutAt(cabin.End, state.Ladders[cabin.Slot * CabinLadders.PerCabin + i], CabinLadders.Foot(dims.Elevators, i, cabin.Side).InEnd(dims, cabin.AngleDeg, corner), ladder);
         }
     }
 

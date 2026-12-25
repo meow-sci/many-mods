@@ -9,18 +9,19 @@ releases are tagged `home2-1.N.0`. Requires StarMap 0.5 or later.
 1. Open **Mods > HOME2** in flight and press **Launch a drum**. It appears in orbit, already turning, and you have control
    of it. The **Drum** tab has the choices: which body, how high, how fast.
 2. On the **Inside** tab pick **What** and **Where** and press **Spawn**, or **Spawn and control** to be the kitten or craft you
-   just made. There are places on the floor, halfway up, in an elevator and on the outside of the docking end.
+   just made. There are places on the floor, halfway up, in an elevator and on the outside of both ends.
 3. Walk. The camera's up is the drum's up when you stand on the floor, and it stays on
    the inside of the floor as it stays above the ground on a planet.
 
-A spine runs along the axis from end to end, held by four square spokes at each end. Between the spokes the ends are open, so ships can fly in and out. One
-end has a fixed docking port on its outside. The other is the docking end.
+A spine runs along the axis from end to end, held by four square spokes at each end. Between the spokes the ends are open, so ships can fly in and out.
 
-**The docking end** has a sled with a docking port in the middle of its hub. Dock to it, then open the **Docks** tab: it has a button for
+**Both ends are for docking**, end A and end B, with a large letter on each. In the middle of each hub stands a sled with a docking port. Dock to it, then open the **Docks** tab and pick the end: it has a button for
 every place that sled can go to. The turntable turns, the sled takes your ship there, and the hub is free for the next one. Send an empty sled to the
-hub the same way. A sled stops for what is in its way, and the tab says in red what that is.
+hub the same way. A sled stops for what is in its way, and the tab says in red what that is. Sleds have their names painted on, such as 2B.
 
-**Elevators** run along both sides of each spoke between the floor and the hub, each with its number on the walls. Walk a kitten in and press **Hub** for that number in the **Elevators** tab: the floor carries it up,
+**A ship to practise with** is in the spawn list too: "Crew ship, docked to the hub" appears docked at the end you pick, if there is a sled with a free port.
+
+**Elevators** run along both sides of each spoke between the floor and the hub, eight at each end, each with its name on the walls, such as 3B. Walk a kitten in and press **Hub** for that name in the **Elevators** tab: the floor carries it up,
 and anything else you put in with it. Use the grab handles if you like your kittens where they are. Up there a ramp leads from the cabins to the hub's deck, and a ladder beside each elevator to the outside of its spoke. Outside, magnetic boots hold kittens to the hub and the spokes.
 
 **The camera** can stay level with the floor or the deck, or turn with what you control: the **Inside** tab has the choice, and the game's camera key works too.

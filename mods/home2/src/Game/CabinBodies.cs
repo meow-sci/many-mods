@@ -28,7 +28,7 @@ internal static class CabinBodies
     /// <summary>A cabin is there for what comes this near to it, m, or could within a step.</summary>
     private const double NearM = 1.5;
 
-    /// <summary>One solver's cabins, by their index.</summary>
+    /// <summary>One solver's cabins, by their slot.</summary>
     private sealed class Set(int count)
     {
         public readonly BodyHandle?[] Bodies = new BodyHandle?[count];
@@ -100,17 +100,17 @@ internal static class CabinBodies
         doubleQuat body2Phys = DoubleQuatEx.FromBepu(host.Pose.Orientation), drum2Phys = doubleQuat.Concatenate(info.Drum2Body, body2Phys);
         foreach (ElevatorCabin cabin in _cabins!)
         {
-            ref BodyHandle? handle = ref set.Bodies[cabin.Index];
+            ref BodyHandle? handle = ref set.Bodies[cabin.Slot];
             // The game empties a solver that it puts back into its pool, and hands out the same numbers again.
             if (handle is { } old && !(solver.Bodies.BodyExists(old) && solver.Bodies[old].Collidable.Shape.Packed == _shape.Packed)) handle = null;
-            double corner = paths[cabin.Index].At(now).RadiusM;
+            double corner = paths[cabin.Slot].At(now).RadiusM;
             if (!IsWanted(park, cabin, dims, corner, seconds))
             {
                 if (handle is { } gone) solver.Bodies.Remove(gone);
                 handle = null;
                 continue;
             }
-            double speed = seconds > 0.0 ? (paths[cabin.Index].At(now + seconds).RadiusM - corner) / seconds : 0.0;
+            double speed = seconds > 0.0 ? (paths[cabin.Slot].At(now + seconds).RadiusM - corner) / seconds : 0.0;
             (Vec3 across, Vec3 up, Vec3 away) = cabin.Axes;
             double3 from = (info.CentreBody + cabin.Middle(dims, corner).ToDouble3().Transform(info.Drum2Body)).Transform(body2Phys);
             double3 moving = velocity + double3.Cross(turning, from) - speed * up.ToDouble3().Transform(drum2Phys);

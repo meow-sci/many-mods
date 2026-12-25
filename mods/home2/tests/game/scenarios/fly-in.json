@@ -1,6 +1,6 @@
 {
   "name": "fly-in",
-  "description": "A ship flies in at the far end between two turning spokes, 110 m beside the spine, to the middle of the drum: nothing touches it, also at 10x and 100x. Less than two minutes of simulated time.",
+  "description": "A ship flies in at end B between two turning spokes, 110 m beside the spine, to the middle of the drum: nothing touches it, also at 10x and 100x. Less than two minutes of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -61,6 +61,13 @@
       "save": "launch"
     },
     {
+      "call": "home2.sled",
+      "params": {
+        "to": "hub",
+        "end": "B"
+      }
+    },
+    {
       "call": "home2.park",
       "params": {
         "enabled": true,
@@ -97,7 +104,8 @@
         "distance": 75,
         "speed": 10.25,
         "aside": 110,
-        "asideDeg": 77
+        "asideDeg": 77,
+        "end": "B"
       },
       "save": "ship"
     },
@@ -268,7 +276,8 @@
         "distance": 75,
         "speed": 10.25,
         "aside": 110,
-        "asideDeg": 77
+        "asideDeg": 77,
+        "end": "B"
       }
     },
     {

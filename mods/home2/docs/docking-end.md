@@ -1,15 +1,25 @@
 ---
 type: Design Document
-title: The docking end
+title: The docking ends
 description: How ships are moved between the hub and the spokes on sleds and a turntable, how the elevators carry what stands in them by contact, and how they stand on the outside of the drum.
 tags: [docking, elevators, kittens, home2]
-generated: { by: claude-code/opus-5.6, at: 2026-12-24T21:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-25T04:00:00Z }
 status: stable
 ---
 
-End A, at -X, is where ships come and go. A ship docks to the port on a sled in the middle of the hub, the sled takes it to a parking place on a spoke, and an
+Ships come and go at both ends, A at -X and B at +X, and both have the same hub, sleds, turntable and elevators. A ship docks to the port on a sled in the middle of the hub, the sled takes it to a parking place on a spoke, and an
 empty sled takes its turn at the hub. Elevators on both sides of each spoke take kittens between the drum's floor and the hub. How a sled is part of the drum while it stands is in
 [physics](physics.md#sleds); places, speeds and sizes are `sleds` and `elevators` in `assets/home2-dims.json`.
+
+# Two ends, one set of numbers
+
+End B is end A turned half round about the line of spoke 1 (`src/Math/DrumEnd.cs`); turned and not mirrored, so letters read right and bodies in the solver need no second shape. Everything about an end,
+its turntable, ways, sleds, cabins and ladders, is worked out in the end's own frame, where it is end A. `DrumEnd.Turn` takes a place to the drum's frame and back, `DrumInfo.ToBody(end)` to the craft's.
+
+* **Spokes and elevators count at their own end.** Spoke 1 is the same line at both; spokes 2 and 4 change places against the drum's angles. Never go from an angle in the drum to a spoke or a cabin without the end.
+* **Names are in the parts.** Connectors and sub-parts of end B have the letter after their name (`HubB15`, `Sled1NearB`, `CabinB-0`). Each sled is a part of its own, `Home2_Prefab_Sled2B`, because its label is; so it keeps
+  its name in a save. `ElevatorCabin.Slot` counts the cabins of both ends, `Index` those of one.
+* **Labels**: a large A or B on the hull, "SLED 2B" on the sleds, "3B" on the cabins inside and outside ([art](art.md)).
 
 # Sleds and turntable
 
@@ -25,14 +35,20 @@ lines up with two opposite spokes at a time, and no sled can pass another. An or
 * While a sled runs, `SledControl.Watch` looks 4 m ahead of it every step, for sleds and for anything low over the deck. Then the sled brakes within 3 m and stands there, held
   but not locked, the orders are dropped, and the window says in red who is in the way. It can be sent on from there.
 * **Stop** does the same for every sled on its way. One that is turning on the table stops as soon as it leaves it.
-* Each sled has a number, the lowest free one when it is made or loaded: 1 at the hub and 2 to 4 on the spokes of a launched drum. Numbers are not saved.
+* Four sleds to an end at most, 1A to 4A and 1B to 4B. A new one gets the lowest free number of its end: 1 at the hub and 2 to 4 on the spokes of a launched drum.
 
-`docks` has orders that are refused, a sled that goes round by the hub and one that stops before a kitten; `window-docks` does it with a pointer.
+`docks` and, at end B, `docks-b` have orders that are refused, a sled that goes round by the hub and one that stops before a kitten; `window-docks` does it with a pointer.
+
+# A ship that starts docked
+
+**Crew ship, docked to the hub** in the window's spawn list appears docked to the sled at the hub of the picked end (`Docking.DockAtHub`). It is put face to face with the port, turning with the drum, and joined by the
+game's own `DockingPort.Dock`, so the port's own menu undocks it. When that sled has a ship already, or no sled stands there, nothing is made and a red warning flashes for three seconds and stays. Nothing else is looked at.
+`dock-test-ship` has all of it.
 
 # Elevators
 
-Eight cabins, two to a spoke, run 204 m between the drum's floor and the hub at 3 m/s, along the middle of the spoke's side walls. Elevators 1 and 2 are at spoke 1, 3 and 4 at spoke 2 and so on;
-the number is painted on the cabin inside and outside. The side away from the spoke is open.
+Eight cabins at each end, two to a spoke, run 204 m between the drum's floor and the hub at 3 m/s, along the middle of the spoke's side walls. Elevators 1 and 2 are at spoke 1, 3 and 4 at spoke 2 and so on;
+the number and the end's letter are painted on the cabin inside and outside. The side away from the spoke is open.
 
 At the hub the cabins stop 7 m below its deck, so between the spokes the hub is **sunk** to there, and open at the rim. In each quarter a ramp leads up to the deck round the
 turntable. Outside the cabins kittens stand on the sunk deck by their boots.
@@ -58,7 +74,7 @@ where the cabin is drawn, at the cabin's velocity. Nothing is attached, pulled o
 frame, so a kitten that holds on goes along. One thing is added: a kitten at rest on a ladder is frozen by the game to a place on the craft (`LadderParkOffsetHostBody`), and `ElevatorControl.Carry` moves that
 place with the cabin, on the bubble's thread.
 
-`elevator`: a kitten walks against the walls, out over the lip and in again, rides up standing free with a probe in the next cabin, is held and stopped on the way, and walks out at the hub.
+`elevator`: a kitten walks against the walls, out over the lip and in again, rides up standing free with a probe in the next cabin, is held and stopped on the way, and walks out at the hub. `elevator-b` is the same at end B.
 
 # On the outside
 

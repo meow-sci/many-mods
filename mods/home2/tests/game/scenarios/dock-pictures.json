@@ -1,6 +1,6 @@
 {
   "name": "dock-pictures",
-  "description": "Pictures of a ship docked to the sled at the hub and of one at the fixed port of the far end, with a kitten beside each.",
+  "description": "Pictures of a ship docked to the sled at the hub and of one at that of end B, with a kitten beside each.",
   "steps": [
     {
       "call": "time.set",
@@ -66,6 +66,13 @@
         "to": "hub"
       },
       "save": "sled"
+    },
+    {
+      "call": "home2.sled",
+      "params": {
+        "to": "hub",
+        "end": "B"
+      }
     },
     {
       "call": "home2.park",
@@ -161,7 +168,8 @@
       "params": {
         "design": "home2-visitor",
         "distance": 30,
-        "speed": 0.5
+        "speed": 0.5,
+        "end": "B"
       }
     },
     {
@@ -218,7 +226,9 @@
     },
     {
       "call": "home2.undock",
-      "params": {}
+      "params": {
+        "end": "B"
+      }
     },
     {
       "call": "time.advance",

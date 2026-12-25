@@ -3,7 +3,7 @@ type: Design Document
 title: The window
 description: The HOME2 window tab by tab, how it reads and changes the game without touching the simulation, and how a test presses its buttons.
 tags: [ui, imgui, home2]
-generated: { by: claude-code/opus-5.6, at: 2026-12-24T04:00:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-25T04:00:00Z }
 status: stable
 ---
 
@@ -20,12 +20,12 @@ somewhere: what, where, **Spawn**.
 | Tab | Section | What it does |
 |---|---|---|
 | Inside | No drum yet | One button that launches a drum with the defaults (800 km round the home body, 2 rpm) |
-| | Spawn | **What** and **Where** from `assets/home2-spawn.json`, **Angle** round the drum, **Motion**. **Spawn and control** also takes the camera and the controls there. **Set of balls beside the kitten** |
+| | Spawn | **What** and **Where** from `assets/home2-spawn.json`, **Angle** round the drum, **Motion**. **Spawn and control** also takes the camera and the controls there. **Set of balls beside the kitten**. For the [ship that starts docked](docking-end.md#a-ship-that-starts-docked) **End** takes the place of **Where**, and a taken hub flashes a warning |
 | | Pop up | Pushes the selected body, what is near the kitten, or everything off the floor to a height, with a sideways speed along the drum. **Show paths** draws where they flew. Warns when what would go up can break or die at the speed it [comes down with](physics.md#pop-up) |
 | | Camera | Level with the floor or deck, or turning with what you control: the game's Surface and Chase views, [made to fit the drum](physics.md#the-camera-and-the-floor) |
 | | In and around the drum | Everything in the drum's bubble with its state, the g it feels and its speed against the drum. Look at, Control, Delete, Unpark all |
-| Docks | Docking sleds | The end from outside with its spokes, turntable and sleds, numbered. For each sled where it is and a button for every place it [can reach now](docking-end.md#sleds-and-turntable); clicking it and then the place in the plan does the same. In red what a sled stopped for. **New sled here** on a free place, **Stop** |
-| Elevators | Elevators | For each, by the number on its walls: where it is, who is on board, and **Drum**, **Hub**, **Hold** (again: goes on) and **Stop** |
+| Docks | Docking sleds | **End**: A or B, one choice for this tab, the Elevators tab and the ship that starts docked. The end from outside with its spokes, turntable and sleds, numbered. For each sled where it is and a button for every place it [can reach now](docking-end.md#sleds-and-turntable); clicking it and then the place in the plan does the same. In red what a sled stopped for. **New sled here** on a free place, **Stop** |
+| Elevators | Elevators | **End**, as in Docks. For each cabin, by the name on its walls: where it is, who is on board, and **Drum**, **Hub**, **Hold** (again: goes on) and **Stop** |
 | Lights | Day and night | The hour here; the light bar as day and night, always on or off; how many degrees are lit, how long a day lasts, how bright it is, and dawn, noon, dusk or midnight here at once; the [safety lights](lights.md#safety-lights) |
 | | Searchlights | Everything in the drum with a tick for the [searchlight](searchlights.md) that follows it |
 | | Disco | Every searchlight that follows nothing [wanders in changing colours](searchlights.md#disco): how many, how fast, how far to the sides, how long from one colour to the next, and **Shuffle** for another show |

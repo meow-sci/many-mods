@@ -23,7 +23,7 @@ internal static class FloorStand
 
     /// <summary>
     /// The outer faces of the spokes and hubs, where magnetic boots hold: whether a place is over one of them, away from the drum's floor.
-    /// Between the spokes the docking end's hub is sunk to where the elevators stop, with a ramp up in each quarter.
+    /// Between the spokes the hubs are sunk to where the elevators stop, with a ramp up in each quarter.
     /// </summary>
     /// <param name="height">Out from the face, m.</param>
     /// <param name="up">Away from the face, in the drum's frame.</param>
@@ -35,9 +35,9 @@ internal static class FloorStand
         double spokes = 2.0 * Math.PI / dims.SpokeCount, off = Math.IEEERemainder(at.Angle - dims.SpokePhaseDeg * Math.PI / 180.0, spokes);
         bool overSpoke = Math.Abs(at.Radius * Math.Sin(off)) <= dims.SpokeWidthM / 2.0;
         ElevatorSystem lift = dims.Elevators;
-        if (centre.X < 0.0 && !overSpoke && at.Radius > lift.DeckRadiusM && at.Radius <= dims.HubRadiusM)
+        if (!overSpoke && at.Radius > lift.DeckRadiusM && at.Radius <= dims.HubRadiusM)
         {
-            height = -centre.X - lift.InnerX;
+            height = Math.Abs(centre.X) - lift.InnerX;
             // From the middle line between two spokes, where the ramp is.
             double turn = Math.Abs(off) - spokes / 2.0, along = at.Radius * Math.Cos(turn), aside = at.Radius * Math.Sin(turn);
             double rise = dims.SpokeOuterX - lift.InnerX, run = lift.RampFootM - lift.DeckRadiusM, length = Math.Sqrt(rise * rise + run * run);
@@ -46,7 +46,7 @@ internal static class FloorStand
             {
                 height = overRamp;
                 double middle = at.Angle - Math.Sign(off) * turn;
-                up = new Vec3(-run / length, rise / length * Math.Cos(middle), rise / length * Math.Sin(middle));
+                up = new Vec3(Math.Sign(centre.X) * run / length, rise / length * Math.Cos(middle), rise / length * Math.Sin(middle));
             }
         }
         else if (at.Radius > dims.HubRadiusM && (!overSpoke || at.Radius > dims.FloorRadiusM - NearDeckM)) return false;

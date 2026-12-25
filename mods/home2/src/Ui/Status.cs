@@ -20,13 +20,13 @@ internal sealed record DrumLine(string Id, double Rpm, double SafeRpm, bool HasA
 /// <param name="IsThere">Whether it is at that place, not between two.</param>
 /// <param name="Target">Where it is on its way to, or null.</param>
 /// <param name="Options">The places it can be sent to now.</param>
-internal sealed record SledLine(string Id, int Number, string Place, bool IsThere, double RadiusM, double AngleDeg, bool IsLocked, bool HasShip, string? Target, double SecondsLeft,
+internal sealed record SledLine(string Id, int Number, string Name, string Place, bool IsThere, double RadiusM, double AngleDeg, bool IsLocked, bool HasShip, string? Target, double SecondsLeft,
     IReadOnlyList<string> Options);
 
-/// <summary>The docking end of the drum the window is about.</summary>
-internal sealed record DockLine(IReadOnlyList<SledLine> Sleds, double TableDeg, bool IsBusy, string Work, string? Problem, IReadOnlyList<CabinView> Cabins)
+/// <summary>The docking end that the window is about, <see cref="StatusFeed.WantedEnd"/>. Angles and places are in the end's frame.</summary>
+internal sealed record DockLine(EndId End, IReadOnlyList<SledLine> Sleds, double TableDeg, bool IsBusy, string Work, string? Problem, IReadOnlyList<CabinView> Cabins)
 {
-    public static readonly DockLine None = new([], 0.0, false, "-", null, []);
+    public static readonly DockLine None = new(EndId.A, [], 0.0, false, "-", null, []);
 }
 
 /// <summary>Something in the drum that a searchlight can follow.</summary>
@@ -85,6 +85,9 @@ internal static class StatusFeed
     /// <summary>The drum the window is about; null or gone: the first.</summary>
     public static string? WantedDrum { get; set; }
 
+    /// <summary>And which of its ends.</summary>
+    public static EndId WantedEnd { get; set; }
+
     public static void Reset()
     {
         _textAt = 0;
@@ -130,21 +133,22 @@ internal static class StatusFeed
     private static DockLine Docks(Vehicle drum)
     {
         if (!DrumIndex.TryGet(drum, out DrumInfo info)) return DockLine.None;
+        DrumEnd end = DrumEnd.Of(Mod.Dims!, WantedEnd);
         SledSystem system = Mod.Dims!.Sleds;
-        List<SledView> sleds = [.. SledControl.Views(drum)];
-        var (orders, problem) = SledControl.Work(drum);
+        List<SledView> sleds = [.. SledControl.Views(drum, end)];
+        var (orders, problem) = SledControl.Work(drum, end);
         double left = sleds.Count == 0 ? 0.0 : sleds.Max(s => s.SecondsLeft);
         string work = orders.Count == 0 && left <= 0.0 ? "Nothing"
-            : (orders.Count > 0 ? $"Sled {sleds.Find(s => s.Part == orders[0].Sled)?.Number} to {PlaceName(orders[0].Goal.Id)}" : "Last run")
+            : (orders.Count > 0 ? $"Sled {sleds.Find(s => s.Part == orders[0].Sled)?.Name} to {PlaceName(orders[0].Goal.Id)}" : "Last run")
               + (left > 0.0 ? Text($", this run {left:0} s") : "") + (orders.Count > 1 ? $", {orders.Count - 1} more" : "");
-        return new DockLine([.. sleds.OrderBy(s => s.Number).Select(s =>
+        return new DockLine(end.Id, [.. sleds.OrderBy(s => s.Number).Select(s =>
             {
                 (SledPlace place, double away) = system.Nearest(s.Pose);
                 string? target = orders.Where(o => o.Sled == s.Part).Select(o => o.Goal.Id).FirstOrDefault() ?? (s.SecondsLeft > 0.0 ? s.Target?.Id : null);
-                return new SledLine(s.Part.InstanceId.ToString(CultureInfo.InvariantCulture), s.Number, place.Id, away < 1.0, s.Pose.RadiusM, s.Pose.AngleDeg, s.IsLocked,
+                return new SledLine(s.Part.InstanceId.ToString(CultureInfo.InvariantCulture), s.Number, s.Name, place.Id, away < 1.0, s.Pose.RadiusM, s.Pose.AngleDeg, s.IsLocked,
                     Docking.PortOf(s.Part).Docked, target, s.SecondsLeft, [.. SledControl.Reachable(drum, s).Select(p => p.Id)]);
             })],
-            SledControl.TableDeg(info.Part, Universe.GetElapsedSeconds()), orders.Count > 0, work, problem, [.. ElevatorControl.Views(drum)]);
+            SledControl.TableDeg(info.Part, end, Universe.GetElapsedSeconds()), orders.Count > 0, work, problem, [.. ElevatorControl.Views(drum).Where(c => c.Cabin.End == end)]);
     }
 
     /// <summary>As the buttons name a place for the sleds: the spokes' nodes count from the hub.</summary>

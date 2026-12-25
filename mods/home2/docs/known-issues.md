@@ -104,12 +104,17 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
 * **See it**: walk at 6 rpm or more. At 6 rpm a kitten gets up again, at 7 it stays down.
 * **Why**: not looked into further. The legs push as hard as the game lets them, against 9 g at 6 rpm. The window recommends 5 rpm.
 
-# Docking end
+# Docking ends
 
 * **Boots on a sled were not tried in the game.** A kitten should stand on a sled's top like on the deck; the code gives it 35 cm more reach there.
 * **A cabin feels nothing of its load**: it is kinematic, so it lifts any weight and the drum does not feel the push. Crafts held by the drum (sleds, parked things) pass through a cabin and it through them.
+* **A kitten that walks out of a cabin at end B's hub often loses its footing.** In five runs of `elevator-b` at 2 rpm it stood on the deck afterwards once; twice it lay and slid outwards at 1 m/s,
+  and twice its jetpack had started and it floated off at 2 to 3 m/s. At end A (`elevator`) it falls too, and gets up again.
+  * **See it**: `elevator-b`, the log line "on the hub's deck". The scenario checks that it is out of the cabin, not that it stands.
+  * **Why**: not proved. Its up turns by 90 degrees between the cabin's floor and the deck, and at end B the same walk goes the other way round against the spin, so it leaves at the full 2 m/s where end A slows it to 1.1 to 1.5.
+  * **Next step**: walk out at both ends with the spin reversed; if the ends change places, it is the spin.
 * **Kittens may slide in a cabin near the hub at 1 rpm and less**, by the figures; tried only at 2 rpm.
-* **Elevators, sled numbers and the light bar are not saved**: after loading the cabins are down, sleds are numbered afresh, and after a restart of the game a day lasts 20 minutes again.
+* **Elevators and the light bar are not saved**: after loading the cabins are down, and after a restart of the game a day lasts 20 minutes again.
 
 # Two drums close to each other
 

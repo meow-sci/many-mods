@@ -37,7 +37,7 @@ internal static class DrumSpawner
         UniverseTime now = Universe.GetElapsedTime();
         Orbit orbit = Orbit.Create(body, new OrbitData(now, body.Mass, body.MeanRadius + altitude, 0.0, 0.0, 0.0, 0.0),
             KSA.FlightPlan.FirstPatchColor);
-        // The spin axis along the orbit's normal: the sun and the ground go round the hull, not through the open end.
+        // The spin axis along the orbit's normal: the sun and the ground go round the hull, not through end B.
         StateVectors at = orbit.GetStateVectorsAt(now);
         double3 axis = double3.Cross(at.PositionCci, at.VelocityCci).NormalizeOrZero();
         double3 outward = at.PositionCci.NormalizeOrZero();

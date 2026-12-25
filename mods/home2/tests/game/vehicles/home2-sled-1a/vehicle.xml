@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<VehicleSaveData Id="home2-sled" ActiveSequence="0">
-  <RootPartRef InstanceOf="Home2_Prefab_Sled" LocalInstanceId="1" Stage="0">
+<VehicleSaveData Id="home2-sled-1a" ActiveSequence="0">
+  <RootPartRef InstanceOf="Home2_Prefab_Sled1A" LocalInstanceId="1" Stage="0">
     <Transform>
       <Position X="0" Y="0" Z="0" />
       <Rotation X="0" Y="0" Z="0" />
@@ -8,6 +8,7 @@
     </Transform>
     <PartConnectorRef Index="1" ConnectedLocalInstanceId="1000" />
     <SubPartRef InstanceOf="Home2_Subpart_Sled" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_SledLabel1A" LocalInstanceId="3" Stage="0" />
     <PartRef InstanceOf="CoreCouplingA_Prefab_DockingPort1WAndrogynousA" LocalInstanceId="1000" Stage="0">
       <Transform>
         <Position X="0.6014" Y="0" Z="0" />

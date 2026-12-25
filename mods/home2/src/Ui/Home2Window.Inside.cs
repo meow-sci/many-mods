@@ -80,36 +80,44 @@ internal sealed partial class Home2Window
         What = Math.Clamp(What, 0, list.Items.Count - 1);
         Where = Math.Clamp(Where, 0, list.Anchors.Count - 1);
         Pick("What", "h2What", list.Items, i => i.Label, ref What);
+        SpawnItem item = list.Items[What];
         int where = Where;
-        if (Pick("Where", "h2Where", list.Anchors, a => a.Label, ref where)) SetPlace(where);
+        if (item.DocksAtHub) PickEnd();
+        else if (Pick("Where", "h2Where", list.Anchors, a => a.Label, ref where)) SetPlace(where);
         SpawnAnchor place = list.Anchors[Where];
-        bool byKitten = place.AheadOfKitten != null;
-        if (byKitten) ImGui.BeginDisabled();
+        bool noAngle = place.AheadOfKitten != null || item.DocksAtHub;
+        if (noAngle) ImGui.BeginDisabled();
         ConsoleUi.DragRow("Angle", "h2Angle", ref AngleDeg, 0f, 360f, 0.5f, 1, " deg", "Round the drum. Drag, or double-click to type.");
-        if (byKitten) ImGui.EndDisabled();
+        if (noAngle) ImGui.EndDisabled();
 
         // On the floor only one makes sense: the floor goes by at 47 m/s.
-        bool onFloor = place.Radius == null;
+        bool onFloor = place.Radius == null, noMotion = onFloor || item.DocksAtHub;
         int motion = Floating && !onFloor ? 1 : 0;
-        if (onFloor) ImGui.BeginDisabled();
-        if (ConsoleUi.ChoiceRow("Motion", "h2Motion", MotionNames, ref motion) && !onFloor) Floating = motion == 1;
-        if (onFloor) ImGui.EndDisabled();
+        if (noMotion) ImGui.BeginDisabled();
+        if (ConsoleUi.ChoiceRow("Motion", "h2Motion", MotionNames, ref motion) && !noMotion) Floating = motion == 1;
+        if (noMotion) ImGui.EndDisabled();
         float top = ImGui.GetCursorPosY();
-        ConsoleUi.Hint(MotionHint(place, motion == 1, DrumDims.RpmToOmega(drum.Rpm)));
+        ConsoleUi.Hint(item.DocksAtHub ? "Docked to the sled at the hub of this end from the start. Undock it with its docking port's own menu."
+            : MotionHint(place, motion == 1, DrumDims.RpmToOmega(drum.Rpm)));
         // Room for two lines whatever it says, so the buttons stay where they are.
         ImGui.SetCursorPosY(Math.Max(ImGui.GetCursorPosY(), top + 2f * ImGui.GetTextLineHeight() + ImGui.GetStyle().ItemSpacing.Y));
         ConsoleUi.Gap();
 
-        SpawnItem item = list.Items[What];
         SpawnAnchor chosen = place with { AngleDeg = AngleDeg, Corotate = onFloor || !Floating };
         float half = ConsoleUi.ButtonColumn(2);
-        if (ConsoleUi.Button("Spawn", half, ConsoleButton.Primary, "h2Spawn")) WindowActions.Spawn(drum.Id, item, chosen, control: false);
+        if (ConsoleUi.Button("Spawn", half, ConsoleButton.Primary, "h2Spawn")) Spawn(false);
         ConsoleUi.SameLine();
-        if (ConsoleUi.Button("Spawn and control", half, id: "h2SpawnControl")) WindowActions.Spawn(drum.Id, item, chosen, control: true);
+        if (ConsoleUi.Button("Spawn and control", half, id: "h2SpawnControl")) Spawn(true);
         if (ConsoleUi.Button("Set of balls beside the kitten", ConsoleUi.FullWidth, id: "h2Balls",
                 tip: "One of each weight in a row on the floor, 2 m in front of the kitten you control, or of the one nearest to the camera."))
             WindowActions.SpawnBalls(drum.Id);
         Failure("spawn");
+
+        void Spawn(bool control)
+        {
+            if (item.DocksAtHub) WindowActions.SpawnDocked(drum.Id, item, End, control);
+            else WindowActions.Spawn(drum.Id, item, chosen, control);
+        }
     }
 
     private static string MotionHint(SpawnAnchor place, bool floating, double omega)
@@ -133,7 +141,7 @@ internal sealed partial class Home2Window
         ConsoleUi.Section("Pop up");
         ConsoleUi.ChoiceRow("Who", "h2PopWho", PopNames, ref PopWhom, "The one picked in the list below, everything near the kitten, or everything in the drum.");
         ConsoleUi.DragRow("Height", "h2PopHeight", ref PopHeightM, 0.5f, 200f, 0.25f, 1, " m");
-        ConsoleUi.DragRow("Sideways", "h2PopSide", ref PopSidewaysMps, -20f, 20f, 0.05f, 1, " m/s", "Along the drum; over 0 is towards the open end.");
+        ConsoleUi.DragRow("Sideways", "h2PopSide", ref PopSidewaysMps, -20f, 20f, 0.05f, 1, " m/s", "Along the drum; over 0 is towards end B.");
         bool paths = PathLines.Enabled;
         if (ConsoleUi.CheckboxRow("Show paths", "h2Paths", ref paths, "In the drum: solid where it flew, dashed where it should.")) PathLines.Enabled = paths;
         ConsoleUi.Gap();

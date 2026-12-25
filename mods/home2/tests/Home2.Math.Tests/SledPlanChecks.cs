@@ -9,6 +9,7 @@ namespace Home2.Tests;
 internal static class SledPlanChecks
 {
     private static readonly SledSystem End = Dims.Sleds;
+    private static readonly DrumEnd A = DrumEnd.Of(Dims, EndId.A), B = DrumEnd.Of(Dims, EndId.B);
 
     public static readonly (string Name, Action Run)[] All =
     [
@@ -71,9 +72,11 @@ internal static class SledPlanChecks
 
     private static void Table()
     {
-        Equal(End.Place("hub").ConnectorAt(-75), "Hub285");
-        Equal(End.Place("hub").ConnectorAt(374.9999), "Hub15");
-        Equal(End.Place("1-far").ConnectorAt(15), "Sled1Far");
+        Equal(End.Place("hub").ConnectorAt(-75, A), "Hub285");
+        Equal(End.Place("hub").ConnectorAt(374.9999, A), "Hub15");
+        Equal(End.Place("1-far").ConnectorAt(15, A), "Sled1Far");
+        Equal(End.Place("hub").ConnectorAt(-75, B), "HubB285");
+        Equal(End.Place("1-far").ConnectorAt(15, B), "Sled1FarB");
         Near(Turntable.Aligned(15, 195), 15);
         Near(Turntable.Aligned(20, 285), 105);
         Near(Turntable.Aligned(-10, 285), -75);

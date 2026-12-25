@@ -1,4 +1,6 @@
-"""Check the exported assets/Meshes/Home2.glb against assets/home2-dims.json, in game axes (+X spin axis, end A at -X).
+"""Check the exported assets/Meshes/Home2.glb against assets/home2-dims.json, in game axes (+X spin axis, end A at -X, end B at +X).
+Both ends dock and end B is end A turned half a turn about the line of spoke 1: that is asserted vertex for vertex, so what is checked of
+end A's hub, track, cabins' ways and stops holds for end B.
 
     blender --background --factory-startup --python-exit-code 1 --python art/check.py
 """
@@ -13,6 +15,7 @@ from pathlib import Path
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 MOD = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(MOD / 'art'), str(MOD / 'tools')]
@@ -27,9 +30,13 @@ CABLES = sorted({abs(rod['x']) for rod in D['counterweights']['rods'] if rod['al
 # its floor, the lips, a hub with its spokes and what stands on their outer faces, the spine with its stations, the cables.
 RECTANGLES = [(-HALF, HALF, FLOOR - .05, OUTER), (LIP, HALF, FLOOR - D['lipHeightM'], FLOOR), (IN_X - .2, OUT_X + .45, 0, FLOOR + .4),
               (-IN_X, IN_X, 0, D['spotlights']['lampRadiusM']), *((x - 1.3, x + 1.3, 0, FLOOR) for x in CABLES),
-              (HALF, HALF + D['endBeams']['reachM'], FLOOR - D['endBeams']['shadeM'] - .5, OUTER)]     # the end beams, their floodlights and the shades
-CABINS = tuple(f'Home2_Cabin{i}' for i in range(1, 2 * D['spokeCount'] + 1))
-MOVING = ('Home2_Turntable', 'Home2_Sled', *CABINS, 'Home2_Ladder', 'Home2_HubLadder', 'Home2_Head', 'Home2_Strip', 'Home2_WeightEnd',
+              (HALF, HALF + D['endBeams']['reachM'], FLOOR - D['endBeams']['shadeM'] - .5, OUTER),     # the end beams, their floodlights and the shades
+              (HALF - 101, HALF - 19, OUTER - 1, OUTER + .2)]                                         # the ends' letters on the hull
+CABINS = ('Home2_CabinOdd', 'Home2_CabinEven')
+CABIN_LABELS = tuple(f'Home2_CabinLabel{i}{e}' for e in sheets.ENDS for i in range(1, 2 * D['spokeCount'] + 1))
+SLED_LABELS = tuple(f'Home2_SledLabel{i}{e}' for e in sheets.ENDS for i in range(1, D['sleds']['perEnd'] + 1))
+LETTERS = ('Home2_EndA_Letters', 'Home2_EndB_Letters')                                  # in place, on the Labels sheet
+MOVING = ('Home2_Turntable', 'Home2_Sled', *CABINS, *CABIN_LABELS, *SLED_LABELS, 'Home2_Ladder', 'Home2_HubLadder', 'Home2_Head', 'Home2_Strip', 'Home2_WeightEnd',
           'Home2_WeightWall', 'Home2_LampEnd', 'Home2_RoadLightLit', 'Home2_TubeLightLit')      # round their own origin
 FIXED = ('Home2_Shell', 'Home2_Floor', 'Home2_Farm', 'Home2_EndA', 'Home2_EndB', 'Home2_Spine', 'Home2_Tubes')
 SAFETY = tuple(f'Home2_SafetyLights{i:02d}' for i in range(D['safetySlices']))
@@ -43,6 +50,36 @@ def expect(ok, text):
     print('ok  ' if ok else 'FAIL', text)
     if not ok:
         problems.append(text)
+
+
+TURN = np.array(gen_drum.turn_matrix(D))
+
+
+def turned(points):
+    """Points of one end at the other (gen_drum.turn)."""
+    return np.asarray(points, float) @ TURN.T
+
+
+def plates(name):
+    """The plates of a mesh on the Labels sheet, one for each triangle: (corners, the name of the cell its UVs lie in, the direction of
+    the glyphs' right and of their top in the mesh, the face's normal, metres wide and high of the whole cell as drawn)."""
+    p, n, uv, tri = visual[name]
+    out = []
+    for c, w, facing in zip(p[tri].astype(float), uv[tri].astype(float) * sheets.LABEL_SIZE, n[tri].astype(float).mean(1)):
+        cell = next((label for label, _ in sheets.label_names() if all(sheets.label_cell(label)[0] - .01 <= u <= sheets.label_cell(label)[0] + sheets.label_cell(label)[2] + .01
+                                                                        and sheets.label_cell(label)[1] - .01 <= v <= sheets.label_cell(label)[1] + sheets.label_cell(label)[3] + .01
+                                                                        for u, v in w)), None)
+        slope = np.array([c[1] - c[0], c[2] - c[0]]).T @ np.linalg.inv(np.array([w[1] - w[0], w[2] - w[0]]).T)       # metres for one pixel along U, along V (down the image)
+        inner = [s - 2 * sheets.GUTTER for s in sheets.label_cell(cell)[2:]] if cell else (0, 0)
+        out.append((c, cell, slope[:, 0] / np.linalg.norm(slope[:, 0]), -slope[:, 1] / np.linalg.norm(slope[:, 1]), facing / np.linalg.norm(facing),
+                    (np.linalg.norm(slope[:, 0]) * inner[0], np.linalg.norm(slope[:, 1]) * inner[1])))
+    return out
+
+
+def reads(plate, top):
+    """Upright along `top` for who looks at the face, not mirrored."""
+    _, _, right, up, facing, _ = plate
+    return np.cross(up, facing) @ right > .999 and up @ np.asarray(top, float) > .999
 
 
 def read(path):
@@ -67,7 +104,7 @@ def read(path):
 
 meshes = read(MOD / 'assets' / 'Meshes' / 'Home2.glb')
 visual = {n: m for n, m in meshes.items() if not n.endswith('_VM')}
-expect(set(meshes) == {*FIXED, *MOVING, *LIT, *(f'{n}_VM' for n in FIXED if n not in ('Home2_Floor', 'Home2_Farm'))}, f'mesh names: {sorted(meshes)}')
+expect(set(meshes) == {*FIXED, *LETTERS, *MOVING, *LIT, *(f'{n}_VM' for n in FIXED if n not in ('Home2_Floor', 'Home2_Farm'))}, f'mesh names: {sorted(meshes)}')
 expect(not (MOD / 'assets' / 'Meshes' / 'Home2_Collision.glb').exists(), 'no collision mesh: every collider is a box or a cylinder')
 expect(not (MOD / 'assets' / 'Textures' / 'Floor_Emissive.png').exists(), 'nothing painted on the floor glows')
 for name, (p, n, uv, tri) in meshes.items():
@@ -276,15 +313,14 @@ expect(abs(p[:, 0].min() + p[:, 0].max()) < 1e-3 and np.abs(visual['Home2_Floor'
 # Each moving piece round its own origin, in the axes the mod's code expects.
 elev, strip = D['elevators'], visual['Home2_Strip'][0]
 deep, high, wide, thin = elev['depthM'], elev['heightM'], (elev['farM'] - elev['nearM']) / 2, elev['wallM']
-first, last, _ = sheets.rows('Structure')['digits']
 tile = sheets.SHEETS['Structure'][0]
-for number, name in enumerate(CABINS, 1):
+for number, name in enumerate(CABINS, 1):                               # the odd cabins' body, then the even ones'
     p, n, uv, tri = visual[name]
     spoke = -1 if number % 2 else 1
     low, top = p.min(0), p.max(0)
     sill = elev['sillM']
     expect(np.allclose(low, [-deep, 0, -wide - (sill if spoke > 0 else 0)], atol=.02) and np.allclose(top, [0, high, wide + (sill if spoke < 0 else 0)], atol=.02)
-           and len(tri) <= 70, f'{name}: {deep} m out of the end (-X), {high} m to the axis (+Y), {2 * wide:.1f} m wide and the sill of {sill} m at the open side, '
+           and len(tri) <= 60, f'{name}: {deep} m out of the end (-X), {high} m to the axis (+Y), {2 * wide:.1f} m wide and the sill of {sill} m at the open side, '
            f'inside the box of the dimensions, {len(tri)} triangles')
     corners = p[tri].astype(float)
     flat = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
@@ -317,19 +353,7 @@ for number, name in enumerate(CABINS, 1):
     expect(abs(area[wall].sum() - deep * high - room[0] * room[1]) < .01 and abs(inner - thin) < 1e-4 and closed and area[opening].sum() < 2 * (deep + high) * .07,
            f'{name}: a solid wall at Z = {spoke * wide:+.0f} with its inner face {inner * 1000:.0f} mm from that plane, floor, ceiling and both walls across the axis '
            f'solid with two faces each, the side at Z = {-spoke * wide:+.0f} open')
-    # The number plates: which digit, upright for a kitten on the cabin's floor, not mirrored.
     t = uv[tri].astype(float)
-    plate = ((t[..., 1] > (first - .5) / sheets.SIZE) & (t[..., 1] < (last + .5) / sheets.SIZE)).all(1)
-    ok, faces = True, set()
-    for c, w, facing in zip(corners[plate], t[plate], n[tri[plate]].astype(float).mean(1)):
-        slope = np.array([c[1] - c[0], c[2] - c[0]]).T @ np.linalg.inv(np.array([w[1] - w[0], w[2] - w[0]]).T)       # metres for one U, for one V
-        down, right = slope[:, 0] / np.linalg.norm(slope[:, 0]), slope[:, 1] / np.linalg.norm(slope[:, 1])
-        up = (1, 0, 0) if facing[1] > .9 else (0, 1, 0)                 # on the roof a digit's top is towards the drum's middle
-        ok &= np.cross(right, -down) @ facing > .999 and -down @ np.array(up) > .999 and int(w[:, 0].mean() * tile // 2) + 1 == number
-        ok &= abs(np.linalg.norm(slope[:, 0]) / tile / (np.linalg.norm(slope[:, 1]) * (last - first) / sheets.SIZE) - 1) < .03      # 2 m by 1 m of the band, not stretched
-        faces.add((tuple(np.round(facing).astype(int)), bool((np.abs(c[:, 0]) > .03).all() and (np.abs(c[:, 0] + deep) > .03).all() and facing[1] < .9)))
-    expect(ok and faces == {((1, 0, 0), False), ((-1, 0, 0), False), ((0, 1, 0), False), ((1, 0, 0), True), ((-1, 0, 0), True)},
-           f'{name}: the digit {number} on both walls across the axis outside and inside and on the roof, upright, not mirrored')
     # The warning sign: inside on both walls across the axis, its top to the axis, read from left to right, clear of number, frame and ladders.
     band = sheets.rows('Structure')['sign']
     plate = ((t[..., 1] > (band[0] - .5) / sheets.SIZE) & (t[..., 1] < (band[1] + .5) / sheets.SIZE)).all(1)
@@ -344,6 +368,74 @@ for number, name in enumerate(CABINS, 1):
         faces.add((int(round(facing[0])), round(float(c[:, 0].mean()), 3)))
     expect(ok and plate.sum() == 4 and faces == {(-1, round(-thin - .012, 3)), (1, round(-deep + thin + .012, 3))},
            f'{name}: the sign USE GRAB HANDLES inside on both walls across the axis, {sheets.SIGN[0]} m wide, upright, not mirrored, beside the number and clear of the ladders')
+
+# The cabins' names, 1A to 8B: which plate, upright for a kitten on the cabin's floor, not mirrored, where the body leaves room for it.
+for name in CABIN_LABELS:
+    found = plates(name)
+    spoke = -1 if int(name[-2]) % 2 else 1
+    ok, faces = len(found) == 10, set()
+    for plate in found:
+        c, cell, _, _, facing, size = plate
+        ok &= cell == name[-2:] and reads(plate, (1, 0, 0) if facing[1] > .9 else (0, 1, 0))       # on the roof its top is towards the drum's middle
+        ok &= abs(size[0] - sheets.LABEL_METRES['cabin'][0]) < .01 and abs(size[1] - sheets.LABEL_METRES['cabin'][1]) < .01
+        z = c[:, 2] * -spoke                                            # from the middle towards the open side
+        ok &= z.max() < wide - .3 - .2 + .01 and z.min() > wide - .3 - .2 - 1.1 - .01
+        faces.add((tuple(np.round(facing).astype(int)), bool((np.abs(c[:, 0]) > .03).all() and (np.abs(c[:, 0] + deep) > .03).all() and facing[1] < .9)))
+    expect(ok and faces == {((1, 0, 0), False), ((-1, 0, 0), False), ((0, 1, 0), False), ((1, 0, 0), True), ((-1, 0, 0), True)},
+           f'{name}: the name {name[-2:]} on both walls across the axis outside and inside and on the roof, upright, not mirrored, beside the sign')
+# The sleds' names: on both standing rooms, the top towards the sled's +Y, and on both long sides, the top towards +X (out of the end).
+for name in SLED_LABELS:
+    found = plates(name)
+    ok, faces = len(found) == 8, set()
+    for plate in found:
+        c, cell, _, _, facing, size = plate
+        top = facing[0] > .9
+        ok &= cell == f'SLED {name[-2:]}' and reads(plate, (0, 1, 0) if top else (1, 0, 0)) and abs(size[0] / size[1] - 2) < .01
+        ok &= (np.abs(c[:, 1]).min() > 3 and np.abs(c[:, 1]).max() < 5 and np.abs(c[:, 2]).max() < 3) if top else (np.abs(c[:, 0]).max() < .3 and np.abs(c[:, 1]).max() < 5)
+        faces.add((tuple(np.round(facing).astype(int)), int(np.sign(c[:, 1].mean())) if top else 0))
+    expect(ok and faces == {((1, 0, 0), -1), ((1, 0, 0), 1), ((0, 0, 1), 0), ((0, 0, -1), 0)},
+           f'{name}: SLED {name[-2:]} on both standing rooms, its top towards +Y, and on both long sides, upright, not mirrored')
+# The ends' letters: on the board on each spoke's outer face, the top away from the axis; on each spoke's inner face, the top to the
+# axis; on the hull over each strip of land, the top towards +X at both ends. Each end shows its own letter, never mirrored.
+board = D['endLetters']
+for name, sign in zip(LETTERS, (-1, 1)):
+    ok, kinds = True, {'board': set(), 'inner': set(), 'hull': set()}
+    for plate in plates(name):
+        c, cell, _, up, facing, size = plate
+        middle = c.mean(0)
+        r, a = math.hypot(middle[1], middle[2]), math.degrees(math.atan2(middle[2], middle[1])) % 360
+        out = np.array([0, middle[1], middle[2]]) / r
+        ok &= cell == name[9]
+        if r > FLOOR + 1:                                               # on the hull: the letter itself; the board's rim is a piece of dark plate
+            if facing @ out > .99:
+                ok &= reads(plate, (1, 0, 0)) and r > OUTER
+                kinds['hull'].add(round(a / 2.5))
+        elif facing[0] * sign > 0:
+            ok &= reads(plate, out) and abs(abs(middle[0]) - OUT_X - board['thickM']) < 1e-3 and abs(size[0] - board['sizeM']) < .05 and abs(size[1] - board['sizeM']) < .05
+            kinds['board'].add(round((a - D['spokePhaseDeg']) / 90) % 4)
+        else:
+            ok &= reads(plate, -out) and abs(abs(middle[0]) - IN_X + .02) < 1e-3 and abs(size[0] - board['innerSizeM'][0]) < .05 and abs(size[1] - board['innerSizeM'][1]) < .05
+            kinds['inner'].add(round((a - D['spokePhaseDeg']) / 90) % 4)
+    land = {round((60 * strip + 30 + 2.5 * i) / 2.5) for strip in (0, 2, 4) for i in range(-3, 4)}
+    expect(ok and kinds['board'] == kinds['inner'] == {0, 1, 2, 3} and kinds['hull'] == land,
+           f'{name}: the letter {name[9]} on the board of each spoke\'s outer face (top away from the axis), on each spoke\'s inner face (top to the axis) '
+           f'and three times on the hull over the land (top towards +X), never mirrored')
+# End B is end A turned, vertex for vertex; so are its letters on the spokes.
+(pa, na, _, ta), (pb, nb, _, tb) = visual['Home2_EndA'], visual['Home2_EndB']
+def apart(a, b):
+    """The farthest that a point of a is from the nearest point of b."""
+    tree = KDTree(len(b))
+    for i, point in enumerate(b):
+        tree.insert(point[:3], i)
+    tree.balance()
+    return max(tree.find(point[:3])[2] for point in a)
+
+
+one, other = pa.astype(float), turned(pb)
+gap = max(apart(one, other), apart(other, one))
+area = [np.linalg.norm(np.cross(q[t[:, 1]] - q[t[:, 0]], q[t[:, 2]] - q[t[:, 0]]), axis=1).sum() / 2 for q, t in ((pa.astype(float), ta), (pb.astype(float), tb))]
+expect(len(ta) == len(tb) and gap < 2e-3 and abs(area[0] - area[1]) < 1.,
+       f'Home2_EndB is Home2_EndA turned half a turn about the line of spoke 1: {len(tb)} triangles, the same vertices within {gap * 1000:.2f} mm')
 
 # End A's hub against its colliders (docking_hub in tools/gen_drum.py): looking along the axis from outside, the first face is the round
 # deck or a spoke at spokeOuterX, a ramp, or the sunk deck at the cabins' innerX.
@@ -394,25 +486,28 @@ reach = (np.linalg.norm(grabs[:, 3:], axis=1) > .99).all() and (grabs[:, 2] > 0)
 expect(len(grabs) == len(rungs) <= 60 and np.abs(grabs[:, :3] - rungs).max() < 1e-3 and reach,
        f'{len(grabs)} grabs of the hub ladder in the XML, a rung of the mesh on each, in climbing order no more than 0.45 m apart, up the side and in over the face')
 placed, ladders = [], []
-for key, x, y, z, ax, ay, az in re.findall(r'<SubPart Key="HubLadder-(\d+)" Ref="Home2_Subpart_HubLadder"><Transform><Position X="([^"]+)" Y="([^"]+)" Z="([^"]+)" />'
+for letter, key, x, y, z, ax, ay, az in re.findall(r'<SubPart Key="HubLadder(B?)-(\d+)" Ref="Home2_Subpart_HubLadder"><Transform><Position X="([^"]+)" Y="([^"]+)" Z="([^"]+)" />'
                                            r'<Rotation X="([^"]+)" Y="([^"]+)" Z="([^"]+)" /></Transform></SubPart>', text):
     (ca, sa), (cb, sb), (cc, sc) = ((math.cos(float(v)), math.sin(float(v))) for v in (ax, ay, az))
     turn = np.array([[cc, -sc, 0], [sc, cc, 0], [0, 0, 1]]) @ np.array([[cb, 0, sb], [0, 1, 0], [-sb, 0, cb]]) @ np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]])
     q = p @ turn.T + np.array([float(x), float(y), float(z)])
+    if letter:                                                          # end B's: as end A's when turned back
+        q = turned(q)
     spoke_at = math.radians(D['spokePhaseDeg']) + quarter * (int(key) // 2)
     along, aside = q[:, 1] * math.cos(spoke_at) + q[:, 2] * math.sin(spoke_at), (q[:, 2] * math.cos(spoke_at) - q[:, 1] * math.sin(spoke_at)) * (1 if int(key) % 2 else -1)
     placed.append(np.abs(along - elev['ladderRadiusM']).max() < shape['half'] + 1e-3 and abs(-q[:, 0].max() - elev['innerX']) < 1e-3
                   and abs(-q[:, 0].min() - OUT_X - p[:, 1].max() + rise) < 1e-3 and ((aside > half - 1e-3) | (-q[:, 0] > OUT_X - 1e-3)).all() and aside.max() < half + .2
                   and aside.min() > 2.5 and np.linalg.det(turn) > .999)
-    ladders.append(q)
-expect(len(placed) == 2 * D['spokeCount'] and all(placed) and elev['topRadiusM'] - high - elev['ladderRadiusM'] > shape['half'] and
+    if not letter:
+        ladders.append(q)
+expect(len(placed) == 4 * D['spokeCount'] and all(placed) and elev['topRadiusM'] - high - elev['ladderRadiusM'] > shape['half'] and
        elev['ladderRadiusM'] - (elev['topRadiusM'] - high - 1.5) > shape['half'] + .1,
-       f'{len(placed)} hub ladders in the part: on the sunk deck against a spoke\'s side at ladderRadiusM, the side of falling angle first, up to the spoke\'s outer face '
+       f'{len(placed)} hub ladders in the part, end B\'s being end A\'s turned: on the sunk deck against a spoke\'s side at ladderRadiusM, the side of falling angle first, up to the spoke\'s outer face '
        'and over it, clear of the sleds\' rails, between the cable\'s arm and the cabin\'s place')
 # Nothing fixed stands where a cabin runs: its box of nearM to farM from a spoke's line and its depth from innerX + gapM, all the way from its
 # place at the hub to its rest on the floor. No vertex is in it and no face crosses it.
 points, triangles = [], []
-for name in (*FIXED, 'ladders'):
+for name in (*FIXED, *LETTERS, 'ladders'):
     q, tri = (np.concatenate(ladders), np.concatenate([ladder_tri + i * len(p) for i in range(len(ladders))])) if name == 'ladders' else (visual[name][0], visual[name][3])
     triangles += (tri + len(points)).tolist()
     points += [Vector(v) for v in q.tolist()]
@@ -507,11 +602,12 @@ for i in range(60000):
         bad.setdefault((round(hit.x), round(math.hypot(hit.y, hit.z))), []).append(index)
 # One ray in ten thousand may slip through a hairline between quads of different length.
 expect(sum(map(len, bad.values())) <= hits / 10000, f'{hits} rays hit front faces first; back faces at (x, radius): {list(bad)[:12]} ({sum(map(len, bad.values()))})')
-drawn = {'Home2_Sled': 5, 'Home2_Ladder': 24, 'Home2_HubLadder': 2 * D['spokeCount'], 'Home2_Head': 2 * (round((D['spotlights']['lastM'] - D['spotlights']['firstM']) / D['spotlights']['spacingM']) + 1),
+drawn = {'Home2_Sled': 2 * D['sleds']['perEnd'], 'Home2_Turntable': 2, 'Home2_CabinOdd': 2 * D['spokeCount'], 'Home2_CabinEven': 2 * D['spokeCount'],
+         'Home2_Ladder': 48, 'Home2_HubLadder': 4 * D['spokeCount'], 'Home2_Head': 2 * (round((D['spotlights']['lastM'] - D['spotlights']['firstM']) / D['spotlights']['spacingM']) + 1),
          'Home2_Strip': D['sunStrip']['slices'], 'Home2_WeightEnd': len(CABLES) * D['spokeCount'], 'Home2_LampEnd': len(CABLES) * D['spokeCount'],
          'Home2_WeightWall': len(tubes), 'Home2_RoadLightLit': D['litRoadLights'], 'Home2_TubeLightLit': 5 * len(tubes)}
 total = sum(len(m[3]) * drawn.get(n, 1) for n, m in visual.items())
-print('TOTAL', total, 'triangles with everything drawn: five sleds, eight cabins and their ladders, the ladders at the hub, every head, slice of the light bar, weight, safety light and lit light')
+print('TOTAL', total, 'triangles with everything drawn at both ends: eight sleds, sixteen cabins and their ladders, the ladders at the hubs, every name, every head, slice of the light bar, weight, safety light and lit light')
 expect(total <= 220000, 'the whole drum is at most 220,000 triangles')
 if problems:
     raise SystemExit('CHECK FAILED: ' + '; '.join(problems))

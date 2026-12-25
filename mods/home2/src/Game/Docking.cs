@@ -1,27 +1,43 @@
 using System;
+using System.Linq;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.Home2.Core;
 
 namespace MeowSci.Home2.Game;
 
+/// <summary>There is no free port at the hub of an end.</summary>
+internal sealed class HubTakenException(string message) : InvalidOperationException(message);
+
 /// <summary>
-/// Finds the drum's docking ports, and for tests brings ships to them and lets them go. Docking is the game's own: nothing in this mod helps it. Main thread, at the simulation point.
+/// Finds the drum's docking ports, puts a ship on one, and for tests brings ships to them and lets them go. Docking is the game's own: nothing in this mod helps it. Main thread, at the simulation point.
 /// </summary>
 internal static class Docking
 {
-    /// <summary>The drum's one fixed port, at the end without sleds, whatever is docked to it.</summary>
-    public static DockingPort PortOf(Vehicle drum)
+    /// <summary>The sled that is locked in the middle of an end, or null.</summary>
+    public static SledView? HubSled(Vehicle drum, DrumEnd end)
+        => SledControl.Views(drum, end).FirstOrDefault(s => s.IsLocked && Mod.Dims!.Sleds.Nearest(s.Pose) is { Place.IsHub: true, AwayM: < 1.0 });
+
+    /// <summary>
+    /// Makes a ship that is docked to the sled in the middle of an end from the start, joined by the game's own docking, so that its port's menu lets it go.
+    /// Makes nothing when a ship is there already or no sled is.
+    /// </summary>
+    /// <exception cref="HubTakenException">With the reason, for the window's warning.</exception>
+    public static SledView DockAtHub(Vehicle drum, DrumEnd end, SpawnItem item)
     {
-        if (!DrumIndex.TryGet(drum, out DrumInfo info)) throw new ArgumentException($"{drum.Id} holds no drum");
-        foreach (Part part in info.Part.TreeChildren)
-        {
-            Span<DockingPort> ports = part.Modules.Get<DockingPort>();
-            if (ports.Length == 0) continue;
-            double3 facing = double3.UnitX.Transform(ports[0].Connector.Asmb2VehicleAsmb).Transform(info.Drum2Body.Inverse());
-            if (facing.X > 0.0) return ports[0];
-        }
-        throw new InvalidOperationException($"{drum.Id} has no fixed port");
+        SledView sled = HubSled(drum, end) ?? throw new HubTakenException($"End {end.Letter} hub: no sled stands there");
+        DockingPort port = PortOf(sled.Part);
+        if (port.Docked) throw new HubTakenException($"End {end.Letter} hub: Sled {sled.Name} has a ship already");
+        Vehicle ship = InsideSpawner.Spawn(drum, item, new SpawnAnchor("hub", "Hub", end.Turn(new Vec3(-Mod.Dims!.SpokeOuterX - 40.0, 0, 0)).X, 0, 0, Corotate: true), keepClear: false);
+        Approach(drum, ship, port, 0.0, 0.0);
+        // The game averages the two motions: with the drum's own, the drum keeps its spin.
+        KinematicStates host = drum.GetPhysicsStatesMutable().Kinematic;
+        PhysicsStates state = ship.GetPhysicsStatesMutable();
+        state.Kinematic.VelocityPhys = host.VelocityPhys + double3.Cross(host.AngularVelocityPhys, state.Kinematic.PositionPhys - host.PositionPhys);
+        state.Kinematic.AngularVelocityPhys = host.AngularVelocityPhys;
+        if (FreePort(ship).Dock(ship, drum, port, out PoseChange _) != drum || !port.Docked) throw new InvalidOperationException($"{ship.Id} does not dock to Sled {sled.Name}");
+        DrumIndex.Refresh();
+        return sled;
     }
 
     /// <summary>

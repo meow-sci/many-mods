@@ -16,7 +16,7 @@ releases, commits, harness) is in [../../../docs/index.md](../../../docs/index.m
 
 * [Spin gravity, parking and time warp](physics.md) - What the game does with a turning drum, why anything inside it held time warp to a few hundred times, how parking generalises the game's ladder parking, and the limits.
 * [The window](window.md) - The HOME2 window tab by tab, how it reads and changes the game without touching the simulation, and how a test presses its buttons.
-* [The docking end](docking-end.md) - How ships are moved between the hub and the spokes on sleds and a turntable, how the elevators carry what stands in them by contact, and how they stand on the outside of the drum.
+* [The docking ends](docking-end.md) - How ships are moved between the hub and the spokes on sleds and a turntable, how the elevators carry what stands in them by contact, and how they stand on the outside of the drum.
 * [Day, night and the lights in the floor](lights.md) - The light bar on the axis with a day of its own, the road lights that go on when something moves by, and the red lamps that show where a counterweight is.
 * [Searchlights](searchlights.md) - Lamps on the drum's axis that light what is picked inside it: which head lights what, the light itself, the disco, and how the beam in dusty air is drawn, with what it costs.
 * [The editor's room](editor.md) - How the vehicle editor's room, its lamps and the camera's reach grow with a craft too large for them, what limits the light, and what happens beside the launch complex.

@@ -1,6 +1,6 @@
 {
   "name": "dock-far",
-  "description": "A ship docks to the fixed port at the far end and undocks: the spin, the wobble, the parked probe on the floor and the time warp stay as they were. About two minutes of simulated time.",
+  "description": "A ship docks to the sled at the hub of end B and undocks: the spin, the wobble, the parked probe on the floor and the time warp stay as they were. About two minutes of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -61,6 +61,13 @@
       "save": "launch"
     },
     {
+      "call": "home2.sled",
+      "params": {
+        "to": "hub",
+        "end": "B"
+      }
+    },
+    {
       "call": "home2.park",
       "params": {
         "enabled": true,
@@ -109,7 +116,8 @@
       "params": {
         "design": "home2-visitor",
         "distance": 30,
-        "speed": 0.5
+        "speed": 0.5,
+        "end": "B"
       },
       "save": "uship"
     },
@@ -279,7 +287,9 @@
     },
     {
       "call": "home2.undock",
-      "params": {}
+      "params": {
+        "end": "B"
+      }
     },
     {
       "call": "time.advance",

@@ -1,6 +1,6 @@
 <Assets>
-  <!-- HOME2: a spinning O'Neill cylinder as one part. +X is the spin axis, the docking end (A) at -X, end B at +X,
-       the origin the centre and the centre of mass. The blocks between gen comments are written by tools/gen_drum.py from
+  <!-- HOME2: a spinning O'Neill cylinder as one part. +X is the spin axis, end A at -X, end B at +X, the origin the centre and
+       the centre of mass. Both ends dock; end B is end A turned half a turn about the line of spoke 1. The blocks between gen comments are written by tools/gen_drum.py from
        home2-dims.json; change the dimensions there, not here. The code finds the part by its id. -->
 
   <EditorTagDef Id="HOME2" RootPartWhitelist="true" FaceSnapBlacklist="true" />
@@ -93,6 +93,18 @@
     <Normal Ref="Home2_Strip_Normal" />
     <AoRoughMetal Ref="Home2_Strip_ORM" />
     <Emissive Ref="Home2_Strip_Emissive" />
+  </PbrMaterial>
+
+  <!-- The names: the ends' letters, the sleds' and the cabins' plates, each a cell of one sheet (art/sheets.py: LABELS). -->
+  <Texture Id="Home2_Labels_Diffuse" Path="Textures/Labels_Diffuse.png" Category="Vessel" />
+  <Texture Id="Home2_Labels_Normal" Path="Textures/Labels_Normal.png" Category="Vessel" />
+  <Texture Id="Home2_Labels_ORM" Path="Textures/Labels_ORM.png" Category="Vessel" />
+  <Texture Id="Home2_Labels_Emissive" Path="Textures/Labels_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="Home2_Labels">
+    <Diffuse Ref="Home2_Labels_Diffuse" />
+    <Normal Ref="Home2_Labels_Normal" />
+    <AoRoughMetal Ref="Home2_Labels_ORM" />
+    <Emissive Ref="Home2_Labels_Emissive" />
   </PbrMaterial>
 
   <SubPart Id="Home2_Subpart_Shell">
@@ -276,6 +288,11 @@
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
+      <!-- The end's letter on the spokes and on the hull. -->
+      <PartModel Key="Home2_Subpart_EndA_Letters_Model">
+        <Mesh Ref="Home2_EndA_Letters" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
       <MeshView>
         <Mesh Ref="Home2_EndA_VM" />
       </MeshView>
@@ -340,6 +357,10 @@
           <Box Key="LiftRamp1"><LocationAsmb X="-339.817492" Y="-14.068878" Z="8.12267" /><Collider2Asmb X="2.719059956" Y="0.31905013" Z="0.609134648" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
           <Box Key="LiftRamp2"><LocationAsmb X="-339.817492" Y="-8.12267" Z="-14.068878" /><Collider2Asmb X="-2.208755862" Y="-0.574342991" Z="0.382898717" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
           <Box Key="LiftRamp3"><LocationAsmb X="-339.817492" Y="14.068878" Z="-8.12267" /><Collider2Asmb X="-0.422532698" Y="-0.31905013" Z="-0.609134648" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="Letter0"><LocationAsmb X="-345.2" Y="183.525907" Z="49.175619" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
+          <Box Key="Letter1"><LocationAsmb X="-345.2" Y="-49.175619" Z="183.525907" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
+          <Box Key="Letter2"><LocationAsmb X="-345.2" Y="-183.525907" Z="-49.175619" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
+          <Box Key="Letter3"><LocationAsmb X="-345.2" Y="49.175619" Z="-183.525907" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
           <Box Key="BeamA_0"><LocationAsmb X="-356" Y="217.816274" Z="58.363695" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
           <Box Key="BeamA_1"><LocationAsmb X="-356" Y="-58.363695" Z="217.816274" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
           <Box Key="BeamA_2"><LocationAsmb X="-356" Y="-217.816274" Z="-58.363695" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
@@ -356,6 +377,11 @@
         <Mesh Ref="Home2_EndB" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <!-- The end's letter on the spokes and on the hull. -->
+      <PartModel Key="Home2_Subpart_EndB_Letters_Model">
+        <Mesh Ref="Home2_EndB_Letters" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
       <MeshView>
         <Mesh Ref="Home2_EndB_VM" />
@@ -411,11 +437,20 @@
           <Box Key="LipB_45"><LocationAsmb X="349" Y="205.563196" Z="-85.147064" /><Collider2Asmb X="5.890486225" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
           <Box Key="LipB_46"><LocationAsmb X="349" Y="214.918496" Z="-57.587238" /><Collider2Asmb X="6.021385919" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
           <Box Key="LipB_47"><LocationAsmb X="349" Y="220.596482" Z="-29.042078" /><Collider2Asmb X="6.152285613" Y="0" Z="0" /><LengthX M="2" /><LengthY M="3" /><LengthZ M="29.5" /></Box>
-          <Box Key="SpokeB_0"><LocationAsmb X="339" Y="120.257765" Z="32.222971" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
-          <Box Key="SpokeB_1"><LocationAsmb X="339" Y="-32.222971" Z="120.257765" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
-          <Box Key="SpokeB_2"><LocationAsmb X="339" Y="-120.257765" Z="-32.222971" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
-          <Box Key="SpokeB_3"><LocationAsmb X="339" Y="32.222971" Z="-120.257765" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="12" /><LengthY M="199" /><LengthZ M="12" /></Box>
-          <Cylinder Key="HubB"><LocationAsmb X="339" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="1.570796327" /><LengthY M="12" /><Radius M="25" /></Cylinder>
+          <Box Key="SpokeB_0"><LocationAsmb X="339" Y="113.496285" Z="30.411238" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="213" /><LengthZ M="12" /></Box>
+          <Box Key="SpokeB_1"><LocationAsmb X="339" Y="-30.411238" Z="113.496285" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="213" /><LengthZ M="12" /></Box>
+          <Box Key="SpokeB_2"><LocationAsmb X="339" Y="-113.496285" Z="-30.411238" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="213" /><LengthZ M="12" /></Box>
+          <Box Key="SpokeB_3"><LocationAsmb X="339" Y="30.411238" Z="-113.496285" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="12" /><LengthY M="213" /><LengthZ M="12" /></Box>
+          <Cylinder Key="HubB"><LocationAsmb X="339" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="1.570796327" /><LengthY M="12" /><Radius M="13" /></Cylinder>
+          <Cylinder Key="HubBackB"><LocationAsmb X="335.375" Y="0" Z="0" /><Collider2Asmb X="0" Y="0" Z="1.570796327" /><LengthY M="4.75" /><Radius M="25" /></Cylinder>
+          <Box Key="LiftRampB0"><LocationAsmb X="339.817492" Y="14.068878" Z="-8.12267" /><Collider2Asmb X="-2.719059956" Y="-0.31905013" Z="-2.532458005" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="LiftRampB1"><LocationAsmb X="339.817492" Y="-8.12267" Z="-14.068878" /><Collider2Asmb X="-0.932836792" Y="-0.574342991" Z="2.758693937" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="LiftRampB2"><LocationAsmb X="339.817492" Y="-14.068878" Z="8.12267" /><Collider2Asmb X="0.422532698" Y="0.31905013" Z="2.532458005" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="LiftRampB3"><LocationAsmb X="339.817492" Y="8.12267" Z="14.068878" /><Collider2Asmb X="2.208755862" Y="0.574342991" Z="-2.758693937" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
+          <Box Key="LetterB0"><LocationAsmb X="345.2" Y="183.525907" Z="49.175619" /><Collider2Asmb X="2.879793266" Y="0" Z="3.141592654" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
+          <Box Key="LetterB1"><LocationAsmb X="345.2" Y="49.175619" Z="-183.525907" /><Collider2Asmb X="-1.832595715" Y="0" Z="3.141592654" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
+          <Box Key="LetterB2"><LocationAsmb X="345.2" Y="-183.525907" Z="-49.175619" /><Collider2Asmb X="-0.261799388" Y="0" Z="3.141592654" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
+          <Box Key="LetterB3"><LocationAsmb X="345.2" Y="-49.175619" Z="183.525907" /><Collider2Asmb X="1.308996939" Y="0" Z="3.141592654" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
           <Box Key="BeamB_0"><LocationAsmb X="356" Y="217.816274" Z="58.363695" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
           <Box Key="BeamB_1"><LocationAsmb X="356" Y="-58.363695" Z="217.816274" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
           <Box Key="BeamB_2"><LocationAsmb X="356" Y="-217.816274" Z="-58.363695" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
@@ -512,77 +547,213 @@
     </Components>
   </SubPart>
 
-  <!-- One for each elevator, with its number on the walls. -->
+  <!-- One for each elevator of both ends, with its name on the walls: 1A to 8A, 1B to 8B. -->
   <!-- gen:Cabins -->
   <SubPart Id="Home2_Subpart_Cabin1">
     <Components>
       <PartModel Key="Home2_Subpart_Cabin1_Model">
-        <Mesh Ref="Home2_Cabin1" />
+        <Mesh Ref="Home2_CabinOdd" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin1_Label">
+        <Mesh Ref="Home2_CabinLabel1A" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
     </Components>
   </SubPart>
   <SubPart Id="Home2_Subpart_Cabin2">
     <Components>
       <PartModel Key="Home2_Subpart_Cabin2_Model">
-        <Mesh Ref="Home2_Cabin2" />
+        <Mesh Ref="Home2_CabinEven" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin2_Label">
+        <Mesh Ref="Home2_CabinLabel2A" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
     </Components>
   </SubPart>
   <SubPart Id="Home2_Subpart_Cabin3">
     <Components>
       <PartModel Key="Home2_Subpart_Cabin3_Model">
-        <Mesh Ref="Home2_Cabin3" />
+        <Mesh Ref="Home2_CabinOdd" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin3_Label">
+        <Mesh Ref="Home2_CabinLabel3A" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
     </Components>
   </SubPart>
   <SubPart Id="Home2_Subpart_Cabin4">
     <Components>
       <PartModel Key="Home2_Subpart_Cabin4_Model">
-        <Mesh Ref="Home2_Cabin4" />
+        <Mesh Ref="Home2_CabinEven" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin4_Label">
+        <Mesh Ref="Home2_CabinLabel4A" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
     </Components>
   </SubPart>
   <SubPart Id="Home2_Subpart_Cabin5">
     <Components>
       <PartModel Key="Home2_Subpart_Cabin5_Model">
-        <Mesh Ref="Home2_Cabin5" />
+        <Mesh Ref="Home2_CabinOdd" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin5_Label">
+        <Mesh Ref="Home2_CabinLabel5A" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
     </Components>
   </SubPart>
   <SubPart Id="Home2_Subpart_Cabin6">
     <Components>
       <PartModel Key="Home2_Subpart_Cabin6_Model">
-        <Mesh Ref="Home2_Cabin6" />
+        <Mesh Ref="Home2_CabinEven" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin6_Label">
+        <Mesh Ref="Home2_CabinLabel6A" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
     </Components>
   </SubPart>
   <SubPart Id="Home2_Subpart_Cabin7">
     <Components>
       <PartModel Key="Home2_Subpart_Cabin7_Model">
-        <Mesh Ref="Home2_Cabin7" />
+        <Mesh Ref="Home2_CabinOdd" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin7_Label">
+        <Mesh Ref="Home2_CabinLabel7A" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
     </Components>
   </SubPart>
   <SubPart Id="Home2_Subpart_Cabin8">
     <Components>
       <PartModel Key="Home2_Subpart_Cabin8_Model">
-        <Mesh Ref="Home2_Cabin8" />
+        <Mesh Ref="Home2_CabinEven" />
         <Material Ref="Home2_Structure" />
         <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin8_Label">
+        <Mesh Ref="Home2_CabinLabel8A" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin1B">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin1B_Model">
+        <Mesh Ref="Home2_CabinOdd" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin1B_Label">
+        <Mesh Ref="Home2_CabinLabel1B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin2B">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin2B_Model">
+        <Mesh Ref="Home2_CabinEven" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin2B_Label">
+        <Mesh Ref="Home2_CabinLabel2B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin3B">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin3B_Model">
+        <Mesh Ref="Home2_CabinOdd" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin3B_Label">
+        <Mesh Ref="Home2_CabinLabel3B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin4B">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin4B_Model">
+        <Mesh Ref="Home2_CabinEven" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin4B_Label">
+        <Mesh Ref="Home2_CabinLabel4B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin5B">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin5B_Model">
+        <Mesh Ref="Home2_CabinOdd" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin5B_Label">
+        <Mesh Ref="Home2_CabinLabel5B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin6B">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin6B_Model">
+        <Mesh Ref="Home2_CabinEven" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin6B_Label">
+        <Mesh Ref="Home2_CabinLabel6B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin7B">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin7B_Model">
+        <Mesh Ref="Home2_CabinOdd" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin7B_Label">
+        <Mesh Ref="Home2_CabinLabel7B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_Cabin8B">
+    <Components>
+      <PartModel Key="Home2_Subpart_Cabin8B_Model">
+        <Mesh Ref="Home2_CabinEven" />
+        <Material Ref="Home2_Structure" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <PartModel Key="Home2_Subpart_Cabin8B_Label">
+        <Mesh Ref="Home2_CabinLabel8B" />
+        <Material Ref="Home2_Labels" />
       </PartModel>
     </Components>
   </SubPart>
@@ -1227,12 +1398,51 @@
       <SubPart Key="HubLadder-5" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="-14.14338" Z="-10.001364" /><Rotation X="3.141592654" Y="0.261799388" Z="-1.570796327" /></Transform></SubPart>
       <SubPart Key="HubLadder-6" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="-1.589745" Z="-17.249209" /><Rotation X="3.141592654" Y="-1.308996939" Z="-1.570796327" /></Transform></SubPart>
       <SubPart Key="HubLadder-7" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="10.001364" Z="-14.14338" /><Rotation X="0" Y="1.308996939" Z="1.570796327" /></Transform></SubPart>
+      <SubPart Key="TurntableB" Ref="Home2_Subpart_Turntable"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="CabinB-0" Ref="Home2_Subpart_Cabin1B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="CabinB-1" Ref="Home2_Subpart_Cabin2B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="CabinB-2" Ref="Home2_Subpart_Cabin3B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="CabinB-3" Ref="Home2_Subpart_Cabin4B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="CabinB-4" Ref="Home2_Subpart_Cabin5B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="CabinB-5" Ref="Home2_Subpart_Cabin6B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="CabinB-6" Ref="Home2_Subpart_Cabin7B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="CabinB-7" Ref="Home2_Subpart_Cabin8B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-0" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-1" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-2" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-3" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-4" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-5" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-6" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-7" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-8" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-9" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-10" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-11" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-12" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-13" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-14" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-15" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-16" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-17" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-18" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-19" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-20" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-21" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-22" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="LadderB-23" Ref="Home2_Subpart_Ladder"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="HubLadderB-0" Ref="Home2_Subpart_HubLadder"><Transform><Position X="337.75" Y="14.14338" Z="10.001364" /><Rotation X="0" Y="0.261799388" Z="-1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadderB-1" Ref="Home2_Subpart_HubLadder"><Transform><Position X="337.75" Y="17.249209" Z="-1.589745" /><Rotation X="3.141592654" Y="-0.261799388" Z="1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadderB-2" Ref="Home2_Subpart_HubLadder"><Transform><Position X="337.75" Y="10.001364" Z="-14.14338" /><Rotation X="0" Y="-1.308996939" Z="-1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadderB-3" Ref="Home2_Subpart_HubLadder"><Transform><Position X="337.75" Y="-1.589745" Z="-17.249209" /><Rotation X="3.141592654" Y="1.308996939" Z="1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadderB-4" Ref="Home2_Subpart_HubLadder"><Transform><Position X="337.75" Y="-14.14338" Z="-10.001364" /><Rotation X="3.141592654" Y="-0.261799388" Z="1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadderB-5" Ref="Home2_Subpart_HubLadder"><Transform><Position X="337.75" Y="-17.249209" Z="1.589745" /><Rotation X="0" Y="0.261799388" Z="-1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadderB-6" Ref="Home2_Subpart_HubLadder"><Transform><Position X="337.75" Y="-10.001364" Z="14.14338" /><Rotation X="3.141592654" Y="1.308996939" Z="1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadderB-7" Ref="Home2_Subpart_HubLadder"><Transform><Position X="337.75" Y="1.589745" Z="17.249209" /><Rotation X="0" Y="-1.308996939" Z="-1.570796327" /></Transform></SubPart>
       <!-- /gen:Moving -->
     </SubParts>
     <Connectors>
       <!-- gen:Connectors -->
-      <!-- Index 0: the fixed port of end B, facing out along +X. -->
-      <Connector Key="PortB"><Transform><Position X="345" Y="0" Z="0" /></Transform></Connector>
       <!-- Where the docking sleds lock into end A, facing out along -X. On the turntable one for each spoke. -->
       <Connector Key="Hub15"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-0.261799388" Y="0" Z="3.141592654" /></Transform></Connector>
       <Connector Key="Hub105"><Transform><Position X="-345" Y="0" Z="0" /><Rotation X="-1.832595715" Y="0" Z="3.141592654" /></Transform></Connector>
@@ -1246,12 +1456,25 @@
       <Connector Key="Sled3Far"><Transform><Position X="-345" Y="-144.244601" Z="-38.650224" /><Rotation X="-3.403392041" Y="0" Z="3.141592654" /></Transform></Connector>
       <Connector Key="Sled4Near"><Transform><Position X="-345" Y="19.325242" Z="-72.122784" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
       <Connector Key="Sled4Far"><Transform><Position X="-345" Y="38.650224" Z="-144.244601" /><Rotation X="-4.974188368" Y="0" Z="3.141592654" /></Transform></Connector>
+      <!-- Where the docking sleds lock into end B, facing out along +X. On the turntable one for each spoke. End A's turned: the angles in the names are end A's. -->
+      <Connector Key="HubB15"><Transform><Position X="345" Y="0" Z="0" /><Rotation X="3.403392041" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="HubB105"><Transform><Position X="345" Y="0" Z="0" /><Rotation X="1.832595715" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="HubB195"><Transform><Position X="345" Y="0" Z="0" /><Rotation X="0.261799388" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="HubB285"><Transform><Position X="345" Y="0" Z="0" /><Rotation X="-1.308996939" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="Sled1NearB"><Transform><Position X="345" Y="72.122784" Z="19.325242" /><Rotation X="3.403392041" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="Sled1FarB"><Transform><Position X="345" Y="144.244601" Z="38.650224" /><Rotation X="3.403392041" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="Sled2NearB"><Transform><Position X="345" Y="19.325242" Z="-72.122784" /><Rotation X="1.832595715" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="Sled2FarB"><Transform><Position X="345" Y="38.650224" Z="-144.244601" /><Rotation X="1.832595715" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="Sled3NearB"><Transform><Position X="345" Y="-72.122784" Z="-19.325242" /><Rotation X="0.261799388" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="Sled3FarB"><Transform><Position X="345" Y="-144.244601" Z="-38.650224" /><Rotation X="0.261799388" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="Sled4NearB"><Transform><Position X="345" Y="-19.325242" Z="72.122784" /><Rotation X="-1.308996939" Y="0" Z="0" /></Transform></Connector>
+      <Connector Key="Sled4FarB"><Transform><Position X="345" Y="-38.650224" Z="144.244601" /><Rotation X="-1.308996939" Y="0" Z="0" /></Transform></Connector>
       <!-- /gen:Connectors -->
     </Connectors>
     <InertMasses>
       <!-- gen:Mass -->
       <CustomMass>
-        <LocationAsmb X="-0.000058326" Y="0" Z="0" />
+        <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="1546949000" />
         <MassSpecificInertia Ixx="48695.7" Iyy="67527.9" Izz="67527.9" />
       </CustomMass>
@@ -1289,12 +1512,79 @@
       </Collider>
     </Components>
   </SubPart>
-  <Part Id="Home2_Prefab_Sled" DisplayName="HOME2 Docking Sled" CrashTolerance="1e12">
+  <!-- A part for each sled's name, Sled 1A to 4B: the body above and the plates with its name. -->
+  <!-- gen:Sleds -->
+  <SubPart Id="Home2_Subpart_SledLabel1A">
+    <Components>
+      <PartModel Key="Home2_Subpart_SledLabel1A_Model">
+        <Mesh Ref="Home2_SledLabel1A" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SledLabel2A">
+    <Components>
+      <PartModel Key="Home2_Subpart_SledLabel2A_Model">
+        <Mesh Ref="Home2_SledLabel2A" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SledLabel3A">
+    <Components>
+      <PartModel Key="Home2_Subpart_SledLabel3A_Model">
+        <Mesh Ref="Home2_SledLabel3A" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SledLabel4A">
+    <Components>
+      <PartModel Key="Home2_Subpart_SledLabel4A_Model">
+        <Mesh Ref="Home2_SledLabel4A" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SledLabel1B">
+    <Components>
+      <PartModel Key="Home2_Subpart_SledLabel1B_Model">
+        <Mesh Ref="Home2_SledLabel1B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SledLabel2B">
+    <Components>
+      <PartModel Key="Home2_Subpart_SledLabel2B_Model">
+        <Mesh Ref="Home2_SledLabel2B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SledLabel3B">
+    <Components>
+      <PartModel Key="Home2_Subpart_SledLabel3B_Model">
+        <Mesh Ref="Home2_SledLabel3B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="Home2_Subpart_SledLabel4B">
+    <Components>
+      <PartModel Key="Home2_Subpart_SledLabel4B_Model">
+        <Mesh Ref="Home2_SledLabel4B" />
+        <Material Ref="Home2_Labels" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <Part Id="Home2_Prefab_Sled1A" DisplayName="HOME2 Docking Sled 1A" CrashTolerance="1e12">
     <EditorTags>
       <EditorTag Ref="HOME2" />
     </EditorTags>
     <SubParts>
       <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Label" Ref="Home2_Subpart_SledLabel1A"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
     <Connectors>
       <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
@@ -1304,4 +1594,117 @@
       <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
     </InertMasses>
   </Part>
+  <Part Id="Home2_Prefab_Sled2A" DisplayName="HOME2 Docking Sled 2A" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Label" Ref="Home2_Subpart_SledLabel2A"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="Home2_Prefab_Sled3A" DisplayName="HOME2 Docking Sled 3A" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Label" Ref="Home2_Subpart_SledLabel3A"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="Home2_Prefab_Sled4A" DisplayName="HOME2 Docking Sled 4A" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Label" Ref="Home2_Subpart_SledLabel4A"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="Home2_Prefab_Sled1B" DisplayName="HOME2 Docking Sled 1B" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Label" Ref="Home2_Subpart_SledLabel1B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="Home2_Prefab_Sled2B" DisplayName="HOME2 Docking Sled 2B" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Label" Ref="Home2_Subpart_SledLabel2B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="Home2_Prefab_Sled3B" DisplayName="HOME2 Docking Sled 3B" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Label" Ref="Home2_Subpart_SledLabel3B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="Home2_Prefab_Sled4B" DisplayName="HOME2 Docking Sled 4B" CrashTolerance="1e12">
+    <EditorTags>
+      <EditorTag Ref="HOME2" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Label" Ref="Home2_Subpart_SledLabel4B"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>
+      <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>
+    </InertMasses>
+  </Part>
+  <!-- /gen:Sleds -->
 </Assets>

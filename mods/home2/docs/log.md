@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 * **Create**: [The editor's room](editor.md): the vehicle editor's room, lamps and camera grow with the drum. New game test `editor-room`, command `home2.editor`.
+* **Update**: [The docking ends](docking-end.md): both ends alike with four sleds and eight elevators each, named and labelled 1A to 8B, a switch between them in [the window](window.md), and a crew ship that starts docked. New game tests `docks-b`, `elevator-b`, `dock-test-ship` and `ends-pictures`.
 
 ## 2026-12-24
 * **Update**: [The elevators](docking-end.md#elevators) have bodies in the contact solver and carry what stands in them; ladders from the hub to the spokes' outside; [the lamps at the ends](lights.md#pillars-at-the-ends) have shades that keep their light out of the drum; the searchlights' [disco](searchlights.md#disco).

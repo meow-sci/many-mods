@@ -1,4 +1,4 @@
-"""Render review pictures of art/home2.blend and a contact sheet to art/out/ (ignored by git).
+"""Render review pictures of art/home2.blend and a contact sheet to art/out/ (ignored by git), or to the folder HOME2_RENDER_OUT names.
 
     blender --background --factory-startup --python-exit-code 1 art/home2.blend --python art/render.py -- [view ...]
 
@@ -7,6 +7,7 @@ texture, it is not the game's lighting. Back faces are transparent, as the game 
 """
 import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -17,7 +18,7 @@ ART = Path(__file__).resolve().parent
 sys.path.insert(0, str(ART.parents[2] / 'tools' / 'modeling'))
 from showcase import aim, configure_device  # noqa: E402
 
-OUT = ART / 'out'
+OUT = Path(os.environ.get('HOME2_RENDER_OUT') or ART / 'out')
 SIZE = (1280, 800)
 D = json.loads((ART.parent / 'assets' / 'home2-dims.json').read_text())
 F, END, DECK, INNER = D['floorRadiusM'], D['lengthM'] / 2, D['spokeOuterX'], D['spokeInnerX']     # end A is at -END, its deck at -DECK
@@ -41,13 +42,23 @@ OUTSIDE, AXIS_UP, OUT_A = Vector((.75, -.45, .55)), Vector((0, 0, 1)), Vector((0
 INSIDE, FROM_A = Vector((-.55, -.4, 1)), Vector((.5, .35, -.8))
 VIEWS = {
     'outside': ('Outside, end B', rim(900, -35, END + 560), Vector((0, 0, 0)), Vector((0, 0, 1)), 54, OUTSIDE, 3.2),
-    'end-a': ('End A (docking end) from outside', rim(190, 40, -END - 330), Vector((0, 0, -END)), rim(1, 90, 0), 66, FROM_A, 3.2),
+    'end-a': ('End A from outside', rim(190, 40, -END - 330), Vector((0, 0, -END)), rim(1, 90, 0), 66, FROM_A, 3.2),
     'end-b': ('End B from outside', rim(190, 40, END + 330), Vector((0, 0, END)), rim(1, 90, 0), 66, Vector((.5, .35, .8)), 3.2),
     'inside-a': ('Inside, from end A to end B', rim(70, 60, -300), rim(10, 60, 320), rim(1, 60, 0), 78, Vector((.25, .2, 1)), 3.0),
     'inside-b': ('Inside, from end B to end A', rim(110, 150, 290), rim(0, 0, -330), rim(1, 150, 0), 78, Vector((.25, .2, -1)), 3.0),
     'hub-a': ('Hub of end A: turntable, sleds, cabin slots', by_spoke(26, -30, -DECK - 62), Vector((0, 0, -DECK)), rim(1, 90, 0), 60, FROM_A, 3.2),
     'turntable': ('Turntable and a sled, 25 m away', by_spoke(-12, -16, -DECK - 14), by_spoke(2, 0, -DECK), OUT_A, 62, FROM_A, 3.2),
-    'sled': ('Sled on a spoke', by_spoke(124, -9, -DECK - 8), by_spoke(110, 0, -DECK - .3), OUT_A, 60, FROM_A, 3.2),
+    'sled': ('Sled 2A on spoke 2', by_spoke(88, -9, -DECK - 8, 1), by_spoke(74.667, 0, -DECK - .3, 1), OUT_A, 60, FROM_A, 3.2),
+    'sled-name': ('Sled 1A on the turntable, from above', by_spoke(-3, -1.5, -DECK - 13), by_spoke(0, 0, -DECK), by_spoke(1, 0, 0), 62, FROM_A, 3.2),
+    'sled-side': ('Sled 2A from its side, 9 m away', by_spoke(76, -9.5, -DECK - 1.6, 1), by_spoke(74.667, -3, -DECK - .3, 1), OUT_A, 45, FROM_A, 3.2),
+    'letter-a': ('The letter\'s board on a spoke of end A, 85 m away', by_spoke(170, -30, -DECK - 80), by_spoke(190, 0, -DECK), by_spoke(1, 0, 0), 50, FROM_A, 3.2),
+    'letters-inside': ('From the floor at end A: the letters on the spokes\' inner faces', rim(F - 1.7, SPOKE + 187, -215), rim(105, SPOKE + 180, -INNER),
+                       -rim(1, SPOKE + 180, 0), 75, Vector((.25, .2, 1)), 3.0),
+    'letters-inside-far': ('From the middle of the floor towards end A', rim(F - 1.7, SPOKE + 180, 0), rim(60, SPOKE + 180, -INNER),
+                           -rim(1, SPOKE + 180, 0), 50, Vector((.25, .2, 1)), 3.0),
+    'front-a': ('End A from a ship 900 m in front', rim(40, 40, -END - 900), Vector((0, 0, -END)), rim(1, 90, 0), 32, FROM_A, 3.2),
+    'side': ('The drum from the side, 2.2 km away', rim(2400, 30, 0), Vector((0, 0, 0)), AXIS_UP, 32, rim(.8, 10, .3), 3.2),
+    'hull-letter': ('The letter on the hull at end B, 300 m away', rim(520, 22, END - 110), rim(F, 30, END - 40), AXIS_UP, 40, rim(.8, 10, .3), 3.2),
     'track': ('Along a spoke of end A: rails, clamps, cabin guide', by_spoke(60, -13, -DECK - 9), by_spoke(140, 0, -DECK), OUT_A, 65, FROM_A, 3.2),
     'cabin-hub': ('Cabin 2 at the hub: sunk deck, ramp, guide cables', by_spoke(30, 24, -DECK - 14), by_spoke(18.5, 8, -INNER - 6), OUT_A, 55, FROM_A, 3.2),
     'cabin-floor': ('Cabin 1 on the floor beside a spoke', by_spoke(F - 7, -24, -DECK - 5), by_spoke(F - 1.6, -8, -INNER - 6), -by_spoke(1, 0, 0), 55,
@@ -74,7 +85,6 @@ VIEWS = {
     'shade-side': ('Floodlights with their shades, from the side', by_spoke(F - 5, -11, -END - 17), by_spoke(F, 0, -END - 10.4), OUT_A, 45, FROM_A, 3.2),
     'shade-hub': ('The shades and their masks, seen from the hub side', by_spoke(F - 16, 1.5, -END - 9.4), by_spoke(F - .5, 0, -END - 10.4), OUT_A, 30,
                   by_spoke(-1, .25, -.25), 3.2),
-    'hub-b': ('Hub of end B: the fixed port pad', rim(26, 60, DECK + 44), Vector((0, 0, DECK)), rim(1, 90, 0), 62, Vector((.5, .35, .8)), 3.2),
     'hub-inner': ('Hub and spine from inside, end A', rim(46, 60, -INNER + 52), Vector((0, 0, -INNER)), rim(1, 60, 0), 62, Vector((.3, .25, 1)), 2.0),
     'spine': ('Spine, light bar and a searchlight station', rim(30, 38, -262), rim(5, 0, -300), rim(1, 20, 0), 55, Vector((.6, .5, .6)), 3.0),
     'head': ('Searchlight head, 6 m away', rim(12.5, 18, -296.2), rim(8.0, 0, -300), rim(1, 0, 0), 55, Vector((.6, .5, .6)), 3.0),
@@ -99,6 +109,17 @@ VIEWS = {
     'end-beams': ('End A with its four beams', rim(120, 40, -END - 780), Vector((0, 0, -END)), rim(1, 90, 0), 62, FROM_A, 3.2),
     'hull': ('Hull plating, 25 m away', rim(253, 52, 30), rim(227, 61, 12), rim(1, 55, 0), 65, rim(.8, 30, .45), 3.2),
 }
+
+
+# End B: the same pictures as of end A, turned with it.
+TURN = Matrix.Rotation(math.radians(2 * SPOKE), 4, 'Z') @ Matrix.Rotation(math.pi, 4, 'X')
+for _name, _label in (('hub-a', 'Hub of end B: turntable, sleds, cabin slots'), ('turntable', 'End B: turntable and sled 1B'), ('sled-name', 'Sled 1B on the turntable, from above'),
+                      ('sled', 'Sled 2B on spoke 2 of end B'), ('cabin-number', 'Cabin 2B from outside: its name, 11 m away'), ('cabin-number-in', 'Into cabin 2B: its name inside'),
+                      ('cabin-floor', 'Cabin 1B on the floor beside a spoke'), ('letter-a', 'The letter\'s board on a spoke of end B, 85 m away'),
+                      ('letters-inside', 'From the floor at end B: the letters on the spokes\' inner faces'), ('front-a', 'End B from a ship 900 m in front'),
+                      ('track', 'Along a spoke of end B')):
+    _, _place, _target, _up, _fov, _sun, _strength = VIEWS[_name]
+    VIEWS[_name.replace('-a', '') + '-b'] = (_label, TURN @ _place, TURN @ _target, TURN.to_3x3() @ _up, _fov, TURN.to_3x3() @ _sun, _strength)
 
 
 def main():

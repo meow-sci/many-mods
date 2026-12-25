@@ -139,16 +139,20 @@ internal static class CameraPatch
         if (inCabin)
         {
             // A cabin's up is that of its floor. At the hub it turns into the deck's on the way to the door.
+            // In the frame of its end, but north begins as on the floor there: along the drum to end B.
+            DrumEnd end = DrumEnd.At(dims, at);
+            place = DrumFrame.ToCylindrical(end.Turn(at));
             double spoke = Math.Round((place.Angle * 180.0 / Math.PI - dims.SpokePhaseDeg) * dims.SpokeCount / 360.0) * 2.0 * Math.PI / dims.SpokeCount, first = dims.SpokePhaseDeg * Math.PI / 180.0;
             Vec3 axis = new(1, 0, 0), radial = new(0, Math.Cos(spoke + first), Math.Sin(spoke + first)), deckNorth = new(0, Math.Cos(first), Math.Sin(first));
             double aside = place.Radius * Math.Sin(place.Angle - spoke - first);
             // North is as on the floor down there. On the way up it goes round to where the turn at the door makes it the deck's, or who walks out would turn on the spot.
             double hub = Math.Atan2(Vec3.Dot(deckNorth, Vec3.Cross(axis, radial)), -Vec3.Dot(deckNorth, radial));
             double risen = Math.Clamp(((dims.Elevators.RestRadiusM - place.Radius) / (dims.Elevators.RestRadiusM - dims.Elevators.TopRadiusM) - 0.03) / 0.94, 0.0, 1.0);
-            (double sin, double cos) = Math.SinCos(hub * risen);
-            Blend(cos * axis + sin * Vec3.Cross(axis, radial), -radial, 1.0, ref frame);
+            double foot = end.IsTurned ? Math.PI : 0.0;
+            (double sin, double cos) = Math.SinCos(foot + risen * Math.IEEERemainder(hub - foot, 2.0 * Math.PI));
+            Blend(end.Turn(cos * axis + sin * Vec3.Cross(axis, radial)), end.Turn(-radial), 1.0, ref frame);
             double door = overDeck ? Math.Clamp(1.0 - (dims.Elevators.FarM - Math.Abs(aside)) / DoorM, 0.0, 1.0) : 0.0;
-            if (door > 0.0) Blend(deckNorth, -axis, door, ref frame);
+            if (door > 0.0) Blend(end.Turn(deckNorth), end.Turn(-axis), door, ref frame);
             return true;
         }
         // Beside a cabin the floor's up turns into the deck's on the way to the hub.
@@ -167,7 +171,7 @@ internal static class CameraPatch
         }
         return deckShare > 0.0 || floorShare > 0.0;
 
-        // As the game's east, north, up. On the floor north is along the drum to its open end.
+        // As the game's east, north, up. On the floor north is along the drum to end B.
         void Blend(Vec3 north, Vec3 up, double share, ref doubleQuat into)
         {
             doubleQuat level = doubleQuat.Concatenate(Convert.FromAxes(Vec3.Cross(north, up).ToDouble3(), north.ToDouble3(), up.ToDouble3()), drum2Ecl);

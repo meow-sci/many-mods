@@ -8,8 +8,9 @@
   python tools/gen_drum.py mass       prints the mass model beside the declared numbers
   python tools/gen_drum.py colliders  prints the collider blocks
 
-Axes (part frame): +X the spin axis, the docking end (end A) at -X, end B at +X, origin the centre of the cylinder. Angle t about +X
-from +Y towards +Z. The mesh and the textures come from tools/blender_drum.py and art/textures.py (art/build.sh runs both).
+Axes (part frame): +X the spin axis, end A at -X, end B at +X, origin the centre of the cylinder. Angle t about +X from +Y towards +Z.
+Both ends dock. End B is end A turned half a turn about the line of spoke 1 (turn, below): everything numbered at an end is worked out
+for end A and turned, so the numbers read the same at both and nothing is mirrored (DrumEnd in src/Math/DrumEnd.cs is the same turn). The mesh and the textures come from tools/blender_drum.py and art/textures.py (art/build.sh runs both).
 """
 import json
 import math
@@ -23,7 +24,7 @@ DIMS = ROOT / "assets" / "home2-dims.json"
 XML = ROOT / "assets" / "Home2.xml"
 GLB = ROOT / "assets" / "Meshes" / "Home2.glb"
 DESIGN = ROOT / "tests" / "game" / "vehicles" / "home2-drum" / "vehicle.xml"
-SLED = ROOT / "tests" / "game" / "vehicles" / "home2-sled" / "vehicle.xml"
+VEHICLES = ROOT / "tests" / "game" / "vehicles"
 
 FLOOR_BOX_WIDTH = 10.0      # a facet is 9.774 m wide: neighbours overlap a little (src/Math/DrumDims.cs knows the half)
 LIP_BOX_WIDTH = 29.5
@@ -84,7 +85,7 @@ def colliders(d):
                  (d["lipThicknessM"], d["lipHeightM"], LIP_BOX_WIDTH))
             + ring("Spoke" + end, d["spokeCount"], d["spokePhaseDeg"], 1, side * slab, (r + spoke_from(d, end)) / 2,
                    (slab_len, r - spoke_from(d, end), d["spokeWidthM"]))
-            + (docking_hub(d) if end == "A" else [disc("Hub" + end, side * slab, hub, slab_len)])
+            + (docking_hub(d) + letter_boards(d) if end == "A" else [turned(d, s, "B") for s in docking_hub(d) + letter_boards(d)])
             + ring("Beam" + end, d["spokeCount"], d["spokePhaseDeg"], 1, side * (length + d["endBeams"]["reachM"]) / 2, d["endBeams"]["radiusM"],
                    (d["endBeams"]["reachM"], d["endBeams"]["sizeM"], d["endBeams"]["sizeM"])))
     sets["Spine"] = [{"key": "Spine", "kind": "Cylinder", "angle": 0.0, "turn": (0, 0, math.pi / 2), "centre": (0.0, 0.0, 0.0),
@@ -98,8 +99,46 @@ def disc(key, x, radius, long):
 
 
 def spoke_from(d, end):
-    """From the axis to where a spoke's box begins: at the hub's rim, at end A inside the round piece of its deck."""
-    return d["hubRadiusM"] if end == "B" else math.floor(math.sqrt(d["elevators"]["deckRadiusM"] ** 2 - (d["spokeWidthM"] / 2) ** 2))
+    """From the axis to where a spoke's box begins: inside the round piece of the hub's deck."""
+    return math.floor(math.sqrt(d["elevators"]["deckRadiusM"] ** 2 - (d["spokeWidthM"] / 2) ** 2))
+
+
+# ---- end B: end A turned --------------------------------------------------------------------------------------------
+
+def rot(axis, a):
+    c, s = math.cos(a), math.sin(a)
+    return {"x": ((1, 0, 0), (0, c, -s), (0, s, c)), "y": ((c, 0, s), (0, 1, 0), (-s, 0, c)), "z": ((c, -s, 0), (s, c, 0), (0, 0, 1))}[axis]
+
+
+def mul(a, b):
+    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+
+def turn_matrix(d):
+    """Half a turn about the line of spoke 1: x' = -x, y' = y cos 2p + z sin 2p, z' = y sin 2p - z cos 2p, p the spokes' phase."""
+    return mul(rot("x", math.radians(2 * d["spokePhaseDeg"])), rot("y", math.pi))
+
+
+def turn(d, v):
+    """A place or a direction of end A at end B, and back."""
+    m = turn_matrix(d)
+    return tuple(sum(m[i][k] * v[k] for k in range(3)) for i in range(3))
+
+
+def angles(m):
+    """The game's angles (first about X, then Y, then Z, all fixed) of a rotation matrix."""
+    return math.atan2(m[2][1], m[2][2]), -math.asin(max(-1.0, min(1.0, m[2][0]))), math.atan2(m[1][0], m[0][0])
+
+
+def game_matrix(t):
+    return mul(rot("z", t[2]), mul(rot("y", t[1]), rot("x", t[0])))
+
+
+def turned(d, shape, letter):
+    """End A's collider at end B. A cylinder along the axis keeps its turn."""
+    key = re.sub(r"A$|(?=\d+$)", letter, shape["key"], count=1) if shape["key"] != "HubBackA" else "HubBack" + letter
+    along = shape["kind"] == "Cylinder"
+    return dict(shape, key=key, centre=turn(d, shape["centre"]), turn=shape["turn"] if along else angles(mul(turn_matrix(d), game_matrix(shape["turn"]))))
 
 
 def docking_hub(d):
@@ -116,6 +155,17 @@ def docking_hub(d):
         a = math.radians(d["spokePhaseDeg"] + 360 * (i + 0.5) / d["spokeCount"])
         out.append({"key": f"LiftRamp{i}", "kind": "Box", "angle": a, "turn": tilted(-tilt, a), "centre": (x, r * math.cos(a), r * math.sin(a)),
                     "size": (RAMP_BOX_DEPTH, math.hypot(rise, run), lift["rampWidthM"])})
+    return out
+
+
+def letter_boards(d):
+    """The board with the end's letter on each spoke's outer face, beyond the sleds' track."""
+    board, out = d["endLetters"], []
+    for i in range(d["spokeCount"]):
+        a = math.radians(d["spokePhaseDeg"] + 360 * i / d["spokeCount"])
+        out.append({"key": f"Letter{i}", "kind": "Box", "angle": a, "turn": (a, 0, 0),
+                    "centre": (-d["spokeOuterX"] - board["thickM"] / 2, board["radiusM"] * math.cos(a), board["radiusM"] * math.sin(a)),
+                    "size": (board["thickM"], board["sizeM"], board["sizeM"])})
     return out
 
 
@@ -197,7 +247,7 @@ def mass_model(d):
     """The drum without its counterweights: (mass, x of its centre, axial and transverse moment per kg about that centre).
 
     Thin shell and spine; at each end four spokes (rods), a hub (disc), a lip (ring) and four cables. Four spokes at right angles make both
-    transverse moments one number. Both ends are alike; the centre stands beside the middle by what the one fixed port weighs."""
+    transverse moments one number. Both ends are alike, so the centre is the middle but for the weights at rest."""
     r, length, hub, spine = d["floorRadiusM"], d["lengthM"], d["hubRadiusM"], d["spineRadiusM"]
     slab_x, slab = (d["spokeOuterX"] + d["spokeInnerX"]) / 2, d["spokeOuterX"] - d["spokeInnerX"]
     lip, lip_x, spine_length = r - d["lipHeightM"], (length - d["lipThicknessM"]) / 2, 2 * d["spokeInnerX"]
@@ -223,16 +273,15 @@ def mass_model(d):
 
 
 def outside(d):
-    """Mass times x of the fixed port and of the weights at rest."""
-    return (d["portKg"] * (d["portMountX"] + d["portMountOffsetM"])
-            + sum(rod["massKg"] * (rod["restM"] if rod["along"] == "axis" else rod["x"]) for rod in d["counterweights"]["rods"]))
+    """Mass times x of the weights at rest."""
+    return (sum(rod["massKg"] * (rod["restM"] if rod["along"] == "axis" else rod["x"]) for rod in d["counterweights"]["rods"]))
 
 
 def settled(d):
     """The dimensions with the mass model's numbers. The centre is worked out from the rounded mass, so all together balance to the millimetre."""
     mass, _, axial, transverse = mass_model(d)
     mass = round(mass, -3)
-    return dict(d, massKg=mass, massCentreX=round(-outside(d) / mass, 9), ixxPerKg=round(axial, 1), iyyPerKg=round(transverse, 1), izzPerKg=round(transverse, 1))
+    return dict(d, massKg=mass, massCentreX=round(-outside(d) / mass, 9) + 0.0, ixxPerKg=round(axial, 1), iyyPerKg=round(transverse, 1), izzPerKg=round(transverse, 1))
 
 
 def moving(d):
@@ -256,6 +305,20 @@ def shown(d):
     # Half of the lights in the roads, all of one slice round the drum in one: each slice is a mesh of its own.
     for i in range(d["safetySlices"]):
         yield f"SafetyLights{i:02d}", f"Safety-{i}"
+
+
+def shown_b(d):
+    """The same of end B's docking gear, after everything else so that no older key moves: its turntable, cabins and their ladders."""
+    yield "Turntable", "TurntableB"
+    for i in range(2 * d["spokeCount"]):
+        yield f"Cabin{i + 1}B", f"CabinB-{i}"
+    for i in range(3 * 2 * d["spokeCount"]):
+        yield "Ladder", f"LadderB-{i}"
+
+
+def sled_names(d):
+    """Every sled's name, end A's first: its part, its label and its design all carry it."""
+    return [f"{n}{end}" for end, _ in ENDS for n in range(1, d["sleds"]["perEnd"] + 1)]
 
 
 def hub_ladder(d):
@@ -288,7 +351,15 @@ def hub_ladders(d):
             foot = (-lift["innerX"], lift["ladderRadiusM"] * c - side * half * s, lift["ladderRadiusM"] * s + side * half * c)
             # Columns: the ladder's X is the spoke's line (times side), its Y -X, its Z across the spoke (times side).
             m = ((0, -1, 0), (side * c, 0, -side * s), (side * s, 0, side * c))
-            yield f"HubLadder-{2 * k + i}", foot, (math.atan2(m[2][1], m[2][2]), -math.asin(m[2][0]), math.atan2(m[1][0], m[0][0]))
+            yield f"HubLadder-{2 * k + i}", foot, m
+
+
+def hub_ladders_all(d):
+    """End A's, then end B's: the same turned. (key, foot, the game's angles)"""
+    for key, foot, m in hub_ladders(d):
+        yield key, foot, angles(m)
+    for key, foot, m in hub_ladders(d):
+        yield key.replace("-", "B-"), turn(d, foot), angles(mul(turn_matrix(d), m))
 
 
 def hub_ladder_xml(d):
@@ -305,10 +376,21 @@ def moving_xml(d):
         x, y, z = weight_at(rod, rod["restM"])
         lines.append(f'<SubPart Key="{key}" Ref="Home2_Subpart_{sub}"><Transform><Position X="{num(x)}" Y="{num(y)}" Z="{num(z)}" />'
                      f'<Rotation X="{num(math.radians(rod["angleDeg"]), 9)}" Y="0" Z="0" /></Transform></SubPart>')
-    lines += [f'<SubPart Key="{key}" Ref="Home2_Subpart_{sub}"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>' for sub, key in shown(d)]
+    def hidden(pairs):
+        return [f'<SubPart Key="{key}" Ref="Home2_Subpart_{sub}"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>' for sub, key in pairs]
+
     # The hub's ladders do not move: the code leaves them alone.
-    return lines + [f'<SubPart Key="{key}" Ref="Home2_Subpart_HubLadder"><Transform><Position X="{num(x)}" Y="{num(y)}" Z="{num(z)}" />'
-                    f'<Rotation X="{num(a, 9)}" Y="{num(b, 9)}" Z="{num(c, 9)}" /></Transform></SubPart>' for key, (x, y, z), (a, b, c) in hub_ladders(d)]
+    ladders = [f'<SubPart Key="{key}" Ref="Home2_Subpart_HubLadder"><Transform><Position X="{num(x)}" Y="{num(y)}" Z="{num(z)}" />'
+               f'<Rotation X="{num(a, 9)}" Y="{num(b, 9)}" Z="{num(c, 9)}" /></Transform></SubPart>' for key, (x, y, z), (a, b, c) in hub_ladders_all(d)]
+    half = len(ladders) // 2
+    return lines + hidden(shown(d)) + ladders[:half] + hidden(shown_b(d)) + ladders[half:]
+
+
+def subpart_order(d):
+    """The drum's sub-parts in the order of its part, for the design file."""
+    ladders = ["HubLadder" for _ in hub_ladders(d)]
+    return (["Shell", "EndA", "EndB", "Spine", "Tubes", "EndLamps"] + [name for name, _, _ in moving(d)] + [name for name, _ in shown(d)] + ladders
+            + [name for name, _ in shown_b(d)] + ladders)
 
 
 def safety_xml(mesh, sub):
@@ -316,9 +398,34 @@ def safety_xml(mesh, sub):
             '      <Material Ref="Home2_RoadLight" />', "    </PartModel>", "  </Components>", "</SubPart>"]
 
 
-def cabin_xml(mesh, sub):
+def cabin_xml(number, letter):
+    """A cabin: the body of all odd or all even ones, and its own name's plates."""
+    sub, mesh = f"Home2_Subpart_Cabin{number}{'' if letter == 'A' else letter}", "Home2_Cabin" + ("Odd" if number % 2 else "Even")
     return [f'<SubPart Id="{sub}">', "  <Components>", f'    <PartModel Key="{sub}_Model">', f'      <Mesh Ref="{mesh}" />',
-            '      <Material Ref="Home2_Structure" />', "      <RayTracing>Enabled</RayTracing>", "    </PartModel>", "  </Components>", "</SubPart>"]
+            '      <Material Ref="Home2_Structure" />', "      <RayTracing>Enabled</RayTracing>", "    </PartModel>",
+            f'    <PartModel Key="{sub}_Label">', f'      <Mesh Ref="Home2_CabinLabel{number}{letter}" />',
+            '      <Material Ref="Home2_Labels" />', "    </PartModel>", "  </Components>", "</SubPart>"]
+
+
+def sleds_xml(d):
+    """A part for each sled's name: the one body and that name's plates. The name is the part, so the game saves it."""
+    lines = []
+    for name in sled_names(d):
+        sub = f"Home2_Subpart_SledLabel{name}"
+        lines += [f'<SubPart Id="{sub}">', "  <Components>", f'    <PartModel Key="{sub}_Model">', f'      <Mesh Ref="Home2_SledLabel{name}" />',
+                  '      <Material Ref="Home2_Labels" />', "    </PartModel>", "  </Components>", "</SubPart>"]
+    for name in sled_names(d):
+        lines += [f'<Part Id="{d["sleds"]["partId"]}{name}" DisplayName="HOME2 Docking Sled {name}" CrashTolerance="1e12">',
+                  "  <EditorTags>", '    <EditorTag Ref="HOME2" />', "  </EditorTags>", "  <SubParts>",
+                  '    <SubPart Key="Sled" Ref="Home2_Subpart_Sled"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>',
+                  f'    <SubPart Key="Label" Ref="Home2_Subpart_SledLabel{name}"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>',
+                  "  </SubParts>", "  <Connectors>",
+                  '    <Connector Key="Bed"><Transform><Position X="-0.3" Y="0" Z="0" /><Rotation X="0" Y="0" Z="3.141592654" /></Transform></Connector>',
+                  '    <Connector Key="Port"><Transform><Position X="0.3" Y="0" Z="0" /></Transform></Connector>',
+                  "  </Connectors>", "  <InertMasses>",
+                  '    <CustomMass><LocationAsmb X="0" Y="0" Z="0" /><Mass Kg="8000" /><MassSpecificInertia Ixx="11.33" Iyy="3.03" Izz="8.36" /></CustomMass>',
+                  "  </InertMasses>", "</Part>"]
+    return lines
 
 
 def mass_xml(d):
@@ -352,15 +459,16 @@ def fill_xml(text, d):
     """Replaces what stands between <!-- gen:NAME --> and <!-- /gen:NAME -->."""
     blocks = {sub: collider_xml(sub, shapes) for sub, shapes in colliders(d).items()}
     blocks["Mass"] = mass_xml(d)
-    blocks["Connectors"] = [
-        "<!-- Index 0: the fixed port of end B, facing out along +X. -->",
-        f'<Connector Key="PortB"><Transform><Position X="{num(d["portMountX"])}" Y="0" Z="0" /></Transform></Connector>',
-        "<!-- Where the docking sleds lock into end A, facing out along -X. On the turntable one for each spoke. -->"]
-    for place in d["sleds"]["places"]:
-        spokes = [d["spokePhaseDeg"] + 360 * i / d["spokeCount"] for i in range(d["spokeCount"])] if place["radiusM"] == 0 else [None]
-        blocks["Connectors"] += [sled_connector(d, place, angle) for angle in spokes]
+    blocks["Connectors"] = []
+    for end, side in ENDS:
+        blocks["Connectors"].append(f"<!-- Where the docking sleds lock into end {end}, facing out along {'+-'[side < 0]}X. On the turntable one for each spoke."
+                                    + (" -->" if end == "A" else " End A's turned: the angles in the names are end A's. -->"))
+        for place in d["sleds"]["places"]:
+            spokes = [d["spokePhaseDeg"] + 360 * i / d["spokeCount"] for i in range(d["spokeCount"])] if place["radiusM"] == 0 else [None]
+            blocks["Connectors"] += [sled_connector(d, place, end, angle) for angle in spokes]
     blocks["Moving"] = moving_xml(d)
-    blocks["Cabins"] = [line for i in range(1, 2 * d["spokeCount"] + 1) for line in cabin_xml(f"Home2_Cabin{i}", f"Home2_Subpart_Cabin{i}")]
+    blocks["Cabins"] = [line for end, _ in ENDS for i in range(1, 2 * d["spokeCount"] + 1) for line in cabin_xml(i, end)]
+    blocks["Sleds"] = sleds_xml(d)
     blocks["HubLadder"] = hub_ladder_xml(d)
     blocks["Safety"] = [line for i in range(d["safetySlices"]) for line in safety_xml(f"Home2_SafetyLights{i:02d}", f"Home2_Subpart_SafetyLights{i:02d}")]
     for name, lines in blocks.items():
@@ -387,19 +495,27 @@ def port_xml(d, first_id, x, facing):
     return "\n".join(lines + ["    </PartRef>"])
 
 
-def sled_connector(d, place, hub_angle=None):
-    """Where a sled locks into the end: turned to face out and round the axis (the game turns about X first, so the other way). SledPlace.ConnectorAt in src/Math/SledTrack.cs has the names."""
+def sled_connector(d, place, end="A", hub_angle=None):
+    """Where a sled locks into the end: turned to face out and round the axis (the game turns about X first, so the other way). End B's
+    is end A's turned, which comes to one turn about X. SledPlace.ConnectorAt in src/Math/SledTrack.cs has the names."""
     angle = place["angleDeg"] if hub_angle is None else hub_angle
-    turn, key = math.radians(angle), place["connector"] + ("" if hub_angle is None else str(round(angle)))
-    return (f'<Connector Key="{key}"><Transform><Position X="{num(-d["spokeOuterX"])}" Y="{num(place["radiusM"] * math.cos(turn))}" '
-            f'Z="{num(place["radiusM"] * math.sin(turn))}" /><Rotation X="{num(-turn, 9)}" Y="0" Z="3.141592654" /></Transform></Connector>')
+    about, letter = math.radians(angle), "" if end == "A" else end
+    key = place["connector"] + letter if hub_angle is None else place["connector"] + letter + str(round(angle))
+    at = (-d["spokeOuterX"], place["radiusM"] * math.cos(about), place["radiusM"] * math.sin(about))
+    faces = (-about, 0.0, math.pi)
+    if end != "A":
+        at, faces = turn(d, at), (math.radians(2 * d["spokePhaseDeg"] + 180) - about, 0.0, 0.0)
+        wanted, got = mul(turn_matrix(d), game_matrix((-about, 0.0, math.pi))), game_matrix(faces)
+        assert all(abs(wanted[i][j] - got[i][j]) < 1e-9 for i in range(3) for j in range(3))
+    return (f'<Connector Key="{key}"><Transform><Position X="{num(at[0])}" Y="{num(at[1])}" Z="{num(at[2])}" />'
+            f'<Rotation X="{num(faces[0], 9)}" Y="{num(faces[1], 9)}" Z="{num(faces[2], 9)}" /></Transform></Connector>')
 
 
-def sled_design_xml(d):
-    """The sled with a stock docking port on top."""
+def sled_design_xml(d, name):
+    """The sled of one name with a stock docking port on top."""
     return f"""<?xml version="1.0" encoding="utf-8"?>
-<VehicleSaveData Id="{d['sleds']['designId']}" ActiveSequence="0">
-  <RootPartRef InstanceOf="{d['sleds']['partId']}" LocalInstanceId="1" Stage="0">
+<VehicleSaveData Id="{d['sleds']['designId']}-{name.lower()}" ActiveSequence="0">
+  <RootPartRef InstanceOf="{d['sleds']['partId']}{name}" LocalInstanceId="1" Stage="0">
     <Transform>
       <Position X="0" Y="0" Z="0" />
       <Rotation X="0" Y="0" Z="0" />
@@ -407,6 +523,7 @@ def sled_design_xml(d):
     </Transform>
     <PartConnectorRef Index="1" ConnectedLocalInstanceId="{PORT}" />
     <SubPartRef InstanceOf="Home2_Subpart_Sled" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_SledLabel{name}" LocalInstanceId="3" Stage="0" />
 {port_xml(d, PORT, 0.3, 1)}
   </RootPartRef>
 </VehicleSaveData>
@@ -415,8 +532,7 @@ def sled_design_xml(d):
 
 def design_xml(d):
     subs = "\n".join(f'    <SubPartRef InstanceOf="Home2_Subpart_{s}" LocalInstanceId="{i}" Stage="0" />'
-                     for i, s in enumerate(["Shell", "EndA", "EndB", "Spine", "Tubes", "EndLamps"] + [name for name, _, _ in moving(d)] + [name for name, _ in shown(d)]
-                                       + ["HubLadder" for _ in hub_ladders(d)], 2))
+                     for i, s in enumerate(subpart_order(d), 2))
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <VehicleSaveData Id="{d['designId']}" ActiveSequence="0">
   <RootPartRef InstanceOf="{d['partId']}" LocalInstanceId="1" Stage="0">
@@ -425,9 +541,7 @@ def design_xml(d):
       <Rotation X="0" Y="0" Z="0" />
       <Scale X="1" Y="1" Z="1" />
     </Transform>
-    <PartConnectorRef Index="0" ConnectedLocalInstanceId="{PORT}" />
 {subs}
-{port_xml(d, PORT, d['portMountX'], 1)}
   </RootPartRef>
 </VehicleSaveData>
 """
@@ -436,7 +550,8 @@ def design_xml(d):
 # ---- mesh -----------------------------------------------------------------------------------------------------------
 
 MESHES = ("Home2_Shell", "Home2_Floor", "Home2_Farm", "Home2_EndA", "Home2_EndB", "Home2_Spine", "Home2_Tubes",
-          "Home2_Turntable", *(f"Home2_Cabin{i}" for i in range(1, 9)), "Home2_Ladder", "Home2_HubLadder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
+          "Home2_Turntable", "Home2_CabinOdd", "Home2_CabinEven", *(f"Home2_CabinLabel{i}{e}" for e in "AB" for i in range(1, 9)),
+          *(f"Home2_SledLabel{i}{e}" for e in "AB" for i in range(1, 5)), "Home2_EndA_Letters", "Home2_EndB_Letters", "Home2_Ladder", "Home2_HubLadder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
           "Home2_WeightEnd", "Home2_WeightWall", "Home2_LampEnd", "Home2_EndLamps", *(f"Home2_SafetyLights{i:02d}" for i in range(24)),
           "Home2_Shell_VM", "Home2_EndA_VM", "Home2_EndB_VM", "Home2_Spine_VM", "Home2_Tubes_VM")
 
@@ -463,7 +578,7 @@ def with_length(d, length):
         more = math.floor(grow / row[key]) * row[key] if grow > 0 else -math.ceil(-grow / row[key]) * row[key]
         return dict(row, firstM=row["firstM"] - more, lastM=row["lastM"] + more) if "firstM" in row else row
     lights = dict(d["roadLights"], rows=[longer(row) for row in d["roadLights"]["rows"]])
-    d = dict(d, lengthM=length, spokeOuterX=d["spokeOuterX"] + grow, spokeInnerX=d["spokeInnerX"] + grow, portMountX=d["portMountX"] + grow,
+    d = dict(d, lengthM=length, spokeOuterX=d["spokeOuterX"] + grow, spokeInnerX=d["spokeInnerX"] + grow,
              elevators=dict(d["elevators"], innerX=d["elevators"]["innerX"] + grow),
              counterweights=dict(system, cover=cover, rods=rods), roadLights=lights, tubeLights=longer(d["tubeLights"]))
     d = settled(d)
@@ -488,7 +603,8 @@ def dims_text(d):
 # ---- commands -------------------------------------------------------------------------------------------------------
 
 def outputs(d):
-    return {XML: fill_xml(XML.read_text(encoding="utf-8"), d).encode(), DESIGN: design_xml(d).encode(), SLED: sled_design_xml(d).encode()}
+    sleds = {VEHICLES / f"{d['sleds']['designId']}-{name.lower()}" / "vehicle.xml": sled_design_xml(d, name).encode() for name in sled_names(d)}
+    return {XML: fill_xml(XML.read_text(encoding="utf-8"), d).encode(), DESIGN: design_xml(d).encode(), **sleds}
 
 
 def check(d):
@@ -501,8 +617,12 @@ def check(d):
     sets = colliders(d)
     rods = d["counterweights"]["rods"]
     ends, walls = sum(rod["along"] == "radius" for rod in rods), sum(rod["along"] == "axis" for rod in rods)
-    # Floor; at each end lip, spokes, a beam over each of them and the hub (at end A in two discs, with ramps); the spine and its cables; a roof and two ramps for each tube along the wall.
-    expect(sum(map(len, sets.values())) == d["floorFacets"] + 2 * (d["lipFacets"] + 2 * d["spokeCount"] + 1) + 1 + d["spokeCount"] + 1 + ends + 3 * walls, "number of colliders")
+    # Floor; at each end lip, spokes, a beam over each of them and the hub (two discs and a ramp in each quarter) and the letter's board on each spoke; the spine and its cables; a roof and two ramps for each tube along the wall.
+    expect(sum(map(len, sets.values())) == d["floorFacets"] + 2 * (d["lipFacets"] + 4 * d["spokeCount"] + 2) + 1 + ends + 3 * walls, "number of colliders")
+    # End B is end A turned: spokes land on spokes, the turn done twice is nothing, and every sled's place of end B is end A's turned.
+    phase, quarter = d["spokePhaseDeg"], 360 / d["spokeCount"]
+    expect(all(abs(v - w) < 1e-9 for v, w in zip(turn(d, turn(d, (1.0, 2.0, 3.0))), (1.0, 2.0, 3.0))), "the turn twice is no turn")
+    expect(all(abs(math.remainder((2 * phase - (phase + quarter * i)) - phase, quarter)) < 1e-9 for i in range(d["spokeCount"])), "the turn takes spokes to spokes")
     keys = [s["key"] for shapes in sets.values() for s in shapes]
     expect(len(set(keys)) == len(keys), "collider keys are unique")
     # From the written XML, not from the numbers above: the inner face's centre is the box centre moved by minus half its
@@ -514,13 +634,19 @@ def check(d):
              **{"Lip" + end: (d["floorRadiusM"] - d["lipHeightM"], d["lipFacets"], 0.0) for end, _ in ENDS},
              **{"Spoke" + end: (spoke_from(d, end), d["spokeCount"], d["spokePhaseDeg"]) for end, _ in ENDS},
              **{"Beam" + end: (d["endBeams"]["radiusM"] - d["endBeams"]["sizeM"] / 2, d["spokeCount"], d["spokePhaseDeg"]) for end, _ in ENDS}}
+    places = dict(re.findall(r'<Connector Key="((?:Hub|Sled)\w+)"><Transform><Position ([^/]+) />', text))
+    xyz = {key: tuple(float(v) for v in re.findall(r'"([^"]+)"', value)) for key, value in places.items()}
+    for key in [k for k in xyz if "B" not in k]:
+        other = re.sub(r"^(Hub)|$", lambda m: (m.group(1) or "") + "B", key, count=1)
+        expect(other in xyz and all(abs(v - w) < 1e-5 for v, w in zip(turn(d, xyz[key]), xyz.get(other, ()))), f"connector {other} is {key} turned")
+    expect(len(xyz) == 2 * (d["spokeCount"] + len(d["sleds"]["places"]) - 1), "connectors of both ends")
     seen = dict.fromkeys(faces, 0)
-    for name, index, x, y, z, turn, lx, ly, lz in box.findall(text):
+    for name, index, x, y, z, about, lx, ly, lz in box.findall(text):
         radius, count, phase = faces[name]
         seen[name] += 1
         angle = math.radians(phase) + 2 * math.pi * int(index) / count
-        fy = float(y) - float(ly) / 2 * math.cos(float(turn))
-        fz = float(z) - float(ly) / 2 * math.sin(float(turn))
+        fy = float(y) - float(ly) / 2 * math.cos(float(about))
+        fz = float(z) - float(ly) / 2 * math.sin(float(about))
         expect(abs(math.hypot(fy, fz) - radius) < 1e-4, f"{name}_{index}: inner face at {math.hypot(fy, fz)}, not {radius}")
         off = math.remainder(math.atan2(fz, fy) - angle, 2 * math.pi)
         expect(abs(off) < 1e-6, f"{name}_{index}: inner face {off} rad off its angle")
