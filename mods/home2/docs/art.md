@@ -42,8 +42,7 @@ End A is at X -350, end B at X +350; both have a hub and four spokes from |X| 33
   has the shape, from which both the mesh and its `Grabs` are made. A sub-part of its own that never moves.
 * **Pillars**: at both ends a beam of 3 m stands 12 m out from the rim over each spoke, with a lamp on either side (`endBeams`). Round each lamp is a
   shade (`shade`): a light-tight hood and a plate whose opening is the outline of the spoke and the hub as seen from the lens, which [cuts the light](lights.md#pillars-at-the-ends).
-* **Letters**: on each spoke's outer face a board of 36 m, 172 to 208 m from the axis and beyond the last sled, since the flat of a spoke is only 9 m wide (`endLetters`); its letter stands with its foot to the axis. The same letter,
-  narrow, on the spokes' inner faces to be read from the floor, and three to an end on the hull, 68 x 81 m, over the middle of the land strips. Their tops point along +X.
+* **Letters**: three to an end on the hull, 68 x 81 m, over the middle of the land strips. Their tops point along +X.
 * **The spine** is a tube of 6 m radius from hub to hub. Thirteen stations, rings 2 m wide and 1 m high every 50 m, each carry two
   posts on opposite sides for the searchlights' heads, every other station turned by 90 degrees (as `SpotlightHeads.Places`). The
   cables of the end weights, dark steel rope 1 m thick, run from the spine to the roofs of the tubes beside each spoke.
@@ -51,7 +50,7 @@ End A is at X -350, end B at X +350; both have a hub and four spokes from |X| 33
   on both sides, so that kittens and rovers get over them; the tubes end at the spokes. The end weights are drums on the cables.
 * Windows in the tubes are framed openings with nothing in them: the game's glass is always three quarters dark. The colliders behind them are
   solid. The game's glow maps have one channel, white, so the lamps' amber is paint with a weak glow over it. A glowing belt round each weight on a cable shows where it is; on a tube the row of red lamps does.
-* 297 colliders, all boxes and cylinders: 144 floor boxes; at each end 48 for the lip, 4 for the spokes, 4 for the pillars, 4 for the letters' boards, 4 for the ramps and two cylinders for the hub and its deck; a cylinder for the spine and 8 for the cables; 12 boxes for the tubes.
+* 289 colliders, all boxes and cylinders: 144 floor boxes; at each end 48 for the lip, 4 for the spokes, 4 for the pillars, 4 for the ramps and two cylinders for the hub and its deck; a cylinder for the spine and 8 for the cables; 12 boxes for the tubes.
   What stands out of them is small: rails 4 cm, clamps and guides a hand, the stations' posts.
 * The game draws one material per mesh, so the shell is three meshes: outside hull, and the floor inside as `Home2_Floor` (land,
   roads and aprons) and `Home2_Farm` (farmland).

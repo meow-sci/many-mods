@@ -357,10 +357,6 @@
           <Box Key="LiftRamp1"><LocationAsmb X="-339.817492" Y="-14.068878" Z="8.12267" /><Collider2Asmb X="2.719059956" Y="0.31905013" Z="0.609134648" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
           <Box Key="LiftRamp2"><LocationAsmb X="-339.817492" Y="-8.12267" Z="-14.068878" /><Collider2Asmb X="-2.208755862" Y="-0.574342991" Z="0.382898717" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
           <Box Key="LiftRamp3"><LocationAsmb X="-339.817492" Y="14.068878" Z="-8.12267" /><Collider2Asmb X="-0.422532698" Y="-0.31905013" Z="-0.609134648" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
-          <Box Key="Letter0"><LocationAsmb X="-345.2" Y="183.525907" Z="49.175619" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
-          <Box Key="Letter1"><LocationAsmb X="-345.2" Y="-49.175619" Z="183.525907" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
-          <Box Key="Letter2"><LocationAsmb X="-345.2" Y="-183.525907" Z="-49.175619" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
-          <Box Key="Letter3"><LocationAsmb X="-345.2" Y="49.175619" Z="-183.525907" /><Collider2Asmb X="4.974188368" Y="0" Z="0" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
           <Box Key="BeamA_0"><LocationAsmb X="-356" Y="217.816274" Z="58.363695" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
           <Box Key="BeamA_1"><LocationAsmb X="-356" Y="-58.363695" Z="217.816274" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
           <Box Key="BeamA_2"><LocationAsmb X="-356" Y="-217.816274" Z="-58.363695" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
@@ -447,10 +443,6 @@
           <Box Key="LiftRampB1"><LocationAsmb X="339.817492" Y="-8.12267" Z="-14.068878" /><Collider2Asmb X="-0.932836792" Y="-0.574342991" Z="2.758693937" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
           <Box Key="LiftRampB2"><LocationAsmb X="339.817492" Y="-14.068878" Z="8.12267" /><Collider2Asmb X="0.422532698" Y="0.31905013" Z="2.532458005" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
           <Box Key="LiftRampB3"><LocationAsmb X="339.817492" Y="8.12267" Z="14.068878" /><Collider2Asmb X="2.208755862" Y="0.574342991" Z="-2.758693937" /><LengthX M="4" /><LengthY M="11.556924" /><LengthZ M="5" /></Box>
-          <Box Key="LetterB0"><LocationAsmb X="345.2" Y="183.525907" Z="49.175619" /><Collider2Asmb X="2.879793266" Y="0" Z="3.141592654" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
-          <Box Key="LetterB1"><LocationAsmb X="345.2" Y="49.175619" Z="-183.525907" /><Collider2Asmb X="-1.832595715" Y="0" Z="3.141592654" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
-          <Box Key="LetterB2"><LocationAsmb X="345.2" Y="-183.525907" Z="-49.175619" /><Collider2Asmb X="-0.261799388" Y="0" Z="3.141592654" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
-          <Box Key="LetterB3"><LocationAsmb X="345.2" Y="-49.175619" Z="183.525907" /><Collider2Asmb X="1.308996939" Y="0" Z="3.141592654" /><LengthX M="0.4" /><LengthY M="36" /><LengthZ M="36" /></Box>
           <Box Key="BeamB_0"><LocationAsmb X="356" Y="217.816274" Z="58.363695" /><Collider2Asmb X="0.261799388" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
           <Box Key="BeamB_1"><LocationAsmb X="356" Y="-58.363695" Z="217.816274" /><Collider2Asmb X="1.832595715" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>
           <Box Key="BeamB_2"><LocationAsmb X="356" Y="-217.816274" Z="-58.363695" /><Collider2Asmb X="3.403392041" Y="0" Z="0" /><LengthX M="12" /><LengthY M="3" /><LengthZ M="3" /></Box>

@@ -51,11 +51,6 @@ VIEWS = {
     'sled': ('Sled 2A on spoke 2', by_spoke(88, -9, -DECK - 8, 1), by_spoke(74.667, 0, -DECK - .3, 1), OUT_A, 60, FROM_A, 3.2),
     'sled-name': ('Sled 1A on the turntable, from above', by_spoke(-3, -1.5, -DECK - 13), by_spoke(0, 0, -DECK), by_spoke(1, 0, 0), 62, FROM_A, 3.2),
     'sled-side': ('Sled 2A from its side, 9 m away', by_spoke(76, -9.5, -DECK - 1.6, 1), by_spoke(74.667, -3, -DECK - .3, 1), OUT_A, 45, FROM_A, 3.2),
-    'letter-a': ('The letter\'s board on a spoke of end A, 85 m away', by_spoke(170, -30, -DECK - 80), by_spoke(190, 0, -DECK), by_spoke(1, 0, 0), 50, FROM_A, 3.2),
-    'letters-inside': ('From the floor at end A: the letters on the spokes\' inner faces', rim(F - 1.7, SPOKE + 187, -215), rim(105, SPOKE + 180, -INNER),
-                       -rim(1, SPOKE + 180, 0), 75, Vector((.25, .2, 1)), 3.0),
-    'letters-inside-far': ('From the middle of the floor towards end A', rim(F - 1.7, SPOKE + 180, 0), rim(60, SPOKE + 180, -INNER),
-                           -rim(1, SPOKE + 180, 0), 50, Vector((.25, .2, 1)), 3.0),
     'front-a': ('End A from a ship 900 m in front', rim(40, 40, -END - 900), Vector((0, 0, -END)), rim(1, 90, 0), 32, FROM_A, 3.2),
     'side': ('The drum from the side, 2.2 km away', rim(2400, 30, 0), Vector((0, 0, 0)), AXIS_UP, 32, rim(.8, 10, .3), 3.2),
     'hull-letter': ('The letter on the hull at end B, 300 m away', rim(520, 22, END - 110), rim(F, 30, END - 40), AXIS_UP, 40, rim(.8, 10, .3), 3.2),
@@ -115,8 +110,8 @@ VIEWS = {
 TURN = Matrix.Rotation(math.radians(2 * SPOKE), 4, 'Z') @ Matrix.Rotation(math.pi, 4, 'X')
 for _name, _label in (('hub-a', 'Hub of end B: turntable, sleds, cabin slots'), ('turntable', 'End B: turntable and sled 1B'), ('sled-name', 'Sled 1B on the turntable, from above'),
                       ('sled', 'Sled 2B on spoke 2 of end B'), ('cabin-number', 'Cabin 2B from outside: its name, 11 m away'), ('cabin-number-in', 'Into cabin 2B: its name inside'),
-                      ('cabin-floor', 'Cabin 1B on the floor beside a spoke'), ('letter-a', 'The letter\'s board on a spoke of end B, 85 m away'),
-                      ('letters-inside', 'From the floor at end B: the letters on the spokes\' inner faces'), ('front-a', 'End B from a ship 900 m in front'),
+                      ('cabin-floor', 'Cabin 1B on the floor beside a spoke'),
+                      ('front-a', 'End B from a ship 900 m in front'),
                       ('track', 'Along a spoke of end B')):
     _, _place, _target, _up, _fov, _sun, _strength = VIEWS[_name]
     VIEWS[_name.replace('-a', '') + '-b'] = (_label, TURN @ _place, TURN @ _target, TURN.to_3x3() @ _up, _fov, TURN.to_3x3() @ _sun, _strength)

@@ -85,7 +85,7 @@ def colliders(d):
                  (d["lipThicknessM"], d["lipHeightM"], LIP_BOX_WIDTH))
             + ring("Spoke" + end, d["spokeCount"], d["spokePhaseDeg"], 1, side * slab, (r + spoke_from(d, end)) / 2,
                    (slab_len, r - spoke_from(d, end), d["spokeWidthM"]))
-            + (docking_hub(d) + letter_boards(d) if end == "A" else [turned(d, s, "B") for s in docking_hub(d) + letter_boards(d)])
+            + (docking_hub(d) if end == "A" else [turned(d, s, "B") for s in docking_hub(d)])
             + ring("Beam" + end, d["spokeCount"], d["spokePhaseDeg"], 1, side * (length + d["endBeams"]["reachM"]) / 2, d["endBeams"]["radiusM"],
                    (d["endBeams"]["reachM"], d["endBeams"]["sizeM"], d["endBeams"]["sizeM"])))
     sets["Spine"] = [{"key": "Spine", "kind": "Cylinder", "angle": 0.0, "turn": (0, 0, math.pi / 2), "centre": (0.0, 0.0, 0.0),
@@ -155,17 +155,6 @@ def docking_hub(d):
         a = math.radians(d["spokePhaseDeg"] + 360 * (i + 0.5) / d["spokeCount"])
         out.append({"key": f"LiftRamp{i}", "kind": "Box", "angle": a, "turn": tilted(-tilt, a), "centre": (x, r * math.cos(a), r * math.sin(a)),
                     "size": (RAMP_BOX_DEPTH, math.hypot(rise, run), lift["rampWidthM"])})
-    return out
-
-
-def letter_boards(d):
-    """The board with the end's letter on each spoke's outer face, beyond the sleds' track."""
-    board, out = d["endLetters"], []
-    for i in range(d["spokeCount"]):
-        a = math.radians(d["spokePhaseDeg"] + 360 * i / d["spokeCount"])
-        out.append({"key": f"Letter{i}", "kind": "Box", "angle": a, "turn": (a, 0, 0),
-                    "centre": (-d["spokeOuterX"] - board["thickM"] / 2, board["radiusM"] * math.cos(a), board["radiusM"] * math.sin(a)),
-                    "size": (board["thickM"], board["sizeM"], board["sizeM"])})
     return out
 
 
@@ -617,8 +606,8 @@ def check(d):
     sets = colliders(d)
     rods = d["counterweights"]["rods"]
     ends, walls = sum(rod["along"] == "radius" for rod in rods), sum(rod["along"] == "axis" for rod in rods)
-    # Floor; at each end lip, spokes, a beam over each of them and the hub (two discs and a ramp in each quarter) and the letter's board on each spoke; the spine and its cables; a roof and two ramps for each tube along the wall.
-    expect(sum(map(len, sets.values())) == d["floorFacets"] + 2 * (d["lipFacets"] + 4 * d["spokeCount"] + 2) + 1 + ends + 3 * walls, "number of colliders")
+    # Floor; at each end lip, spokes, a beam over each of them and the hub (two discs and a ramp in each quarter); the spine and its cables; a roof and two ramps for each tube along the wall.
+    expect(sum(map(len, sets.values())) == d["floorFacets"] + 2 * (d["lipFacets"] + 3 * d["spokeCount"] + 2) + 1 + ends + 3 * walls, "number of colliders")
     # End B is end A turned: spokes land on spokes, the turn done twice is nothing, and every sled's place of end B is end A's turned.
     phase, quarter = d["spokePhaseDeg"], 360 / d["spokeCount"]
     expect(all(abs(v - w) < 1e-9 for v, w in zip(turn(d, turn(d, (1.0, 2.0, 3.0))), (1.0, 2.0, 3.0))), "the turn twice is no turn")

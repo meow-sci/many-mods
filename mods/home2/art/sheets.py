@@ -53,8 +53,7 @@ def uv(sheet, band, u_m, v_m):
 
 # ---- the names: one small sheet of cells, not tiling ----
 # Each cell is one plate, painted upright (its top at the top of the image) with a gutter inside its border. LABEL_METRES is the size a
-# plate is painted for; the model stretches the ends' letters: 36 m square on the boards, tall and narrow on the spokes' inner faces,
-# larger still on the hull.
+# plate is painted for; the model stretches the ends' letters, to 68 x 81 m on the hull.
 LABELS = 'Labels'
 LABEL_SIZE = 2048
 ENDS = 'AB'

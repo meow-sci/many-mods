@@ -395,32 +395,20 @@ for name in SLED_LABELS:
         faces.add((tuple(np.round(facing).astype(int)), int(np.sign(c[:, 1].mean())) if top else 0))
     expect(ok and faces == {((1, 0, 0), -1), ((1, 0, 0), 1), ((0, 0, 1), 0), ((0, 0, -1), 0)},
            f'{name}: SLED {name[-2:]} on both standing rooms, its top towards +Y, and on both long sides, upright, not mirrored')
-# The ends' letters: on the board on each spoke's outer face, the top away from the axis; on each spoke's inner face, the top to the
-# axis; on the hull over each strip of land, the top towards +X at both ends. Each end shows its own letter, never mirrored.
-board = D['endLetters']
-for name, sign in zip(LETTERS, (-1, 1)):
-    ok, kinds = True, {'board': set(), 'inner': set(), 'hull': set()}
+# The ends' letters: on the hull over each strip of land, the top towards +X at both ends. Each end shows its own letter, never mirrored.
+for name in LETTERS:
+    ok, hull = True, set()
     for plate in plates(name):
-        c, cell, _, up, facing, size = plate
+        c, cell, _, _, facing, _ = plate
         middle = c.mean(0)
         r, a = math.hypot(middle[1], middle[2]), math.degrees(math.atan2(middle[2], middle[1])) % 360
-        out = np.array([0, middle[1], middle[2]]) / r
-        ok &= cell == name[9]
-        if r > FLOOR + 1:                                               # on the hull: the letter itself; the board's rim is a piece of dark plate
-            if facing @ out > .99:
-                ok &= reads(plate, (1, 0, 0)) and r > OUTER
-                kinds['hull'].add(round(a / 2.5))
-        elif facing[0] * sign > 0:
-            ok &= reads(plate, out) and abs(abs(middle[0]) - OUT_X - board['thickM']) < 1e-3 and abs(size[0] - board['sizeM']) < .05 and abs(size[1] - board['sizeM']) < .05
-            kinds['board'].add(round((a - D['spokePhaseDeg']) / 90) % 4)
-        else:
-            ok &= reads(plate, -out) and abs(abs(middle[0]) - IN_X + .02) < 1e-3 and abs(size[0] - board['innerSizeM'][0]) < .05 and abs(size[1] - board['innerSizeM'][1]) < .05
-            kinds['inner'].add(round((a - D['spokePhaseDeg']) / 90) % 4)
+        ok &= cell == name[9] and r > FLOOR + 1
+        if facing @ (np.array([0, middle[1], middle[2]]) / r) > .99:      # the letter itself; the rim is a piece of dark plate
+            ok &= reads(plate, (1, 0, 0)) and r > OUTER
+            hull.add(round(a / 2.5))
     land = {round((60 * strip + 30 + 2.5 * i) / 2.5) for strip in (0, 2, 4) for i in range(-3, 4)}
-    expect(ok and kinds['board'] == kinds['inner'] == {0, 1, 2, 3} and kinds['hull'] == land,
-           f'{name}: the letter {name[9]} on the board of each spoke\'s outer face (top away from the axis), on each spoke\'s inner face (top to the axis) '
-           f'and three times on the hull over the land (top towards +X), never mirrored')
-# End B is end A turned, vertex for vertex; so are its letters on the spokes.
+    expect(ok and hull == land, f'{name}: the letter {name[9]} three times on the hull over the land (top towards +X), never mirrored')
+# End B is end A turned, vertex for vertex.
 (pa, na, _, ta), (pb, nb, _, tb) = visual['Home2_EndA'], visual['Home2_EndB']
 def apart(a, b):
     """The farthest that a point of a is from the nearest point of b."""

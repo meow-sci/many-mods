@@ -90,16 +90,6 @@
     "shadeM": 3.0,
     "shadeHalfM": 0.66
   },
-  "endLetters": {
-    "radiusM": 190.0,
-    "sizeM": 36.0,
-    "thickM": 0.4,
-    "innerRadiusM": 150.0,
-    "innerSizeM": [
-      8.6,
-      26.0
-    ]
-  },
   "litRoadLights": 128,
   "elevators": {
     "speedMps": 3.0,

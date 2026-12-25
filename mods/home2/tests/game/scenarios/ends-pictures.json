@@ -1,6 +1,6 @@
 {
   "name": "ends-pictures",
-  "description": "Pictures of both ends' letters, from in front, from the side and near, and of a sled's and an elevator's name at each.",
+  "description": "Pictures of both ends from in front, of the letters on the hull from the side, and of a sled's and an elevator's name at each end.",
   "steps": [
     {
       "call": "time.set",
@@ -127,36 +127,6 @@
     },
     {
       "shot": "side",
-      "warmFrames": 8
-    },
-    {
-      "call": "camera.orbit",
-      "params": {
-        "target": "${launch.id}",
-        "frame": "Chase",
-        "azimuth": 10,
-        "elevation": 4,
-        "distance": 560,
-        "fieldOfView": 28
-      }
-    },
-    {
-      "shot": "board-a",
-      "warmFrames": 8
-    },
-    {
-      "call": "camera.orbit",
-      "params": {
-        "target": "${launch.id}",
-        "frame": "Chase",
-        "azimuth": 170,
-        "elevation": 4,
-        "distance": 560,
-        "fieldOfView": 28
-      }
-    },
-    {
-      "shot": "board-b",
       "warmFrames": 8
     },
     {

@@ -657,26 +657,13 @@ def end(sign):
     cabin_stops(b, -1)
     for angle in SPOKES:
         end_beam(b, None, angle, -1)
-        # The board that carries the end's letter (letters): hazard stripes round its rim, plates on its back beside the spoke.
-        r_axis, t_axis = frame(angle)
-        middle, half, thick = r_axis * BOARD['radiusM'] - AXIS * (OUT_X + BOARD['thickM'] / 2), BOARD['sizeM'] / 2, BOARD['thickM']
-        for axis, other in ((r_axis, t_axis), (t_axis, r_axis)):
-            for way in (-1, 1):
-                b.face([middle + axis * way * half + other * s * half + AXIS * t * thick / 2 for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'hazard',
-                       [(0, 0), (2 * half, 0), (2 * half, thick), (0, thick)], axis * way)
-        strips = [-half + 2 * half * i / 9 for i in range(10)]
-        for s0, s1 in zip(strips, strips[1:]):
-            b.face([middle + AXIS * thick / 2 + r_axis * s + t_axis * q * half for s, q in ((s0, -1), (s0, 1), (s1, 1), (s1, -1))], 'plate',
-                   [(0, 0), (2 * half, 0), (2 * half, s1 - s0), (0, s1 - s0)], AXIS)
     return b.turned() if sign > 0 else b
 
 
 # ---- the names (the Labels sheet) ----
 
-BOARD = D['endLetters']                              # an end's letter: on a square board on each spoke's outer face, and on its inner face
 HULL_LETTERS = [math.radians(60 * strip + 30) for strip in (0, 2, 4)]     # on the hull: the middle of each strip of land
 HULL_LETTER_X, HULL_LETTER_FACETS = (HALF - 100.6, HALF - 19.4), 7       # from the first rib to the fifth, on which it stands; its width
-assert RAIL_END + BOARD['sizeM'] / 2 < BOARD['radiusM'] < FLOOR - 3 - BOARD['sizeM'] / 2 and BOARD['innerSizeM'][0] / 2 <= SPOKE_HALF - ROUNDING
 
 
 def plate(b, name, centre, normal, up, size, lift=.012):
@@ -687,17 +674,9 @@ def plate(b, name, centre, normal, up, size, lift=.012):
 
 
 def letters(sign):
-    """An end's letter. On the board on each spoke's outer face beyond the sleds' track, its top away from the axis like the figures of a
-    dial: the spoke that is uppermost reads upright from a ship in front of the end. On each spoke's inner face, tall and narrow, its top
-    to the axis: upright for who stands on the floor and looks at the end. Both are end A's turned. And three large ones on the outside
-    of the hull over the land, for a ship beside the drum: their tops towards +X at both ends, standing on five ribs."""
+    """An end's letter: three large ones on the outside of the hull over the land, for a ship beside the drum: their tops towards +X at both
+    ends, standing on five ribs."""
     b, name = Builder(sheets.LABELS), sheets.ENDS[sign > 0]
-    for angle in SPOKES:
-        r_axis, _ = frame(angle)
-        plate(b, name, r_axis * BOARD['radiusM'] - AXIS * (OUT_X + BOARD['thickM']), -AXIS, r_axis, (BOARD['sizeM'], BOARD['sizeM']), 0)
-        plate(b, name, r_axis * BOARD['innerRadiusM'] - AXIS * IN_X, AXIS, -r_axis, BOARD['innerSizeM'], .02)
-    if sign > 0:
-        b.turned()
     x0, x1 = sorted(sign * x for x in HULL_LETTER_X)
     dark = [sheets.label_uv(name, *q) for q in ((.012, .3), (.03, .3), (.03, .7), (.012, .7))]    # the board's rim: a piece of the dark plate
     for angle in HULL_LETTERS:
