@@ -55,7 +55,7 @@ internal static class KittenPatches
     /// <param name="Boots">What its boots do to it, m/s^2: nothing on the drum's floor.</param>
     private readonly record struct Seen(double3 Up, double3 Slip, doubleQuat Body2Phys, double3 Turning, double Gravity, bool Stands, double3 Boots);
 
-    /// <summary>False for a kitten that is not low over a drum's floor or deck, or on a ladder.</summary>
+    /// <summary>False for a kitten that is not in an elevator or low over a drum's floor or deck, or on a ladder.</summary>
     private static bool TrySee(VehicleUpdateState kitten, ConstraintSim? sim, out Seen seen)
     {
         seen = default;
@@ -70,6 +70,17 @@ internal static class KittenPatches
         Vec3 inDrum = (inBody - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
         double radius = DrumFrame.ToCylindrical(inDrum).Radius;
         double height = dims.FloorRadiusM - radius;
+        if (ElevatorControl.TryStandIn(info, dims, inDrum, park.Now, out CabinGround cabin))
+        {
+            // A cabin has the ground that it is, and no boots: its floor carries, wherever it is on its way.
+            double3 above = cabin.Up.ToDouble3().Transform(info.Drum2Body).Transform(d.Body2Phys);
+            double3 sliding = parked ? double3.Zero : kitten.Kinematic.VelocityPhys - d.VelocityPhys - double3.Cross(d.AngularVelocityPhys, from)
+                - cabin.Speed.ToDouble3().Transform(info.Drum2Body).Transform(d.Body2Phys);
+            bool isDown = cabin.HeightM <= kitten.GetReadOnlyProps().BoundingSphereRadiusBody + FloorStand.ReachM;
+            seen = new Seen(above, sliding, parked ? doubleQuat.Concatenate(entry!.Body2Drum, d.Body2Phys) : kitten.Kinematic.Body2Phys, d.AngularVelocityPhys,
+                DrumFrame.SpinGravity(d.AngularVelocityPhys.Length(), radius), isDown && (parked || double3.Dot(sliding, above) < 1.0 && IsPushed(kitten, sim)), double3.Zero);
+            return true;
+        }
         if (FloorStand.IsOverDeck(dims, inDrum, out double overDeck, out Vec3 deckUp))
         {
             double3 away = deckUp.ToDouble3().Transform(info.Drum2Body).Transform(d.Body2Phys);

@@ -28,6 +28,7 @@ somewhere: what, where, **Spawn**.
 | Elevators | Elevators | For each, by the number on its walls: where it is, who is on board, and **Drum**, **Hub**, **Hold** (again: goes on) and **Stop** |
 | Lights | Day and night | The hour here; the light bar as day and night, always on or off; how many degrees are lit, how long a day lasts, how bright it is, and dawn, noon, dusk or midnight here at once; the [safety lights](lights.md#safety-lights) |
 | | Searchlights | Everything in the drum with a tick for the [searchlight](searchlights.md) that follows it |
+| | Disco | Every searchlight that follows nothing [wanders in changing colours](searchlights.md#disco): how many, how fast, how far to the sides, how long from one colour to the next, and **Shuffle** for another show |
 | Drum | New drum | Body, altitude, spin. Says so when the height is too low for the spin and what it will use instead |
 | | This drum | Spin, floor gravity and speed, wobble. Look at, Control, Delete (press twice) |
 | | Change the spin | At once or over some simulated seconds, up to 7.5 rpm |

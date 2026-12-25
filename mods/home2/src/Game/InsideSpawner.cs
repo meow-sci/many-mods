@@ -64,7 +64,7 @@ internal static class InsideSpawner
 
         PhysicsStates state = created.GetPhysicsStatesMutable();
         double ground = dims.FloorRadiusM - dims.Counterweights.GroundRise(at.X, angle, dims.FloorRadiusM);
-        double radius = at.Radius ?? ground - BodyExtent.Along(in state.Props, (-item.Up).ToDouble3()) - FloorGapM - item.WheelsBelow;
+        double radius = at.Radius ?? (ElevatorControl.FloorAt(info, at.X, angle, Universe.GetElapsedSeconds()) ?? ground) - BodyExtent.Along(in state.Props, (-item.Up).ToDouble3()) - FloorGapM - item.WheelsBelow;
         double along = keepClear ? FreeSpot(bubble, drum, info, created, at.X, radius, angle) : at.X;
         double3 fromHost = (info.CentreBody + DrumFrame.Anchor(along, radius, angle).Position.ToDouble3().Transform(info.Drum2Body))
             .Transform(host.Kinematic.Body2Phys);

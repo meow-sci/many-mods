@@ -150,14 +150,30 @@ internal sealed record SunStrip(int Slices, double SliceDeg, double RadiusM)
 /// <param name="ReachM">Out from the end.</param>
 /// <param name="RadiusM">From the axis to their middle.</param>
 /// <param name="LampOutM">A lamp's place out from the end, and <paramref name="LampAsideM"/> from the beam's middle.</param>
-internal sealed record EndBeams(double ReachM, double SizeM, double RadiusM, double LampOutM, double LampAsideM);
+/// <param name="ShadeM">How far the shade round a lamp stands out along its beam, and <paramref name="ShadeHalfM"/> half its width inside.</param>
+internal sealed record EndBeams(double ReachM, double SizeM, double RadiusM, double LampOutM, double LampAsideM, double ShadeM, double ShadeHalfM);
 
 /// <summary>The elevators at the docking end, one on each side of every spoke.</summary>
 /// <param name="NearM">From the spoke's middle to a cabin's near side, along the floor, and <paramref name="FarM"/> to its far side.</param>
-/// <param name="InnerX">Of a cabin's wall towards the drum's middle, and of the sunk part of the hub: kittens stand on it there.</param>
-/// <param name="DepthM">From there to its wall on the side of the end. The cabin is at the middle of the spoke's side.</param>
-/// <param name="TopRadiusM">Of the cabin's floor when it is at the hub.</param>
+/// <param name="InnerX">Of the sunk part of the hub, which a cabin's wall towards the drum's middle passes with <paramref name="GapM"/> between.</param>
+/// <param name="DepthM">From that wall to the one on the side of the end, outside. The cabin is at the middle of the spoke's side.</param>
+/// <param name="WallM">How thick a cabin's floor, roof and walls are.</param>
+/// <param name="TopRadiusM">Of the cabin's floor when it is at the hub, underneath, and <paramref name="RestRadiusM"/> when it is down in the
+/// drum: just over the highest edge of the floor's facets under it.</param>
+/// <param name="SillM">How far a sloped plate reaches out from the floor at the open side, for kittens to walk up; at its end its top is <paramref name="SillEndM"/> over
+/// the underside of the floor.</param>
 /// <param name="DeckRadiusM">Of the round middle of the hub, which is as high as the spokes; between the spokes ramps lead up to it from
 /// <paramref name="RampFootM"/>.</param>
-internal sealed record ElevatorSystem(double SpeedMps, double NearM, double FarM, double InnerX, double DepthM, double HeightM, double TopRadiusM,
-    double DeckRadiusM, double RampFootM, double RampWidthM);
+/// <param name="LadderRadiusM">Of the ladders at the hub, up the spokes' sides from the sunk part.</param>
+internal sealed record ElevatorSystem(double SpeedMps, double NearM, double FarM, double InnerX, double DepthM, double HeightM, double GapM, double WallM, double SillM, double SillEndM, double SillThickM,
+    double TopRadiusM, double RestRadiusM, double DeckRadiusM, double RampFootM, double RampWidthM, double LadderRadiusM)
+{
+    /// <summary>Of a cabin's wall towards the drum's middle, outside.</summary>
+    public double CabinX => InnerX + GapM;
+
+    /// <summary>From the spoke's middle to a cabin's.</summary>
+    public double MiddleM => (NearM + FarM) / 2.0;
+
+    /// <summary>Across a cabin, from the spoke's side to its open side.</summary>
+    public double WidthM => FarM - NearM;
+}

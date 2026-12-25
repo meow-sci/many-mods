@@ -26,10 +26,11 @@ internal static class Fittings
     private const int MostSafetyGlows = 32;
 
     /// <summary>
-    /// The light of a lamp on the beams at the ends: so much at the hub, in the game's units. It really comes from far behind the lamp, or
-    /// what stands half way to the hub would be burnt out before the hub was lit. Full light to the first angle, none beyond the second.
+    /// The light of a lamp on the beams at the ends: so much at the hub, in the game's units. It is brightest towards the hub and
+    /// fades to the edge of the cone, or the spoke near the lamp would be burnt out before the hub was lit. The range is in ways to the hub.
     /// </summary>
-    private const double EndLight = 0.4, EndBehindM = 150.0, EndEvenDeg = 7.0, EndEdgeDeg = 15.0, EndSeenM = 5000.0;
+    private const double EndLight = 3.5, EndRange = 1.4, EndEdgeDeg = 7.5, EndSeenM = 5000.0;
+    private const float EndNearM = 0.4f;
 
     /// <summary>From a lamp to the light over it, m.</summary>
     private const double OverRoadM = 0.6, OverTubeM = 0.8;
@@ -161,14 +162,18 @@ internal static class Fittings
         DrumDims dims = Mod.Dims!;
         int side = Math.Sign(eye.X);
         if (Math.Abs(eye.X) < dims.SpokeInnerX || eye.Length > EndSeenM) return;
+        // Aimed at the hub. The lamps' shades have an opening in the outline of the spoke and the hub, and the shadows cut the light to it.
         var hub = new Vec3(side * dims.SpokeOuterX, 0, 0);
+        double3 to = hub.ToDouble3().Transform(drum2Ego);
         foreach (Vec3 lamp in EndLamps.Of(dims, side))
         {
-            Vec3 way = hub - lamp;
-            double far = way.Length + EndBehindM;
-            double3 from = (hub - far / way.Length * way).ToDouble3().Transform(drum2Ego), to = hub.ToDouble3().Transform(drum2Ego);
-            Program.LightSystem.CreateLightInstance(Light.CreateSpotLight(from, (to - from).NormalizeOrZero(), (float)(3.0 * far), (float)(EndEdgeDeg * Math.PI / 180.0),
-                (float)(EndEvenDeg * Math.PI / 180.0), EndColour, (float)(EndLight * far * far), ELightFlags.None), view);
+            double far = (hub - lamp).Length;
+            double3 from = lamp.ToDouble3().Transform(drum2Ego);
+            Light light = Light.CreateSpotLight(from, (to - from).NormalizeOrZero(), (float)(EndRange * far), (float)(EndEdgeDeg * Math.PI / 180.0), 0f, EndColour,
+                (float)(EndLight * far * far), ELightFlags.CastsShadows | ELightFlags.SoftShadows);
+            // The game takes a hundredth of the range, which is beyond the shade.
+            light.NearPlane = EndNearM;
+            Program.LightSystem.CreateLightInstance(light, view);
         }
     }
 

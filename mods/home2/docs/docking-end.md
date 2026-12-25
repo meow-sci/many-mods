@@ -1,7 +1,7 @@
 ---
 type: Design Document
 title: The docking end
-description: How ships are moved between the hub and the spokes on sleds and a turntable, how kittens ride the elevators on the game's own ladders, and how they stand on the outside of the drum.
+description: How ships are moved between the hub and the spokes on sleds and a turntable, how the elevators carry what stands in them by contact, and how they stand on the outside of the drum.
 tags: [docking, elevators, kittens, home2]
 generated: { by: claude-code/opus-5.6, at: 2026-12-24T21:30:00Z }
 status: stable
@@ -32,20 +32,33 @@ lines up with two opposite spokes at a time, and no sled can pass another. An or
 # Elevators
 
 Eight cabins, two to a spoke, run 204 m between the drum's floor and the hub at 3 m/s, along the middle of the spoke's side walls. Elevators 1 and 2 are at spoke 1, 3 and 4 at spoke 2 and so on;
-the number is painted on the cabin inside and outside. A cabin is a picture without colliders, because the colliders of a part do not move
-with its sub-parts: its walls look solid and are not. The side away from the spoke is open.
+the number is painted on the cabin inside and outside. The side away from the spoke is open.
 
 At the hub the cabins stop 7 m below its deck, so between the spokes the hub is **sunk** to there, and open at the rim. In each quarter a ramp leads up to the deck round the
-turntable. At the bottom kittens stand on the drum's floor with the spin's gravity, at the hub on the sunk deck, by their boots.
+turntable. Outside the cabins kittens stand on the sunk deck by their boots.
+Beside each elevator a **ladder** on the spoke's side leads from the sunk deck out to the spoke's outer face, just beyond the beam that holds the cabin's cables; it is part of the drum and does not move.
 
 **Drum** and **Hub** send a cabin. **Hold** stops it on its way until it is pressed again, **Stop** for good (`ElevatorControl`; both brake like a sled).
 
-**Ladders carry the riders.** Each cabin has three on its wall to the spoke, sub-parts with `Grabs` like the ladders of the game's own crafts. The game looks up where a
-rung is anew every frame, so a kitten that holds on goes along with the cabin. When a cabin sets off, whoever stands in it takes hold of the nearest free ladder
-(`KittenEva.RequestLadderAttach`), and it waits 1.5 s for that. A kitten can also take hold and let go with the game's own keys.
+**A cabin carries what is in it by contact alone** (`src/Game/CabinBodies.cs`). Colliders of a part do not move with its sub-parts, so each cabin has a body of its own in the game's contact
+solver: kinematic, six plates exactly where the model has them (`CabinPlate`; floor, roof, the walls to the drum and to the end, the wall to the spoke, all 6 cm thick, and a sill), set anew before every step to
+where the cabin is drawn, at the cabin's velocity. Nothing is attached, pulled or moved along; what is not held by friction or a wall slides or falls out.
 
-One thing is added. A kitten at rest on a ladder is frozen by the game to a place on the craft (`LadderParkOffsetHostBody`); `ElevatorControl.Carry`
-moves that place with the cabin, on the bubble's thread. A rider went up, was held and stopped on the way, and came down again at 10x (`elevator`).
+* The body is there only while something loose is near the cabin, or it would keep the solver at work for ever.
+* It touches only what is loose. The solver would also let it push the drum, the sleds held by it and what is parked, so a prefix on `NarrowPhase.HandleOverlap` leaves those pairs out. The drum therefore does not
+  feel what its cabins carry.
+* What is parked in a cabin, or in its way, wakes when it sets off (`ParkReason.Elevator`), and parks again when it stands. The legs of a kitten get the cabin's floor as their ground (`ElevatorControl.TryStandIn`),
+  so it stands and walks in there; the boots do nothing inside.
+* The floor is flat, and gravity in the drum points away from the axis: at the floor it leans 2 degrees to the open side, at the hub 22, where there is little of it. On the way the spin pushes sideways as well,
+  by the speed of the cabin times twice the spin, whatever the radius. At 2 rpm a kitten stays where it stands by friction, balls roll out. At 1 rpm and below it may slide near the hub: walls and grab handles are for that.
+* At rest the floor is 7 cm over the drum's, as low as the flat facets under it let it be, and 2 cm from the hub's deck. An upright edge of 7 cm stops a walking kitten (tried), so a **sill** slopes down from
+  the open side, 33 cm long, to 2.5 cm over the drum's floor.
+
+**Ladders** are for holding on: three on the wall to the spoke, sub-parts with `Grabs` like the ladders of the game's own crafts, used with the game's own keys. The game looks up where a rung is anew every
+frame, so a kitten that holds on goes along. One thing is added: a kitten at rest on a ladder is frozen by the game to a place on the craft (`LadderParkOffsetHostBody`), and `ElevatorControl.Carry` moves that
+place with the cabin, on the bubble's thread.
+
+`elevator`: a kitten walks against the walls, out over the lip and in again, rides up standing free with a probe in the next cabin, is held and stopped on the way, and walks out at the hub.
 
 # On the outside
 

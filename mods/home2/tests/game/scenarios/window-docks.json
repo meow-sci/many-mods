@@ -1,6 +1,6 @@
 {
   "name": "window-docks",
-  "description": "Clicks through the docks, elevators and lights tabs: sends a sled by its button and another in the plan, sends an elevator with a kitten in it, holds it and stops it, makes it midnight with the safety lights on and puts a searchlight on a probe. About 3 minutes of simulated time.",
+  "description": "Clicks through the docks, elevators and lights tabs: sends a sled by its button and another in the plan, sends an elevator with a kitten in it, holds it and stops it, makes it midnight with the safety lights on puts a searchlight on a probe, and has a disco. About 3 minutes of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -1060,6 +1060,236 @@
       "expect": {
         "path": "w.last.section",
         "equals": "lights"
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Disco"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Disco.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Disco.x}",
+        "y": "${w.controls.h2Disco.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "home2.disco",
+      "save": "on"
+    },
+    {
+      "expect": {
+        "path": "on.lit",
+        "min": 26
+      }
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2DiscoShuffle"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2DiscoShuffle.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2DiscoShuffle.x}",
+        "y": "${w.controls.h2DiscoShuffle.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "call": "home2.disco",
+      "save": "other"
+    },
+    {
+      "expect": {
+        "path": "other.seed",
+        "min": 2
+      }
+    },
+    {
+      "shot": "disco",
+      "ui": true,
+      "warmFrames": 6
+    },
+    {
+      "call": "home2.window",
+      "params": {
+        "scrollTo": "h2Disco"
+      },
+      "save": "w"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "expect": {
+        "path": "w.controls.h2Disco.visible",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${w.controls.h2Disco.x}",
+        "y": "${w.controls.h2Disco.y}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "home2.window",
+      "save": "w"
+    },
+    {
+      "log": "${w.last}"
+    },
+    {
+      "expect": {
+        "path": "w.last.error",
+        "equals": false
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "home2.disco",
+      "save": "off"
+    },
+    {
+      "expect": {
+        "path": "off.lit",
+        "equals": 0
       }
     },
     {

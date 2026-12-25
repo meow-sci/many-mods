@@ -13,5 +13,5 @@ void main()
     // Reversed depth: nearer is larger.
     if (texelFetch(sceneDepth, ivec2(gl_FragCoord.xy), 0).x > gl_FragCoord.z) discard;
     float glow = exp(-4.0 * dot(vCorner, vCorner)) - 0.018;
-    oColour = vec4(COLOUR * vLight * max(glow, 0.0), 0.0);
+    oColour = vec4(Colour() * vLight * max(glow, 0.0), 0.0);
 }

@@ -13,6 +13,8 @@ internal static class ElevatorChecks
         ("a place in a cabin and in the drum are the same place", RoundTrip),
         ("who holds on to a ladder is in the cabin, and it moves no faster than the game's grip", Holds),
         ("two cabins at each spoke, one on each side", Cabins),
+        ("a cabin's plates are its walls, open on the side away from the spoke, and a person can step in and out", Plates),
+        ("a cabin at rest is clear of the floor's facets and of the hub, by no more than a small step", Rest),
         ("the hub is sunk between the spokes to where the elevators stop, with a ramp up in each quarter", Ramp),
         ("boots hold on the spokes and the hub, not beside them", Deck),
     ];
@@ -34,7 +36,6 @@ internal static class ElevatorChecks
                 CabinPoint foot = CabinLadders.Foot(e, i, side);
                 True(CabinLadders.IsInside(e, foot with { In = 0.5, Along = foot.Along + side * 0.65 }, side));
             }
-        Near(CabinLadders.RungAt(0.4), 0, 1e-9); Near(CabinLadders.RungAt(1.0), 2, 1e-9); Near(CabinLadders.RungAt(0.1), 0, 0);
         // The game holds a kitten to a moving rung at 5 m/s at most: half a cosine is pi/2 times the mean at its fastest.
         True(e.SpeedMps * Math.PI / 2.0 < 5.0);
     }
@@ -46,6 +47,55 @@ internal static class ElevatorChecks
         Equal(string.Join(" ", all.Select(c => $"{c.Number}:{c.Spoke}")), "1:1 2:1 3:2 4:2 5:3 6:3 7:4 8:4");
         True(all.All(c => CabinLadders.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, c.Side * 8), c.Side)));
         True(!CabinLadders.IsInside(Dims.Elevators, new CabinPoint(1, 0.5, 8), -1));
+    }
+
+    private static void Plates()
+    {
+        ElevatorSystem e = Dims.Elevators;
+        foreach (ElevatorCabin cabin in ElevatorCabin.All(Dims))
+        {
+            var (across, up, away) = cabin.Axes;
+            Near((Vec3.Cross(across, up) - away).Length, 0, 1e-12);
+            Vec3 middle = cabin.Middle(Dims, 100);
+            Near(cabin.Away(Dims, middle, 100), 0, 0);
+            // Half the width further on is the open side, away from the spoke and out of it.
+            CabinPoint door = CabinPoint.Of(Dims, middle + e.WidthM / 2 * away, cabin.AngleDeg, 100);
+            Near(cabin.Side * door.Along, e.FarM, 1e-9);
+            Near(cabin.Away(Dims, middle + (e.WidthM / 2 + 1) * away, 100), 1, 1e-9);
+            Near(cabin.Away(Dims, middle + (e.HeightM / 2 + 2) * up, 100), 2, 1e-9);
+            bool Solid(Vec3 at) => CabinPlate.All(e).Any(p => p.LeanRad == 0.0 && Math.Abs(at.X - p.Centre.X) <= p.Size.X / 2 && Math.Abs(at.Y - p.Centre.Y) <= p.Size.Y / 2 && Math.Abs(at.Z - p.Centre.Z) <= p.Size.Z / 2);
+            double skin = e.WallM / 2;
+            True(!Solid(Vec3.Zero) && !Solid(new Vec3(0, 0, e.WidthM / 2 - skin)));
+            True(Solid(new Vec3(0, 0, -e.WidthM / 2 + skin)) && Solid(new Vec3(0, -e.HeightM / 2 + skin, 0)) && Solid(new Vec3(0, e.HeightM / 2 - skin, 0)));
+            True(Solid(new Vec3(e.DepthM / 2 - skin, 0, 0)) && Solid(new Vec3(-e.DepthM / 2 + skin, 0, 0)));
+        }
+    }
+
+    private static void Rest()
+    {
+        ElevatorSystem e = Dims.Elevators;
+        foreach (ElevatorCabin cabin in ElevatorCabin.All(Dims))
+            for (double along = e.NearM; along <= e.FarM; along += 0.05)
+            {
+                double c = Math.Sqrt(e.RestRadiusM * e.RestRadiusM + along * along), angle = cabin.AngleDeg * Math.PI / 180 + cabin.Side * Math.Asin(along / c);
+                double gap = DrumFrame.FloorRadiusAt(Dims, angle) - c;
+                True(gap > 0.01);
+                if (along > e.FarM - 0.1) True(gap + e.WallM < 0.12);
+            }
+        // The sill: from the top of the floor down to just over the drum's floor.
+        CabinPlate sill = CabinPlate.All(e).Single(p => p.LeanRad != 0.0);
+        (double sin, double cos) = Math.SinCos(sill.LeanRad);
+        double Top(double end) => sill.Centre.Y + sill.Size.Y / 2 * cos - end * sill.Size.Z / 2 * sin + e.HeightM / 2;
+        double Out(double end) => sill.Centre.Z + sill.Size.Y / 2 * sin + end * sill.Size.Z / 2 * cos;
+        Near(Top(-1), e.WallM, 1e-9); Near(Out(-1), e.WidthM / 2, 1e-9);
+        Near(Top(1), e.SillEndM, 1e-9); Near(Out(1), e.WidthM / 2 + e.SillM, 1e-9);
+        foreach (ElevatorCabin cabin in ElevatorCabin.All(Dims))
+        {
+            double end = e.FarM + e.SillM, c = Math.Sqrt(e.RestRadiusM * e.RestRadiusM + end * end), angle = cabin.AngleDeg * Math.PI / 180 + cabin.Side * Math.Asin(end / c);
+            True(DrumFrame.FloorRadiusAt(Dims, angle) - c + e.SillEndM is > 0.01 and < 0.03);
+        }
+        True(e.NearM - Dims.SpokeWidthM / 2 is > 0.01 and < 0.1);
+        True(e.GapM is > 0.01 and < 0.1);
     }
 
     private static void Deck()
@@ -75,7 +125,7 @@ internal static class ElevatorChecks
         Vec3 cabin = new CabinPoint(0.5, 1.5, 8).InDrum(Dims, Dims.SpokePhaseDeg, e.TopRadiusM);
         True(ElevatorCabin.IsInShaft(Dims, cabin));
         Cylindrical at = DrumFrame.ToCylindrical(cabin);
-        Near(Over(at.Radius, at.Angle, -cabin.X).Height, 0.5, 1e-9);
+        Near(Over(at.Radius, at.Angle, -cabin.X).Height, 0.5 + e.GapM, 1e-9);
         Near(Over(24, middle, e.InnerX + 0.5).Height, 0.5, 1e-9);
         double x = (e.InnerX + Dims.SpokeOuterX) / 2, r = (e.DeckRadiusM + e.RampFootM) / 2;
         var (height, up) = Over(r, middle, x + 0.5);

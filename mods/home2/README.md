@@ -20,14 +20,14 @@ end has a fixed docking port on its outside. The other is the docking end.
 every place that sled can go to. The turntable turns, the sled takes your ship there, and the hub is free for the next one. Send an empty sled to the
 hub the same way. A sled stops for what is in its way, and the tab says in red what that is.
 
-**Elevators** run along both sides of each spoke between the floor and the hub, each with its number on the walls. Walk a kitten in and press **Hub** for that number in the **Elevators** tab: it takes hold
-of a ladder on the wall and rides along, three to a cabin. Up there a ramp leads from the cabins to the hub's deck. Outside, magnetic boots hold kittens to the hub and the spokes.
+**Elevators** run along both sides of each spoke between the floor and the hub, each with its number on the walls. Walk a kitten in and press **Hub** for that number in the **Elevators** tab: the floor carries it up,
+and anything else you put in with it. Use the grab handles if you like your kittens where they are. Up there a ramp leads from the cabins to the hub's deck, and a ladder beside each elevator to the outside of its spoke. Outside, magnetic boots hold kittens to the hub and the spokes.
 
 **The camera** can stay level with the floor or the deck, or turn with what you control: the **Inside** tab has the choice, and the game's camera key works too.
 
 **The light bar** on the spine gives the drum its own day and night, 20 minutes long, whatever the sun outside does. The **Lights** tab sets how long a day is and
 how much of the drum has it, and can make it dawn, noon, dusk or midnight where you are, or leave the light on or off for good. It also has the **searchlights** on the spine: tick a kitten or a craft and the nearest free one
-follows it. The lights along both sides of a road go on when something moves by, and half of them can serve as safety lights wherever it is dark.
+follows it. **Disco** sends all the others wandering round the drum in changing colours. The lights along both sides of a road go on when something moves by, and half of them can serve as safety lights wherever it is dark.
 
 **Counterweights** keep the drum turning about its own axis when something heavy is attached to one side. Twelve steel weights slide inside
 the drum: eight on cables beside the spokes, and four along the floor in low tubes that you can

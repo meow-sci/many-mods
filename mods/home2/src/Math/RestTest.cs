@@ -24,6 +24,8 @@ internal enum ParkReason
     Outside,
     /// <summary>Another body moves towards it.</summary>
     Threat,
+    /// <summary>An elevator on its way carries it, or comes by.</summary>
+    Elevator,
 }
 
 /// <param name="ThreatMarginM">A moving body this close to a parked one always wakes it.</param>

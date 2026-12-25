@@ -8,6 +8,7 @@ Only numpy is needed (Blender's own Python has it). Patterns are drawn in metres
 worn, never clean: grime along the seams, streaks, chipped edges and traffic marks, mostly in the roughness channel.
 """
 import json
+import math
 import struct
 import sys
 import zlib
@@ -807,6 +808,77 @@ def structure_digits(b):
     bridge = np.minimum(np.abs(y - .68), np.abs(y - 1.32)) > .022      # the stencil's bridges, across the upright bars
     b.paint((1 - smooth(.088, .100, near)) * bridge * (.7 + .3 * worn), '#e3dfd0', .6, 0)
     b.wear(edge, chips=.3, grime=.6, streak=.3)
+
+
+# The warning sign's letters as strokes in a box 1 wide and 1 high, y down.
+GLYPHS = {
+    'U': [(0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, 0)],
+    'S': [(1, 0, 0, 0), (0, 0, 0, .5), (0, .5, 1, .5), (1, .5, 1, 1), (1, 1, 0, 1)],
+    'E': [(1, 0, 0, 0), (0, 0, 0, 1), (0, 1, 1, 1), (0, .5, .8, .5)],
+    'G': [(1, 0, 0, 0), (0, 0, 0, 1), (0, 1, 1, 1), (1, 1, 1, .5), (1, .5, .5, .5)],
+    'R': [(0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 1, .5), (1, .5, 0, .5), (.45, .5, 1, 1)],
+    'A': [(0, 1, .5, 0), (.5, 0, 1, 1), (.2, .62, .8, .62)],
+    'B': [(0, 0, 0, 1), (0, 0, .85, 0), (.85, 0, .85, .5), (0, .5, 1, .5), (1, .5, 1, 1), (1, 1, 0, 1)],
+    'H': [(0, 0, 0, 1), (1, 0, 1, 1), (0, .5, 1, .5)],
+    'N': [(0, 1, 0, 0), (0, 0, 1, 1), (1, 1, 1, 0)],
+    'D': [(0, 0, 0, 1), (0, 0, .65, 0), (.65, 0, 1, .3), (1, .3, 1, .7), (1, .7, .65, 1), (.65, 1, 0, 1)],
+    'L': [(0, 0, 0, 1), (0, 1, 1, 1)],
+}
+
+
+def to_segment(x, y, x0, y0, x1, y1):
+    dx, dy = x1 - x0, y1 - y0
+    t = np.clip(((x - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy), 0, 1)
+    return np.hypot(x - x0 - t * dx, y - y0 - t * dy)
+
+
+def structure_sign(b):
+    """The first SIGN_U metres: the cabins' safety sign, yellow with a black border, a warning triangle and USE GRAB HANDLES in two
+    lines, painted in the sign's own metres (the model stretches it back to SIGN). The rest: matt black plate, the inside of a shade."""
+    wide, high = sheets.SIGN
+    x, y = b.u / sheets.SIGN_U * wide, b.v / b.high * high
+    sign = b.u < sheets.SIGN_U
+    b.color[:] = rgb('#d7a316')
+    b.rough[:] = .55
+    b.metal[:] = .05
+    edge = np.minimum(np.minimum(x, wide - x), np.minimum(y, high - y))
+    ink = stripe(edge, .034, .011, .004)
+    # The triangle with its exclamation mark.
+    corners = [(.31, .085), (.555, .515), (.065, .515)]
+    inside = np.full_like(x, 9.)
+    for (x0, y0), (x1, y1) in zip(corners, corners[1:] + corners[:1]):
+        long = math.hypot(x1 - x0, y1 - y0)
+        inside = np.minimum(inside, ((x - x0) * -(y1 - y0) + (y - y0) * (x1 - x0)) / long)
+    ink = np.maximum(ink, smooth(-.004, .004, inside) * (1 - smooth(.036, .044, inside)))
+    ink = np.maximum(ink, 1 - smooth(.020, .028, np.minimum(to_segment(x, y, .31, .24, .31, .375), np.hypot(x - .31, y - .445) - .006)))
+    # Two lines of stencil letters.
+    box, tall, step, half = .105, .19, .152, .021
+    near = np.full_like(x, 9.)
+    for line, top in (('USE GRAB', .09), ('HANDLES', .32)):
+        long = sum(step if c != ' ' else .09 for c in line) - (step - box)
+        left = 1.215 - long / 2
+        for c in line:
+            for x0, y0, x1, y1 in GLYPHS.get(c, ()):
+                near = np.minimum(near, to_segment(x, y, left + x0 * box, top + y0 * tall, left + x1 * box, top + y1 * tall))
+            left += step if c != ' ' else .09
+    ink = np.maximum(ink, 1 - smooth(half - .004, half + .004, near))
+    worn = smooth(.20, .40, b.fbm(3, 3, 41))
+    b.paint(ink * (.72 + .28 * worn), '#161615', .62, 0)
+    b.height += stripe(edge, .0, .008, .004) * -.004
+    b.wear(edge * 3 + .02, chips=.45, grime=.6, streak=.45)
+    # The shades' insides.
+    dark = Band.__new__(Band)
+    dark.__dict__.update(b.__dict__)
+    dark.color, dark.rough, dark.metal = np.zeros_like(b.color), np.full_like(b.u, .88), np.full_like(b.u, .1)
+    dark.height, dark.ao = np.zeros_like(b.u), np.ones_like(b.u)
+    dark.color[:] = rgb('#1c1d1e')
+    seam = dark.plates(1.5, b.high, 0, 5, .02, .004, .05)
+    dark.wear(seam, metal_color='#6a6c6b', chips=.35, grime=.5, streak=.6)
+    dust = smooth(.45, .8, dark.fbm(.6, 1.5, 61))
+    dark.paint(dust * .25, '#4a463f', .9, 0)
+    for name in ('color', 'rough', 'metal', 'height', 'ao'):
+        mask = sign[..., None] if name == 'color' else sign
+        setattr(b, name, np.where(mask, getattr(b, name), getattr(dark, name)))
 
 
 SEEDS = {'Floor': 1, 'Hull': 6, 'Structure': 11, 'Farm': 21}        # of each sheet's first band: a new band leaves the others as they were

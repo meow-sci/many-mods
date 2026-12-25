@@ -11,7 +11,8 @@ using MeowSci.Home2.Core;
 namespace MeowSci.Home2.Game;
 
 /// <summary>A lit searchlight.</summary>
-internal readonly record struct LitHead(Vehicle Drum, Vehicle Target, SpotlightHead Head);
+/// <param name="Target">What it follows, or null in the disco, where it looks <paramref name="Ahead"/>, in the drum's frame.</param>
+internal readonly record struct LitHead(Vehicle Drum, Vehicle? Target, SpotlightHead Head, int Index, Vec3 Ahead, float3 Colour);
 
 /// <summary>
 /// The searchlights on the drum's axis: who is lit by which head, decided once a frame at the simulation point, and the game's lights
@@ -21,6 +22,19 @@ internal static class Spotlights
 {
     /// <summary>What a head's light adds on its target, in the game's units: light intensity over squared distance.</summary>
     private const float TargetLight = 11f;
+
+    /// <summary>The same for the disco, on the floor.</summary>
+    private const float DiscoLight = 14f;
+
+    /// <summary>Radius of a light of the disco on the floor straight below it, m.</summary>
+    private const double DiscoRadiusM = 9.0;
+
+    /// <summary>So many of the disco's lights throw shadows, the ones nearest to the camera: the game keeps few maps for them, and searchlights
+    /// on targets come first.</summary>
+    private const int DiscoShadows = 6;
+
+    /// <summary>No disco in a drum further from what is watched than this, m.</summary>
+    private const double DiscoSeenM = 5000.0;
 
     /// <summary>The full light inside this part of the cone's angle; it falls to nothing at its edge.</summary>
     private const double Even = 0.7;
@@ -32,6 +46,7 @@ internal static class Spotlights
 
     private static readonly Dictionary<Vehicle, SpotlightRota<Vehicle>> Rotas = [];
     private static readonly List<LitHead> Heads = [];
+    private static readonly List<(float3 Colour, SpotlightAim Aim, double4x4 Drum2Ego, double Away)> Wanderers = [];
     private static string? _fault;
 
     private static SpotlightHead[]? _all;
@@ -39,13 +54,15 @@ internal static class Spotlights
     /// <summary>Every head, lit or not.</summary>
     public static SpotlightHead[] HeadsOf(DrumDims dims) => _all ??= SpotlightHeads.Places(dims);
 
-    /// <summary>The way a head of a drum looks at its target, in the drum's frame; null when it is not lit.</summary>
+    /// <summary>The way a head of a drum looks, in the drum's frame; null when it is not lit.</summary>
     public static Vec3? AheadOf(Vehicle drum, int head)
     {
-        if (!Rotas.TryGetValue(drum, out SpotlightRota<Vehicle>? rota)) return null;
-        foreach (var (target, on) in rota.Lit)
-            if (on == head && PlaceIn(drum, target) is { } at && (at - rota.Heads[head].Lamp).Length is > 0.1 and var far)
-                return 1.0 / far * (at - rota.Heads[head].Lamp);
+        foreach (LitHead lit in Heads)
+        {
+            if (lit.Drum != drum || lit.Index != head) continue;
+            if (lit.Target is not { } target) return lit.Ahead;
+            return PlaceIn(drum, target) is { } at && (at - lit.Head.Lamp).Length is > 0.1 and var far ? 1.0 / far * (at - lit.Head.Lamp) : null;
+        }
         return null;
     }
 
@@ -93,7 +110,11 @@ internal static class Spotlights
     /// <summary>Once a frame at the simulation point.</summary>
     public static void Frame()
     {
-        if (Rotas.Count == 0) return;
+        if (Rotas.Count == 0 && !DiscoShow.IsOn)
+        {
+            Heads.Clear();
+            return;
+        }
         foreach (Vehicle drum in Rotas.Keys.Where(d => d.IsDisposed || !DrumIndex.TryGet(d, out _)).ToArray()) Rotas.Remove(drum);
         foreach (var (drum, rota) in Rotas)
         {
@@ -108,7 +129,13 @@ internal static class Spotlights
     {
         Heads.Clear();
         foreach (var (drum, rota) in Rotas)
-            foreach (var (target, head) in rota.Lit) Heads.Add(new LitHead(drum, target, rota.Heads[head]));
+            foreach (var (target, head) in rota.Lit) Heads.Add(new LitHead(drum, target, rota.Heads[head], head, Vec3.Zero, Colour));
+        if (!DiscoShow.IsOn || Mod.Dims is not { } dims) return;
+        SpotlightHead[] all = HeadsOf(dims);
+        foreach (Vehicle drum in DrumIndex.Vehicles.Where(IsNear))
+            for (int i = 0; i < all.Length; i++)
+                if (!(Rotas.TryGetValue(drum, out SpotlightRota<Vehicle>? rota) && rota.Lit.Values.Contains(i)) && DiscoShow.Of(all, i) is { } show)
+                    Heads.Add(new LitHead(drum, null, all[i], i, show.Ahead, new float3((float)show.Colour.R, (float)show.Colour.G, (float)show.Colour.B)));
     }
 
     private static bool HasGone(Vehicle target, Vehicle drum)
@@ -132,11 +159,12 @@ internal static class Spotlights
     public static SpotlightAim? AimIn(Camera camera, in LitHead lit, out double4x4 drum2Ego)
     {
         drum2Ego = double4x4.Identity;
-        if (lit.Drum.IsDisposed || lit.Target.IsDisposed || Mod.Dims is not { } dims || !DrumIndex.TryGet(lit.Drum, out DrumInfo info)) return null;
+        if (lit.Drum.IsDisposed || lit.Target is { IsDisposed: true } || Mod.Dims is not { } dims || !DrumIndex.TryGet(lit.Drum, out DrumInfo info)) return null;
         drum2Ego = info.ToEgo(lit.Drum, camera);
+        if (lit.Target is not { } followed) return SpotlightAim.Along(dims, lit.Head, lit.Ahead, DiscoRadiusM);
         if (!double4x4.Invert(drum2Ego, out double4x4 ego2Drum)) return null;
-        Vec3 target = camera.GetPositionEgo(lit.Target).Transform(ego2Drum).ToVec3();
-        return double.IsFinite(target.LengthSquared) ? SpotlightAim.At(dims, lit.Head, target, lit.Target.BoundingSphereRadiusBody) : null;
+        Vec3 target = camera.GetPositionEgo(followed).Transform(ego2Drum).ToVec3();
+        return double.IsFinite(target.LengthSquared) ? SpotlightAim.At(dims, lit.Head, target, followed.BoundingSphereRadiusBody) : null;
     }
 
     private static void BeforeRenderingResources()
@@ -151,8 +179,19 @@ internal static class Spotlights
                 Camera camera = view.GetCamera();
                 Daylight.Submit(view, camera);
                 Fittings.Submit(view, camera);
+                Wanderers.Clear();
                 foreach (LitHead lit in Heads)
-                    if (AimIn(camera, in lit, out double4x4 drum2Ego) is { } aim) Submit(view, in aim, in drum2Ego);
+                {
+                    if (AimIn(camera, in lit, out double4x4 drum2Ego) is not { } aim) continue;
+                    if (lit.Target != null) Submit(view, in aim, in drum2Ego, lit.Colour, TargetLight, shadows: true);
+                    else Wanderers.Add((lit.Colour, aim, drum2Ego, (aim.Lamp + aim.Reach * aim.Direction).ToDouble3().Transform(drum2Ego).Length()));
+                }
+                Wanderers.Sort(static (a, b) => a.Away.CompareTo(b.Away));
+                for (int i = 0; i < Wanderers.Count; i++)
+                {
+                    var (colour, aim, drum2Ego, _) = Wanderers[i];
+                    Submit(view, in aim, in drum2Ego, colour, DiscoLight, shadows: i < DiscoShadows);
+                }
             }
         }
         catch (Exception ex)
@@ -164,14 +203,21 @@ internal static class Spotlights
         }
     }
 
-    private static void Submit(IViewport view, in SpotlightAim aim, in double4x4 drum2Ego)
+    private static bool IsNear(Vehicle drum)
+    {
+        foreach (IGameViewport view in ViewportRegistry.GameViews)
+            if (view.BaseCamera.GetPositionEgo(drum).Length() < DiscoSeenM) return true;
+        return false;
+    }
+
+    private static void Submit(IViewport view, in SpotlightAim aim, in double4x4 drum2Ego, float3 colour, float bright, bool shadows)
     {
         double range = RangeOverReach * aim.Reach, part = aim.Distance / range;
         // As bright on every target, near or far, against the game's fall-off (LightPrePass.comp).
-        double intensity = TargetLight * aim.Distance * aim.Distance / (1.0 - part * part * part * part);
+        double intensity = bright * aim.Distance * aim.Distance / (1.0 - part * part * part * part);
         double3 lamp = aim.Lamp.ToDouble3().Transform(drum2Ego), ahead = (aim.Lamp + aim.Direction).ToDouble3().Transform(drum2Ego);
-        Light light = Light.CreateSpotLight(lamp, ahead - lamp, (float)range, (float)aim.HalfAngle, (float)(Even * aim.HalfAngle), Colour,
-            (float)intensity, ELightFlags.CastsShadows | ELightFlags.SoftShadows);
+        Light light = Light.CreateSpotLight(lamp, ahead - lamp, (float)range, (float)aim.HalfAngle, (float)(Even * aim.HalfAngle), colour,
+            (float)intensity, shadows ? ELightFlags.CastsShadows | ELightFlags.SoftShadows : ELightFlags.None);
         Program.LightSystem.CreateLightInstance(light, view);
     }
 }

@@ -29,7 +29,7 @@ internal static partial class AgentCommands
         using var p = Parse(parameters);
         if (Flag(p.RootElement, "resetHits") == true)
             Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
-                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CameraFrame = Hits.CameraGround = Hits.CameraHeld = Hits.SpotlightFrame = Hits.BeamPass = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.Followed = Hits.Rewritten = 0;
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CabinPlaced = Hits.CabinPairs = Hits.CameraFrame = Hits.CameraGround = Hits.CameraHeld = Hits.SpotlightFrame = Hits.BeamPass = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.Followed = Hits.Rewritten = 0;
         bool mark = Flag(p.RootElement, "mark") == true;
         DrumIndex.Refresh();
         var drums = new JsonArray();
@@ -54,6 +54,7 @@ internal static partial class AgentCommands
                 ["cameraFrame"] = Hits.CameraFrame,
                 ["cameraGround"] = Hits.CameraGround,
                 ["cameraHeld"] = Hits.CameraHeld,
+                ["cabinPlaced"] = Hits.CabinPlaced, ["cabinPairs"] = Hits.CabinPairs,
                 ["spotlightFrame"] = Hits.SpotlightFrame,
                 ["beamPass"] = Hits.BeamPass,
                 ["wokenInStep"] = Hits.WokenInStep,
@@ -199,7 +200,7 @@ internal static partial class AgentCommands
         return Describe(FindSled(drum, sled.InstanceId.ToString())).ToJsonString();
     }
 
-    [AgentCommand("home2.elevators", Summary = "Where the elevators' cabins are and how many kittens hold on in each.", Params = ["drum:string - default the first drum"])]
+    [AgentCommand("home2.elevators", Summary = "Where the elevators' cabins are and how much is in each.", Params = ["drum:string - default the first drum"])]
     internal static string Elevators(string parameters)
     {
         using var p = Parse(parameters);
@@ -212,8 +213,8 @@ internal static partial class AgentCommands
         }.ToJsonString();
     }
 
-    [AgentCommand("home2.elevator", Summary = "Sends an elevator of the drum's docking end to the hub or down to the drum's floor, holds it on its way or lets it go on, or stops it; kittens in it take hold "
-        + "of its ladders and ride along. home2.elevators lists them.",
+    [AgentCommand("home2.elevator", Summary = "Sends an elevator of the drum's docking end to the hub or down to the drum's floor, holds it on its way or lets it go on, or stops it; whatever is "
+        + "in it rides along. home2.elevators lists them.",
         Params = ["cabin:number! - 1 to 8, as on its walls", "do:string! - drum, hub, hold or stop", "drum:string - default the first drum"])]
     internal static string Elevator(string parameters)
     {
@@ -223,17 +224,16 @@ internal static partial class AgentCommands
         CabinView[] all = [.. ElevatorControl.Views(drum)];
         int at = (int)(Number(e, "cabin") ?? throw new ArgumentException("cabin is required")) - 1;
         if (at < 0 || at >= all.Length) throw new ArgumentException($"cabin: 1 to {all.Length}");
-        int? riders = null; // Those who are only taking hold are not on a ladder yet.
         switch (Text(e, "do"))
         {
-            case "drum": riders = ElevatorControl.Send(drum, at, ElevatorStop.Drum); break;
-            case "hub": riders = ElevatorControl.Send(drum, at, ElevatorStop.Hub); break;
+            case "drum": ElevatorControl.Send(drum, at, ElevatorStop.Drum); break;
+            case "hub": ElevatorControl.Send(drum, at, ElevatorStop.Hub); break;
             case "hold": ElevatorControl.Hold(drum, at); break;
             case "stop": ElevatorControl.Stop(drum, at); break;
             default: throw new ArgumentException("do: drum, hub, hold or stop");
         }
         CabinView now = ElevatorControl.Views(drum).ElementAt(at);
-        return new JsonObject { ["riders"] = riders ?? now.Riders, ["seconds"] = now.SecondsLeft }.ToJsonString();
+        return new JsonObject { ["riders"] = now.Riders, ["seconds"] = now.SecondsLeft }.ToJsonString();
     }
 
     [AgentCommand("home2.inside", Summary = "How a body moves in the drum: place in the drum's frame, height of its centre over the floor, gap under its bounding box, "

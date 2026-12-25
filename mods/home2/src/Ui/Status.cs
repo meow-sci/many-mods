@@ -153,7 +153,7 @@ internal static class StatusFeed
     private static LightLine Lights(Vehicle drum)
     {
         double hour = Daylight.Cycle.HourAt(AngleHere(drum), Universe.GetElapsedSeconds());
-        HashSet<Vehicle> lit = [.. Spotlights.Lit.Where(l => l.Drum == drum).Select(l => l.Target)], waiting = [.. Spotlights.WaitingIn(drum)];
+        HashSet<Vehicle> lit = [.. Spotlights.Lit.Where(l => l.Drum == drum).Select(l => l.Target).OfType<Vehicle>()], waiting = [.. Spotlights.WaitingIn(drum)];
         return new LightLine(Daylight.Mode switch { BarLight.AlwaysOn => "Always day", BarLight.Off => "Always night", _ => Text($"{(int)hour:00}:{(int)(hour % 1.0 * 60.0):00}") },
             [.. InsideSpawner.LooseIn(drum).OrderBy(v => v.Id, StringComparer.Ordinal).Select(v => new LitLine(v.Id, lit.Contains(v) || waiting.Contains(v), lit.Contains(v)))]);
     }

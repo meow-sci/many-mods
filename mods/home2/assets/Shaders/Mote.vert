@@ -56,6 +56,8 @@ void main()
     vLight *= max(min(pixels * pixels / (drawn * drawn), 1.0), mix(LEAST_LIGHT.x, LEAST_LIGHT.y, smoothstep(15.0, 120.0, clip.w)));
     vLight /= 1.0 + vLight / 3.0;
     // The edge of the square is where its glow has faded out.
-    clip.xy += vCorner * 2.0 * drawn * beam.look.zw * clip.w;
+    // A pixel is as much wider than high in clip space as the view is higher than wide.
+    float across = length(vec3(beam.toClip[0].x, beam.toClip[1].x, beam.toClip[2].x)) / focal;
+    clip.xy += vCorner * 2.0 * drawn * beam.look.w * vec2(across, 1.0) * clip.w;
     gl_Position = clip;
 }

@@ -1,7 +1,7 @@
 ---
 type: Design
 title: Searchlights
-description: Lamps on the drum's axis that light what is picked inside it - which head lights what, the light itself, and how the beam in dusty air is drawn, with what it costs.
+description: Lamps on the drum's axis that light what is picked inside it - which head lights what, the light itself, the disco, and how the beam in dusty air is drawn, with what it costs.
 tags: [searchlights, lights, rendering, shaders, home2]
 generated: { by: claude-code/opus-5.6, at: 2026-12-24T19:40:00Z }
 status: stable
@@ -26,6 +26,19 @@ axis, every other station turned by 90 degrees. `SpotlightRota.cs` gives the hea
 `src/Game/Spotlights.cs` hands the game one spot light per lit head and view, every frame. Its cone makes a circle 7 m wide round a kitten, and up to 30 m round a large
 craft (1.4 times its radius). The intensity grows with the square of the distance, so every target is lit alike: `TargetLight` is 11 at the target, where one of
 the drum's own lamps gives under 2 on the floor. It casts shadows, one of the 64 shadow maps the game has for lights each.
+
+# Disco
+
+With **Disco** on, every head that follows nothing wanders round the drum and changes its colour (`src/Math/Disco.cs`, `src/Game/DiscoShow.cs`); 26 of them, or as many as the window says, spread along the axis. A
+target that is ticked still gets the nearest head, white as ever, and the others go on.
+
+* **Each on its own**: pattern (circle, figure of eight, a swinging line that turns, a rose, a wander that never repeats), way round, pace (once in 6 to 20 s), width, place in it and colours are drawn from a seed
+  and the head's number. One seed is one show; **Shuffle** takes another.
+* **Colours** go from hue to hue in a few seconds, by way of the hues between, because mixing opposite colours passes grey. Always a strong colour: `OfHue` puts a little white into dark ones like blue.
+* **Lights**: circles of 18 m on the floor, wider where a beam comes in at a slant. Only the six nearest to the camera throw shadows; the game has 4 to 25 shadow maps, by the player's setting, and searchlights on
+  targets and the lamps at the ends need theirs. In a drum further than 5 km from the camera there is none.
+* It goes by simulated time, but at most twice as fast as real time, so time warp makes no strobe. It is not saved.
+* A beam's colour is packed into one number of its push constants, 7 bits a part (`Packed`, `Colour` in `Spotlight.glsl`): the block has the 128 bytes that every device takes.
 
 # The beam
 

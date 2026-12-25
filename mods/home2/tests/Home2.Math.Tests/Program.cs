@@ -41,7 +41,7 @@ internal static class Program
         ("a spawn list with a mistake says which", BadSpawns),
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
         .. ToyChecks.All,
-        .. SledChecks.All, .. SledPlanChecks.All, .. ElevatorChecks.All, .. DayChecks.All, .. TurnChecks.All,
+        .. SledChecks.All, .. SledPlanChecks.All, .. ElevatorChecks.All, .. DiscoChecks.All, .. DayChecks.All, .. TurnChecks.All,
         .. BalanceChecks.All,
         .. CameraChecks.All,
         .. SpotlightChecks.All, .. FloorLightChecks.All,

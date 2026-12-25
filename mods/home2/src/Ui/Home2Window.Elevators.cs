@@ -17,7 +17,7 @@ internal sealed partial class Home2Window
             return;
         }
         if (status.Drums.Count > 1) PickDrum(status);
-        ConsoleUi.Hint("The number is on the cabin's walls, inside and outside. Kittens in a cabin take hold of its ladders and ride along: three to a cabin.");
+        ConsoleUi.Hint("The number is on the cabin's walls, inside and outside. Whatever is in a cabin rides along on its floor. A kitten may hold on to the ladders inside: near the hub the ride pushes sideways, the more the slower the drum turns.");
         foreach (CabinView cabin in status.Docks.Cabins) DrawCabin(drum.Id, cabin);
         Failure("elevators");
     }

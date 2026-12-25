@@ -21,7 +21,8 @@ from mathutils import Matrix, Vector
 
 MOD = Path(__file__).resolve().parents[1]
 ROOT = MOD.parents[1]
-sys.path[:0] = [str(MOD / 'art'), str(ROOT / 'tools' / 'modeling')]
+sys.path[:0] = [str(MOD / 'art'), str(MOD / 'tools'), str(ROOT / 'tools' / 'modeling')]
+import gen_drum  # noqa: E402
 import sheets  # noqa: E402
 from export_parts import TO_KSA, evaluated_geometry  # noqa: E402
 from part_format import Glb  # noqa: E402
@@ -352,7 +353,7 @@ RAIL = 2.0                                          # half the gauge of the sled
 RAIL_END = max(p['radiusM'] for p in D['sleds']['places']) + 15.     # the rails end a sled's half length and a little past the last place
 PAD = 5.0                                           # radius of the fixed port's pad
 TABLE_DEEP = .5                                     # thickness of the turntable
-assert ELEV['nearM'] == SPOKE_HALF and abs(BAY_X + ELEV['depthM'] / 2 - (OUT_X + IN_X) / 2) < 1e-9, 'a cabin runs against the middle of a spoke\'s side'
+assert 0 < ELEV['nearM'] - SPOKE_HALF <= .1 and ELEV['gapM'] < .1 and abs(BAY_X + ELEV['depthM'] / 2 - (OUT_X + IN_X) / 2) < 1e-9, 'a cabin runs against the middle of a spoke\'s side'
 assert SPOKE_HALF in STRIPS and TABLE < DECK_R < STUB < GUIDE_TOP and ELEV['rampFootM'] < HUB
 assert len(SPOKES) == 4, 'the hub faces are plated in quarters'
 
@@ -596,7 +597,9 @@ def on_floor(angle, x, lift=0.):
 
 def cabin_stops(b, end):
     """Where a cabin comes down on the floor beside each spoke: tread plate between two hazard stripes."""
-    x0, x1 = end * BAY_X, end * (BAY_X + ELEV['depthM'])
+    x0, x1 = end * (BAY_X + ELEV['gapM']), end * (BAY_X + ELEV['gapM'] + ELEV['depthM'])
+    lift = .008                                                         # under the cabin's floor at rest, which is gapM above the highest facet
+    assert lift < ELEV['gapM'] / 2
     for angle in SPOKES:
         for side in (-1, 1):
             a = [angle + side * math.atan2(t, FLOOR) for t in (ELEV['nearM'] + .2, ELEV['farM'] - .2)]
@@ -604,7 +607,7 @@ def cabin_stops(b, end):
             normal = -radial((a[0] + a[1]) / 2)
             for f0, f1, band, v in ((0, .2, 'hazard', (0, .5)), (.2, .8, 'tread', (0, 1.5)), (.8, 1, 'hazard', (.5, 0))):
                 xa, xb = x0 + (x1 - x0) * f0, x0 + (x1 - x0) * f1
-                b.face([on_floor(a[0], xa, .03), on_floor(a[1], xa, .03), on_floor(a[1], xb, .03), on_floor(a[0], xb, .03)], band,
+                b.face([on_floor(a[0], xa, lift), on_floor(a[1], xa, lift), on_floor(a[1], xb, lift), on_floor(a[0], xb, lift)], band,
                        [(0, v[0]), (wide, v[0]), (wide, v[1]), (0, v[1])], normal)
 
 
@@ -668,6 +671,19 @@ def end(sign):
 
 BEAM = D['endBeams']
 LENS = 1.2                                          # a floodlight's lit lens is a square of this size
+# What a floodlight may light, in the plane of the hub's outer face: its spoke from this radius inwards, and the hub's face. Both are taken
+# a little smaller than they are, so that the soft edge of the light stays off the drum's inside: the spoke's half width by LIT_SPOKE_INSET,
+# the hub's radius by LIT_HUB_INSET. A mask in each lamp's shade has an opening of this outline as seen from the middle of the lens.
+LIT_SPOKE_FROM, LIT_SPOKE_INSET, LIT_HUB_INSET = 135., .2, .5
+MASK_AT, MASK_PLATE = 2.7, .04                       # the mask's outer face, from the housing's front along the aim; its thickness
+
+
+def lit_outline(arc=8):
+    """The outline of what a floodlight lights as (radius along its spoke, across it): 12 corners, the hub's round side as a polygon inside it."""
+    half, disc = SPOKE_HALF - LIT_SPOKE_INSET, HUB - LIT_HUB_INSET
+    first = math.asin(half / disc)                                      # where the spoke's edge meets the hub's rim
+    turn = [first + (math.tau - 2 * first) * i / (arc + 1) for i in range(arc + 2)]
+    return [(LIT_SPOKE_FROM, half), *((disc * math.cos(a), disc * math.sin(a)) for a in turn), (LIT_SPOKE_FROM, -half)]
 
 
 def end_beam(b, lamps, angle, sign):
@@ -727,6 +743,106 @@ def end_beam(b, lamps, angle, sign):
         # The bracket: an arm from the head into the housing's side.
         b.box(front - aim * deep / 2 - t_axis * side * (BEAM['lampAsideM'] - full) * .75, (t_axis, r_axis, out), (.45, .2, .3), 'accent',
               skip={(0, -1), (0, 1)})
+        shade(b, front, aim, up, across, wide, lens, [out * OUT_X + r_axis * r + t_axis * t for r, t in lit_outline()])
+
+
+def shade(b, front, aim, up, across, housing, lens, target):
+    """A floodlight's shade: a square hood of plate round the lens, shadeHalfM wide inside, that stands shadeM out along the lamp's aim
+    from the housing's front (a square of half width `housing`). The side towards the drum (-up) and both flanks have the full length;
+    the side away from the drum is short, and the flanks' corners there are cut back obliquely. Inner and outer faces and every edge
+    are modelled and it closes on the housing, so no light gets out behind it: the game casts the lamp's shadows from this mesh."""
+    long, inner, plate, stripe = BEAM['shadeM'], BEAM['shadeHalfM'], .05, .3
+    outer = inner + plate
+    cut, short = .25, 1.0                                               # the flanks are whole up to here across; the short side's length outside
+    assert housing <= inner and 0 < cut < inner and short < long - stripe
+    tall, dark = sheets.rows('Structure')['sign'][2], sheets.SIGN_U + .25
+
+    def at(l, u, a):
+        return front + aim * l + up * u + across * a
+
+    def ends(u):
+        """How long the hood is at this height on its oblique cut."""
+        return long + (short - long) * (u - cut) / (outer - cut)
+
+    def inside(points, facing):
+        b.face([at(*p) for p in points], 'sign', [(dark + l, (u + a + 2 * inner) / (4 * inner) * tall) for l, u, a in points], facing)
+
+    def outside(points, facing, band='plate'):
+        b.face([at(*p) for p in points], band, [(u + a + 2 * outer, l - (long - stripe)) if band == 'hazard' else (l, u + a + 2 * outer) for l, u, a in points],
+               facing)
+
+    def edge(points, facing):
+        b.face([at(*p) for p in points], 'hazard', [(l + u + a + 2 * outer, i // 2 * plate) for i, (l, u, a) in enumerate(points)], facing)
+    # Towards the drum.
+    inside([(0, -inner, -inner), (long, -inner, -inner), (long, -inner, inner), (0, -inner, inner)], up)
+    for l0, l1, band in ((0, long - stripe, 'plate'), (long - stripe, long, 'hazard')):
+        outside([(l0, -outer, -outer), (l1, -outer, -outer), (l1, -outer, outer), (l0, -outer, outer)], -up, band)
+    edge([(long, -outer, -outer), (long, -outer, outer), (long, -inner, outer), (long, -inner, -outer)], aim)
+    # The flanks.
+    for s in (-1, 1):
+        inside([(0, -inner, s * inner), (long, -inner, s * inner), (long, cut, s * inner), (0, cut, s * inner)], -across * s)
+        inside([(0, cut, s * inner), (long, cut, s * inner), (ends(inner), inner, s * inner), (0, inner, s * inner)], -across * s)
+        for l0, l1, band in ((0, long - stripe, 'plate'), (long - stripe, long, 'hazard')):
+            outside([(l0, -outer, s * outer), (l1, -outer, s * outer), (l1, cut, s * outer), (l0, cut, s * outer)], across * s, band)
+        outside([(0, cut, s * outer), (long, cut, s * outer), (short, outer, s * outer), (0, outer, s * outer)], across * s)
+        edge([(long, -inner, s * inner), (long, cut, s * inner), (long, cut, s * outer), (long, -inner, s * outer)], aim)
+        edge([(long, cut, s * inner), (ends(inner), inner, s * inner), (short, outer, s * outer), (long, cut, s * outer)], aim * (outer - cut) + up * (long - short))
+    # Away from the drum.
+    inside([(0, inner, -inner), (ends(inner), inner, -inner), (ends(inner), inner, inner), (0, inner, inner)], -up)
+    outside([(0, outer, -outer), (short, outer, -outer), (short, outer, outer), (0, outer, outer)], up)
+    edge([(ends(inner), inner, -inner), (ends(inner), inner, inner), (short, outer, outer), (short, outer, -outer)], aim * (outer - cut) + up * (long - short))
+    # The mask: a plate across the hood near its mouth, tight against the side towards the drum and both flanks and as high as the flanks
+    # reach there (light that passes above it leaves away from the drum). Its opening is the target's outline as seen from the middle of the
+    # lens, on both its faces, so the opening's sides lie along the light.
+    top = cut + (long - MASK_AT) / (long - short) * (outer - cut)
+    frame = [(-inner, -inner), (-inner, inner), (top, inner), (top, -inner)]            # (up, across)
+
+    def seen(point, l):
+        way = point - lens
+        spot = lens + way * ((front + aim * l - lens).dot(aim) / way.dot(aim)) - front
+        return spot.dot(up), spot.dot(across)
+
+    def turn_of(p):
+        return math.atan2(p[1], p[0]) % math.tau
+
+    def edge_at(outline, a):
+        """Where the ray from the aim's point at angle a leaves an outline that is star-shaped round it."""
+        for p in outline:
+            if abs(math.remainder(turn_of(p) - a, math.tau)) < 1e-9:
+                return p
+        for p, q in zip(outline, outline[1:] + outline[:1]):
+            d, e = (math.cos(a), math.sin(a)), (q[0] - p[0], q[1] - p[1])
+            det = d[0] * -e[1] + e[0] * d[1]
+            if abs(det) > 1e-12:
+                s, t = (p[0] * -e[1] + e[0] * p[1]) / det, (d[0] * p[1] - d[1] * p[0]) / det
+                if s > 0 and -1e-9 <= t <= 1 + 1e-9:
+                    return p[0] + e[0] * t, p[1] + e[1] * t
+        raise AssertionError('the outline does not go round the aim')
+    holes = []
+    for l, facing, band in ((MASK_AT - MASK_PLATE, -aim, 'sign'), (MASK_AT, aim, 'plate')):
+        hole = [seen(point, l) for point in target]
+        steps = [math.remainder(turn_of(q) - turn_of(p), math.tau) for p, q in zip(hole, hole[1:] + hole[:1])]
+        assert all(s > 0 for s in steps) or all(s < 0 for s in steps), 'the opening is star-shaped round the aim'
+        assert all(-inner < u < top and abs(a) < inner for u, a in hole), 'the opening is inside the mask'
+        turns = sorted({round(turn_of(p), 9) for p in hole + frame})
+        for a0, a1 in zip(turns, turns[1:] + [turns[0] + math.tau]):
+            corners = [edge_at(hole, a0), edge_at(hole, a1), edge_at(frame, a1), edge_at(frame, a0)]
+            metres = [(dark + 3.5 + a + inner, (u + inner) / (2 * inner) * tall) if band == 'sign' else (u + inner, a + inner) for u, a in corners]
+            b.face([at(l, u, a) for u, a in corners], band, metres, facing)
+        holes.append((l, hole))
+    (l0, back), (l1, fore) = holes
+    middle = at((l0 + l1) / 2, 0, 0)                                    # every side of the opening looks at the aim
+    for i in range(len(back)):
+        j = (i + 1) % len(back)
+        corners = [at(l0, *back[i]), at(l0, *back[j]), at(l1, *fore[j]), at(l1, *fore[i])]
+        b.face(corners, 'sign', [(dark + 5 + .1 * i, 0), (dark + 5.1 + .1 * i, 0), (dark + 5.1 + .1 * i, MASK_PLATE), (dark + 5 + .1 * i, MASK_PLATE)],
+               middle - (corners[0] + corners[1] + corners[2] + corners[3]) / 4)
+    edge([(MASK_AT - MASK_PLATE, top, -inner), (MASK_AT - MASK_PLATE, top, inner), (MASK_AT, top, inner), (MASK_AT, top, -inner)], up)
+    # Where it meets the housing: a frame from the housing's edge to the hood's outside, seen from behind.
+    for k in range(4):
+        n, e = ((up, across), (across, -up), (-up, -across), (-across, up))[k]
+        b.face([front + n * housing - e * housing, front + n * housing + e * housing, front + n * outer + e * outer, front + n * outer - e * outer], 'accent',
+               [(outer - housing, 0), (outer + housing, 0), (2 * outer, outer - housing), (0, outer - housing)], -aim)
 
 
 def end_lamps():
@@ -844,40 +960,114 @@ def digit(b, number, centre, normal, up):
            [(u + edge, 0), (u + edge, 1), (u + 2 - edge, 1), (u + 2 - edge, 0)], normal)
 
 
+def sign(b, centre, normal, up):
+    """The warning sign USE GRAB HANDLES of the 'sign' band: upright along `up` for who looks at the face against its normal."""
+    right = up.cross(normal)
+    wide, high = sheets.SIGN[0] / 2, sheets.SIGN[1] / 2
+    edge, tall = .03, sheets.rows('Structure')['sign'][2]
+    b.face([centre + normal * .012 + right * p * wide + up * q * high for p, q in ((-1, 1), (1, 1), (1, -1), (-1, -1))], 'sign',
+           [(edge, 0), (sheets.SIGN_U - edge, 0), (sheets.SIGN_U - edge, tall), (edge, tall)], normal)
+
+
 def cabin(number):
-    """An elevator's cabin, a closed room open on one side: X out of the end is -X, its floor at Y = 0 and its ceiling towards the axis (+Y),
-    the wall to the spoke at Z = -2 (odd numbers) or +2 (even ones) and the side away from the spoke open over its full width and height,
-    in a hazard frame. Its origin is the middle of the edge where the floor meets the wall towards the drum's middle. Its number is on
-    both walls across the axis, outside and inside, and outside on the ceiling. The ladders on the wall to the spoke are sub-parts of
-    their own, their feet on the plane Z = -2 or 2."""
+    """An elevator's cabin, exactly the five boxes of its colliders (src/Math/Elevators.cs), each wallM thick: floor (its outer face at
+    Y = 0), ceiling (towards the axis, +Y), the walls towards the drum's middle (outer face at X = 0) and towards the end (out of the end
+    is -X) and the wall at the spoke at Z = -2 (odd numbers) or +2 (even ones); the side away from the spoke is open over its full width
+    and height, in a hazard frame. Its origin is the middle of the edge where the outer faces of the floor and of the wall towards the
+    drum's middle meet. Its number is on both walls across the axis, outside and inside, and outside on the ceiling; inside, beside the
+    number, both those walls carry the warning sign. A sill over the cabin's whole depth leads up to the floor at the open side, the sixth
+    box of the colliders: its top falls from the floor's top at the opening to sillEndM above the floor's underside, sillM further out, and
+    it is sillThickM thick. The ladders on the inside of the wall at the spoke are sub-parts of their own."""
     b, spoke = Builder('Structure'), -1 if number % 2 else 1
     deep, high, half = ELEV['depthM'], ELEV['heightM'], (ELEV['farM'] - ELEV['nearM']) / 2
-    thin, lean, border = .06, .03, .3
+    thin, border = ELEV['wallM'], .3
     away = ROUND_AXIS * -spoke                                          # from the wall at the spoke to the open side
 
     def at(x, y, a):
         return AXIS * x + OUTWARDS * y + away * a
-    # The four walls round the opening: (a corner of the outer face, along it, its length, into the room, paint inside, paint outside)
-    walls = [((-deep, 0), (1, 0), deep, (0, 1), 'tread', 'truss'), ((-deep, high), (1, 0), deep, (0, -1), 'plate', 'plate'),
-             ((0, 0), (0, 1), high, (-1, 0), 'plate', 'plate'), ((-deep, 0), (0, 1), high, (1, 0), 'plate', 'plate')]
-    for (x, y), run, long, into, inside, outside in walls:
+    # The four walls round the opening: (a corner of the outer face, along it, its length, into the room, paint inside, paint outside,
+    # whether its end at the opening runs over the full length or between its two neighbours)
+    walls = [((-deep, 0), (1, 0), deep, (0, 1), 'tread', 'truss', True), ((-deep, high), (1, 0), deep, (0, -1), 'plate', 'plate', True),
+             ((0, 0), (0, 1), high, (-1, 0), 'plate', 'plate', False), ((-deep, 0), (0, 1), high, (1, 0), 'plate', 'plate', False)]
+    for (x, y), run, long, into, inside, outside, full in walls:
         normal = AXIS * into[0] + OUTWARDS * into[1]
         scale = min(1., sheets.rows('Structure')[inside][2] / long, sheets.rows('Structure')[outside][2] / long)
-        for depth, facing, band in ((thin, normal, inside), (0, -normal, outside)):
+        # The inner face lies between the inner faces of its three neighbours.
+        for depth, facing, band, t0, t1, a0 in ((thin, normal, inside, thin, long - thin, -half + thin), (0, -normal, outside, 0, long, -half)):
             def on(t, a):
                 return at(x + run[0] * t + into[0] * depth, y + run[1] * t + into[1] * depth, a)
-            b.face([on(0, -half), on(long, -half), on(long, half - border), on(0, half - border)], band,
-                   [(0, 0), (0, long * scale), (2 * half - border, long * scale), (2 * half - border, 0)], facing)
-            b.face([on(0, half - border), on(long, half - border), on(long, half), on(0, half)], 'hazard',
-                   [(0, 0), (long, 0), (long, border), (0, border)], facing)
-        b.face([at(x, y, half), at(x + run[0] * long, y + run[1] * long, half), at(x + run[0] * long + into[0] * thin, y + run[1] * long + into[1] * thin, half),
-                at(x + into[0] * thin, y + into[1] * thin, half)], 'hazard', [(0, 0), (long, 0), (long, thin), (0, thin)], away)
-    for a, facing in ((-half + lean, away), (-half, -away)):            # the wall at the spoke
-        b.face([at(-deep, 0, a), at(0, 0, a), at(0, high, a), at(-deep, high, a)], 'plate', [(0, 0), (deep, 0), (deep, high), (0, high)], facing)
+            b.face([on(t0, a0), on(t1, a0), on(t1, half - border), on(t0, half - border)], band,
+                   [(a0 + half, t0 * scale), (a0 + half, t1 * scale), (2 * half - border, t1 * scale), (2 * half - border, t0 * scale)], facing)
+            b.face([on(t0, half - border), on(t1, half - border), on(t1, half), on(t0, half)], 'hazard',
+                   [(t0, 0), (t1, 0), (t1, border), (t0, border)], facing)
+        t0, t1 = (0, long) if full else (thin, long - thin)             # its end round the opening
+        b.face([at(x + run[0] * t + into[0] * d, y + run[1] * t + into[1] * d, half) for t, d in ((t0, 0), (t1, 0), (t1, thin), (t0, thin))], 'hazard',
+               [(t0, 0), (t1, 0), (t1, thin), (t0, thin)], away)
+    # The wall at the spoke: outside the whole box's side, inside between the other four.
+    b.face([at(-deep, 0, -half), at(0, 0, -half), at(0, high, -half), at(-deep, high, -half)], 'plate', [(0, 0), (deep, 0), (deep, high), (0, high)], -away)
+    b.face([at(-deep + thin, thin, -half + thin), at(-thin, thin, -half + thin), at(-thin, high - thin, -half + thin), at(-deep + thin, high - thin, -half + thin)],
+           'plate', [(thin, thin), (deep - thin, thin), (deep - thin, high - thin), (thin, high - thin)], away)
+    # The sill: its top, its underside, its far end and its two sides.
+    reach, fall, plate = ELEV['sillM'], thin - ELEV['sillEndM'], ELEV['sillThickM']
+    long = math.hypot(reach, fall)
+    lean = (plate * reach / long, plate * fall / long)                  # from the underside to the top: towards the axis, away from the spoke
+    top, under = [(thin, half), (thin - fall, half + reach)], [(thin - lean[0], half - lean[1]), (thin - fall - lean[0], half + reach - lean[1])]
+    slope = OUTWARDS * lean[0] + away * lean[1]
+    for line, band, facing in ((top, 'hazard', slope), (under, 'truss', -slope)):
+        b.face([at(-deep, *line[0]), at(0, *line[0]), at(0, *line[1]), at(-deep, *line[1])], band, [(0, 0), (deep, 0), (deep, long), (0, long)], facing)
+    b.face([at(-deep, *top[1]), at(0, *top[1]), at(0, *under[1]), at(-deep, *under[1])], 'hazard', [(0, 0), (deep, 0), (deep, plate), (0, plate)],
+           away * reach - OUTWARDS * fall)
+    for x in (-deep, 0):
+        b.face([at(x, *top[0]), at(x, *top[1]), at(x, *under[1]), at(x, *under[0])], 'hazard', [(0, 0), (long, 0), (long, plate), (0, plate)], AXIS * (1 if x == 0 else -1))
     middle = half - border - .2 - DIGIT[0] / 2                          # beside the guide cable that passes the wall's middle, away from the ladders
     for x, facing in ((0, AXIS), (-thin, -AXIS), (-deep, -AXIS), (-deep + thin, AXIS)):
         digit(b, number, at(x, high / 2, middle), facing, OUTWARDS)
     digit(b, number, at(-deep / 2, high, middle), OUTWARDS, AXIS)        # on the roof its top is towards the drum's middle
+    # The warning sign inside, between the number and the ladders, its top to the axis.
+    beside = middle - DIGIT[0] / 2 - .1 - sheets.SIGN[0] / 2
+    assert beside - sheets.SIGN[0] / 2 > -half + thin + .2 + .05, 'the sign stays clear of the ladders, which stand 0.2 m off the wall at the spoke'
+    for x, facing in ((-thin, -AXIS), (-deep + thin, AXIS)):
+        sign(b, at(x, high / 2, beside), facing, OUTWARDS)
+    return b
+
+
+def hub_ladder():
+    """A fixed ladder at end A's hub, from the sunk deck up a spoke's side and over its edge: X across it, Y up it (out of the end), the
+    spoke's side at Z = 0 and its outer face at Y = spokeOuterX - innerX. Two rails that bend over the edge like a grab hoop and run in
+    over the face, a yellow rung at every grab of gen_drum.hub_ladder, which also writes the <Grabs>. All of it is outside the spoke's box."""
+    b = Builder('Structure')
+    shape = gen_drum.hub_ladder(D)
+    half, flat, slim, off = shape['half'], .03, .025, shape['off']
+    path = [Vector((y, z)) for y, z in shape['rail']]
+
+    def at(x, p):
+        return AXIS * x + OUTWARDS * p[0] + ROUND_AXIS * p[1]
+    turns = [Vector((-(q - p).y, (q - p).x)).normalized() for p, q in zip(path, path[1:])]      # each piece's side away from the spoke
+    mitres = [turns[0]] + [(m + n).normalized() / (m + n).normalized().dot(m) for m, n in zip(turns, turns[1:])] + [turns[-1]]
+    start = 0.
+    for i, (p, q) in enumerate(zip(path, path[1:])):
+        long = (q - p).length
+        u = (start, start + long)
+        start += long
+        for side in (-1, 1):
+            x = side * (half - slim)
+            for way in (-1, 1):                                         # towards the spoke and away from it
+                b.face([at(x - slim, p + mitres[i] * flat * way), at(x - slim, q + mitres[i + 1] * flat * way), at(x + slim, q + mitres[i + 1] * flat * way),
+                        at(x + slim, p + mitres[i] * flat * way)], 'tread', [(u[0], 0), (u[1], 0), (u[1], 2 * slim), (u[0], 2 * slim)], at(0, turns[i] * way))
+                b.face([at(x + way * slim, p - mitres[i] * flat), at(x + way * slim, q - mitres[i + 1] * flat), at(x + way * slim, q + mitres[i + 1] * flat),
+                        at(x + way * slim, p + mitres[i] * flat)], 'tread', [(u[0], 0), (u[1], 0), (u[1], 2 * flat), (u[0], 2 * flat)], AXIS * way)
+    for side in (-1, 1):
+        for y in shape['feet']:                                         # the feet that hold it off the spoke's side
+            b.box(AXIS * side * (half - slim) + OUTWARDS * y + ROUND_AXIS * off / 2, (ROUND_AXIS, AXIS, OUTWARDS), (off / 2, .02, .03), 'tread',
+                  skip={(0, -1), (0, 1)})
+    reach, thick = half - .05, .022
+    for i, (y, z, (ny, nz)) in enumerate(shape['grabs']):
+        # Yellow all over, as the cabins' ladder: each rung takes the middle of one yellow stripe of the hazard band.
+        middle, out, along = at(0, (y, z)), at(0, (ny, nz)).normalized(), at(0, (-nz, ny)).normalized()
+        first = .32 + .04 * (i % 9)
+        for up, side in ((along, out), (out, -along), (-along, -out), (-out, along)):
+            b.face([middle + up * thick + AXIS * x * reach + side * t * thick for x, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))], 'hazard',
+                   [(first, 0), (first + 2 * reach, 0), (first + 2 * reach, 2 * thick), (first, 2 * thick)], up)
     return b
 
 
@@ -1237,13 +1427,19 @@ def shown():
     # three ladders on the wall at the spoke.
     for k, angle in enumerate(SPOKES):
         for side in (-1, 1):
-            corner = ELEV['topRadiusM'] if (side > 0) == (k % 2 == 0) else FLOOR - .2
-            place = move(radial(angle) * corner + radial(angle + math.pi / 2) * side * CABIN_MID + AXIS * -BAY_X) @ turn(angle + math.pi)
+            corner = ELEV['topRadiusM'] if (side > 0) == (k % 2 == 0) else ELEV['restRadiusM']
+            place = move(radial(angle) * corner + radial(angle + math.pi / 2) * side * CABIN_MID + AXIS * -(BAY_X + ELEV['gapM'])) @ turn(angle + math.pi)
             out[f'Home2_Cabin{2 * k + (1 if side < 0 else 2)}'].append(place)
             for i in range(3):
                 # As CabinLadders.Foot in src/Math/Elevators.cs: on the wall, the rungs towards the open side.
-                wall = Vector((0, side * (ELEV['farM'] - ELEV['nearM']) / 2, -.5 - .75 * i))
+                wall = Vector((0, side * ((ELEV['farM'] - ELEV['nearM']) / 2 - ELEV['wallM']), -.5 - .75 * i))
                 out['Home2_Ladder'].append(place @ move(wall) @ Matrix.Rotation(math.pi / 2 * (side + 1), 4, 'X'))
+    # The hub's ladders stand where gen_drum.py writes them into the part: up is out of the end, the rungs away from the spoke's side.
+    for angle in SPOKES:
+        for side in (-1, 1):
+            r_axis, t_axis = frame(angle)
+            foot = r_axis * ELEV['ladderRadiusM'] + t_axis * side * SPOKE_HALF - AXIS * BAY_X
+            out['Home2_HubLadder'].append(move(foot) @ Matrix((-AXIS, t_axis * side, r_axis * side)).transposed().to_4x4())
     for x, angle in head_places():
         out['Home2_Head'].append(move(polar(SPOT['lampRadiusM'], angle, x)) @ turn(angle) @ Matrix.Rotation(math.pi / 2, 4, 'Y'))
     out['Home2_Strip'] = [turn(math.radians(SUN['sliceDeg'] * i)) for i in range(SUN['slices'] // 2)]      # a lit half
@@ -1251,7 +1447,7 @@ def shown():
 
 
 CABINS = tuple(f'Home2_Cabin{i}' for i in range(1, 2 * len(SPOKES) + 1))
-MOVING = ('Home2_Turntable', 'Home2_Sled', *CABINS, 'Home2_Ladder', 'Home2_Head', 'Home2_Strip', 'Home2_WeightEnd',
+MOVING = ('Home2_Turntable', 'Home2_Sled', *CABINS, 'Home2_Ladder', 'Home2_HubLadder', 'Home2_Head', 'Home2_Strip', 'Home2_WeightEnd',
           'Home2_WeightWall', 'Home2_LampEnd', 'Home2_RoadLightLit', 'Home2_TubeLightLit')
 
 
@@ -1263,6 +1459,7 @@ def main():
               ('Home2_EndA', end(-1), 'Structure'), ('Home2_EndB', end(1), 'Structure'), ('Home2_Spine', spine(), 'Structure'),
               ('Home2_Tubes', tubes(), 'Structure'), ('Home2_Turntable', turntable(), 'Structure'), ('Home2_Sled', sled(), 'Structure'),
               *((name, cabin(i), 'Structure') for i, name in enumerate(CABINS, 1)), ('Home2_Ladder', ladder(), 'Structure'),
+              ('Home2_HubLadder', hub_ladder(), 'Structure'),
               ('Home2_Head', head(), 'Structure'), ('Home2_Strip', strip(), 'Strip'),
               ('Home2_WeightEnd', weight_end(ACROSS[0]['sizeM']), 'Structure'), ('Home2_WeightWall', weight(TRIMS[0]['sizeM']), 'Structure'),
               ('Home2_LampEnd', lamps_across(), 'Lamp'), ('Home2_EndLamps', end_lamps(), 'Strip'),

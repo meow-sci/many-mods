@@ -78,6 +78,13 @@ internal readonly record struct SpotlightAim(Vec3 Lamp, Vec3 Direction, double D
         return new SpotlightAim(head.Lamp, direction, distance, radius, ReachOf(dims, head.Lamp, direction));
     }
 
+    /// <summary>A beam that follows nothing: its circle is so large, straight below the lamp, and grows with the way to the floor.</summary>
+    public static SpotlightAim Along(DrumDims dims, in SpotlightHead head, Vec3 direction, double radiusM)
+    {
+        double reach = ReachOf(dims, head.Lamp, direction);
+        return new SpotlightAim(head.Lamp, direction, reach, radiusM * reach / (dims.FloorRadiusM - dims.Spotlights.LampRadiusM), reach);
+    }
+
     private static double ReachOf(DrumDims dims, Vec3 lamp, Vec3 direction)
     {
         // |lamp + s * direction| = floor radius, across the axis.

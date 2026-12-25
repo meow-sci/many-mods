@@ -107,8 +107,8 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
 # Docking end
 
 * **Boots on a sled were not tried in the game.** A kitten should stand on a sled's top like on the deck; the code gives it 35 cm more reach there.
-* **A cabin has no colliders**: its walls look solid, but a kitten walks through them, and one that lets go on the way falls through the floor. Colliders of a part do not move with its sub-parts; a cabin would
-  have to be a craft of its own, as the sleds are.
+* **A cabin feels nothing of its load**: it is kinematic, so it lifts any weight and the drum does not feel the push. Crafts held by the drum (sleds, parked things) pass through a cabin and it through them.
+* **Kittens may slide in a cabin near the hub at 1 rpm and less**, by the figures; tried only at 2 rpm.
 * **Elevators, sled numbers and the light bar are not saved**: after loading the cabins are down, sleds are numbered afresh, and after a restart of the game a day lasts 20 minutes again.
 
 # Two drums close to each other

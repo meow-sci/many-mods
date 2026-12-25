@@ -86,20 +86,29 @@
     "sizeM": 3.0,
     "radiusM": 225.5,
     "lampOutM": 10.5,
-    "lampAsideM": 2.4
+    "lampAsideM": 2.4,
+    "shadeM": 3.0,
+    "shadeHalfM": 0.66
   },
   "litRoadLights": 128,
   "elevators": {
     "speedMps": 3.0,
-    "nearM": 6.0,
-    "farM": 10.0,
+    "nearM": 6.05,
+    "farM": 10.05,
     "innerX": 337.75,
     "depthM": 2.5,
     "heightM": 3.0,
+    "gapM": 0.02,
+    "wallM": 0.06,
+    "sillM": 0.33,
+    "sillEndM": 0.02,
+    "sillThickM": 0.01,
     "topRadiusM": 20.0,
+    "restRadiusM": 223.755,
     "deckRadiusM": 13.0,
     "rampFootM": 22.0,
-    "rampWidthM": 5.0
+    "rampWidthM": 5.0,
+    "ladderRadiusM": 16.25
   },
   "spotlights": {
     "firstM": -300.0,

@@ -44,7 +44,12 @@ further off the glow of the lights themselves is all there is to see. Another gr
 # Pillars at the ends
 
 Over the end of each spoke a beam stands out 12 m from the rim, at both ends, with a lamp on either side aimed at the middle of the hub (`EndLamps`). The light is submitted only for the
-end that the camera is outside of. As with the bar, it really comes from 150 m behind the lamp, so that a ship half way is not burnt out.
+end that the camera is outside of.
+
+They light the spoke and the hub and nothing in the drum. The light stands in the lamp and casts shadows, and round the lamp is a **shade**: a hood 3 m long with a plate across it that has an opening in the outline
+of the spoke and the hub, as the lamp sees them (`shade` in `tools/blender_drum.py`). The game's shadow map of the light has that opening, so the light ends at the edges of the spoke. Two things make it work:
+the map begins 0.4 m from the lamp (`EndNearM`; the game's own figure, a hundredth of the range, is beyond the shade), and the cone fades from the hub outwards, or the spoke near the lamp would be burnt out.
+With the game's shadows for lights set very low there are only four maps; lamps that get none shine past their shade.
 
 # Red lamps on the tubes
 

@@ -120,5 +120,5 @@ void main()
         float glass = clamp(1.0 - dot(at, at) / (beam.lamp.w * beam.lamp.w), 0.0, 1.0);
         if (s + start < scene) light += GLASS * sqrt(glass) * (0.04 + 0.96 * pow(-dRay, 24.0));
     }
-    oColour = vec4(COLOUR * light, 0.0);
+    oColour = vec4(Colour() * light, 0.0);
 }

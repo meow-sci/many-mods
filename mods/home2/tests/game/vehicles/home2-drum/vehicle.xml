@@ -300,6 +300,14 @@
     <SubPartRef InstanceOf="Home2_Subpart_SafetyLights21" LocalInstanceId="292" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_SafetyLights22" LocalInstanceId="293" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_SafetyLights23" LocalInstanceId="294" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_HubLadder" LocalInstanceId="295" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_HubLadder" LocalInstanceId="296" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_HubLadder" LocalInstanceId="297" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_HubLadder" LocalInstanceId="298" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_HubLadder" LocalInstanceId="299" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_HubLadder" LocalInstanceId="300" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_HubLadder" LocalInstanceId="301" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_HubLadder" LocalInstanceId="302" Stage="0" />
     <PartRef InstanceOf="CoreCouplingA_Prefab_DockingPort1WAndrogynousA" LocalInstanceId="1000" Stage="0">
       <Transform>
         <Position X="345.3014" Y="0" Z="0" />

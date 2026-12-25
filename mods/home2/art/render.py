@@ -22,6 +22,7 @@ SIZE = (1280, 800)
 D = json.loads((ART.parent / 'assets' / 'home2-dims.json').read_text())
 F, END, DECK, INNER = D['floorRadiusM'], D['lengthM'] / 2, D['spokeOuterX'], D['spokeInnerX']     # end A is at -END, its deck at -DECK
 SPOKE = D['spokePhaseDeg']
+LIFT = D['elevators']['innerX'] + D['elevators']['gapM']        # a cabin's wall towards the drum's middle is at -LIFT
 
 
 def rim(r, deg, x):
@@ -56,6 +57,23 @@ VIEWS = {
                         by_spoke(-.2, .9, -.5), 3.2),
     'ladder': ('Ladders on a cabin wall, 3 m away', by_spoke(F - 1.7, -10.6, -INNER - 6.3), by_spoke(F - 1.7, -6, -INNER - 5.8), -by_spoke(1, 0, 0), 62,
                Vector((-.3, -.5, -.8)), 3.2),
+    'cabin-sign': ('Into cabin 2 from its open side: sign, number, ladders', by_spoke(18.5, 15.5, -LIFT - 1.25), by_spoke(18.5, 6, -LIFT - 1.25), -by_spoke(1, 0, 0), 48,
+                   by_spoke(-.2, .9, -.3), 3.2),
+    'cabin-sign-end': ('Cabin 2: the sign on the wall towards the end', by_spoke(18.6, 11.6, -LIFT - .5), by_spoke(18.5, 7.6, -LIFT - 2.45), -by_spoke(1, 0, 0), 62,
+                       by_spoke(-.2, .9, -.5), 3.2),
+    'cabin-sign-mid': ('Cabin 2: the sign on the wall towards the middle', by_spoke(18.6, 11.6, -LIFT - 2.0), by_spoke(18.5, 7.6, -LIFT - .05), -by_spoke(1, 0, 0), 62,
+                       by_spoke(-.2, .9, .5), 3.2),
+    'cabin1-sign': ('Into cabin 1 on the floor from its open side', by_spoke(F - 1.8, -15.5, -LIFT - 1.25), by_spoke(F - 1.8, -6, -LIFT - 1.25), -by_spoke(1, 0, 0), 48,
+                    by_spoke(-.15, -.45, -.85), 4.0),
+    'cabin1-sign-end': ('Cabin 1: the sign on the wall towards the end', by_spoke(F - 1.7, -11.6, -LIFT - .5), by_spoke(F - 1.8, -7.6, -LIFT - 2.45), -by_spoke(1, 0, 0), 62,
+                        by_spoke(-.15, -.45, -.85), 4.0),
+    'cabin1-sign-mid': ('Cabin 1: the sign on the wall towards the middle', by_spoke(F - 1.7, -11.6, -LIFT - 2.0), by_spoke(F - 1.8, -7.6, -LIFT - .05), -by_spoke(1, 0, 0), 62,
+                        by_spoke(-.15, -.45, -.85), 4.0),
+    'hub-ladder': ('Hub ladder, the cable arm and cabin 2 at the hub', by_spoke(9.5, 14, -DECK - 3.5), by_spoke(16.6, 6.4, -DECK + 3.2), OUT_A, 55, FROM_A, 3.2),
+    'hub-ladder-top': ('Hub ladder: over the edge of the spoke', by_spoke(19.8, 2.2, -DECK - 3.2), by_spoke(16.25, 5.6, -DECK + .3), OUT_A, 55, FROM_A, 3.2),
+    'shade-side': ('Floodlights with their shades, from the side', by_spoke(F - 5, -11, -END - 17), by_spoke(F, 0, -END - 10.4), OUT_A, 45, FROM_A, 3.2),
+    'shade-hub': ('The shades and their masks, seen from the hub side', by_spoke(F - 16, 1.5, -END - 9.4), by_spoke(F - .5, 0, -END - 10.4), OUT_A, 30,
+                  by_spoke(-1, .25, -.25), 3.2),
     'hub-b': ('Hub of end B: the fixed port pad', rim(26, 60, DECK + 44), Vector((0, 0, DECK)), rim(1, 90, 0), 62, Vector((.5, .35, .8)), 3.2),
     'hub-inner': ('Hub and spine from inside, end A', rim(46, 60, -INNER + 52), Vector((0, 0, -INNER)), rim(1, 60, 0), 62, Vector((.3, .25, 1)), 2.0),
     'spine': ('Spine, light bar and a searchlight station', rim(30, 38, -262), rim(5, 0, -300), rim(1, 20, 0), 55, Vector((.6, .5, .6)), 3.0),

@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-24
+* **Update**: [The elevators](docking-end.md#elevators) have bodies in the contact solver and carry what stands in them; ladders from the hub to the spokes' outside; [the lamps at the ends](lights.md#pillars-at-the-ends) have shades that keep their light out of the drum; the searchlights' [disco](searchlights.md#disco).
 * **Update**: [The docking end](docking-end.md): sleds stop for what is in the way and nothing makes room by itself, elevators half way up the spokes' sides with a sunk hub and ramps, hold and stop; [lights](lights.md): the bar's modes and lit angle, safety lights, pillars at the ends; [the two cameras](physics.md#the-camera-and-the-floor); an Elevators tab in [the window](window.md); larger [counterweights](physics.md#counterweights).
 * **Update**: [The lights](lights.md): road lights in two rows along the sides of every road, the lamps on the tubes side by side and the only mark of a weight there. [Game tests](game-tests.md#last-run) has the full run with the spine.
 * **Update**: The drum turns up to 7.5 rpm and the window warns in red over the recommended spin: what the contacts can hold, how fast kittens can walk, and what happens to things that come off, in [physics](physics.md#changing-the-spin); two [known issues](known-issues.md#the-spin-is-held-to-75-rpm).

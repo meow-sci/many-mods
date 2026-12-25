@@ -52,6 +52,7 @@ public sealed class Mod
             _harmony = new Harmony(HarmonyId);
             SimPoint.Apply(_harmony);
             ParkPatches.Apply(_harmony);
+            CabinBodies.Apply(_harmony);
             WakePatch.Apply(_harmony);
             CameraPatch.Apply(_harmony);
             PathLines.Apply(_harmony);
@@ -98,6 +99,7 @@ public sealed class Mod
         Trace.Clear();
         PopUps.Clear();
         Spotlights.Clear();
+        DiscoShow.Reset();
         SpotlightBeams.Release();
     }
 }

@@ -37,6 +37,9 @@ internal sealed class ParkEntry(VehicleUpdateState body)
     /// <summary>Of this sub-step, against the drum's material: rest energy and speed.</summary>
     public double Energy, Slip;
 
+    /// <summary>Its centre of mass in the drum's frame, of the last step.</summary>
+    public Vec3 InDrum;
+
     public bool IsParked => Rest.Phase == ParkPhase.Parked;
 }
 
@@ -50,6 +53,9 @@ internal sealed class BubblePark
     public readonly List<VehicleUpdateState> Leaving = [];
     public long Tick;
     public int UnparkSeen;
+
+    /// <summary>The time that the bodies' states are of, s.</summary>
+    public double Now;
 }
 
 /// <summary>What the worker last knew about a body, for the main thread.</summary>

@@ -36,7 +36,8 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.park`, `home2.unpark` | Switches and thresholds of parking; letting go |
 | `home2.balls`, `home2.popUp`, `home2.flights`, `home2.rolling` | The balls, throwing things up, flown against predicted, rolling resistance |
 | `home2.spotlight` | Puts [searchlights](searchlights.md) on things, or takes them off; returns which head lights what |
-| `home2.elevators`, `home2.elevator` | Where the cabins are and who rides; what the buttons do: drum, hub, hold, stop |
+| `home2.disco` | The [disco](searchlights.md#disco) on or off, its settings; returns where each light looks and its colour |
+| `home2.elevators`, `home2.elevator` | Where the cabins are and how much is in each; what the buttons do: drum, hub, hold, stop |
 | `home2.day` | The hour, length and brightness of the light bar's day, its mode and lit angle; safety lights |
 | `home2.beamCost` | GPU time of the frame and of the searchlights' beams |
 | `home2.window` | Opens the window, sets its pickers, returns where its controls are ([the window](window.md#in-a-test)) |
@@ -63,8 +64,11 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `spin-fast` | The fastest spin, 7.5 rpm: launched high enough, held to the maximum, steady at 1,000x; nothing sinks into the floor, not even balls thrown with the spin | 45 s |
 | `dock-outside`, `dock-far` | [Docking](physics.md#docking) at a sled in the hub and at the fixed port of the other end by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
 | `docks` | [The turntable and the sleds](docking-end.md#sleds-and-turntable): orders refused because a sled is in the way, one that goes round by the hub, one that stops before a kitten | 400 s |
-| `elevator` | [A rider](docking-end.md#elevators) up to the hub on a ladder, held and stopped on the way, and down again | 180 s |
+| `elevator` | [Cabins](docking-end.md#elevators) carry a kitten that holds on to nothing and a probe up to the hub, held and stopped on the way; their walls stop the kitten and it walks in and out at both ends | 200 s |
+| `disco` | The [disco](searchlights.md#disco) with a searchlight that stays on its target: every light moves on its own and changes its colour without a jump | 30 s |
 | `deck` | [Boots](docking-end.md#on-the-outside) hold a kitten to the hub's and a spoke's outside; it walks, stops, parks, jumps and leaves by jetpack; and up a ramp, with both [cameras](physics.md#the-camera-and-the-floor), whose view must not go round with it | 90 s |
+| `hub-ladder` | A kitten takes hold of the [ladder](docking-end.md#elevators) at the hub with the game's key, climbs over the edge and stands on the spoke's outside | 30 s |
+| `hub-lamps` | Pictures only: [the pillars' lamps](lights.md#pillars-at-the-ends) in the planet's shadow light the spokes and the hub, nothing in the drum | 20 s |
 | `lights` | [Road lights](lights.md#road-lights) go on and off with movement, the day follows its own clock; pictures of a small lit part, the bar always on and off, and the [safety lights](lights.md#safety-lights) | 45 s |
 | `window-docks` | The Docks, Elevators and Lights tabs pressed with a pointer | 200 s |
 | `sled` | A ship docks to a [sled](physics.md#sleds), rides out along a spoke and back and leaves; the empty sled goes to the far place; nothing parked wakes | 270 s |
@@ -103,6 +107,8 @@ The shot list `camera` has four views without and with the floor under the camer
   the scenario before, or asked for something the spine has changed (`fly-in` came close behind a cable, `warp-matrix` floated a body where it no longer stays).
 * After that the lights, the docking end, the camera of kittens and the counterweights were changed. These ran again and passed, up to four games side by side: `docks`, `window-docks`, `elevator`, `deck`, `lights`,
   `sled`, `sled-save`, `balance`, `balance-dock`, `camera-floor`, `spawn-places`, `window`, `dock-outside`, `fly-in` and `spotlight`, and the photo list `drum`. The others were not run again.
+* Then the elevators got bodies in the contact solver, the hub ladders, the lamps at the ends their shades and the searchlights the disco. These ran and passed, up to four games side by side: `elevator`, `deck`, `hub-ladder`,
+  `hub-lamps`, `disco`, `window-docks`, `lights`, `spawn-places`, `spotlight`, `walk`, `many-parked`, `balls` and `sled`. The others were not run again.
 
 ## The 700 m drum with counterweights
 

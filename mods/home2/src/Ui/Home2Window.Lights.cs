@@ -57,6 +57,28 @@ internal sealed partial class Home2Window
         if (status.Lights.Bodies.Count == 0) ConsoleUi.Hint("Nothing in the drum yet.");
         ConsoleUi.Gap();
         if (ConsoleUi.Button("All off", ConsoleUi.FullWidth, id: "h2LitOff", enabled: status.Lights.Bodies.Any(b => b.IsWanted))) WindowActions.SearchlightsOff();
+
+        ConsoleUi.Section("Disco");
+        DrawDisco(Spotlights.HeadsOf(Mod.Dims!).Length);
         Failure("lights");
+    }
+
+    private static void DrawDisco(int heads)
+    {
+        DiscoSettings disco = DiscoShow.Settings;
+        bool on = DiscoShow.IsOn;
+        if (ConsoleUi.CheckboxRow("Disco", "h2Disco", ref on, "Searchlights that follow nothing wander round the drum in changing colours. The ones you ticked above stay on what they follow.")) WindowActions.Disco(on, disco);
+        if (!on) ImGui.BeginDisabled();
+        float lamps = disco.Lamps, speed = (float)disco.Speed, swing = (float)disco.SwingDeg, blend = (float)disco.BlendSeconds;
+        if (ConsoleUi.SliderRow("Lights", "h2DiscoLamps", ref lamps, 1f, heads, 0, "", "How many take part.")) WindowActions.Disco(on, disco with { Lamps = (int)Math.Round(lamps) });
+        if (ConsoleUi.SliderRow("Speed", "h2DiscoSpeed", ref speed, (float)DiscoSettings.LeastSpeed, (float)DiscoSettings.MostSpeed, 1, "x", "Each light has a pace of its own; this is times all of them."))
+            WindowActions.Disco(on, disco with { Speed = speed });
+        if (ConsoleUi.SliderRow("Swing", "h2DiscoSwing", ref swing, (float)DiscoSettings.LeastSwingDeg, (float)DiscoSettings.MostSwingDeg, 0, " deg", "How far to the sides the lights go."))
+            WindowActions.Disco(on, disco with { SwingDeg = swing });
+        if (ConsoleUi.SliderRow("Colour change", "h2DiscoBlend", ref blend, (float)DiscoSettings.LeastBlendSeconds, (float)DiscoSettings.MostBlendSeconds, 1, " s", "From one colour to the next, on average."))
+            WindowActions.Disco(on, disco with { BlendSeconds = blend });
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("Shuffle", ConsoleUi.FullWidth, id: "h2DiscoShuffle", enabled: on, tip: "New patterns, paces and colours for every light.")) WindowActions.Disco(on, disco with { Seed = Random.Shared.Next(1, 1_000_000) });
+        if (!on) ImGui.EndDisabled();
     }
 }

@@ -7,13 +7,19 @@ layout(push_constant) uniform Beam
     vec4 lamp;      // the lamp, w the beam's radius there
     vec4 along;     // its direction, w its length
     vec4 eye;       // the camera, w how much the beam widens in a metre
-    vec4 look;      // x brightness where the beam is 1 m in radius, y the dust's clock 0..1, zw a pixel in clip space
+    vec4 look;      // x brightness where the beam is 1 m in radius, y the dust's clock 0..1, z its colour, w the height of a pixel in clip space
 } beam;
 
 layout(set = 0, binding = 0) uniform sampler2D sceneDepth;
 
 const float TAU = 6.2831853;
-const vec3 COLOUR = vec3(0.84, 0.93, 1.0);
+
+// Seven bits each (SpotlightBeams.Packed).
+vec3 Colour()
+{
+    uint bits = floatBitsToUint(beam.look.z);
+    return vec3((uvec3(bits) >> uvec3(14, 7, 0)) & 127u) / 127.0;
+}
 
 const float FORWARD = 0.6 ;         // Henyey-Greenstein: how much of the light dust throws on ahead
 const float ALL_ROUND = 0.45;       // the part of it that goes everywhere alike

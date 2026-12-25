@@ -118,7 +118,7 @@ internal static class CameraPatch
                 double3 from = (b.Kinematic.PositionPhys - d.Kinematic.PositionPhys).Transform(d.Kinematic.Body2Phys.Inverse());
                 Vec3 at = (from - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
                 doubleQuat drum2Ecl = doubleQuat.Concatenate(info.Drum2Body, drum.Body2Cce);
-                if (!TryLevel(dims, vehicle, at, drum2Ecl, ref __result)) return;
+                if (!TryLevel(dims, drum, vehicle, at, drum2Ecl, ref __result)) return;
                 if (follows) __result = Follow(vehicle, drum, __result, drum2Ecl);
                 Hits.Count(ref Hits.CameraFrame);
                 return;
@@ -129,13 +129,29 @@ internal static class CameraPatch
 
     /// <summary>Gives a frame the up of what is under a vehicle, the floor or the end's outer face, and lets it turn with the drum.</summary>
     /// <returns>False when neither is near.</returns>
-    private static bool TryLevel(DrumDims dims, Vehicle vehicle, Vec3 at, doubleQuat drum2Ecl, ref doubleQuat frame)
+    private static bool TryLevel(DrumDims dims, Vehicle drum, Vehicle vehicle, Vec3 at, doubleQuat drum2Ecl, ref doubleQuat frame)
     {
         Cylindrical place = DrumFrame.ToCylindrical(at);
         double height = dims.FloorRadiusM - place.Radius;
         bool isKitten = vehicle is KittenEva, inside = height > 0.0 && Math.Abs(at.X) <= dims.LengthM / 2.0, overDeck = FloorStand.IsOverDeck(dims, at, out double over, out _);
         double floorShare = !inside || overDeck ? 0.0 : isKitten ? FloorStand.ViewShare(dims, place.Radius) : height < NearFloorM ? 1.0 : 0.0;
-        // In an elevator the floor's up turns into the deck's on the way to the hub.
+        bool inCabin = isKitten && DrumIndex.TryGet(drum, out DrumInfo info) && ElevatorControl.TryStandIn(info, dims, at, Universe.GetElapsedSeconds(), out CabinGround cabin);
+        if (inCabin)
+        {
+            // A cabin's up is that of its floor. At the hub it turns into the deck's on the way to the door.
+            double spoke = Math.Round((place.Angle * 180.0 / Math.PI - dims.SpokePhaseDeg) * dims.SpokeCount / 360.0) * 2.0 * Math.PI / dims.SpokeCount, first = dims.SpokePhaseDeg * Math.PI / 180.0;
+            Vec3 axis = new(1, 0, 0), radial = new(0, Math.Cos(spoke + first), Math.Sin(spoke + first)), deckNorth = new(0, Math.Cos(first), Math.Sin(first));
+            double aside = place.Radius * Math.Sin(place.Angle - spoke - first);
+            // North is as on the floor down there. On the way up it goes round to where the turn at the door makes it the deck's, or who walks out would turn on the spot.
+            double hub = Math.Atan2(Vec3.Dot(deckNorth, Vec3.Cross(axis, radial)), -Vec3.Dot(deckNorth, radial));
+            double risen = Math.Clamp(((dims.Elevators.RestRadiusM - place.Radius) / (dims.Elevators.RestRadiusM - dims.Elevators.TopRadiusM) - 0.03) / 0.94, 0.0, 1.0);
+            (double sin, double cos) = Math.SinCos(hub * risen);
+            Blend(cos * axis + sin * Vec3.Cross(axis, radial), -radial, 1.0, ref frame);
+            double door = overDeck ? Math.Clamp(1.0 - (dims.Elevators.FarM - Math.Abs(aside)) / DoorM, 0.0, 1.0) : 0.0;
+            if (door > 0.0) Blend(deckNorth, -axis, door, ref frame);
+            return true;
+        }
+        // Beside a cabin the floor's up turns into the deck's on the way to the hub.
         double deckShare = isKitten ? overDeck ? Math.Clamp((FloorStand.NearDeckM - over) / (FloorStand.NearDeckM - DeckFadeFromM), 0.0, 1.0)
                 : inside && ElevatorCabin.IsInShaft(dims, at) ? 1.0 : 0.0
             : overDeck && over < vehicle.BoundingSphereRadiusBody + 0.5 ? 1.0 : 0.0;
@@ -180,4 +196,7 @@ internal static class CameraPatch
     }
 
     private const double WalksFromMps = 0.3;
+
+    /// <summary>In a cabin at the hub the camera begins to turn this far from its open side, m.</summary>
+    private const double DoorM = 1.0;
 }

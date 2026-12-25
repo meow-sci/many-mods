@@ -67,7 +67,8 @@ internal static unsafe class SpotlightBeams
         public float4 Along;
         /// <summary>The camera, and by how much the beam widens in a metre.</summary>
         public float4 Eye;
-        /// <summary>Brightness for a beam 1 m in radius, the dust's clock (0 to 1), and the size of a pixel in clip space.</summary>
+        /// <summary>Brightness for a beam 1 m in radius, the dust's clock (0 to 1), its colour (<see cref="Packed"/>), and the height of a pixel in
+        /// clip space. With these the block has the 128 bytes that every device takes.</summary>
         public float4 Look;
     }
 
@@ -240,9 +241,16 @@ internal static unsafe class SpotlightBeams
                 Lamp = Pack(aim.Lamp, head),
                 Along = Pack(aim.Direction, aim.Reach),
                 Eye = Pack(eye, (foot - head) / aim.Reach),
-                Look = new float4((float)(Brightness * aim.Radius), phase, 2f / width, 2f / height),
+                Look = new float4((float)(Brightness * aim.Radius), phase, Packed(lit.Colour), 2f / height),
             };
             Beams.Add((push, beside > MotesFarM ? 0 : beside < from + MotesNearM ? BeamMotes + NearMotes : BeamMotes));
+        }
+
+        // Seven bits each, as the last bits of a float between 1 and 2, which nothing on the way changes.
+        static float Packed(float3 colour)
+        {
+            static uint Part(float value) => (uint)Math.Round(Math.Clamp(value, 0f, 1f) * 127f);
+            return BitConverter.UInt32BitsToSingle(0x3F800000u | Part(colour.X) << 14 | Part(colour.Y) << 7 | Part(colour.Z));
         }
 
         static float4 Pack(Vec3 v, double w) => new((float)v.X, (float)v.Y, (float)v.Z, (float)w);

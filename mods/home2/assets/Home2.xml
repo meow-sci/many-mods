@@ -636,6 +636,48 @@
     </Grabs>
   </SubPart>
 
+  <!-- At end A's hub, from the sunk deck up a spoke's side and over its edge, beside each cabin's place: fixed, the game's kittens climb it by its grabs. -->
+  <!-- gen:HubLadder -->
+  <SubPart Id="Home2_Subpart_HubLadder">
+    <Components>
+      <PartModel Key="Home2_Subpart_HubLadder_Model">
+        <Mesh Ref="Home2_HubLadder" />
+        <Material Ref="Home2_Structure" />
+      </PartModel>
+    </Components>
+    <Grabs>
+      <Grab Key="rung1"><Position X="0" Y="0.4" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung2"><Position X="0" Y="0.7" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung3"><Position X="0" Y="1" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung4"><Position X="0" Y="1.3" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung5"><Position X="0" Y="1.6" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung6"><Position X="0" Y="1.9" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung7"><Position X="0" Y="2.2" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung8"><Position X="0" Y="2.5" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung9"><Position X="0" Y="2.8" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung10"><Position X="0" Y="3.1" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung11"><Position X="0" Y="3.4" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung12"><Position X="0" Y="3.7" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung13"><Position X="0" Y="4" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung14"><Position X="0" Y="4.3" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung15"><Position X="0" Y="4.6" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung16"><Position X="0" Y="4.9" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung17"><Position X="0" Y="5.2" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung18"><Position X="0" Y="5.5" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung19"><Position X="0" Y="5.8" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung20"><Position X="0" Y="6.1" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung21"><Position X="0" Y="6.4" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung22"><Position X="0" Y="6.7" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung23"><Position X="0" Y="7" Z="0.15" /><Normal X="0" Y="0" Z="1" /></Grab>
+      <Grab Key="rung24"><Position X="0" Y="7.327" Z="0.077" /><Normal X="0" Y="0.707" Z="0.707" /></Grab>
+      <Grab Key="rung25"><Position X="0" Y="7.4" Z="-0.2" /><Normal X="0" Y="1" Z="0" /></Grab>
+      <Grab Key="rung26"><Position X="0" Y="7.4" Z="-0.5" /><Normal X="0" Y="1" Z="0" /></Grab>
+      <Grab Key="rung27"><Position X="0" Y="7.4" Z="-0.8" /><Normal X="0" Y="1" Z="0" /></Grab>
+      <Grab Key="rung28"><Position X="0" Y="7.4" Z="-1.1" /><Normal X="0" Y="1" Z="0" /></Grab>
+    </Grabs>
+  </SubPart>
+  <!-- /gen:HubLadder -->
+
   <SubPart Id="Home2_Subpart_Head">
     <Components>
       <PartModel Key="Home2_Subpart_Head_Model">
@@ -1177,6 +1219,14 @@
       <SubPart Key="Safety-21" Ref="Home2_Subpart_SafetyLights21"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Safety-22" Ref="Home2_Subpart_SafetyLights22"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Safety-23" Ref="Home2_Subpart_SafetyLights23"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="HubLadder-0" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="17.249209" Z="-1.589745" /><Rotation X="3.141592654" Y="0.261799388" Z="-1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadder-1" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="14.14338" Z="10.001364" /><Rotation X="0" Y="-0.261799388" Z="1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadder-2" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="1.589745" Z="17.249209" /><Rotation X="0" Y="1.308996939" Z="1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadder-3" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="-10.001364" Z="14.14338" /><Rotation X="3.141592654" Y="-1.308996939" Z="-1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadder-4" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="-17.249209" Z="1.589745" /><Rotation X="0" Y="-0.261799388" Z="1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadder-5" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="-14.14338" Z="-10.001364" /><Rotation X="3.141592654" Y="0.261799388" Z="-1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadder-6" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="-1.589745" Z="-17.249209" /><Rotation X="3.141592654" Y="-1.308996939" Z="-1.570796327" /></Transform></SubPart>
+      <SubPart Key="HubLadder-7" Ref="Home2_Subpart_HubLadder"><Transform><Position X="-337.75" Y="10.001364" Z="-14.14338" /><Rotation X="0" Y="1.308996939" Z="1.570796327" /></Transform></SubPart>
       <!-- /gen:Moving -->
     </SubParts>
     <Connectors>

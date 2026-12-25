@@ -86,6 +86,7 @@ internal static class ParkPatches
         park.Drum = drum;
         park.Info = info;
         park.Tick++;
+        park.Now = time;
         park.Parked.Clear();
         BalanceControl.Tick(drum, info!, park);
         SpinControl.Tick(drum, info!, time);
@@ -102,7 +103,7 @@ internal static class ParkPatches
             if (!park.Entries.TryGetValue(body, out ParkEntry? entry)) park.Entries.Add(body, entry = new ParkEntry(body));
             entry.Tick = park.Tick;
             Rebase(entry, drum, info!);
-            Measure(entry, drum);
+            Measure(entry, drum, info!);
         }
         foreach (VehicleUpdateState body in states)
         {
@@ -124,6 +125,8 @@ internal static class ParkPatches
             }
             entry.IsHeld = false;
             ParkReason block = Block(entry, drum, info!, dims, letGo);
+            if (block == ParkReason.None && ElevatorControl.IsInTheWay(info!, dims, entry.InDrum, body.GetReadOnlyProps().BoundingSphereRadiusBody, time, bubble.SimStep.NextTime.Seconds()))
+                block = ParkReason.Elevator;
             if (block == ParkReason.None && IsThreatened(park, entry, settings)) block = ParkReason.Threat;
             RestState before = entry.Rest;
             entry.Rest = RestTest.Advance(before, new RestFacts(time, energy, drumOnRails, block), settings);
@@ -171,7 +174,7 @@ internal static class ParkPatches
         entry.DrumParts = info.PartCount;
     }
 
-    private static void Measure(ParkEntry entry, VehicleUpdateState drum)
+    private static void Measure(ParkEntry entry, VehicleUpdateState drum, DrumInfo info)
     {
         ref KinematicStates b = ref entry.Body.Kinematic;
         ref KinematicStates d = ref drum.Kinematic;
@@ -179,6 +182,7 @@ internal static class ParkPatches
         Vec3 omega = d.AngularVelocityPhys.ToVec3();
         entry.Energy = RestTest.Energy(from, speed, omega, b.AngularVelocityPhys.ToVec3(), entry.Arm);
         entry.Slip = RestTest.Slip(from, speed, omega).Length;
+        entry.InDrum = (from.ToDouble3().Transform(d.Body2Phys.Inverse()) - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
     }
 
     /// <summary>Whether a body on the move comes close to this one. All entries are measured.</summary>
@@ -355,12 +359,14 @@ internal static class ParkPatches
 
     // ---- P3: before the contact solver looks and steps ----------------------------------------------
 
-    private static void BeforeDetectCollisions(ConstraintSim __instance)
+    private static void BeforeDetectCollisions(ConstraintSim __instance, double dt)
     {
         Hits.Count(ref Hits.DetectCollisions);
         try
         {
-            if (ParkOf(__instance) is { Parked.Count: > 0, Drum: { } drum } park) SuppressContacts(park, drum);
+            if (ParkOf(__instance) is not { Drum: { } drum } park) return;
+            if (park.Info is { } info && Mod.Dims is { } dims) CabinBodies.Place(__instance, park, drum, info, dims, park.Now, dt);
+            if (park.Parked.Count > 0) SuppressContacts(park, drum);
         }
         catch (Exception ex) { Hits.Fault(ex); }
     }
@@ -371,8 +377,17 @@ internal static class ParkPatches
         try
         {
             if (ParkOf(__instance) is not { Drum: { } drum } park) return;
+            if (park.Info is { } info && Mod.Dims is { } dims)
+            {
+                park.Now = simStep.PreviousTime.Seconds();
+                foreach (ParkEntry entry in park.Entries.Values)
+                    if (!entry.IsParked) Measure(entry, drum, info);
+                CabinBodies.Place(__instance, park, drum, info, dims, park.Now, simStep.DeltaTime);
+            }
             KittenPatches.BeforeSimulate(__instance, park, drum, simStep.DeltaTime);
             BallRolling.BeforeSimulate(__instance, park, drum, simStep.DeltaTime);
+            // What the kittens are told after the step is of its end.
+            park.Now = simStep.NextTime.Seconds();
             if (park.Parked.Count == 0) return;
             // Without a wall to push it a parked body flies straight on between two steps: put it back before each.
             BodyReference host = __instance.Simulation.Bodies[drum.BepuHandles.Body];

@@ -258,13 +258,57 @@ def shown(d):
         yield f"SafetyLights{i:02d}", f"Safety-{i}"
 
 
+def hub_ladder(d):
+    """The shape of a fixed ladder at end A's hub, in its own axes (X across it, Y up it out of the end, the spoke's side at Z = 0, its foot
+    on the sunk deck at Y = 0): from the deck up the spoke's side, over its edge like a grab hoop and in over the spoke's outer face.
+    rail: the middle line of a rail as (y, z); grabs: (y, z, normal (y, z)) in climbing order, a rung at each; feet: the y of the stand-offs.
+    The spoke's collider is a box with its edge at (rise, 0); everything here is outside it. tools/blender_drum.py builds the mesh from this."""
+    rise = d["spokeOuterX"] - d["elevators"]["innerX"]
+    off, bend, over, step = 0.15, 0.25, 1.55, 0.3
+    top = rise + off                                    # the rails run this high over the spoke's face
+    turn_y, turn_z = top - bend, off - bend             # the middle of the bend
+    arc = [(turn_y + bend * math.sin(math.radians(a)), turn_z + bend * math.cos(math.radians(a))) for a in (30, 45, 60)]
+    grabs = [(0.4 + step * i, off, (0.0, 1.0)) for i in range(int((turn_y - 0.1 - 0.4) / step + 1e-9) + 1)]
+    grabs.append((round(arc[1][0], 3), round(arc[1][1], 3), (0.707, 0.707)))
+    grabs += [(top, -0.2 - step * i, (1.0, 0.0)) for i in range(4)]
+    assert len(grabs) <= 60 and all((y >= rise and z < 0) or z > 0 for y, z, _ in grabs) and grabs[-1][1] > -over
+    return {"half": 0.225, "off": off, "rail": [(0.0, off), (turn_y, off), arc[0], arc[2], (top, turn_z), (top, -over), (rise, -over)],
+            "grabs": grabs, "feet": [0.25, rise / 3, 2 * rise / 3]}
+
+
+def hub_ladders(d):
+    """Where the hub's ladders stand, one on each side of each of end A's spokes, the side of falling angle first: (key, foot, angles).
+    The foot is on the sunk deck against the spoke's side, ladderRadiusM along the spoke; the ladder's Y is out of the end (-X), its Z
+    away from the spoke's side. The angles are the game's: about X, then Y, then Z, all fixed."""
+    lift, half = d["elevators"], d["spokeWidthM"] / 2
+    for k in range(d["spokeCount"]):
+        a = math.radians(d["spokePhaseDeg"] + 360 * k / d["spokeCount"])
+        c, s = math.cos(a), math.sin(a)
+        for i, side in enumerate((-1, 1)):
+            foot = (-lift["innerX"], lift["ladderRadiusM"] * c - side * half * s, lift["ladderRadiusM"] * s + side * half * c)
+            # Columns: the ladder's X is the spoke's line (times side), its Y -X, its Z across the spoke (times side).
+            m = ((0, -1, 0), (side * c, 0, -side * s), (side * s, 0, side * c))
+            yield f"HubLadder-{2 * k + i}", foot, (math.atan2(m[2][1], m[2][2]), -math.asin(m[2][0]), math.atan2(m[1][0], m[0][0]))
+
+
+def hub_ladder_xml(d):
+    lines = ['<SubPart Id="Home2_Subpart_HubLadder">', "  <Components>", '    <PartModel Key="Home2_Subpart_HubLadder_Model">',
+             '      <Mesh Ref="Home2_HubLadder" />', '      <Material Ref="Home2_Structure" />', "    </PartModel>", "  </Components>", "  <Grabs>"]
+    for i, (y, z, (ny, nz)) in enumerate(hub_ladder(d)["grabs"], 1):
+        lines.append(f'    <Grab Key="rung{i}"><Position X="0" Y="{num(y)}" Z="{num(z)}" /><Normal X="0" Y="{num(ny)}" Z="{num(nz)}" /></Grab>')
+    return lines + ["  </Grabs>", "</SubPart>"]
+
+
 def moving_xml(d):
     lines = []
     for sub, key, rod in moving(d):
         x, y, z = weight_at(rod, rod["restM"])
         lines.append(f'<SubPart Key="{key}" Ref="Home2_Subpart_{sub}"><Transform><Position X="{num(x)}" Y="{num(y)}" Z="{num(z)}" />'
                      f'<Rotation X="{num(math.radians(rod["angleDeg"]), 9)}" Y="0" Z="0" /></Transform></SubPart>')
-    return lines + [f'<SubPart Key="{key}" Ref="Home2_Subpart_{sub}"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>' for sub, key in shown(d)]
+    lines += [f'<SubPart Key="{key}" Ref="Home2_Subpart_{sub}"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>' for sub, key in shown(d)]
+    # The hub's ladders do not move: the code leaves them alone.
+    return lines + [f'<SubPart Key="{key}" Ref="Home2_Subpart_HubLadder"><Transform><Position X="{num(x)}" Y="{num(y)}" Z="{num(z)}" />'
+                    f'<Rotation X="{num(a, 9)}" Y="{num(b, 9)}" Z="{num(c, 9)}" /></Transform></SubPart>' for key, (x, y, z), (a, b, c) in hub_ladders(d)]
 
 
 def safety_xml(mesh, sub):
@@ -317,6 +361,7 @@ def fill_xml(text, d):
         blocks["Connectors"] += [sled_connector(d, place, angle) for angle in spokes]
     blocks["Moving"] = moving_xml(d)
     blocks["Cabins"] = [line for i in range(1, 2 * d["spokeCount"] + 1) for line in cabin_xml(f"Home2_Cabin{i}", f"Home2_Subpart_Cabin{i}")]
+    blocks["HubLadder"] = hub_ladder_xml(d)
     blocks["Safety"] = [line for i in range(d["safetySlices"]) for line in safety_xml(f"Home2_SafetyLights{i:02d}", f"Home2_Subpart_SafetyLights{i:02d}")]
     for name, lines in blocks.items():
         pattern = re.compile(rf"([ \t]*)<!-- gen:{name} -->.*?<!-- /gen:{name} -->", re.S)
@@ -370,7 +415,8 @@ def sled_design_xml(d):
 
 def design_xml(d):
     subs = "\n".join(f'    <SubPartRef InstanceOf="Home2_Subpart_{s}" LocalInstanceId="{i}" Stage="0" />'
-                     for i, s in enumerate(["Shell", "EndA", "EndB", "Spine", "Tubes", "EndLamps"] + [name for name, _, _ in moving(d)] + [name for name, _ in shown(d)], 2))
+                     for i, s in enumerate(["Shell", "EndA", "EndB", "Spine", "Tubes", "EndLamps"] + [name for name, _, _ in moving(d)] + [name for name, _ in shown(d)]
+                                       + ["HubLadder" for _ in hub_ladders(d)], 2))
     return f"""<?xml version="1.0" encoding="utf-8"?>
 <VehicleSaveData Id="{d['designId']}" ActiveSequence="0">
   <RootPartRef InstanceOf="{d['partId']}" LocalInstanceId="1" Stage="0">
@@ -390,7 +436,7 @@ def design_xml(d):
 # ---- mesh -----------------------------------------------------------------------------------------------------------
 
 MESHES = ("Home2_Shell", "Home2_Floor", "Home2_Farm", "Home2_EndA", "Home2_EndB", "Home2_Spine", "Home2_Tubes",
-          "Home2_Turntable", *(f"Home2_Cabin{i}" for i in range(1, 9)), "Home2_Ladder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
+          "Home2_Turntable", *(f"Home2_Cabin{i}" for i in range(1, 9)), "Home2_Ladder", "Home2_HubLadder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
           "Home2_WeightEnd", "Home2_WeightWall", "Home2_LampEnd", "Home2_EndLamps", *(f"Home2_SafetyLights{i:02d}" for i in range(24)),
           "Home2_Shell_VM", "Home2_EndA_VM", "Home2_EndB_VM", "Home2_Spine_VM", "Home2_Tubes_VM")
 

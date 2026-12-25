@@ -38,7 +38,10 @@ End A, the docking end, is at X -350, end B at X +350; both have a hub and four 
   sunk by 7.25 m and open at the rim, with a ramp up to the deck in each quarter, a track of two rails 4 m apart on each spoke's outer
   face from the well to 15 m past the last sled place, two guide cables for each cabin half way up the spoke's side, and tread plates between
   hazard stripes on the floor where a cabin comes down. The clamps stay clear of track and cabins there.
-* **Pillars**: at both ends a beam of 3 m stands 12 m out from the rim over each spoke, with a lamp on either side (`endBeams`).
+* **Hub ladders**: one beside each cabin's stop, on the spoke's side at 16.25 m (`ladderRadiusM`), from the sunk deck over the edge onto the spoke's outer face. `hub_ladder` in `tools/gen_drum.py`
+  has the shape, from which both the mesh and its `Grabs` are made. A sub-part of its own that never moves.
+* **Pillars**: at both ends a beam of 3 m stands 12 m out from the rim over each spoke, with a lamp on either side (`endBeams`). Round each lamp is a
+  shade (`shade`): a light-tight hood and a plate whose opening is the outline of the spoke and the hub as seen from the lens, which [cuts the light](lights.md#pillars-at-the-ends).
 * **End B** has the pad of the fixed docking port in the middle of its hub.
 * **The spine** is a tube of 6 m radius from hub to hub. Thirteen stations, rings 2 m wide and 1 m high every 50 m, each carry two
   posts on opposite sides for the searchlights' heads, every other station turned by 90 degrees (as `SpotlightHeads.Places`). The
@@ -62,8 +65,9 @@ Each of these is a mesh round its own origin and a sub-part without a collider (
 |---|---|---|
 | `Home2_Turntable` | 102, 1 | On the axis in end A's outer face; its deck at X = 0 looks along -X; one track along Y; hazard stripes round its rim |
 | `Home2_Sled` | 22, up to 5 | Its middle; +X up, 10 m along Y, 6 m along Z, 0.6 m thick: the port's plate in the middle, tread plate to stand on at both ends |
-| `Home2_Cabin1` to `Home2_Cabin8` | 54 each | The middle of the edge where the two floors meet; -X out of the end, +Y to the axis, Z from -2 to 2. One floor faces -X (to stand on at the hub), one +Y (at the drum's floor), all other sides closed but the one away from the spoke: open at Z = +2 with odd numbers, at Z = -2 with even ones. The number is on both walls, outside and inside, and on the roof (band `digits` of the structure sheet). All get the same turn, about X by the spoke's angle + 180 degrees |
+| `Home2_Cabin1` to `Home2_Cabin8` | 68 each | The middle of the edge where the outsides of the floor and of the wall to the drum's middle meet; -X out of the end, +Y to the axis, Z from -2 to 2. Exactly the plates of its [body](docking-end.md#elevators) (`CabinPlate`), 6 cm thick, with a sill 33 cm long. The side away from the spoke is open: open at Z = +2 with odd numbers, at Z = -2 with even ones. The number is on both walls, outside and inside, and on the roof (band `digits` of the structure sheet); beside it inside, on both walls, the sign USE GRAB HANDLES (band `sign`). All get the same turn, about X by the spoke's angle + 180 degrees |
 | `Home2_Ladder` | 128, 24 | The foot of its wall side: X across (0.45 m), Y up (3 m), standing off a wall at Z = 0 towards +Z; nine yellow rungs from Y 0.4 every 0.3 m at Z 0.15. In an even cabin it is turned half round about Y |
+| `Home2_HubLadder` | 368, 8 | As the ladder, 7.4 m high, its top bent over to -Z; rungs every 0.3 m |
 | `Home2_Head` | 66, 26 | Its pivot; shines along +X; the lens glows |
 | `Home2_Strip` | 36 | On the axis at its middle; a slice of 10 degrees of a tube of 6.15 m radius, as long as the spine, about +Y; warm white, all of it glows (`Strip` sheet) |
 | `Home2_WeightEnd`, `Home2_LampEnd` | 180 and 32, 8 each | The weight's middle; the cable runs along Y. A drum 12 m across and 14 m long with hazard bands; the lamp is a glowing belt |
@@ -71,7 +75,7 @@ Each of these is a mesh round its own origin and a sub-part without a collider (
 | `Home2_RoadLightLit`, `Home2_TubeLightLit` | 2 each, up to 128 and 20 | See below |
 | `Home2_SafetyLights00` to `23` | half the road lights | In the drum's own axes: the lit [safety lights](lights.md#safety-lights) of 15 degrees; put 2 m outwards they are in the hull |
 
-With all of these drawn the drum is about 160,000 triangles (`art/check.py` prints the sum and fails above 220,000), of which the hull has 68,064, the floor
+With all of these drawn the drum is about 166,000 triangles (`art/check.py` prints the sum and fails above 220,000), of which the hull has 68,064, the floor
 48,224 and the tubes 12,792.
 
 # Textures

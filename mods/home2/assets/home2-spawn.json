@@ -19,7 +19,7 @@
     { "id": "beside-kitten", "label": "Beside the kitten", "aheadOfKitten": 2 },
     { "id": "floor-mid", "label": "Floor, mid length", "x": 0, "radius": "floor" },
     { "id": "floor-spokes", "label": "Floor, at the docking end", "fromSpokes": 18, "radius": "floor" },
-    { "id": "lift", "label": "In an elevator at the foot of spoke 1", "x": -339, "radius": "floor", "angleDeg": 17.05 },
+    { "id": "lift", "label": "In elevator 2, at the foot of spoke 1", "x": -339, "radius": "floor", "angleDeg": 17.05 },
     { "id": "deck-hub", "label": "On the hub's deck, outside", "x": -346, "radius": 11.5, "angleDeg": 60 },
     { "id": "deck-spoke", "label": "On the deck of spoke 1, outside", "x": -346, "radius": 90, "angleDeg": 15 },
     { "id": "halfway-spokes", "label": "Beside the spokes, halfway up", "fromSpokes": 27, "radius": 112, "angleDeg": 30 },

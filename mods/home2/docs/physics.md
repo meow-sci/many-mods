@@ -141,7 +141,7 @@ jetpack gives 0.34 m/s^2: at 2 rpm it cannot lift off. At 0.1 rpm it flew from t
 
 **Which way is up.** Two of the game's own views are given the drum's idea of up (`CameraPatch`, `TrailView`), and the window's **Camera** switches between them:
 
-* **Level** (Surface): up is away from what the body is on, the floor, or the outside of hub, spokes and ramps, and the view turns with the drum. In an elevator the one turns into the other on the way.
+* **Level** (Surface): up is away from what the body is on, the floor, or the outside of hub, spokes and ramps, and the view turns with the drum. In an elevator it is the cabin's, and turns into the deck's on the way out of it at the hub. North goes round on the way up, so that who walks straight out goes on straight.
 * **Turns with it** (Chase): ships and rovers have the game's own, fixed to the craft. A kitten walks to where the camera looks, so a camera fixed to the kitten would turn it round and
   round. Its camera takes only its up from what it stands on and swings round behind it while it walks, 1.6 rad/s at most, no matter how far aside the player has turned it.
 * Away from floor and deck both are the game's own again, a kitten's blending over a few metres.

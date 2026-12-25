@@ -95,7 +95,9 @@ internal static class WindowActions
 
     public static void Elevator(string drum, int cabin, ElevatorStop goal) => Run("elevators", () =>
     {
-        int riders = ElevatorControl.Send(FindDrum(drum), cabin, goal);
+        Vehicle found = FindDrum(drum);
+        ElevatorControl.Send(found, cabin, goal);
+        int riders = ElevatorControl.Views(found).ElementAt(cabin).Riders;
         return $"Elevator {cabin + 1} goes to the {(goal == ElevatorStop.Hub ? "hub" : "drum")} {(riders == 0 ? "empty" : $"with {riders}")}";
     });
 
@@ -164,6 +166,13 @@ internal static class WindowActions
     {
         Spotlights.Clear();
         return "The searchlights are off";
+    });
+
+    public static void Disco(bool on, DiscoSettings settings) => Run("lights", () =>
+    {
+        bool was = DiscoShow.IsOn;
+        DiscoShow.Set(on, settings);
+        return on == was ? $"The disco has {DiscoShow.Settings.Lamps} searchlights" : on ? "Disco" : "The disco is over";
     });
 
     // ---- things inside ------------------------------------------------------------------------------
