@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-24
+* Mapped [Foldpaw](mods/foldpaw.md) projection, animation, camera and physics dependencies.
 * **Create**: [KSA 2026.12.16.6121 record](builds/2026.12.16.6121.md); every touchpoint map re-checked on it, [game subsystems](game-subsystems.md) gains a sun shadows row and [procedure](procedure.md) its lessons.
 * **Create**: [home2](mods/home2.md) touchpoint map; [game subsystems](game-subsystems.md) gains a physics bubble, contacts and rest row.
 

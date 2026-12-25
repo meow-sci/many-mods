@@ -1,0 +1,132 @@
+using System.Text.Json;
+using Brutal.Numerics;
+using KSA;
+
+namespace Foldpaw;
+
+internal static class Commands
+{
+    [AgentCommand("foldpaw.kitten", Summary = "Take control of an EVA kitten or request EVA from the startup Rocket.")]
+    internal static string Kitten()
+    {
+        if (Program.ControlledVehicle is KittenEva { IsDisposed: false } controlled)
+            return JsonSerializer.Serialize(new { kitten = controlled.Id });
+        Vehicle? rocket = null;
+        foreach (var item in Universe.CurrentSystem!.All.AsSpan())
+        {
+            if (item is KittenEva { IsDisposed: false } kitten)
+            {
+                Program.ControlledVehicle = kitten;
+                Program.MainViewport.BaseCamera.SetFollow(kitten, tidalLocking: false, changeControl: false, alert: false);
+                return JsonSerializer.Serialize(new { kitten = kitten.Id });
+            }
+            if (item is Vehicle { Id: "Rocket" } v) rocket = v;
+        }
+        if (rocket != null)
+            foreach (var zone in rocket.Parts.EnsureHabitatZones())
+                foreach (var seat in zone.Seats)
+                    if (seat.AssignedKittenHash != KeyHash.Zero)
+                        return JsonSerializer.Serialize(new { eva = EVADoor.PerformEvaForSeat(rocket, seat).ToString() });
+        throw new ArgumentException("No available EVA or crewed Rocket.");
+    }
+
+    [AgentCommand("foldpaw.second", Summary = "Request another crew member for a two-owner test.")]
+    internal static string Second()
+    {
+        foreach (var item in Universe.CurrentSystem!.All.AsSpan())
+            if (item is Vehicle { IsDisposed: false } host && host is not KittenEva)
+                foreach (var zone in host.Parts.EnsureHabitatZones())
+                    foreach (var seat in zone.Seats)
+                        if (seat.AssignedKittenHash != KeyHash.Zero)
+                        {
+                            var name = Universe.KittenRoster.Find(seat.AssignedKittenHash)!.Name;
+                            return JsonSerializer.Serialize(new { kitten = name, eva = EVADoor.PerformEvaForSeat(host, seat).ToString() });
+                        }
+        throw new ArgumentException("No second crew member available.");
+    }
+
+    [AgentCommand("foldpaw.equip", Summary = "Equip or stow the projector.", Params = ["enabled:bool"])]
+    internal static string Equip(string parameters)
+    {
+        using var args = JsonDocument.Parse(parameters);
+        Mod.Equip(!args.RootElement.TryGetProperty("enabled", out var on) || on.GetBoolean());
+        return State();
+    }
+
+    [AgentCommand("foldpaw.clear", Summary = "Clear the current kitten’s gates on this channel.")]
+    internal static string Clear()
+    {
+        Mod.Clear();
+        return State();
+    }
+
+    [AgentCommand("foldpaw.fire", Summary = "Aim at a ground point relative to the kitten and fire.",
+        Params = ["east:number - metres", "north:number - metres"])]
+    internal static string Fire(string parameters)
+    {
+        using var doc = JsonDocument.Parse(parameters);
+        var body = Mod.Body ?? throw new ArgumentException("Equip first.");
+        (Mod.Owner ?? throw new ArgumentException("Equip first.")).GetPhysicsStates().GetStatesCcf(out var pos, out _, out _);
+        var up = pos.Normalized();
+        var east = double3.NormalizeOrZero(double3.Cross(double3.UnitZ, up));
+        var north = double3.Cross(up, east);
+        var dir = (pos + east * doc.RootElement.GetProperty("east").GetDouble()
+            + north * doc.RootElement.GetProperty("north").GetDouble()).Normalized();
+        var gate = Placement.OnGround(body, pos, dir * Placement.Surface(body, dir));
+        if (gate != null) Mod.Fire(gate.Value);
+        return State();
+    }
+
+    [AgentCommand("foldpaw.launch", Summary = "Give the kitten a test velocity towards a gate, then let KSA simulate.",
+        Params = ["pink:bool", "speed:number", "up:number"])]
+    internal static string Launch(string parameters)
+    {
+        using var doc = JsonDocument.Parse(parameters);
+        var args = doc.RootElement;
+        var surface = (args.GetProperty("pink").GetBoolean() ? Mod.Current?.Pink : Mod.Current?.Yellow)?.Resolve()
+            ?? throw new ArgumentException("Place the target first.");
+        var kitten = (KittenEva)Program.ControlledVehicle!;
+        kitten.GetPhysicsStates().GetStatesCcf(out var pos, out _, out _);
+        var gate = surface.Gate;
+        var d = gate.Center - pos;
+        var flat = double3.NormalizeOrZero(d - gate.Up * double3.Dot(gate.Up, d));
+        var velocity = flat * args.GetProperty("speed").GetDouble() + gate.Up * args.GetProperty("up").GetDouble();
+        if (!(velocity.Length() <= 60) || !Traversal.Launch(kitten, velocity + surface.SpeedAt(pos)))
+            throw new ArgumentException("Test impulse unavailable.");
+        return State();
+    }
+
+    [AgentCommand("foldpaw.state", Summary = "Pair, crossing diagnostics and current physics state.")]
+    internal static string State()
+    {
+        double3 pos = default, vel = default;
+        double? Distance(Mount? mount) => mount?.Resolve() is { } surface && surface.Body == Mod.Body
+            ? (surface.Gate.Center - pos).Length() : null;
+        doubleQuat attitude = default;
+        if (Program.ControlledVehicle is KittenEva { IsDisposed: false } kitten)
+            kitten.GetPhysicsStates().GetStatesCcf(out pos, out vel, out attitude);
+        return JsonSerializer.Serialize(new
+        {
+            equipped = Mod.Owner != null, pink = Mod.Pink != null, yellow = Mod.Yellow != null,
+            body = Mod.Body?.Id, pinkHost = Mod.Current?.Pink?.VehicleId, yellowHost = Mod.Current?.Yellow?.VehicleId,
+            pinkBody = Mod.Current?.Pink?.Resolve()?.Body.Id, yellowBody = Mod.Current?.Yellow?.Resolve()?.Body.Id,
+            channels = Mod.Pairs.Count, channel = Mod.Channel, firstOwner = Mod.Current?.PinkOwner, secondOwner = Mod.Current?.YellowOwner,
+            firstColor = Lamp.For(Mod.Channel, true).Name, secondColor = Lamp.For(Mod.Channel, false).Name,
+            comboX = (int)Sight.Selector.X, comboY = (int)Sight.Selector.Y,
+            rowX = (int)Sight.Rows[0].X, row0 = (int)Sight.Rows[0].Y, row1 = (int)Sight.Rows[1].Y, row9 = (int)Sight.Rows[9].Y,
+            size = Program.ControlledVehicle is KittenEva ? Mod.SizeFor(Mod.Channel) : (float?)null,
+            minusX = (int)Sight.Smaller.X, plusX = (int)Sight.Larger.X, sizeY = (int)Sight.Larger.Y,
+            nextPink = Mod.NextPink, crossings = Mod.Crossings, entry = Mod.LastEntry, traveller = Mod.LastTraveller,
+            before = Mod.LastEntrySpeed, after = Mod.LastExitSpeed, speed = vel.Length(),
+            speedError = Math.Abs(Mod.LastExitSpeed - Mod.LastEntrySpeed),
+            pinkDistance = Distance(Mod.Current?.Pink), yellowDistance = Distance(Mod.Current?.Yellow),
+            altitude = Mod.Body is { } body ? pos.Length() - Placement.Surface(body, pos.Normalized()) : 0,
+            views = GateViews.LiveCount, native = GateViews.NativeReady, viewProblem = GateViews.Problem,
+            clipping = ClipShaders.Ready, echoes = GateViews.EchoCount, hand = Projector.TryGetMuzzle(out _), handProblem = Projector.Failure,
+            pickProblem = SurfacePick.Failure, pinkOffset = Mod.Pink?.StandOff, yellowOffset = Mod.Yellow?.StandOff,
+            pinkUp = Mod.Pink is { } p ? double3.Dot(p.Up, (-double3.UnitZ).Transform(attitude)) : (double?)null,
+            pinkAltitude = Mod.Current?.Pink?.Resolve() is { Gate: var g, Body: var world } ? g.Center.Length() - Placement.Surface(world, g.Center.Normalized()) : (double?)null,
+            fault = Mod.Fault
+        });
+    }
+}

@@ -1,0 +1,17 @@
+# Update log
+
+## 2026-12-24
+
+Added ten shared channels with individual gate owners, saved gun selections and matching HUD, projector and gate palettes.
+
+Added two-sided EVA clipping, HUD resizing with reset, right-click selection, vehicle-local mounts and interplanetary links. Added swap, clip, drum and planets scenarios.
+
+Documented per-owner visual size, key bindings and the size scenario.
+
+Added vehicle traversal and the optional crewed MoonBuggy driving scenario.
+
+Added mesh targeting, unrestricted distance, per-kitten ownership, save persistence and game tests for each.
+
+Documented the oval image mask, 3D mist and particle rendering, and the mist scenario.
+
+Added the implementation overview, game acceptance checks and known issues for the first Foldpaw build.
