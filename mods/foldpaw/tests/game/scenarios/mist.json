@@ -18,7 +18,7 @@
     {"call":"bridge.wait","params":{"frames":30}},
     {"call":"time.set","params":{"speed":0}},
     {"call":"ui.pointer","params":{"x":672,"y":40,"game":true}},
-    {"call":"camera.orbit","params":{"frame":"Surface","azimuth":-47,"distance":2.95,"elevation":-10}},
+    {"call":"camera.orbit","params":{"frame":"Surface","azimuth":-47,"distance":3.8,"elevation":-6}},
     {"call":"foldpaw.fire","params":{"east":0.35,"north":-2.6}},
     {"call":"bridge.wait","params":{"frames":10}},
     {"call":"foldpaw.state","save":"single"},

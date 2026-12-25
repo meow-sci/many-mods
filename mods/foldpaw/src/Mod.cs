@@ -165,6 +165,7 @@ public sealed class Mod(IModMenuService menu)
     {
         Stow();
         Pairs.Clear();
+        PortalSaves.Reset();
         Closing.Clear();
         Sizes.Clear();
         Selections.Clear();

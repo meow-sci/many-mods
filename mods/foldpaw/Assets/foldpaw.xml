@@ -40,86 +40,6 @@
     <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
     <Emissive Ref="OutOfOptions_Foldpaw_CyanDashedEmission" />
   </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_VioletDiffuse" Path="Assets/Violet.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_VioletEmission" Path="Assets/VioletEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_Violet">
-    <Diffuse Ref="OutOfOptions_Foldpaw_VioletDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_VioletEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_VioletDashedDiffuse" Path="Assets/VioletDashed.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_VioletDashedEmission" Path="Assets/VioletDashedEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_VioletDashed">
-    <Diffuse Ref="OutOfOptions_Foldpaw_VioletDashedDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_VioletDashedEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_RedDiffuse" Path="Assets/Red.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_RedEmission" Path="Assets/RedEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_Red">
-    <Diffuse Ref="OutOfOptions_Foldpaw_RedDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_RedEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_RedDashedDiffuse" Path="Assets/RedDashed.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_RedDashedEmission" Path="Assets/RedDashedEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_RedDashed">
-    <Diffuse Ref="OutOfOptions_Foldpaw_RedDashedDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_RedDashedEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_BlueDiffuse" Path="Assets/Blue.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_BlueEmission" Path="Assets/BlueEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_Blue">
-    <Diffuse Ref="OutOfOptions_Foldpaw_BlueDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_BlueEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_BlueDashedDiffuse" Path="Assets/BlueDashed.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_BlueDashedEmission" Path="Assets/BlueDashedEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_BlueDashed">
-    <Diffuse Ref="OutOfOptions_Foldpaw_BlueDashedDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_BlueDashedEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_JadeDiffuse" Path="Assets/Jade.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_JadeEmission" Path="Assets/JadeEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_Jade">
-    <Diffuse Ref="OutOfOptions_Foldpaw_JadeDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_JadeEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_JadeDashedDiffuse" Path="Assets/JadeDashed.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_JadeDashedEmission" Path="Assets/JadeDashedEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_JadeDashed">
-    <Diffuse Ref="OutOfOptions_Foldpaw_JadeDashedDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_JadeDashedEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_CoralDiffuse" Path="Assets/Coral.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_CoralEmission" Path="Assets/CoralEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_Coral">
-    <Diffuse Ref="OutOfOptions_Foldpaw_CoralDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_CoralEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_CoralDashedDiffuse" Path="Assets/CoralDashed.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_CoralDashedEmission" Path="Assets/CoralDashedEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_CoralDashed">
-    <Diffuse Ref="OutOfOptions_Foldpaw_CoralDashedDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_CoralDashedEmission" />
-  </PbrMaterial>
   <Texture Id="OutOfOptions_Foldpaw_YellowDiffuse" Path="Assets/Yellow.png" Category="Default" />
   <Texture Id="OutOfOptions_Foldpaw_YellowEmission" Path="Assets/YellowEmission.png" Category="Default" />
   <PbrMaterial Id="OutOfOptions_Foldpaw_Yellow">
@@ -136,36 +56,20 @@
     <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
     <Emissive Ref="OutOfOptions_Foldpaw_YellowDashedEmission" />
   </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_TealDiffuse" Path="Assets/Teal.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_TealEmission" Path="Assets/TealEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_Teal">
-    <Diffuse Ref="OutOfOptions_Foldpaw_TealDiffuse" />
+  <Texture Id="OutOfOptions_Foldpaw_RedDiffuse" Path="Assets/Red.png" Category="Default" />
+  <Texture Id="OutOfOptions_Foldpaw_RedEmission" Path="Assets/RedEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Foldpaw_Red">
+    <Diffuse Ref="OutOfOptions_Foldpaw_RedDiffuse" />
     <Normal Ref="EmptyNormal" />
     <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_TealEmission" />
+    <Emissive Ref="OutOfOptions_Foldpaw_RedEmission" />
   </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_TealDashedDiffuse" Path="Assets/TealDashed.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_TealDashedEmission" Path="Assets/TealDashedEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_TealDashed">
-    <Diffuse Ref="OutOfOptions_Foldpaw_TealDashedDiffuse" />
+  <Texture Id="OutOfOptions_Foldpaw_RedDashedDiffuse" Path="Assets/RedDashed.png" Category="Default" />
+  <Texture Id="OutOfOptions_Foldpaw_RedDashedEmission" Path="Assets/RedDashedEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Foldpaw_RedDashed">
+    <Diffuse Ref="OutOfOptions_Foldpaw_RedDashedDiffuse" />
     <Normal Ref="EmptyNormal" />
     <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_TealDashedEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_AmberDiffuse" Path="Assets/Amber.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_AmberEmission" Path="Assets/AmberEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_Amber">
-    <Diffuse Ref="OutOfOptions_Foldpaw_AmberDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_AmberEmission" />
-  </PbrMaterial>
-  <Texture Id="OutOfOptions_Foldpaw_AmberDashedDiffuse" Path="Assets/AmberDashed.png" Category="Default" />
-  <Texture Id="OutOfOptions_Foldpaw_AmberDashedEmission" Path="Assets/AmberDashedEmission.png" Category="Default" />
-  <PbrMaterial Id="OutOfOptions_Foldpaw_AmberDashed">
-    <Diffuse Ref="OutOfOptions_Foldpaw_AmberDashedDiffuse" />
-    <Normal Ref="EmptyNormal" />
-    <AoRoughMetal Ref="OutOfOptions_Foldpaw_ORM" />
-    <Emissive Ref="OutOfOptions_Foldpaw_AmberDashedEmission" />
+    <Emissive Ref="OutOfOptions_Foldpaw_RedDashedEmission" />
   </PbrMaterial>
 </Assets>

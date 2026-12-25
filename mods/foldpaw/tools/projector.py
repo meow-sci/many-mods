@@ -19,10 +19,8 @@ SURFACES = [
 # Each row is a channel. These sRGB values drive the projector textures,
 # HUD swatches, reticle, beam, rim, smoke and sparks together.
 CHANNELS = [
-    ("Pink", "ff188d"), ("Cyan", "00edff"), ("Violet", "9441ff"),
-    ("Red", "ff122b"), ("Blue", "2462ff"), ("Jade", "00eb57"),
-    ("Coral", "ff604d"), ("Yellow", "ffe11d"), ("Teal", "00bdad"),
-    ("Amber", "ff8500"),
+    ("Pink", "ff188d"), ("Cyan", "00edff"),
+    ("Yellow", "ffe11d"), ("Red", "ff2010"),
 ]
 
 
@@ -245,8 +243,8 @@ def main():
     parser.add_argument("--check", action="store_true", help="Verify committed assets without writing")
     check = parser.parse_args().check
     colors = CHANNELS
-    if len(colors) != 10 or len({name for name, _ in colors}) != 10 or len({rgb for _, rgb in colors}) != 10:
-        raise SystemExit("Ten channels require ten distinct lamp names and colors")
+    if len(colors) != 4 or len({name for name, _ in colors}) != 4 or len({rgb for _, rgb in colors}) != 4:
+        raise SystemExit("Four channels require four distinct lamp names and colors")
     mesh = projector()
     files = {"Projector.glb": glb(mesh)}
     files.update({name + ".png": png(palette, "Dashed" in name) for name, palette in palettes()})

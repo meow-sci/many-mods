@@ -85,8 +85,8 @@ internal static class AdjustHud
             var a = corners[i];
             var b = corners[(i + 1) % 4];
             var delta = b - a;
-            draw.AddLine(a, a + delta * .31f, ink, width);
-            draw.AddLine(b - delta * .31f, b, ink, width);
+            draw.AddLine(a, a + delta * .27f, ink, width);
+            draw.AddLine(b - delta * .27f, b, ink, width);
         }
     }
 

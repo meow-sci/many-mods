@@ -5,7 +5,7 @@ name = "Foldpaw"
 authors = ["Alex", "aka tomservo"]
 abstract = "A handheld projector that links two walk-through gates for EVA kittens"
 description = """
-Press **P** on EVA, then click two visible surfaces, including terrain, rocks and vehicle hulls. Choose a color from ten channels on the HUD. Each pair has one solid rim and one dashed rim. Guns on the same channel share their gates.
+Press **P** on EVA, then click two visible surfaces, including terrain, rocks and vehicle hulls. Choose a color from four channels on the HUD. Each pair has one solid rim and one dashed rim. Guns on the same channel share their gates.
 
 - Walk, jump or drive into the front of either gate and carry your momentum through the other. A wide rover transfers when its center crosses.
 - Place a trapezoidal gate flat on the surface or drag up to stand it upright. Press **G** on the selected channel to switch ends, move a gate along its own axes, pivot, tilt or resize it from 50% to 500%.

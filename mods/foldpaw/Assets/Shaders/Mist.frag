@@ -9,7 +9,7 @@ layout(push_constant) uniform GatePush {
 layout(location = 0) in vec3 coord;
 layout(location = 1) flat in vec3 particle;
 layout(location = 2) in float height;
-layout(location = 3) in float dash;
+layout(location = 3) in vec2 dash;
 layout(location = 0) out vec4 color;
 
 float hash(vec2 p) {
@@ -51,23 +51,21 @@ void main() {
     float alpha;
     vec3 light;
     if (particle.x < .5) {
-        // Keep the gaps fixed to the gate as the mist flows through it.
-        float mask = 1.0;
-        if (gate.extent.z < 0.0) {
-            float aa = clamp(fwidth(dash) * .5, .012, .16);
-            mask = 1.0 - smoothstep(.33 - aa, .33 + aa, abs(fract(dash + .5) - .5));
-            if (mask == 0.0) discard;
-        }
+        // Distance to a finite line, in units of the mist radius. Beyond
+        // the tip the same hot core and diffuse halo wrap around the cap.
+        float tip = 0.0;
+        if (gate.extent.z < 0.0)
+            tip = max(0.0, abs(fract(dash.x + .5) - .5) - .245) * dash.y;
         // Moving density in circular coordinates has no seam at the top.
         float a = -t * .81;
         vec2 flow = mat2(cos(a), sin(a), -sin(a), cos(a)) * coord.xy;
         vec2 p = flow * 6.0 + vec2(coord.z * 2.8, 2.0 * particle.z);
         float eddy = clouds(p + 1.35 * noise(p * 1.4 + t * .5));
-        float d = abs(coord.z + (eddy - .5) * .38);
-        float veil = exp(-d * d * 5.2) * (1.0 - smoothstep(.65, 1.0, abs(coord.z)));
+        float d = length(vec2(coord.z + (eddy - .5) * .38, tip));
+        float veil = exp(-d * d * 5.2) * (1.0 - smoothstep(.65, 1.0, length(vec2(coord.z, tip))));
         float hot = exp(-d * d * 68.0);
         float wave = smoothstep(.32, .73, eddy);
-        alpha = (veil * (.07 + .21 * wave) + hot * (.25 + .29 * wave)) * mask;
+        alpha = veil * (.07 + .21 * wave) + hot * (.25 + .29 * wave);
         light = tint * (.91 + wave * .92 + hot * 1.45) + vec3(.27 * hot * wave);
     } else {
         float r2 = dot(coord.xy, coord.xy);

@@ -7,8 +7,8 @@ namespace Foldpaw;
 internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
     double StandOff = 0, float Scale = 1, bool Hinged = false, double3 Support = default)
 {
-    internal const double HalfWidth = 0.575;
-    internal const double HalfHeight = 0.85;
+    internal const double HalfWidth = 0.71875;
+    internal const double HalfHeight = 1.0625;
     internal double3 Right => double3.Cross(Up, Normal);
 
     internal Gate Transform(double3 translation, doubleQuat rotation) => this with

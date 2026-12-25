@@ -7,13 +7,7 @@ internal static class ChannelColors
     [
         new("Pink", 0xff188d),
         new("Cyan", 0x00edff),
-        new("Violet", 0x9441ff),
-        new("Red", 0xff122b),
-        new("Blue", 0x2462ff),
-        new("Jade", 0x00eb57),
-        new("Coral", 0xff604d),
         new("Yellow", 0xffe11d),
-        new("Teal", 0x00bdad),
-        new("Amber", 0xff8500),
+        new("Red", 0xff2010),
     ];
 }

@@ -2,6 +2,8 @@
 
 ## 2026-12-25
 
+Foldpaw 0.4.0 enlarges the default trapezoid by 25% on both axes and narrows the mist and sparks by 20%. Each dash has a rounded glow and more space around it. Four channels share the camera slots in pink, cyan, yellow and bright red order. Older saves retain inactive pairs and the sill height of standing gates.
+
 Updated the palette, live channel picker, solid and dashed ends, G selection and retune scenario.
 
 Added Move X, Move Y and Switch to the radial menu. Documented the local axes, edit selection and position scenario.

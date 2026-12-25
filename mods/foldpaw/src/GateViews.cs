@@ -119,7 +119,7 @@ internal static partial class GateViews
         }
     }
 
-    private readonly record struct Endpoint(Celestial Body, Gate Gate, Celestial ExitBody, Gate? Exit, bool Pink, Lamp Color, float Scale, float Reveal, bool Closing, double Score);
+    private readonly record struct Endpoint(Celestial Body, Gate Gate, Celestial ExitBody, Gate? Exit, bool Pink, Lamp Color, float Scale, float Reveal, bool Closing, double Score, bool Preferred = false);
     private static readonly List<Endpoint> Targets = [];
     private static readonly List<Lens> Lenses = [];
     private static string _fault = "";
@@ -147,10 +147,19 @@ internal static partial class GateViews
         {
             foreach (var pair in Mod.Pairs.Values)
             {
+                int start = Targets.Count;
                 var pink = pair.Pink?.Resolve();
                 var yellow = pair.Yellow?.Resolve();
                 if (pair.Pink is { } a) Add(pink, yellow, true, a.Scale, a.Reveal, pair.Channel);
                 if (pair.Yellow is { } b) Add(yellow, pink, false, b.Scale, b.Reveal, pair.Channel);
+                // Give each visible link one feed before spending spare views on
+                // the opposite face of a link that already has a camera.
+                if (Targets.Count == start + 2)
+                {
+                    int best = Targets[start].Score <= Targets[start + 1].Score ? start : start + 1;
+                    if (Targets[best].Score < double.MaxValue)
+                        Targets[best] = Targets[best] with { Preferred = true };
+                }
             }
             foreach (var shot in Mod.Closing)
                 Add(shot.Mount.Resolve(), shot.Exit?.Resolve(), shot.Pink, shot.Scale, shot.Mount.Reveal, shot.Channel, closing: true);
@@ -161,6 +170,7 @@ internal static partial class GateViews
         {
             if (a.Exit.HasValue != b.Exit.HasValue) return a.Exit.HasValue ? -1 : 1;
             if (a.Closing != b.Closing) return a.Closing ? 1 : -1;
+            if (a.Preferred != b.Preferred) return a.Preferred ? -1 : 1;
             return a.Score.CompareTo(b.Score);
         });
         while (Lenses.Count > Targets.Count)
@@ -188,9 +198,9 @@ internal static partial class GateViews
             double score = double.PositiveInfinity;
             if (exit.HasValue)
             {
-                if (!closing) _paired++;
                 score = camera.IsSphereOutsideFrustum(delta, CullRadius(scale)) || double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0
                     ? double.MaxValue : delta.LengthSquared();
+                if (!closing && score < double.MaxValue) _paired++;
             }
             Targets.Add(new(body, gate, exit?.Body ?? body, exit?.Gate, pink, Lamp.For(channel), scale, reveal, closing, score));
         }
@@ -282,12 +292,20 @@ internal static partial class GateViews
         if (reveal > 0 && lens.Posed && lens.View is { } view && lens.Owns(view) && double3.Dot(center, gate.Normal.Transform(rotation)) < 0)
             draw.AddImageQuad(view.ImGuiTexture, p[0], p[1], p[2], p[3], uv[0], uv[1], uv[2], uv[3]);
 
-        float width = Math.Clamp((p[1] - p[0]).Length() * .075f, 2f, 48f);
+        float width = Math.Clamp((p[1] - p[0]).Length() * .048f, 1.6f, 38.4f);
         void Glow(float2 a, float2 b, bool bar)
         {
-            draw.AddLine(a, b, lens.Color.Tint(24), width * 2.3f);
-            draw.AddLine(a, b, lens.Color.Tint(95), width);
-            draw.AddLine(a, b, lens.Color.Tint(bar ? (byte)255 : (byte)190), width * .42f);
+            void Stroke(float thickness, byte alpha)
+            {
+                var color = lens.Color.Tint(alpha);
+                draw.AddLine(a, b, color, thickness);
+                if (bar || lens.Pink) return;
+                draw.AddCircleFilled(a, thickness * .5f, color);
+                draw.AddCircleFilled(b, thickness * .5f, color);
+            }
+            Stroke(width * 2.3f, 24);
+            Stroke(width, 95);
+            Stroke(width * .42f, bar ? (byte)255 : (byte)190);
         }
         if (reveal < 1)
         {
@@ -310,8 +328,8 @@ internal static partial class GateViews
                 : Project(u * (1.1 - .1 * sign), sign, out pt, out _);
             for (int i = 0; i <= periods; i++)
             {
-                double a = lens.Pink ? -clip : Math.Max(-clip, 2 * (i - .33) / periods - 1);
-                double b = lens.Pink ? clip : Math.Min(clip, 2 * (i + .33) / periods - 1);
+                double a = lens.Pink ? -clip : Math.Max(-clip, 2 * (i - .245) / periods - 1);
+                double b = lens.Pink ? clip : Math.Min(clip, 2 * (i + .245) / periods - 1);
                 if (a < b && Point(a, out var start) && Point(b, out var end)) Glow(start, end, false);
                 if (lens.Pink) break;
             }
@@ -329,8 +347,8 @@ internal static partial class GateViews
             double x = (i / 16) switch { 0 => f, 1 => 1, 2 => -f, _ => -1 };
             double y = (i / 16) switch { 0 => 1, 1 => -f, 2 => -1, _ => f };
             float age = (float.Abs(t) * .79f + i * .618f) % 1;
-            x = x * (1.1 - .1 * y) + Math.Cos(i + t) * age * .2;
-            y += (Math.Sin(i + t) + .5) * age * .15;
+            x = x * (1.1 - .1 * y) + Math.Cos(i + t) * age * .128;
+            y += (Math.Sin(i + t) + .5) * age * .096;
             if (reveal < 1 && Math.Abs(y) > reveal) continue;
             if (Project(x, y, out var point, out _))
                 draw.AddCircleFilled(point, Math.Max(1, width * .08f), lens.Color.Tint((byte)(220 * (1 - age))), 6);

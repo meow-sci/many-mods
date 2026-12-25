@@ -16,6 +16,10 @@ internal static class PortalSaves
     private sealed record Snapshot(int Version, Item[] Pairs, Dictionary<string, float>? Sizes,
         Dictionary<string, int>? Selections = null, Dictionary<int, float>? ChannelSizes = null);
 
+    // Keep retired channel records on disk without leasing cameras or enabling traversal.
+    private static readonly List<Item> Inactive = [];
+    internal static void Reset() => Inactive.Clear();
+
     internal static void Install(Harmony hooks)
     {
         void After(Type type, string name, Type[] parameters, string handler) =>
@@ -51,17 +55,17 @@ internal static class PortalSaves
 
     private static void Write(UncompressedSave __instance, bool __result, bool __runOriginal)
     {
-        if (!__result || !__runOriginal || (Mod.Pairs.Count == 0 && Mod.Sizes.Count == 0 && Mod.Selections.Count == 0)) return;
+        if (!__result || !__runOriginal || (Mod.Pairs.Count == 0 && Mod.Sizes.Count == 0 && Mod.Selections.Count == 0 && Inactive.Count == 0)) return;
         try
         {
-            var pairs = new List<Item>();
+            var pairs = new List<Item>(Inactive);
             foreach (var pair in Mod.Pairs.Values)
                 if ((pair.Pink ?? pair.Yellow) is { } anchor)
                     pairs.Add(new(pair.PinkOwner ?? pair.YellowOwner!, anchor.Planet.Id, pair.Pink is { } first ? Pack(first.Local) : null,
                         pair.Yellow is { } second ? Pack(second.Local) : null, pair.NextPink, pair.Yellow?.Planet.Id,
                         pair.Pink?.VehicleId, pair.Yellow?.VehicleId, pair.Channel, pair.YellowOwner));
             var path = Path.Combine(__instance.Directory.FullName, FileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(4, pairs.ToArray(), null, Mod.Selections, Mod.Sizes)));
+            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(5, pairs.ToArray(), null, Mod.Selections, Mod.Sizes)));
         }
         catch (Exception ex) { Console.WriteLine($"[foldpaw] Cannot save portals: {ex}"); }
     }
@@ -73,13 +77,13 @@ internal static class PortalSaves
         {
             var path = Path.Combine(__instance.Directory.FullName, FileName);
             if (!File.Exists(path)) return;
-            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1 or 2 or 3 or 4, Pairs: { } pairs } save) return;
+            if (JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(path)) is not { Version: 1 or 2 or 3 or 4 or 5, Pairs: { } pairs } save) return;
             if (save.Selections != null)
                 foreach (var (owner, id) in save.Selections)
-                    if (id is > 0 and < 10) Mod.Selections[owner] = id;
+                    if (id > 0 && id < ChannelColors.Palette.Length) Mod.Selections[owner] = id;
             if (save.ChannelSizes != null)
                 foreach (var (id, scale) in save.ChannelSizes)
-                    if (id is >= 0 and < 10) Mod.Resize(id, scale);
+                    if ((uint)id < ChannelColors.Palette.Length) Mod.Resize(id, scale);
             foreach (var item in pairs)
             {
                 if (item == null || string.IsNullOrWhiteSpace(item.Owner)) continue;
@@ -97,8 +101,13 @@ internal static class PortalSaves
                 if (a == null || b == null) continue;
                 // Old saves had one independent pair per owner. Give each its
                 // own channel instead of overwriting the first pair on channel 0.
-                int id = save.Version < 3 ? Mod.Pairs.Count : item.Channel;
-                if (id is < 0 or >= 10) continue;
+                int id = save.Version < 3 ? Mod.Pairs.Count + Inactive.Count : item.Channel;
+                if (id < 0) continue;
+                if (id >= ChannelColors.Palette.Length)
+                {
+                    Inactive.Add(item with { Channel = id });
+                    continue;
+                }
                 if (save.Version < 3)
                 {
                     Mod.Selections[item.Owner] = id;
@@ -108,6 +117,14 @@ internal static class PortalSaves
                 {
                     pink = pink?.Resize(Mod.SizeFor(id));
                     yellow = yellow?.Resize(Mod.SizeFor(id));
+                }
+                if (save.Version < 5)
+                {
+                    // Keep standing gates on the original sill as their default height increases.
+                    static Gate? Raise(Gate? g) => g is { Hinged: true } gate
+                        ? gate.Move(0, (Gate.HalfHeight - .85) * gate.Scale) : g;
+                    pink = Raise(pink);
+                    yellow = Raise(yellow);
                 }
                 Mod.Pairs.TryAdd(id, new PortalPair(id)
                 {

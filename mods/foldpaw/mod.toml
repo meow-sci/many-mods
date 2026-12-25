@@ -1,6 +1,6 @@
 name = "foldpaw"
-description = "A paw-held projector links walk-through gates on ten shared channels."
-version = "0.3.0"
+description = "A paw-held projector links walk-through gates on four shared channels."
+version = "0.4.0"
 author = "meow sci"
 assets = ["Assets/foldpaw.xml", "Assets/Gates.xml"]
 

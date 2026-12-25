@@ -49,16 +49,16 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 | traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. |
 | range | Real pointer shots inside 1.2 m and beyond 2 km. |
 | retune | Select an empty channel with a live pair elsewhere. Press G, then switch between single and paired channels. Check that the edit and resize stay on the selected channel, including with the cursor over the HUD. |
-| channels | Run last in a separate fresh 1280 × 720 high-profile scene. Use the dropdown for all ten channels. Verify each channel color, both matching rims, every shot, all ten links, four leased cameras, material loading and a crossing through the back-facing channel 9 entrance from its playable side. |
+| channels | Run last in a separate fresh 1280 × 720 high-profile scene. Use the dropdown for all four channels. Verify each channel color, both matching rims, every shot, all four links, four leased cameras, material loading and a crossing through the back-facing channel 3 entrance from its playable side. |
 | size | Click the actual HUD controls for 90%, 100% and 110%. Check stow and automatic reset. |
 | swap | Right-click to start with a dashed rim, fire it, then swap again. |
 | clip | Inspect the cut from behind both gates around handoff. |
 | planets | Place on Earth and Mars and check both directions. |
 | drum | Optional Home2 fixture. Load Home2 alongside Foldpaw and run drum on a fresh scene. Drag the two floor shots upright. Check host identity, walking, slip and ground contact. |
-| owners | Stowed crossing under rocket control, shared default channel, dropdown selection of 9, four feeds, save round trip, a link built by two kittens and clearing only the owned half. |
+| owners | Stowed crossing under rocket control, shared default channel, dropdown selection of 3, four feeds, save round trip, a link built by two kittens and clearing only the owned half. |
 | mesh | Real rocket hull and boulder picks, alignment with the hull slope (normal dotted with radial up near 0.08, independent of the suit’s lean), stowed crossing into the hull and speed preservation. |
 
-The channels test deliberately leaves all twenty gates active for inspection. Use `harness/ksa-agent --mod foldpaw run channels` on its own instance. Stop it before launching another. The owner scenario uses measured menu coordinates. The channels test assumes the standard high-profile font scale for the intermediate rows.
+The channels test deliberately leaves all eight gates active for inspection. Use `harness/ksa-agent --mod foldpaw run channels` on its own instance. Stop it before launching another. Both scenarios use measured menu coordinates. Inspect the gaps between the glowing tips in mist and the four channel swatches in menu. Compare yellow-projector and red-projector for the emitter colors.
 
 # Optional MoonBuggy test
 
@@ -73,6 +73,8 @@ harness/ksa-agent --mod foldpaw,ooo-rovers-core,ooo-rovers --instance foldpaw-bu
 The owner stows a pair on Luna. The prebuilt MoonBuggy takes a crew member, drives east into the solid gate under wheel power and exits heading south. Check the actor ID, single crossing, conserved speed, final latitude, drive speed, crew mass, four wheel contacts and solver counters. There is no scripted launch impulse.
 
 On 2026-12-24 all twelve scenarios passed on the 6121 high profile with the rover packages installed. The crewed MoonBuggy crossed at 2.823 m/s and continued at 3.39 m/s on a heading of 180.29° with all four wheels touching. A separate drive at 275% visual size crossed at 2.974 m/s. Both runs preserved speed at handoff.
+
+Foldpaw 0.4.0 passed all 22 scenarios across serial high-profile runs on KSA 6121. The MoonBuggy continued at 3.39 m/s with four wheels touching. Home2 had a speed error below 0.000001 m/s. A separate version 4 save check loaded a pair on channel 0 and one on channel 9, checked the fallback to 0 and verified that resaving kept both the inactive pair and the active sill positions.
 
 Foldpaw 0.3.0 passed all 17 scenarios on KSA 6121 with the high profile. The channel test exercised all 20 gates, four live views and a channel 9 traversal at 14.922 m/s. The Home2 test measured a gate-relative speed change under 0.000001 m/s. The MoonBuggy crossed at 2.808 m/s. The planets test verified a Mars to Earth round trip.
 
