@@ -128,6 +128,23 @@ internal static class Adjust
     private static Mount? Select(float2 local)
     {
         if (Mod.Current is not { } pair || Mod.Body is not { } body) return null;
+        // A just-closed channel list can leave the cursor on a stock HUD
+        // widget. G still selects the active channel, without picking through UI.
+        if (!ImGui.GetIO().WantCaptureMouse && Pointed(pair, body, local) is { } hit) return hit;
+        if (_preferred != null && (_preferred == pair.Pink || _preferred == pair.Yellow) &&
+            _preferred.Resolve() != null) return _preferred;
+        if (pair.LastShot != null && (pair.LastShot == pair.Pink || pair.LastShot == pair.Yellow) &&
+            pair.LastShot.Resolve()?.Body == body) return pair.LastShot;
+        var solid = pair.Pink?.Resolve();
+        var dashed = pair.Yellow?.Resolve();
+        if (solid?.Body == body) return pair.Pink;
+        if (dashed?.Body == body) return pair.Yellow;
+        // The active channel may have both ends on another planet.
+        return solid.HasValue ? pair.Pink : dashed.HasValue ? pair.Yellow : null;
+    }
+
+    private static Mount? Pointed(PortalPair pair, Celestial body, float2 local)
+    {
         var camera = Program.MainViewport.GetCamera();
         var ray = camera.ScreenToEgoRay(local);
         var rotation = body.GetCce2Ccf();
@@ -146,12 +163,7 @@ internal static class Adjust
         }
         Test(pair.Pink);
         Test(pair.Yellow);
-        if (best != null) return best;
-        if (_preferred != null && (_preferred == pair.Pink || _preferred == pair.Yellow) &&
-            _preferred.Resolve() != null) return _preferred;
-        if (pair.LastShot != null && (pair.LastShot == pair.Pink || pair.LastShot == pair.Yellow) &&
-            pair.LastShot.Resolve()?.Body == body) return pair.LastShot;
-        return pair.Pink?.Resolve()?.Body == body ? pair.Pink : pair.Yellow?.Resolve()?.Body == body ? pair.Yellow : null;
+        return best;
     }
 
     internal static bool Input(float2 mouse, float2 local, bool keyboard)
@@ -195,7 +207,7 @@ internal static class Adjust
         if (keyboard && ImGui.IsKeyPressed(ImGuiKey.G, false))
         {
             if (Open) _target = null;
-            else if (Program.DrawUI && ImGui.IsMousePosValid() && !ImGui.GetIO().WantCaptureMouse)
+            else if (Program.DrawUI && ImGui.IsMousePosValid())
             {
                 _target = Select(local);
                 _hintUntil = _target == null ? ImGui.GetTime() + 1.6 : 0;
@@ -229,7 +241,7 @@ internal static class Adjust
     internal static void Draw()
     {
         if (ImGui.GetTime() < _hintUntil)
-            ImGui.SetTooltip("Place a gate here first, then press G to adjust it."u8);
+            ImGui.SetTooltip($"No live gates on channel {Mod.Channel} ({Lamp.For(Mod.Channel).Name}).");
         if (_target != null)
         {
             var origin = ImGui.GetMainViewport().Pos;
@@ -242,6 +254,6 @@ internal static class Adjust
             AdjustHud.Ring(_center, _hover, _target == Mod.Current?.Pink, CanSwitch, Options.Transparency);
         }
         if (_drag is { Mount: not null } d && (d.ShotId == 0 || d.Moved))
-            AdjustHud.Gauge(d.Origin, d.Tool, d.Value, Lamp.For(Mod.Channel, d.Pink));
+            AdjustHud.Gauge(d.Origin, d.Tool, d.Value, Lamp.For(Mod.Channel));
     }
 }

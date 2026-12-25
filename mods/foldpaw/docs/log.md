@@ -2,6 +2,8 @@
 
 ## 2026-12-25
 
+Updated the palette, live channel picker, solid and dashed ends, G selection and retune scenario.
+
 Added Move X, Move Y and Switch to the radial menu. Documented the local axes, edit selection and position scenario.
 
 Documented surface placement, the radial editor, animated trapezoid rendering, scaled crossings, version 4 saves and the adjust, options and fall checks.

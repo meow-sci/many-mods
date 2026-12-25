@@ -65,11 +65,36 @@ internal static class AdjustHud
         draw.AddText(font, size, p, ink, text);
     }
 
+    // The same trapezoid identifies the next shot, placed ends and edit target.
+    internal static void RimIcon(ImDrawListPtr draw, float2 center, float radius, bool solid, ImColor8 ink)
+    {
+        Span<float2> corners = stackalloc float2[4];
+        for (int i = 0; i < 4; i++)
+        {
+            float x = i < 2 ? .70f : .84f;
+            corners[i] = center + new float2(i is 0 or 3 ? -x : x, i < 2 ? -1 : 1) * radius;
+        }
+        float width = Math.Max(1.5f, radius * .2f);
+        if (solid)
+        {
+            draw.AddPolyline(corners, ink, ImDrawFlags.Closed, width);
+            return;
+        }
+        for (int i = 0; i < 4; i++)
+        {
+            var a = corners[i];
+            var b = corners[(i + 1) % 4];
+            var delta = b - a;
+            draw.AddLine(a, a + delta * .31f, ink, width);
+            draw.AddLine(b - delta * .31f, b, ink, width);
+        }
+    }
+
     internal static void Ring(float2 center, Tool hover, bool first, bool canSwitch, int transparency)
     {
         var draw = ImGui.GetForegroundDrawList(ImGui.GetMainViewport());
         float s = Scale();
-        var color = Lamp.For(Mod.Channel, first);
+        var color = Lamp.For(Mod.Channel);
         // Reserve the ring footprint while open so a wedge drawn over another
         // ImGui window never activates the widget behind it.
         ImGui.SetNextWindowPos(center - new float2(Outer * s));
@@ -99,15 +124,17 @@ internal static class AdjustHud
             var icon = at - new float2(0, 11 * s);
             if (tool == Tool.Switch)
             {
-                // Fixed slot order and an outline make the selection legible
-                // even for channels whose colours look similar.
                 for (int i = 0; i < 2; i++)
                 {
                     bool selected = first == (i == 0);
-                    var dot = icon + new float2((i == 0 ? -13 : 13) * s, 0);
-                    draw.AddCircleFilled(dot, (selected ? 12 : 9) * s, Shadow);
-                    if (selected) draw.AddCircleFilled(dot, 10 * s, ImColor8.White);
-                    draw.AddCircleFilled(dot, 7 * s, selected || canSwitch ? Lamp.For(Mod.Channel, i == 0).Tint() : Rim);
+                    var pos = icon + new float2((i == 0 ? -17 : 17) * s, 0);
+                    if (selected)
+                    {
+                        var half = new float2(15, 17) * s;
+                        draw.AddRectFilled(pos - half, pos + half, Shadow, 5 * s);
+                        draw.AddRect(pos - half, pos + half, ImColor8.White, 5 * s, thickness: 1.6f * s);
+                    }
+                    RimIcon(draw, pos, 10 * s, i == 0, selected || canSwitch ? color.Label : Rim);
                 }
                 Text(draw, at + new float2(0, 16 * s), 16 * s, canSwitch ? ImColor8.White : Rim,
                     canSwitch ? Name(tool) : "Single"u8);
@@ -121,7 +148,7 @@ internal static class AdjustHud
                     var half = new float2(169, 16) * s;
                     draw.AddRectFilled(hint - half, hint + half, Shadow, 8 * s);
                     if (canSwitch)
-                        Text(draw, hint, 15 * s, ImColor8.White, $"Editing {color.Name}. Switch to {Lamp.For(Mod.Channel, !first).Name}.");
+                        Text(draw, hint, 15 * s, ImColor8.White, $"{color.Name} · {Lamp.Rim(first)}. Switch to {Lamp.Rim(!first)}.");
                     else
                         Text(draw, hint, 15 * s, ImColor8.White, "Place the other gate to switch ends."u8);
                 }

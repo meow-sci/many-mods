@@ -3,17 +3,17 @@ namespace Foldpaw;
 
 internal static class ChannelColors
 {
-    internal static readonly (Lamp First, Lamp Second)[] Pairs =
+    internal static readonly Lamp[] Palette =
     [
-        (new("Pink", 0xff188d), new("Yellow", 0xffe11d)),
-        (new("Cyan", 0x00edff), new("Orange", 0xff6500)),
-        (new("Violet", 0x9441ff), new("Lime", 0xafff00)),
-        (new("Red", 0xff122b), new("Mint", 0x37ffc1)),
-        (new("Blue", 0x2462ff), new("Gold", 0xffb000)),
-        (new("Jade", 0x00eb57), new("Magenta", 0xff1ef4)),
-        (new("Coral", 0xff604d), new("Ice", 0x78c6ff)),
-        (new("Indigo", 0x6937ff), new("Peach", 0xffac80)),
-        (new("Teal", 0x00bdad), new("Rose", 0xff3f69)),
-        (new("Amber", 0xff8500), new("Lilac", 0xd78aff)),
+        new("Pink", 0xff188d),
+        new("Cyan", 0x00edff),
+        new("Violet", 0x9441ff),
+        new("Red", 0xff122b),
+        new("Blue", 0x2462ff),
+        new("Jade", 0x00eb57),
+        new("Coral", 0xff604d),
+        new("Yellow", 0xffe11d),
+        new("Teal", 0x00bdad),
+        new("Amber", 0xff8500),
     ];
 }

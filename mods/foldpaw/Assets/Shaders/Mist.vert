@@ -9,6 +9,7 @@ layout(push_constant) uniform GatePush {
 layout(location = 0) out vec3 coord;
 layout(location = 1) flat out vec3 particle; // family, lifetime fade, seed
 layout(location = 2) out float height;
+layout(location = 3) out float dash;
 const float tau = 6.28318530718;
 
 float random(float x) {
@@ -35,6 +36,7 @@ void main() {
     float spin = gate.extent.z;
     int id = gl_InstanceIndex;
     vec3 pos;
+    dash = 0.0;
     if (id == 327) {
         // Both scan lines share a single distance field so they merge at the centre.
         vec2 uv = vec2(gl_VertexIndex & 1, gl_VertexIndex >> 1) * 2.0 - 1.0;
@@ -43,6 +45,10 @@ void main() {
         particle = vec3(3, 1, 0);
     } else if (id < 7) {
         float lap = float(gl_VertexIndex / 2) / 128.0;
+        // A continuous coordinate across all four corners. Three periods
+        // on the short edges, four on the sides, with a lit corner at each end.
+        float edge = lap * 4.0;
+        dash = 3.0 * edge + clamp(edge - 1.0, 0.0, 1.0) + max(edge - 3.0, 0.0);
         float theta = tau * lap;
         vec2 unit = vec2(cos(theta), sin(theta));
         vec2 normal;

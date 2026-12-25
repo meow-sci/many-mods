@@ -192,7 +192,7 @@ internal static partial class GateViews
                 score = camera.IsSphereOutsideFrustum(delta, CullRadius(scale)) || double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0
                     ? double.MaxValue : delta.LengthSquared();
             }
-            Targets.Add(new(body, gate, exit?.Body ?? body, exit?.Gate, pink, Lamp.For(channel, pink), scale, reveal, closing, score));
+            Targets.Add(new(body, gate, exit?.Body ?? body, exit?.Gate, pink, Lamp.For(channel), scale, reveal, closing, score));
         }
     }
 
@@ -299,13 +299,28 @@ internal static partial class GateViews
             if (reveal == 0) return;
             Bar(-reveal);
         }
-        else
+        // Same fixed dash spacing as Mist.vert, clipped to the reveal
+        // before projection so a dragged or foreshortened gate keeps its pattern.
+        void Edge(bool vertical, int sign)
         {
-            Glow(p[0], p[1], false);
-            Glow(p[2], p[3], false);
+            int periods = vertical ? 4 : 3;
+            double clip = vertical ? reveal : 1;
+            bool Point(double u, out float2 pt) => vertical
+                ? Project(sign * (1.1 - .1 * u), u, out pt, out _)
+                : Project(u * (1.1 - .1 * sign), sign, out pt, out _);
+            for (int i = 0; i <= periods; i++)
+            {
+                double a = lens.Pink ? -clip : Math.Max(-clip, 2 * (i - .33) / periods - 1);
+                double b = lens.Pink ? clip : Math.Min(clip, 2 * (i + .33) / periods - 1);
+                if (a < b && Point(a, out var start) && Point(b, out var end)) Glow(start, end, false);
+                if (lens.Pink) break;
+            }
         }
-        Glow(p[1], p[2], false);
-        Glow(p[3], p[0], false);
+        for (int sign = -1; sign <= 1; sign += 2)
+        {
+            if (reveal >= 1) Edge(false, sign);
+            Edge(true, sign);
+        }
 
         float t = (float)ImGui.GetTime() * (lens.Pink ? 1 : -1);
         for (int i = 0; i < 64; i++)

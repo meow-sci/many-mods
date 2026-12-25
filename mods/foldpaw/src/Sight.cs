@@ -13,7 +13,7 @@ internal static class Sight
     private static float2 _cursor, _hudMin, _hudMax, _listMin, _listMax;
     private static bool _menuOpen;
     internal static float2 Smaller, Larger, Selector;
-    internal static readonly float2[] Rows = new float2[ChannelColors.Pairs.Length];
+    internal static readonly float2[] Rows = new float2[ChannelColors.Palette.Length];
 
     internal static void Reset()
     {
@@ -63,17 +63,19 @@ internal static class Sight
         bool keyboard = !io.WantTextInput && !io.WantCaptureKeyboard && !io.KeyCtrl && !io.KeyAlt && !io.KeySuper;
         if (keyboard && ImGui.IsKeyPressed(ImGuiKey.P, false)) Mod.Equip(Mod.Owner == null);
         if (keyboard && ImGui.IsKeyPressed(ImGuiKey.O, false)) Mod.Clear();
+        bool overHud = io.MousePos.X >= _hudMin.X && io.MousePos.X < _hudMax.X &&
+            io.MousePos.Y >= _hudMin.Y && io.MousePos.Y < _hudMax.Y;
+        bool overList = _menuOpen && io.MousePos.X >= _listMin.X && io.MousePos.X < _listMax.X &&
+            io.MousePos.Y >= _listMin.Y && io.MousePos.Y < _listMax.Y;
+        if (keyboard && ImGui.IsKeyPressed(ImGuiKey.G, false)) _menuOpen = false;
         if (Mod.Owner == kitten && !_menuOpen && Adjust.Input(io.MousePos, local, keyboard)) return;
         if (!keyboard) return;
         if (_menuOpen && ImGui.IsKeyPressed(ImGuiKey.Escape, false)) _menuOpen = false;
         if (Mod.Owner != kitten || Mod.Body is not { } body) return;
-        if (io.MousePos.X >= _hudMin.X && io.MousePos.X < _hudMax.X &&
-            io.MousePos.Y >= _hudMin.Y && io.MousePos.Y < _hudMax.Y) return;
+        if (overHud) return;
         if (_menuOpen)
         {
-            bool inside = io.MousePos.X >= _listMin.X && io.MousePos.X < _listMax.X &&
-                io.MousePos.Y >= _listMin.Y && io.MousePos.Y < _listMax.Y;
-            if (!inside && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+            if (!overList && ImGui.IsMouseClicked(ImGuiMouseButton.Left))
                 _menuOpen = false;
             return;
         }
@@ -99,23 +101,15 @@ internal static class Sight
     {
         var ui = ImGui.GetMainViewport();
         var draw = ImGui.GetBackgroundDrawList(ui);
-        static ImColor8 Tint(bool first, byte a = 255) => Lamp.For(Mod.Channel, first).Tint(a);
+        var lamp = Lamp.For(Mod.Channel);
         var shadow = new ImColor8(15, 10, 25, 205);
         float scale = Math.Clamp(ImGui.GetFontSize() / 16, .85f, 2.5f);
         if (_pointing)
         {
-            var ink = _preview.HasValue ? Tint(Mod.NextPink) : new ImColor8(178, 180, 189, 220);
-            for (int i = 0; i < 4; ++i)
-            {
-                var sign = new float2(i % 2 == 0 ? 1 : -1, i < 2 ? 1 : -1);
-                var tip = _cursor + new float2(10, 14) * scale * sign;
-                for (int axis = 0; axis < 2; ++axis)
-                {
-                    var v = axis == 0 ? new float2(6, 0) : new float2(0, 7);
-                    draw.AddLine(tip, tip - v * scale * sign, shadow, 4 * scale);
-                    draw.AddLine(tip, tip - v * scale * sign, ink, 2 * scale);
-                }
-            }
+            var ink = _preview.HasValue ? lamp.Label : new ImColor8(178, 180, 189, 220);
+            AdjustHud.RimIcon(draw, _cursor, 14 * scale, Mod.NextPink, shadow);
+            AdjustHud.RimIcon(draw, _cursor, 13 * scale, Mod.NextPink, ink);
+            draw.AddCircleFilled(_cursor, 1.5f * scale, ink);
         }
         if (_last is { } shot && Mod.Body is { } body && Stopwatch.GetElapsedTime(_fired).TotalSeconds < .14 &&
             Projector.TryGetMuzzle(out var start))
@@ -130,8 +124,14 @@ internal static class Sight
                 var ratio = new float2(ui.Size.X / size.X, ui.Size.Y / size.Y);
                 var p = ui.Pos + camera.EgoToScreen(a) * ratio;
                 var q = ui.Pos + camera.EgoToScreen(b) * ratio;
-                draw.AddLine(p, q, Tint(_lastPink, 70), 8 * scale);
-                draw.AddLine(p, q, Tint(_lastPink), 2 * scale);
+                int count = _lastPink ? 1 : 8;
+                for (int i = 0; i < count; i++)
+                {
+                    var from = p + (q - p) * (i / (float)count);
+                    var to = p + (q - p) * ((i + (_lastPink ? 1f : .68f)) / count);
+                    draw.AddLine(from, to, lamp.Tint(70), 8 * scale);
+                    draw.AddLine(from, to, lamp.Tint(), 2 * scale);
+                }
             }
         }
         Adjust.Draw();
@@ -152,8 +152,8 @@ internal static class Sight
             ChannelMenu(ui.Pos);
             ImGui.SameLine();
             ImGui.AlignTextToFramePadding();
-            ImGui.PushStyleColor(ImGuiCol.Text, Lamp.For(Mod.Channel, Mod.NextPink).Label);
-            ImGui.Text(Lamp.For(Mod.Channel, Mod.NextPink).Name);
+            ImGui.PushStyleColor(ImGuiCol.Text, Lamp.For(Mod.Channel).Label);
+            ImGui.Text(Lamp.Rim(Mod.NextPink));
             ImGui.PopStyleColor();
             ImGui.SameLine();
             ImGui.Text(" LMB Place / drag   RMB Swap   G Adjust   Pair"u8);
@@ -198,10 +198,9 @@ internal static class Sight
         Selector = start + new float2(width - height / 2, height / 2) - origin;
         var draw = ImGui.GetWindowDrawList();
         if (ImGui.Button("##channels"u8, new float2(width, height))) _menuOpen = !_menuOpen;
-        var selected = ChannelColors.Pairs[Mod.Channel];
+        var selected = Lamp.For(Mod.Channel);
         draw.AddText(start + new float2(.4f * em, (height - em) / 2), ImColor8.White, $"Channel {Mod.Channel}");
-        draw.AddCircleFilled(start + new float2(width - height - 1.55f * em, height / 2), .29f * em, selected.First.Tint());
-        draw.AddCircleFilled(start + new float2(width - height - .7f * em, height / 2), .29f * em, selected.Second.Tint());
+        AdjustHud.RimIcon(draw, start + new float2(width - height - em, height / 2), .46f * em, Mod.NextPink, selected.Label);
         var arrow = origin + Selector;
         float sign = _menuOpen ? -1 : 1;
         draw.AddTriangleFilled(arrow + new float2(-.27f, -.13f * sign) * em, arrow + new float2(.27f, -.13f * sign) * em,
@@ -220,9 +219,9 @@ internal static class Sight
             if (!shown) return;
             _listMin = ImGui.GetWindowPos();
             _listMax = _listMin + ImGui.GetWindowSize();
-            for (int i = 0; i < ChannelColors.Pairs.Length; i++)
+            for (int i = 0; i < ChannelColors.Palette.Length; i++)
             {
-                var pair = ChannelColors.Pairs[i];
+                var color = Lamp.For(i);
                 var pos = ImGui.GetCursorScreenPos();
                 Rows[i] = pos + new float2(3 * em, .62f * em) - origin;
                 if (ImGui.Selectable($"##frequency{i}", i == Mod.Channel, ImGuiSelectableFlags.None, new float2(0, 1.25f * em)))
@@ -232,8 +231,12 @@ internal static class Sight
                 }
                 var list = ImGui.GetWindowDrawList();
                 list.AddText(pos + new float2(.25f, .1f) * em, ImColor8.White, i.ToString());
-                list.AddText(pos + new float2(2f, .1f) * em, pair.First.Label, pair.First.Name);
-                list.AddText(pos + new float2(8f, .1f) * em, pair.Second.Label, pair.Second.Name);
+                list.AddText(pos + new float2(2f, .1f) * em, color.Label, color.Name);
+                if (!Mod.Pairs.TryGetValue(i, out var pair)) continue;
+                if (pair.Pink?.Resolve() != null)
+                    AdjustHud.RimIcon(list, pos + new float2(10, .62f) * em, .44f * em, true, color.Label);
+                if (pair.Yellow?.Resolve() != null)
+                    AdjustHud.RimIcon(list, pos + new float2(11.8f, .62f) * em, .44f * em, false, color.Label);
             }
         }
         finally { ImGui.End(); }

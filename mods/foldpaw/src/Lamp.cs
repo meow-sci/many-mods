@@ -5,11 +5,8 @@ namespace Foldpaw;
 
 internal readonly record struct Lamp(string Name, int Rgb)
 {
-    internal static Lamp For(int channel, bool first)
-    {
-        var colors = ChannelColors.Pairs[channel];
-        return first ? colors.First : colors.Second;
-    }
+    internal static Lamp For(int channel) => ChannelColors.Palette[channel];
+    internal static string Rim(bool first) => first ? "Solid" : "Dashed";
 
     internal ImColor8 Tint(byte alpha = 255) => new((byte)(Rgb >> 16), (byte)(Rgb >> 8), (byte)Rgb, alpha);
 

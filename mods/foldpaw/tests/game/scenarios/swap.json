@@ -1,6 +1,6 @@
 {
   "name": "swap",
-  "description": "Select yellow first, place it, then swap the automatic charge without firing.",
+  "description": "Select the dashed rim first, place it, then swap the automatic charge without firing.",
   "steps": [
     {"call":"foldpaw.equip","params":{"enabled":false}},
     {"call":"foldpaw.kitten"},
@@ -24,6 +24,7 @@
     {"call":"ui.pointer","params":{"x":843,"y":321,"button":1,"down":false,"game":true}},
     {"call":"bridge.wait","params":{"frames":10}},
     {"call":"foldpaw.state","params":{},"save":"swap"},
+    {"expect":{"path":"swap.nextRim","equals":"Dashed"}},
     {"expect":{"path":"swap.nextPink","equals":false}},
     {"expect":{"path":"swap.yellow","equals":false}},
     {"call":"ui.pointer","params":{"x":845,"y":321,"game":true}},
@@ -35,6 +36,7 @@
     {"call":"foldpaw.state","params":{},"save":"a"},
     {"expect":{"path":"a.yellow","equals":true}},
     {"expect":{"path":"a.pink","equals":false}},
+    {"expect":{"path":"a.nextRim","equals":"Solid"}},
     {"expect":{"path":"a.nextPink","equals":true}},
     {"call":"ui.pointer","params":{"x":845,"y":321,"game":true}},
     {"call":"bridge.wait","params":{"frames":6}},
@@ -43,9 +45,10 @@
     {"call":"ui.pointer","params":{"x":845,"y":321,"button":1,"down":false,"game":true}},
     {"call":"bridge.wait","params":{"frames":10}},
     {"call":"foldpaw.state","params":{},"save":"again"},
+    {"expect":{"path":"again.nextRim","equals":"Dashed"}},
     {"expect":{"path":"again.nextPink","equals":false}},
     {"expect":{"path":"again.views","equals":0}},
-    {"shot":"yellow","ui":true},
+    {"shot":"dashed","ui":true},
     {"call":"foldpaw.clear"},
     {"call":"foldpaw.equip","params":{"enabled":false}}
   ]

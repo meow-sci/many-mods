@@ -12,7 +12,7 @@ namespace Foldpaw;
 internal sealed class PortalPair(int channel)
 {
     internal readonly int Channel = channel;
-    // Pink and Yellow identify the first and second slots in the original save format.
+    // Keep the original save and bridge slot names. Pink is solid and Yellow is dashed.
     internal string? PinkOwner, YellowOwner;
     internal Mount? Pink, Yellow;
     internal bool NextPink = true;
@@ -42,7 +42,7 @@ public sealed class Mod(IModMenuService menu)
     internal static void Tune(int channel)
     {
         if (Owner == null || Owner != Program.ControlledVehicle || Channel == channel ||
-            (uint)channel >= ChannelColors.Pairs.Length) return;
+            (uint)channel >= ChannelColors.Palette.Length) return;
         if (channel == 0) Selections.Remove(Owner.Id);
         else Selections[Owner.Id] = channel;
         _startYellow = false;

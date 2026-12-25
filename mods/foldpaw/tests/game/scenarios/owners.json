@@ -58,7 +58,7 @@
     {"expect":{"path":"newChannel.pink","equals":false}},
     {"expect":{"path":"newChannel.yellow","equals":false}},
     {"expect":{"path":"newChannel.firstColor","equals":"Amber"}},
-    {"expect":{"path":"newChannel.secondColor","equals":"Lilac"}},
+    {"expect":{"path":"newChannel.secondColor","equals":"Amber"}},
     {"call":"foldpaw.fire","params":{"east":1.6,"north":0}},
     {"call":"foldpaw.fire","params":{"east":0,"north":-3}},
     {"call":"foldpaw.fire","params":{"east":2.2,"north":1.6}},

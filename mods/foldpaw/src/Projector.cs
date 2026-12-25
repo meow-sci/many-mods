@@ -25,14 +25,14 @@ internal static class Projector
         system.MeshRendererStaticPbr, new AssetName("OutOfOptions_Foldpaw_Projector"),
         system.MeshRendererStaticPrePass)
     {
-        private readonly Dictionary<string, int> _handles = [];
-        internal void Charge(Lamp lamp)
+        private readonly Dictionary<(string, bool), int> _handles = [];
+        internal void Charge(Lamp lamp, bool solid)
         {
-            if (!_handles.TryGetValue(lamp.Name, out var id))
+            if (!_handles.TryGetValue((lamp.Name, solid), out var id))
             {
                 id = Program.Instance.SuperMeshRenderSystem.MaterialSystem
-                    .GetOrLoad(new AssetName("OutOfOptions_Foldpaw_" + lamp.Name)).Handle;
-                _handles.Add(lamp.Name, id);
+                    .GetOrLoad(new AssetName("OutOfOptions_Foldpaw_" + lamp.Name + (solid ? "" : "Dashed"))).Handle;
+                _handles.Add((lamp.Name, solid), id);
             }
             Array.Fill(MaterialIndices, id);
         }
@@ -60,7 +60,7 @@ internal static class Projector
         try
         {
             _mesh ??= new Mesh(Program.Instance.SuperMeshRenderSystem);
-            _mesh.Charge(Lamp.For(Mod.Channel, nextPink));
+            _mesh.Charge(Lamp.For(Mod.Channel), nextPink);
             if (_hand == null)
             {
                 if (Avatar?.GetValue(kitten.Renderable) is not CharacterAvatar avatar)
