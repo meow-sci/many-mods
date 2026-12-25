@@ -11,7 +11,7 @@ status: stable
 
 # Summary
 
-Foldpaw moves EVA kittens between planet-fixed gates and composites two KSA camera images into the main view. The riskiest dependency is sampling the secondary color image during the opaque pass. A changed image layout can cause a GPU error. Managed setup errors are logged, and an unavailable pipeline falls back to a HUD oval.
+Foldpaw moves EVA kittens and vehicles between planet-fixed gates and composites two KSA camera images into the main view. The riskiest dependency is sampling the secondary color image during the opaque pass. A changed image layout can cause a GPU error. Managed setup errors are logged, and an unavailable pipeline falls back to a HUD oval.
 
 # Fast path
 
@@ -35,8 +35,8 @@ Run `dotnet build mods/foldpaw/Foldpaw.slnx -c Release`, `dotnet run -c Release 
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| src/Mod.cs | Universe.ApplyVehicleSolvers before next dispatch | harmony-postfix | KSA/Program.cs PrepareFrame, Universe.cs | silent-inert | high |
-| src/Traversal.cs | KittenEva.HasPhysicsBubble, BubbleOrigin.BubFrame/Parent, LocomotionState.Mode, GetPhysicsStatesMutable, GetStatesCcf, GetPositionBub, GetVelocityBub, Origin, KinematicStates, ComputeOrbit, SetFlightPlan, Props.SetOnRails, UpdatePerFrameData | typed-call | KSA/{Vehicle,KittenEva,PhysicsStates,FlightPlan}.cs | silent-inert | high |
+| src/Mod.cs | Universe.ApplyVehicleSolvers before next dispatch, Vehicle.Situation.IsOnRails, HasPhysicsBubble | harmony-postfix | KSA/Program.cs PrepareFrame, Universe.cs | silent-inert | high |
+| src/Traversal.cs | Vehicle.HasPhysicsBubble, BubbleOrigin.BubFrame/Parent, LocomotionState.Mode, GetPhysicsStatesMutable, GetStatesCcf, GetPositionBub, GetVelocityBub, Origin, KinematicStates, ComputeOrbit, SetFlightPlan, Props.SetOnRails, UpdatePerFrameData | typed-call | KSA/{Vehicle,KittenEva,PhysicsStates,FlightPlan}.cs | silent-inert | high |
 | src/Traversal.cs | Vehicle._threadWorkerUpdateState, set_Body2Cce, set_BodyRates, VehicleUpdateState.KittenSurfaceVelocity, LocomotionState.FacingDirPhys/UprightDirPhys | field-injector | KSA/{Vehicle,VehicleUpdateState,KittenLocomotion}.cs | silent-inert | high |
 | src/Traversal.cs | OrbitController.GetFrame2Ecl(IFollowable, CameraReferenceFrame), _prevViewAzimuth, _prevViewElevation, View, Azimuth, Elevation, Camera.WorldRotation, GetForwardEcl | field-injector | KSA/{OrbitController,Camera}.cs | wrong-draw | high |
 
@@ -67,7 +67,7 @@ Check solver dispatch order, physics frame changes, rig or suit updates, camera 
 
 # In-game acceptance
 
-Check mist with the HUD off for animated rings before and after pairing and depth at a grazing angle. Run controls and pair for input, hand pose, color changes and camera release. Check split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Verify range, owners and mesh in that order. Inspect the log on shutdown.
+Check mist with the HUD off for animated rings before and after pairing and depth at a grazing angle. Run controls and pair for input, hand pose, color changes and camera release. Check split for the second pose before transfer, walk for camera continuity, jump for altitude, and traversal for a fast return. Verify range, owners and mesh in that order. Use the separate MoonBuggy drive to verify non-EVA physics and camera rotation. Inspect the log on shutdown.
 
 # Upgrade history
 

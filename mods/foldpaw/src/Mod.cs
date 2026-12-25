@@ -18,7 +18,7 @@ internal sealed class PortalPair(string ownerId, Celestial body)
 public sealed class Mod
 {
     private static readonly Harmony Hooks = new("meow-sci.foldpaw");
-    private static readonly ConditionalWeakTable<KittenEva, Traversal> Trips = new();
+    private static readonly ConditionalWeakTable<Vehicle, Traversal> Trips = new();
     private static readonly List<Link> Links = [];
     internal static readonly Dictionary<string, PortalPair> Pairs = new(StringComparer.Ordinal);
     // Owner is only the live hand binding. EVADoor reuses the roster ID on later EVAs.
@@ -30,6 +30,7 @@ public sealed class Mod
     internal static bool NextPink => Current?.NextPink ?? true;
     internal static int Crossings { get; private set; }
     internal static int LastEntry { get; private set; }
+    internal static string? LastTraveller { get; private set; }
     internal static double LastExitSpeed { get; private set; }
     internal static double LastEntrySpeed { get; private set; }
     internal static string? Fault { get; private set; }
@@ -65,6 +66,7 @@ public sealed class Mod
         Stow();
         Owner = kitten;
         Crossings = LastEntry = 0;
+        LastTraveller = null;
         LastEntrySpeed = LastExitSpeed = 0;
     }
 
@@ -116,18 +118,24 @@ public sealed class Mod
             if (Pairs.Count == 0 || Program.EditorFlag || Universe.CurrentSystem is not { } system) return;
             foreach (var item in system.All.AsSpan())
             {
-                if (item is not KittenEva { IsDisposed: false } kitten) continue;
+                if (item is not Vehicle { IsDisposed: false } actor) continue;
+                if (!actor.HasPhysicsBubble || actor.Situation.IsOnRails())
+                {
+                    Trips.Remove(actor);
+                    continue;
+                }
                 Links.Clear();
                 foreach (var pair in Pairs.Values)
-                    if (pair.Body == kitten.Parent && pair.Pink is { } a && pair.Yellow is { } b)
+                    if (pair.Body == actor.Parent && pair.Pink is { } a && pair.Yellow is { } b)
                         Links.Add(new(a, b));
-                if (Links.Count == 0) { Trips.Remove(kitten); continue; }
-                var travel = Trips.GetValue(kitten, static _ => new Traversal());
-                kitten.GetPhysicsStates().GetStatesCcf(out _, out var velocity, out _);
-                int entry = travel.Step(kitten, CollectionsMarshal.AsSpan(Links));
+                if (Links.Count == 0) { Trips.Remove(actor); continue; }
+                var travel = Trips.GetValue(actor, static _ => new Traversal());
+                actor.GetPhysicsStates().GetStatesCcf(out _, out var velocity, out _);
+                int entry = travel.Step(actor, CollectionsMarshal.AsSpan(Links));
                 if (entry == 0) continue;
+                LastTraveller = actor.Id;
                 LastEntrySpeed = velocity.Length();
-                kitten.GetPhysicsStates().GetStatesCcf(out _, out velocity, out _);
+                actor.GetPhysicsStates().GetStatesCcf(out _, out velocity, out _);
                 LastExitSpeed = velocity.Length();
                 LastEntry = entry;
                 Crossings++;

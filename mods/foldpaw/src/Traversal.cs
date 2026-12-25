@@ -12,25 +12,25 @@ internal sealed class Traversal
 
     // This is a surface device. In a CCF bubble both kinematic offsets are
     // expressed in the gate basis even as the floating origin recentres.
-    private static bool CanMove(KittenEva kitten) =>
-        !kitten.IsDisposed && kitten.HasPhysicsBubble &&
-        kitten.BubbleOrigin.BubFrame == BubbleFrame.Ccf && kitten.BubbleOrigin.Parent == kitten.Parent &&
-        kitten.LocomotionState.Mode is not (LocomotionMode.Ladder or LocomotionMode.Swimming);
+    private static bool CanMove(Vehicle actor) =>
+        !actor.IsDisposed && actor.HasPhysicsBubble &&
+        actor.BubbleOrigin.BubFrame == BubbleFrame.Ccf && actor.BubbleOrigin.Parent == actor.Parent &&
+        actor is not KittenEva { LocomotionState.Mode: LocomotionMode.Ladder or LocomotionMode.Swimming };
 
-    internal int Step(KittenEva kitten, ReadOnlySpan<Link> links)
+    internal int Step(Vehicle actor, ReadOnlySpan<Link> links)
     {
-        if (!CanMove(kitten))
+        if (!CanMove(actor))
         {
             _crossing.Reset();
             return 0;
         }
-        if (_parent != kitten.Parent)
+        if (_parent != actor.Parent)
         {
             _crossing.Reset();
-            _parent = kitten.Parent;
+            _parent = actor.Parent;
         }
 
-        var state = kitten.GetPhysicsStatesMutable();
+        var state = actor.GetPhysicsStatesMutable();
         int hit = _crossing.Step(state.GetPositionBub(), links, out var destination, out var entry, out var exit);
         if (hit == 0) return 0;
         doubleQuat turn = entry.RotationTo(exit);
@@ -38,14 +38,15 @@ internal sealed class Traversal
         motion.PositionPhys = destination - state.Origin.PositionBub;
         motion.Body2Phys = doubleQuat.Normalize(doubleQuat.Concatenate(motion.Body2Phys, turn));
         motion.AngularVelocityPhys = double3.Transform(motion.AngularVelocityPhys, turn);
-        Commit(kitten, state, motion, entry.MapDirection(state.GetVelocityBub(), exit));
+        Commit(actor, state, motion, entry.MapDirection(state.GetVelocityBub(), exit));
+        RotateView(actor, turn, state.Origin.GetBub2Cce());
+        if (actor is not KittenEva kitten) return hit;
 
         // PrepareCharacterFromVehicle copies controls but keeps its own servo
         // state across frames. Rotate its targets, keeping jump timers intact.
         ref LocomotionState locomotion = ref Worker(kitten).LocomotionState;
         locomotion.FacingDirPhys = float3.Pack(double3.Transform(double3.Unpack(locomotion.FacingDirPhys), turn));
         locomotion.UprightDirPhys = float3.Pack(double3.Transform(double3.Unpack(locomotion.UprightDirPhys), turn));
-        RotateView(kitten, turn, state.Origin.GetBub2Cce());
         return hit;
     }
 
@@ -58,26 +59,26 @@ internal sealed class Traversal
         return true;
     }
 
-    private static void Commit(KittenEva kitten, PhysicsStates state, KinematicStates motion, double3 velocityCcf)
+    private static void Commit(Vehicle actor, PhysicsStates state, KinematicStates motion, double3 velocityCcf)
     {
         motion.VelocityPhys = velocityCcf - state.Origin.VelocityBub;
         // Build the replacement plan before touching live state. The game
         // samples analytic data for rendering and copies kinematics for Bepu.
-        var orbit = PhysicsStates.ComputeOrbit(in state.Origin, in motion, kitten.OrbitColor);
-        kitten.SetFlightPlan(new FlightPlan(orbit, kitten.Hash));
+        var orbit = PhysicsStates.ComputeOrbit(in state.Origin, in motion, actor.OrbitColor);
+        actor.SetFlightPlan(new FlightPlan(orbit, actor.Hash));
         state.Kinematic = motion;
         state.Props.SetOnRails(false);
-        SetBody2Cce(kitten, state.GetBody2Cce());
-        SetBodyRates(kitten, state.GetBodyRates());
-        Worker(kitten).KittenSurfaceVelocity = velocityCcf;
-        kitten.UpdatePerFrameData();
+        SetBody2Cce(actor, state.GetBody2Cce());
+        SetBodyRates(actor, state.GetBodyRates());
+        if (actor is KittenEva) Worker(actor).KittenSurfaceVelocity = velocityCcf;
+        actor.UpdatePerFrameData();
     }
 
-    private static void RotateView(KittenEva kitten, doubleQuat turn, doubleQuat ccf2Cce)
+    private static void RotateView(Vehicle actor, doubleQuat turn, doubleQuat ccf2Cce)
     {
         var viewport = Program.MainViewport;
         var camera = Program.GetMainCamera();
-        if (viewport.Mode != CameraMode.Orbit || camera.Following != kitten) return;
+        if (viewport.Mode != CameraMode.Orbit || camera.Following != actor) return;
         var controller = viewport.OrbitController;
         if (controller.View is not { } view) return;
 
@@ -85,7 +86,7 @@ internal sealed class Traversal
         // the current orientation and the controller's smoothed aim in its own frame.
         var worldTurn = doubleQuat.Concatenate(doubleQuat.Inverse(ccf2Cce), doubleQuat.Concatenate(turn, ccf2Cce));
         camera.WorldRotation = doubleQuat.Normalize(doubleQuat.Concatenate(camera.WorldRotation, worldTurn));
-        var frame = FrameToEcl(controller, kitten, view.ReferenceFrame);
+        var frame = FrameToEcl(controller, actor, view.ReferenceFrame);
         var forward = double3.Transform(camera.GetForwardEcl(), doubleQuat.Inverse(frame));
         double yaw = Math.Atan2(forward.Y, forward.X);
         double pitch = Math.Asin(Math.Clamp(forward.Z, -1, 1));

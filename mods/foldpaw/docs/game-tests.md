@@ -38,6 +38,18 @@ Run on a disposable startup scene. The owners test requests a second EVA and wri
 | owners | Stowed crossing under rocket control, two EVA owners, four feeds, a save round trip, separate charge state and O clearing one pair. |
 | mesh | Real rocket hull and boulder picks, alignment with the suit, stowed crossing into the hull and speed preservation. |
 
+# Optional MoonBuggy test
+
+Stop the previous instance. The two rover packages are test fixtures only. Use an isolated startup game with a free roster kitten and no existing FoldBuggy.
+
+```sh
+harness/ksa-agent --mod foldpaw,ooo-rovers-core,ooo-rovers --instance foldpaw-buggy launch --profile high --build
+harness/ksa-agent --mod foldpaw,ooo-rovers-core,ooo-rovers --instance foldpaw-buggy run moonbuggy
+harness/ksa-agent --mod foldpaw,ooo-rovers-core,ooo-rovers --instance foldpaw-buggy stop
+```
+
+The owner stows a pair on Luna. The prebuilt MoonBuggy takes a crew member, drives east into pink under wheel power and exits heading south. Check the actor ID, single crossing, conserved speed, final latitude, drive speed, crew mass, four wheel contacts and solver counters. There is no scripted launch impulse.
+
 # Bridge commands
 
 - `foldpaw.kitten` requests EVA or selects an existing EVA. Call again after a few frames to obtain the ID.

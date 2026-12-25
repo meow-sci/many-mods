@@ -106,7 +106,7 @@ internal static class Commands
         {
             equipped = Mod.Owner != null, pink = Mod.Pink != null, yellow = Mod.Yellow != null,
             owners = Mod.Pairs.Count, owner = Mod.Current?.OwnerId,
-            nextPink = Mod.NextPink, crossings = Mod.Crossings, entry = Mod.LastEntry,
+            nextPink = Mod.NextPink, crossings = Mod.Crossings, entry = Mod.LastEntry, traveller = Mod.LastTraveller,
             before = Mod.LastEntrySpeed, after = Mod.LastExitSpeed, speed = vel.Length(),
             speedError = Math.Abs(Mod.LastExitSpeed - Mod.LastEntrySpeed),
             pinkDistance = (Mod.Pink?.Center - pos)?.Length(), yellowDistance = (Mod.Yellow?.Center - pos)?.Length(),

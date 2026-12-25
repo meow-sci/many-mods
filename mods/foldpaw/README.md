@@ -11,7 +11,7 @@ Extract the release ZIP into your StarMap instance's Mods directory so that `fol
 3. Walk, run or jump into either doorway from the side facing you when you fired. The view through the opening shows the exit. On the back you see only a moving ring of mist and sparks.
 4. Click again to move pink, then yellow. **P** stows the gun. The gates stay open. Press **O** as their owner, even with the gun stowed, to clear both and prime pink.
 
-Each kitten owns one pair. Switching vehicles, boarding, or equipping another kitten leaves the first pair working. Any EVA kitten in surface physics can use it, even without the gun. Rovers and other vehicles cannot cross. Saves keep the pairs and next colors in `foldpaw.json` beside `universe.xml`.
+Each kitten owns one pair. Switching vehicles, boarding, or equipping another kitten leaves the first pair working. EVA kittens and vehicles in active surface physics can travel through either gate. Drive the center of the vehicle through the opening from the front. Even a wide rover transfers as a whole when its center crosses. Leave space on both sides, since solid objects still block vehicles. Saves keep the pairs and next colors in `foldpaw.json` beside `universe.xml`.
 
 Mesh shots keep the kitten’s up direction when fired. The oval sits just outside the face. On a wall, aim about a metre above the floor to walk through. On a deck it stands above the point you hit. The opening covers 1.15 × 1.70 m. The gates stay fixed relative to the planet, so a moving vehicle can leave one behind. To start a pair on another planet, clear your existing pair first.
 

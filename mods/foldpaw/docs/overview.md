@@ -43,6 +43,6 @@ Seven intersecting strips sweep a soft density profile around an elliptical tube
 
 ## Ownership and saves
 
-Each roster ID owns a planet-fixed pair and a next color. Equipping changes only the hand binding. Any simulated EVA kitten can traverse any pair. One segment per traveller is checked against all pairs on that body. The earliest intersection wins. Stowing, boarding, changing vehicle control and hiding the HUD leave those gates intact. O clears only the controlled kitten's pair.
+Each roster ID owns a planet-fixed pair and a next color. Equipping changes only the hand binding. Every vehicle simulated in a surface bubble can traverse a pair, including EVA kittens. A vehicle crosses as one body when its center enters the aperture. Only kittens use the extra pose and the locomotion servo correction. Rover wheel state and crew remain with the same vehicle. One segment per traveller is checked against all pairs on that body. The earliest intersection wins. Stowing, boarding, changing vehicle control and hiding the HUD leave those gates intact. O clears only the controlled kitten's pair.
 
 `PortalSaves` writes versioned numeric frames beside the native universe after a successful uncompressed save. Replacing the world releases old leases and clears runtime references. Applying a save restores frames and charge by owner and celestial ID. No camera, actor, animation or Vulkan handle is serialized.
