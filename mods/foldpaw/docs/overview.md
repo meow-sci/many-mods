@@ -29,6 +29,14 @@ Both frames use body-fixed CCF metres. A half turn about local up maps the incom
 
 `Traversal` commits motion after vehicle results have been applied and before the next worker dispatch. It synchronizes the orbit, kinematics, locomotion targets and followed orbit camera. Gravity and contacts continue to act on subsequent steps. No second physics body, force loop or invulnerability period is created.
 
-`GateViews` leases two secondary viewports and maps the eye and camera axes through each pair. `GatePass` samples their resolved images in the main opaque pass with reverse-Z depth. The chase camera sees a border from the back. `GateEcho` submits an extra, transformed pose when a kitten straddles a visible exit. It borrows the current skin and mesh handles for drawing only. Foreground surfaces occlude the gate and the gate hides the part behind it. The fallback draws a screen-space marker or live image without a second pose.
+`GateViews` leases two secondary viewports and maps the eye and camera axes through each pair. `GatePass` samples their resolved images in the main opaque pass with reverse-Z depth. The chase camera sees only the mist from the back. `GateEcho` submits an extra, transformed pose when a kitten straddles a visible exit. It borrows the current skin and mesh handles for drawing only. Foreground surfaces occlude the gate and the gate hides the part behind it. The fallback draws a screen-space marker or live image without a second pose.
+
+## Rendering the rim
+
+The image shader feathers the remote view into an ellipse with radii 0.61 and 0.885 m. The iris and the walk-through region deliberately differ at the corners. Neither the crossing math nor the mapped camera transform depends on the texture.
+
+The main pass writes depth for both remote images first. It then draws the mist with depth testing and no depth writes. Both pipelines blend premultiplied RGB and preserve destination alpha. The mist pass requires no texture descriptor, so even a first shot has depth-tested effects with the HUD off.
+
+Seven intersecting strips sweep a soft density profile around an elliptical tube. Noise moving in opposite directions on the two rings breaks up the core. Each gate emits 112 smoke puffs and 208 sparks as camera-facing quads distributed in three dimensions. The vertex shader derives their positions from instance ID and elapsed real time. There are no persistent particle objects. The rings animate with simulation time paused.
 
 The pair, active charge and equipped state belong to the current control session. KSA owns the kitten's resulting motion and normal save data. No renderer or animation objects are serialized.

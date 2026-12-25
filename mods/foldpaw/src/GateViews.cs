@@ -73,7 +73,7 @@ internal static partial class GateViews
             var delta = (source.Center - eye).Transform(rotation);
             // Offscreen cameras still get OnFrame. Suspend their render until the aperture returns.
             Posed = false;
-            if (main.IsSphereOutsideFrustum(delta, 1.15) || delta.LengthSquared() > 4_000_000)
+            if (main.IsSphereOutsideFrustum(delta, CullRadius) || delta.LengthSquared() > 4_000_000)
             {
                 view.SetVisible(false);
                 return;
@@ -128,7 +128,7 @@ internal static partial class GateViews
         bool paired = pink.HasValue && yellow.HasValue;
         Pink.Update(pink, paired);
         Yellow.Update(yellow, paired);
-        if (paired)
+        if (pink != null || yellow != null)
             PreparePass();
     }
 
@@ -165,7 +165,7 @@ internal static partial class GateViews
         _fault = fault;
     }
 
-    // A single unpaired marker and fallback when a renderer or spare viewport is unavailable.
+    // A lighter screen-space approximation only if the native pipelines failed.
     internal static void Draw()
     {
         DrawOverlay(Pink);
@@ -174,34 +174,50 @@ internal static partial class GateViews
 
     private static void DrawOverlay(Lens lens)
     {
-        if (_body == null || lens.Gate is not { } gate || (lens.Posed && NativeReady))
+        if (_body == null || lens.Gate is not { } gate || NativeReady)
             return;
         var camera = Program.MainViewport.GetCamera();
         var rotation = _body.GetCcf2Cce();
         var center = gate.Center.Transform(rotation) - _body.GetPositionCce(camera);
-        if (camera.IsSphereOutsideFrustum(center, 1.15))
-            return;
-        var right = gate.Right.Transform(rotation) * Gate.HalfWidth;
-        var up = gate.Up.Transform(rotation) * Gate.HalfHeight;
-        Span<double3> corners = [center - right + up, center + right + up, center + right - up, center - right - up];
-        Span<float2> p = stackalloc float2[4], uv = stackalloc float2[4];
+        if (camera.IsSphereOutsideFrustum(center, CullRadius)) return;
+        var right = gate.Right.Transform(rotation) * RadiusX;
+        var up = gate.Up.Transform(rotation) * RadiusY;
+        const int count = 64;
+        Span<float2> p = stackalloc float2[count + 1], uv = stackalloc float2[count + 1];
         var screen = ImGui.GetMainViewport();
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i <= count; i++)
         {
-            var clip = camera.EgoToClipDouble(corners[i]);
-            if (clip.W < .01)
-                return;
+            var (sin, cos) = Math.SinCos(Math.Tau * i / count);
+            var clip = camera.EgoToClipDouble(i == count ? center : center + right * cos + up * sin);
+            if (clip.W < .01) return;
             uv[i] = new float2((float)(clip.X / clip.W * .5 + .5), (float)(clip.Y / clip.W * .5 + .5));
             p[i] = screen.Pos + uv[i] * screen.Size;
         }
+
         var draw = ImGui.GetBackgroundDrawList(screen);
         if (lens.Posed && lens.View is { } view && lens.Owns(view) && double3.Dot(center, gate.Normal.Transform(rotation)) < 0)
-            draw.AddImageQuad(view.ImGuiTexture, p[0], p[1], p[2], p[3], uv[0], uv[1], uv[2], uv[3]);
-        else if (!lens.Posed)
-            draw.AddQuadFilled(p[0], p[1], p[2], p[3], new ImColor8(21, 12, 34, 115));
+        {
+            // Each textured quad spans two adjacent triangles of the fan.
+            for (int i = 0; i < count; i += 2)
+            {
+                int j = (i + 2) % count;
+                draw.AddImageQuad(view.ImGuiTexture, p[count], p[i], p[i+1], p[j], uv[count], uv[i], uv[i+1], uv[j]);
+            }
+        }
         ImColor8 Tint(byte alpha) => lens == Pink ? new(255, 23, 141, alpha) : new(255, 219, 2, alpha);
-        draw.AddQuad(p[0], p[1], p[2], p[3], Tint(50), 11f);
-        draw.AddQuad(p[0], p[1], p[2], p[3], Tint(255), 4f);
-        draw.AddQuad(p[0], p[1], p[2], p[3], ImColor8.White, 1f);
+        float t = (float)ImGui.GetTime() * (lens == Pink ? 1 : -1);
+        float width = Math.Clamp((p[16] - p[48]).Length() * .055f, 2f, 48f);
+        for (int i = 0; i < count; i++)
+        {
+            float phase = i * MathF.Tau / count;
+            float size = width * (1f + .21f * MathF.Sin(phase * 7 - t * 4));
+            var next = p[(i + 1) % count];
+            draw.AddLine(p[i], next, Tint(22), size * 2.3f);
+            draw.AddLine(p[i], next, Tint(80), size);
+            draw.AddLine(p[i], next, Tint(178), size * .42f);
+            float age = (float.Abs(t) * .79f + i * .618f) % 1;
+            var drift = new float2(MathF.Cos(phase + t), MathF.Sin(phase + t) - .5f);
+            draw.AddCircleFilled(p[i] + drift * (size * age * 1.6f), Math.Max(1, size * .08f), Tint((byte)(220 * (1 - age))), 6);
+        }
     }
 }

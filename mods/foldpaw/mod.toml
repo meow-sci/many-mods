@@ -1,6 +1,6 @@
 name = "foldpaw"
 description = "A paw-held projector links hot pink and yellow gates for EVA kittens."
-version = "0.1.0"
+version = "0.1.1"
 author = "meow sci"
 assets = ["Assets/foldpaw.xml", "Assets/Gates.xml"]
 

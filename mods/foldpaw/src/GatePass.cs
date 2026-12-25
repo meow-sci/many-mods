@@ -20,9 +20,13 @@ internal static partial class GateViews
         public float4x4 Mvp;
         public float4 ColorTime;
         public float4 Extent;
+        public float4 Eye;
     }
 
-    private static readonly Dictionary<TargetKey, VkPipeline> Pipelines = new();
+    private const double RadiusX = Gate.HalfWidth + .035, RadiusY = Gate.HalfHeight + .035;
+    private const double CullRadius = 1.5;
+    private readonly record struct Passes(VkPipeline Image, VkPipeline Mist);
+    private static readonly Dictionary<TargetKey, Passes> Pipelines = new();
     private static DescriptorSetLayoutEx? _binding;
     private static DescriptorPoolEx? _pool;
     private static VkDescriptorSet[] _sets = [];
@@ -68,28 +72,13 @@ internal static partial class GateViews
             }
 
             var target = Program.MainViewport.OffscreenTarget;
-            if (ModLibrary.Get<ShaderReference>("Foldpaw_Gate_Vert")?.Shader is not { } vert ||
-                ModLibrary.Get<ShaderReference>("Foldpaw_Gate_Frag")?.Shader is not { } frag)
-                throw new InvalidOperationException("Gate shaders unavailable, using the overlay.");
-            var stages = stackalloc VkPipelineShaderStageCreateInfo[2];
-            stages[0] = new() { Stage = VkShaderStageFlags.VertexBit, Module = vert, Name = Presets.Entrypoint.Main };
-            stages[1] = new() { Stage = VkShaderStageFlags.FragmentBit, Module = frag, Name = Presets.Entrypoint.Main };
-            var vertexInput = new VkPipelineVertexInputStateCreateInfo();
-            var info = new VkGraphicsPipelineCreateInfo
+            var image = BuildPipeline(target, mist: false);
+            try { Pipelines.Add(Key(target), new(image, BuildPipeline(target, mist: true))); }
+            catch
             {
-                Layout = _layout,
-                StageCount = 2,
-                Stages = stages,
-                DynamicState = renderer.DynamicStateInfo,
-                ViewportState = renderer.ViewportState,
-                VertexInputState = &vertexInput,
-                InputAssemblyState = Presets.InputAssembly.TriangleStrip,
-                RasterizationState = Presets.Rasterization.Fill.CullNone,
-                DepthStencilState = RenderingPresets.ReverseZDepthStencil.DepthTestWrite,
-                ColorBlendState = Presets.BlendState.BlendNone
-            };
-            target.SetupGraphicsPipeline(ref info);
-            Pipelines.Add(Key(target), device.CreateGraphicsPipeline(default(VkPipelineCache), info, null));
+                device.DestroyPipeline(image, null);
+                throw;
+            }
         }
         catch (Exception ex)
         {
@@ -98,17 +87,66 @@ internal static partial class GateViews
         }
     }
 
+    private static unsafe VkPipeline BuildPipeline(RenderTarget target, bool mist)
+    {
+        var renderer = Program.GetRenderer();
+        string prefix = mist ? "Foldpaw_Mist_" : "Foldpaw_Gate_";
+        if (ModLibrary.Get<ShaderReference>(prefix + "Vert")?.Shader is not { } vert ||
+            ModLibrary.Get<ShaderReference>(prefix + "Frag")?.Shader is not { } frag)
+            throw new InvalidOperationException("Gate shaders unavailable, using the overlay.");
+
+        // Premultiplied HDR over the scene. Preserve KSA's transmittance in destination alpha.
+        var attachment = new VkPipelineColorBlendAttachmentState
+        {
+            BlendEnable = true,
+            SrcColorBlendFactor = VkBlendFactor.One,
+            DstColorBlendFactor = VkBlendFactor.OneMinusSrcAlpha,
+            ColorBlendOp = VkBlendOp.Add,
+            SrcAlphaBlendFactor = VkBlendFactor.Zero,
+            DstAlphaBlendFactor = VkBlendFactor.One,
+            AlphaBlendOp = VkBlendOp.Add,
+            ColorWriteMask = VkColorComponentFlags.RBit | VkColorComponentFlags.GBit | VkColorComponentFlags.BBit
+        };
+        var blend = new VkPipelineColorBlendStateCreateInfo { AttachmentCount = 1, Attachments = &attachment };
+        var stages = stackalloc VkPipelineShaderStageCreateInfo[2];
+        stages[0] = new() { Stage = VkShaderStageFlags.VertexBit, Module = vert, Name = Presets.Entrypoint.Main };
+        stages[1] = new() { Stage = VkShaderStageFlags.FragmentBit, Module = frag, Name = Presets.Entrypoint.Main };
+        var vertexInput = new VkPipelineVertexInputStateCreateInfo();
+        var info = new VkGraphicsPipelineCreateInfo
+        {
+            Layout = _layout,
+            StageCount = 2,
+            Stages = stages,
+            DynamicState = renderer.DynamicStateInfo,
+            ViewportState = renderer.ViewportState,
+            VertexInputState = &vertexInput,
+            InputAssemblyState = Presets.InputAssembly.TriangleStrip,
+            RasterizationState = Presets.Rasterization.Fill.CullNone,
+            DepthStencilState = mist ? RenderingPresets.ReverseZDepthStencil.DepthTestNoWrite
+                                     : RenderingPresets.ReverseZDepthStencil.DepthTestWrite,
+            ColorBlendState = &blend
+        };
+        target.SetupGraphicsPipeline(ref info);
+        return renderer.Device.CreateGraphicsPipeline(default(VkPipelineCache), info, null);
+    }
+
     private static void AfterOpaque(IViewport viewport, CommandBuffer commandBuffer)
     {
-        if (_body == null || !viewport.IsMain() || (!Pink.Posed && !Yellow.Posed) || !NativeReady)
+        if (_body == null || !viewport.IsMain() || (Pink.Gate == null && Yellow.Gate == null) || !NativeReady)
             return;
         try
         {
             // RenderGame completes RenderViewport for every visible secondary first.
             // Its resolved HDR color is already in SampledReadVfc for the KSA compositor.
-            commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, Pipelines[Key(viewport.OffscreenTarget)]);
+            var passes = Pipelines[Key(viewport.OffscreenTarget)];
+            commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, passes.Image);
             DrawLens(commandBuffer, Pink, _body);
             DrawLens(commandBuffer, Yellow, _body);
+
+            // Both images must have written depth before the translucent volumes are drawn.
+            commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, passes.Mist);
+            DrawMist(commandBuffer, Pink, _body);
+            DrawMist(commandBuffer, Yellow, _body);
         }
         catch (Exception ex)
         {
@@ -137,9 +175,29 @@ internal static partial class GateViews
         Program.GetRenderer().Device.UpdateDescriptorSets(new ReadOnlySpan<VkWriteDescriptorSet>(ref write), default);
         commands.BindDescriptorSets(VkPipelineBindPoint.Graphics, _layout, 0, new ReadOnlySpan<VkDescriptorSet>(ref set), default);
 
+        PushFrame(commands, lens, body, gate);
+        commands.Draw(4, 1, 0, 0);
+    }
+
+    private static void DrawMist(CommandBuffer commands, Lens lens, Celestial body)
+    {
+        if (lens.Gate is not { } gate) return;
+        var camera = Program.MainViewport.GetCamera();
+        var delta = gate.Center.Transform(body.GetCcf2Cce()) - body.GetPositionCce(camera);
+        if (delta.LengthSquared() > 4_000_000 || camera.IsSphereOutsideFrustum(delta, CullRadius)) return;
+        PushFrame(commands, lens, body, gate);
+        // Seven diametral slices swept around the ellipse, then smoke and spark billboards.
+        commands.Draw(2 * (128 + 1), 7, 0, 0);
+        commands.Draw(4, 112 + 208, 0, 7);
+    }
+
+    private static readonly long Started = Stopwatch.GetTimestamp();
+
+    private static void PushFrame(CommandBuffer commands, Lens lens, Celestial body, Gate gate)
+    {
         var camera = Program.MainViewport.GetCamera();
         var rotation = body.GetCcf2Cce();
-        bool front = gate.Depth(body.GetPositionCce(camera).Transform(rotation.Inverse())) > 0;
+        var eye = body.GetPositionCce(camera).Transform(rotation.Inverse()) - gate.Center;
         var model = new double4x4
         {
             X = new double4(gate.Right.Transform(rotation), 0),
@@ -147,15 +205,16 @@ internal static partial class GateViews
             Z = new double4(gate.Normal.Transform(rotation), 0),
             W = new double4(gate.Center.Transform(rotation) - body.GetPositionCce(camera), 1)
         };
-        float phase = (float)(Stopwatch.GetTimestamp() * 2.6 / Stopwatch.Frequency % Math.Tau);
+        float phase = (float)((Stopwatch.GetTimestamp() - Started) / (double)Stopwatch.Frequency);
         var push = new GatePush
         {
             Mvp = float4x4.Pack(in model) * camera.MVP.viewProjection,
             ColorTime = lens == Pink ? new float4(1, .007f, .31f, phase) : new float4(1, .76f, .005f, phase),
-            Extent = new float4((float)Gate.HalfWidth, (float)Gate.HalfHeight, front ? 1 : 0, 0)
+            Extent = new float4((float)RadiusX, (float)RadiusY, lens == Pink ? 1 : -1, LiveCount == 2 ? 1 : 0),
+            Eye = new float4((float)double3.Dot(eye, gate.Right), (float)double3.Dot(eye, gate.Up),
+                (float)double3.Dot(eye, gate.Normal), 0)
         };
         commands.PushConstants(_layout, Stages, ByteSize.Zero, push);
-        commands.Draw(4, 1, 0, 0);
     }
 
     private static unsafe void ReleasePass()
@@ -164,8 +223,11 @@ internal static partial class GateViews
             return;
         var device = Program.GetRenderer().Device;
         device.WaitIdle();
-        foreach (var pipeline in Pipelines.Values)
-            device.DestroyPipeline(pipeline, null);
+        foreach (var passes in Pipelines.Values)
+        {
+            device.DestroyPipeline(passes.Image, null);
+            device.DestroyPipeline(passes.Mist, null);
+        }
         Pipelines.Clear();
         if (_hasLayout)
             device.DestroyPipelineLayout(_layout, null);
