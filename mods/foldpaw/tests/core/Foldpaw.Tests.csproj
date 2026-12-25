@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Numerics;Brutal.Core;Planet.Render.Core" />
+    <Compile Include="../../src/TraversalMath.cs" Link="TraversalMath.cs" />
+    <Compile Include="../../src/ProjectorPose.cs" Link="ProjectorPose.cs" />
+  </ItemGroup>
+</Project>

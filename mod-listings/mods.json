@@ -71,6 +71,35 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "foldpaw",
+      "mod_id": "foldpaw",
+      "name": "Foldpaw",
+      "abstract": "A handheld projector that links two walk-through gates for EVA kittens",
+      "description": [
+        "Press **P** on EVA, then click two visible surfaces, including terrain, rocks and vehicle hulls. Choose one of ten color pairs from the channel dropdown. Guns on the same channel share their gates.",
+        "",
+        "- Walk, jump or drive into the front of either gate and carry your momentum through the other. A wide rover transfers when its center crosses.",
+        "- Use the HUD to resize in 10% steps. Right-click to choose the next color. Gates can follow moving hulls or link two planets.",
+        "- Start on channel 0 with hot pink and yellow. Stow with **P** or change channels and the gates stay open.",
+        "- Fire again to move the next color. Press **O** to clear your own gates on the selected channel."
+      ],
+      "tags": [
+        "eva",
+        "kittens",
+        "gameplay"
+      ],
+      "screenshot_count": 2,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/foldpaw",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "foldpaw-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "home2",
       "mod_id": "home2",
       "name": "HOME2",
