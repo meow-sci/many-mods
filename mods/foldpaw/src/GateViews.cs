@@ -11,7 +11,9 @@ internal static partial class GateViews
     private sealed class Lens(int index) : IViewportOwner
     {
         internal readonly int Index = index;
-        internal Gate? Gate;
+        internal Gate? Gate, Exit;
+        internal Celestial Body = null!;
+        internal bool Pink;
         internal IGameViewport? View;
         internal bool Posed;
         private float _originalFov;
@@ -19,12 +21,11 @@ internal static partial class GateViews
         internal bool Owns(IViewport viewport) => ReferenceEquals(viewport, View)
             && ViewportRegistry.TryGetOwned(this, out var leased) && ReferenceEquals(leased, viewport);
 
-        internal void Update(Gate? gate, bool paired)
+        internal void Update(Endpoint target)
         {
-            if (Gate != gate)
-                Posed = false;
-            Gate = gate;
-            if (!paired)
+            if (Gate != target.Gate || Exit != target.Exit || Body != target.Body) Posed = false;
+            (Gate, Exit, Body, Pink) = (target.Gate, target.Exit, target.Body, target.Pink);
+            if (Exit == null)
             {
                 Release();
                 return;
@@ -36,7 +37,7 @@ internal static partial class GateViews
             if (!ViewportRegistry.TryClaimSecondaryViewport(this, out var view))
                 return;
             View = view;
-            view.SetName(Index == 0 ? "Foldpaw pink" : "Foldpaw yellow");
+            view.SetName($"Foldpaw {Index + 1}");
             view.SetCameraMode(CameraMode.Fixed);
             view.SetResizeAllowed(true);
             var size = Program.MainViewport.Size;
@@ -64,8 +65,9 @@ internal static partial class GateViews
 
         internal void Pose()
         {
-            if (View is not { } view || Gate is not { } source || Other(this).Gate is not { } exit || _body is not { } body)
+            if (View is not { } view || Gate is not { } source || Exit is not { } exit)
                 return;
+            var body = Body;
             var main = Program.MainViewport.GetCamera();
             var rotation = body.GetCcf2Cce();
             var inverse = rotation.Inverse();
@@ -73,7 +75,7 @@ internal static partial class GateViews
             var delta = (source.Center - eye).Transform(rotation);
             // Offscreen cameras still get OnFrame. Suspend their render until the aperture returns.
             Posed = false;
-            if (main.IsSphereOutsideFrustum(delta, CullRadius) || delta.LengthSquared() > 4_000_000)
+            if (main.IsSphereOutsideFrustum(delta, CullRadius))
             {
                 view.SetVisible(false);
                 return;
@@ -81,7 +83,12 @@ internal static partial class GateViews
             var camera = view.BaseCamera;
             if (!ReferenceEquals(camera.Following, body))
                 camera.SetFollow(body, tidalLocking: false, changeControl: false, alert: false);
-            camera.PositionCce = source.MapPoint(eye, exit).Transform(rotation);
+            var mapped = source.MapPoint(eye, exit);
+            // A virtual eye behind a wall would see its back or the inside of the
+            // vehicle. Move it to the open side of the face.
+            if (exit.StandOff > 0 && exit.Depth(mapped) < 0)
+                mapped = exit.Center + exit.Normal * .02;
+            camera.PositionCce = mapped.Transform(rotation);
             var look = source.MapDirection(main.GetForwardEcl().Transform(inverse), exit).Transform(rotation);
             var up = source.MapDirection(main.GetUpEcl().Transform(inverse), exit).Transform(rotation);
             camera.WorldRotation = Camera.LookAtRotation(look, up);
@@ -100,14 +107,14 @@ internal static partial class GateViews
         }
     }
 
-    private static readonly Lens Pink = new(0), Yellow = new(1);
-    private static Lens Other(Lens lens) => lens == Pink ? Yellow : Pink;
-    private static Celestial? _body;
+    private readonly record struct Endpoint(Celestial Body, Gate Gate, Gate? Exit, bool Pink, double Score);
+    private static readonly List<Endpoint> Targets = [];
+    private static readonly List<Lens> Lenses = [];
     private static string _fault = "";
-    internal static int LiveCount => (Pink.View != null ? 1 : 0) + (Yellow.View != null ? 1 : 0);
+    internal static int LiveCount { get; private set; }
     internal static string Problem => _fault.Length > 0 ? _fault
-        : Pink.Gate.HasValue && Yellow.Gate.HasValue && (Pink.View == null || Yellow.View == null)
-            ? "Close an extra camera window to free a gate view." : "";
+        : LiveCount < _paired ? "Close an extra camera window to free a gate view." : "";
+    private static int _paired;
 
     internal static void Apply(Harmony harmony)
     {
@@ -120,31 +127,78 @@ internal static partial class GateViews
         InstallPass(harmony);
     }
 
-    internal static void Update(Celestial? body, Gate? pink, Gate? yellow)
+    internal static void Update()
     {
-        if (Program.Editor != null || body == null || Program.MainViewport.Mode == CameraMode.Map)
-            pink = yellow = null;
-        _body = body;
-        bool paired = pink.HasValue && yellow.HasValue;
-        Pink.Update(pink, paired);
-        Yellow.Update(yellow, paired);
-        if (pink != null || yellow != null)
-            PreparePass();
+        Targets.Clear();
+        _paired = 0;
+        if (Program.Editor == null && Program.MainViewport.Mode != CameraMode.Map)
+        {
+            foreach (var pair in Mod.Pairs.Values)
+            {
+                Add(pair.Body, pair.Pink, pair.Yellow, true);
+                Add(pair.Body, pair.Yellow, pair.Pink, false);
+            }
+        }
+        // Only the feeds are scarce. Give nearby, visible entrances first choice.
+        // Reuse the same leases as the priority changes. Every rim still draws.
+        Targets.Sort(static (a, b) => a.Score.CompareTo(b.Score));
+        while (Lenses.Count > Targets.Count)
+        {
+            Lenses[^1].Release();
+            Lenses.RemoveAt(Lenses.Count - 1);
+        }
+        LiveCount = 0;
+        for (int i = 0; i < Targets.Count; ++i)
+        {
+            if (i == Lenses.Count) Lenses.Add(new Lens(i));
+            Lenses[i].Update(Targets[i]);
+            if (Lenses[i].View != null) LiveCount++;
+        }
+        if (Targets.Count != 0) PreparePass();
+
+        static void Add(Celestial body, Gate? source, Gate? exit, bool pink)
+        {
+            if (source is not { } gate) return;
+            var camera = Program.MainViewport.GetCamera();
+            var rotation = body.GetCcf2Cce();
+            var delta = gate.Center.Transform(rotation) - body.GetPositionCce(camera);
+            double score = double.PositiveInfinity;
+            if (exit.HasValue)
+            {
+                _paired++;
+                score = camera.IsSphereOutsideFrustum(delta, CullRadius) || double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0
+                    ? double.MaxValue : delta.LengthSquared();
+            }
+            Targets.Add(new(body, gate, exit, pink, score));
+        }
+    }
+
+    internal static void ReleaseViews()
+    {
+        foreach (var lens in Lenses) lens.Release();
+        Lenses.Clear();
+        Targets.Clear();
+        LiveCount = _paired = 0;
     }
 
     internal static void Clear()
     {
-        _body = null;
-        Pink.Update(null, false);
-        Yellow.Update(null, false);
+        ReleaseViews();
         ReleasePass();
     }
 
-    private static bool BeforeWindow(GameViewport __instance) => !Pink.Owns(__instance) && !Yellow.Owns(__instance);
+    private static Lens? Find(IViewport viewport)
+    {
+        foreach (var lens in Lenses)
+            if (lens.Owns(viewport)) return lens;
+        return null;
+    }
+
+    private static bool BeforeWindow(GameViewport __instance) => Find(__instance) == null;
 
     private static bool BeforePose(IViewport inViewport)
     {
-        var lens = Pink.Owns(inViewport) ? Pink : Yellow.Owns(inViewport) ? Yellow : null;
+        var lens = Find(inViewport);
         if (lens == null)
             return true;
         try { lens.Pose(); }
@@ -168,17 +222,16 @@ internal static partial class GateViews
     // A lighter screen-space approximation only if the native pipelines failed.
     internal static void Draw()
     {
-        DrawOverlay(Pink);
-        DrawOverlay(Yellow);
+        foreach (var lens in Lenses) DrawOverlay(lens);
     }
 
     private static void DrawOverlay(Lens lens)
     {
-        if (_body == null || lens.Gate is not { } gate || NativeReady)
+        if (lens.Gate is not { } gate || NativeReady)
             return;
         var camera = Program.MainViewport.GetCamera();
-        var rotation = _body.GetCcf2Cce();
-        var center = gate.Center.Transform(rotation) - _body.GetPositionCce(camera);
+        var rotation = lens.Body.GetCcf2Cce();
+        var center = gate.Center.Transform(rotation) - lens.Body.GetPositionCce(camera);
         if (camera.IsSphereOutsideFrustum(center, CullRadius)) return;
         var right = gate.Right.Transform(rotation) * RadiusX;
         var up = gate.Up.Transform(rotation) * RadiusY;
@@ -204,8 +257,8 @@ internal static partial class GateViews
                 draw.AddImageQuad(view.ImGuiTexture, p[count], p[i], p[i+1], p[j], uv[count], uv[i], uv[i+1], uv[j]);
             }
         }
-        ImColor8 Tint(byte alpha) => lens == Pink ? new(255, 23, 141, alpha) : new(255, 219, 2, alpha);
-        float t = (float)ImGui.GetTime() * (lens == Pink ? 1 : -1);
+        ImColor8 Tint(byte alpha) => lens.Pink ? new(255, 23, 141, alpha) : new(255, 219, 2, alpha);
+        float t = (float)ImGui.GetTime() * (lens.Pink ? 1 : -1);
         float width = Math.Clamp((p[16] - p[48]).Length() * .055f, 2f, 48f);
         for (int i = 0; i < count; i++)
         {

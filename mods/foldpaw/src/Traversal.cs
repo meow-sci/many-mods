@@ -8,13 +8,7 @@ namespace Foldpaw;
 internal sealed class Traversal
 {
     private readonly Crossing _crossing = new();
-    private KittenEva? _kitten;
-
-    internal void Reset()
-    {
-        _kitten = null;
-        _crossing.Reset();
-    }
+    private IParentBody? _parent;
 
     // This is a surface device. In a CCF bubble both kinematic offsets are
     // expressed in the gate basis even as the floating origin recentres.
@@ -23,24 +17,22 @@ internal sealed class Traversal
         kitten.BubbleOrigin.BubFrame == BubbleFrame.Ccf && kitten.BubbleOrigin.Parent == kitten.Parent &&
         kitten.LocomotionState.Mode is not (LocomotionMode.Ladder or LocomotionMode.Swimming);
 
-    internal int Step(KittenEva kitten, Gate first, Gate second)
+    internal int Step(KittenEva kitten, ReadOnlySpan<Link> links)
     {
         if (!CanMove(kitten))
         {
-            Reset();
+            _crossing.Reset();
             return 0;
         }
-        if (_kitten != kitten)
+        if (_parent != kitten.Parent)
         {
-            Reset();
-            _kitten = kitten;
+            _crossing.Reset();
+            _parent = kitten.Parent;
         }
 
         var state = kitten.GetPhysicsStatesMutable();
-        int hit = _crossing.Step(state.GetPositionBub(), first, second, out var destination);
+        int hit = _crossing.Step(state.GetPositionBub(), links, out var destination, out var entry, out var exit);
         if (hit == 0) return 0;
-        Gate entry = hit == 1 ? first : second;
-        Gate exit = hit == 1 ? second : first;
         doubleQuat turn = entry.RotationTo(exit);
         var motion = state.Kinematic;
         motion.PositionPhys = destination - state.Origin.PositionBub;

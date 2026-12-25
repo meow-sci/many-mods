@@ -38,30 +38,44 @@ internal static class Sight
         _preview = null;
         _pointing = false;
         if (Program.ControlledVehicle is not KittenEva kitten || Program.EditorFlag ||
-            Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen()) return;
+            Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen())
+        {
+            SurfacePick.Reset();
+            return;
+        }
         var io = ImGui.GetIO();
+        var viewport = Program.MainViewport;
+        var local = Cursor.ToViewportLocal(viewport, io.MousePos);
+        var uv = local / viewport.GetCamera().ScreenSize;
+        var completed = SurfacePick.BeginFrame(uv, out bool matched);
         if (io.WantTextInput || io.WantCaptureKeyboard) return;
         if (io.KeyCtrl || io.KeyAlt || io.KeySuper) return;
         if (ImGui.IsKeyPressed(ImGuiKey.P, false)) Mod.Equip(Mod.Owner == null);
-        if (Mod.Owner != kitten || Mod.Body is not { } body) return;
         if (ImGui.IsKeyPressed(ImGuiKey.O, false)) Mod.Clear();
-        var viewport = Program.MainViewport;
+        if (Mod.Owner != kitten || Mod.Body is not { } body) return;
+        if (Mod.Current is { } pair && pair.Body != body) return;
         if (io.WantCaptureMouse || !CursorTarget.IsHitTestViewport(viewport) ||
             !viewport.Visible || ImGui.IsMouseDown(ImGuiMouseButton.Right)) return;
         _cursor = io.MousePos;
-        var local = Cursor.ToViewportLocal(viewport, _cursor);
         if (!(local.X >= 0 && local.Y >= 0 && local.X < viewport.Width && local.Y < viewport.Height)) return;
         _pointing = true;
-        var camera = viewport.GetCamera();
-        var ray = camera.ScreenToEgoRay(local);
-        var ccf = body.GetCce2Ccf();
-        var eye = (body.GetPositionCce(camera) + ray.Origin).Transform(ccf);
-        var dir = double3.NormalizeOrZero(ray.Direction.Transform(ccf));
-        kitten.GetPhysicsStates().GetStatesCcf(out var pos, out _, out _);
-        var candidate = Placement.Aim(body, pos, eye, dir);
+        bool click = ImGui.IsMouseClicked(ImGuiMouseButton.Left);
+        kitten.GetPhysicsStates().GetStatesCcf(out var pos, out _, out var facing);
+        // KSA's EVA solver defines body up as -Z, including when the suit is tilted.
+        bool queued = SurfacePick.RequestPick(uv, pos, (-double3.UnitZ).Transform(facing), click);
+        Gate? candidate = completed;
+        if (!queued)
+        {
+            var camera = viewport.GetCamera();
+            var ray = camera.ScreenToEgoRay(local);
+            var ccf = body.GetCce2Ccf();
+            var eye = (body.GetPositionCce(camera) + ray.Origin).Transform(ccf);
+            candidate = Placement.Aim(body, pos, eye, ray.Direction.Transform(ccf));
+        }
+        else if (!matched) return;
         if (candidate == null || !Placement.Separated(candidate.Value, Mod.NextPink ? Mod.Yellow : Mod.Pink)) return;
         _preview = candidate;
-        if (ImGui.IsMouseClicked(ImGuiMouseButton.Left)) Mod.Fire(candidate.Value);
+        if (!queued && click) Mod.Fire(candidate.Value);
     }
 
     internal static void Draw()
@@ -103,7 +117,8 @@ internal static class Sight
                 draw.AddLine(p, q, Tint(_lastPink), 2 * scale);
             }
         }
-        var label = Projector.Failure ?? (GateViews.Problem.Length > 0 ? GateViews.Problem :
+        var label = Projector.Failure ?? (Mod.Current is { } pair && pair.Body != Mod.Body ? $"Gates on {pair.Body.Id}    O  Clear" :
+            GateViews.Problem.Length > 0 ? GateViews.Problem :
             (Mod.NextPink ? "PINK" : "YELLOW") + "    LMB  Fire    O  Clear    P  Stow");
         var pos = ui.Pos + new float2((ui.Size.X - ImGui.CalcTextSize(label).X) / 2, ui.Size.Y * .82f);
         draw.AddRectFilled(pos - new float2(13, 7) * scale, pos + ImGui.CalcTextSize(label) + new float2(13, 7) * scale, shadow, 5 * scale);

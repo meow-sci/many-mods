@@ -76,10 +76,11 @@
       "name": "Foldpaw",
       "abstract": "A handheld projector that links two walk-through gates for EVA kittens",
       "description": [
-        "Press **P** on EVA, then click two spots on the terrain. Hot pink and yellow ovals of swirling mist and sparks frame the view through each gate.",
+        "Press **P** on EVA, then click two visible surfaces, including terrain, rocks and vehicle hulls. Hot pink and yellow ovals of swirling mist and sparks frame the view through each gate.",
         "",
         "- Walk or jump into the front of either gate and carry your momentum through the other.",
-        "- Fire again to move the next color, press **O** to reset, or press **P** to stow."
+        "- Every kitten owns a pair. Stow with **P** or switch vehicles and the gates stay open.",
+        "- Fire again to move the next color. Press **O** as the owner to clear the pair."
       ],
       "tags": [
         "eva",

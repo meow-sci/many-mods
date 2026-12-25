@@ -4,4 +4,5 @@
   <Shader Id="Foldpaw_Gate_Frag" Path="Assets/Shaders/Gate.frag" />
   <Shader Id="Foldpaw_Mist_Vert" Path="Assets/Shaders/Mist.vert" />
   <Shader Id="Foldpaw_Mist_Frag" Path="Assets/Shaders/Mist.frag" />
+  <Shader Id="Foldpaw_Pick_Comp" Path="Assets/Shaders/Pick.comp" />
 </Assets>

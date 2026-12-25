@@ -58,7 +58,7 @@ internal static partial class GateViews
                 Span<VkDescriptorSetLayoutBinding> bindings = stackalloc VkDescriptorSetLayoutBinding[1];
                 bindings[0] = new() { Binding = 0, DescriptorCount = 1, DescriptorType = Sampler, StageFlags = VkShaderStageFlags.FragmentBit };
                 _binding = device.CreateDescriptorSetLayout(new DescriptorSetLayoutEx.CreateInfo { Bindings = bindings }, null);
-                int count = 2 * renderer.MaxFramesInFlight;
+                int count = ViewportRegistry.MAX_VIEWPORTS * renderer.MaxFramesInFlight;
                 Span<VkDescriptorPoolSize> sizes = stackalloc VkDescriptorPoolSize[1];
                 sizes[0] = new() { Type = Sampler, DescriptorCount = count };
                 _pool = device.CreateDescriptorPool(new DescriptorPoolEx.CreateInfo { PoolSizes = sizes, MaxSets = count }, null);
@@ -132,7 +132,7 @@ internal static partial class GateViews
 
     private static void AfterOpaque(IViewport viewport, CommandBuffer commandBuffer)
     {
-        if (_body == null || !viewport.IsMain() || (Pink.Gate == null && Yellow.Gate == null) || !NativeReady)
+        if (Lenses.Count == 0 || !viewport.IsMain() || !NativeReady)
             return;
         try
         {
@@ -140,13 +140,11 @@ internal static partial class GateViews
             // Its resolved HDR color is already in SampledReadVfc for the KSA compositor.
             var passes = Pipelines[Key(viewport.OffscreenTarget)];
             commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, passes.Image);
-            DrawLens(commandBuffer, Pink, _body);
-            DrawLens(commandBuffer, Yellow, _body);
+            foreach (var lens in Lenses) DrawLens(commandBuffer, lens, lens.Body);
 
-            // Both images must have written depth before the translucent volumes are drawn.
+            // All images must have written depth before the translucent volumes are drawn.
             commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, passes.Mist);
-            DrawMist(commandBuffer, Pink, _body);
-            DrawMist(commandBuffer, Yellow, _body);
+            foreach (var lens in Lenses) DrawMist(commandBuffer, lens, lens.Body);
         }
         catch (Exception ex)
         {
@@ -161,7 +159,7 @@ internal static partial class GateViews
             return;
 
         // Update only the descriptor belonging to this retired resource frame, never one in flight.
-        var set = _sets[Program.Instance.ResourceFrameIndex * 2 + lens.Index];
+        var set = _sets[Program.Instance.ResourceFrameIndex * ViewportRegistry.MAX_VIEWPORTS + lens.Index];
         var image = new VkDescriptorImageInfo
         {
             ImageView = source.ImageView,
@@ -184,7 +182,7 @@ internal static partial class GateViews
         if (lens.Gate is not { } gate) return;
         var camera = Program.MainViewport.GetCamera();
         var delta = gate.Center.Transform(body.GetCcf2Cce()) - body.GetPositionCce(camera);
-        if (delta.LengthSquared() > 4_000_000 || camera.IsSphereOutsideFrustum(delta, CullRadius)) return;
+        if (camera.IsSphereOutsideFrustum(delta, CullRadius)) return;
         PushFrame(commands, lens, body, gate);
         // Seven diametral slices swept around the ellipse, then smoke and spark billboards.
         commands.Draw(2 * (128 + 1), 7, 0, 0);
@@ -209,8 +207,8 @@ internal static partial class GateViews
         var push = new GatePush
         {
             Mvp = float4x4.Pack(in model) * camera.MVP.viewProjection,
-            ColorTime = lens == Pink ? new float4(1, .007f, .31f, phase) : new float4(1, .76f, .005f, phase),
-            Extent = new float4((float)RadiusX, (float)RadiusY, lens == Pink ? 1 : -1, LiveCount == 2 ? 1 : 0),
+            ColorTime = lens.Pink ? new float4(1, .007f, .31f, phase) : new float4(1, .76f, .005f, phase),
+            Extent = new float4((float)RadiusX, (float)RadiusY, lens.Pink ? 1 : -1, lens.Exit.HasValue ? 1 : 0),
             Eye = new float4((float)double3.Dot(eye, gate.Right), (float)double3.Dot(eye, gate.Up),
                 (float)double3.Dot(eye, gate.Normal), 0)
         };

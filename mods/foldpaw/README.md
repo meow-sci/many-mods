@@ -6,13 +6,15 @@ A paired-gate projector for Kitten Space Agency. It fits in an EVA kitten's righ
 
 Extract the release ZIP into your StarMap instance's Mods directory so that `foldpaw/mod.toml` is directly inside it. Enable Foldpaw and start with an EVA kitten under your control.
 
-1. Press **P** to equip. Tilt the flight camera down and point at clear ground 1.2 to 75 metres from the kitten.
+1. Press **P** to equip. Point at terrain or a visible surface, including rocks, vehicle hulls and decks. There is no minimum or maximum shot distance.
 2. **Left-click** for hot pink. Aim elsewhere and click for yellow. A gray reticle means the shot is unavailable. Leave at least 1.4 m between gate centres.
 3. Walk, run or jump into either doorway from the side facing you when you fired. The view through the opening shows the exit. On the back you see only a moving ring of mist and sparks.
-4. Click again to move pink, then yellow. **O** clears both. **P** stows the projector and clears the pair.
+4. Click again to move pink, then yellow. **P** stows the gun. The gates stay open. Press **O** as their owner, even with the gun stowed, to clear both and prime pink.
 
-Gates stand upright on the terrain. The oval glow wraps around a 1.15 × 1.70 m walk-through area sized for the stock EVA suit. Shots use the terrain height map, so pick open, gently sloping ground away from vehicles, water, rocks and buildings. These obstacles remain solid. Only the controlled kitten travels. Gates are temporary and clear on changing control or loading a save.
+Each kitten owns one pair. Switching vehicles, boarding, or equipping another kitten leaves the first pair working. Any EVA kitten in surface physics can use it, even without the gun. Rovers and other vehicles cannot cross. Saves keep the pairs and next colors in `foldpaw.json` beside `universe.xml`.
 
-The two live views use spare KSA camera slots. Close extra camera windows to free them. The ring appears on the first shot, even with the HUD hidden. Keep the HUD visible for the reticle and fallback views. Partial crossings use depth occlusion and can show seams at steep angles. See [limitations](docs/known-issues.md).
+Mesh shots keep the kitten’s up direction when fired. The oval sits just outside the face. On a wall, aim about a metre above the floor to walk through. On a deck it stands above the point you hit. The opening covers 1.15 × 1.70 m. The gates stay fixed relative to the planet, so a moving vehicle can leave one behind. To start a pair on another planet, clear your existing pair first.
+
+Live views share KSA’s spare camera slots. Visible gates get priority. Close extra camera windows to free them. The ring appears on the first shot, even with the HUD hidden. Keep the HUD visible for the reticle and fallback views. Partial crossings use depth occlusion and can show seams at steep angles. See [limitations](docs/known-issues.md).
 
 [Build and design](docs/overview.md) · [In-game checks](docs/game-tests.md)

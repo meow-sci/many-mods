@@ -17,10 +17,13 @@ harness/ksa-agent --mod foldpaw run split
 harness/ksa-agent --mod foldpaw run walk
 harness/ksa-agent --mod foldpaw run jump
 harness/ksa-agent --mod foldpaw run traversal
+harness/ksa-agent --mod foldpaw run range
+harness/ksa-agent --mod foldpaw run owners
+harness/ksa-agent --mod foldpaw run mesh
 harness/ksa-agent --mod foldpaw stop
 ```
 
-The scripts use the isolated startup Rocket, leave the kitten on EVA for reuse and stow the device. No save is required. All seven passed on Windows, KSA 2026.12.16.6121, StarMap 0.5.4, 2026-12-24. The first physics-only proof also crossed on Earth. The final round trip ran on Mars, now explicit in the fixture.
+Run on a disposable startup scene. The owners test requests a second EVA and writes Foldpaw_Test_Owners in the isolated save directory. Run mesh last because it relocates the startup Rocket. All ten passed on Windows, KSA 2026.12.16.6121 and StarMap 0.5.4 on 2026-12-24.
 
 | Scenario | Evidence |
 |---|---|
@@ -31,13 +34,17 @@ The scripts use the isolated startup Rocket, leave the kitten on EVA for reuse a
 | walk | Native TranslateForward through a right-angle pair, speed preservation and a −90° orbit turn. |
 | jump | Native TranslateForward and TranslateUp, arrival above ground with the expected speed. |
 | traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. |
+| range | Real pointer shots inside 1.2 m and beyond 2 km. |
+| owners | Stowed crossing under rocket control, two EVA owners, four feeds, a save round trip, separate charge state and O clearing one pair. |
+| mesh | Real rocket hull and boulder picks, alignment with the suit, stowed crossing into the hull and speed preservation. |
 
 # Bridge commands
 
 - `foldpaw.kitten` requests EVA or selects an existing EVA. Call again after a few frames to obtain the ID.
+- `foldpaw.second` requests another seated crew member for the ownership scenario.
 - `foldpaw.equip enabled=true|false` and `foldpaw.clear` use the keyboard actions' methods.
 - `foldpaw.fire east=2 north=0` selects a terrain point in local metres and uses the normal placement and shot logic. The controls scenario also exercises ray picking.
 - `foldpaw.launch pink=true speed=5 up=1.1` injects a single CCF velocity in m/s toward a placed gate. It never calls the crossing detector.
-- `foldpaw.state` reports equip and gate flags, charge, distances, speed, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults.
+- `foldpaw.state` reports equip and gate flags, charge, distances, speed, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports owner counts, current owner, mesh stand-off, alignment and pick errors.
 
 Managed checks cover transforms, aperture misses, reverse entry, overshoot, arm reach and alignment. They cannot verify skinning, terrain interaction or visual clipping. Check extreme camera angles, other mods competing for camera slots and unusual suit cosmetics manually.

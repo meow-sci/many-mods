@@ -6,6 +6,7 @@
     {"call": "foldpaw.kitten"},
     {"call": "bridge.wait", "params": {"frames": 60}},
     {"call": "foldpaw.kitten", "save": "k"},
+    {"call":"foldpaw.clear"},
     {"call": "vehicle.place", "params": {"id": "${k.kitten}", "latitude": -13, "altitude": 0.65, "aboveTerrain": true, "speed": 0, "attitude": "up", "body": "Mars", "localSolarTime": 14}},
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "bridge.wait", "params": {"frames": 75}},

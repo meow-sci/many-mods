@@ -19,7 +19,9 @@ The standard-library Python generator authors the induction coils, housing, grip
 
 # Projection
 
-`Sight` samples the cursor in the flight viewport and ignores captured input. `Placement` intersects the camera ray with terrain inside the range sphere, then bisects the first sampled height sign change. The resulting upright frame faces the shooter. Its sill sits 35 mm above terrain to accommodate terrain mesh error. A successful shot replaces one frame, switches charge and invalidates old movement samples.
+`Sight` samples the cursor in the flight viewport. After the opaque and translucent prepasses, `Pick.comp` reads the nearer reverse-Z value at the cursor and four neighbouring pixels. It unprojects the points with the inverse camera matrix. Each resource frame has a separate mapped buffer. `SurfacePick` consumes it on reuse with that frame's camera pose, click and kitten up axis (body −Z). The shorter one-sided differences across the depth image estimate the surface normal. Clearing and stowing cancel outstanding requests. The height-map fallback uses the planet's outer terrain bound. Neither path limits shot distance.
+
+Terrain-like faces near the height map have a 35 mm sill. Mesh gates project the face normal onto the plane perpendicular to the kitten's up axis. A horizontal deck faces the kitten. The support distance along the face normal plus 50 mm keeps the nearest edge clear of tilted planes. For upright obstacles the transfer plane sits half a metre in front of the picture so the wall does not stop the suit first. A wall exit moves the remote eye to the aperture to avoid showing the inside of a hull.
 
 `Projector` binds an animation processor to the current character. `ProjectorPose` solves the arm from measured rig lengths and puts the grip at the finger roots, with a wrist turn and finger curl. The mesh is authored in metres with its origin at the emitter. The rig uses centimetres. Stowing removes the processor and restores the previous MMU attachment flag.
 
@@ -29,7 +31,7 @@ Both frames use body-fixed CCF metres. A half turn about local up maps the incom
 
 `Traversal` commits motion after vehicle results have been applied and before the next worker dispatch. It synchronizes the orbit, kinematics, locomotion targets and followed orbit camera. Gravity and contacts continue to act on subsequent steps. No second physics body, force loop or invulnerability period is created.
 
-`GateViews` leases two secondary viewports and maps the eye and camera axes through each pair. `GatePass` samples their resolved images in the main opaque pass with reverse-Z depth. The chase camera sees only the mist from the back. `GateEcho` submits an extra, transformed pose when a kitten straddles a visible exit. It borrows the current skin and mesh handles for drawing only. Foreground surfaces occlude the gate and the gate hides the part behind it. The fallback draws a screen-space marker or live image without a second pose.
+`GateViews` ranks entrances by visibility and distance, leases available secondary viewports and maps the eye and camera axes through each pair. `GatePass` samples their resolved images in the main opaque pass with reverse-Z depth. The chase camera sees only the mist from the back. `GateEcho` submits an extra, transformed pose when a kitten straddles a visible exit. It borrows the current skin and mesh handles for drawing only. Foreground surfaces occlude the gate and the gate hides the part behind it. The fallback draws a screen-space marker or live image without a second pose.
 
 ## Rendering the rim
 
@@ -39,4 +41,8 @@ The main pass writes depth for both remote images first. It then draws the mist 
 
 Seven intersecting strips sweep a soft density profile around an elliptical tube. Noise moving in opposite directions on the two rings breaks up the core. Each gate emits 112 smoke puffs and 208 sparks as camera-facing quads distributed in three dimensions. The vertex shader derives their positions from instance ID and elapsed real time. There are no persistent particle objects. The rings animate with simulation time paused.
 
-The pair, active charge and equipped state belong to the current control session. KSA owns the kitten's resulting motion and normal save data. No renderer or animation objects are serialized.
+## Ownership and saves
+
+Each roster ID owns a planet-fixed pair and a next color. Equipping changes only the hand binding. Any simulated EVA kitten can traverse any pair. One segment per traveller is checked against all pairs on that body. The earliest intersection wins. Stowing, boarding, changing vehicle control and hiding the HUD leave those gates intact. O clears only the controlled kitten's pair.
+
+`PortalSaves` writes versioned numeric frames beside the native universe after a successful uncompressed save. Replacing the world releases old leases and clears runtime references. Applying a save restores frames and charge by owner and celestial ID. No camera, actor, animation or Vulkan handle is serialized.

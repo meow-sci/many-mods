@@ -44,12 +44,45 @@ sweep.Reset();
 sweep.Step(origin + a.Normal * 5, a, earlier, out _);
 Check(sweep.Step(origin - a.Normal, a, earlier, out _) == 2, "earliest plane wins");
 
+var wall = Gate.OnFace(origin, double3.UnitX, double3.UnitZ, double3.UnitX)!.Value;
+Near(wall.Center, origin + double3.UnitX * .05, "wall offset");
+Near(wall.Normal, double3.UnitX, "wall normal");
+var ceiling = Gate.OnFace(origin, -double3.UnitZ, double3.UnitZ, double3.UnitX)!.Value;
+Near(ceiling.Center, origin - double3.UnitZ * .90, "ceiling clearance");
+Near(ceiling.Normal, double3.UnitX, "ceiling faces shooter");
+var deck = Gate.OnFace(origin, double3.UnitZ, double3.UnitZ, double3.UnitZ)!.Value;
+Near(deck.Center, origin + double3.UnitZ * .90, "directly underneath");
+Check(Gate.OnFace(origin, double3.Zero, double3.UnitZ, double3.UnitX) == null, "invalid face");
+sweep.Reset();
+var distant = b with { Center = origin + double3.UnitY * 120000 };
+Link[] links = [new(a, b), new(wall, distant)];
+sweep.Step(origin + double3.UnitX * 2, links, out _, out _, out _);
+Check(sweep.Step(origin - double3.UnitX, links, out var far, out var source, out var dest) == 1 &&
+    source == wall.Transit && dest == distant, "earliest of two owners, before wall contact");
+Near(far, distant.Center + double3.UnitY * 1.55, "long-range overshoot");
+Check(sweep.Step(far, links, out _, out _, out _) == 0, "never sweep a long teleport");
+Check(sweep.Step(distant.Center, links, out var arrival, out _, out _) == 2, "return to wall");
+Near(arrival, origin + double3.UnitX * .59, "emerge outside solid wall");
+
 var random = new Random(6121);
 for (int i = 0; i < 1000; i++)
 {
     doubleQuat turn = doubleQuat.CreateFromYawPitchRoll(random.NextDouble() * 6,
         random.NextDouble() * 6, random.NextDouble() * 6);
     var tilted = new Gate(b.Center, double3.Transform(b.Normal, turn), double3.Transform(b.Up, turn));
+    var face = Gate.OnFace(origin, tilted.Normal, a.Up, a.Normal)!.Value;
+    Near(face.Up, a.Up, "vertical relative to suit");
+    Check(Math.Abs(double3.Dot(face.Normal, face.Up)) < 1e-9, "orthogonal frame");
+    double nearest = double.PositiveInfinity;
+    foreach (int signX in new[] { -1, 1 })
+    foreach (int signY in new[] { -1, 1 })
+    {
+        var corner = face.Center + face.Right * (signX * Gate.HalfWidth) + face.Up * (signY * Gate.HalfHeight);
+        nearest = Math.Min(nearest, double3.Dot(corner - origin, tilted.Normal));
+    }
+    Check(Math.Abs(nearest - .05) < 1e-8, "nearest corner clears the tilted face");
+    var aligned = Gate.OnFace(origin, tilted.Normal, tilted.Up, tilted.Normal)!.Value;
+    Near(aligned.Up, tilted.Up, "kitten body axis in any attitude");
     var velocity = new double3(random.NextDouble(), random.NextDouble(), random.NextDouble()) * 100;
     var mapped = a.MapDirection(velocity, tilted);
     Near(double3.Transform(velocity, a.RotationTo(tilted)), mapped, "rotation agrees with basis");

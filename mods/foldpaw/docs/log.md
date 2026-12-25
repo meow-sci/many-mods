@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+Added mesh targeting, unrestricted distance, per-kitten ownership, save persistence and game tests for each.
+
 Documented the oval image mask, 3D mist and particle rendering, and the mist scenario.
 
 Added the implementation overview, game acceptance checks and known issues for the first Foldpaw build.

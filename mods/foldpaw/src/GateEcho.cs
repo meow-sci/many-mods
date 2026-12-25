@@ -21,27 +21,27 @@ internal static partial class GateViews
     // only borrow mesh handles and skeleton data. They must never own or dispose them.
     private static void AfterKitten(KittenRenderable __instance, IViewport viewport)
     {
-        if (!EchoEnabled || !viewport.IsMain() || Mod.Owner is not { } kitten ||
-            !ReferenceEquals(kitten.Renderable, __instance) || _body == null ||
-            LiveCount != 2 || !NativeReady)
-            return;
+        if (!EchoEnabled || !viewport.IsMain() || LiveCount == 0 || !NativeReady ||
+            Universe.CurrentSystem is not { } system) return;
         try
         {
+            KittenEva? kitten = null;
+            foreach (var item in system.All.AsSpan())
+                if (item is KittenEva { IsDisposed: false } actor && ReferenceEquals(actor.Renderable, __instance))
+                { kitten = actor; break; }
+            if (kitten?.Parent is not Celestial body) return;
             kitten.GetPhysicsStates().GetStatesCcf(out var center, out _, out _);
-            if (Pink.Gate is not { } a || Yellow.Gate is not { } b)
-                return;
-            if (!Straddling(a, center))
-            {
-                if (!Straddling(b, center))
-                    return;
-                (a, b) = (b, a);
-            }
-            var rotation = _body.GetCcf2Cce();
+            var rotation = body.GetCcf2Cce();
             var inverse = rotation.Inverse();
-            var eye = _body.GetPositionCce(viewport.GetCamera()).Transform(inverse);
-            // Only a front-facing exit can occlude the still-submerged half.
-            if (b.Depth(eye) <= .1 || !(b == Pink.Gate ? Pink.Posed : Yellow.Posed))
-                return;
+            var eye = body.GetPositionCce(viewport.GetCamera()).Transform(inverse);
+            // Look for a visible exit whose linked entry the actor is straddling.
+            Lens? target = null;
+            foreach (var lens in Lenses)
+                if (lens.Body == body && lens.Posed && lens.Gate is { } dest && dest.Depth(eye) > .1 &&
+                    lens.Exit is { } src && Straddling(src.Transit, center))
+                { target = lens; break; }
+            if (target?.Exit is not { } a || target.Gate is not { } b) return;
+            a = a.Transit;
             double3 MapAxis(double3 v) => a.MapDirection(v.Transform(inverse), b).Transform(rotation);
             var map = new double4x4
             {
@@ -75,7 +75,7 @@ internal static partial class GateViews
 
             var avatar = Avatar(__instance);
             DrawAnimated(avatar.Core.CharacterModel);
-            DrawStatic(Projector.MainViewMesh);
+            if (kitten == Mod.Owner) DrawStatic(Projector.MainViewMesh);
             var attachments = avatar.Attachments;
             if (attachments.Helmet.HasAttachment)
             {
