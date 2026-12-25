@@ -478,6 +478,7 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   (`OrbitView.DistancePower` and `CameraOffset`, metres here). Part picking is the game's own; our building has no colliders in the
   editor and is never picked. Off (option *VAB in the editor*, a failed patch, three failed frames, no airless body in the system, or a
   site that does not load), the game's room comes back at once. There is no ground outside the doors (it is night there).
+  A craft larger than the hall (`Layout.Vab`: `TopZ` high, twice `BulgeRadius` wide), such as HOME2's drum, stands in the game's own room too (`Fits`).
 * **Vertical / Horizontal** (`Editor/BuildDirection.cs`): a chip on the second row of the editor's own camera toolbar (`##CameraToolbar`,
   begun again after the game's, beside CENTER OF MASS). Horizontal: `SpawnPart` postfix turns the first part's tree (`PartTree.SetRootPose`)
   and each new held part (`GrabbedUserRotation`) to lie along north, except rover parts (editor tag `Rovers` or `RoverParts/*.json`), which
