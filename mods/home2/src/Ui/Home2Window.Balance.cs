@@ -27,6 +27,7 @@ internal sealed partial class Home2Window
         ConsoleUi.Readout("Centre beside the axis", Metres(b.Now.OffsetM), $"With the weights at rest: {Metres(b.Rest.OffsetM)}");
         ConsoleUi.Readout("Axis off at the ends", Metres(b.Now.TiltM), $"How far from its own axis the drum would like to turn, at its ends. With the weights at rest: {Metres(b.Rest.TiltM)}");
         ConsoleUi.Readout("Centre from mid length", Metres(b.Now.AlongM), $"With the weights at rest: {Metres(b.Rest.AlongM)}");
+        ConsoleUi.Readout("Wobble at the ends", Metres(b.SwayM) + (b.Damping ? ", damping" : ""), "How far the ends go round the middle of their way. The weights on the spokes take it out.");
         _notice = b.IsSaturated;
         if (_notice) ConsoleUi.Warning("More than the weights can balance: some are at the ends of their rods.");
 

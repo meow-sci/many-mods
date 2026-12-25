@@ -32,8 +32,12 @@ follows it. **Disco** sends all the others wandering round the drum in changing 
 
 **Counterweights** keep the drum turning about its own axis when something heavy is attached to one side. Twelve steel weights slide inside
 the drum: eight on cables beside the spokes, and four along the floor in low tubes that you can
-walk and drive over. The five lamps side by side on a tube that glow red show where its weight is. They need time: half a metre a second. The
+walk and drive over. The five lamps side by side on a tube that glow red show where its weight is. They need time: half a metre a second. They also take out
+the wobble a heavy load leaves, so that the docking ports hold still. The
 **Balance** tab shows what they do, and has a load to try them with. They count what is docked, not what lies on the floor.
+
+**Point the axis** in the **Drum** tab to make docking easier: along the orbit's normal, as it is launched, or antinormal, or held as it is against the stars. The drum keeps spinning and turns
+slowly, half an hour of game time for half a turn. The navball's attitude modes set the same thing, but the game wants a radio signal for those.
 
 **Set of balls beside the kitten** puts down eight balls from foam to tungsten, and **Pop up** throws things off the floor to
 a height you choose, to watch where they land. They come down ahead of where they left: in the air
@@ -55,8 +59,7 @@ The **Warp** tab shows the time warp asked for, the warp reached, and what holds
 - The drum weighs 1.5 million tonnes. Its counterweights, 42,800 tonnes in all, can balance about 7,700 tonnes on the floor at
   mid length, and 3,800 near an end. With more than that on one side the drum turns a little beside its axis, and the Balance tab says so.
 - Docking is the game's own: no help from the mod. The ports are on the axis, and the drum turns.
-- A docked ship that holds its attitude fires against the turning drum the whole time, and the drum cannot warp meanwhile. Switch
-  the hold off.
+- A docked ship does not hold an attitude of its own: in Auto the drum's axis follows the mode, slowly, and no thruster fires.
 - The spin goes up to 7.5 rpm, 14 g at the floor. A red text in the window says when it is more than recommended: kittens fall over above 5 rpm, and in a
   low orbit what comes off the drum can be lost.
 - Games saved with an earlier drum are not supported.

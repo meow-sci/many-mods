@@ -35,6 +35,7 @@ internal static class SimPoint
         Guard(DrumIndex.Refresh);
         Guard(BalanceControl.Frame);
         Guard(SpinControl.Frame);
+        Guard(AttitudeControl.Frame);
     }
 
     private static void AfterInputEvents()
@@ -43,12 +44,14 @@ internal static class SimPoint
         Guard(DrumIndex.Refresh);
         Guard(BalanceControl.Frame);
         Guard(SpinControl.Frame);
+        Guard(AttitudeControl.Frame);
         Guard(ParkRegistry.PruneViews);
         Guard(SledControl.Frame);
         Guard(ElevatorControl.Frame);
         while (Queue.TryDequeue(out Action? action)) Guard(action);
         Guard(WarpMeter.Sample);
         Guard(Trace.SampleAll);
+        Guard(SwayMeter.Sample);
         Guard(PopUps.Frame);
         Guard(DiscoShow.Frame);
         Guard(Spotlights.Frame);

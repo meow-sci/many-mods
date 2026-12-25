@@ -11,7 +11,7 @@ internal static class Hits
 {
     public static long SimPoint, ParkTick, PairScan, DetectCollisions, Simulate, ConstrainedStep, UnconstrainedStep;
     public static long KittenFacts, KittenStep, KittenServo, BootsPulled, RiderCarried, CabinPlaced, CabinPairs, CameraFrame, CameraGround, CameraHeld, SpotlightFrame, BeamPass;
-    public static long Followed, Rewritten, WokenInStep, DrumTurned, InertiaMended, MassWritten, Faults;
+    public static long Followed, Rewritten, WokenInStep, DrumTurned, InertiaMended, MassWritten, DrumAxes, DrumHeld, AttitudeMended, Faults;
     public static volatile string? LastFault;
 
     public static void Count(ref long counter) => Interlocked.Increment(ref counter);

@@ -57,6 +57,17 @@ internal static class WindowActions
                + (change.Clamped ? ", the most it can turn" : "");
     });
 
+    public static void Point(string drum, AttitudeWish wish) => Run("axis", () =>
+    {
+        AttitudeControl.SetNow(FindDrum(drum), wish);
+        return wish switch
+        {
+            AttitudeWish.Free => $"Nothing turns the axis of {drum}",
+            AttitudeWish.Hold => $"The axis of {drum} stays where it points",
+            _ => $"End {(wish == AttitudeWish.Normal ? "B" : "A")} of {drum} goes to the orbit's normal",
+        };
+    });
+
     public static void Balance(bool on) => Run("balance", () =>
     {
         BalanceControl.IsOn = on;

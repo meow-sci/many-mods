@@ -54,20 +54,18 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
   as before. By the game's code its own Undock button is refused the same way, and the HOME2 window has none (`home2.undock` is for tests):
   such a ship stays docked until there is signal, a crew on board, or the rule is off. The button was not tried in the game.
 
-# Attitude hold on a docked ship holds back time warp
+# A centimetre of wobble can stay
 
-* **See it**: `docked-thrusters`. A docked ship with attitude hold on fires against the spin for as long as it has propellant. The drum stays off its
-  rails meanwhile, and the warp with it.
-* **Why**: the ship holds an attitude, and the drum turns. Its thrusters do slow the drum, by torque times time over inertia.
-* **Next**: nothing planned. Switch the hold off before warping.
+* **See it**: `wobble`, or the readout **Wobble at the ends** in the Balance tab. With a sled out on a spoke or a load on one side up to 2 cm at the ends stay, 6 cm at 7.5 rpm. Above some 40x time warp a
+  wobble under 0.4 m stays until the warp is lower.
+* **Why**: the game takes such a wobble for none, and [the way round that](physics.md#wobble) is not finer.
+* **Next**: nothing planned. A port may be 0.5 m off when it latches.
 
-# A wobble stays
+# A docked ship cannot hold an attitude
 
-* **See it**: `balance`. A heavy load that comes on far from mid length tilts the axis the drum would like to turn about before the weights have
-  taken it out: 300 t at x 100 left a wobble of 0.01 to 0.02 degrees, and after 4,000 t on and off it was 0.02 to 0.06. At 0.06 the ports sway by about 0.4 m, and a ship
-  sent straight at one missed it.
-* **Why**: nothing in the game damps a turning rigid body; a real drum's air and water would. Ships of some tonnes at the ports leave under 0.01 degrees.
-* **Next**: the lengthwise weights could move against the wobble. At 0.5 m a second they have enough reach to take out 0.06 degrees in some tens of minutes, by estimate.
+* **See it**: `docked-thrusters`. In Auto the drum's axis follows the flight computer at its own slow rate, and no thruster fires. In Manual they fire by hand as ever.
+* **Why**: the ship's thrusters would fire against the spin until they are empty, and hold back the warp meanwhile, as they did before.
+* **Next**: nothing planned.
 
 # Small pushes are lost while something touches the drum
 

@@ -16,8 +16,9 @@ internal readonly record struct TestLoad(double MassKg, double X, double Radius,
 /// <summary>What the counterweights of one drum do.</summary>
 /// <param name="Rest">What was left to balance with all weights at rest, and <paramref name="Now"/> what is with them where they are.</param>
 /// <param name="AtBest">What will be when they have got to their targets: more than nothing when a weight is at the end of its rod.</param>
+/// <param name="SwayM">How far a wobble moves the drum's ends from the middle of their way, and <paramref name="Damping"/> whether the weights are taking it out.</param>
 internal sealed record BalanceView(IReadOnlyList<WeightRod> Rods, double[] Places, double[] Targets, bool Moving, double LoadKg,
-    TestLoad Test, Balance.Left Rest, Balance.Left Now, Balance.Left AtBest)
+    TestLoad Test, Balance.Left Rest, Balance.Left Now, Balance.Left AtBest, double SwayM, bool Damping)
 {
     /// <summary>Metres off, at the worst place, that count as balanced.</summary>
     public const double BalancedM = 0.01;
@@ -52,12 +53,16 @@ internal static class BalanceControl
     private sealed class State
     {
         public double[] Places = [], Targets = [], Written = [];
+
+        /// <summary>What <see cref="WobbleDamper"/> adds to the targets.</summary>
+        public double[] Offsets = [];
         public Part?[] Weights = [], Lamps = [];
         public MassSum Load;
         public TestLoad Test, TestTarget;
         public int PartCount, Age;
         public double Time;
         public bool Moving;
+        public readonly WobbleDamper Damper = new();
         public BalanceView? View;
         public readonly ConcurrentQueue<MassMove> Moves = new();
     }
@@ -135,15 +140,36 @@ internal static class BalanceControl
             if (isNew || Far(best, state.Targets, DeadbandM)) state.Targets = best;
         }
         // A drum that comes into the game, from a save too, has its weights where they belong.
-        bool moved = isNew ? Far(state.Targets, state.Places, 0.0) : Balance.Slide(state.Places, state.Targets, system.SlewMps * seconds);
-        if (isNew) state.Places = (double[])state.Targets.Clone();
-        state.Moving = Far(state.Places, state.Targets, 0.0);
+        Damp(vehicle, info, state, dims, isNew ? 0.0 : seconds);
+        double[] goal = system.Rods.Select((r, i) => Math.Clamp(state.Targets[i] + state.Offsets[i], r.MinM, r.MaxM)).ToArray();
+        bool moved = isNew ? Far(goal, state.Places, 0.0) : Balance.Slide(state.Places, goal, system.SlewMps * seconds);
+        if (isNew) state.Places = goal;
+        state.Moving = Far(state.Places, goal, 0.0);
         if (moved || isNew) Show(state, system);
 
         bool write = testMoved || Far(state.Places, state.Written, WriteStepM) || (!state.Moving && Far(state.Places, state.Written, 0.0));
         if (write) Write(vehicle, info, state, dims, keepsMomentum: !isNew);
         if (write || state.View == null || state.Age == 0) state.View = Look(state, dims);
         return write;
+    }
+
+    /// <summary>
+    /// Where the weights have to be beside their targets to take a wobble out. By the inertia the game turns the drum with: the sums here
+    /// take what is docked for points, which would look like a wobble of centimetres.
+    /// </summary>
+    private static void Damp(Vehicle vehicle, DrumInfo info, State state, DrumDims dims, double seconds)
+    {
+        double[] off = state.Places.Select((at, i) => at - state.Targets[i]).ToArray();
+        state.Offsets = state.Damper.Advance(dims.Counterweights.Rods, dims.Counterweights.SlewMps, InDrum(HeavyInertia.Of(in vehicle.GetPhysicsStates().Props), info),
+            vehicle.BodyRates.Transform(info.Drum2Body.Inverse()).ToVec3(), dims.LengthM / 2.0, off, !state.Moving, seconds, _isOn);
+    }
+
+    /// <summary>A craft's inertia in the axes of its drum.</summary>
+    private static Moments InDrum(Moments inertia, DrumInfo info)
+    {
+        Vec3 x = double3.UnitX.Transform(info.Drum2Body).ToVec3(), y = double3.UnitY.Transform(info.Drum2Body).ToVec3(), z = double3.UnitZ.Transform(info.Drum2Body).ToVec3();
+        Vec3 ix = inertia.Apply(x), iy = inertia.Apply(y), iz = inertia.Apply(z);
+        return new Moments(Vec3.Dot(x, ix), Vec3.Dot(y, ix), Vec3.Dot(y, iy), Vec3.Dot(z, ix), Vec3.Dot(z, iy), Vec3.Dot(z, iz));
     }
 
     private static bool AdvanceTest(State state, double seconds)
@@ -242,7 +268,8 @@ internal static class BalanceControl
         MassSum others = Others(state, dims);
         double half = dims.LengthM / 2.0;
         return new BalanceView(rods, (double[])state.Places.Clone(), state.Targets, state.Moving, state.Load.Mass, state.Test,
-            Balance.Of(rods, Balance.AtRest(rods), others, half), Balance.Of(rods, state.Places, others, half), Balance.Of(rods, state.Targets, others, half));
+            Balance.Of(rods, Balance.AtRest(rods), others, half), Balance.Of(rods, state.Places, others, half), Balance.Of(rods, state.Targets, others, half),
+            state.Damper.SwayM, state.Damper.IsActive);
     }
 
     private static bool Far(double[] a, double[] b, double than)

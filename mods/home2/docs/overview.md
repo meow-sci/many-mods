@@ -35,6 +35,8 @@ the drum ([window](window.md)), balls and a pop-up show the physics, [sleds and 
 | `src/Game/DrumSpawner.cs`, `InsideSpawner.cs`, `Designs.cs` | The drum into orbit without the editor; kittens and craft into the drum |
 | `src/Game/BalanceControl.cs` | Slides the [counterweights](physics.md#counterweights) and writes the drum's mass |
 | `src/Game/SpinControl.cs`, `Docking.cs` | Changing the spin; what happens at the ports |
+| `src/Game/AttitudeControl.cs`, `src/Math/AxisSteer.cs` | [Pointing the axis](physics.md#pointing-the-axis) by the drum's flight computer |
+| `src/Math/WobbleDamper.cs`, `src/Game/SwayMeter.cs` | Taking a [wobble](physics.md#wobble) out with the weights, and measuring one |
 | `src/Game/SledControl.cs`, `ElevatorControl.cs`, `CabinBodies.cs` | The [docking ends](docking-end.md): sleds and turntable, cabins and where they go, their bodies in the contact solver |
 | `src/Math/Disco.cs`, `src/Game/DiscoShow.cs` | The searchlights' [disco](searchlights.md#disco) |
 | `src/Game/Daylight.cs`, `Fittings.cs` | The [light bar's light](lights.md), and everything on the drum that is moved for the eye: turntable, cabins, lamp heads, road lights, red lamps |

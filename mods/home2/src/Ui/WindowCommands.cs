@@ -67,6 +67,7 @@ internal static class WindowCommands
             ["drums"] = status.Drums.Count,
             ["spin"] = status.Current?.Spin,
             ["floorG"] = status.Current?.FloorG,
+            ["axis"] = status.Current?.Axis,
             ["parked"] = status.Parked,
             ["resting"] = status.Resting,
             ["awake"] = status.Awake,

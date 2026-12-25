@@ -33,7 +33,8 @@ somewhere: what, where, **Spawn**.
 | | This drum | Spin, floor gravity and speed, wobble. Look at, Control, Delete (press twice) |
 | | Change the spin | At once or over some simulated seconds, up to 7.5 rpm |
 | | Both spins | In red over the recommended spin: why, and [what can happen](physics.md#changing-the-spin). It stops nobody |
-| Balance | Counterweights | **Balance the drum** on or off, what is attached, how far the centre of mass and the drum's own axis are off. Warns when weights are at the ends of their cables |
+| | Point the axis | What it follows, how far is left and how long that takes. **Normal, as launched**, **Antinormal**, **Hold in ECL**: against the stars as it points now, **Let go**. They set the drum's own [flight computer](physics.md#pointing-the-axis), and what the navball sets there counts as well |
+| Balance | Counterweights | **Balance the drum** on or off, what is attached, how far the centre of mass and the drum's own axis are off, and how far the ends [wobble](physics.md#wobble). Warns when weights are at the ends of their cables |
 | | Where they are | Each weight on its rod as a bar; its tooltip has the limits and where it is going |
 | | Try a load | A mass on the floor that is only a number, to see the weights at work |
 | Warp | Time warp | Asked for, reached over the last second, and what holds it back. For a second after a change it says "Speeding up" or "Slowing down": the game raises its pace a frame at a time, and an average over that looked like a hold (68 to 78% of 1,000x with 13 things parked, 100% a second later) |

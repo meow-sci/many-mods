@@ -196,7 +196,7 @@ The ports on the sleds in the hubs of both ends sit on the axis, so a ship of 9.
 | | A ship that does not turn |
 |---|---|
 | Spin after docking at 0.5 m/s | 0.000007 rpm less |
-| Wobble | at most 0.006 degrees |
+| Wobble | at most 0.006 degrees, before [the weights took it out](#wobble) |
 | Time warp docked, asked for 1,000x | 1,000x |
 | A probe parked on the floor | stays parked, within 0.7 mm |
 
@@ -205,6 +205,24 @@ mass and moves its centre of mass, not the drum: what is parked keeps its place 
 
 A docked ship that pushes takes the drum off its rails and wakes what is parked. After 5 s of it the spin was the same to 0.00000002 rpm,
 the probe had moved 1.4 mm and parked again (`docked-thrusters`).
+
+A docked ship that holds an attitude does nothing: with the flight computer in Auto the [drum's axis](#pointing-the-axis) follows it, not the thrusters, which would fire against the spin
+until they are empty. The drum stays on rails and the warp free.
+
+# Pointing the axis
+
+The axis can be turned to face the orbit's normal or antinormal, or held against the stars, while the drum spins on, so that a ship knows where the ports point (`AttitudeControl`, `SteerPlan`).
+
+* **What it follows** is the drum's own flight computer: Auto with any track target turns end B (+X) to that target, Manual or no target lets the axis be. The buttons in [the window](window.md) set normal, antinormal and
+  a custom target in the ecliptic frame; the navball can set any other, and a saved game keeps it. A new drum starts free with its axis on the normal, so "Normal" is also how it was launched.
+* **How it turns**: nothing on board could do it. The drum has no thrusters, a docked ship's are far too weak for 1.5 million t, and the game's controller would brake the spin first. So the mod turns the whole state, attitude and
+  rates, about the centre of mass at each solver tick, as gyros would that push at right angles to the spin. A body nobody pushes moves the same whichever way it faces, so this makes no wobble.
+* **How fast**: 0.1 degrees a second, up to that in 30 s and down again: half a turn takes 30.5 min of game time. Any time warp will do.
+* What is steered is the angular momentum, the middle of any wobble, not the axis of the moment.
+* It works **without a radio signal**. The game then drops the target of a craft without a crew every frame (`Vehicle.HoldWithoutSignal`); it is shown a drum in Manual for that moment.
+
+Measured (`attitude`): turned over in 1,829 s, on target to the last digit, the spin the same to 2 x 10^-13 rpm, on rails all the time. A parked probe moved by 4 x 10^-12 m. The ends went round in a circle of 9 micrometres afterwards.
+Half an hour of holding against the stars left the axis within 10^-6 degrees, and a loaded game went on holding. **Loose** things feel the floor sway by up to 0.017 g at the ends: a probe awake at x 310 slid about 4 m up and down the drum in a minute, at 0.9 m/s at most.
 
 # Sleds
 
@@ -265,6 +283,27 @@ Measured (`balance`): 300 t on the floor 100 m from mid length, which would put 
 within 0.1 mm afterwards. Things parked on the floor moved by 0.02 mm meanwhile, a loose probe by 9 mm in 10 s of sliding. 12,000 t would move the centre 1.68 m, and
 the weights stopped at their ends with 0.59 m left; the spin was 0.1% slower and an hour at 1,000x ran as before. A weight stops within 5 cm of its place, which leaves some tenths of a millimetre.
 
+## Wobble
+
+A load that comes on beside the axis tilts the axis the drum would like to turn about before the weights have caught up, and then the drum's own axis goes round the angular momentum: the hubs, and the ports on them, sway in a circle.
+Nothing in the game damps that. A real drum would even make it grow, being longer than wide. So the eight weights beside the spokes do (`WobbleDamper`): those of end A go out where those of end B
+go in, which leaves the centre of mass and tilts the drum's preferred axis. Kept a quarter turn from the wobble, that takes it away. No further weights are needed for it. It is part of **Balance the drum**.
+
+| Sway of a hub's middle at 2 rpm (`home2.sway`) | Before | With the weights |
+|---|---|---|
+| Fresh, or a ship of 9.4 t at a hub | 0.013 mm | the same |
+| A ship on its sled at the end of a spoke | 3 mm | the same |
+| 300 t on the floor at x 100 | 21 mm | 6 mm (`balance`) |
+| 4,000 t at x 250, coming on | 1.2 m at most | 4 to 6 mm within 4 min |
+| after those 4,000 t are gone | 0.13 m, for good | 0.9 mm |
+
+* It starts at 2 mm and stops at 0.5 mm. It waits while frames are longer than 4 s of game time, above some 240x.
+* **With a load on one side** the game has a floor of its own: `PhysicsBubble.SolveEulerPoinsotAsymmetric` takes a wobble under 1.2 x 10^-3 rad, 0.42 m at the ends, for none, and turns the drum steadily about an axis beside its own. One sled out on
+  a spoke is enough for that. A tilt a quarter turn off then changes nothing, and the damping stuck at 0.419 m. So a tilt just above that limit is set up to one side, the axis goes round it on an arc through the drum's own, and the weights go back as it gets there. That
+  hits within 2 cm, or 6 cm at 7.5 rpm, and only starts above 2 cm. Above some 40x at 2 rpm it waits.
+* **An attitude rounded to floats made a wobble by itself.** After a step with contacts the drum's quaternion comes back from the contact solver a ten-millionth off length 1. On rails the game turns the rates into space and back with it at every step, which
+  tilts them by as much each time, always the same way: a parked probe was enough for 3 to 5 cm after some seconds. `ParkPatches.MakeUnit` gives it length 1 again; what is left is 0.1 mm.
+
 **Longer than wide.** At 700 m the drum turns about the axis of its *least* moment of inertia (49,454 against 68,038 m^2). A rigid body does that steadily, and the
 game's drum is one: over 100 orbits its spin and axis stay as before (`spin-on-rails`). A real one, with water and air in it, would slowly tumble over, which is one
 reason why O'Neill coupled two of them.
@@ -277,6 +316,7 @@ reason why O'Neill coupled two of them.
 * Parked things go along: from 2 to 1 rpm at once they moved by 0.004 mm, over 10 s by 0.002 mm.
 * Loose things feel the floor pull: awake through 20 s from 1 to 2 rpm a probe moved 3.5 mm and a kitten 4.1 mm, upright.
 * The probe felt 0.248 g at 1 rpm (0.250 by the formula) and 1.003 g at 2 rpm (1.000).
+* Setting the spin sets the rate about the drum's own axis, so it also ends a [wobble](#wobble) at once.
 * The most is 7.5 rpm (`maxRpm`), 14 g at the floor, at any height: 50 rpm asked for gave 7.5. A drum launched at that goes high enough by itself (`spin-fast`).
 
 **Why no more than 7.5.** Two bodies that press into each other are pushed apart by 1.5 m/s at most (`NarrowPhaseCallbacks`, `MaximumRecoveryVelocity`). The floor

@@ -14,7 +14,7 @@ namespace MeowSci.Home2.Ui;
 internal sealed record BodyLine(string Id, ParkPhase Phase, LandingKind Kind, bool NearKitten, bool Controlled, string State, string FeltG, string Slip);
 
 /// <summary>One drum, as the window shows it.</summary>
-internal sealed record DrumLine(string Id, double Rpm, double SafeRpm, bool HasAir, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble, BalanceView? Balance);
+internal sealed record DrumLine(string Id, double Rpm, double SafeRpm, bool HasAir, string Spin, string FloorG, string WallSpeed, string Inertia, string Wobble, BalanceView? Balance, string Axis);
 
 /// <summary>A docking sled. <paramref name="Id"/> is that of its part, <paramref name="Place"/> the nearest.</summary>
 /// <param name="IsThere">Whether it is at that place, not between two.</param>
@@ -191,7 +191,24 @@ internal static class StatusFeed
         double wobble = Math.Atan2(Math.Sqrt(drum.BodyRates.Y * drum.BodyRates.Y + drum.BodyRates.Z * drum.BodyRates.Z), Math.Abs(drum.BodyRates.X))
                         * 180.0 / Math.PI;
         return new DrumLine(drum.Id, rpm, SpinControl.SafeRpm(drum), (double)drum.Parent.GetAtmosphereRadius() > drum.Parent.MeanRadius, Text($"{rpm:0.000} rpm"), Text($"{DrumFrame.SpinGravity(omega, radius) / 9.80665:0.00} g"),
-            Text($"{omega * radius:0.0} m/s"), inertia.ToString(), omega > 1e-6 ? Text($"{wobble:0.000} deg") : "-", BalanceControl.View(drum));
+            Text($"{omega * radius:0.0} m/s"), inertia.ToString(), omega > 1e-6 ? Text($"{wobble:0.000} deg") : "-", BalanceControl.View(drum), Axis(AttitudeControl.View(drum)));
+    }
+
+    private static string Axis(AttitudeView view)
+    {
+        string name = view.Target switch
+        {
+            FlightComputerAttitudeTrackTarget.None => "Free",
+            FlightComputerAttitudeTrackTarget.Normal => "Normal",
+            FlightComputerAttitudeTrackTarget.AntiNormal => "Antinormal",
+            FlightComputerAttitudeTrackTarget.Custom => view.Frame == VehicleReferenceFrame.EclBody ? "Held in ECL" : "Custom",
+            var other => other.ToString(),
+        };
+        if (view.Target == FlightComputerAttitudeTrackTarget.None) return name;
+        if (!view.HasAim) return name + ", no target";
+        if (view.IsThere) return name + ", on target";
+        double seconds = SteerPlan.SecondsToGo(view.ToGo, view.Rate);
+        return name + Text($", {view.ToGo * 180.0 / Math.PI:0.0} deg to go, ") + (seconds < 90.0 ? Text($"{seconds:0} s") : Text($"{seconds / 60.0:0} min"));
     }
 
     // ---- time warp ----------------------------------------------------------------------------------

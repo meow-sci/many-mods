@@ -78,6 +78,23 @@ internal sealed partial class Home2Window
         ConsoleUi.Gap();
         if (ConsoleUi.Button("Set the spin", ConsoleUi.FullWidth, id: "h2SetSpin")) WindowActions.Spin(drum.Id, TargetRpm, RampSeconds);
         Failure("spin");
+
+        ConsoleUi.Section("Point the axis");
+        ConsoleUi.Readout("Axis", drum.Axis, "The mode of the drum's flight computer; the navball sets it too.");
+        ConsoleUi.Hint("It keeps spinning and turns 0.1 degrees a second. Loose things feel the floor sway.");
+        ConsoleUi.Gap();
+        float half = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("Normal, as launched", half, id: "h2AxisNormal", tip: "End B looks along the normal of the orbit, end A the other way. A new drum starts like this."))
+            WindowActions.Point(drum.Id, AttitudeWish.Normal);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("Antinormal", half, id: "h2AxisAnti", tip: "End A looks along the normal of the orbit, end B the other way."))
+            WindowActions.Point(drum.Id, AttitudeWish.AntiNormal);
+        if (ConsoleUi.Button("Hold in ECL", half, id: "h2AxisHold", tip: "Keeps the axis as it points now against the stars, whatever the orbit does."))
+            WindowActions.Point(drum.Id, AttitudeWish.Hold);
+        ConsoleUi.SameLine();
+        if (ConsoleUi.Button("Let go", half, id: "h2AxisFree", tip: "Nothing turns the drum. Alone it keeps its axis anyway."))
+            WindowActions.Point(drum.Id, AttitudeWish.Free);
+        Failure("axis");
     }
 
     /// <summary>Red text for a spin over the recommended one: why, and what can happen. It stops nobody.</summary>

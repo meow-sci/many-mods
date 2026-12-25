@@ -1,6 +1,6 @@
 {
   "name": "docked-thrusters",
-  "description": "What a docked ship's thrusters do to the drum. Pushing takes it off its rails and wakes what is parked, which parks again afterwards; its spin stays, with or without anything inside. Attitude hold fires against the spin for as long as it is on, which keeps the drum off its rails; switched off, all is at rest again. About 50 seconds.",
+  "description": "What a docked ship's thrusters do to the drum. Pushing takes it off its rails and wakes what is parked, which parks again afterwards; its spin stays, with or without anything inside. Attitude hold fires nothing: the drum stays on its rails and spins on. About 50 seconds.",
   "steps": [
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "ui.set", "params": {"visible": false}},
@@ -43,8 +43,8 @@
     {"log": "20 s of attitude hold: ${d2.drums[0].rcs}, ${d2.drums[0].attitudeMode}, rpm change ${d2.drums[0].rpmChange}, on rails ${d2.drums[0].onRails}, probe ${p2.phase}"},
     {"expect": {"path": "d2.drums[0].attitudeMode", "equals": "Auto"}},
     {"expect": {"path": "d2.drums[0].rcs", "equals": "Enabled"}},
-    {"expect": {"path": "d2.drums[0].onRails", "equals": false}},
-    {"expect": {"path": "d2.drums[0].rpmChange", "min": -0.0001, "max": 0.0001}},
+    {"expect": {"path": "d2.drums[0].onRails", "equals": true}},
+    {"expect": {"path": "d2.drums[0].rpmChange", "min": -1e-06, "max": 1e-06}},
     {"call": "vehicle.input", "params": {"id": "${launch.id}", "action": "ToggleStabilization"}},
     {"call": "time.advance", "params": {"seconds": 6}, "timeoutMs": 120000},
     {"call": "home2.state", "save": "d3"},

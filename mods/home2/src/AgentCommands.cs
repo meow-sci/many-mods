@@ -29,7 +29,7 @@ internal static partial class AgentCommands
         using var p = Parse(parameters);
         if (Flag(p.RootElement, "resetHits") == true)
             Hits.SimPoint = Hits.ParkTick = Hits.PairScan = Hits.DetectCollisions = Hits.Simulate = Hits.ConstrainedStep = Hits.UnconstrainedStep
-                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CabinPlaced = Hits.CabinPairs = Hits.CameraFrame = Hits.CameraGround = Hits.CameraHeld = Hits.SpotlightFrame = Hits.BeamPass = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.Followed = Hits.Rewritten = 0;
+                = Hits.KittenFacts = Hits.KittenStep = Hits.KittenServo = Hits.CabinPlaced = Hits.CabinPairs = Hits.CameraFrame = Hits.CameraGround = Hits.CameraHeld = Hits.SpotlightFrame = Hits.BeamPass = Hits.WokenInStep = Hits.DrumTurned = Hits.InertiaMended = Hits.MassWritten = Hits.DrumAxes = Hits.DrumHeld = Hits.AttitudeMended = Hits.Followed = Hits.Rewritten = 0;
         bool mark = Flag(p.RootElement, "mark") == true;
         DrumIndex.Refresh();
         var drums = new JsonArray();
@@ -61,6 +61,9 @@ internal static partial class AgentCommands
                 ["drumTurned"] = Hits.DrumTurned,
                 ["inertiaMended"] = Hits.InertiaMended,
                 ["massWritten"] = Hits.MassWritten,
+                ["drumAxes"] = Hits.DrumAxes,
+                ["drumHeld"] = Hits.DrumHeld,
+                ["attitudeMended"] = Hits.AttitudeMended,
                 ["bodiesFollowed"] = Hits.Followed,
                 ["bodiesRewritten"] = Hits.Rewritten,
             },
@@ -150,6 +153,29 @@ internal static partial class AgentCommands
         Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
         SpinChange change = SpinControl.SetNow(drum, Number(p.RootElement, "rpm") ?? throw new ArgumentException("rpm is required"), Number(p.RootElement, "ramp") ?? 0.0);
         return new JsonObject { ["drum"] = drum.Id, ["fromRpm"] = change.FromRpm, ["rpm"] = change.Rpm, ["safeRpm"] = change.SafeRpm, ["clamped"] = change.Clamped }.ToJsonString();
+    }
+
+    [AgentCommand("home2.attitude", Summary = "Where the drum's axis points and what turns it: the mode of its flight computer. With mode: sets that, as the window's buttons do. "
+        + "It turns 0.1 degrees a second. The view is that of the last step: let one pass after a change.",
+        Params = ["mode:string - free, normal, antinormal or hold (as it points now, in ECL)", "drum:string - default the first drum"])]
+    internal static string Attitude(string parameters)
+    {
+        using var p = Parse(parameters);
+        Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
+        if (Text(p.RootElement, "mode") is { } mode) AttitudeControl.SetNow(drum, Enum.Parse<AttitudeWish>(mode, ignoreCase: true));
+        AttitudeView view = AttitudeControl.View(drum);
+        return new JsonObject
+        {
+            ["drum"] = drum.Id,
+            ["mode"] = drum.FlightComputer.AttitudeMode.ToString(),
+            ["target"] = drum.FlightComputer.AttitudeTrackTarget.ToString(),
+            ["frame"] = drum.FlightComputer.AttitudeFrame.ToString(),
+            ["steered"] = view.HasAim,
+            ["onTarget"] = view.IsThere,
+            ["toGoDeg"] = view.ToGo * 180.0 / Math.PI,
+            ["degPerSecond"] = view.Rate * 180.0 / Math.PI,
+            ["secondsToGo"] = SteerPlan.SecondsToGo(view.ToGo, view.Rate),
+        }.ToJsonString();
     }
 
     [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing a sled's, closing in on it and not turning. For tests; docking is the game's own.",
@@ -397,6 +423,31 @@ internal static partial class AgentCommands
         }.ToJsonString();
     }
 
+    [AgentCommand("home2.sway", Summary = "With seconds: records how the middle of both ends, where the hub's docking ports are, moves across the axis, as a ship that waits there sees it. "
+        + "Without: per end the greatest distance from the middle of its path in metres and the greatest speed across the axis in m/s. Seen from outside a wobble goes round in 41 s at 2 rpm: record longer.",
+        Params = ["seconds:number - simulated: start", "drum:string"])]
+    internal static string MeasureSway(string parameters)
+    {
+        using var p = Parse(parameters);
+        if (Number(p.RootElement, "seconds") is { } seconds)
+        {
+            SwayMeter.Start(FindDrum(Text(p.RootElement, "drum")), seconds);
+            return """{"recording":true}""";
+        }
+        if (SwayMeter.Result() is not { } r) return """{"samples":0}""";
+        return new JsonObject
+        {
+            ["recording"] = SwayMeter.Running,
+            ["samples"] = r.Samples,
+            ["seconds"] = r.Seconds,
+            ["a"] = End(r.A),
+            ["b"] = End(r.B),
+            ["most"] = Math.Max(r.A.CircleM, r.B.CircleM),
+        }.ToJsonString();
+
+        static JsonObject End(SwayMeter.Sway s) => new() { ["circleM"] = s.CircleM, ["speedMps"] = s.SpeedMps };
+    }
+
     [AgentCommand("home2.measureWarp", Summary = "With speed: sets it and measures the time warp reached over some real seconds, after a warm-up. Without: the last result, "
         + "or running. achieved is simulated over real seconds and fraction of the requested speed; limits counts sub-steps by what the game says shortened them.",
         Params = ["speed:number - start", "seconds:number - real, default 3", "warmUp:number - real seconds not counted, default 2", "drum:string"])]
@@ -467,6 +518,8 @@ internal static partial class AgentCommands
             ["on"] = BalanceControl.IsOn,
             ["moving"] = b.Moving,
             ["saturated"] = b.IsSaturated,
+            ["swayM"] = b.SwayM,
+            ["damping"] = b.Damping,
             ["attachedKg"] = b.LoadKg,
             ["testKg"] = b.Test.MassKg,
             ["rest"] = Left(b.Rest),

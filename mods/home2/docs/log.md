@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-25
+* **Create**: [Pointing the axis](physics.md#pointing-the-axis) and [the wobble](physics.md#wobble) in physics: buttons that turn the axis, weights that take a wobble out, and two roundings of the game behind it. New game tests `attitude` and `wobble`, commands `home2.attitude` and `home2.sway`. The [known issues](known-issues.md) about attitude hold and the wobble are rewritten.
 * **Create**: [The editor's room](editor.md): the vehicle editor's room, lamps and camera grow with the drum. New game test `editor-room`, command `home2.editor`.
 * **Update**: [The docking ends](docking-end.md): both ends alike with four sleds and eight elevators each, named and labelled 1A to 8B, a switch between them in [the window](window.md), and a crew ship that starts docked. New game tests `docks-b`, `elevator-b`, `dock-test-ship` and `ends-pictures`.
 

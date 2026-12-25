@@ -60,6 +60,7 @@ internal static class ParkPatches
         catch (Exception ex) { Hits.Fault(ex); }
     }
 
+
     private static void Tick(PhysicsBubble bubble, double time)
     {
         List<VehicleUpdateState> states = StatesOf(bubble);
@@ -88,8 +89,10 @@ internal static class ParkPatches
         park.Tick++;
         park.Now = time;
         park.Parked.Clear();
+        MakeUnit(drum);
         BalanceControl.Tick(drum, info!, park);
         SpinControl.Tick(drum, info!, time);
+        AttitudeControl.Tick(drum, info!, time);
         PopUps.Apply(states, park, drum, info!, time);
 
         int unparkAll = ParkRegistry.UnparkAllCount;
@@ -146,6 +149,19 @@ internal static class ParkPatches
             ParkRegistry.Unpublish(body);
         }
         park.Leaving.Clear();
+    }
+
+    /// <summary>
+    /// A step with contacts leaves the attitude rounded to floats, a ten-millionth off length 1. On rails the game turns the rates into space
+    /// and back by it at every step, which tilts them by that much each time and always the same way: a wobble of centimetres builds up.
+    /// </summary>
+    private static void MakeUnit(VehicleUpdateState drum)
+    {
+        ref KinematicStates state = ref drum.Kinematic;
+        double off = state.Body2Phys.LengthSquared() - 1.0;
+        if (Math.Abs(off) < 1e-14) return;
+        state.Body2Phys = state.Body2Phys.NormalizedOrZero();
+        Hits.Count(ref Hits.AttitudeMended);
     }
 
     private static void Carry(ParkEntry entry, PhysicsBubble bubble, BubblePark park, VehicleUpdateState drum)

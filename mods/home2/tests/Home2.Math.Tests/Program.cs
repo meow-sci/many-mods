@@ -43,7 +43,7 @@ internal static class Program
         ("the safe altitude keeps a wall rider's orbit out of the air", SafeAltitude),
         .. ToyChecks.All,
         .. SledChecks.All, .. SledPlanChecks.All, .. ElevatorChecks.All, .. DiscoChecks.All, .. DayChecks.All, .. TurnChecks.All,
-        .. BalanceChecks.All,
+        .. BalanceChecks.All, .. AxisChecks.All,
         .. CameraChecks.All,
         .. SpotlightChecks.All, .. FloorLightChecks.All,
         ("a spin change comes at once or evenly over its time, and ends on the target", SpinPlans),

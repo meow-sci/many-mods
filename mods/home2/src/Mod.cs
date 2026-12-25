@@ -54,6 +54,7 @@ public sealed class Mod
             ParkPatches.Apply(_harmony);
             CabinBodies.Apply(_harmony);
             WakePatch.Apply(_harmony);
+            AttitudeControl.Apply(_harmony);
             CameraPatch.Apply(_harmony);
             PathLines.Apply(_harmony);
             BallStrength.Apply(_harmony);
@@ -93,12 +94,14 @@ public sealed class Mod
         DrumIndex.Clear();
         ParkRegistry.ClearViews();
         SpinControl.Clear();
+        AttitudeControl.Clear();
         BalanceControl.Reset();
         Fittings.Reset();
         ElevatorControl.Reset();
         Daylight.Reset();
         SledControl.Reset();
         Trace.Clear();
+        SwayMeter.Clear();
         PopUps.Clear();
         Spotlights.Clear();
         DiscoShow.Reset();

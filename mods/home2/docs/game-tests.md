@@ -27,6 +27,8 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.launch` | A turning drum into orbit; takes control of it |
 | `home2.places`, `home2.spawn` | What can be put where, and putting it there |
 | `home2.spin` | A new spin, at once or over some seconds |
+| `home2.attitude` | What the drum's axis follows and how far is left; sets it: free, normal, antinormal, hold |
+| `home2.sway` | Records for some seconds how far the middles of both ends go beside the mean axis, and returns it |
 | `home2.approach`, `home2.undock` | For tests: a ship in front of one of the hub's ports, closing in, not turning; and letting it go |
 | `home2.sled` | A new sled at a place of an end, or one sent to another place, where it joins the drum; `home2.state` lists end A's and then end B's by number, with what stopped one |
 | `home2.inside`, `home2.bodies` | One body, or all, in the drum's frame: phase, slip, height, g, distance moved since a mark |
@@ -77,7 +79,9 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `window-docks` | The Docks, Elevators and Lights tabs pressed with a pointer | 200 s |
 | `sled` | A ship docks to a [sled](physics.md#sleds), rides out along a spoke and back and leaves; the empty sled goes to the far place; nothing parked wakes | 270 s |
 | `sled-save` | A sled with a ship saved and loaded, joined and on its way | 200 s |
-| `docked-thrusters` | A docked ship pushing the drum and holding attitude | 55 s |
+| `docked-thrusters` | A docked ship pushing the drum; its attitude hold fires nothing and leaves drum and warp alone | 65 s |
+| `attitude` | [Pointing the axis](physics.md#pointing-the-axis) from the window: normal, turned over at warp with a parked probe, held against the stars, saved and loaded, let go; a loose probe meanwhile | 225 s |
+| `wobble` | [Wobble](physics.md#wobble) of the ends with a ship at a hub, and with 4,000 t coming on and going | 280 s |
 | `docked-roll` | A docked ship's thrusters [change the spin](physics.md#thrusters-and-the-drums-inertia) by torque times time over inertia, both ways | 40 s |
 | `balance` | [Counterweights](physics.md#counterweights): a load balanced with things parked and loose, too much load, weights at rest | 155 s |
 | `balance-dock` | The weights take in a ship that docks and leaves. In a fresh game, so that the drum does not wobble | 25 s |
@@ -115,6 +119,8 @@ The shot list `camera` has four views without and with the floor under the camer
   `hub-lamps`, `disco`, `window-docks`, `lights`, `spawn-places`, `spotlight`, `walk`, `many-parked`, `balls` and `sled`. The others were not run again.
 * Then end B became the same as end A. These ran and passed, up to four games side by side: `docks`, `docks-b`, `elevator`, `elevator-b`, `dock-test-ship`, `window-docks`, `window`, `sled`, `spawn-places` and the pictures `ends-pictures`,
   all with the finished model; `sled-save`, `dock-far`, `fly-in` and `dock-pictures` with other meshes in place of the cabins and names. The others were not run again.
+* Then the axis could be pointed and the weights took the wobble out. These ran and passed, up to four games side by side: `attitude`, `wobble`, `docked-thrusters`, `docked-roll`, `balance`, `balance-dock`, `sled`, `window`,
+  `dock-outside`, `dock-test-ship`, `save-load` and `spotlight`. `wobble` and `docked-roll` want a fresh game: they put their ship at the first drum's hub. The others were not run again.
 
 ## The 700 m drum with counterweights
 
