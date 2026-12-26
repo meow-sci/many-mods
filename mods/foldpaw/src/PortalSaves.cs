@@ -83,7 +83,7 @@ internal static class PortalSaves
                     if (id > 0 && id < ChannelColors.Palette.Length) Mod.Selections[owner] = id;
             if (save.ChannelSizes != null)
                 foreach (var (id, scale) in save.ChannelSizes)
-                    if ((uint)id < ChannelColors.Palette.Length) Mod.Resize(id, scale);
+                    if ((uint)id < ChannelColors.Palette.Length) Mod.SetDefaultSize(id, scale);
             foreach (var item in pairs)
             {
                 if (item == null || string.IsNullOrWhiteSpace(item.Owner)) continue;
@@ -111,7 +111,7 @@ internal static class PortalSaves
                 if (save.Version < 3)
                 {
                     Mod.Selections[item.Owner] = id;
-                    if (save.Sizes?.TryGetValue(item.Owner, out var scale) == true) Mod.Resize(id, scale);
+                    if (save.Sizes?.TryGetValue(item.Owner, out var scale) == true) Mod.SetDefaultSize(id, scale);
                 }
                 if (save.Version < 4)
                 {

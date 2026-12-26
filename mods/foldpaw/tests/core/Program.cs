@@ -118,6 +118,13 @@ for (int i = 0; i < 1000; i++)
         "translation follows rotating host");
     var face = Gate.OnFace(origin, tilted.Normal, a.Up, a.Normal)!.Value;
     Near(face.Normal, tilted.Normal, "parallel to picked surface");
+    var perpendicular = face.Resize(2.5f).StandAtHit(a.Normal);
+    Near(perpendicular.Bottom, face.Center, "stand on hit point");
+    Near(perpendicular.Up, face.Normal, "perpendicular up axis");
+    Near(perpendicular.Resize(.5f).Bottom, face.Center, "resize about hit point");
+    Check(Math.Abs(double3.Dot(perpendicular.Normal, face.Normal)) < 1e-8 &&
+        double3.Dot(perpendicular.Normal, a.Normal) >= -1e-8, "perpendicular faces shooter");
+    Near(face.StandAtHit(face.Normal).Normal, -face.Up, "head-on perpendicular fallback");
     Check(Math.Abs(double3.Dot(face.Normal, face.Up)) < 1e-9, "orthogonal frame");
     double nearest = double.PositiveInfinity;
     foreach (int signX in new[] { -1, 1 })

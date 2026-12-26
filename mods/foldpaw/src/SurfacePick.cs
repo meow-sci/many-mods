@@ -18,7 +18,7 @@ internal static class SurfacePick
     private const VkDescriptorType Image = VkDescriptorType.CombinedImageSampler;
     private const VkDescriptorType Storage = VkDescriptorType.StorageBuffer;
     private struct Push { public float4x4 InverseVP; public float2 Uv; }
-    private readonly record struct Request(float2 Uv, double3 Shooter, double3 Up, int ShotId);
+    private readonly record struct Request(float2 Uv, double3 Shooter, double3 Up, int ShotId, bool Perpendicular, float Scale);
     private readonly record struct Sample(Request Request, double3 Eye, double3 Origin, doubleQuat Cce2Ccf, double3 Direction,
         Celestial Body, Mount.Hit? Target);
     private readonly record struct Result(Sample Sample, double3 Offset, double3 Normal, Mount? Mount);
@@ -64,14 +64,15 @@ internal static class SurfacePick
         shotId = result?.Sample.Request.ShotId ?? 0;
         shot = shotId != 0 ? result?.Mount : null;
         _hover = shotId == 0 ? result : null;
-        matched = result is { } r && (r.Sample.Request.Uv - uv).LengthSquared() < .0001f;
+        matched = result is { } r && r.Sample.Request.Perpendicular == Options.Perpendicular &&
+            r.Sample.Request.Scale == Mod.SizeFor(Mod.Channel) && (r.Sample.Request.Uv - uv).LengthSquared() < .0001f;
         return result?.Mount?.Resolve()?.Gate;
     }
 
     internal static Mount? RequestPick(float2 uv, double3 shooter, double3 up, int shotId)
     {
         if (Mod.Body is not { } body) return null;
-        var request = new Request(uv, shooter, up, shotId);
+        var request = new Request(uv, shooter, up, shotId, Options.Perpendicular, Mod.SizeFor(Mod.Channel));
         if (Failure == null)
         {
             try
@@ -115,6 +116,9 @@ internal static class SurfacePick
         var request = sample.Request;
         if (Placement.Pick(request.Shooter, request.Up, sample.Eye, sample.Direction, offset, normal) is not { } gate)
             return null;
+        // The asynchronous depth correction uses the mode and size at press time.
+        gate = gate.Resize(request.Scale);
+        if (request.Perpendicular) gate = gate.StandAtHit(request.Shooter - gate.Center);
         // The visible pixel wins over a vehicle hidden behind scenery.
         return sample.Target is { } hit && hit.Matches(offset)
             ? hit.Attach(sample.Body, gate) : new Mount(sample.Body, gate);

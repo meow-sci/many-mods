@@ -57,6 +57,19 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
         return new Gate(hit + n * .05, n, tangent, clearance, Support: n * clearance);
     }
 
+    // Stand the gate on the picked point. The surface normal becomes its
+    // up axis and the front faces the shooter along the surface.
+    internal Gate StandAtHit(double3 towardShooter)
+    {
+        var front = towardShooter - Normal * double3.Dot(towardShooter, Normal);
+        front = front.LengthSquared() > 1e-8 ? double3.NormalizeOrZero(front) : -Up;
+        return this with
+        {
+            Center = Center + Normal * (HalfHeight * Scale),
+            Normal = front, Up = Normal, StandOff = 0, Hinged = true
+        };
+    }
+
     internal static float Snap(float degrees)
     {
         degrees = Math.Clamp(degrees, -180, 180);

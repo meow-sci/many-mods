@@ -10,6 +10,7 @@ Use the standard high profile at 1280 × 720. The pointer checks depend on that 
 
 ```sh
 harness/ksa-agent --mod foldpaw launch --profile high --build
+harness/ksa-agent --mod foldpaw run hud
 harness/ksa-agent --mod foldpaw run controls
 harness/ksa-agent --mod foldpaw run adjust
 harness/ksa-agent --mod foldpaw run position
@@ -36,7 +37,8 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 
 | Scenario | Evidence |
 |---|---|
-| adjust | Verify placement with the button held, a horizontal surface normal, a 90° drag with horizontal drift, G and disabled switching with a single gate, both rotation snaps, 50% and 500%, no second shot and retirement. Inspect the ring and gauge. |
+| hud | Start with default settings. Test V, the surface button, perpendicular placement at 110%, mode changes, header drag, both scale limits, right-click reset and Restore defaults. |
+| adjust | Verify placement with the button held, a horizontal surface normal, a 90° drag with horizontal drift, G, consecutive edits without reopening the ring and disabled switching with a single gate, both rotation snaps, 50% and 500%, no second shot and retirement. Inspect the ring and gauge. |
 | position | Stand one gate upright, place its partner and switch back using the ring. Check the negative limit, both local slides, remembered selection, altitude, unchanged partner distance and firing order. |
 | options | Select Mods > Foldpaw in a Foldpaw-only instance. Set 1,000 ms and 0%, inspect split lines on opening and closing while paused, then restore 250 ms and 50%. |
 | fall | Let gravity take an EVA kitten through a flat pointer shot below it on Mars. Check one handoff and unchanged relative speed. |
@@ -49,16 +51,16 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 | traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. |
 | range | Real pointer shots inside 1.2 m and beyond 2 km. |
 | retune | Select an empty channel with a live pair elsewhere. Press G, then switch between single and paired channels. Check that the edit and resize stay on the selected channel, including with the cursor over the HUD. |
-| channels | Run last in a separate fresh 1280 × 720 high-profile scene. Use the dropdown for all four channels. Verify each channel color, both matching rims, every shot, all four links, four leased cameras, material loading and a crossing through the back-facing channel 3 entrance from its playable side. |
-| size | Click the actual HUD controls for 90%, 100% and 110%. Check stow and automatic reset. |
+| channels | Run last in a separate fresh 1280 × 720 high-profile scene. Use the tabs for all four channels. Verify each channel color, both matching rims, every shot, all four links, four leased cameras, material loading and a crossing through the back-facing channel 3 entrance from its playable side. |
+| size | Click the actual HUD controls for 90%, 100% and 110%. Verify that only Apply resizes the live pair and that defaults survive stowing. |
 | swap | Right-click to start with a dashed rim, fire it, then swap again. |
 | clip | Inspect the cut from behind both gates around handoff. |
 | planets | Place on Earth and Mars and check both directions. |
 | drum | Optional Home2 fixture. Load Home2 alongside Foldpaw and run drum on a fresh scene. Drag the two floor shots upright. Check host identity, walking, slip and ground contact. |
-| owners | Stowed crossing under rocket control, shared default channel, dropdown selection of 3, four feeds, save round trip, a link built by two kittens and clearing only the owned half. |
+| owners | Stowed crossing under rocket control, shared default channel, selection of tab 3, four feeds, save round trip, a link built by two kittens and clearing only the owned half. |
 | mesh | Real rocket hull and boulder picks, alignment with the hull slope (normal dotted with radial up near 0.08, independent of the suit’s lean), stowed crossing into the hull and speed preservation. |
 
-The channels test deliberately leaves all eight gates active for inspection. Use `harness/ksa-agent --mod foldpaw run channels` on its own instance. Stop it before launching another. Both scenarios use measured menu coordinates. Inspect the gaps between the glowing tips in mist and the four channel swatches in menu. Compare yellow-projector and red-projector for the emitter colors.
+The channels test deliberately leaves all eight gates active for inspection. Use `harness/ksa-agent --mod foldpaw run channels` on its own instance. Stop it before launching another. Both scenarios use measured tab coordinates. Inspect the gaps between the glowing tips in mist and the four channel swatches in menu. Compare yellow-projector and red-projector for the emitter colors.
 
 # Optional MoonBuggy test
 
@@ -78,7 +80,9 @@ Foldpaw 0.4.0 passed all 22 scenarios across serial high-profile runs on KSA 612
 
 Foldpaw 0.3.0 passed all 17 scenarios on KSA 6121 with the high profile. The channel test exercised all 20 gates, four live views and a channel 9 traversal at 14.922 m/s. The Home2 test measured a gate-relative speed change under 0.000001 m/s. The MoonBuggy crossed at 2.808 m/s. The planets test verified a Mars to Earth round trip.
 
-On 2026-12-25 the single-color channels passed the twenty-gate channels scenario, mist, owners and retune on KSA 6121. The retune check resized only the dashed gate on the selected channel, leaving the solid gate and the second channel at 100%. The stock life-support panel can be under the first dropdown row. Keep the pointer there when testing G.
+On 2026-12-26 the HUD scenario passed all 128 steps on KSA 6121 at 1028 × 720 in the high profile. The smaller framebuffer also exposed how the right edge clamps the drag grip, so the test destination stays inside the available width.
+
+On 2026-12-25 the single-color channels passed the twenty-gate channels scenario, mist, owners and retune on KSA 6121. The retune check resized only the dashed gate on the selected channel, leaving the solid gate and the second channel at 100%. The current retune check keeps the pointer on a channel tab when testing G.
 
 On 2026-12-25 the six-wedge menu passed position, adjust, controls, options, fall and swap on KSA 6121. Switching preserved the next shot and both local slides left the partner in place.
 
@@ -92,6 +96,6 @@ On 2026-12-25 all 20 original scenarios passed during the placement work on Wind
 - `foldpaw.fire east=2 north=0` places an upright test fixture at a terrain point in local metres using the normal firing logic. The controls scenario also exercises ray picking.
 - `foldpaw.launch pink=true speed=5 up=1.1` injects a single CCF velocity in m/s toward a placed gate. It never calls the crossing detector.
 - `foldpaw.options` toggles the same window as the Mods menu.
-- `foldpaw.state` reports equip and gate flags, charge, distances, speed, gate-relative handoff speeds, channel color, next and selected rim, HUD coordinates, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports active channel counts, both gate owners, mesh stand-off, alignment, selected end, partner availability, current tool and value, wedge and settings coordinates, reveal fraction and pick errors.
+- `foldpaw.state` reports equip and gate flags, charge, distances, speed, gate-relative handoff speeds, channel color, next and selected rim, HUD grip, tab and control coordinates, scale, placement mode, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports active channel counts, both gate owners, mesh stand-off, alignment, selected end, partner availability, current tool and value, wedge and settings coordinates, reveal fraction and pick errors.
 
 Managed checks cover transforms, local slides on rotated mounts, aperture misses, reverse entry, overshoot, arm reach and alignment. They cannot verify skinning, terrain interaction or visual clipping. Check extreme camera angles, other mods competing for camera slots and unusual suit cosmetics manually.

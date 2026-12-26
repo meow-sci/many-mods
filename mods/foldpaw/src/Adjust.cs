@@ -172,7 +172,14 @@ internal static class Adjust
         if (keyboard && (Open || _drag != null) && ImGui.IsKeyPressed(ImGuiKey.Escape, false))
         {
             if (_drag is { Mount: { } target } drag) target.Local = drag.Start;
-            Reset();
+            if (Open) _drag = null;
+            else Reset();
+            return true;
+        }
+        if (keyboard && Open && ImGui.IsKeyPressed(ImGuiKey.G, false))
+        {
+            _drag = null;
+            _target = null;
             return true;
         }
         if (_drag is { } d)
@@ -206,8 +213,7 @@ internal static class Adjust
         }
         if (keyboard && ImGui.IsKeyPressed(ImGuiKey.G, false))
         {
-            if (Open) _target = null;
-            else if (Program.DrawUI && ImGui.IsMousePosValid())
+            if (Program.DrawUI && ImGui.IsMousePosValid())
             {
                 _target = Select(local);
                 _hintUntil = _target == null ? ImGui.GetTime() + 1.6 : 0;
@@ -232,9 +238,7 @@ internal static class Adjust
                 _preferred = _target;
                 _drag = new(_hover, mouse, _target == Mod.Current?.Pink, _target);
             }
-            _target = null;
         }
-        else if (ImGui.IsMouseClicked(ImGuiMouseButton.Right)) _target = null;
         return true;
     }
 
@@ -242,8 +246,9 @@ internal static class Adjust
     {
         if (ImGui.GetTime() < _hintUntil)
             ImGui.SetTooltip($"No live gates on channel {Mod.Channel} ({Lamp.For(Mod.Channel).Name}).");
-        if (_target != null)
+        if (_target != null && _drag == null)
         {
+            _center = AdjustHud.ClampCenter(_center);
             var origin = ImGui.GetMainViewport().Pos;
             Pivot = AdjustHud.Button(_center, Tool.Pivot) - origin;
             Tilt = AdjustHud.Button(_center, Tool.Tilt) - origin;

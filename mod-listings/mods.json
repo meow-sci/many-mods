@@ -79,9 +79,9 @@
         "Press **P** on EVA, then click two visible surfaces, including terrain, rocks and vehicle hulls. Choose a color from four channels on the HUD. Each pair has one solid rim and one dashed rim. Guns on the same channel share their gates.",
         "",
         "- Walk, jump or drive into the front of either gate and carry your momentum through the other. A wide rover transfers when its center crosses.",
-        "- Place a trapezoidal gate flat on the surface or drag up to stand it upright. Press **G** on the selected channel to switch ends, move a gate along its own axes, pivot, tilt or resize it from 50% to 500%.",
+        "- Use **V** or the HUD to start parallel or perpendicular to a surface. Hold and drag to pivot. Toggle **G** to switch ends, slide, pivot, tilt and resize in one editing session.",
         "- Set the reveal time and menu transparency in **Mods > Foldpaw**. Right-click to choose a solid or dashed rim for the next shot. Gates can follow moving hulls or link two planets.",
-        "- Start on channel 0 in hot pink. The dropdown shows which ends are live. Stow with **P** or change channels and the gates stay open.",
+        "- Move or resize the HUD and select a live channel with one click. Set the default size from 50% to 500% and use Apply to resize existing gates. **P** stows the projector and leaves gates open.",
         "- Fire again to move the indicated end. Press **O** to clear your own gates on the selected channel."
       ],
       "tags": [

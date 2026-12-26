@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-26
+
+Documented the movable HUD, per-channel defaults, surface orientation, persistent radial editing and new HUD scenario.
+
 ## 2026-12-25
 
 Foldpaw 0.4.0 enlarges the default trapezoid by 25% on both axes and narrows the mist and sparks by 20%. Each dash has a rounded glow and more space around it. Four channels share the camera slots in pink, cyan, yellow and bright red order. Older saves retain inactive pairs and the sill height of standing gates.

@@ -50,12 +50,17 @@ public sealed class Mod(IModMenuService menu)
         SurfacePick.Reset();
     }
 
-    internal static void Resize(int id, float scale)
+    internal static void SetDefaultSize(int id, float scale)
     {
         scale = float.IsFinite(scale) ? Math.Clamp(scale, .5f, 5f) : 1;
         if (scale == 1) Sizes.Remove(id);
         else Sizes[id] = scale;
-        if (Pairs.GetValueOrDefault(id) is not { } pair) return;
+    }
+
+    internal static void ApplySize()
+    {
+        if (Current is not { } pair) return;
+        float scale = SizeFor(Channel);
         if (pair.Pink is { } a) a.Local = a.Local.Resize(scale);
         if (pair.Yellow is { } b) b.Local = b.Local.Resize(scale);
     }
@@ -113,12 +118,6 @@ public sealed class Mod(IModMenuService menu)
         if (Owner == kitten) return;
         Stow();
         Owner = kitten;
-        // Reset the HUD preset. Explicit per-gate edits survive re-equipping.
-        if (Sizes.Remove(Channel, out var preset) && Current is { } pair)
-        {
-            if (pair.Pink is { } a && a.Scale == preset) a.Local = a.Local.Resize(1);
-            if (pair.Yellow is { } b && b.Scale == preset) b.Local = b.Local.Resize(1);
-        }
         Crossings = LastEntry = 0;
         LastTraveller = null;
         LastEntrySpeed = LastExitSpeed = 0;
@@ -181,7 +180,7 @@ public sealed class Mod(IModMenuService menu)
         return other == null || other.Value.Body != body || Placement.Separated(gate, other.Value.Gate);
     }
 
-    internal static bool Fire(Gate gate) => Body is { } body && Fire(new Mount(body, gate));
+    internal static bool Fire(Gate gate) => Body is { } body && Fire(new Mount(body, gate.Resize(SizeFor(Channel))));
 
     internal static bool Fire(Mount mount)
     {
@@ -190,7 +189,6 @@ public sealed class Mod(IModMenuService menu)
         var gate = placed.Gate;
         var pair = Current ?? (Pairs[Channel] = new(Channel) { NextPink = !_startYellow });
         Retire(pair, pair.NextPink);
-        mount.Local = mount.Local.Resize(SizeFor(Channel));
         mount.Animate(closing: false);
         pair.LastShot = mount;
         if (pair.NextPink) { pair.Pink = mount; pair.PinkOwner = Owner.Id; }
