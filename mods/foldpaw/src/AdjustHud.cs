@@ -8,7 +8,12 @@ internal enum Tool { None, Translate, Rotate, Switch, Scale, Pivot }
 internal static class AdjustHud
 {
     private const int Count = (int)Tool.Scale;
-    private const float Inner = 46, Outer = 142, HalfArc = MathF.PI / Count - .025f;
+    private const float Inner = 46, Outer = 142, HalfGap = 3.5f;
+
+    // Offset both edges from the shared divider by a fixed perpendicular
+    // distance. The inner arc therefore needs a larger angular inset.
+    private static float HalfArc(float radius) => MathF.PI / Count - MathF.Asin(HalfGap / radius);
+    private static readonly float InnerArc = HalfArc(Inner), OuterArc = HalfArc(Outer);
     private static readonly ImColor8 Shadow = new(0, 0, 0, 210);
     private static readonly ImColor8 Rim = new(235, 242, 255, 155);
 
@@ -44,14 +49,14 @@ internal static class AdjustHud
 
     internal static Tool Hit(float2 center, float2 mouse)
     {
-        var d = mouse - center;
-        float radius = MathF.Sqrt(d.X * d.X + d.Y * d.Y);
-        float s = Scale();
-        if (radius < Inner * s || radius > Outer * s) return Tool.None;
+        var d = (mouse - center) / Scale();
+        float radius = d.Length();
+        if (radius < Inner || radius > Outer) return Tool.None;
+        float threshold = radius * MathF.Cos(HalfArc(radius));
         for (var tool = Tool.Translate; (int)tool <= Count; tool++)
         {
             var axis = Unit(Angle(tool));
-            if (d.X * axis.X + d.Y * axis.Y >= radius * MathF.Cos(HalfArc)) return tool;
+            if (d.X * axis.X + d.Y * axis.Y >= threshold) return tool;
         }
         return Tool.None;
     }
@@ -110,14 +115,14 @@ internal static class AdjustHud
             // One clockwise concave outline keeps antialiasing off the interior of the sector.
             for (int i = 0; i <= steps; i++)
             {
-                var ray = Unit(Angle(tool) + HalfArc * (2f * i / steps - 1));
-                points[i] = center + ray * (Outer * s);
-                points[points.Length - 1 - i] = center + ray * (Inner * s);
+                float t = 2f * i / steps - 1;
+                points[i] = center + Unit(Angle(tool) + OuterArc * t) * (Outer * s);
+                points[points.Length - 1 - i] = center + Unit(Angle(tool) + InnerArc * t) * (Inner * s);
             }
             draw.AddConcavePolyFilled(points, fill);
             if (hot) draw.AddConcavePolyFilled(points, color.Tint(65));
-            draw.AddPolyline(points, Shadow, ImDrawFlags.Closed, (hot ? 5 : 3) * s);
-            draw.AddPolyline(points, hot ? color.Label : Rim, ImDrawFlags.Closed, (hot ? 2.8f : 1) * s);
+            draw.AddPolyline(points, Shadow, ImDrawFlags.Closed, 3 * s);
+            draw.AddPolyline(points, hot ? color.Label : Rim, ImDrawFlags.Closed, 1.4f * s);
             if (hot) draw.AddPolyline(points[11..26], ImColor8.White, ImDrawFlags.None, 3 * s);
             var at = Button(center, tool);
             var icon = at - new float2(0, 11 * s);
