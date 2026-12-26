@@ -10,6 +10,7 @@ Use the standard high profile at 1280 × 720. The pointer checks depend on that 
 
 ```sh
 harness/ksa-agent --mod stargato launch --profile high --build
+harness/ksa-agent --mod stargato run projector
 harness/ksa-agent --mod stargato run hud
 harness/ksa-agent --mod stargato run controls
 harness/ksa-agent --mod stargato run adjust
@@ -37,6 +38,7 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 
 | Scenario | Evidence |
 |---|---|
+| projector | On Mars, inspect the two portal badges, grip alignment, three rings and illuminated muzzle in the held views. Check the four channel changes through the HUD, a valid hand pose and no projector errors. Captures use twice the framebuffer resolution. |
 | hud | Start with default settings. Check row alignment, select each channel without firing, then test V, the surface button, perpendicular placement at 110%, mode changes, the top-left grip, both scale limits, right-click reset and Restore defaults. |
 | adjust | Check the placement hinge, clicks in and just beside the gap at both ends of the Translate/Rotate divider, disabled single-gate switch, hover and drag on all three enlarged rotation rings, quarter turns, XYZ angle readouts, undo, uniform XYZ values at both scale limits, repeated edits, G during a tool and removal. Use an oblique view so KSA shows all three rings. |
 | position | Place a pair and switch to the standing gate. Check hover and drag on each enlarged translation arrow. Undo depth, check cumulative X and Y offsets with Z back at zero, altitude, ring return, partner distance and firing order. |

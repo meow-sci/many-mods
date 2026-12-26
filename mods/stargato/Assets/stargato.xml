@@ -4,9 +4,18 @@
   <GltfFile Id="OutOfOptions_Stargato_Projector">
     <Source Ref="OutOfOptions_Stargato_Source" />
     <Materials>
-      <Material Index="0" AssetId="OutOfOptions_Stargato_Pink" />
+      <Material Index="0" AssetId="OutOfOptions_Stargato_Housing" />
+      <Material Index="1" AssetId="OutOfOptions_Stargato_Pink" />
     </Materials>
   </GltfFile>
+  <Texture Id="OutOfOptions_Stargato_HousingDiffuse" Path="Assets/Projector_Diffuse.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_HousingNormal" Path="Assets/Projector_Normal.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_HousingORM" Path="Assets/Projector_ORM.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_Housing">
+    <Diffuse Ref="OutOfOptions_Stargato_HousingDiffuse" />
+    <Normal Ref="OutOfOptions_Stargato_HousingNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_HousingORM" />
+  </PbrMaterial>
   <Texture Id="OutOfOptions_Stargato_ORM" Path="Assets/ORM.png" Category="Default" />
   <Texture Id="OutOfOptions_Stargato_PinkDiffuse" Path="Assets/Pink.png" Category="Default" />
   <Texture Id="OutOfOptions_Stargato_PinkEmission" Path="Assets/PinkEmission.png" Category="Default" />

@@ -2,4 +2,6 @@
 
 ## 2026-12-26
 
+Preserved both Blender rayguns, documented the approved model bake and split charge material, and added the projector screenshot scenario.
+
 Added Stargato documentation for the projector, shared channels, placement, traversal, live views, HUD, native gizmos and console options. The save format and the harness identify portal ends by solid and dashed rims. Documented the Stargato test scenarios and known limitations.

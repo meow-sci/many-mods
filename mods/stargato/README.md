@@ -1,6 +1,6 @@
 # Stargato
 
-A paired-gate projector for Kitten Space Agency. It fits in an EVA kitten's right paw. The luminous coils show the next shot.
+A paired-gate projector for Kitten Space Agency. It fits in an EVA kitten's right paw. The weathered steel and green enamel raygun carries a pair of trapezoids on its sides. Its glowing tip shows the channel color and the rings show the next shot.
 
 ![A Stargato projector with a solid and a dashed gate on Mars](docs/media/screen1.webp)
 

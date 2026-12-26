@@ -34,7 +34,8 @@ internal static class Projector
                     .GetOrLoad(new AssetName("OutOfOptions_Stargato_" + lamp.Name + (solid ? "" : "Dashed"))).Handle;
                 _handles.Add((lamp.Name, solid), id);
             }
-            Array.Fill(MaterialIndices, id);
+            // The shared housing keeps its baked finish. Only the second GLB mesh lights up.
+            MaterialIndices[1] = id;
         }
     }
 

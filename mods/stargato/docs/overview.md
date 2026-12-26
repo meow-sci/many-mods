@@ -15,7 +15,21 @@ python mods/stargato/tools/projector.py --check
 python tools/release/validate-stage.py artifacts/stage/stargato --mod-id stargato --project mods/stargato/Stargato.csproj
 ```
 
-The standard-library Python generator authors the induction coils, housing, grip and 17 surface maps and the matching C# and XML palette definitions. The entry assembly includes the bridge attribute. It loads independently of the harness and Purr2D2.
+The entry assembly includes the bridge attribute. It loads independently of the harness and Purr2D2.
+
+## Raygun assets
+
+The [first concept](../art/Stargato-01.blend) and [approved portal-badge model](../art/Stargato-02.blend) include their packed wear texture. Only the second feeds the game. Run the following from the repository root after editing the model in Blender 5.3.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python mods/stargato/tools/bake_projector.py
+python mods/stargato/tools/projector.py
+python mods/stargato/tools/projector.py --check
+```
+
+The bake operates on a temporary copy in memory. It evaluates the modifiers, joins the pieces, removes collapsed bevel corners, unwraps the mesh and bakes 512 px diffuse, normal and packed occlusion/roughness/metallic maps. The Blender emitter origin becomes the in-game muzzle with +Y forward and +Z up mapped to avatar +Z forward and +Y up. Keep the grip 235 mm behind and 94 mm below that origin.
+
+GLB mesh 0 is the fixed housing. Mesh 1 contains the plasma and crystal materials (authoring slots prefixed 08 and 09). Its first half of the charge texture controls the shaft and collars. The second half keeps the lenses lit. Only this mesh changes its material handle on a new shot. For palette-only edits change `CHANNELS` in `tools/projector.py` and run the two Python commands. CI checks the source and baked assets against `art/bake.sha256` and regenerates the charge maps in memory. No Blender files ship in the ZIP.
 
 # Projection
 
