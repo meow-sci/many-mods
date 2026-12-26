@@ -110,11 +110,18 @@ public sealed class Mod(IModMenuService menu)
         }
     }
 
+    private static KittenEva? EligibleKitten => !Program.EditorFlag &&
+        Program.ControlledVehicle is KittenEva { IsDisposed: false, IsControllable: true, Parent: Celestial } kitten
+            ? kitten : null;
+
+    internal static bool CanEquip => EligibleKitten != null && Program.MainViewport.Mode != CameraMode.Map && !Program.IsModalOpen();
+    internal static bool Enabled => Owner != null;
+    internal static void ToggleEquip() => Equip(!Enabled);
+
     internal static void Equip(bool enabled)
     {
         if (!enabled) { Stow(); return; }
-        if (Program.EditorFlag || Program.ControlledVehicle is not KittenEva { IsDisposed: false, IsControllable: true, Parent: Celestial } kitten)
-            return;
+        if (EligibleKitten is not { } kitten) return;
         if (Owner == kitten) return;
         Stow();
         Owner = kitten;

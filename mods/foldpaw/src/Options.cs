@@ -16,7 +16,7 @@ internal static class Options
     internal static float HudX = .012f, HudY = .48f, HudScale = 1;
     internal static bool Perpendicular { get; private set; }
     internal static bool Open => _open;
-    internal static float2 TimeSlider, AlphaSlider, Defaults;
+    internal static float2 EnableSwitch, TimeSlider, AlphaSlider, Defaults;
 
     internal static void Toggle() => _open = !_open;
 
@@ -59,46 +59,91 @@ internal static class Options
     internal static void Draw()
     {
         if (!_open) return;
+        var viewport = ImGui.GetMainViewport();
         float em = ImGui.GetFontSize();
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(em));
-        bool shown = ImGui.Begin("Foldpaw"u8, ref _open, ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoDocking);
-        ImGui.PopStyleVar();
+        var room = viewport.WorkSize;
+        ImGui.SetNextWindowPos(viewport.WorkPos + room * new float2(.6f, .5f),
+            ImGuiCond.FirstUseEver, new float2(.5f));
+        ImGui.SetNextWindowSizeConstraints(new float2(Math.Min(24 * em, room.X), Math.Min(12 * em, room.Y)), room);
+        if (!ConsoleStyle.BeginWindow("foldpaw-settings", "FOLDPAW", "MSC-FPW", ref _open,
+                new float2(26 * em, 22 * em), ImGuiWindowFlags.NoScrollbar |
+                ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoDocking)) return;
         try
         {
-            if (!shown) return;
-            ImGui.SeparatorText("Portals"u8);
-            ImGui.Text("Opening and closing time"u8);
-            ImGui.SetNextItemWidth(22 * em);
-            _dirty |= ImGui.SliderInt("##duration"u8, ref Duration, 100, 1000, "%d ms"u8, ImGuiSliderFlags.AlwaysClamp);
-            TimeSlider = Center() + new float2(11 * em - 5, 0);
-            ImGui.Text("Radial menu transparency"u8);
-            ImGui.SetNextItemWidth(22 * em);
-            _dirty |= ImGui.SliderInt("##alpha"u8, ref Transparency, 0, 100, "%d%%"u8, ImGuiSliderFlags.AlwaysClamp);
-            AlphaSlider = Center() - new float2(11 * em - 5, 0);
-            ImGui.Spacing();
-            ImGui.SeparatorText("EVA controls"u8);
-            ImGui.Text("P    Equip or stow     O    Clear your gates"u8);
-            ImGui.Text("Left-click to place. Drag to pivot."u8);
-            ImGui.Text("Right-click for a solid or dashed rim."u8);
-            ImGui.Text("V    Parallel / perpendicular to surface"u8);
-            ImGui.Text("G    Open / close editor    Esc    Undo drag"u8);
-            ImGui.Text("Move X / Y along the gate’s own axes."u8);
-            ImGui.TextDisabled("Drag vertically. Angles snap every 90°."u8);
-            ImGui.Spacing();
-            if (ImGui.Button("Restore defaults"u8))
+            bool available = Mod.Enabled || Mod.CanEquip;
+            ConsoleStyle.BeginBody("foldpaw-body");
+            ConsoleStyle.PushWidgetStyle();
+            try { DrawBody(available); }
+            finally
             {
-                (Duration, Transparency) = (250, 50);
-                var defaults = new Settings();
-                (HudX, HudY, HudScale) = (defaults.HudX, defaults.HudY, defaults.HudScale);
-                Perpendicular = false;
-                _dirty = true;
+                ConsoleStyle.PopWidgetStyle();
+                ConsoleStyle.EndBody();
             }
-            Defaults = Center();
-            if (_dirty && !ImGui.IsAnyItemActive()) Save();
-            if (_error != null) ImGui.Text($"Could not save settings: {_error}");
-        }
-        finally { ImGui.End(); }
 
-        static float2 Center() => (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - ImGui.GetMainViewport().Pos;
+            ConsoleStyle.BeginFooter();
+            try
+            {
+                if (_error != null) ConsoleStyle.FooterWarning("Could not save settings");
+                else if (!available) ConsoleStyle.FooterStatus("Requires EVA in flight view", pending: false);
+                ConsoleStyle.FooterRightAlign(ConsoleWidgets.ButtonWidth("Restore defaults"));
+                if (ConsoleWidgets.Button("Restore defaults"))
+                {
+                    var defaults = new Settings();
+                    (Duration, Transparency) = (defaults.Duration, defaults.Transparency);
+                    (HudX, HudY, HudScale) = (defaults.HudX, defaults.HudY, defaults.HudScale);
+                    Perpendicular = defaults.Perpendicular;
+                    _dirty = true;
+                }
+                Defaults = Center();
+            }
+            finally { ConsoleStyle.EndFooter(); }
+            if (_dirty && !ImGui.IsAnyItemActive()) Save();
+        }
+        finally { ConsoleStyle.EndWindow(); }
     }
+
+    private static void DrawBody(bool available)
+    {
+        // Sample the actual hand binding. P, stowing and changing vehicles all
+        // update this switch without storing an independent settings flag.
+        bool enabled = Mod.Enabled;
+        ConsoleStyle.PushDisabled(!available);
+        try
+        {
+            ConsoleWidgets.BeginRow("Enabled  [P]");
+            if (ConsoleWidgets.Checkbox("foldpaw-enabled", ref enabled, pending: false)) Mod.ToggleEquip();
+            EnableSwitch = Center();
+            ConsoleWidgets.EndRow();
+        }
+        finally { ConsoleStyle.PopDisabled(); }
+
+        Section("Portals");
+        ConsoleWidgets.BeginRow("Open / close time");
+        _dirty |= ConsoleWidgets.SliderInt("duration", ref Duration, 100, 1000, $"{Duration} ms", "1000 ms", pending: false);
+        TimeSlider = Center();
+        ConsoleWidgets.EndRow();
+        ConsoleWidgets.BeginRow("Menu transparency");
+        _dirty |= ConsoleWidgets.SliderInt("alpha", ref Transparency, 0, 100, $"{Transparency}%", "100%", pending: false);
+        AlphaSlider = Center();
+        ConsoleWidgets.EndRow();
+
+        Section("EVA controls");
+        ConsoleWidgets.Readout("Place / pivot", "Left click / drag");
+        ConsoleWidgets.Readout("Swap solid / dashed", "Right click");
+        ConsoleWidgets.Readout("Parallel / perpendicular", "V");
+        ConsoleWidgets.Readout("Open / close editor", "G");
+        ConsoleWidgets.Readout("Cancel gizmo drag", "Esc");
+        ConsoleWidgets.Readout("Clear your gates", "O");
+        if (_error != null) ImGui.TextWrapped(_error);
+    }
+
+    private static void Section(string title)
+    {
+        ImGui.Dummy(new float2(0, ConsoleStyle.ContentPaddingPx));
+        ConsoleWidgets.RegionHeader(title);
+        ImGui.Spacing();
+    }
+
+    private static float2 Center() =>
+        (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - ImGui.GetMainViewport().Pos;
 }

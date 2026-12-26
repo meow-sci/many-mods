@@ -144,7 +144,7 @@ internal static class Commands
             kitten.GetPhysicsStates().GetStatesCcf(out pos, out vel, out attitude);
         return JsonSerializer.Serialize(new
         {
-            equipped = Mod.Owner != null, pink = Mod.Pink != null, yellow = Mod.Yellow != null,
+            equipped = Mod.Enabled, pink = Mod.Pink != null, yellow = Mod.Yellow != null,
             body = Mod.Body?.Id, pinkHost = Mod.Current?.Pink?.VehicleId, yellowHost = Mod.Current?.Yellow?.VehicleId,
             pinkBody = Mod.Current?.Pink?.Resolve()?.Body.Id, yellowBody = Mod.Current?.Yellow?.Resolve()?.Body.Id,
             channels = Mod.Pairs.Count, channel = Mod.Channel, firstOwner = Mod.Current?.PinkOwner, secondOwner = Mod.Current?.YellowOwner,
@@ -169,6 +169,7 @@ internal static class Commands
             switchX = (int)Adjust.Switch.X, switchY = (int)Adjust.Switch.Y,
             scaleX = (int)Adjust.Scale.X, scaleY = (int)Adjust.Scale.Y,
             options = Options.Open, duration = Options.Duration, transparency = Options.Transparency,
+            enableX = (int)Options.EnableSwitch.X, enableY = (int)Options.EnableSwitch.Y,
             timeX = (int)Options.TimeSlider.X, alphaX = (int)Options.AlphaSlider.X, timeY = (int)Options.TimeSlider.Y, alphaY = (int)Options.AlphaSlider.Y,
             defaultsX = (int)Options.Defaults.X, defaultsY = (int)Options.Defaults.Y,
             closing = Mod.Closing.Count, reveal = Mod.Current?.Pink?.Reveal,

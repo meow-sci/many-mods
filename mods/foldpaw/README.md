@@ -22,7 +22,9 @@ Extract the release ZIP into your StarMap instance's Mods directory so that `fol
 - Select a channel in the left column. Its solid and dashed icons light up as each gate goes live. Click **Solid** or **Dashed** to select the next shot.
 - Set **Size** for new gates on this channel with **− / +** in ten percentage point steps, or drag the percentage up or down from **50% to 500%**. Right-click the percentage to reset it to 100%. The setting survives stowing and saving. **Apply** resizes live gates on the channel. Use the **Scale** gizmo to change just one.
 
-Use **Mods > Foldpaw** to set the opening and closing time (100–1,000 ms, default 250 ms) and ring transparency (0–100%, default 50%). Both settings persist in the game instance. While equipped, G takes the place of EVA supplies.
+In **Mods > Foldpaw**, **Enabled [P]** equips or stows the projector and shows or hides the HUD. It follows the same state as **P**. Stowing leaves existing gates active. The switch is available when controlling an EVA kitten in flight view.
+
+Use the sliders to set the opening and closing time (100–1,000 ms, default 250 ms) and ring transparency (0–100%, default 50%). Both settings persist in the game instance. While equipped, G takes the place of EVA supplies.
 
 ## Shared channels
 

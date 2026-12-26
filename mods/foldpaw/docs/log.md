@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+Moved Foldpaw settings to the KSA console window. The Enabled switch and P now share the projector toggle.
+
 Right-aligned the HUD labels and renamed Default to Size.
 
 Enlarged Translate and Rotate by 50% and widened their visible and clickable handles. Scale keeps its original size.

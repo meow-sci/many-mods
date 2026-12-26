@@ -58,7 +58,7 @@ internal static class Sight
         var completed = SurfacePick.BeginFrame(uv, out bool matched, out int shotId, out var shot);
         if (shotId != 0) Adjust.Complete(shotId, shot);
         bool keyboard = !io.WantTextInput && !io.WantCaptureKeyboard && !io.KeyCtrl && !io.KeyAlt && !io.KeySuper;
-        if (keyboard && ImGui.IsKeyPressed(ImGuiKey.P, false)) Mod.Equip(Mod.Owner == null);
+        if (keyboard && ImGui.IsKeyPressed(ImGuiKey.P, false)) Mod.ToggleEquip();
         if (keyboard && ImGui.IsKeyPressed(ImGuiKey.O, false)) Mod.Clear();
         if (Mod.Owner != kitten || Mod.Body is not { } body) return;
         if (Adjust.Input(io.MousePos, local, keyboard)) return;
