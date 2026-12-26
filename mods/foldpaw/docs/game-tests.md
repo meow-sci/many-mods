@@ -37,7 +37,7 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 
 | Scenario | Evidence |
 |---|---|
-| hud | Start with default settings. Test V, the surface button, perpendicular placement at 110%, mode changes, header drag, both scale limits, right-click reset and Restore defaults. |
+| hud | Start with default settings. Check row alignment, select each channel without firing, then test V, the surface button, perpendicular placement at 110%, mode changes, the top-left grip, both scale limits, right-click reset and Restore defaults. |
 | adjust | Verify placement with the button held, a horizontal surface normal, a 90° drag with horizontal drift, G, consecutive edits without reopening the ring and disabled switching with a single gate, both rotation snaps, 50% and 500%, no second shot and retirement. Inspect the ring and gauge. |
 | position | Stand one gate upright, place its partner and switch back using the ring. Check the negative limit, both local slides, remembered selection, altitude, unchanged partner distance and firing order. |
 | options | Select Mods > Foldpaw in a Foldpaw-only instance. Set 1,000 ms and 0%, inspect split lines on opening and closing while paused, then restore 250 ms and 50%. |

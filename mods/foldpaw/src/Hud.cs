@@ -6,7 +6,10 @@ namespace Foldpaw;
 // All geometry, including hit boxes, uses a single scaled font unit.
 internal static class Hud
 {
-    private const float Width = 17, Height = 10.65f;
+    private const float Width = 20.35f, Padding = .4f, RowHeight = 1.48f, Pitch = 1.75f;
+    private const float Height = 2 * Padding + RowHeight + 3 * Pitch;
+    private const float Tabs = 1.24f, TabWidth = 3.55f, Labels = 5.28f, Controls = 9.04f;
+    private static float Row(int index) => Padding + RowHeight / 2 + index * Pitch;
     private static readonly ImColor8 Panel = new(0, 0, 0, 158), Ink = new(250, 252, 255),
         Muted = new(203, 215, 225), Dim = new(186, 200, 212, 130), Fill = new(255, 255, 255, 24),
         Hover = new(255, 255, 255, 54), Accent = new(99, 233, 209), Amber = new(255, 210, 90);
@@ -60,14 +63,15 @@ internal static class Hud
                 float width = font.CalcTextSizeA(px, float.MaxValue, 0, text).X;
                 draw.AddText(font, px, At(x, y) - new float2(width * align, px * .5f), ink, text);
             }
-            bool Button(ImString id, float x, float y, float w, float h, bool selected = false)
+            bool Button(ImString id, float x, float y, float w, bool selected = false)
             {
+                y -= RowHeight / 2;
                 var corner = At(x, y);
                 ImGui.SetCursorScreenPos(corner);
-                bool clicked = ImGui.InvisibleButton(id, new float2(w, h) * em);
+                bool clicked = ImGui.InvisibleButton(id, new float2(w, RowHeight) * em);
                 var fill = ImGui.IsItemHovered() || ImGui.IsItemActive() ? Hover : selected ? lamp.Tint(64) : Fill;
-                draw.AddRectFilled(corner, At(x + w, y + h), fill, em * .22f);
-                if (selected) draw.AddRect(corner, At(x + w, y + h), lamp.Label, em * .22f, thickness: Math.Max(1, .075f * em));
+                draw.AddRectFilled(corner, At(x + w, y + RowHeight), fill, em * .22f);
+                if (selected) draw.AddRect(corner, At(x + w, y + RowHeight), lamp.Label, em * .22f, thickness: Math.Max(1, .075f * em));
                 return clicked;
             }
             void Key(float x, float y, ImString key)
@@ -76,11 +80,10 @@ internal static class Hud
                 Text(x, y, .78f, Ink, key);
             }
 
-            // The entire heading is a grab area. Use the original mouse and
-            // corner throughout a drag, including after hitting a screen edge.
-            Grip = At(.94f, .93f) - ui.Pos;
-            ImGui.SetCursorScreenPos(At(.2f, .15f));
-            ImGui.InvisibleButton("##move"u8, new float2(Width - .4f, 1.45f) * em);
+            float next = Row(0), surface = Row(1), size = Row(2), keys = Row(3);
+            Grip = At(Tabs / 2, next) - ui.Pos;
+            ImGui.SetCursorScreenPos(At(0, Padding));
+            ImGui.InvisibleButton("##move"u8, new float2(Tabs - .05f, RowHeight) * em);
             bool hot = ImGui.IsItemHovered() || ImGui.IsItemActive();
             if (hot) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeAll);
             if (ImGui.IsItemActivated())
@@ -94,67 +97,64 @@ internal static class Hud
                 Place(_cornerStart + mouse - _mouseStart, ui, _size);
                 if (!ImGui.IsItemActive()) { _moving = false; Options.Save(); }
             }
-            ImGui.SetItemTooltip(warning.Length > 0 ? warning : "Drag to move. Left-click in the world to place, hold and drag to pivot.");
+            ImGui.SetItemTooltip(warning.Length > 0 ? warning : "Drag to move.");
             for (int i = 0; i < 6; i++)
-                draw.AddCircleFilled(At(.76f + i % 2 * .29f, .60f + i / 2 * .29f), .079f * em, hot ? Ink : Dim);
-            Text(1.62f, .9f, 1, Ink, "FOLDPAW"u8, 0);
-            int live = (Mod.Pink.HasValue ? 1 : 0) + (Mod.Yellow.HasValue ? 1 : 0);
-            if (warning.Length > 0) Text(16.3f, .9f, .8f, Amber, "View notice !"u8, 1);
-            else
-            {
-                draw.AddCircleFilled(At(12.36f, .9f), .16f * em, live == 2 ? Accent : live == 1 ? Amber : Dim);
-                Text(12.85f, .9f, .82f, Muted, live == 2 ? "Linked"u8 : live == 1 ? "Single"u8 : "Empty"u8, 0);
-            }
+                draw.AddCircleFilled(At(Tabs / 2 + (i % 2 - .5f) * .29f, next + (i / 2 - 1) * .29f),
+                    .079f * em, hot ? Ink : warning.Length > 0 ? Amber : Dim);
 
-            // Each channel has a fixed slot, with separate occupancy marks
-            // for its solid and dashed ends.
+            // Share the same row centres for the channel column and the controls.
+            bool live = false;
             for (int i = 0; i < Channels.Length; i++)
             {
-                float x = .55f + 4.02f * i;
+                float y = Row(i);
                 var color = Lamp.For(i);
-                Channels[i] = At(x + 1.92f, 2.52f) - ui.Pos;
-                if (Button($"##channel{i}", x, 1.72f, 3.84f, 1.6f, i == Mod.Channel)) Mod.Tune(i);
+                Channels[i] = At(Tabs + TabWidth / 2, y) - ui.Pos;
+                if (Button($"##channel{i}", Tabs, y, TabWidth, i == Mod.Channel)) Mod.Tune(i);
                 ImGui.SetItemTooltip($"Channel {i} · {color.Name}. Lit rims are live gates.");
-                Text(x + .68f, 2.52f, .95f, color.Label, i.ToString());
+                Text(Tabs + .59f, y, .95f, color.Label, i.ToString());
                 var pair = Mod.Pairs.GetValueOrDefault(i);
-                AdjustHud.RimIcon(draw, At(x + 1.86f, 2.52f), .43f * em, true, pair?.Pink?.Resolve() != null ? color.Label : Dim);
-                AdjustHud.RimIcon(draw, At(x + 3.02f, 2.52f), .43f * em, false, pair?.Yellow?.Resolve() != null ? color.Label : Dim);
+                bool solidLive = pair?.Pink?.Resolve() != null, dashedLive = pair?.Yellow?.Resolve() != null;
+                if (i == Mod.Channel) live = solidLive || dashedLive;
+                AdjustHud.RimIcon(draw, At(Tabs + 1.70f, y), .43f * em, true, solidLive ? color.Label : Dim);
+                AdjustHud.RimIcon(draw, At(Tabs + 2.80f, y), .43f * em, false, dashedLive ? color.Label : Dim);
             }
 
-            Text(.68f, 4.36f, .83f, Muted, "Next"u8, 0);
+            Text(Labels, next, .83f, Muted, "Next"u8, 0);
             for (int i = 0; i < 2; i++)
             {
                 bool solid = i == 0;
-                float x = 5.55f + i * 5.55f;
-                if (Button(solid ? "##solid"u8 : "##dashed"u8, x, 3.62f, 5.36f, 1.48f, Mod.NextPink == solid)
+                float x = Controls + i * 5.55f;
+                if (Button(solid ? "##solid"u8 : "##dashed"u8, x, next, 5.36f, Mod.NextPink == solid)
                     && Mod.NextPink != solid) Mod.Swap();
                 ImGui.SetItemTooltip("Right-click in the world to swap the next shot."u8);
-                AdjustHud.RimIcon(draw, At(x + .82f, 4.36f), .42f * em, solid, Mod.NextPink == solid ? lamp.Label : Muted);
-                Text(x + 3.13f, 4.36f, .85f, Ink, Lamp.Rim(solid));
+                AdjustHud.RimIcon(draw, At(x + .82f, next), .42f * em, solid, Mod.NextPink == solid ? lamp.Label : Muted);
+                Text(x + 3.13f, next, .85f, Ink, Lamp.Rim(solid));
             }
 
-            Text(.68f, 6.13f, .83f, Muted, "Surface"u8, 0);
-            Mode = At(11, 6.13f) - ui.Pos;
-            if (Button("##surface"u8, 5.55f, 5.39f, 10.91f, 1.48f)) Options.ToggleMode();
+            Text(Labels, surface, .83f, Muted, "Surface"u8, 0);
+            Mode = At(Controls + 5.45f, surface) - ui.Pos;
+            if (Button("##surface"u8, Controls, surface, 10.91f)) Options.ToggleMode();
             ImGui.SetItemTooltip("V toggles the starting angle. Drag after placing to pivot."u8);
-            Key(15.65f, 6.13f, "V"u8);
+            Key(Controls + 10.10f, surface, "V"u8);
             float stroke = Math.Max(1.5f, .105f * em);
-            draw.AddLine(At(6, 6.45f), At(7.15f, 6.45f), Accent, stroke);
-            if (Options.Perpendicular) draw.AddLine(At(6.58f, 6.45f), At(6.58f, 5.72f), Accent, stroke);
-            else draw.AddLine(At(6, 5.9f), At(7.15f, 5.9f), Accent, stroke);
-            Text(11.08f, 6.13f, .86f, Ink, Options.Perpendicular ? "Perpendicular"u8 : "Parallel"u8);
+            void Line(float dy) => draw.AddLine(At(Controls + .45f, surface + dy), At(Controls + 1.6f, surface + dy), Accent, stroke);
+            Line(.32f);
+            if (Options.Perpendicular)
+                draw.AddLine(At(Controls + 1.03f, surface + .32f), At(Controls + 1.03f, surface - .41f), Accent, stroke);
+            else Line(-.23f);
+            Text(Controls + 5.53f, surface, .86f, Ink, Options.Perpendicular ? "Perpendicular"u8 : "Parallel"u8);
 
-            Text(.68f, 7.92f, .83f, Muted, "Default"u8, 0);
-            Smaller = At(6.31f, 7.92f) - ui.Pos;
-            Larger = At(11.82f, 7.92f) - ui.Pos;
-            Preset = At(9.06f, 7.92f) - ui.Pos;
-            Apply = At(14.63f, 7.92f) - ui.Pos;
+            Text(Labels, size, .83f, Muted, "Default"u8, 0);
+            Smaller = At(Controls + .76f, size) - ui.Pos;
+            Larger = At(Controls + 6.27f, size) - ui.Pos;
+            Preset = At(Controls + 3.51f, size) - ui.Pos;
+            Apply = At(Controls + 9.06f, size) - ui.Pos;
             int percent = (int)MathF.Round(Mod.SizeFor(Mod.Channel) * 100);
-            if (Button("##minus"u8, 5.55f, 7.18f, 1.52f, 1.48f)) percent -= 10;
-            Text(6.31f, 7.92f, 1, Ink, "-"u8);
-            if (Button("##plus"u8, 11.06f, 7.18f, 1.52f, 1.48f)) percent += 10;
-            Text(11.82f, 7.92f, 1, Ink, "+"u8);
-            Button("##preset"u8, 7.23f, 7.18f, 3.67f, 1.48f);
+            if (Button("##minus"u8, Controls, size, 1.52f)) percent -= 10;
+            Text(Controls + .76f, size, 1, Ink, "-"u8);
+            if (Button("##plus"u8, Controls + 5.51f, size, 1.52f)) percent += 10;
+            Text(Controls + 6.27f, size, 1, Ink, "+"u8);
+            Button("##preset"u8, Controls + 1.68f, size, 3.67f);
             if (ImGui.IsItemActivated()) { _mouseStart = mouse; _sizeStart = percent; }
             if (ImGui.IsItemActive())
                 percent = (int)(_sizeStart + MathF.Round((_mouseStart.Y - mouse.Y) * 1.5f));
@@ -162,17 +162,17 @@ internal static class Hud
             ImGui.SetItemTooltip("New gates only. Drag vertically from 50% to 500%. Right-click to reset."u8);
             percent = Math.Clamp(percent, 50, 500);
             if (percent / 100f != Mod.SizeFor(Mod.Channel)) Mod.SetDefaultSize(Mod.Channel, percent / 100f);
-            Text(9.06f, 7.92f, .9f, Ink, $"{percent}%");
-            if (Button("##apply"u8, 12.76f, 7.18f, 3.70f, 1.48f)) Mod.ApplySize();
+            Text(Controls + 3.51f, size, .9f, Ink, $"{percent}%");
+            if (Button("##apply"u8, Controls + 7.21f, size, 3.70f)) Mod.ApplySize();
             ImGui.SetItemTooltip("Apply the default size to live gates on this channel."u8);
-            Text(14.61f, 7.92f, .82f, live > 0 ? Ink : Dim, "Apply"u8);
+            Text(Controls + 9.06f, size, .82f, live ? Ink : Dim, "Apply"u8);
 
-            Key(1.12f, 9.64f, "G"u8);
-            Text(1.95f, 9.64f, .8f, Muted, "Edit"u8, 0);
-            Key(6.12f, 9.64f, "O"u8);
-            Text(6.95f, 9.64f, .8f, Muted, "Clear"u8, 0);
-            Key(11.38f, 9.64f, "P"u8);
-            Text(12.21f, 9.64f, .8f, Muted, "Stow"u8, 0);
+            Key(Labels + .49f, keys, "G"u8);
+            Text(Labels + 1.32f, keys, .8f, Muted, "Edit"u8, 0);
+            Key(Labels + 5.12f, keys, "O"u8);
+            Text(Labels + 5.95f, keys, .8f, Muted, "Clear"u8, 0);
+            Key(Labels + 10.12f, keys, "P"u8);
+            Text(Labels + 10.95f, keys, .8f, Muted, "Stow"u8, 0);
 
             Resize = At(Width - .64f, Height - .64f) - ui.Pos;
             ImGui.SetCursorScreenPos(At(Width - 1.28f, Height - 1.28f));

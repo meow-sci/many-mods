@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+Moved the channel buttons to a vertical column and the drag grip beside channel 0. Removed the title and status row. The lit rims show which gates are live.
+
 Documented the movable HUD, per-channel defaults, surface orientation, persistent radial editing and new HUD scenario.
 
 ## 2026-12-25
