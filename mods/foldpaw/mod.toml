@@ -1,8 +1,0 @@
-name = "foldpaw"
-description = "A paw-held projector links walk-through gates on four shared channels."
-version = "0.4.0"
-author = "meow sci"
-assets = ["Assets/foldpaw.xml", "Assets/Gates.xml"]
-
-[StarMap]
-EntryAssembly = "Foldpaw"

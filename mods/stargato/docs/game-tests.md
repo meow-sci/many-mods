@@ -1,0 +1,92 @@
+---
+type: Test guide
+title: Stargato in-game checks
+description: Serial game tests for aiming, holding, linked views, crossing, movement and teardown.
+---
+
+# Run
+
+Use the standard high profile at 1280 × 720. The pointer checks depend on that resolution. From the repository root run each command after the previous one finishes, with no other KSA harness running.
+
+```sh
+harness/ksa-agent --mod stargato launch --profile high --build
+harness/ksa-agent --mod stargato run hud
+harness/ksa-agent --mod stargato run controls
+harness/ksa-agent --mod stargato run adjust
+harness/ksa-agent --mod stargato run position
+harness/ksa-agent --mod stargato run retune
+harness/ksa-agent --mod stargato run options
+harness/ksa-agent --mod stargato run fall
+harness/ksa-agent --mod stargato run pair
+harness/ksa-agent --mod stargato run mist
+harness/ksa-agent --mod stargato run size
+harness/ksa-agent --mod stargato run swap
+harness/ksa-agent --mod stargato run clip
+harness/ksa-agent --mod stargato run planets
+harness/ksa-agent --mod stargato run split
+harness/ksa-agent --mod stargato run walk
+harness/ksa-agent --mod stargato run jump
+harness/ksa-agent --mod stargato run traversal
+harness/ksa-agent --mod stargato run range
+harness/ksa-agent --mod stargato run owners
+harness/ksa-agent --mod stargato run mesh
+harness/ksa-agent --mod stargato stop
+```
+
+Use a fresh startup for mesh so other EVA kittens or debris do not obscure the two target pixels. Run on a disposable startup scene. The owners test requests a second EVA and writes Stargato_Test_Owners in the isolated save directory. Run mesh last because it relocates the startup Rocket. Tested on Windows, KSA 2026.12.16.6121 and StarMap 0.5.4 on 2026-12-26.
+
+| Scenario | Evidence |
+|---|---|
+| hud | Start with default settings. Check row alignment, select each channel without firing, then test V, the surface button, perpendicular placement at 110%, mode changes, the top-left grip, both scale limits, right-click reset and Restore defaults. |
+| adjust | Check the placement hinge, clicks in and just beside the gap at both ends of the Translate/Rotate divider, disabled single-gate switch, hover and drag on all three enlarged rotation rings, quarter turns, XYZ angle readouts, undo, uniform XYZ values at both scale limits, repeated edits, G during a tool and removal. Use an oblique view so KSA shows all three rings. |
+| position | Place a pair and switch to the standing gate. Check hover and drag on each enlarged translation arrow. Undo depth, check cumulative X and Y offsets with Z back at zero, altitude, ring return, partner distance and firing order. |
+| options | Select Mods > Stargato in a Stargato-only instance. Alternate the Enabled switch and P, checking that the projector follows without firing. Drag the console sliders to 1,000 ms and 0%, inspect split lines on opening and closing while paused, then restore 250 ms and 50%. |
+| fall | Let gravity take an EVA kitten through a flat pointer shot below it on Mars. Check one handoff and unchanged relative speed. |
+| controls | ImGui P, two game-routed pointer clicks, solid then dashed, G targets the older gate under the pointer without resizing its partner, O clears, P stows. Inspect HUD and scene captures. |
+| pair | Both camera slots, native pipeline, held model and next charge. Overlap rejection, replacement, reset and release. |
+| mist | A pulsing first shot with no camera slot, then two shots from a fixed camera while simulation time is paused. Compare drift-a and drift-b for smoke and spark movement. Check edge for visible depth. |
+| split | Pause just before handoff, check for mapped draw calls before any physical crossing, then advance past the plane. Look at both screenshots for occlusion. A local rock can obscure one gate. |
+| walk | Native TranslateForward through a right-angle pair, speed preservation and a −90° orbit turn. |
+| jump | Native TranslateForward and TranslateUp, arrival above ground with the expected speed. |
+| traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. |
+| range | Real pointer shots inside 1.2 m and beyond 2 km. |
+| retune | Select an empty channel with a live pair elsewhere. Press G, then switch between single and paired channels. Check that the edit and resize stay on the selected channel, including with the cursor over the HUD. |
+| channels | Run last in a separate fresh 1280 × 720 high-profile scene. Use the tabs for all four channels. Verify each channel color, both matching rims, every shot, all four links, four leased cameras, material loading and a crossing through the back-facing channel 3 entrance from its playable side. |
+| size | Click the actual HUD controls for 90%, 100% and 110%. Verify that only Apply resizes the live pair and that defaults survive stowing. |
+| swap | Right-click to start with a dashed rim, fire it, then swap again. |
+| clip | Inspect the cut from behind both gates around handoff. |
+| planets | Place on Earth and Mars and check both directions. |
+| drum | Optional Home2 fixture. Load Home2 alongside Stargato and run drum on a fresh scene. Drag the two floor shots upright. Check host identity, walking, slip and ground contact. |
+| owners | Stowed crossing under rocket control, shared default channel, selection of tab 3, four feeds, save round trip, a link built by two kittens and clearing only the owned half. |
+| mesh | Real rocket hull and boulder picks, alignment with the hull slope (normal dotted with radial up near 0.08, independent of the suit’s lean), stowed crossing into the hull and speed preservation. |
+
+The channels test deliberately leaves all eight gates active for inspection. Use `harness/ksa-agent --mod stargato run channels` on its own instance. Stop it before launching another. Both scenarios use measured tab coordinates. Inspect the gaps between the glowing tips in mist and the four channel swatches in menu. Compare yellow-projector and red-projector for the emitter colors.
+
+# Optional MoonBuggy test
+
+Stop the previous instance. The two rover packages are test fixtures only. Use an isolated startup game with a free roster kitten and no existing StargatoBuggy.
+
+```sh
+harness/ksa-agent --mod stargato,ooo-rovers-core,ooo-rovers --instance stargato-buggy launch --profile high --build
+harness/ksa-agent --mod stargato,ooo-rovers-core,ooo-rovers --instance stargato-buggy run moonbuggy
+harness/ksa-agent --mod stargato,ooo-rovers-core,ooo-rovers --instance stargato-buggy stop
+```
+
+The owner stows a pair on Luna. The prebuilt MoonBuggy takes a crew member, drives east into the solid gate under wheel power and exits heading south. Check the actor ID, single crossing, conserved speed, final latitude, drive speed, crew mass, four wheel contacts and solver counters. There is no scripted launch impulse.
+
+# Verification
+
+On 2026-12-26 the high profile on KSA 6121 loaded Stargato on its own with the agent bridge. The owners scenario saved two channels and restored both kittens’ selections. The options scenario exercised the Mods menu and restored defaults. Harness keys enter through ImGui, so the native Supplies shortcut conflict still needs a hardware-key check.
+
+# Bridge commands
+
+- `stargato.kitten` requests EVA or selects an existing EVA. Call again after a few frames to obtain the ID.
+- `stargato.second` requests another seated crew member for the ownership scenario.
+- `stargato.equip enabled=true|false` and `stargato.clear` use the keyboard actions' methods.
+- `stargato.handle axis=0 amount=45` projects a handle and a drag destination in screen pixels. Axes are 0, 1 and 2. The amount is in degrees for rings or pixels for arrows. This command only reads the active gizmo. The scenarios send real pointer events.
+- `stargato.fire east=2 north=0` places an upright test fixture at a terrain point in local metres using the normal firing logic. The controls scenario also exercises ray picking.
+- `stargato.launch solid=true speed=5 up=1.1` injects a single CCF velocity in m/s toward a placed gate. It never calls the crossing detector.
+- `stargato.options` toggles the same window as the Mods menu.
+- `stargato.state` reports equip and gate flags, charge, distances, speed, gate-relative handoff speeds, channel color, next and selected rim, HUD grip, tab and control coordinates, scale, placement mode, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports active channel counts, both gate owners, mesh stand-off, alignment, selected end, partner availability, current tool and value, wedge and settings coordinates, reveal fraction and pick errors.
+
+Managed checks cover transforms, local slides on rotated mounts, aperture misses, reverse entry, overshoot, arm reach and alignment. They cannot verify skinning, terrain interaction or visual clipping. Check extreme camera angles, other mods competing for camera slots and unusual suit cosmetics manually.

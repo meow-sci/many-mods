@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <File Id="OutOfOptions_Stargato_Source" Path="Assets/Projector.glb" />
+  <GltfFile Id="OutOfOptions_Stargato_Projector">
+    <Source Ref="OutOfOptions_Stargato_Source" />
+    <Materials>
+      <Material Index="0" AssetId="OutOfOptions_Stargato_Pink" />
+    </Materials>
+  </GltfFile>
+  <Texture Id="OutOfOptions_Stargato_ORM" Path="Assets/ORM.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_PinkDiffuse" Path="Assets/Pink.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_PinkEmission" Path="Assets/PinkEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_Pink">
+    <Diffuse Ref="OutOfOptions_Stargato_PinkDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_ORM" />
+    <Emissive Ref="OutOfOptions_Stargato_PinkEmission" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Stargato_PinkDashedDiffuse" Path="Assets/PinkDashed.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_PinkDashedEmission" Path="Assets/PinkDashedEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_PinkDashed">
+    <Diffuse Ref="OutOfOptions_Stargato_PinkDashedDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_ORM" />
+    <Emissive Ref="OutOfOptions_Stargato_PinkDashedEmission" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Stargato_CyanDiffuse" Path="Assets/Cyan.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_CyanEmission" Path="Assets/CyanEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_Cyan">
+    <Diffuse Ref="OutOfOptions_Stargato_CyanDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_ORM" />
+    <Emissive Ref="OutOfOptions_Stargato_CyanEmission" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Stargato_CyanDashedDiffuse" Path="Assets/CyanDashed.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_CyanDashedEmission" Path="Assets/CyanDashedEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_CyanDashed">
+    <Diffuse Ref="OutOfOptions_Stargato_CyanDashedDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_ORM" />
+    <Emissive Ref="OutOfOptions_Stargato_CyanDashedEmission" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Stargato_YellowDiffuse" Path="Assets/Yellow.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_YellowEmission" Path="Assets/YellowEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_Yellow">
+    <Diffuse Ref="OutOfOptions_Stargato_YellowDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_ORM" />
+    <Emissive Ref="OutOfOptions_Stargato_YellowEmission" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Stargato_YellowDashedDiffuse" Path="Assets/YellowDashed.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_YellowDashedEmission" Path="Assets/YellowDashedEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_YellowDashed">
+    <Diffuse Ref="OutOfOptions_Stargato_YellowDashedDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_ORM" />
+    <Emissive Ref="OutOfOptions_Stargato_YellowDashedEmission" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Stargato_RedDiffuse" Path="Assets/Red.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_RedEmission" Path="Assets/RedEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_Red">
+    <Diffuse Ref="OutOfOptions_Stargato_RedDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_ORM" />
+    <Emissive Ref="OutOfOptions_Stargato_RedEmission" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Stargato_RedDashedDiffuse" Path="Assets/RedDashed.png" Category="Default" />
+  <Texture Id="OutOfOptions_Stargato_RedDashedEmission" Path="Assets/RedDashedEmission.png" Category="Default" />
+  <PbrMaterial Id="OutOfOptions_Stargato_RedDashed">
+    <Diffuse Ref="OutOfOptions_Stargato_RedDashedDiffuse" />
+    <Normal Ref="EmptyNormal" />
+    <AoRoughMetal Ref="OutOfOptions_Stargato_ORM" />
+    <Emissive Ref="OutOfOptions_Stargato_RedDashedEmission" />
+  </PbrMaterial>
+</Assets>

@@ -71,16 +71,16 @@
       "loader_min": "0.5.4"
     },
     {
-      "id": "foldpaw",
-      "mod_id": "foldpaw",
-      "name": "Foldpaw",
+      "id": "stargato",
+      "mod_id": "stargato",
+      "name": "Stargato",
       "abstract": "A handheld projector that links two walk-through gates for EVA kittens",
       "description": [
         "Press **P** on EVA, then click two visible surfaces, including terrain, rocks and vehicle hulls. Choose a color from four channels on the HUD. Each pair has one solid rim and one dashed rim. Guns on the same channel share their gates.",
         "",
         "- Walk, jump or drive into the front of either gate and carry your momentum through the other. A wide rover transfers when its center crosses.",
         "- Use **V** or the HUD to start parallel or perpendicular to a surface. Hold and drag to pivot. Press **G** to switch ends or use the vehicle editor’s Translate, Rotate and Scale gizmos on a gate.",
-        "- Set the reveal time and menu transparency in **Mods > Foldpaw**. Right-click to choose a solid or dashed rim for the next shot. Gates can follow moving hulls or link two planets.",
+        "- Set the reveal time and menu transparency in **Mods > Stargato**. Right-click to choose a solid or dashed rim for the next shot. Gates can follow moving hulls or link two planets.",
         "- Move or resize the HUD and select a live channel with one click. Set the default size from 50% to 500% and use Apply to resize existing gates. **P** stows the projector and leaves gates open.",
         "- Fire again to move the indicated end. Press **O** to clear your own gates on the selected channel."
       ],
@@ -91,11 +91,11 @@
       ],
       "screenshot_count": 2,
       "forum_url": null,
-      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/foldpaw",
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/stargato",
       "issues_url": "https://github.com/meow-sci/many-mods/issues",
       "license": "MIT",
       "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
-      "release_tag_prefix": "foldpaw-",
+      "release_tag_prefix": "stargato-",
       "spacedock_url": null,
       "loader_id": "StarMap",
       "loader_min": "0.5.4"

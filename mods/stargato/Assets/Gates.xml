@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <Shader Id="Stargato_Gate_Vert" Path="Assets/Shaders/Gate.vert" />
+  <Shader Id="Stargato_Gate_Frag" Path="Assets/Shaders/Gate.frag" />
+  <Shader Id="Stargato_Mist_Vert" Path="Assets/Shaders/Mist.vert" />
+  <Shader Id="Stargato_Mist_Frag" Path="Assets/Shaders/Mist.frag" />
+  <Shader Id="Stargato_Pick_Comp" Path="Assets/Shaders/Pick.comp" />
+</Assets>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Stargato.csproj" />
+  <Project Path="tests/core/Stargato.Tests.csproj" />
+</Solution>

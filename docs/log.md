@@ -1,7 +1,9 @@
 # Update log
 
+## 2026-12-26
+* Added [Stargato](../mods/stargato/docs/index.md) with package ID `stargato` and its [KSA touchpoint map](upgrade-ksa/mods/stargato.md).
+
 ## 2026-12-24
-* Added [Foldpaw](../mods/foldpaw/docs/index.md) and its [KSA touchpoint map](upgrade-ksa/mods/foldpaw.md).
 * **Add**: the mod [home2](../mods/home2/docs/index.md), with its [touchpoint map](upgrade-ksa/mods/home2.md); [Shared code](shared-code.md) lists it as a consumer of `shared/ConsoleUi`.
 
 ## 2026-12-20

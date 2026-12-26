@@ -1,0 +1,45 @@
+name: stargato
+
+# Keep this file name: its run number is stargato's build counter (stargato-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/stargato/**'
+      - '!mods/stargato/docs/**'
+      - '!mods/stargato/CHANGELOG.md'
+      - 'shared/KsaAbstractions/HotkeyGuard.cs'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - '.github/workflows/stargato.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: stargato
+      title: Stargato
+      solution: mods/stargato/Stargato.slnx
+      project: mods/stargato/Stargato.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/stargato/tests/core/Stargato.Tests.csproj
+        python3 mods/stargato/tools/projector.py --check
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}
