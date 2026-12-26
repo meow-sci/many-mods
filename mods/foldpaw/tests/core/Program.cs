@@ -58,6 +58,19 @@ Near(stood.Bottom, deck.Bottom, "bottom hinge");
 Near(stood.Rotate(-90, true).Transit.Center, deck.Transit.Center, "restore deck clearance");
 Near(stood.Normal, double3.UnitX, "upright faces shooter");
 Near(stood.Up, double3.UnitZ, "upright vertical");
+Near(deck.Translate(2, .35).Transit.Center, deck.Transit.Center, "partial floor clearance");
+var lifted = deck.Translate(2, 1);
+Near(lifted.Transit.Center, lifted.Center, "free-space transfer plane");
+Near(stood.Turn(0, 90).Up, stood.Normal, "red ring");
+Near(stood.Turn(1, 90).Normal, stood.Right, "green ring");
+Near(stood.Turn(2, 90).Up, -stood.Right, "blue ring");
+for (int i = 0; i < 3; i++)
+{
+    var rotated = stood.Turn(i, 37);
+    Near(rotated.Center, stood.Center, "fixed ring centre");
+    Near(rotated.Axis(i), stood.Axis(i), "local axis invariant");
+    Near(rotated.Turn(i, -37).Normal, stood.Normal, "reversible rotation");
+}
 Near(stood.Resize(5).Bottom, deck.Bottom, "resize at sill");
 Near(deck.Resize(5).Center, deck.Center, "resize flush at hit");
 Near(stood.Rotate(90, false).Up, stood.Up, "tilt axis");

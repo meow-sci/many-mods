@@ -9,31 +9,28 @@ namespace Foldpaw;
 
 internal static class Adjust
 {
-    internal const float StrokeMetres = 2;
-
-    private sealed class Drag(Tool tool, float2 origin, bool pink, Mount? mount, int shotId = 0)
+    private sealed class Drag(float2 origin, bool pink, Mount? mount, int shotId)
     {
-        internal readonly Tool Tool = tool;
         internal readonly float2 Origin = origin;
         internal readonly bool Pink = pink;
         internal readonly int ShotId = shotId;
         internal Mount? Mount = mount;
         internal Gate Start = mount?.Local ?? default;
         internal bool Moved;
-        internal float Value = tool == Tool.Size ? (mount?.Scale ?? 1) * 100 : 0;
+        internal float Value;
 
         internal void Apply()
         {
-            if (Mount == null) return;
-            Mount.Local = Tool switch
-            {
-                Tool.MoveX => Start.Move(Value, 0),
-                Tool.MoveY => Start.Move(0, Value),
-                Tool.Size => Start.Resize(Value / 100),
-                Tool.Pivot or Tool.Tilt => Start.Rotate(Value, Tool == Tool.Pivot),
-                _ => Start
-            };
+            if (Mount != null) Mount.Local = Start.Rotate(Value, true);
         }
+    }
+
+    internal static GateGizmo? Gizmo { get; private set; }
+    private static void ReturnToRing()
+    {
+        Gizmo?.Dispose();
+        Gizmo = null;
+        _hover = Tool.None;
     }
 
     private static Drag? _drag, _pending;
@@ -45,10 +42,10 @@ internal static class Adjust
     private static float2 _center;
     private static Tool _hover;
     private static double _hintUntil;
-    internal static float2 Pivot, Tilt, Size, MoveX, MoveY, Switch;
+    internal static float2 Translate, Rotate, Scale, Switch;
     internal static bool Open => _target != null;
-    internal static Tool Active => _drag?.Tool ?? Tool.None;
-    internal static float Value => _drag?.Value ?? 0;
+    internal static Tool Active => Gizmo?.Tool ?? (_drag == null ? Tool.None : Tool.Pivot);
+    internal static float Value => Gizmo?.Value ?? _drag?.Value ?? 0;
     private static bool Enabled => Mod.Owner != null && Mod.Owner == Program.ControlledVehicle &&
         !Program.EditorFlag && Program.MainViewport.Mode != CameraMode.Map && !Program.IsModalOpen();
 
@@ -83,6 +80,7 @@ internal static class Adjust
 
     internal static void Reset()
     {
+        ReturnToRing();
         _target = _preferred = null;
         _drag = _pending = null;
         _hintUntil = 0;
@@ -97,7 +95,7 @@ internal static class Adjust
         _hintUntil = 0;
         var pink = Mod.NextPink;
         var placed = hit != null && Mod.Fire(hit) ? hit : null;
-        _drag = new(Tool.Pivot, mouse, pink, placed, id);
+        _drag = new(mouse, pink, placed, id);
         _pending = SurfacePick.Failure == null ? _drag : null;
     }
 
@@ -172,13 +170,15 @@ internal static class Adjust
         if (keyboard && (Open || _drag != null) && ImGui.IsKeyPressed(ImGuiKey.Escape, false))
         {
             if (_drag is { Mount: { } target } drag) target.Local = drag.Start;
-            if (Open) _drag = null;
+            Gizmo?.Cancel();
+            if (Open) ReturnToRing();
             else Reset();
             return true;
         }
         if (keyboard && Open && ImGui.IsKeyPressed(ImGuiKey.G, false))
         {
-            _drag = null;
+            ReturnToRing();
+            _hintUntil = 0;
             _target = null;
             return true;
         }
@@ -192,19 +192,7 @@ internal static class Adjust
             {
                 float room = dy >= 0 ? d.Origin.Y - ui.Pos.Y : ui.Pos.Y + ui.Size.Y - d.Origin.Y;
                 float span = Math.Clamp(room - 5, 32, Math.Clamp(ImGui.GetFontSize() * 12, 150, 300));
-                if (d.Tool == Tool.Size)
-                {
-                    float start = d.Start.Scale * 100;
-                    float rate = Math.Max(1.5f, (dy >= 0 ? 500 - start : start - 50) / span);
-                    d.Value = Math.Clamp(MathF.Round(start + dy * rate), 50, 500);
-                }
-                else if (d.Tool is Tool.MoveX or Tool.MoveY)
-                {
-                    // Finer near the origin for nudges. A full stroke always reaches the limit.
-                    float t = Math.Clamp(dy / span, -1, 1);
-                    d.Value = MathF.Round(StrokeMetres * t * (.5f + .5f * Math.Abs(t)), 2);
-                }
-                else d.Value = Gate.Snap(dy * 180 / span);
+                d.Value = Gate.Snap(dy * 180 / span);
                 d.Moved |= d.Value != 0;
                 d.Apply();
             }
@@ -223,9 +211,15 @@ internal static class Adjust
             return true;
         }
         if (_target == null) return false;
+        if (Gizmo != null)
+        {
+            if (!Gizmo.Update(local)) ReturnToRing();
+            return true;
+        }
         _hover = AdjustHud.Hit(_center, mouse);
         if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
         {
+            _hintUntil = 0;
             if (_hover == Tool.Switch)
             {
                 // Switching edits neither the firing order nor the last-shot record.
@@ -236,7 +230,18 @@ internal static class Adjust
             {
                 _pending = null;
                 _preferred = _target;
-                _drag = new(_hover, mouse, _target == Mod.Current?.Pink, _target);
+                if (_target.Resolve() is { } surface && surface.Body == Mod.Body)
+                {
+                    var camera = Program.MainViewport.GetCamera();
+                    var point = surface.Gate.Center.Transform(surface.Body.GetCcf2Cce()) - surface.Body.GetPositionCce(camera);
+                    var screen = camera.EgoToScreen(point);
+                    if (screen.X >= 0 && screen.Y >= 0 && screen.X < camera.ScreenSize.X && screen.Y < camera.ScreenSize.Y)
+                    {
+                        Gizmo = new(_target, _hover);
+                        return true;
+                    }
+                }
+                _hintUntil = ImGui.GetTime() + 1.6;
             }
         }
         return true;
@@ -244,21 +249,25 @@ internal static class Adjust
 
     internal static void Draw()
     {
-        if (ImGui.GetTime() < _hintUntil)
+        bool hint = ImGui.GetTime() < _hintUntil;
+        if (!Open && hint)
             ImGui.SetTooltip($"No live gates on channel {Mod.Channel} ({Lamp.For(Mod.Channel).Name}).");
-        if (_target != null && _drag == null)
+        if (Gizmo != null)
+        {
+            AdjustHud.Guide(Gizmo.Tool, Gizmo.Grabbed, Gizmo.Value, _target == Mod.Current?.Pink);
+            return;
+        }
+        if (_target != null)
         {
             _center = AdjustHud.ClampCenter(_center);
             var origin = ImGui.GetMainViewport().Pos;
-            Pivot = AdjustHud.Button(_center, Tool.Pivot) - origin;
-            Tilt = AdjustHud.Button(_center, Tool.Tilt) - origin;
-            Size = AdjustHud.Button(_center, Tool.Size) - origin;
-            MoveX = AdjustHud.Button(_center, Tool.MoveX) - origin;
-            MoveY = AdjustHud.Button(_center, Tool.MoveY) - origin;
+            Translate = AdjustHud.Button(_center, Tool.Translate) - origin;
+            Rotate = AdjustHud.Button(_center, Tool.Rotate) - origin;
+            Scale = AdjustHud.Button(_center, Tool.Scale) - origin;
             Switch = AdjustHud.Button(_center, Tool.Switch) - origin;
-            AdjustHud.Ring(_center, _hover, _target == Mod.Current?.Pink, CanSwitch, Options.Transparency);
+            AdjustHud.Ring(_center, _hover, _target == Mod.Current?.Pink, CanSwitch, Options.Transparency, hint);
         }
-        if (_drag is { Mount: not null } d && (d.ShotId == 0 || d.Moved))
-            AdjustHud.Gauge(d.Origin, d.Tool, d.Value, Lamp.For(Mod.Channel));
+        if (_drag is { Mount: not null, Moved: true } d)
+            AdjustHud.PivotGauge(d.Origin, d.Value, Lamp.For(Mod.Channel));
     }
 }

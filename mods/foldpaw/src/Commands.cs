@@ -103,6 +103,35 @@ internal static class Commands
         return State();
     }
 
+    // Project native handle locations for pointer tests. No synthetic grabs or gate edits.
+    [AgentCommand("foldpaw.handle", Summary = "Screen coordinates on a native portal gizmo and along its drag.",
+        Params = ["axis:number - 0, 1 or 2", "amount:number - pixels for arrows or degrees for rings"])]
+    internal static string Handle(string parameters)
+    {
+        using var doc = JsonDocument.Parse(parameters);
+        var gizmo = Adjust.Gizmo ?? throw new ArgumentException("Select a gizmo first.");
+        var segment = gizmo.Segment(doc.RootElement.GetProperty("axis").GetInt32());
+        double amount = doc.RootElement.GetProperty("amount").GetDouble();
+        var camera = Program.MainViewport.GetCamera();
+        double length = segment.Scale.X * gizmo.Radius;
+        float2 Project(double3 offset) => camera.EgoToScreen(segment.PositionEgo + offset.Transform(segment.Body2Cce));
+        float2 from, to;
+        if (gizmo.Tool == Tool.Rotate)
+        {
+            float2 Ring(double angle) => Project(new double3(0, Math.Cos(angle), Math.Sin(angle)) * (length * .70));
+            from = Ring(Math.PI / 4);
+            to = Ring(Math.PI / 4 + amount * Math.PI / 180);
+        }
+        else
+        {
+            from = Project(double3.UnitX * (length * .79));
+            var delta = from - camera.EgoToScreen(segment.PositionEgo);
+            to = from + delta * ((float)amount / delta.Length());
+        }
+        return JsonSerializer.Serialize(new { x = (int)Math.Round(from.X), y = (int)Math.Round(from.Y),
+            endX = (int)Math.Round(to.X), endY = (int)Math.Round(to.Y) });
+    }
+
     [AgentCommand("foldpaw.state", Summary = "Pair, crossing diagnostics and current physics state.")]
     internal static string State()
     {
@@ -131,12 +160,12 @@ internal static class Commands
             minusX = (int)Hud.Smaller.X, plusX = (int)Hud.Larger.X, sizeY = (int)Hud.Larger.Y,
             adjusting = Adjust.Open, tool = Adjust.Active.ToString(), value = Adjust.Value,
             editingFirst = Adjust.EditingFirst, canSwitch = Adjust.CanSwitch,
-            moveXX = (int)Adjust.MoveX.X, moveXY = (int)Adjust.MoveX.Y,
-            moveYX = (int)Adjust.MoveY.X, moveYY = (int)Adjust.MoveY.Y,
+            ring = Adjust.Open && Adjust.Gizmo == null,
+            grabbed = Adjust.Gizmo?.Grabbed, hover = Adjust.Gizmo?.Hover,
+            translateX = (int)Adjust.Translate.X, translateY = (int)Adjust.Translate.Y,
+            rotateX = (int)Adjust.Rotate.X, rotateY = (int)Adjust.Rotate.Y,
             switchX = (int)Adjust.Switch.X, switchY = (int)Adjust.Switch.Y,
-            pivotX = (int)Adjust.Pivot.X, pivotY = (int)Adjust.Pivot.Y,
-            tiltX = (int)Adjust.Tilt.X, tiltY = (int)Adjust.Tilt.Y,
-            scaleX = (int)Adjust.Size.X, scaleY = (int)Adjust.Size.Y,
+            scaleX = (int)Adjust.Scale.X, scaleY = (int)Adjust.Scale.Y,
             options = Options.Open, duration = Options.Duration, transparency = Options.Transparency,
             timeX = (int)Options.TimeSlider.X, alphaX = (int)Options.AlphaSlider.X, timeY = (int)Options.TimeSlider.Y, alphaY = (int)Options.AlphaSlider.Y,
             defaultsX = (int)Options.Defaults.X, defaultsY = (int)Options.Defaults.Y,

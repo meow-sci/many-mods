@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+Replaced the five radial drag controls with the vehicle editor’s Translate, Rotate and Scale gizmos. Added pointer tests for native handles and kept the placement hinge separate.
+
 Moved the channel buttons to a vertical column and the drag grip beside channel 0. Removed the title and status row. The lit rims show which gates are live.
 
 Documented the movable HUD, per-channel defaults, surface orientation, persistent radial editing and new HUD scenario.

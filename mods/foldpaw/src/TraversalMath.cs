@@ -32,6 +32,35 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
     // still the two tangents of the visible plane, including on moving decks.
     internal Gate Move(double right, double up) => this with { Center = Center + Right * right + Up * up };
 
+    internal double3 Axis(int index) => index switch { 0 => Right, 1 => Up, _ => Normal };
+
+    internal Gate Translate(int axis, double metres)
+    {
+        var delta = Axis(axis) * metres;
+        // When lifting a flush gate away from its support, consume the
+        // collision clearance so a floating gate transfers at its image.
+        double clearance = Math.Max(0, StandOff - Math.Max(0, double3.Dot(delta, Normal)));
+        return this with
+        {
+            Center = Center + delta, StandOff = clearance,
+            Support = StandOff > 0 ? Support * (clearance / StandOff) : Support
+        };
+    }
+
+    // Editor rings turn about the opening's centre. The placement hinge is separate.
+    internal Gate Turn(int axis, float degrees)
+    {
+        if (degrees == 0) return this;
+        var rotation = doubleQuat.CreateFromAxisAngle(Axis(axis), degrees * Math.PI / 180);
+        var normal = double3.NormalizeOrZero(double3.Transform(Normal, rotation));
+        var up = double3.NormalizeOrZero(double3.Transform(Up, rotation));
+        return this with
+        {
+            Normal = normal, Up = up, StandOff = Math.Max(0, double3.Dot(Support, normal)),
+            Hinged = Hinged && double3.Dot(up, Up) > .99999
+        };
+    }
+
     internal Gate Resize(float scale) => this with
     {
         Center = Hinged ? Bottom + Up * (HalfHeight * scale) : Center,

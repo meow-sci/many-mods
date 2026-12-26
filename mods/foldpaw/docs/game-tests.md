@@ -38,8 +38,8 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 | Scenario | Evidence |
 |---|---|
 | hud | Start with default settings. Check row alignment, select each channel without firing, then test V, the surface button, perpendicular placement at 110%, mode changes, the top-left grip, both scale limits, right-click reset and Restore defaults. |
-| adjust | Verify placement with the button held, a horizontal surface normal, a 90° drag with horizontal drift, G, consecutive edits without reopening the ring and disabled switching with a single gate, both rotation snaps, 50% and 500%, no second shot and retirement. Inspect the ring and gauge. |
-| position | Stand one gate upright, place its partner and switch back using the ring. Check the negative limit, both local slides, remembered selection, altitude, unchanged partner distance and firing order. |
+| adjust | Check the placement hinge, disabled single-gate switch, all three native rotation rings, quarter turns, undo, both scale limits, repeated edits, G during a tool and removal. Use an oblique view so KSA shows all three rings. |
+| position | Place a pair and switch to the standing gate. Drag each native translation arrow. Undo depth, check altitude, ring return, partner distance and firing order. |
 | options | Select Mods > Foldpaw in a Foldpaw-only instance. Set 1,000 ms and 0%, inspect split lines on opening and closing while paused, then restore 250 ms and 50%. |
 | fall | Let gravity take an EVA kitten through a flat pointer shot below it on Mars. Check one handoff and unchanged relative speed. |
 | controls | ImGui P, two game-routed pointer clicks, solid then dashed, G targets the older gate under the pointer without resizing its partner, O clears, P stows. Inspect HUD and scene captures. |
@@ -76,6 +76,8 @@ The owner stows a pair on Luna. The prebuilt MoonBuggy takes a crew member, driv
 
 On 2026-12-24 all twelve scenarios passed on the 6121 high profile with the rover packages installed. The crewed MoonBuggy crossed at 2.823 m/s and continued at 3.39 m/s on a heading of 180.29° with all four wheels touching. A separate drive at 275% visual size crossed at 2.974 m/s. Both runs preserved speed at handoff.
 
+On 2026-12-26 the native gizmos passed adjust, position, controls, retune, hud and fall on KSA 6121 at 1280 × 720. These scenarios use the actual mesh hit test, including all three translation handles and all three rotation rings. For a ring hidden by the editor’s edge-on setting, orbit to an oblique view.
+
 Foldpaw 0.4.0 passed all 22 scenarios across serial high-profile runs on KSA 6121. The MoonBuggy continued at 3.39 m/s with four wheels touching. Home2 had a speed error below 0.000001 m/s. A separate version 4 save check loaded a pair on channel 0 and one on channel 9, checked the fallback to 0 and verified that resaving kept both the inactive pair and the active sill positions.
 
 Foldpaw 0.3.0 passed all 17 scenarios on KSA 6121 with the high profile. The channel test exercised all 20 gates, four live views and a channel 9 traversal at 14.922 m/s. The Home2 test measured a gate-relative speed change under 0.000001 m/s. The MoonBuggy crossed at 2.808 m/s. The planets test verified a Mars to Earth round trip.
@@ -93,6 +95,7 @@ On 2026-12-25 all 20 original scenarios passed during the placement work on Wind
 - `foldpaw.kitten` requests EVA or selects an existing EVA. Call again after a few frames to obtain the ID.
 - `foldpaw.second` requests another seated crew member for the ownership scenario.
 - `foldpaw.equip enabled=true|false` and `foldpaw.clear` use the keyboard actions' methods.
+- `foldpaw.handle axis=0 amount=45` projects a handle and a drag destination in screen pixels. Axes are 0, 1 and 2. The amount is in degrees for rings or pixels for arrows. This command only reads the active gizmo. The scenarios send real pointer events.
 - `foldpaw.fire east=2 north=0` places an upright test fixture at a terrain point in local metres using the normal firing logic. The controls scenario also exercises ray picking.
 - `foldpaw.launch pink=true speed=5 up=1.1` injects a single CCF velocity in m/s toward a placed gate. It never calls the crossing detector.
 - `foldpaw.options` toggles the same window as the Mods menu.

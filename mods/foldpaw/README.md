@@ -9,9 +9,9 @@ Extract the release ZIP into your StarMap instance's Mods directory so that `fol
 1. Press **P** to equip. Point at terrain or a visible surface, including rocks, vehicle hulls and decks. There is no minimum or maximum shot distance.
 2. Press **V** or click **Surface** to choose **Parallel** (flat against the surface) or **Perpendicular** (bottom edge on the point you click, rising away from the surface). Left-click to place the selected end. Hold and drag vertically to pivot from either starting angle. A quarter turn snaps at **90°**. Right-click swaps between solid and dashed rims and right-drag moves the camera.
 3. Press **G** to edit a live gate on the selected channel. Point at a specific gate on that channel to pick it. Away from both gates, **G** returns to the last one you edited or fired. Click **Switch** to edit the other end without changing your next shot. The white outline marks the selected rim. With just one gate the button reads **Single**.
-   - Drag any adjustment vertically. Release to keep it or press **Escape** during the drag to undo it. The ring returns in the same place for the next adjustment. Press **G** again to close it.
-   - **Move X** slides across the gate. **Move Y** slides along its height. Drag up for right or up as seen from the glowing front, down for the reverse. The gauge shows metres from where you started. Repeat for more than 2 m.
-   - **Pivot** turns about the bottom edge, **Tilt** turns about the gate’s upright axis, and **Size** adjusts that end from **50% to 500%**.
+   - Bring the selected gate’s center into view. Click **Translate**, **Rotate** or **Scale**. The ring hides and the vehicle editor’s handles appear on the gate. Red points right across the gate, green points up and blue points out of the front.
+   - Drag an arrow to move along that axis, a ring to rotate around the center with **90°** snaps, or any square handle to resize uniformly from **50% to 500%**. Orbit the camera if a ring is edge-on.
+   - Release to keep the change and return to the ring. **Escape** returns without changing the gate. **G** closes the editor.
 4. Place the other end at least 1.69 m from the first at default size. Walk, jump, fall or drive through either gate from the glowing front. The back shows only mist and sparks. A gray reticle means the shot is unavailable.
 5. Fire again to replace the indicated gate. **P** stows the gun and leaves the gates active. **O** clears your gates on the selected channel, even while stowed.
 
@@ -19,7 +19,7 @@ Extract the release ZIP into your StarMap instance's Mods directory so that `fol
 
 - Drag the six dots to the left of channel 0 to move the panel. Drag the lower-right corner to resize it from **60% to 180%**. Right-click the corner to restore 100%. The panel remembers its position and scale, and the projector remembers the placement mode.
 - Select a channel in the left column. Its solid and dashed icons light up as each gate goes live. Click **Solid** or **Dashed** to select the next shot.
-- Set **Default** for new gates on this channel with **− / +** in ten percentage point steps, or drag the percentage up or down from **50% to 500%**. Right-click the percentage to reset it to 100%. The setting survives stowing and saving. **Apply** resizes live gates on the channel. Use the radial **Size** control to change just one.
+- Set **Default** for new gates on this channel with **− / +** in ten percentage point steps, or drag the percentage up or down from **50% to 500%**. Right-click the percentage to reset it to 100%. The setting survives stowing and saving. **Apply** resizes live gates on the channel. Use the **Scale** gizmo to change just one.
 
 Use **Mods > Foldpaw** to set the opening and closing time (100–1,000 ms, default 250 ms) and ring transparency (0–100%, default 50%). Both settings persist in the game instance. While equipped, G takes the place of EVA supplies.
 
