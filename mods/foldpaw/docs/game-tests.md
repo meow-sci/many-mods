@@ -38,8 +38,8 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 | Scenario | Evidence |
 |---|---|
 | hud | Start with default settings. Check row alignment, select each channel without firing, then test V, the surface button, perpendicular placement at 110%, mode changes, the top-left grip, both scale limits, right-click reset and Restore defaults. |
-| adjust | Check the placement hinge, clicks in and just beside the gap at both ends of the Translate/Rotate divider, disabled single-gate switch, all three native rotation rings, quarter turns, XYZ angle readouts, undo, uniform XYZ values at both scale limits, repeated edits, G during a tool and removal. Use an oblique view so KSA shows all three rings. |
-| position | Place a pair and switch to the standing gate. Drag each native translation arrow. Undo depth, check cumulative X and Y offsets with Z back at zero, altitude, ring return, partner distance and firing order. |
+| adjust | Check the placement hinge, clicks in and just beside the gap at both ends of the Translate/Rotate divider, disabled single-gate switch, hover and drag on all three enlarged rotation rings, quarter turns, XYZ angle readouts, undo, uniform XYZ values at both scale limits, repeated edits, G during a tool and removal. Use an oblique view so KSA shows all three rings. |
+| position | Place a pair and switch to the standing gate. Check hover and drag on each enlarged translation arrow. Undo depth, check cumulative X and Y offsets with Z back at zero, altitude, ring return, partner distance and firing order. |
 | options | Select Mods > Foldpaw in a Foldpaw-only instance. Set 1,000 ms and 0%, inspect split lines on opening and closing while paused, then restore 250 ms and 50%. |
 | fall | Let gravity take an EVA kitten through a flat pointer shot below it on Mars. Check one handoff and unchanged relative speed. |
 | controls | ImGui P, two game-routed pointer clicks, solid then dashed, G targets the older gate under the pointer without resizing its partner, O clears, P stows. Inspect HUD and scene captures. |

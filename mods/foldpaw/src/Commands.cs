@@ -113,7 +113,7 @@ internal static class Commands
         var segment = gizmo.Segment(doc.RootElement.GetProperty("axis").GetInt32());
         double amount = doc.RootElement.GetProperty("amount").GetDouble();
         var camera = Program.MainViewport.GetCamera();
-        double length = segment.Scale.X * gizmo.Radius;
+        double length = gizmo.Length;
         float2 Project(double3 offset) => camera.EgoToScreen(segment.PositionEgo + offset.Transform(segment.Body2Cce));
         float2 from, to;
         if (gizmo.Tool == Tool.Rotate)

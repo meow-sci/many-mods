@@ -37,13 +37,13 @@ internal sealed class GateGizmo : IDisposable
             Tool.Scale => "BoxedArrowMesh",
             _ => throw new ArgumentOutOfRangeException(nameof(tool))
         };
-        _gizmo = new GenericGizmo(ModLibrary.Get<MeshReference>(mesh), GenericGizmo.Static.GenericGizmoRenderData, 3);
+        _gizmo = new GenericGizmo(ModLibrary.Get<MeshReference>(mesh), GenericGizmo.Static.GenericGizmoRenderData, tool == Tool.Rotate ? 6 : 3);
     }
 
     internal GenericGizmo.PerSegmentData Segment(int axis) =>
         _gizmo.GetSegmentDataByViewport(Program.MainViewport)[axis];
 
-    internal double Radius => _gizmo.Mesh.BoundingSphereRadius;
+    internal double Length { get; private set; }
 
     public void Dispose() => _gizmo.Dispose();
 
@@ -66,7 +66,9 @@ internal sealed class GateGizmo : IDisposable
         var segments = _gizmo.GetSegmentDataByViewport(Program.MainViewport);
         var frame = Frame(gate);
         var px = (camera.EgoToScreen(gate.Center + camera.GetRightEcl()) - camera.EgoToScreen(gate.Center)).Length();
-        double length = Math.Clamp(camera.ScreenSize.Y * .15, 65, 165) / Math.Max(.001, px);
+        double size = Math.Clamp(camera.ScreenSize.Y * .15, 65, 165) / Math.Max(.001, px);
+        Length = Tool == Tool.Scale ? size : size * 1.5;
+        double scale = Length / _gizmo.Mesh.BoundingSphereRadius;
         bool hideEdge = Tool == Tool.Rotate && GameSettings.HideEdgeOnRotationRings();
         for (int i = 0; i < 3; i++)
         {
@@ -80,8 +82,18 @@ internal sealed class GateGizmo : IDisposable
                 2 => doubleQuat.CreateFromAxisAngle(-gate.Up, Math.PI / 2) * frame,
                 _ => frame
             };
-            segment.Scale = new double3(length / Radius);
             segment.Color = new double4(i == 0 ? 1 : 0, i == 1 ? 1 : 0, i == 2 ? 1 : 0, .75);
+            // The stock arrow runs along mesh X. Widen only the shaft and head.
+            segment.Scale = Tool == Tool.Translate ? new double3(1, 1.5, 1.5) * scale : new double3(scale);
+            if (Tool == Tool.Rotate)
+            {
+                // CircleMesh lies in YZ. Two overlapping rings widen the band
+                // face-on, while increasing X thickens it when seen edge-on.
+                // Both are native segments so picking covers the full band.
+                segments[i + 3] = segment;
+                segment.Scale = new double3(1.5, .985, .985) * scale;
+                segments[i + 3].Scale = new double3(1.5, 1.015, 1.015) * scale;
+            }
         }
     }
 
@@ -103,9 +115,9 @@ internal sealed class GateGizmo : IDisposable
             if (!ImGui.GetIO().WantCaptureMouse && ImGui.IsMousePosValid() &&
                 _gizmo.RaycastEgo(ray, viewport, out var t, out var index))
             {
-                Hover = index;
+                Hover = index % 3;
                 if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
-                    Begin(gate, index, camera, mouse, ray.Origin + ray.Direction * t);
+                    Begin(gate, Hover, camera, mouse, ray.Origin + ray.Direction * t);
             }
             else if (ImGui.IsMouseClicked(ImGuiMouseButton.Left)) return false;
         }
@@ -145,8 +157,10 @@ internal sealed class GateGizmo : IDisposable
         int active = Grabbed >= 0 ? Grabbed : Hover;
         if (active >= 0)
         {
-            ref var part = ref _gizmo.GetSegmentDataByViewport(viewport)[active];
-            part.Color = double4.Lerp(part.Color, VehicleEditor.GIZMO_HIGHLIGHT, .5);
+            var segments = _gizmo.GetSegmentDataByViewport(viewport);
+            var color = double4.Lerp(segments[active].Color, VehicleEditor.GIZMO_HIGHLIGHT, .5);
+            segments[active].Color = color;
+            if (Tool == Tool.Rotate) segments[active + 3].Color = color;
         }
         return Grabbed < 0 || ImGui.IsMouseDown(ImGuiMouseButton.Left);
     }
