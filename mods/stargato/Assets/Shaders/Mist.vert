@@ -59,7 +59,7 @@ void main() {
         particle = vec3(3, 1, 0);
     } else if (id < 7) {
         float lap = float(gl_VertexIndex / 2) / 128.0;
-        dash = pattern(lap);
+        if (spin < 0.0) dash = pattern(lap);
         float theta = tau * lap;
         vec2 unit = vec2(cos(theta), sin(theta));
         vec2 normal;

@@ -59,7 +59,7 @@ Each endpoint has its own celestial frame in CCF metres. The crossing test carri
 
 `Traversal` commits motion after vehicle results have been applied and before the next worker dispatch. It synchronizes the orbit, kinematics, locomotion targets and followed orbit camera. Gravity and contacts continue to act on subsequent steps. No second physics body, force loop or invulnerability period is created.
 
-`GateViews` prioritizes the nearest visible entrance of each channel before any second entrance, leases available secondary viewports and maps the eye and camera axes through each pair. `GatePass` samples their resolved images in the main opaque pass with reverse-Z depth. The chase camera sees only the mist from the back. `GateEcho` routes the EVA draw submissions through a thread-local slice. `ClipShaders` adds a signed distance to KSA’s vertex outputs in memory and discards negative fragments in the matching depth, opaque and translucent passes. Each copy keeps its own front half. Mapping reverses local depth. A remote planet receives a physical handoff without an extra float-space mesh copy.
+`GateViews` prioritizes the nearest visible entrance of each channel before any second entrance, leases available secondary viewports and maps the eye and camera axes through each pair. `GatePass` samples their resolved images in the main opaque pass with reverse-Z depth. The chase camera sees only the mist from the back. With the clipping shaders ready, a camera behind the plane keeps its lease but skips rendering the invisible feed. The near-plane tolerance protects grazing views. Keep the original pose path when clipping is unavailable because the fallback crossing copy depends on it. `GateEcho` routes the EVA draw submissions through a thread-local slice. `ClipShaders` adds a signed distance to KSA’s vertex outputs in memory and discards negative fragments in the matching depth, opaque and translucent passes. Each copy keeps its own front half. Mapping reverses local depth. A remote planet receives a physical handoff without an extra float-space mesh copy.
 
 ## Rendering the rim
 
@@ -72,6 +72,23 @@ The first frame draws a single glowing line across the centre. A quadratic ease-
 The main pass writes depth for both remote images first. It then draws the mist with depth testing and no depth writes. Both pipelines blend premultiplied RGB and preserve destination alpha. The mist pass requires no texture descriptor, so even a first shot has depth-tested effects with the HUD off.
 
 Seven intersecting strips sweep a soft density profile around a trapezoidal tube. The shader measures distance to each finite dash, so the core and halo curve around the tips. Three periods span each horizontal edge and four span each side. Particles fade in the gaps. Each corner stays lit. The fallback uses the same spacing. Noise moving in opposite directions on the two rings breaks up the core. Each gate emits 112 smoke puffs and 208 sparks as camera-facing quads distributed in three dimensions. The vertex shader derives their positions from instance ID and elapsed real time. There are no persistent particle objects. The rings animate with simulation time paused.
+
+## Profiling
+
+Open View > Profiler. CPU rows start with `Stargato.` and GPU rows start with `Stargato `. The [harness test](game-tests.md) reads the same data. The shared helper only opens zones when KSA records. Leave it closed for normal play. The extra data is collected on request by `stargato.profiler`.
+
+| Row | Work included |
+|---|---|
+| Input, Views, Camera | Input and editing, animation and feed assignment, then camera poses |
+| Traversal | Solver handoff, vehicle sampling and crossings |
+| Projector, Pose, Echo | Hand binding and material, animation and submission, suit clipping decisions |
+| Hud, Editor, Settings | HUD and fallback overlay, radial controls and gizmo readout nested inside Hud, separate console window |
+| CPU Depth, Render | Pick readback and compute recording, gate and mist recording |
+| GPU Depth, Gates, Mist | Pick dispatch and barrier, aperture composite, mist and scan lines |
+
+GPU timing for rendering the remote worlds appears under KSA’s existing Secondary Viewport row. This includes other mods’ views. KSA also batches the projector and clipped suits into its own mesh passes. Do not add the nested Editor time to Hud.
+
+Depth previews keep a value-type gate until a shot needs a persistent mount. Keep dynamic HUD labels as frame-local ImString values. Console slider text uses a stack span because KSA accepts UTF-16 there. The radial menu caches only unit directions so window position, scale and hit testing remain live. Palette conversion happens once. Saving, equipping, firing, acquiring views, switching tools and requesting diagnostic JSON can allocate.
 
 ## Ownership and saves
 

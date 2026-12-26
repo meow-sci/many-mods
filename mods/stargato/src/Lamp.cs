@@ -3,28 +3,29 @@ using Brutal.Numerics;
 
 namespace Stargato;
 
-internal readonly record struct Lamp(string Name, int Rgb)
+internal readonly struct Lamp
 {
+    internal readonly string Name;
+    private readonly int Rgb;
+    internal readonly float3 Linear;
+    internal readonly ImColor8 Label;
+
     internal static Lamp For(int channel) => ChannelColors.Palette[channel];
     internal static string Rim(bool first) => first ? "Solid" : "Dashed";
 
     internal ImColor8 Tint(byte alpha = 255) => new((byte)(Rgb >> 16), (byte)(Rgb >> 8), (byte)Rgb, alpha);
 
-    // Lift dark lettering against the translucent HUD. Swatches retain the original hue.
-    internal ImColor8 Label
+    // Decode the fixed palette once for both the HDR passes and HUD.
+    internal Lamp(string name, int rgb)
     {
-        get
-        {
-            var v = Linear;
-            float y = .2126f * v.X + .7152f * v.Y + .0722f * v.Z;
-            float lift = Math.Clamp((.42f - y) * 1.3f, 0, .48f);
-            byte Brighten(byte channel) => (byte)(channel + (255 - channel) * lift);
-            return new(Brighten((byte)(Rgb >> 16)), Brighten((byte)(Rgb >> 8)), Brighten((byte)Rgb), 255);
-        }
+        Name = name;
+        Rgb = rgb;
+        Linear = new(Decode(rgb >> 16), Decode(rgb >> 8), Decode(rgb));
+        float y = .2126f * Linear.X + .7152f * Linear.Y + .0722f * Linear.Z;
+        float lift = Math.Clamp((.42f - y) * 1.3f, 0, .48f);
+        byte Brighten(byte channel) => (byte)(channel + (255 - channel) * lift);
+        Label = new(Brighten((byte)(rgb >> 16)), Brighten((byte)(rgb >> 8)), Brighten((byte)rgb), 255);
     }
-
-    // The mist pass writes to KSA's linear HDR target.
-    internal float3 Linear => new(Decode(Rgb >> 16), Decode(Rgb >> 8), Decode(Rgb));
 
     private static float Decode(int component)
     {

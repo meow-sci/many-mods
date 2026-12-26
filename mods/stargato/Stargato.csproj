@@ -19,4 +19,5 @@
     <ModContent Include="Assets/**/*.xml;Assets/**/*.glb;Assets/**/*.png;Assets/**/*.vert;Assets/**/*.frag;Assets/**/*.comp"
                 ModPath="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
 </Project>

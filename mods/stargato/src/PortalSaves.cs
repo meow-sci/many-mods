@@ -62,7 +62,7 @@ internal static class PortalSaves
                 .Select(p => new Pair(p.Channel, p.NextSolid, Capture(p.Solid, p.SolidOwner),
                     Capture(p.Dashed, p.DashedOwner))).ToArray();
             var path = Path.Combine(__instance.Directory.FullName, FileName);
-            File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(1, pairs, Mod.Selections, Mod.Sizes), Json));
+            File.WriteAllBytes(path, JsonSerializer.SerializeToUtf8Bytes(new Snapshot(1, pairs, Mod.Selections, Mod.Sizes), Json));
         }
         catch (Exception ex) { Console.WriteLine($"[stargato] Cannot save portals: {ex}"); }
     }

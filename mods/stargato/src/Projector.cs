@@ -136,6 +136,7 @@ internal static class Projector
         public void UpdateLocalPose(float4x4 transform, Skeleton skeleton, Span<TransformTRS> localPose, float dt)
         {
             if (Failure != null) return;
+            using var zone = Performance.Measure(Performance.Cpu.Pose);
             try { _pose.Aim(skeleton, localPose, Target); }
             catch (Exception error) { Failure = $"Cannot pose the paw. {error.Message}"; }
         }
@@ -145,6 +146,7 @@ internal static class Projector
             if (Failure != null || _mesh == null || _kitten is not { IsDisposed: false } kitten) return;
             try
             {
+                using var zone = Performance.Measure(Performance.Cpu.Pose);
                 IViewport viewport = Program.RenderedViewport;
                 if (Program.EditorFlag || viewport.Type is not (ViewportType.Main or ViewportType.Secondary)) return;
                 // Use the final knuckles in this view. The mesh is in metres, the rig in centimetres.

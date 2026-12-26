@@ -10,6 +10,7 @@ Use the standard high profile at 1280 × 720. The pointer checks depend on that 
 
 ```sh
 harness/ksa-agent --mod stargato launch --profile high --build
+harness/ksa-agent --mod stargato run game-profiler
 harness/ksa-agent --mod stargato run projector
 harness/ksa-agent --mod stargato run hud
 harness/ksa-agent --mod stargato run controls
@@ -30,14 +31,16 @@ harness/ksa-agent --mod stargato run jump
 harness/ksa-agent --mod stargato run traversal
 harness/ksa-agent --mod stargato run range
 harness/ksa-agent --mod stargato run owners
+harness/ksa-agent --mod stargato restart --profile high
 harness/ksa-agent --mod stargato run mesh
 harness/ksa-agent --mod stargato stop
 ```
 
-Use a fresh startup for mesh so other EVA kittens or debris do not obscure the two target pixels. Run on a disposable startup scene. The owners test requests a second EVA and writes Stargato_Test_Owners in the isolated save directory. Run mesh last because it relocates the startup Rocket. Tested on Windows, KSA 2026.12.16.6121 and StarMap 0.5.4 on 2026-12-26.
+Use a fresh startup for mesh so other EVA kittens or debris do not obscure the two target pixels. At the default HUD size the old boulder (173, 290) and Home2 floor (369, 405) test points land on the HUD. Keep the boulder shot above it and the drum shot to its right. Run on a disposable startup scene. The owners test requests a second EVA and writes Stargato_Test_Owners in the isolated save directory. Run mesh last because it relocates the startup Rocket. Tested on Windows, KSA 2026.12.16.6121 and StarMap 0.5.4 on 2026-12-26.
 
 | Scenario | Evidence |
 |---|---|
+| game-profiler | Start with View > Profiler closed and its default 1280 × 720 layout. The pointer must be over terrain in the right margin. Check both recording flags, CPU and GPU samples, and warmed-up allocations for aiming, console settings and the ring. The 4 B/frame tolerance allows occasional startup or runtime work. Each phase waits longer than KSA’s 300-frame history. |
 | projector | On Mars, inspect the two portal badges, grip alignment, three rings and illuminated muzzle in the held views. Check the four channel changes through the HUD, a valid hand pose and no projector errors. Captures use twice the framebuffer resolution. |
 | hud | Start with default settings. Check row alignment, select each channel without firing, then test V, the surface button, perpendicular placement at 110%, mode changes, the top-left grip, both scale limits, right-click reset and Restore defaults. |
 | adjust | Check the placement hinge, clicks in and just beside the gap at both ends of the Translate/Rotate divider, disabled single-gate switch, hover and drag on all three enlarged rotation rings, quarter turns, XYZ angle readouts, undo, uniform XYZ values at both scale limits, repeated edits, G during a tool and removal. Use an oblique view so KSA shows all three rings. |
@@ -89,6 +92,7 @@ On 2026-12-26 the high profile on KSA 6121 loaded Stargato on its own with the a
 - `stargato.fire east=2 north=0` places an upright test fixture at a terrain point in local metres using the normal firing logic. The controls scenario also exercises ray picking.
 - `stargato.launch solid=true speed=5 up=1.1` injects a single CCF velocity in m/s toward a placed gate. It never calls the crossing detector.
 - `stargato.options` toggles the same window as the Mods menu.
+- `stargato.profiler` reports per-row times in ms, managed bytes per frame, recording flags, registration errors and `allSecondaryViewsMs` across all owners. Compare the pair fixture at orbit azimuths 70°, 160° and 250°, elevation −13° and distance 5 m. Wait at least 330 frames after each change.
 - `stargato.state` reports equip and gate flags, charge, distances, speed, gate-relative handoff speeds, channel color, next and selected rim, HUD grip, tab and control coordinates, scale, placement mode, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports active channel counts, both gate owners, mesh stand-off, alignment, selected end, partner availability, current tool and value, wedge and settings coordinates, reveal fraction and pick errors.
 
 Managed checks cover transforms, local slides on rotated mounts, aperture misses, reverse entry, overshoot, arm reach and alignment. They cannot verify skinning, terrain interaction or visual clipping. Check extreme camera angles, other mods competing for camera slots and unusual suit cosmetics manually.

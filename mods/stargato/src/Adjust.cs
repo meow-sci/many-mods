@@ -249,6 +249,7 @@ internal static class Adjust
 
     internal static void Draw()
     {
+        using var zone = Performance.Measure(Performance.Cpu.Editor);
         bool hint = ImGui.GetTime() < _hintUntil;
         if (!Open && hint)
             ImGui.SetTooltip($"No live gates on channel {Mod.Channel} ({Lamp.For(Mod.Channel).Name}).");

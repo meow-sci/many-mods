@@ -9,11 +9,17 @@ internal sealed class ProjectorPose
 {
     private readonly int _shoulder, _elbow, _wrist, _index, _pinky;
     private readonly int[] _fingers;
+    private static readonly floatQuat Curl = floatQuat.CreateFromAxisAngle(float3.UnitY, .18f);
 
     internal ProjectorPose(Skeleton skeleton)
     {
         var names = skeleton.BoneNames ?? throw new InvalidOperationException("Unnamed kitten skeleton.");
-        int Bone(string name) => names.FindIndex(b => b.Equals(name, StringComparison.OrdinalIgnoreCase));
+        int Bone(string name)
+        {
+            for (int i = 0; i < names.Count; i++)
+                if (names[i].Equals(name, StringComparison.OrdinalIgnoreCase)) return i;
+            return -1;
+        }
         _shoulder = Bone("Shoulder_R");
         _elbow = Bone("Elbow_R");
         _wrist = Bone("Wrist_R");
@@ -29,7 +35,11 @@ internal sealed class ProjectorPose
         _index = Finger("index");
         _pinky = Finger("pinky");
         if (_pinky < 0) _pinky = Finger("little");
-        _fingers = new[] { _index, Finger("middle"), Finger("ring"), _pinky }.Where(i => i >= 0).ToArray();
+        Span<int> fingers = [_index, Finger("middle"), Finger("ring"), _pinky];
+        int count = 0;
+        foreach (int finger in fingers)
+            if (finger >= 0) fingers[count++] = finger;
+        _fingers = fingers[..count].ToArray();
     }
 
     private static float3 Unit(float3 v, float3 fallback) =>
@@ -96,7 +106,7 @@ internal sealed class ProjectorPose
         }
         foreach (int finger in _fingers)
             pose[finger].Rotation = floatQuat.Concatenate(
-                floatQuat.CreateFromAxisAngle(float3.UnitY, .18f), pose[finger].Rotation);
+                Curl, pose[finger].Rotation);
     }
 
     internal float4x4 Frame(ReadOnlySpan<float4x4> bones, float3 target)

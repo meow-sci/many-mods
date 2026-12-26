@@ -131,19 +131,26 @@ internal static partial class GateViews
 
     private static void AfterOpaque(IViewport viewport, CommandBuffer commandBuffer)
     {
-        if (Lenses.Count == 0 || !viewport.IsMain() || !NativeReady)
+        if (Lenses.Count == 0 || !viewport.IsMain() || _failed || !_hasLayout)
             return;
         try
         {
             // RenderGame completes RenderViewport for every visible secondary first.
             // Its resolved HDR color is already in SampledReadVfc for the KSA compositor.
-            var passes = Pipelines[Key(viewport.OffscreenTarget)];
-            commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, passes.Image);
-            foreach (var lens in Lenses) DrawLens(commandBuffer, lens, lens.Body);
+            using var zone = Performance.Measure(Performance.Cpu.Render);
+            if (!Pipelines.TryGetValue(Key(viewport.OffscreenTarget), out var passes)) return;
+            using (Performance.Measure(Performance.Gpu.Gates, commandBuffer))
+            {
+                commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, passes.Image);
+                foreach (var lens in Lenses) DrawLens(commandBuffer, lens, lens.Body);
+            }
 
             // All images must have written depth before the translucent volumes are drawn.
-            commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, passes.Mist);
-            foreach (var lens in Lenses) DrawMist(commandBuffer, lens, lens.Body);
+            using (Performance.Measure(Performance.Gpu.Mist, commandBuffer))
+            {
+                commandBuffer.BindPipeline(VkPipelineBindPoint.Graphics, passes.Mist);
+                foreach (var lens in Lenses) DrawMist(commandBuffer, lens, lens.Body);
+            }
         }
         catch (Exception ex)
         {
@@ -195,13 +202,14 @@ internal static partial class GateViews
     {
         var camera = Program.MainViewport.GetCamera();
         var rotation = body.GetCcf2Cce();
-        var eye = body.GetPositionCce(camera).Transform(rotation.Inverse()) - gate.Center;
+        var position = body.GetPositionCce(camera);
+        var eye = position.Transform(rotation.Inverse()) - gate.Center;
         var model = new double4x4
         {
             X = new double4(gate.Right.Transform(rotation), 0),
             Y = new double4(gate.Up.Transform(rotation), 0),
             Z = new double4(gate.Normal.Transform(rotation), 0),
-            W = new double4(gate.Center.Transform(rotation) - body.GetPositionCce(camera), 1)
+            W = new double4(gate.Center.Transform(rotation) - position, 1)
         };
         float phase = (float)((Stopwatch.GetTimestamp() - Started) / (double)Stopwatch.Frequency);
         var push = new GatePush

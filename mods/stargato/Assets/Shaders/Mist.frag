@@ -69,7 +69,8 @@ void main() {
         light = tint * (.91 + wave * .92 + hot * 1.45) + vec3(.27 * hot * wave);
     } else {
         float r2 = dot(coord.xy, coord.xy);
-        if (r2 > 1.0) discard;
+        // Fully faded billboards contribute neither color nor depth.
+        if (particle.y == 0.0 || r2 > 1.0) discard;
         if (particle.x < 1.5) {
             vec2 p = coord.xy * 2.1 + particle.z * 91.0;
             float density = clouds(p + vec2(noise(p + t * .66), -coord.z * 2.3));

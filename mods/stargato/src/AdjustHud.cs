@@ -44,8 +44,32 @@ internal static class AdjustHud
     private static float Angle(Tool tool) => ((int)tool - 1) * (MathF.Tau / Count) - MathF.PI / 2;
     private static float2 Unit(float angle) => new(MathF.Cos(angle), MathF.Sin(angle));
 
+    // The angular insets and tessellation never change. Keep the original
+    // multiply order so scaling and moving the ring still round identically.
+    private const int Steps = 36;
+    private const int Points = (Steps + 1) * 2;
+    private static readonly float2[] Directions = BuildDirections();
+
+    private static float2[] BuildDirections()
+    {
+        var directions = new float2[Count * Points];
+        for (var tool = Tool.Translate; (int)tool <= Count; tool++)
+        {
+            int start = ((int)tool - 1) * Points;
+            for (int i = 0; i <= Steps; i++)
+            {
+                float t = 2f * i / Steps - 1;
+                directions[start + i] = Unit(Angle(tool) + OuterArc * t);
+                directions[start + Points - 1 - i] = Unit(Angle(tool) + InnerArc * t);
+            }
+        }
+        return directions;
+    }
+
+    private static float2 Axis(Tool tool) => Directions[((int)tool - 1) * Points + Steps / 2];
+
     internal static float2 Button(float2 center, Tool tool) =>
-        center + Unit(Angle(tool)) * ((Inner + Outer) * .5f * Scale());
+        center + Axis(tool) * ((Inner + Outer) * .5f * Scale());
 
     internal static Tool Hit(float2 center, float2 mouse)
     {
@@ -55,7 +79,7 @@ internal static class AdjustHud
         float threshold = radius * MathF.Cos(HalfArc(radius));
         for (var tool = Tool.Translate; (int)tool <= Count; tool++)
         {
-            var axis = Unit(Angle(tool));
+            var axis = Axis(tool);
             if (d.X * axis.X + d.Y * axis.Y >= threshold) return tool;
         }
         return Tool.None;
@@ -107,17 +131,16 @@ internal static class AdjustHud
             ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoNav | ImGuiWindowFlags.NoDocking);
         ImGui.End();
         var fill = new ImColor8(0, 0, 0, (byte)MathF.Round((100 - Math.Clamp(transparency, 0, 100)) * 2.55f));
-        const int steps = 36;
-        Span<float2> points = stackalloc float2[(steps + 1) * 2];
+        Span<float2> points = stackalloc float2[Points];
         for (var tool = Tool.Translate; (int)tool <= Count; tool++)
         {
             bool hot = hover == tool && (tool != Tool.Switch || canSwitch);
             // One clockwise concave outline keeps antialiasing off the interior of the sector.
-            for (int i = 0; i <= steps; i++)
+            var directions = Directions.AsSpan(((int)tool - 1) * Points, Points);
+            for (int i = 0; i <= Steps; i++)
             {
-                float t = 2f * i / steps - 1;
-                points[i] = center + Unit(Angle(tool) + OuterArc * t) * (Outer * s);
-                points[points.Length - 1 - i] = center + Unit(Angle(tool) + InnerArc * t) * (Inner * s);
+                points[i] = center + directions[i] * (Outer * s);
+                points[Points - 1 - i] = center + directions[Points - 1 - i] * (Inner * s);
             }
             draw.AddConcavePolyFilled(points, fill);
             if (hot) draw.AddConcavePolyFilled(points, color.Tint(65));

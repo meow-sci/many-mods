@@ -88,6 +88,7 @@ public sealed class Mod(IModMenuService menu)
     {
         try
         {
+            Performance.Rows.Register();
             Options.Load();
             HotkeyGuard.Patch(Hooks);
             Adjust.Install(Hooks);
@@ -211,6 +212,7 @@ public sealed class Mod(IModMenuService menu)
             if (Owner is { } owner && (owner.IsDisposed || Program.ControlledVehicle != owner || Program.EditorFlag ||
                 owner.System != Universe.CurrentSystem || !owner.IsControllable)) Stow();
             if (Pairs.Count == 0 || Program.EditorFlag || Universe.CurrentSystem is not { } system) return;
+            using var zone = Performance.Measure(Performance.Cpu.Traversal);
             foreach (var pair in Pairs.Values)
             {
                 pair.Solid?.Advance();
@@ -255,17 +257,24 @@ public sealed class Mod(IModMenuService menu)
         try
         {
             if (Owner != null && Owner != Program.ControlledVehicle) Stow();
-            Sight.Input();
-            long now = Stopwatch.GetTimestamp();
-            foreach (var pair in Pairs.Values)
+            using (Performance.Measure(Performance.Cpu.Input)) Sight.Input();
+            using (Performance.Measure(Performance.Cpu.Views))
             {
-                pair.Solid?.Tick(now);
-                pair.Dashed?.Tick(now);
+                long now = Stopwatch.GetTimestamp();
+                foreach (var pair in Pairs.Values)
+                {
+                    pair.Solid?.Tick(now);
+                    pair.Dashed?.Tick(now);
+                }
+                for (int i = Closing.Count - 1; i >= 0; i--)
+                    if (Closing[i].Mount.Tick(now)) Closing.RemoveAt(i);
+                GateViews.Update();
             }
-            for (int i = Closing.Count - 1; i >= 0; i--)
-                if (Closing[i].Mount.Tick(now)) Closing.RemoveAt(i);
-            GateViews.Update();
-            if (Owner != null) Projector.Update(Owner, Sight.Target(Owner), NextSolid);
+            if (Owner != null)
+            {
+                using var zone = Performance.Measure(Performance.Cpu.Projector);
+                Projector.Update(Owner, Sight.Target(Owner), NextSolid);
+            }
         }
         catch (Exception e) { Fail(e); }
     }
@@ -277,6 +286,7 @@ public sealed class Mod(IModMenuService menu)
         {
             Options.Draw();
             if (Program.MainViewport.Mode == CameraMode.Map) return;
+            using var zone = Performance.Measure(Performance.Cpu.Hud);
             GateViews.Draw();
             if (Owner != null) Sight.Draw();
         }
@@ -293,6 +303,7 @@ public sealed class Mod(IModMenuService menu)
     [StarMapUnload]
     public void Unload()
     {
+        Performance.Rows.Unregister();
         _menuItem?.Dispose();
         _menuItem = null;
         HotkeyGuard.Unpatch(Hooks);

@@ -10,6 +10,7 @@ on:
       - '!mods/stargato/docs/**'
       - '!mods/stargato/CHANGELOG.md'
       - 'shared/KsaAbstractions/HotkeyGuard.cs'
+      - 'shared/GameProfiler/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

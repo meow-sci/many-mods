@@ -78,8 +78,8 @@ internal static class Sight
         // KSA's EVA solver defines body up as -Z, including when the suit is tilted.
         int id = click ? Adjust.NewShot() : 0;
         var immediate = SurfacePick.RequestPick(uv, pos, (-double3.UnitZ).Transform(facing), id);
-        if (click) Adjust.Press(id, _cursor, immediate);
-        var candidate = SurfacePick.Failure != null || click ? immediate?.Resolve()?.Gate : matched ? completed : null;
+        if (click) Adjust.Press(id, _cursor, immediate.Mount);
+        var candidate = SurfacePick.Failure != null || click ? immediate.Gate : matched ? completed : null;
         if (candidate is { } aim && Mod.Separated(aim, body)) _preview = aim;
     }
 

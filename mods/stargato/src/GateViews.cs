@@ -24,7 +24,7 @@ internal static partial class GateViews
         internal bool Owns(IViewport viewport) => ReferenceEquals(viewport, View)
             && ViewportRegistry.TryGetOwned(this, out var leased) && ReferenceEquals(leased, viewport);
 
-        internal void Update(Endpoint target)
+        internal void Update(in Endpoint target)
         {
             if (Gate != target.Gate || Exit != target.Exit || Body != target.Body || ExitBody != target.ExitBody) Posed = false;
             (Gate, Exit, Body, Solid) = (target.Gate, target.Exit, target.Body, target.Solid);
@@ -85,7 +85,9 @@ internal static partial class GateViews
             var delta = (source.Center - eye).Transform(rotation);
             // Offscreen cameras still get OnFrame. Suspend their render until the aperture returns.
             Posed = false;
-            if (main.IsSphereOutsideFrustum(delta, CullRadius(Scale)))
+            // The image shader discards every fragment behind the plane. Keep
+            // the lease and the two-sided mist, but skip the remote scene.
+            if ((ClipShaders.Ready && source.Depth(eye) < -1e-6) || main.IsSphereOutsideFrustum(delta, CullRadius(Scale)))
             {
                 view.SetVisible(false);
                 return;
@@ -179,11 +181,12 @@ internal static partial class GateViews
             Lenses.RemoveAt(Lenses.Count - 1);
         }
         LiveCount = 0;
-        for (int i = 0; i < Targets.Count; ++i)
+        var targets = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(Targets);
+        for (int i = 0; i < targets.Length; ++i)
         {
             if (i == Lenses.Count) Lenses.Add(new Lens(i));
-            Lenses[i].Update(Targets[i]);
-            if (!Targets[i].Closing && Lenses[i].View != null) LiveCount++;
+            Lenses[i].Update(in targets[i]);
+            if (!targets[i].Closing && Lenses[i].View != null) LiveCount++;
         }
         if (Targets.Count != 0) PreparePass();
 
@@ -234,6 +237,7 @@ internal static partial class GateViews
         var lens = Find(inViewport);
         if (lens == null)
             return true;
+        using var zone = Performance.Measure(Performance.Cpu.Camera);
         try { lens.Pose(); }
         catch (Exception ex)
         {
@@ -255,12 +259,13 @@ internal static partial class GateViews
     // A lighter screen-space approximation only if the native pipelines failed.
     internal static void Draw()
     {
+        if (Lenses.Count == 0 || NativeReady) return;
         foreach (var lens in Lenses) DrawOverlay(lens);
     }
 
     private static void DrawOverlay(Lens lens)
     {
-        if (lens.Gate is not { } gate || NativeReady)
+        if (lens.Gate is not { } gate)
             return;
         var camera = Program.MainViewport.GetCamera();
         var rotation = lens.Body.GetCcf2Cce();

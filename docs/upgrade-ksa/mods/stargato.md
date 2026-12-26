@@ -23,6 +23,7 @@ Run `dotnet build mods/stargato/Stargato.slnx -c Release`, `dotnet run -c Releas
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
+| src/Performance.cs via shared/GameProfiler | Profiler.MainThread, Profiler.Gpu, GetOrRegisterTag, GpuTag.SecondaryViewport, command buffer timestamps and per-thread allocations | typed-call | KSA/{Profiler,CpuProfiler,GpuProfiler,Program}.cs | silent-inert | low |
 | src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, Universe.CurrentSystem | lifecycle | StarMap.API, KSA/Program.cs | silent-inert | medium |
 | src/Mod.cs | Program.OnFrameViewports, Program.Dispose before device shutdown | harmony-prefix | KSA/Program.cs, Universe.cs | patch-install | high |
 | src/Options.cs, src/Mod.cs | IModMenuService.AddModMenuItem, ConsoleStyle window, body, disabled scope and footer, ConsoleWidgets rows, Checkbox, SliderInt, Readout and Button, Constants.DocumentsFolderPath and instance settings | imgui | StarMap.API.Services, KSA/{ConsoleStyle,ConsoleWidgets,Constants}.cs, Brutal.ImGuiApi/ImGui.cs | silent-inert | medium |

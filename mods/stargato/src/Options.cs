@@ -49,7 +49,7 @@ internal static class Options
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(new Settings(
+            File.WriteAllBytes(FilePath, JsonSerializer.SerializeToUtf8Bytes(new Settings(
                 Duration, Transparency, HudX, HudY, HudScale, Perpendicular)));
             _error = null;
         }
@@ -59,6 +59,7 @@ internal static class Options
     internal static void Draw()
     {
         if (!_open) return;
+        using var zone = Performance.Measure(Performance.Cpu.Settings);
         var viewport = ImGui.GetMainViewport();
         float em = ImGui.GetFontSize();
         var room = viewport.WorkSize;
@@ -117,13 +118,18 @@ internal static class Options
         }
         finally { ConsoleStyle.PopDisabled(); }
 
+        // KSA's console widgets consume UTF-16 spans immediately. Both bounded
+        // values and their units fit in one scratch buffer, even during drags.
+        Span<char> value = stackalloc char[16];
         Section("Portals");
         ConsoleWidgets.BeginRow("Open / close time");
-        _dirty |= ConsoleWidgets.SliderInt("duration", ref Duration, 100, 1000, $"{Duration} ms", "1000 ms", pending: false);
+        value.TryWrite($"{Duration} ms", out int length);
+        _dirty |= ConsoleWidgets.SliderInt("duration", ref Duration, 100, 1000, value[..length], "1000 ms", pending: false);
         TimeSlider = Center();
         ConsoleWidgets.EndRow();
         ConsoleWidgets.BeginRow("Menu transparency");
-        _dirty |= ConsoleWidgets.SliderInt("alpha", ref Transparency, 0, 100, $"{Transparency}%", "100%", pending: false);
+        value.TryWrite($"{Transparency}%", out length);
+        _dirty |= ConsoleWidgets.SliderInt("alpha", ref Transparency, 0, 100, value[..length], "100%", pending: false);
         AlphaSlider = Center();
         ConsoleWidgets.EndRow();
 

@@ -98,7 +98,8 @@ internal static class Hud
                 Place(_cornerStart + mouse - _mouseStart, ui, _size);
                 if (!ImGui.IsItemActive()) { _moving = false; Options.Save(); }
             }
-            ImGui.SetItemTooltip(warning.Length > 0 ? warning : "Drag to move.");
+            if (warning.Length > 0) ImGui.SetItemTooltip(warning);
+            else ImGui.SetItemTooltip("Drag to move."u8);
             for (int i = 0; i < 6; i++)
                 draw.AddCircleFilled(At(Tabs / 2 + (i % 2 - .5f) * .29f, next + (i / 2 - 1) * .29f),
                     .079f * em, hot ? Ink : warning.Length > 0 ? Amber : Dim);
@@ -112,7 +113,7 @@ internal static class Hud
                 Channels[i] = At(Tabs + TabWidth / 2, y) - ui.Pos;
                 if (Button($"##channel{i}", Tabs, y, TabWidth, i == Mod.Channel)) Mod.Tune(i);
                 ImGui.SetItemTooltip($"Channel {i} · {color.Name}. Lit rims are live gates.");
-                Text(Tabs + .59f, y, .95f, color.Label, i.ToString());
+                Text(Tabs + .59f, y, .95f, color.Label, $"{i}");
                 var pair = Mod.Pairs.GetValueOrDefault(i);
                 bool solidLive = pair?.Solid?.Resolve() != null, dashedLive = pair?.Dashed?.Resolve() != null;
                 if (i == Mod.Channel) live = solidLive || dashedLive;
@@ -129,7 +130,7 @@ internal static class Hud
                     && Mod.NextSolid != solid) Mod.Swap();
                 ImGui.SetItemTooltip("Right-click in the world to swap the next shot."u8);
                 AdjustHud.RimIcon(draw, At(x + .82f, next), .42f * em, solid, Mod.NextSolid == solid ? lamp.Label : Muted);
-                Text(x + 3.13f, next, .85f, Ink, Lamp.Rim(solid));
+                Text(x + 3.13f, next, .85f, Ink, solid ? "Solid"u8 : "Dashed"u8);
             }
 
             Text(LabelRight, surface, .83f, Muted, "Surface"u8, 1);

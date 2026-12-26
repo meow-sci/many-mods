@@ -21,7 +21,12 @@ internal static class SurfacePick
     private readonly record struct Request(float2 Uv, double3 Shooter, double3 Up, int ShotId, bool Perpendicular, float Scale);
     private readonly record struct Sample(Request Request, double3 Eye, double3 Origin, doubleQuat Cce2Ccf, double3 Direction,
         Celestial Body, Mount.Hit? Target);
-    private readonly record struct Result(Sample Sample, double3 Offset, double3 Normal, Mount? Mount);
+    // A hover has no persistent identity or vehicle attachment. Keep its pose inline.
+    internal readonly record struct Pick(Gate? Preview, Mount? Mount)
+    {
+        internal Gate? Gate => Mount == null ? Preview : Mount.Resolve()?.Gate;
+    }
+    private readonly record struct Result(Sample Sample, double3 Offset, double3 Normal, Pick Pick);
     private sealed class Slot(BufferEx buffer)
     {
         internal readonly BufferEx Buffer = buffer;
@@ -62,16 +67,16 @@ internal static class SurfacePick
         var result = _result;
         _result = null;
         shotId = result?.Sample.Request.ShotId ?? 0;
-        shot = shotId != 0 ? result?.Mount : null;
+        shot = result?.Pick.Mount;
         _hover = shotId == 0 ? result : null;
         matched = result is { } r && r.Sample.Request.Perpendicular == Options.Perpendicular &&
             r.Sample.Request.Scale == Mod.SizeFor(Mod.Channel) && (r.Sample.Request.Uv - uv).LengthSquared() < .0001f;
-        return result?.Mount?.Resolve()?.Gate;
+        return result?.Pick.Gate;
     }
 
-    internal static Mount? RequestPick(float2 uv, double3 shooter, double3 up, int shotId)
+    internal static Pick RequestPick(float2 uv, double3 shooter, double3 up, int shotId)
     {
-        if (Mod.Body is not { } body) return null;
+        if (Mod.Body is not { } body) return default;
         var request = new Request(uv, shooter, up, shotId, Options.Perpendicular, Mod.SizeFor(Mod.Channel));
         if (Failure == null)
         {
@@ -79,7 +84,7 @@ internal static class SurfacePick
             {
                 if (!_ready) Prepare();
                 _request = request;
-                if (shotId == 0) return null;
+                if (shotId == 0) return default;
             }
             catch (Exception ex) { Fail(ex); }
         }
@@ -99,7 +104,7 @@ internal static class SurfacePick
             ? (sample.Eye + vehicle.Offset - sample.Origin).Length() : double.PositiveInfinity;
         if (Placement.Aim(body, sample.Origin, sample.Direction, limit) is { } ground)
             return Resolve(sample with { Target = null }, ground - sample.Eye, Placement.TerrainNormal(body, ground));
-        return sample.Target is { } hit ? Resolve(sample, hit.Offset, hit.Normal) : null;
+        return sample.Target is { } hit ? Resolve(sample, hit.Offset, hit.Normal) : default;
     }
 
     private static Sample Capture(Camera camera, Celestial body, Request request)
@@ -111,17 +116,18 @@ internal static class SurfacePick
             body, request.ShotId != 0 || Failure != null ? Mount.Trace(camera, body, request.Uv) : null);
     }
 
-    private static Mount? Resolve(Sample sample, double3 offset, double3 normal)
+    private static Pick Resolve(in Sample sample, double3 offset, double3 normal)
     {
         var request = sample.Request;
         if (Placement.Pick(request.Shooter, request.Up, sample.Eye, sample.Direction, offset, normal) is not { } gate)
-            return null;
+            return default;
         // The asynchronous depth correction uses the mode and size at press time.
         gate = gate.Resize(request.Scale);
         if (request.Perpendicular) gate = gate.StandAtHit(request.Shooter - gate.Center);
         // The visible pixel wins over a vehicle hidden behind scenery.
-        return sample.Target is { } hit && hit.Matches(offset)
-            ? hit.Attach(sample.Body, gate) : new Mount(sample.Body, gate);
+        if (sample.Target is { } hit && hit.Matches(offset))
+            return new(null, hit.Attach(sample.Body, gate));
+        return request.ShotId == 0 ? new(gate, null) : new(null, new Mount(sample.Body, gate));
     }
 
     private static void Fail(Exception ex)
@@ -136,6 +142,7 @@ internal static class SurfacePick
         if (!_ready || Failure != null || !renderedViewport.IsMain() || Mod.Body is not { } body) return;
         try
         {
+            using var zone = Performance.Measure(Performance.Cpu.Depth);
             var slot = _slots[frameIndex]!;
             if (slot.Sample is { } sample)
             {
@@ -144,13 +151,14 @@ internal static class SurfacePick
                 var point = double3.Unpack(positions[0].XYZ);
                 var normal = FaceNormal(positions, point).Transform(sample.Cce2Ccf);
                 var offset = point.Transform(sample.Cce2Ccf);
-                _result = new(sample, offset, normal, sample.Body == body ? Resolve(sample, offset, normal) : null);
+                _result = new(sample, offset, normal, sample.Body == body ? Resolve(sample, offset, normal) : default);
             }
             if (_request is not { } next) return;
             _request = null;
             var camera = renderedViewport.GetCamera();
             var push = new Push { InverseVP = camera.VPInv.viewProjection, Uv = next.Uv };
-            Record(commandBuffer, __instance, slot, _sets[frameIndex], push);
+            using (Performance.Measure(Performance.Gpu.Depth, commandBuffer))
+                Record(commandBuffer, __instance, slot, _sets[frameIndex], push);
             slot.Sample = Capture(camera, body, next);
         }
         catch (Exception ex) { Fail(ex); }

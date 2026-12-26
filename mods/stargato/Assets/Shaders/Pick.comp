@@ -11,11 +11,13 @@ void main() {
     int i = int(gl_LocalInvocationID.x);
     ivec2 size = textureSize(opaqueDepth, 0);
     ivec2 pixel = ivec2(pick.uv * vec2(size)) + offsets[i];
-    points[i] = vec4(0);
-    if (any(lessThan(pixel,ivec2(0))) || any(greaterThanEqual(pixel,size))) return;
+    if (any(lessThan(pixel,ivec2(0))) || any(greaterThanEqual(pixel,size))) {
+        points[i] = vec4(0);
+        return;
+    }
     float z = max(texelFetch(opaqueDepth, pixel, 0).r, texelFetch(translucentDepth, pixel, 0).r);
-    if (z <= 0.0) return;
+    if (z <= 0.0) { points[i] = vec4(0); return; }
     vec2 ndc = (vec2(pixel) + .5) / vec2(size) * 2.0 - 1.0;
     vec4 p = pick.inverseVP * vec4(ndc, z, 1);
-    if (p.w > 0.0) points[i] = vec4(p.xyz / p.w, z);
+    points[i] = p.w > 0.0 ? vec4(p.xyz / p.w, z) : vec4(0);
 }

@@ -89,7 +89,8 @@ internal static partial class GateViews
     {
         _slice = null;
         if (LiveCount == 0 || !NativeReady || Universe.CurrentSystem is not { } system) return;
-        if (!viewport.IsMain() && (!ClipShaders.Ready || !Lenses.Any(lens => lens.View == viewport))) return;
+        using var zone = Performance.Measure(Performance.Cpu.Echo);
+        if (!viewport.IsMain() && (!ClipShaders.Ready || Find(viewport) == null)) return;
         try
         {
             KittenEva? kitten = null;
