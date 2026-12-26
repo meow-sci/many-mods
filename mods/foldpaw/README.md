@@ -20,7 +20,7 @@ Extract the release ZIP into your StarMap instance's Mods directory so that `fol
 
 - Drag the six dots to the left of channel 0 to move the panel. Drag the lower-right corner to resize it from **60% to 180%**. Right-click the corner to restore 100%. The panel remembers its position and scale, and the projector remembers the placement mode.
 - Select a channel in the left column. Its solid and dashed icons light up as each gate goes live. Click **Solid** or **Dashed** to select the next shot.
-- Set **Default** for new gates on this channel with **− / +** in ten percentage point steps, or drag the percentage up or down from **50% to 500%**. Right-click the percentage to reset it to 100%. The setting survives stowing and saving. **Apply** resizes live gates on the channel. Use the **Scale** gizmo to change just one.
+- Set **Size** for new gates on this channel with **− / +** in ten percentage point steps, or drag the percentage up or down from **50% to 500%**. Right-click the percentage to reset it to 100%. The setting survives stowing and saving. **Apply** resizes live gates on the channel. Use the **Scale** gizmo to change just one.
 
 Use **Mods > Foldpaw** to set the opening and closing time (100–1,000 ms, default 250 ms) and ring transparency (0–100%, default 50%). Both settings persist in the game instance. While equipped, G takes the place of EVA supplies.
 

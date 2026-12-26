@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+Right-aligned the HUD labels and renamed Default to Size.
+
 Enlarged Translate and Rotate by 50% and widened their visible and clickable handles. Scale keeps its original size.
 
 Added a second row of live XYZ readouts to the gizmo guide. Edited gates now keep their placement reference through saves.

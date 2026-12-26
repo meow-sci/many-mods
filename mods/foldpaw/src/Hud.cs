@@ -9,6 +9,7 @@ internal static class Hud
     private const float Width = 20.35f, Padding = .4f, RowHeight = 1.48f, Pitch = 1.75f;
     private const float Height = 2 * Padding + RowHeight + 3 * Pitch;
     private const float Tabs = 1.24f, TabWidth = 3.55f, Labels = 5.28f, Controls = 9.04f;
+    private const float LabelRight = Controls - .55f;
     private static float Row(int index) => Padding + RowHeight / 2 + index * Pitch;
     private static readonly ImColor8 Panel = new(0, 0, 0, 158), Ink = new(250, 252, 255),
         Muted = new(203, 215, 225), Dim = new(186, 200, 212, 130), Fill = new(255, 255, 255, 24),
@@ -119,7 +120,7 @@ internal static class Hud
                 AdjustHud.RimIcon(draw, At(Tabs + 2.80f, y), .43f * em, false, dashedLive ? color.Label : Dim);
             }
 
-            Text(Labels, next, .83f, Muted, "Next"u8, 0);
+            Text(LabelRight, next, .83f, Muted, "Next"u8, 1);
             for (int i = 0; i < 2; i++)
             {
                 bool solid = i == 0;
@@ -131,7 +132,7 @@ internal static class Hud
                 Text(x + 3.13f, next, .85f, Ink, Lamp.Rim(solid));
             }
 
-            Text(Labels, surface, .83f, Muted, "Surface"u8, 0);
+            Text(LabelRight, surface, .83f, Muted, "Surface"u8, 1);
             Mode = At(Controls + 5.45f, surface) - ui.Pos;
             if (Button("##surface"u8, Controls, surface, 10.91f)) Options.ToggleMode();
             ImGui.SetItemTooltip("V toggles the starting angle. Drag after placing to pivot."u8);
@@ -144,7 +145,7 @@ internal static class Hud
             else Line(-.23f);
             Text(Controls + 5.53f, surface, .86f, Ink, Options.Perpendicular ? "Perpendicular"u8 : "Parallel"u8);
 
-            Text(Labels, size, .83f, Muted, "Default"u8, 0);
+            Text(LabelRight, size, .83f, Muted, "Size"u8, 1);
             Smaller = At(Controls + .76f, size) - ui.Pos;
             Larger = At(Controls + 6.27f, size) - ui.Pos;
             Preset = At(Controls + 3.51f, size) - ui.Pos;
