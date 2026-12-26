@@ -135,6 +135,7 @@ internal static class Commands
     [AgentCommand("foldpaw.state", Summary = "Pair, crossing diagnostics and current physics state.")]
     internal static string State()
     {
+        var readout = Adjust.Gizmo?.Readout;
         double3 pos = default, vel = default;
         double? Distance(Mount? mount) => mount?.Resolve() is { } surface && surface.Body == Mod.Body
             ? (surface.Gate.Center - pos).Length() : null;
@@ -162,6 +163,7 @@ internal static class Commands
             editingFirst = Adjust.EditingFirst, canSwitch = Adjust.CanSwitch,
             ring = Adjust.Open && Adjust.Gizmo == null,
             grabbed = Adjust.Gizmo?.Grabbed, hover = Adjust.Gizmo?.Hover,
+            axisX = readout?.X, axisY = readout?.Y, axisZ = readout?.Z,
             translateX = (int)Adjust.Translate.X, translateY = (int)Adjust.Translate.Y,
             rotateX = (int)Adjust.Rotate.X, rotateY = (int)Adjust.Rotate.Y,
             switchX = (int)Adjust.Switch.X, switchY = (int)Adjust.Switch.Y,

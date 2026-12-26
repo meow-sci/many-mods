@@ -34,6 +34,44 @@ internal readonly record struct Gate(double3 Center, double3 Normal, double3 Up,
 
     internal double3 Axis(int index) => index switch { 0 => Right, 1 => Up, _ => Normal };
 
+    // Project the displacement onto the same axes as the visible arrows.
+    internal double3 OffsetsFrom(Gate placed)
+    {
+        var d = Center - placed.Center;
+        return new(double3.Dot(d, Right), double3.Dot(d, Up), double3.Dot(d, Normal));
+    }
+
+    // Intrinsic XYZ Euler angles of the current basis relative to placement.
+    // At a quarter turn about Y, X and Z coincide. Fold Z into X there.
+    internal double3 AnglesFrom(Gate placed)
+    {
+        var right = placed.Right;
+        double sinY = double3.Dot(right, Normal);
+        double ny = double3.Dot(placed.Up, Normal), nz = double3.Dot(placed.Normal, Normal);
+        double cosY = Math.Sqrt(ny * ny + nz * nz);
+        double y = Math.Atan2(sinY, cosY);
+        double x, z;
+        if (cosY < 1e-8)
+        {
+            x = Math.Atan2(sinY * double3.Dot(placed.Up, Right), double3.Dot(placed.Up, Up));
+            z = 0;
+        }
+        else
+        {
+            x = Math.Atan2(-ny, nz);
+            z = Math.Atan2(-double3.Dot(right, Up), double3.Dot(right, Right));
+            // Prefer the equivalent solution that keeps a lone Y turn on Y
+            // as it passes 90 degrees, avoiding two spurious half turns.
+            if (Math.Abs(x) + Math.Abs(z) > Math.PI)
+            {
+                x -= Math.CopySign(Math.PI, x);
+                y = Math.CopySign(Math.PI, y) - y;
+                z -= Math.CopySign(Math.PI, z);
+            }
+        }
+        return new double3(x, y, z) * (180 / Math.PI);
+    }
+
     internal Gate Translate(int axis, double metres)
     {
         var delta = Axis(axis) * metres;

@@ -71,6 +71,14 @@ for (int i = 0; i < 3; i++)
     Near(rotated.Axis(i), stood.Axis(i), "local axis invariant");
     Near(rotated.Turn(i, -37).Normal, stood.Normal, "reversible rotation");
 }
+Near(stood.OffsetsFrom(stood), double3.Zero, "fresh translation");
+Near(stood.AnglesFrom(stood), double3.Zero, "fresh rotation");
+var compound = stood.Turn(0, 25).Turn(1, -61).Turn(2, 47);
+Near(compound.AnglesFrom(stood), new double3(25, -61, 47), "XYZ rotation readout");
+Near(compound.Translate(2, .75).Translate(0, -.4).OffsetsFrom(compound),
+    new double3(-.4, 0, .75), "translation follows visible axes");
+foreach (var angle in new[] { -167f, -90f, 90f, 138f })
+    Near(stood.Turn(1, angle).AnglesFrom(stood), new double3(0, angle, 0), "Y ring past vertical");
 Near(stood.Resize(5).Bottom, deck.Bottom, "resize at sill");
 Near(deck.Resize(5).Center, deck.Center, "resize flush at hit");
 Near(stood.Rotate(90, false).Up, stood.Up, "tilt axis");

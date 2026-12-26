@@ -10,6 +10,8 @@ internal sealed class Mount(Celestial planet, Gate local, string? vehicleId = nu
 {
     internal readonly Celestial Planet = planet;
     internal Gate Local = local;
+    // Keep the placed pose in the same host frame as the editable pose.
+    internal Gate Placed = local;
     internal float Scale => Local.Scale;
     internal float Reveal { get; private set; } = 1;
     private long _started;
@@ -42,7 +44,7 @@ internal sealed class Mount(Celestial planet, Gate local, string? vehicleId = nu
     internal void Refine(Mount hit)
     {
         VehicleId = hit.VehicleId;
-        Local = hit.Local.Resize(Scale);
+        Placed = Local = hit.Local.Resize(Scale);
         // Refining the pressed pixel is not physical motion of a gate.
         Previous = Physics = null;
     }

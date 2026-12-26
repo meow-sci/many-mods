@@ -19,6 +19,13 @@ internal sealed class GateGizmo : IDisposable
     internal int Hover { get; private set; } = -1;
     internal float Value { get; private set; }
 
+    internal double3 Readout => Tool switch
+    {
+        Tool.Translate => _mount.Local.OffsetsFrom(_mount.Placed),
+        Tool.Rotate => _mount.Local.AnglesFrom(_mount.Placed),
+        _ => new double3(_mount.Scale * 100)
+    };
+
     internal GateGizmo(Mount mount, Tool tool)
     {
         _mount = mount;

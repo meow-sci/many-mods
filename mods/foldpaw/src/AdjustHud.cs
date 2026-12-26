@@ -247,26 +247,41 @@ internal static class AdjustHud
         Text(draw, bubble, 17 * s, ImColor8.White, $"{value:+0;-0;0}°");
     }
 
-    internal static void Guide(Tool tool, int axis, float value, bool first)
+    internal static void Guide(GateGizmo gizmo, bool first)
     {
         var ui = ImGui.GetMainViewport();
         var draw = ImGui.GetForegroundDrawList(ui);
-        var s = Scale();
-        var center = ui.Pos + new float2(ui.Size.X * .5f, ui.Size.Y * .77f);
-        var half = new float2(186, 19) * s;
+        float s = Scale();
+        var center = ui.Pos + new float2(ui.Size.X * .5f, ui.Size.Y * .77f - 15 * s);
+        var half = new float2(186, 34) * s;
+        float2 At(float x, float y) => center + new float2(x, y) * s;
         draw.AddRectFilled(center - half, center + half, Shadow, 9 * s);
         var lamp = Lamp.For(Mod.Channel);
-        RimIcon(draw, center - new float2(164 * s, 0), 10 * s, first, lamp.Label);
-        Text(draw, center - new float2(103 * s, 0), 16 * s, lamp.Label, Name(tool));
-        var hint = center + new float2(62 * s, 0);
-        if (axis < 0)
-            Text(draw, hint, 14 * s, ImColor8.White, "Drag a handle  ·  Esc back"u8);
-        else
+        RimIcon(draw, At(-164, -15), 10 * s, first, lamp.Label);
+        Text(draw, At(-103, -15), 16 * s, lamp.Label, Name(gizmo.Tool));
+        Text(draw, At(62, -15), 14 * s, ImColor8.White, gizmo.Grabbed < 0
+            ? "Drag a handle  ·  Esc back"u8 : "Release to keep  ·  Esc undo"u8);
+
+        var values = gizmo.Readout;
+        int active = gizmo.Grabbed >= 0 ? gizmo.Grabbed : gizmo.Hover;
+        void Axis(int index, ImString label, ImColor8 ink, double value)
         {
-            char letter = "XYZ"[axis];
-            if (tool == Tool.Scale) Text(draw, hint, 15 * s, ImColor8.White, $"{value:F0}%  ·  Esc undo");
-            else if (tool == Tool.Translate) Text(draw, hint, 15 * s, ImColor8.White, $"{letter}  {value:+0.00;-0.00;0.00} m  ·  Esc undo");
-            else Text(draw, hint, 15 * s, ImColor8.White, $"{letter}  {value:+0;-0;0}°  ·  Esc undo");
+            float x = (index - 1) * 119;
+            var a = At(x - 57, 2);
+            var b = At(x + 57, 27);
+            draw.AddRectFilled(a, b, new ImColor8(255, 255, 255, 24), 5 * s);
+            if (index == active) draw.AddRect(a, b, ink, 5 * s, thickness: 1.3f * s);
+            Text(draw, At(x - 43, 14), 15 * s, ink, label);
+            // Round only for display and avoid showing -0.0 after a snap.
+            if (Math.Abs(value) < .05) value = 0;
+            float font = Math.Abs(value) >= 10000 ? 12 : 15;
+            var pos = At(x + 10, 14);
+            if (gizmo.Tool == Tool.Rotate) Text(draw, pos, font * s, ImColor8.White, $"{value:F1}°");
+            else if (gizmo.Tool == Tool.Translate) Text(draw, pos, font * s, ImColor8.White, $"{value:F1} m");
+            else Text(draw, pos, font * s, ImColor8.White, $"{value:F1}%");
         }
+        Axis(0, "X"u8, new ImColor8(255, 121, 115), values.X);
+        Axis(1, "Y"u8, new ImColor8(133, 237, 129), values.Y);
+        Axis(2, "Z"u8, new ImColor8(119, 179, 255), values.Z);
     }
 }

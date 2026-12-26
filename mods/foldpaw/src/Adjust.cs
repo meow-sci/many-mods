@@ -21,7 +21,7 @@ internal static class Adjust
 
         internal void Apply()
         {
-            if (Mount != null) Mount.Local = Start.Rotate(Value, true);
+            if (Mount != null) Mount.Placed = Mount.Local = Start.Rotate(Value, true);
         }
     }
 
@@ -169,7 +169,7 @@ internal static class Adjust
         if (Open && !Program.DrawUI) Reset();
         if (keyboard && (Open || _drag != null) && ImGui.IsKeyPressed(ImGuiKey.Escape, false))
         {
-            if (_drag is { Mount: { } target } drag) target.Local = drag.Start;
+            if (_drag is { Mount: { } target } drag) target.Placed = target.Local = drag.Start;
             Gizmo?.Cancel();
             if (Open) ReturnToRing();
             else Reset();
@@ -254,7 +254,7 @@ internal static class Adjust
             ImGui.SetTooltip($"No live gates on channel {Mod.Channel} ({Lamp.For(Mod.Channel).Name}).");
         if (Gizmo != null)
         {
-            AdjustHud.Guide(Gizmo.Tool, Gizmo.Grabbed, Gizmo.Value, _target == Mod.Current?.Pink);
+            AdjustHud.Guide(Gizmo, _target == Mod.Current?.Pink);
             return;
         }
         if (_target != null)

@@ -12,7 +12,7 @@ internal static class PortalSaves
     private const string FileName = "foldpaw.json";
     private sealed record Item(string Owner, string Body, double[]? Pink, double[]? Yellow, bool NextPink,
         string? YellowBody = null, string? PinkHost = null, string? YellowHost = null,
-        int Channel = 0, string? SecondOwner = null);
+        int Channel = 0, string? SecondOwner = null, double[]? PinkPlaced = null, double[]? YellowPlaced = null);
     private sealed record Snapshot(int Version, Item[] Pairs, Dictionary<string, float>? Sizes,
         Dictionary<string, int>? Selections = null, Dictionary<int, float>? ChannelSizes = null);
 
@@ -58,12 +58,15 @@ internal static class PortalSaves
         if (!__result || !__runOriginal || (Mod.Pairs.Count == 0 && Mod.Sizes.Count == 0 && Mod.Selections.Count == 0 && Inactive.Count == 0)) return;
         try
         {
+            static double[]? Origin(Mount? mount) =>
+                mount != null && mount.Local != mount.Placed ? Pack(mount.Placed) : null;
             var pairs = new List<Item>(Inactive);
             foreach (var pair in Mod.Pairs.Values)
                 if ((pair.Pink ?? pair.Yellow) is { } anchor)
                     pairs.Add(new(pair.PinkOwner ?? pair.YellowOwner!, anchor.Planet.Id, pair.Pink is { } first ? Pack(first.Local) : null,
                         pair.Yellow is { } second ? Pack(second.Local) : null, pair.NextPink, pair.Yellow?.Planet.Id,
-                        pair.Pink?.VehicleId, pair.Yellow?.VehicleId, pair.Channel, pair.YellowOwner));
+                        pair.Pink?.VehicleId, pair.Yellow?.VehicleId, pair.Channel, pair.YellowOwner,
+                        Origin(pair.Pink), Origin(pair.Yellow)));
             var path = Path.Combine(__instance.Directory.FullName, FileName);
             File.WriteAllText(path, JsonSerializer.Serialize(new Snapshot(5, pairs.ToArray(), null, Mod.Selections, Mod.Sizes)));
         }
@@ -130,8 +133,8 @@ internal static class PortalSaves
                 {
                     PinkOwner = pink.HasValue ? item.Owner : null,
                     YellowOwner = yellow.HasValue ? item.SecondOwner ?? item.Owner : null,
-                    Pink = pink is { } p ? new(a, p, item.PinkHost) : null,
-                    Yellow = yellow is { } g ? new(b, g, item.YellowHost) : null,
+                    Pink = pink is { } p ? new(a, p, item.PinkHost) { Placed = Unpack(item.PinkPlaced) ?? p } : null,
+                    Yellow = yellow is { } g ? new(b, g, item.YellowHost) { Placed = Unpack(item.YellowPlaced) ?? g } : null,
                     NextPink = item.NextPink
                 });
             }

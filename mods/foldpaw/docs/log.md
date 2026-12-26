@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+Added a second row of live XYZ readouts to the gizmo guide. Edited gates now keep their placement reference through saves.
+
 Made the radial button dividers parallel and matched their click boundaries at the inner and outer rims.
 
 Replaced the five radial drag controls with the vehicle editor’s Translate, Rotate and Scale gizmos. Added pointer tests for native handles and kept the placement hinge separate.
