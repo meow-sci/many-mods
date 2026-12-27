@@ -118,6 +118,27 @@ command that builds, deploys or runs a scenario takes `--mod sky-fawkes` (or set
   shader), so count those, not the pixels. Two builds are compared in one sitting, one after the other and back;
   numbers of different hours differ by half.
 
+# Webcast Telemetry Overlay
+
+To reproduce the missing plasma on KSA 6121 with StarMap 0.5.4, use the
+[1.3.0 release](https://github.com/elevatorctln/KSA-Public-Telemetry/releases/tag/1.3.0) in a separate harness
+instance. In the ignored `harness/ksa-agent.local.json`, set `mods` to two entries with `id` and `stage` each.
+Use `sky-fawkes` with `artifacts/stage/sky-fawkes` from the Release build and `KSATelemetryOverlay` with the
+absolute path of the extracted folder containing its `mod.toml`. Run `setup` or `deploy` with `--mod sky-fawkes`,
+check the instance's manifest, launch and run `capsule`. Repeat with the order reversed, deploying before launch.
+
+Leave Flight Recorder enabled (the default). Check for `[GameCapture] installed hardware capture hook on
+Program.RenderGame` in the log. Neither starting a recording nor showing the overlay is necessary. With the old
+hook the capsule was submitted at Mach 22 but had zero gas cells, voxelizations and views marched. The smoke
+test still passed. Setting `settings.EnableFlightRecorder` to `false` in the instance's
+`KSATelemetryOverlay/config.json` **before launch** restored the plasma. The fixed build must pass with the
+recorder enabled. Remove the local override before returning to single-mod tests.
+
+To check for inlining, launch with `DOTNET_JitDisasm=*RenderGame*` and `DOTNET_JitStdOutFile` set to a local
+file. In the failing run the compiled `KSA.Program.RenderGame_Patch1` called `PlanetRenderer.OnPreRender`
+and then `AeroVoxelizer.Voxelize` directly. No call to `AerodynamicEffectsRenderer.Voxelize` remained for
+the old hook to intercept.
+
 # Shot lists
 
 `tests/game/shots/` holds the reference pictures two builds are compared with: `reference-capsule.json` (36),

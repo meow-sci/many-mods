@@ -26,7 +26,7 @@ internal static class GameProfiler
     internal const string DrawName = "SkyFawkes.Draw";
 
     /// <summary>Voxelizing and solving: the gather hook (<c>AerodynamicEffectsRenderer.GatherVoxelSources</c> postfix)
-    /// and the compute hook (<c>AerodynamicEffectsRenderer.Voxelize</c> postfix).</summary>
+    /// and the compute hook (<c>PlanetRenderer.OnPreRender</c> postfix).</summary>
     internal const string GasName = "SkyFawkes.Gas";
 
     /// <summary>The stages on the GPU, top-level rows of it named in words as the game's are.</summary>
