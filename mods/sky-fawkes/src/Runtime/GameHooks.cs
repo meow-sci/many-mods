@@ -21,9 +21,10 @@ namespace SkyFawkes.Runtime;
 /// <item><c>AerodynamicEffectsRenderer.GatherVoxelSources()</c>, public instance, called once a frame before the vehicle
 /// solvers start, after the parts' derived state is flushed: the moment at which the game reads the part meshes for its
 /// own voxels. Postfix: the same for the mod's.</item>
-/// <item><c>AerodynamicEffectsRenderer.Voxelize(CommandBuffer commandBuffer, int frameIndex)</c>, public instance,
-/// called once a frame while the frame's commands are recorded, before any view and outside any render pass. Postfix:
-/// the mod's voxels and the gas solver.</item>
+/// <item><c>PlanetRenderer.OnPreRender(ReadOnlySpan&lt;IViewport&gt; viewports, CommandBuffer commandBuffer, int frameIndex)</c>,
+/// public instance, called once in Program.RenderGame before any view and outside any render pass. Postfix: the mod's
+/// voxels and gas solver. The next call, AerodynamicEffectsRenderer.Voxelize, can already be inlined when another
+/// mod (e.g. Webcast Telemetry Overlay's recorder) patches RenderGame before we install our hooks.</item>
 /// <item><c>Program.UpdateRenderingResources(int frameIndex)</c>, public instance, :4882, called from Render (:2909).
 /// Prefix: point lights.</item>
 /// <item><c>PartModelGlass.Shared.WriteCommandsColor(CommandBuffer commandBuffer, IViewport viewport, int
@@ -60,15 +61,15 @@ internal static class GameHooks
             typeof(string), typeof(string));
 
         MethodInfo gather = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.GatherVoxelSources), isStatic: false);
-        MethodInfo voxelize = Require(typeof(AerodynamicEffectsRenderer), nameof(AerodynamicEffectsRenderer.Voxelize), isStatic: false,
-            typeof(CommandBuffer), typeof(int));
+        MethodInfo preRender = Require(typeof(PlanetRenderer), nameof(PlanetRenderer.OnPreRender), isStatic: false,
+            typeof(ReadOnlySpan<IViewport>), typeof(CommandBuffer), typeof(int));
 
         MethodInfo sources = Require(typeof(AeroVoxelSourceGatherer), nameof(AeroVoxelSourceGatherer.Gather), isStatic: true,
             typeof(PartTree), typeof(AeroVoxelSourceType), typeof(AeroVoxelSources));
 
         harmony.Patch(sources, postfix: Hook(nameof(AfterGatherSources)));
         harmony.Patch(gather, postfix: Hook(nameof(AfterGatherVoxels)));
-        harmony.Patch(voxelize, postfix: Hook(nameof(AfterVoxelize)));
+        harmony.Patch(preRender, postfix: Hook(nameof(AfterPlanetPreRender)));
         harmony.Patch(frame, postfix: Hook(nameof(AfterFrame)));
         harmony.Patch(resources, prefix: Hook(nameof(BeforeRenderingResources)));
         harmony.Patch(glass, prefix: Hook(nameof(BeforeGlass)));
@@ -164,7 +165,7 @@ internal static class GameHooks
         }
     }
 
-    private static void AfterVoxelize(CommandBuffer commandBuffer, int frameIndex)
+    private static void AfterPlanetPreRender(CommandBuffer commandBuffer, int frameIndex)
     {
         try
         {

@@ -21,7 +21,7 @@ namespace SkyFawkes.Rendering;
 /// Main thread only. In the order of a frame: <see cref="Gather"/> (<c>AerodynamicEffectsRenderer.GatherVoxelSources</c>
 /// postfix), <see cref="BeginFrame"/>, <see cref="Submit"/> and <see cref="Plan"/> (<c>Program.OnFrameEditor</c> postfix),
 /// <see cref="SubmitLights"/> (<c>Program.UpdateRenderingResources</c> prefix), <see cref="Compute"/>
-/// (<c>AerodynamicEffectsRenderer.Voxelize</c> postfix), then <see cref="DrawBeforeGlass"/> and <see cref="Draw"/> in
+/// (<c>PlanetRenderer.OnPreRender</c> postfix), then <see cref="DrawBeforeGlass"/> and <see cref="Draw"/> in
 /// each view. The first exception on the GPU's side latches <see cref="Failed"/>, and everything is then a no-op until
 /// the game recompiles a shader.
 /// </remarks>

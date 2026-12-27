@@ -508,7 +508,7 @@ internal sealed partial class ReentryRuntime : IDisposable
         }
     }
 
-    /// <summary><c>AerodynamicEffectsRenderer.Voxelize</c> postfix.</summary>
+    /// <summary><c>PlanetRenderer.OnPreRender</c> postfix.</summary>
     internal void Compute(CommandBuffer commands, int frameIndex)
     {
         if (!_ready || _shutDown || !_settings.Enabled || _submittedThisFrame == 0 || InEditor) return;
