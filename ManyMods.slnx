@@ -10,11 +10,11 @@
   <Folder Name="/floaty-mcfloatface/">
     <Project Path="mods/floaty-mcfloatface/FloatyMcFloatface.csproj" />
   </Folder>
-  <Folder Name="/foldpaw/">
-    <Project Path="mods/foldpaw/Foldpaw.csproj" />
+  <Folder Name="/stargato/">
+    <Project Path="mods/stargato/Stargato.csproj" />
   </Folder>
-  <Folder Name="/foldpaw/tests/">
-    <Project Path="mods/foldpaw/tests/core/Foldpaw.Tests.csproj" />
+  <Folder Name="/stargato/tests/">
+    <Project Path="mods/stargato/tests/core/Stargato.Tests.csproj" />
   </Folder>
   <Folder Name="/harness/">
     <Project Path="harness/src/AgentBridge/AgentBridge.csproj" />
