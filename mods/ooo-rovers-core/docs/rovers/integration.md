@@ -734,6 +734,28 @@ Motor, impact and scrape sounds read the same solved steps. `RoverInstance.HearW
 
 # Saving
 
+## Parts in a design or game
+
+KSA stores an edited part's settings in `PartInstance.Components` in both `vehicle.xml` and `universe.xml`.
+Each motor owns its governor, ramp, stall torque and no-load speed. Each wheel owns its mode, torque cap,
+steering switch and steering rate. A new vehicle from the same design gets its own instances. Unedited parts
+use their templates. KSA still handles scale, transforms, connections, batteries and other stock module data.
+The rover template elements describe the hardware and never become saved components.
+
+The capture hook handles each part's own settings and the sub-parts that KSA emits inline in `SubParts`
+order. KSA recurses into ordinary children itself. On restore the prefix passes a filtered list to KSA,
+leaving the saved tree available for another load. Unknown newer motor and wheel records keep their extra
+attributes and child elements and use default controls until edited.
+
+In build 6121, `GameContentTags.Build` requests fresh XML overrides. Both save serializers instead use
+the static `XmlHelper.AttributeOverrides`. If that map was built before the rover hook, the parts still
+load but the first edit can break saving ([#64](https://github.com/meow-sci/many-mods/issues/64)).
+`RoverPartXml` checks the cached map after patching the builder. When either settings type is missing,
+two early getter postfixes supply one lazy serializer per root from fresh overrides on both read and write.
+Other getter postfixes can still extend the mappings. Normal startup keeps KSA's serializers.
+
+## Per-vehicle state in a game
+
 `Saving/RoverSaves.cs` writes `ooo-rovers-core.json` beside a successful `UncompressedSave.Write` and reads it in a prefix on
 `UncompressedSave.ApplyLoaded`. Schema 1 stores each vehicle's power, speed limit and target, ride height, distance,
 drive mode, steering mode, aids, wheel contact and suspension state by vehicle id. A rover that loads on rails gets
@@ -751,8 +773,12 @@ KSA takes its universe snapshot in `GameSave.Populate` before the write. OutOfOp
 and spring settings in the successful write postfix. The lab verifies the saved spring settings even during a
 height change. Whether a moving vehicle's native pose and those values always refer to the same frame is unproven.
 
-The reader skips newer schemas and uses defaults if the file is damaged. Motor settings travel in part saves
-as described under [Motor settings](#motor-settings).
+Settings wait for the matching vehicle's rig. Saving again before that rig is ready keeps its pending entry.
+The reader skips newer schemas and uses defaults if the file is damaged. KSA replaces the directory during
+an overwrite. The write prefix therefore copies a newer JSON file before replacement and the success
+postfix writes those exact bytes back. A standalone design carries only the part settings.
+
+## Tire marks
 
 `ooo-rovers-core-tracks.bin.gz` in the same save directory holds only the current bounded tire-mark history. It is a
 versioned, gzip-compressed binary payload with a table of celestial IDs, oldest-to-newest entries, and 70
