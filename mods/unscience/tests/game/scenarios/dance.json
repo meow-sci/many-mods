@@ -1,0 +1,143 @@
+{
+  "name": "dance",
+  "description": "Check an EVA Action advances through the pose hook and releases after five simulation seconds.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "simple-capsule-1",
+        "id": "Capsule",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "unscience.doh",
+      "params": {
+        "vehicle": "Capsule",
+        "count": 1,
+        "name": "DanceKitten",
+        "offset": [
+          2,
+          2,
+          -1
+        ]
+      },
+      "save": "doh"
+    },
+    {
+      "expect": {
+        "path": "doh.spawned.success",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "${doh.spawned.first}"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${doh.spawned.first}",
+        "frame": "Surface",
+        "azimuth": 260,
+        "elevation": 10,
+        "distance": 1.5
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "unscience.dance",
+      "params": {
+        "play": true
+      },
+      "save": "start"
+    },
+    {
+      "expect": {
+        "path": "start.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "start.length",
+        "equals": 5
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "unscience.dance",
+      "save": "middle"
+    },
+    {
+      "expect": {
+        "path": "middle.sample",
+        "min": 0.2,
+        "max": 4.9
+      }
+    },
+    {
+      "expect": {
+        "path": "middle.active",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "unscience.dance",
+      "save": "end"
+    },
+    {
+      "expect": {
+        "path": "end.sample",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "end.active",
+        "equals": false
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "Capsule"
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${doh.spawned.first}"
+      }
+    }
+  ]
+}

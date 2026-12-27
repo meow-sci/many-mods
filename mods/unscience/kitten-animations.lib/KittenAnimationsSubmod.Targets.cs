@@ -58,7 +58,7 @@ public sealed partial class KittenAnimationsSubmod
         var processors = KittenAnimProcessors.Read(kitten.Renderable);
         var driver = new KittenAnimationDriver();
         var expressions = new KittenExpressionController();
-        driver.BindTarget(avatar.Core.CharacterModel, processors);
+        driver.BindTarget(avatar.Core.CharacterModel, processors, kitten.Renderable);
         expressions.Attach(avatar);
         var ui = new AnimationUiContext
         {

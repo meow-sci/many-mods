@@ -13,7 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Core;KSA" />
+    <EmbeddedResource Include="Windmill Floss.eva" LogicalName="Windmill Floss.eva" />
+    <HostAssembly Include="Brutal.Collections;Brutal.Memory;Planet.Render.Core;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Core;KSA" />
   </ItemGroup>
 
 </Project>

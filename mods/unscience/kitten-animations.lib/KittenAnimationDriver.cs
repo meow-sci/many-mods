@@ -3,6 +3,11 @@ using KSA;
 
 namespace MeowSci.KittenAnimationsLib;
 
+internal interface IOneShot : IAnimation
+{
+    float LastSample { get; }
+}
+
 /// <summary>
 /// Holds the mod's animation overrides and stamps them onto the kitten model at the one point in the
 /// frame where they survive.
@@ -15,6 +20,7 @@ namespace MeowSci.KittenAnimationsLib;
 /// </summary>
 public sealed class KittenAnimationDriver
 {
+    private KittenRenderable? _renderable;
     private float? _savedPlaybackPhase;
     private bool _wasOverriding;
     private bool _restartRequested;
@@ -74,7 +80,9 @@ public sealed class KittenAnimationDriver
     }
 
     /// <summary>Captures a restored clock even before the target's first visible pose pass.</summary>
-    public float? CapturePhase() => _savedPlaybackPhase ?? KittenPlaybackPhase.Capture(TargetModel, ForcedAnimation);
+    public float? CapturePhase() => _savedPlaybackPhase ?? (ForcedAnimation is IOneShot shot
+        ? (_restartRequested ? 0f : shot.LastSample)
+        : KittenPlaybackPhase.Capture(TargetModel, ForcedAnimation));
 
     /// <summary>Restarts the current forced clip from its first frame.</summary>
     public void Restart()
@@ -110,12 +118,13 @@ public sealed class KittenAnimationDriver
     }
 
     /// <summary>Binds the driver to one kitten and records the persistent values it may override.</summary>
-    public void BindTarget(AnimatedRenderable model, KittenAnimProcessors processors)
+    public void BindTarget(AnimatedRenderable model, KittenAnimProcessors processors, KittenRenderable? renderable = null)
     {
         if (ReferenceEquals(TargetModel, model) && ReferenceEquals(Processors, processors)) return;
 
         UnbindTarget();
         TargetModel = model;
+        _renderable = renderable;
         Processors = processors;
         _originalEarWeight = processors.Ear?.ExpressionWeight;
         _originalEyeLookAngle = processors.Eye?.MaxLookAtAngle;
@@ -131,6 +140,7 @@ public sealed class KittenAnimationDriver
             TargetModel.FreezeAnimation = false;
 
         TargetModel = null;
+        _renderable = null;
         Processors = null;
         _originalEarWeight = null;
         _originalEyeLookAngle = null;
@@ -247,7 +257,30 @@ public sealed class KittenAnimationDriver
             return;
         }
 
-        if (_restartRequested)
+        if (ForcedAnimation is IOneShot shot)
+        {
+            // Locomotion can select a different animation before every pose pass, resetting
+            // the native clock. Resume at the last actually sampled pose, even across culling.
+            if (!_restartRequested && shot.LastSample >= shot.AnimLength)
+            {
+                ClearClip();
+                model.FreezeAnimation = false;
+                _wasOverriding = false;
+                return;
+            }
+            // KittenRenderable supplies dt multiplied by gait speed.
+            if (_renderable?.GroundAnimPlaybackRate is float gait && gait > 0f)
+                dt /= gait;
+            if (_restartRequested || !KittenPlaybackPhase.Capture(model, shot).HasValue)
+            {
+                float phase = _restartRequested ? _savedPlaybackPhase ?? 0 : shot.LastSample;
+                model.PlayAnimation(shot, 0, loop: false);
+                KittenPlaybackPhase.Restore(model, phase);
+                _savedPlaybackPhase = null;
+                _restartRequested = false;
+            }
+        }
+        else if (_restartRequested)
         {
             model.PlayAnimation(ForcedAnimation, _savedPlaybackPhase.HasValue ? 0 : BlendTime);
             if (_savedPlaybackPhase.HasValue)

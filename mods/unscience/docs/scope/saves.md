@@ -694,6 +694,11 @@ reset order and the stale-set release unchanged. `doh.tests` (34 checks) adds te
 
 ## Kitten animation holds
 
+Blender actions reuse the same v1 fields. The source is `embedded/Windmill Floss.eva` or
+`animations/<filename>.eva`. A pending restart starts at zero. During playback the last sampled
+time survives locomotion taking the clock. Completion clears the selection. External files are
+user library data and stay outside the scene. Missing or renamed clips trigger the existing warning.
+
 `kitten-animations` keeps its v1 ID/version and adds `Kittens`, an array of exact `Vehicle.Id` records.
 Each carries clip source/label, active/paused state and phase, playback/strength controls, expression
 settings/variant and held clip identity. Panel target/follow mode and animation-facing global tuning

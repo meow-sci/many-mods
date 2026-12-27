@@ -7,6 +7,16 @@ tags: [unscience, scope, game-integration, character, and, materials]
 
 # Character / Material / GPU-Customization Mods — Game Integration Scope
 
+## Blender Actions
+
+The Blender group creates an `IAnimation` per character and file. It checks each joint and parent
+against `AnimatedRenderable.Skeleton`, takes untouched transforms from `DefaultLocalPose` and
+interpolates keyed transforms with `TransformTRS.Lerp`. The existing pose prefix restarts a displaced
+clip at its last sample with zero blend and looping disabled. It divides out positive
+`KittenRenderable.GroundAnimPlaybackRate`. Simulation speed, UI speed and native culling still apply.
+Check the body root, sockets, mesh material indices and separate MMU skin against
+`CharacterAssets.xml`, `CharacterAvatar` and `KittenRenderable` after upgrades.
+
 ## KSA 6067 → 6121 verification (2026-12-24)
 
 - No change. The paint shaders are unchanged on disk (only their includes changed), and the yellow sequence highlight

@@ -12,6 +12,12 @@ using SavedKitten = MeowSci.KittenAnimationsLib.KittenAnimationsSubmod.SavedKitt
 
 internal static class Checks
 {
+    private sealed class Shot : IOneShot
+    {
+        public float AnimLength => 5;
+        public float LastSample { get; set; }
+    }
+
     private static int _checks;
     private static readonly List<string> Warnings = new();
     private static SaveRestoreContext Diagnostics() => new(Warnings.Add);
@@ -179,6 +185,24 @@ internal static class Checks
         Panel(mod).Expressions.Trigger(Panel(mod).Avatar, KittenExpressionController.ExpressionType.Sad, 0, Panel(mod).Random);
         snapshot = participant.CaptureState(); participant.ResetState(); participant.PrepareRestore(snapshot, Diagnostics())();
         Check(Panel(mod).Expressions.Current == KittenExpressionController.ExpressionType.None, "unlatched one-shot stays stopped on load");
+        var driver = Panel(mod).Driver;
+        var shot = new Shot();
+        var model = Panel(mod).Avatar.Core.CharacterModel;
+        var entry = new AnimationEntry { Label = "Dance", Animation = shot, Source = "animations/Dance.eva" };
+        driver.Play(entry);
+        Panel(mod).Kitten.Renderable.GroundAnimPlaybackRate = 2;
+        Check(Pose(Panel(mod).Kitten) == .25, "gait speed does not shorten Blender actions");
+        Check(ReferenceEquals(model.Clock.CurrentAnimation, shot), "starts a Blender action");
+        shot.LastSample = 2.75f;
+        model.SetAnimation(new AnimationAssetRef("walk"), 0);
+        Check(driver.CapturePhase() == 2.75f, "save the sampled clock when locomotion owns the runtime");
+        Pose(Panel(mod).Kitten);
+        Check(model.Clock.TimeSinceTransition == 2.75f, "reclaims the clock after locomotion replaces a one-shot");
+        shot.LastSample = 5;
+        model.SetAnimation(new AnimationAssetRef("idle"), 0);
+        Pose(Panel(mod).Kitten);
+        Check(!driver.OverrideActive && driver.ForcedAnimation == null && !model.FreezeAnimation
+            && model.Clock.CurrentAnimation is AnimationAssetRef, "gives control back at the endpoint");
         mod.Dispose();
         Check(KittenAnimationPatches.Drivers == null && a.Renderable._characterAvatar.Core.CharacterModel.AnimProcessors.Count == 0, "unload releases all references and processors");
         Console.WriteLine($"Kitten animation ownership and real save adapter: {_checks} checks passed.");

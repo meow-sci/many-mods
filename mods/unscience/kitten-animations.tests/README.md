@@ -11,4 +11,5 @@ Checks independent frozen bodies/rates and latched faces across control/target s
 pose dispatch, per-kitten release, detached multi-target capture, native-style reconstruction,
 pre-first-frame re-save, repeated load, disposed/missing/ambiguous identities, avatar replacement,
 old-shaped single-target JSON migration, invalid payloads, vanilla/new-scene cleanup, one-shot
-exclusion and unload. No native rendering, animation culling or actual KSA load is exercised.
+exclusion and unload. A Blender one-shot fixture checks gait speed, sample time retention when
+locomotion takes the clock, and release when playback ends. No native rendering, animation culling or actual KSA load is exercised.

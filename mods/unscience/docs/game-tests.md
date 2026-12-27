@@ -8,6 +8,13 @@ generated: { by: claude-code/opus-5.5, at: 2026-12-24T15:45:00Z }
 status: verified
 ---
 
+# Blender playback
+
+Run `harness/ksa-agent --mod unscience run dance` in a fresh harness instance at 1×.
+The scenario uses DOH to spawn an EVA target, takes control and uses `unscience.dance` to play
+the embedded Action. It checks the native sample clock at mid-clip and release at the endpoint.
+This scenario awaits a live run and is separate from the results below.
+
 # Status
 
 All thirteen scenarios pass in the game on KSA v2026.12.16.6121 (2026-12-24, Windows, `low` profile, 1920 x 1080), 888

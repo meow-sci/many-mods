@@ -8,6 +8,7 @@ using MeowSci.DohLib;
 using MeowSci.DohLib.Spawning;
 using MeowSci.HotPursuitLib;
 using MeowSci.KsaAbstractions;
+using MeowSci.KittenAnimationsLib;
 using MeowSci.PebblesLib;
 
 namespace MeowSci.Unscience;
@@ -16,6 +17,14 @@ namespace MeowSci.Unscience;
 // how the harness calls these.
 internal static partial class AgentCommands
 {
+    [AgentCommand("unscience.dance", Summary = "Inspect or start the selected EVA kitten's five-second Blender demo.",
+        Params = ["play:bool - restart Windmill Floss"])]
+    internal static string Dance(string parameters)
+    {
+        var state = RequireSubmod<KittenAnimationsSubmod>().InspectDance(Bool(Parse(parameters), "play") == true);
+        return new JsonObject { ["active"] = state.Active, ["length"] = state.Length, ["sample"] = state.Sample }.ToJsonString();
+    }
+
     [AgentCommand("unscience.doh",
         Summary = "DOH's kitten spawner, as its panel's Spawn button does: spawns EVA kittens beside a vehicle (the other kitten tests use it, since a launched design has no crew). Returns the spawn result (success, error, warning, the new kittens' ids) and every live KittenEva.",
         Params = ["vehicle:string - spawn beside this vehicle (default: the controlled vehicle)", "count:int - kittens (default 1)",

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace KSA
 {
-    public interface IAnimation { }
+    public interface IAnimation { float AnimLength => 1f; }
     public sealed class AnimationAssetRef(string id) : IAnimation { public string Id = id; }
     public sealed class BoneAnimRuntime
     {
@@ -17,7 +17,7 @@ namespace KSA
         public BoneAnimRuntime Clock => RuntimeAnim;
         public bool FreezeAnimation;
         public List<object> AnimProcessors = new();
-        public void PlayAnimation(IAnimation animation, float blend)
+        public void PlayAnimation(IAnimation animation, float blend, bool loop = true)
         {
             RuntimeAnim.CurrentAnimation = animation;
             RuntimeAnim.TimeSinceTransition = 0;
@@ -67,6 +67,7 @@ namespace KSA
         public CatExpressionAnim _catExpressionAnim = new();
         public CatEyeAnim _catEyeAnim = new();
         public CatEarAnim _catEarAnim = new();
+        public float GroundAnimPlaybackRate = 1f;
         public AnimationAssetRef Clip = new("walk");
     }
     public sealed class ObjectCollection : List<object> { public List<object> UnsafeAsList() => this; }

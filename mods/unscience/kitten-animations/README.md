@@ -9,6 +9,16 @@ can follow the controlled kitten automatically or be pinned to any live EVA kitt
 Each kitten keeps its own clip, frozen pose, latched expression and strength settings when you move
 control or the camera elsewhere. Select that kitten again to clear or disable its holds.
 
+## Blender Actions
+
+With a live EVA kitten selected, open **Animations → Blender → Windmill Floss**. The dance runs
+once for five simulation seconds at 1×. Freeze and Restart work here. Blender clips start without a
+crossfade. Playback returns to locomotion after the last sample.
+
+Put additional `.eva` files in the active KSA user folder under `.unscience/animations/` before
+starting the game. Use unique filenames. The scene save records the source, label and sampled time.
+Keep the files in place to resume saved clips. See [Blender workflow](../../../tools/kitten-eva/README.md).
+
 ## Overview
 
 Kitten Animations lets you:

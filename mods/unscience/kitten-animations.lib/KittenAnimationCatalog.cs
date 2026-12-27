@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.IO;
+using System.Linq;
+using MeowSci.KsaAbstractions;
 using KSA;
 using KSA.Rendering;
 
@@ -54,11 +57,48 @@ public sealed class KittenAnimationCatalog
     public static KittenAnimationCatalog Build(CharacterAvatar avatar, KittenRenderable renderable)
     {
         var catalog = new KittenAnimationCatalog();
+        catalog.AddBlenderGroup(avatar.Core.CharacterModel);
         catalog.AddGroundGroup(renderable);
         catalog.AddMmuGroup(avatar);
         catalog.AddBlendGroup(renderable);
         catalog.AddOverlayGroup(avatar);
         return catalog;
+    }
+
+    private void AddBlenderGroup(AnimatedRenderable model)
+    {
+        var group = new AnimationGroup { Name = "Blender", Tooltip = "Play a baked EVA action once." };
+        Groups.Add(group);
+        void AddFile(string filename, string source, Func<Stream> open)
+        {
+            try
+            {
+                using var stream = open();
+                group.Entries.Add(new AnimationEntry
+                {
+                    Label = Path.GetFileNameWithoutExtension(filename),
+                    Source = source, Animation = new BlenderClip(stream, model.Skeleton),
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"kitten-animations: skipping {source}: {ex.Message}");
+            }
+        }
+        const string demo = "Windmill Floss.eva";
+        AddFile(demo, "embedded/" + demo, () => typeof(BlenderClip).Assembly.GetManifestResourceStream(demo)
+            ?? throw new FileNotFoundException(demo));
+        string folder = Path.Combine(KsaPaths.ModDataDir, "animations");
+        try
+        {
+            if (Directory.Exists(folder))
+                foreach (string path in Directory.GetFiles(folder, "*.eva").Order(StringComparer.Ordinal))
+                    AddFile(path, "animations/" + Path.GetFileName(path), () => File.OpenRead(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"kitten-animations: cannot scan {folder}: {ex.Message}");
+        }
     }
 
     private void AddGroundGroup(KittenRenderable renderable)
