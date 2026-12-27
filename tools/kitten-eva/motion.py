@@ -77,7 +77,7 @@ def dance(rig):
             # Windmills tilt outwards to clear the head. In the floss, alternate
             # which hand passes behind the waist on successive beats.
             phase = 8 * pi * t * sign
-            circle = Vector((sign * (.48 - .25 * cos(phase)), -sin(phase), -cos(phase)))
+            circle = Vector((sign * (.86 - .61 * cos(phase)), -1.18 * sin(phase), -.8 - .71 * cos(phase)))
             depth = -sign * max(-1, min(1, 2 * cos(beat * .5 + pi/4)))
             sweep = Vector((1.1 * swing + sign * .19, depth * (.68 - .24 * sign * swing), -.9))
             # Travel round the outside of the hip when switching depth.
@@ -86,6 +86,7 @@ def dance(rig):
             arm = aim(shoulder, elbow, circle.lerp(sweep, mix), upper)
             fore = circle.lerp(sweep + Vector((.48*swing, depth*.35, .06)), mix)
             fore.y -= .23 * cos(phase) * (1-mix)
+            fore.z += .46 * (1-mix)
             aim(elbow, wrist, fore, arm)
             rotate(wrist, Quaternion(X, .13 * sin(beat - .6)))
     action = rig.animation_data.action

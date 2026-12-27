@@ -13,7 +13,9 @@ status: verified
 Run `harness/ksa-agent --mod unscience run dance` in a fresh harness instance at 1×.
 The scenario uses DOH to spawn an EVA target, takes control and uses `unscience.dance` to play
 the embedded Action. It checks the native sample clock at mid-clip and release at the endpoint.
-This scenario awaits a live run and is separate from the results below.
+All 23 steps passed on 2026-12-26 in the isolated Windows low-profile instance on KSA
+2026.12.16.6121. The clock sampled 0, 2.023107 and 5 seconds, and the override cleared at
+the last check. A second run captured the arm circle, waist sweep and return to idle.
 
 # Status
 

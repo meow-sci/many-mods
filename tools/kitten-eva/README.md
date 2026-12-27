@@ -1,7 +1,10 @@
 # Authoring EVA Actions in Blender
 
-Open **Windmill Floss.blend** in Blender 5.3 and press Space. The file contains an original robot
-with a 36-joint body rig for editing the dance. It has no game art. The Action animates 15 joints.
+Open the generated **KittenEva-Studio.blend** in Blender 5.3 and press Space. Select **EVA**
+for the full body rig or **MMU** for the jetpack. In the Action Editor, choose an Action from the
+dropdown. Set the timeline range to its keys when previewing another clip. The supplied game art
+stays local. The tracked **Windmill Floss.blend** robot provides a lightweight test rig.
+The Windmill Floss Action animates 15 joints.
 Frames 1–150 play at 30 fps, with a matching key at 151 for exactly five seconds between endpoints.
 `motion.py` builds the choreography with opposing arm circles, waist sweeps and a two-link knee
 solve that keeps the ankle targets planted.
@@ -17,7 +20,7 @@ solve that keeps the ankle targets planted.
 
 ```powershell
 $b = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
-& $b -b 'tools/kitten-eva/Windmill Floss.blend' --python-exit-code 1 -P tools/kitten-eva/export.py -- 'My Dance.eva' --action 'Windmill Floss'
+& $b -b 'artifacts/eva/KittenEva-Studio.blend' --python-exit-code 1 -P tools/kitten-eva/export.py -- 'My Dance.eva' --action 'Windmill Floss'
 ```
 
 Omit `--action` to use the saved active Action. Put the resulting file in
@@ -36,8 +39,8 @@ Use a fresh output folder and a new blend filename for each import. These comman
 ```powershell
 py -3.14 -m pip install --target artifacts/eva/python Pillow==13.0.0
 $env:PYTHONPATH = (Resolve-Path artifacts/eva/python).Path
-py -3.14 tools/kitten-eva/prepare.py artifacts/eva/source artifacts/eva/prepared
-& $b -b --factory-startup --python-exit-code 1 -P tools/kitten-eva/studio.py -- artifacts/eva/prepared artifacts/eva/Character.blend
+py -3.14 tools/kitten-eva/prepare.py ../../references/Content/Core artifacts/eva/prepared
+& $b -b --factory-startup --python-exit-code 1 -P tools/kitten-eva/studio.py -- artifacts/eva/prepared artifacts/eva/KittenEva-Studio.blend
 ```
 
 The default appearance uses the first texture set. Pass `--variant Siamese` or `--variant Tuxedo`
@@ -48,23 +51,31 @@ targets body animation only. Helmet and visor are socket attachments. Blender pr
 materials, with approximate visor transparency. KSA's procedural fur, face processors, eye shaders
 and locomotion blending are runtime effects.
 
-On build 6121 expect 242 body joints, 36 XML-listed body clips, the additional
-`KSA_Cat.Anim.Run.glb` take when present, three MMU joints and one MMU clip. Inspect socket alignment, material
-slots, mesh deformation, and scrub the body and MMU Actions independently before authoring.
-The full character pack has not been visually verified. The round-trip fixture below covers a
-separate skinned robot and Action.
+Build 6121 has 242 body joints, 36 XML-listed body Actions and two more takes in the
+older `KSA_Cat.Anim.Run.glb`. The MMU has three joints and one retract Action. Including
+the dance this gives 40 Actions. The studio opens with the handles parked at the RCS-off
+end of the retract Action. Both legacy runs and the MMU clip retain their original top-level
+joint keys with those curves muted to match KSA's root handling.
+
+The helmet ear mask uses four preview constraints. Mute them when editing ear motion.
+Export automatically excludes this overlay. The solid viewport hides glass and eye shells
+so the face remains visible. Cycles includes them, studio lighting and a floor at render time.
+Press F12 for a single rendered frame. The supplied helmet and MMU sit on their original
+sockets. Extreme arm poses can intersect the equipment, so check silhouettes in profile too.
 
 ## Verification
 
 ```powershell
+& $b -b artifacts/eva/KittenEva-Studio.blend --python-exit-code 1 -P tools/kitten-eva/verify.py -- artifacts/eva/prepared
 py -3.14 tools/kitten-eva/check.py $b
 dotnet build mods/unscience/Unscience.slnx -c Release -m:1
 dotnet run --project mods/unscience/kitten-animations.tests -c Release --no-build
 ```
 
-The check uses the Pillow environment above. It compares the demo export to the embedded file,
+The Blender verifier checks the saved project against the prepared skin hierarchy, weighted meshes,
+per-channel key counts, Action slots and packed textures. The robot check uses the Pillow environment above. It compares the demo export to the embedded file,
 separates the robot skin and animation, checks BC1 and BC7 decoding, reimports, saves, reopens
-and compares every joint sample. To update the demo, export the master to
+and compares every joint sample. To update the demo, export the active EVA Action from the kitten project to
 `mods/unscience/kitten-animations.lib/Windmill Floss.eva` before rebuilding.
 The [game scenario](../../mods/unscience/docs/game-tests.md#blender-playback) exercises playback.
 

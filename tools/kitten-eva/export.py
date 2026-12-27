@@ -14,6 +14,11 @@ def export(rig, path):
     action = ad.action
     if not action:
         raise ValueError("Select an Action on the EVA armature")
+    # The game applies helmet masking after the clip is sampled.
+    for bone in rig.pose.bones:
+        mask = bone.constraints.get('EVA helmet preview')
+        if mask:
+            mask.mute = True
     start, end = action.frame_range
     fps = scene.render.fps / scene.render.fps_base
     steps = math.ceil(end - start)

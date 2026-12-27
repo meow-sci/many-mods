@@ -14,6 +14,8 @@ against `AnimatedRenderable.Skeleton`, takes untouched transforms from `DefaultL
 interpolates keyed transforms with `TransformTRS.Lerp`. The existing pose prefix restarts a displaced
 clip at its last sample with zero blend and looping disabled. It divides out positive
 `KittenRenderable.GroundAnimPlaybackRate`. Simulation speed, UI speed and native culling still apply.
+The Blender preview uses the helmet mask on the ear joints and parks the MMU handles at
+the RCS-off end of the retract clip. KSA ignores the first joint in each skin when sampling.
 Check the body root, sockets, mesh material indices and separate MMU skin against
 `CharacterAssets.xml`, `CharacterAvatar` and `KittenRenderable` after upgrades.
 
