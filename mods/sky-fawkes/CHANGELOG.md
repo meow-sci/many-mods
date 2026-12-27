@@ -2,6 +2,14 @@
 
 Stable releases of `sky-fawkes`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.76.0 (2026-12-27)
+
+Changes since [`sky-fawkes-2.73.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.73.0...sky-fawkes-2.76.0).
+
+### Fixes
+
+- keep re-entry plasma visible with Webcast Telemetry Overlay (ef9681f)
+
 ## 2.73.0 (2026-12-24)
 
 Changes since [`sky-fawkes-2.70.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.70.0...sky-fawkes-2.73.0).
