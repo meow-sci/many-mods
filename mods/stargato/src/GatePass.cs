@@ -161,7 +161,8 @@ internal static partial class GateViews
 
     private static unsafe void DrawLens(CommandBuffer commands, Lens lens, Celestial body)
     {
-        if (!lens.Posed || lens.Gate is not { } gate || lens.View is not { Visible: true } view || !lens.Owns(view) || view.OffscreenTarget.ColorImage is not { } source)
+        if (!lens.Posed || lens.Gate is not { } gate || lens.View is not { } view || !lens.Owns(view) ||
+            view.OffscreenTarget.ColorImage is not { } source || !lens.CanSample(view, source))
             return;
 
         // Update only the descriptor belonging to this retired resource frame, never one in flight.

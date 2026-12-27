@@ -8,15 +8,16 @@ namespace Stargato;
 internal static class Options
 {
     private sealed record Settings(int Duration = 250, int Transparency = 50,
-        float HudX = 0.012f, float HudY = .48f, float HudScale = 1, bool Perpendicular = false);
+        float HudX = 0.012f, float HudY = .48f, float HudScale = 1, bool Perpendicular = false, bool AlternateViews = false);
     private static string FilePath => Path.Combine(KSA.Constants.DocumentsFolderPath, "stargato", "settings.json");
     private static bool _open, _dirty;
     private static string? _error;
     internal static int Duration = 250, Transparency = 50;
     internal static float HudX = .012f, HudY = .48f, HudScale = 1;
     internal static bool Perpendicular { get; private set; }
+    internal static bool AlternateViews;
     internal static bool Open => _open;
-    internal static float2 EnableSwitch, TimeSlider, AlphaSlider, Defaults;
+    internal static float2 EnableSwitch, TimeSlider, AlphaSlider, AlternateSwitch, Defaults;
 
     internal static void Toggle() => _open = !_open;
 
@@ -32,6 +33,7 @@ internal static class Options
                 HudY = Math.Clamp(s.HudY, 0, 1);
                 HudScale = Math.Clamp(s.HudScale, .6f, 1.8f);
                 Perpendicular = s.Perpendicular;
+                AlternateViews = s.AlternateViews;
             }
         }
         catch (Exception e) { Console.WriteLine($"[stargato] Cannot read settings: {e.Message}"); }
@@ -50,7 +52,7 @@ internal static class Options
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
             File.WriteAllBytes(FilePath, JsonSerializer.SerializeToUtf8Bytes(new Settings(
-                Duration, Transparency, HudX, HudY, HudScale, Perpendicular)));
+                Duration, Transparency, HudX, HudY, HudScale, Perpendicular, AlternateViews)));
             _error = null;
         }
         catch (Exception e) { _error = e.Message; }
@@ -67,7 +69,7 @@ internal static class Options
             ImGuiCond.FirstUseEver, new float2(.5f));
         ImGui.SetNextWindowSizeConstraints(new float2(Math.Min(24 * em, room.X), Math.Min(12 * em, room.Y)), room);
         if (!ConsoleStyle.BeginWindow("stargato-settings", "STARGATO", "MSC-STG", ref _open,
-                new float2(26 * em, 22 * em), ImGuiWindowFlags.NoScrollbar |
+                new float2(26 * em, 23.5f * em), ImGuiWindowFlags.NoScrollbar |
                 ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.NoDocking)) return;
         try
         {
@@ -93,6 +95,7 @@ internal static class Options
                     (Duration, Transparency) = (defaults.Duration, defaults.Transparency);
                     (HudX, HudY, HudScale) = (defaults.HudX, defaults.HudY, defaults.HudScale);
                     Perpendicular = defaults.Perpendicular;
+                    AlternateViews = defaults.AlternateViews;
                     _dirty = true;
                 }
                 Defaults = Center();
@@ -131,6 +134,12 @@ internal static class Options
         value.TryWrite($"{Transparency}%", out length);
         _dirty |= ConsoleWidgets.SliderInt("alpha", ref Transparency, 0, 100, value[..length], "100%", pending: false);
         AlphaSlider = Center();
+        ConsoleWidgets.EndRow();
+
+        ConsoleWidgets.BeginRow("Alternate views at rest");
+        _dirty |= ConsoleWidgets.Checkbox("stargato-alternate", ref AlternateViews, pending: false);
+        AlternateSwitch = Center();
+        ImGui.SetItemTooltip("While the camera is still, refresh each portal view every other frame. Motion inside a portal may appear one frame late."u8);
         ConsoleWidgets.EndRow();
 
         Section("EVA controls");

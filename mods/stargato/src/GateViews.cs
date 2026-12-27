@@ -2,6 +2,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
+using KSA.Rendering;
 
 namespace Stargato;
 
@@ -18,15 +19,38 @@ internal static partial class GateViews
         internal float Scale, Reveal;
         internal bool Closing;
         internal IGameViewport? View;
-        internal bool Posed;
+        internal bool Posed, Reusing;
         private float _originalFov;
+        private FeedMotion _motion;
+        private RenderImage? _lastImage;
+        private ulong _lastRender;
+        private int _crossings;
+
+        private void Invalidate()
+        {
+            Posed = Reusing = false;
+            _lastImage = null;
+            _motion = default;
+        }
+
+        // The main opaque pass runs after KSA rendered all visible secondaries.
+        // Never reuse a skipped frame or an image from a previous lease/resize.
+        internal bool CanSample(IGameViewport view, RenderImage image)
+        {
+            if (Reusing) return ReferenceEquals(image, _lastImage) && _lastRender + 1 == Program.FrameNumber;
+            if (!view.Visible) return false;
+            _lastImage = image;
+            _lastRender = Program.FrameNumber;
+            return true;
+        }
 
         internal bool Owns(IViewport viewport) => ReferenceEquals(viewport, View)
             && ViewportRegistry.TryGetOwned(this, out var leased) && ReferenceEquals(leased, viewport);
 
         internal void Update(in Endpoint target)
         {
-            if (Gate != target.Gate || Exit != target.Exit || Body != target.Body || ExitBody != target.ExitBody) Posed = false;
+            if (Gate != target.Gate || Exit != target.Exit || Body != target.Body || ExitBody != target.ExitBody)
+                Invalidate();
             (Gate, Exit, Body, Solid) = (target.Gate, target.Exit, target.Body, target.Solid);
             ExitBody = target.ExitBody;
             Color = target.Color;
@@ -43,7 +67,7 @@ internal static partial class GateViews
             if (View != null && Owns(View))
                 return;
             View = null;
-            Posed = false;
+            Invalidate();
             if (!ViewportRegistry.TryClaimSecondaryViewport(this, out var view))
                 return;
             View = view;
@@ -59,7 +83,7 @@ internal static partial class GateViews
 
         internal void Release()
         {
-            Posed = false;
+            Invalidate();
             if (View == null)
                 return;
             if (Owns(View))
@@ -83,12 +107,12 @@ internal static partial class GateViews
             var inverse = rotation.Inverse();
             var eye = body.GetPositionCce(main).Transform(inverse);
             var delta = (source.Center - eye).Transform(rotation);
-            // Offscreen cameras still get OnFrame. Suspend their render until the aperture returns.
-            Posed = false;
-            // The image shader discards every fragment behind the plane. Keep
-            // the lease and the two-sided mist, but skip the remote scene.
-            if ((ClipShaders.Ready && source.Depth(eye) < -1e-6) || main.IsSphereOutsideFrustum(delta, CullRadius(Scale)))
+            // Hidden cameras still get OnFrame. Keep their leases and the
+            // wider two-sided mist. The fallback crossing copy needs its pose.
+            if (main.IsSphereOutsideFrustum(delta, CullRadius(Scale)) ||
+                (ClipShaders.Ready && (source.Depth(eye) < -1e-6 || OutsideImage(main, source, delta, rotation))))
             {
+                Invalidate();
                 view.SetVisible(false);
                 return;
             }
@@ -105,6 +129,21 @@ internal static partial class GateViews
             camera.PositionCce = mapped.Transform(remoteRotation);
             var look = source.MapDirection(main.GetForwardEcl().Transform(inverse), exit).Transform(remoteRotation);
             var up = source.MapDirection(main.GetUpEcl().Transform(inverse), exit).Transform(remoteRotation);
+            Reusing = false;
+            if (Options.AlternateViews && NativeReady && ClipShaders.Ready && Reveal == 1 && !Closing &&
+                _crossings == Mod.Crossings && ReferenceEquals(_lastImage, view.OffscreenTarget.ColorImage) &&
+                _lastImage != null)
+            {
+                bool still = _motion.Update(eye, look, up, main.GetFieldOfView(), main.AspectRatio);
+                if (still && _lastRender + 1 == Program.FrameNumber && ((Program.FrameNumber + (ulong)Index) & 1) == 0)
+                {
+                    Reusing = true;
+                    view.SetVisible(false);
+                    return;
+                }
+            }
+            else _motion = default;
+            _crossings = Mod.Crossings;
             camera.WorldRotation = Camera.LookAtRotation(look, up);
             // The view can have fewer pixels, but every normalized screen ray must correspond.
             camera.AspectRatio = main.AspectRatio;
@@ -129,6 +168,23 @@ internal static partial class GateViews
     internal static string Problem => _fault.Length > 0 ? _fault
         : LiveCount < _paired ? "Live views prioritize nearby gates." : "";
     private static int _paired;
+
+    private static bool OutsideImage(Camera main, in Gate gate, double3 delta, doubleQuat rotation) =>
+        Aperture.Outside(main.FrustumPlanesEgo, delta,
+            gate.Right.Transform(rotation) * (RadiusX * gate.Scale),
+            gate.Up.Transform(rotation) * (RadiusY * gate.Scale));
+
+    internal static (int Visible, int Reused) FeedCounts()
+    {
+        int visible = 0, reused = 0;
+        foreach (var lens in Lenses)
+        {
+            if (!lens.Posed) continue;
+            visible++;
+            if (lens.Reusing) reused++;
+        }
+        return (visible, reused);
+    }
 
     internal static void Apply(Harmony harmony)
     {
@@ -201,8 +257,10 @@ internal static partial class GateViews
             double score = double.PositiveInfinity;
             if (exit.HasValue)
             {
-                score = camera.IsSphereOutsideFrustum(delta, CullRadius(scale)) || double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0
-                    ? double.MaxValue : delta.LengthSquared();
+                bool hidden = double3.Dot(delta, gate.Normal.Transform(rotation)) >= 0 ||
+                    (ClipShaders.Ready ? OutsideImage(camera, gate, delta, rotation)
+                        : camera.IsSphereOutsideFrustum(delta, CullRadius(scale)));
+                score = hidden ? double.MaxValue : delta.LengthSquared();
                 if (!closing && score < double.MaxValue) _paired++;
             }
             Targets.Add(new(body, gate, exit?.Body ?? body, exit?.Gate, solid, Lamp.For(channel), scale, reveal, closing, score));
@@ -241,7 +299,7 @@ internal static partial class GateViews
         try { lens.Pose(); }
         catch (Exception ex)
         {
-            lens.Posed = false;
+            lens.Posed = lens.Reusing = false;
             inViewport.SetVisible(false);
             Report("camera", ex);
         }

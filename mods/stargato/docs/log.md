@@ -2,6 +2,8 @@
 
 ## 2026-12-26
 
+Added aperture culling, optional alternate camera updates at rest, and automated camera visibility and reuse checks.
+
 Documented the in-game CPU and GPU rows, allocation regression checks and secondary-camera visibility rules.
 
 Preserved both Blender rayguns, documented the approved model bake and split charge material, and added the projector screenshot scenario.

@@ -25,6 +25,8 @@ With both cameras active, the normal HUD took about 0.018 ms and the open ring a
 
 ## GPU
 
+These historical measurements predate the tighter aperture test and optional alternating refresh. See [the current camera policy](overview.md#traversal-and-views) and the feeds scenario in [game tests](game-tests.md) when measuring the playtest build.
+
 Use two terrain gates at east/north offsets (2, 1) and (−1, 3) metres on Mars, with a 5 m orbit at −13° elevation. Wait more than 300 frames after each move. KSA’s Secondary Viewport row measures all secondary worlds. Each reading below spans 300 GPU frames.
 
 | Orbit azimuth | Front-facing images | Before (ms) | After (ms) |

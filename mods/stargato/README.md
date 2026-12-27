@@ -24,6 +24,8 @@ Extract the release ZIP into your StarMap instance's Mods directory so that `sta
 
 In **Mods > Stargato**, **Enabled [P]** equips or stows the projector and shows or hides the HUD. It follows the same state as **P**. Stowing leaves existing gates active. The switch is available when controlling an EVA kitten in flight view.
 
+**Alternate views at rest** is off by default. Turn it on to save GPU time while the camera is steady. Each live view refreshes every other frame, so motion inside a portal can appear one frame late. Moving the camera restores full-rate updates. The rims and controls always update at full speed.
+
 Use the sliders to set the opening and closing time (100–1,000 ms, default 250 ms) and ring transparency (0–100%, default 50%). Both settings persist in the game instance. While equipped, G takes the place of EVA supplies.
 
 ## Shared channels

@@ -9,6 +9,40 @@ static void Check(bool condition, string test)
 static void Near(double3 actual, double3 expected, string test) =>
     Check((actual - expected).Length() < 1e-8, $"{test}: expected {expected}, got {actual}");
 
+// Compare the plane support calculation with all four trapezoid corners.
+// Include a grazing bottom corner which a rectangle at the top width misses.
+{
+    floatPlane[] planes = [new(1, 0, 0, 0)];
+    bool Hidden(double x) => Aperture.Outside(planes, new double3(x, 0, 0), double3.UnitX, double3.UnitY);
+    Check(!Hidden(-1.15) && !Hidden(-1.205) && Hidden(-1.22), "wide sill and grazing tolerance");
+    planes = [new(1, 0, 0, .5f), new(-1, 0, 0, .5f), new(0, 1, 0, .5f), new(0, -1, 0, .5f)];
+    Check(!Hidden(0), "opening surrounds screen");
+    var gen = new Random(719);
+    for (int i = 0; i < 1000; ++i)
+    {
+        double angle = gen.NextDouble() * Math.Tau;
+        double3 right = new(Math.Cos(angle), Math.Sin(angle), 0);
+        double3 up = new(-right.Y, right.X, 0);
+        double3 center = new(gen.NextDouble() * 6 - 3, gen.NextDouble() * 6 - 3, 0);
+        bool expected = false;
+        foreach (var plane in planes)
+        {
+            double Distance(double3 p) => double3.Dot(double3.Unpack(plane.Normal), p) + plane.D;
+            expected |= Distance(center + up + right) < -.01 && Distance(center + up - right) < -.01 &&
+                Distance(center - up + 1.2 * right) < -.01 && Distance(center - up - 1.2 * right) < -.01;
+        }
+        Check(Aperture.Outside(planes, center, right, up) == expected, "rotated aperture plane test");
+    }
+    var motion = new FeedMotion();
+    bool Still(double x = 0, float fov = 1) =>
+        motion.Update(new double3(x, 0, 0), double3.UnitZ, double3.UnitY, fov, 1.5f);
+    for (int i = 0; i < 9; ++i) Check(!Still(), "wait for steady view");
+    Check(Still(.0002) && !Still(.002), "ignore idle jitter and refresh on movement");
+    for (int i = 0; i < 12; ++i) Still();
+    Check(Still() && !Still(fov: .95f), "zoom refresh");
+    Console.WriteLine("Portal visibility and stationary view checks passed.");
+}
+
 var origin = new double3(0, 0, 6_371_000);
 var a = new Gate(origin, double3.UnitX, double3.UnitZ);
 var b = new Gate(origin + new double3(25, -10, 1), double3.UnitY, double3.UnitZ);

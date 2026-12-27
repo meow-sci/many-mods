@@ -136,6 +136,7 @@ internal static class Commands
     internal static string State()
     {
         var readout = Adjust.Gizmo?.Readout;
+        var feeds = GateViews.FeedCounts();
         double3 pos = default, vel = default;
         double? Distance(Mount? mount) => mount?.Resolve() is { } surface && surface.Body == Mod.Body
             ? (surface.Gate.Center - pos).Length() : null;
@@ -168,6 +169,8 @@ internal static class Commands
             rotateX = (int)Adjust.Rotate.X, rotateY = (int)Adjust.Rotate.Y,
             switchX = (int)Adjust.Switch.X, switchY = (int)Adjust.Switch.Y,
             scaleX = (int)Adjust.Scale.X, scaleY = (int)Adjust.Scale.Y,
+            alternateViews = Options.AlternateViews, visibleFeeds = feeds.Visible, reusedFeeds = feeds.Reused,
+            alternateX = (int)Options.AlternateSwitch.X, alternateY = (int)Options.AlternateSwitch.Y,
             options = Options.Open, duration = Options.Duration, transparency = Options.Transparency,
             enableX = (int)Options.EnableSwitch.X, enableY = (int)Options.EnableSwitch.Y,
             timeX = (int)Options.TimeSlider.X, alphaX = (int)Options.AlphaSlider.X, timeY = (int)Options.TimeSlider.Y, alphaY = (int)Options.AlphaSlider.Y,

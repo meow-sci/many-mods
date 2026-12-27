@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <HostAssembly Include="Brutal.Numerics;Brutal.Core;Planet.Render.Core" />
+    <Compile Include="../../src/FeedPolicy.cs" Link="FeedPolicy.cs" />
     <Compile Include="../../src/TraversalMath.cs" Link="TraversalMath.cs" />
     <Compile Include="../../src/ProjectorPose.cs" Link="ProjectorPose.cs" />
   </ItemGroup>
