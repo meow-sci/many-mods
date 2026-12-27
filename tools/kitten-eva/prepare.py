@@ -109,6 +109,10 @@ def prepare(core, out, variant=''):
     for key in ('KittenGlb', 'KittenMMUGlb', 'KittenHelmetGlb', 'KittenVisorGlb'):
         clips = [sources[e.get('Id')] for e in xml.findall('GltfFile')
                  if e.find('Skeleton') is not None and e.find('Skeleton').get('Ref') == key]
+        if key == 'KittenGlb':
+            # The older run take still ships separately from the active AnimRun reference.
+            extra = sorted((core / 'Characters').glob('KSA_Cat.Anim.*.glb'))
+            clips.extend(path for path in extra if path not in files.values())
         combine(sources[key], clips, out / (key + '.gltf'), [(n, pbr[n]) for n in assignments[key]])
     for t in xml.findall('Texture'):
         texture(core / t.get('Path'), out / (t.get('Id') + '.png'))

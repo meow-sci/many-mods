@@ -58,7 +58,9 @@ def check(blender, temp):
         struct.pack_into('<QQQ', header, 80, 104, len(blocks), len(raw))
         (temp / 'sample.ktx2').write_bytes(header + blocks)
         texture(temp / 'sample.ktx2', temp / 'swatch.png')
-    combine(temp / 'skin.gltf', [temp / 'robot.glb'], temp / 'KittenGlb.gltf',
+    second = temp / 'second.glb'
+    second.write_bytes((temp / 'robot.glb').read_bytes())
+    combine(temp / 'skin.gltf', [temp / 'robot.glb', second], temp / 'KittenGlb.gltf',
             [(m['name'], {'Diffuse': 'swatch'}) for m in doc['materials']])
     (temp / 'CharacterAssets.xml').write_text('<Assets/>')
     run('-P', HERE / 'studio.py', '--', '.', 'studio.blend')

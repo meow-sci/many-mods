@@ -48,7 +48,8 @@ targets body animation only. Helmet and visor are socket attachments. Blender pr
 materials, with approximate visor transparency. KSA's procedural fur, face processors, eye shaders
 and locomotion blending are runtime effects.
 
-On build 6121 expect 242 body joints and three MMU joints. Inspect socket alignment, material
+On build 6121 expect 242 body joints, 36 XML-listed body clips, the additional
+`KSA_Cat.Anim.Run.glb` take when present, three MMU joints and one MMU clip. Inspect socket alignment, material
 slots, mesh deformation, and scrub the body and MMU Actions independently before authoring.
 The full character pack has not been visually verified. The round-trip fixture below covers a
 separate skinned robot and Action.
