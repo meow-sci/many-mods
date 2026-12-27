@@ -19,6 +19,7 @@ internals. Start with the concept for the task at hand; each one links onward.
 
 * [Build system](build-system.md) - The root MSBuild layer: KSA reference resolution, host references, central package versions, solutions.
 * [Distribution contract](distribution-contract.md) - How a Release build alone produces each mod's installable folder and ZIP.
+* [Blender EVA Actions](../tools/kitten-eva/README.md) - Load a supplied rig, author clips, export named joint tracks and run the robot round trip.
 * [Shared Blender part authoring](part-modeling.md) - Reusable model libraries, linked part assemblies, native XML, deterministic KSA asset export and showcase renders.
 * [Shared code](shared-code.md) - Source-shared modules under shared/ and why no common DLL is shipped; standalone libraries under libs/ (TerminalKit), shipped as DLLs by exactly one mod.
 
