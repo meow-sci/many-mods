@@ -94,15 +94,17 @@ internal static class GameCommands
         Flight();
         string name = context.RequireStr("name");
         long mark = ConsoleCapture.Mark();
-        GameSaves.MakeUncompressedSave(name);
-        GameSaves.Refresh();
-        if (GameSaves.Find(name) is null)
+        // Match GameSaves.MakeUncompressedSave, but keep the write result. Refresh can
+        // rediscover meta.toml and a truncated universe.xml after a serialization failure.
+        if (GameSaves.RefusedInEditor() || !SaveName.TryAccept(name, out string accepted)
+            || UncompressedSave.Make(accepted) is null)
         {
             string reason = string.Join(" | ", ConsoleCapture.Since(mark).TakeLast(3));
             throw new BridgeException(BridgeProtocol.Errors.Failed, $"The game did not write save '{name}'. {reason}");
         }
 
-        return new JsonObject { ["saved"] = name, ["folder"] = Path.Combine(GameSaves.SaveFolderPath, name) };
+        GameSaves.Refresh();
+        return new JsonObject { ["saved"] = accepted, ["folder"] = Path.Combine(GameSaves.SaveFolderPath, accepted) };
     }
 
     [BridgeCommand(

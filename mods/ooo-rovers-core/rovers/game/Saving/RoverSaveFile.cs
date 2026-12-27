@@ -53,6 +53,28 @@ internal static class RoverSaveFile
     public const string FileName = "ooo-rovers-core.json";
     public const int Schema = 1;
 
+    // Probe only the envelope. KSA replaces the directory during Write, so a future
+    // schema must be copied before then, including fields and formatting we don't know.
+    public static byte[]? PreserveNewer(string directory)
+    {
+        string path = Path.Combine(directory, FileName);
+        if (!File.Exists(path)) return null;
+        using var file = File.OpenRead(path);
+        try
+        {
+            using var document = JsonDocument.Parse(file);
+            if (document.RootElement.ValueKind != JsonValueKind.Object ||
+                !document.RootElement.TryGetProperty("schema", out var schema) ||
+                schema.ValueKind != JsonValueKind.Number || !schema.TryGetInt32(out int version) || version <= Schema)
+                return null;
+        }
+        catch (JsonException) { return null; }
+        file.Position = 0;
+        var bytes = new byte[file.Length];
+        file.ReadExactly(bytes);
+        return bytes;
+    }
+
     public static string Write(IEnumerable<RoverSaved> rovers)
     {
         var list = new JsonArray();

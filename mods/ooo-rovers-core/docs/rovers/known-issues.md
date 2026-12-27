@@ -133,6 +133,10 @@ itself are in the [overview](../known-issues.md).
 
 ## R18. Wake velocity after a loaded save exceeds 0.3 m/s
 
+* **2026-12-27 retest on 6121.** With both native serializers preloaded, `saves` restored the raised
+  Hauler with zero measured drift and 0.015 m/s at `w3`. `saves-brake` also passed. The separate
+  [custom rover checks](../game-tests.md#custom-rover-saves) cover #64 without depending on wake timing.
+  The single powered run leaves the frame-dependent variation below open.
 * **Reproduction:** run `saves` in a standalone OutOfOptions game on the pinned build. It loads a saved rover, checks restored
   steering, driving aids, ride height, joints and stationary drift, then wakes it. Step 52 checks
   `w3.rovers.0.drive.velocity` against 0.3 m/s.

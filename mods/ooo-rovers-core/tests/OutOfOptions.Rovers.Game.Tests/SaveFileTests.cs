@@ -9,7 +9,8 @@ internal static class SaveFileTests
     public static readonly (string, Action)[] All =
     [
         ("Save file: round trip, schema 1 read, newer schema not used, damaged file gives defaults and one problem", Round_trip),
-        ("Save file: Car is per rover, missing or unrecognized drive mode keeps Sticky", Drive_modes),
+        ("Save file: Car is per rover, missing or unrecognized drive mode uses Car", Drive_modes),
+        ("Save file: keep only a newer sidecar across directory replacement", Newer_file),
         ("Save file: suspension shape and spring limits are checked before waking", Suspension_limits),
         ("Save file: raised and lowered Haulers keep their spring adjustments through a brake-only wake", Suspension_wake),
     ];
@@ -85,6 +86,31 @@ internal static class SaveFileTests
                 Check.Below("brake-only wake speed", peak, 0.05);
                 Check.Below("vertical travel", travel, 0.05);
             }
+        }
+    }
+
+    private static void Newer_file()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        string path = Path.Combine(directory.FullName, RoverSaveFile.FileName);
+        try
+        {
+            Check.True(RoverSaveFile.PreserveNewer(directory.FullName) == null, "missing");
+            foreach (string text in new[] { RoverSaveFile.Write([]), "{", "[]", """{"schema":"bad"}""" })
+            {
+                File.WriteAllText(path, text);
+                Check.True(RoverSaveFile.PreserveNewer(directory.FullName) == null, "supported or damaged");
+            }
+            File.WriteAllText(path, """{ "schema": 99, "extra": [42] }""", System.Text.Encoding.UTF8);
+            byte[] original = File.ReadAllBytes(path);
+            byte[]? saved = RoverSaveFile.PreserveNewer(directory.FullName);
+            File.Delete(path);
+            Check.True(saved != null && original.SequenceEqual(saved), "future payload survives byte for byte");
+        }
+        finally
+        {
+            File.Delete(path);
+            directory.Delete();
         }
     }
 
