@@ -289,35 +289,35 @@
   "models": {
     "TW1701_Secondary": {
       "collision": true,
-      "triangles": 34900
+      "triangles": 47860
     },
     "TW1701_Shuttlebay": {
       "collision": false,
-      "triangles": 14748
+      "triangles": 22524
     },
     "TW1701_Neck": {
       "collision": true,
-      "triangles": 7236
+      "triangles": 14148
     },
     "TW1701_Primary": {
       "collision": true,
-      "triangles": 137632
+      "triangles": 211424
     },
     "TW1701_Bridge": {
       "collision": false,
-      "triangles": 74136
+      "triangles": 111872
     },
     "TW1701_Sensor": {
       "collision": false,
-      "triangles": 7408
+      "triangles": 8944
     },
     "TW1701_ImpulseDeck": {
       "collision": true,
-      "triangles": 5160
+      "triangles": 10248
     },
     "TW1701_DeflectorWell": {
       "collision": true,
-      "triangles": 15648
+      "triangles": 17952
     },
     "TW1701_Reflector": {
       "collision": false,
@@ -325,15 +325,15 @@
     },
     "TW1701_PortPylon": {
       "collision": true,
-      "triangles": 1656
+      "triangles": 3384
     },
     "TW1701_PortEngine": {
       "collision": true,
-      "triangles": 46470
+      "triangles": 68918
     },
     "TW1701_Bussard": {
       "collision": false,
-      "triangles": 35554
+      "triangles": 57742
     },
     "TW1701_Tail": {
       "collision": false,
@@ -341,11 +341,11 @@
     },
     "TW1701_StarboardPylon": {
       "collision": true,
-      "triangles": 1656
+      "triangles": 3384
     },
     "TW1701_StarboardEngine": {
       "collision": true,
-      "triangles": 46470
+      "triangles": 68918
     }
   }
 }

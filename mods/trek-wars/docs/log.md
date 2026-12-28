@@ -3,5 +3,6 @@ type: Log
 description: Bundle history.
 ---
 # Log
+- 2026-12-28 — Rebuilt collector retainers with machined fasteners and integrated the CC0 Metal 011 material across exposed hardware.
 - 2026-12-28 — Revised the engine assemblies, collector lamps, glass, saucer enamel and metal finishes. Added Beam close-ups, studio comparisons and map checks.
 - 2026-12-27 — Added Enterprise modeling, review and assembly verification notes.

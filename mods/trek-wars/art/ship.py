@@ -193,7 +193,7 @@ def block(at,dims,c,b=.0,rot=None,poly=None):
         bmesh.ops.create_cube(bm,size=1)
         for v in bm.verts:v.co=V([q*w for q,w in zip(v.co,dims)])
     if dims:b=min(b,min(dims)*.4)
-    if b:bmesh.ops.bevel(bm,geom=list(bm.edges),offset=b,segments=3,affect='EDGES',clamp_overlap=True)
+    if b:bmesh.ops.bevel(bm,geom=list(bm.edges),offset=b,segments=3,profile=.5,affect='EDGES',clamp_overlap=True)
     bm.verts.index_update()
     k=len(verts)
     for v in bm.verts:verts.append(V(at)+(rot@v.co if rot else v.co.copy()))
@@ -213,23 +213,108 @@ def plate(x,width,outline,col,bev):
 def radial(t,r,z,dim,c,bevel=.01,tilt=0):
     block((r*sin(t),r*cos(t),z),dim,c,bevel,R(-t)@R(tilt,'X'))
 def window(t,r,z,w,h,c,tilt=0):
-    for dr,pad,tone in [(0,.15,'slate'),(.055,0,c)]:
+    for dr,pad,tone in [(0,.15,'steel'),(.055,0,c)]:
         radial(t,r+dr,z,(w+pad,.094,h+pad),tone,.028,tilt)
+def collector_clamp():
+    # Local +Z points out from the cylinder. A stepped casting straddles
+    # the end of the shell and leaves a narrow ledge over the diffuser.
+    def platelet(profile,tone,alloy=None):
+        loops=[]
+        for h,half,span,r,shift in profile:
+            loop=[]
+            for quadrant in range(4):
+                for a in range(19):
+                    phi=pi/2*(quadrant+a/18)
+                    x=(half-r)*(1 if quadrant<2 else -1)+r*sin(phi)
+                    y=(span-r)*(1 if quadrant in (0,3) else -1)+r*cos(phi)+shift
+                    loop.append(len(verts));verts.append((x,y,h))
+            loops.append(loop)
+        def plane(ids):
+            patch=None
+            if alloy:
+                patch=[(2048+verts[i][1]*314,alloy+verts[i][0]*314) for i in ids]
+            face(ids,tone,False,patch)
+        plane(loops[0][::-1])
+        for j,(aa,bb) in enumerate(zip(loops,loops[1:])):
+            for i in range(76):
+                ids=[aa[i-1],aa[i],bb[i],bb[i-1]]
+                # Map each straight wall along the grain.
+                patch=[metal_uv(tone,.5+.56*verts[k][1]+.11*verts[k][0],.5+.94*(verts[k][2]-7.85)) for k in ids]
+                face(ids,tone,False,patch)
+        plane(loops[-1])
+    platelet([(7.94,.413,.704,.114,.049),(7.93,.433,.724,.134,.049),
+              (7.906,.443,.734,.144,.049),(7.615,.443,.734,.144,.049),
+              (7.591,.429,.72,.13,.049),(7.565,.403,.694,.104,.049)],'nickel',1874)
+    platelet([(7.972,.387,.641,.10,.043),(7.964,.399,.653,.112,.043),
+              (7.932,.399,.653,.112,.043)],'black')
+    platelet([(8.066,.361,.605,.083,.043),(8.062,.369,.613,.091,.043),
+              (8.041,.390,.634,.112,.043),(8.032,.393,.637,.115,.043),
+              (7.977,.393,.637,.115,.043),(7.968,.383,.627,.105,.043)],'steel',174)
+    socket_screw(192)
+def socket_screw(segments):
+    # The washer bears on the lock plate. Its flat face, chamfer and cut
+    # wall have different normals. Leave a dark seam at the foot.
+    def lathe(profile,col):
+        f=len(faces)
+        turn(profile,col,n=segments)
+        for idx in range(f,len(faces)):smooth[idx]=False
+    lathe([(8.074,0),(8.074,.247),(8.061,.247),(8.061,0)],'dark')
+    lathe([(8.116,0),(8.116,.227),(8.113,.234),(8.103,.243),(8.081,.243),(8.073,.233),(8.073,0)],'nickel')
+    lathe([(8.124,0),(8.124,.17),(8.115,.17),(8.115,0)],'dark')
+    # Broached hex, planar tool seat, concentric chamfers and machined shank.
+    loops=[]
+    for h,rad,hexagon in [(8.157,.083,1),(8.237,.083,1),(8.248,.095,1),
+                          (8.248,.158,0),(8.245,.164,0),(8.23,.18,0),
+                          (8.224,.182,0),(8.136,.182,0),(8.123,.17,0)]:
+        line=[]
+        for i in range(segments):
+            t=tau*i/segments
+            r=rad*cos(pi/6)/cos(t%(pi/3)-pi/6) if hexagon else rad
+            line.append(len(verts));verts.append((r*sin(t+.14),r*cos(t+.14),h))
+        loops.append(line)
+    # A triangle fan avoids collinear tessellation on the six flat sides.
+    center=len(verts)
+    verts.append((0,0,8.157))
+    for i in range(segments):
+        face([center,loops[0][i],loops[0][i-1]],'black')
+    for j,(aa,bb) in enumerate(zip(loops,loops[1:])):
+        col=('dark','steel','nickel','nickel','steel','nickel','steel','dark')[j]
+        for i in range(segments):
+            ids=[aa[i-1],aa[i],bb[i],bb[i-1]]
+            if j==2:
+                uv=[(2048+verts[k][0]*690,1874+verts[k][1]*690) for k in ids]
+            else:
+                uv=[metal_uv(col,.1+.8*p/segments,.1+(verts[k][2]-8.12)*5.84) for p,k in zip((i,i+1,i+1,i),ids)]
+            face(ids,col,False,uv)
+    face(loops[-1],'dark')
+
+def stud(x,y,z,r,phase):
+    start=len(verts)
+    socket_screw(24)
+    transform=R(phase)
+    for i in range(start,len(verts)):
+        verts[i]=V((x,y,z))+transform@(V(verts[i])-V((0,0,8.066)))*(r/.247)
+
 def fixture(at,scale,kind,normal=None):
     """Navigation lamp with a stepped carrier, fasteners and prism cover."""
     first=len(verts)
-    seg=64 if scale>.6 else 32
-    turn([(.114,0),(.114,.78),(.114,.89),(.105,1.02),(.078,1.064),(.015,1.087),(-.09,1.087),(-.09,0)],'slate',n=seg)
-    ring((0,0,.036),1.063,.032,'nickel',n=seg)
-    turn([(.165,0),(.165,.793),(.155,.822),(.113,.864),(.082,.875),(.068,0)],'steel',n=seg)
-    ring((0,0,.167),.801,.034,'nickel',n=seg)
+    seg=96 if scale>.6 else 64
+    # Cut the shroud from the same sheet as the collector retainer. Project
+    # in the lamp plane so the brush runs straight across the mounting face.
+    turn([(.043,0),(.043,1.056),(.03,1.073),(-.09,1.073),(-.09,0)],'black',n=seg)
+    turn([(.064,0),(.064,1.075),(.054,1.09),(.029,1.09),(.016,1.076),(.016,0)],'nickel',n=seg)
+    start=len(faces)
+    turn([(.115,0),(.115,.855),(.115,1.026),(.112,1.035),(.088,1.061),
+          (.08,1.063),(.062,1.063),(.06,0)],'steel',n=seg,
+         mapping=lambda x,y,z,u:(2048+y*141,174+x*141))
+    for i in range(start,start+2*seg):smooth[i]=False
+    ring((0,0,.115),.842,.011,'dark',n=seg)
+    turn([(.19,0),(.19,.773),(.185,.784),(.145,.814),(.125,.817),(.112,.817),(.11,0)],'steel',n=seg)
+    ring((0,0,.178),.781,.019,'nickel',n=seg)
     ring((0,0,.18),.737,.035,'black',n=seg)
     for k in range(8):
         t=tau*(k+.5)/8
-        x=.945*cos(t);y=.945*sin(t)
-        turn([(.119,0),(.119,.053),(.113,.062),(.094,.062),(.094,0)],'dark',center=(x,y,0),n=14)
-        turn([(.126,0),(.126,.038),(.118,.046),(.111,.046),(.111,0)],'nickel',center=(x,y,0),n=14)
-        block((x,y,.127),(.057,.012,.005),'slate',0,R(t*2))
+        stud(.939*cos(t),.939*sin(t),.115,.066,t*1.37)
     turn([(.35,.59),(.345,.54),(.25,.41),(.208,.285),(.19,0)],'nickel',n=56)
     for r in [.33,.42,.51]:ring((0,0,.207+(r-.28)*.44),r,.023,'brass',n=24)
     j=len(faces)
@@ -255,7 +340,14 @@ def bridge_light():
     # Fit the bezel to the slope of the forward B deck.
     first=len(verts)
     block((0,0,-.057),(2.48,2.27,.275),'slate',.107)
-    block((0,0,.07),(2.408,2.20,.128),'nickel',.049)
+    start=len(faces)
+    block((0,0,.07),(2.408,2.20,.128),'steel',.039)
+    cursor=len(uvs)-sum(map(len,faces[start:]))
+    for f in faces[start:]:
+        for iv in f:
+            x,y,z=verts[iv]
+            uvs[cursor]=((2048+x*180)/4096,1-(174+y*134+z*30)/4096)
+            cursor+=1
     block((0,0,.136),(2.13,1.908,.043),'dark',.016)
     block((0,0,.156),(1.988,1.788,.027),'bronze',.01)
     for k in range(12):
@@ -278,9 +370,7 @@ def bridge_light():
         block((s*1.015,0,.235),(.091,1.915,.194),'steel',.029)
         block((0,s*.914,.235),(1.957,.09,.194),'steel',.029)
         for t in (-1,1):
-            x=s*1.107;y=t*.978
-            turn([(.146,0),(.146,.048),(.14,.058),(.117,.062),(.117,0)],'dark',center=(x,y,0),n=16)
-            block((x,y,.149),(.072,.014,.007),'nickel',0,R(s*t*.61))
+            stud(s*1.106,t*.984,.134,.066,s*t*.41)
     for i in range(first,len(verts)):
         verts[i]=V((0,9.653,13.933))+R(-.323,'X')@V(verts[i])
 
@@ -309,11 +399,11 @@ for s in [-1,1]:
             rot=R(-s*t,'Y')@R(-s*.07)
             for off,sz,col in [(.018,.12,'slate'),(.085,0,random.choice(['warm','warm','dim']) if lit else 'glass')]:
                 if count==1:ball(center+v*off,(.31,.35,.35),col,10) if not sz else None
-                else:block(center+v*off,(.112,1.19+sz,.54+sz),col,.027,rot)
+                else:block(center+v*off,(.112,1.19+sz,.54+sz),'steel' if sz else col,.027,rot)
     block((s*13.94,-49.05,-34.5),(2.15,9.05,4.91),'rim',.32)
     for i in range(13):block((s*15.037,-49.05,-36.52+i*.34),(.1,8.27,.17),'grey',.033)
 for a in (60,89,118):
-    block((0,-a,-34.5-radius(a)+.18),(3,4.8,.55),'slate',.2)
+    block((0,-a,-34.5-radius(a)+.18),(3,4.8,.55),'steel',.2)
     for s in [-1,1]:ball((s*.78,-a,-34.5-radius(a)-.1),(.25,.25,.38),'dim',12)
 finish(True)
 begin('Shuttlebay',(0,-139,-34.5))
@@ -342,7 +432,7 @@ for s in [-1,1]:
     for a,z,n,kind in [(43,-6,3,'warm'),(52,-8.6,3,'dim'),(48,-11.2,5,'warm'),(57,-13.8,2,'warm'),(59,-16.4,2,'dim'),(67,-13.8,2,'glass'),(56,-5.9,1,'glass')]:
         for j in range(n):
             if a+j*2.55<29-1.5*z:continue
-            block((s*2.627,-a-j*2.55,z),(.115,1.52,.82),'slate',.04)
+            block((s*2.627,-a-j*2.55,z),(.115,1.52,.82),'steel',.04)
             block((s*2.695,-a-j*2.55,z),(.081,1.23,.6),kind,.034)
     for a in [46,60]:
         plate(2.627*s,.035,[(a,-3),(a+.07,-3),(a+21.07,-19),(a+21,-19)],'grey',0)
@@ -501,7 +591,7 @@ for s,side in [(-1,'Port'),(1,'Starboard')]:
         ball((X+sin(t)*6.653,-211.94,Z+cos(t)*6.653),(.145,.144,.145),'steel',10)
     # The radiator fins sit on the aft shoulder, both sides of the casing.
     for j in [-1,1]:
-        block((X+j*6.73,-204.6,Z),(.47,9.48,4.67),'slate',.16,R(-j*.011))
+        block((X+j*6.73,-204.6,Z),(.47,9.48,4.67),'steel',.16,R(-j*.011))
         for k in range(17):
             block((X+j*6.978,-204.61,Z-2.08+.26*k),(.138,9.2,.126),'nickel',.029,R(-j*.011))
     # Raised intercooler bridges, taper-following runners, and fore return lines.
@@ -584,15 +674,9 @@ for s,side in [(-1,'Port'),(1,'Starboard')]:
             lamp_faces.append((start,len(faces)))
         for j in range(3):
             t=pi+j*tau/3
-            block((X+sin(t)*7.72,-79.06,Z+cos(t)*7.72),(.905,1.428,.51),'nickel',.154,R(t,'Y'))
-            # Captive socket screw on an oxidised washer and a lock plate.
             seat=V((X,-79.13,Z))
             first=len(verts)
-            block((0,.01,7.991),(.74,1.20,.105),'steel',.037)
-            turn([(8.076,0),(8.076,.269),(8.062,.291),(8.029,.299),(8.029,0)],'dark',n=40)
-            ring((0,0,8.076),.248,.022,'nickel',n=40)
-            turn([(8.232,.101),(8.232,.18),(8.222,.201),(8.2,.218),(8.087,.218),(8.077,.195),(8.077,0)],'steel',n=48)
-            turn([(8.232,.112),(8.213,.097),(8.139,.097),(8.139,0)],'black',n=6)
+            collector_clamp()
             for idx in range(first,len(verts)):
                 verts[idx]=seat+R(t,'Y')@V(verts[idx])
         finish()

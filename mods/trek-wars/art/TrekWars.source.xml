@@ -206,7 +206,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="7000000" />
-        <MassSpecificInertia Ixx="309.2649" Iyy="348.8046" Izz="44.5284" />
+        <MassSpecificInertia Ixx="313.4634" Iyy="353.0031" Izz="44.5284" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -257,7 +257,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="3000000" />
-        <MassSpecificInertia Ixx="317.7525" Iyy="232.9591" Izz="103.3665" />
+        <MassSpecificInertia Ixx="318.5271" Iyy="233.7337" Izz="103.3665" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -308,7 +308,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="3100000" />
-        <MassSpecificInertia Ixx="136.3204" Iyy="136.3204" Izz="253.0927" />
+        <MassSpecificInertia Ixx="138.2425" Iyy="138.2425" Izz="256.9369" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -330,7 +330,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="24500000" />
-        <MassSpecificInertia Ixx="1993.5584" Iyy="1993.9152" Izz="52.4972" />
+        <MassSpecificInertia Ixx="1993.6797" Iyy="1993.9152" Izz="52.6185" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -359,7 +359,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="3100000" />
-        <MassSpecificInertia Ixx="136.3204" Iyy="136.3204" Izz="253.0927" />
+        <MassSpecificInertia Ixx="138.2425" Iyy="138.2425" Izz="256.9369" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -381,7 +381,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="24500000" />
-        <MassSpecificInertia Ixx="1993.5584" Iyy="1993.9152" Izz="52.4972" />
+        <MassSpecificInertia Ixx="1993.6797" Iyy="1993.9152" Izz="52.6185" />
       </CustomMass>
     </InertMasses>
   </Part>

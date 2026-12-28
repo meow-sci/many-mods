@@ -268,59 +268,41 @@ for kind,(ox,oy) in enumerate([(3852,2515),(4006,2515),(3852,2711),(4006,2711)])
             a.putpixel(p,base)
             orm.putpixel(p,(255,int(rough),0))
             em.putpixel(p,glow)
-# Brushed stock, stippled oxide and rubbed edges. Unwrap local +U along
-# rolling direction for extrusions, and around the spindle for turned parts.
+# CC0 ambientCG Metal 011, https://ambientcg.com/view?id=Metal011
+# Use one registered set of maps for reflectance, microfacets and normals.
+# Keep the enamel independent. Colour and roughness vary with the alloy.
 normal=I.new('RGB',(S,S),(128,128,255))
-size=(243,284)
-def micro(w,h,amp):
-    patch=I.frombytes('L',(w,h),random.randbytes(w*h))
-    return patch.resize(size,I.Resampling.BICUBIC).point(lambda x:128+(x-128)*amp/128)
-def plus(x,y):return C.add(x,y,offset=-128)
-def scaled_noise(x,amt):return x.point(lambda v:128+amt*(v-128))
-def center_edge():
-    g=I.new('L',size,128)
-    draw=D.Draw(g)
-    for i in range(26):
-        # Slightly bright work-polished lips, darker accumulated oxide just inside.
-        v=128+31*exp(-((i-9)/3.1)**2)-13*exp(-((i-16)/5.7)**2)
-        draw.rectangle((i,i,242-i,283-i),outline=int(v))
-    return g
+def stock(key):
+    return I.open(out/('Metal011_1K-JPG_'+key+'.jpg'))
+metal_sources=[stock(k) for k in ('Color','Roughness','NormalGL','Metalness')]
+def mill(rect,tint,rough,metal,start,extent,amp=1.):
+    x,y,w,h=rect
+    l,t=start
+    r,b=l+extent[0],t+extent[1]
+    colour,grain,nd,conduct=[im.crop((l,t,r,b)).resize((w,h),I.Resampling.LANCZOS) for im in metal_sources]
+    # Use the native fine detail and compress broad stains on bright alloys.
+    def centered(channel,center,base,gain):
+        return channel.point(lambda v:max(0,min(255,round(base+(v-center)*gain))))
+    rgb=[centered(ch,c,v,.74*amp) for ch,c,v in zip(colour.split(),(156,160,165),tint)]
+    a.paste(I.merge('RGB',rgb),(x,y))
+    roughmap=centered(grain,137,rough,1.56*amp)
+    m=conduct.point(lambda v:round(v*metal/255))
+    orm.paste(I.merge('RGB',(I.new('L',(w,h),255),roughmap,m)),(x,y))
+    nx,ny,nz=nd.split()
+    normal.paste(I.merge('RGB',(centered(nx,127,128,2.2*amp),centered(ny,128,128,2.2*amp),nz)),(x,y))
+alloys={
+    'nickel':((186,184,177),99,228),'steel':((150,157,161),116,220),
+    'slate':((83,92,99),139,165),'dark':((56,62,66),147,117),
+    'copper':((211,133,91),110,222),'bronze':((137,84,59),125,209),
+    'brass':((203,151,90),108,221),'yellow':((142,97,59),125,188),
+    'blue':((102,121,132),138,155),'rust':((138,81,64),143,147)}
 for index,key in enumerate(swatches):
-    if key not in ('slate','dark','black','nickel','copper','bronze','brass','yellow','steel','blue','rust','grey','jade','rim','light','paint'):continue
-    x0=2500+index%6*255;y0=2830+index//6*300
-    region=(x0,y0,x0+243,y0+284)
-    bare=key not in ('grey','jade','paint','light','rim')
-    if not bare:continue
-    power=.47
-    # Broken lathe lines with several streak lengths and irregular spacing.
-    brush=plus(plus(micro(5,284,5),micro(16,266,8)),micro(47,171,6))
-    mottles=plus(plus(micro(7,9,12),micro(26,31,11)),micro(72,71,6))
-    grain=micro(243,284,10)
-    flaws=I.new('L',size,128)
-    pen=D.Draw(flaws)
-    for j in range(68):
-        x=random.randrange(243);y=random.randrange(284)
-        le=random.triangular(1,32,4);slope=random.gauss(0,.13)
-        if j%5==0:slope=random.gauss(0,.85)
-        pen.line((x,y+1,x+le,y+le*slope+1),fill=random.randint(89,119))
-        pen.line((x,y,x+le,y+le*slope),fill=random.randint(140,182))
-    for j in range(220):
-        x=random.randrange(243);y=random.randrange(284)
-        pen.point((x,y),random.randrange(68,188))
-    wear=plus(center_edge(),micro(37,38,7))
-    baked=plus(plus(plus(scaled_noise(brush,.38),mottles),grain),plus(wear,flaws))
-    pigment=a.crop(region)
-    # Dark anodized finishes carry finer, less reflective scuffs.
-    change=scaled_noise(baked,power*(.52 if key in ('black','dark','bronze') else .74))
-    a.paste(I.merge('RGB',[plus(ch,change) for ch in pigment.split()]),region)
-    ao,roughness,metallic=orm.crop(region).split()
-    oxidation=plus(plus(mottles,brush),scaled_noise(flaws,1.3))
-    sheen=C.subtract(plus(roughness,scaled_noise(oxidation,1.01*power)),scaled_noise(wear,1.1*power),offset=128)
-    orm.paste(I.merge('RGB',(ao,sheen.point(lambda v:max(50,min(210,v))),plus(metallic,scaled_noise(wear,.53*power)))),region)
-    h=scaled_noise(plus(plus(brush,scaled_noise(grain,.62)),scaled_noise(flaws,1.1)),power)
-    du=C.subtract(C.offset(h,1,0),C.offset(h,-1,0),scale=3.25,offset=128)
-    dv=C.subtract(C.offset(h,0,-1),C.offset(h,0,1),scale=3.25,offset=128)
-    normal.paste(I.merge('RGB',(du,dv,I.new('L',size,254))),region)
+    if key in alloys:
+        mill((2500+index%6*255,2830+index//6*300,243,284),*alloys[key],
+            ((index*73)%400,(index*145)%300),(607,710),.84)
+# Larger islands between the two saucer discs for close hardware.
+mill((1792,6,512,336),(149,155,158),117,217,(50,120),(850,558))
+mill((1792,1706,512,336),(183,183,178),103,231,(225,560),(631,414),.84)
 
 for im,name in [(normal,'Normal'),(a,'Diffuse'),(orm,'ORM'),(em,'Emissive')]:
     im.save(out/f'TW1701_{name}.png',compress_level=5)
