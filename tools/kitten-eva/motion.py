@@ -85,7 +85,7 @@ def dance(rig):
             extension += (across * (.68 + .32 * lead) - extension) * mix
             roll = Quaternion(Z, -sign * (.38 + .25 * extension))
             rotate(scapula, roll)
-            slide = Vector((sign * (3.1 + .9*extension), -3.2 - 3*extension, -2.3)) * unit
+            slide = Vector((sign * (3.2 - .15*extension), -5.7 - 2.2*extension, -2.3)) * unit
             blade = rig.pose.bones[scapula]
             blade.location = (rig.matrix_world @ blade.bone.matrix_local).inverted().to_3x3() @ slide
             blade.keyframe_insert('location', frame=frame, group=scapula)
@@ -95,10 +95,12 @@ def dance(rig):
                 v = Vector(circle).lerp(Vector(floss), mix)
                 return upper @ Vector((sign * v.x, -v.y, -v.z))
 
-            arm_dir = move((1, .5 + .37*s, .81 + .24*c),
-                           (1 - .62*extension, .22 + .78*extension, .59 - .19*across))
-            fore_dir = move((.77 - .69*s, .54 + .72*s, .63 + .63*c),
-                            (1 - 1.95*extension, .26 + 1.1*extension, .31 + .26*across))
+            # Dip between sweeps, then let the forearms lift on the accents.
+            dip = 1 - swing * swing
+            arm_dir = move((.82, .9 + .16*s, 1.46 + .17*c),
+                           (.8 - .62*extension, .48 + .85*extension, 1.32 - .18*across + .23*dip))
+            fore_dir = move((.8 - .8*s, .68 + .64*s, .82 + .73*c),
+                            (1 - 2.15*extension, .39 + 1.13*extension, .58 + .14*across + .38*dip))
             arm = aim(shoulder, elbow, arm_dir, upper @ roll)
             fore = aim(elbow, wrist, fore_dir, arm)
             curl = Quaternion(Z, -sign * (.09 + .12 * extension))

@@ -6,10 +6,10 @@ dropdown. Set the timeline range to its keys when previewing another clip. The s
 stays local. The tracked **Windmill Floss.blend** robot provides a lightweight test rig.
 The Windmill Floss Action animates 17 joints.
 Frames 1–150 play at 30 fps, with a matching key at 151 for exactly five seconds between endpoints.
-`motion.py` keeps the elbows out and rolls the shoulder blades forward under the helmet.
-The gloves circle below the visor, then sweep in front of the waist as the hips shift the
-other way. The pack occupies the space behind the hips. A two-link knee solve keeps both
-ankle targets planted.
+`motion.py` rolls the shoulders forward and keeps the elbows low. The forearms lead the
+circles below the visor. During the floss the gloves dip between sweeps and pass in front
+of the waist as the hips shift the other way. The pack occupies the space behind the hips.
+A two-link knee solve keeps both ankle targets planted.
 
 ## Export an Action
 
