@@ -188,6 +188,26 @@
       }
     },
     {
+      "shot": "dance-start",
+      "ui": true
+    },
+    {
+      "call": "dance.state",
+      "save": "afterSelection"
+    },
+    {
+      "expect": {
+        "path": "afterSelection.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "afterSelection.menu",
+        "equals": false
+      }
+    },
+    {
       "call": "ui.set",
       "params": {
         "visible": false

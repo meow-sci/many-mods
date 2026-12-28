@@ -5,6 +5,8 @@ description: How the EVA wheel selects and loops a Blender clip on one kitten.
 
 # Runtime
 
+The wheel handles selection before drawing each frame. Starting or switching a dance dismisses the overlay immediately. A failed selection keeps it open so the player can read the error and try another clip.
+
 `src/Mod.cs` consumes Shift+E on a controlled EVA and Escape during menu or dance ownership. It tracks releases to avoid also dispatching stock controls. The foreground ring in `src/Wheel.cs` follows Stargato's AdjustHud geometry. Each slot shares its angular inset with hit testing. The overlay reserves its footprint and suppresses mouse presses that would also pick parts or move the camera.
 
 `lib/Routine.cs` lists embedded Actions first and user files second on each open. The library embeds `lib/*.eva` by filename. `lib/BlenderClip.cs` validates a selected stream against the current skeleton before swapping players. Only the bundled Windmill Floss suppresses its owner's MMU draw.

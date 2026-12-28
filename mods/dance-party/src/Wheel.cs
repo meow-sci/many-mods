@@ -25,12 +25,11 @@ internal sealed class Wheel(KittenEva owner)
 
     // Stargato's AdjustHud uses concentric arcs separated by constant-width gaps.
     // Use the same angular inset for pointer tests and for both rims.
-    public int Render()
+    public (float2 Center, float Scale, int Slot) UpdatePointer()
     {
-        Frames++;
         var view = ImGui.GetMainViewport();
         float s = Math.Min(Math.Clamp(ImGui.GetFontSize() / 16, .85f, 2.5f), Math.Min(view.Size.X, view.Size.Y) / 390);
-        if (s <= 0) return -1;
+        if (s <= 0) return default;
         float margin = (Outer + 8) * s;
         var center = new float2(Math.Clamp(_anchor.X, view.Pos.X + margin, view.Pos.X + view.Size.X - margin),
             Math.Clamp(_anchor.Y, view.Pos.Y + margin, view.Pos.Y + view.Size.Y - margin));
@@ -42,6 +41,14 @@ internal sealed class Wheel(KittenEva owner)
             _page = (_page + pages - Math.Sign(ImGui.GetIO().MouseWheel)) % pages;
             Message = null;
         }
+        return (center, s, hover);
+    }
+
+    public void Render(float2 center, float s, int hover)
+    {
+        Frames++;
+        var view = ImGui.GetMainViewport();
+        int pages = Pages(Count);
         ImGui.SetNextWindowPos(center - new float2(Outer*s));
         ImGui.SetNextWindowSize(new float2(2*Outer*s));
         ImGui.Begin("##DancePartyWheel"u8, ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoDecoration |
@@ -102,6 +109,5 @@ internal sealed class Wheel(KittenEva owner)
         if (Message != null) Text(center + new float2(0,12*s), 14, ImColor8.White, Message);
         else if (pages > 1) Text(center + new float2(0,12*s), 14, ImColor8.White, $"Scroll  {_page+1}/{pages}");
         else Text(center + new float2(0,12*s), 14, ImColor8.White, Mod.Active == null ? "Esc  Close" : "Esc  Stop");
-        return hover;
     }
 }

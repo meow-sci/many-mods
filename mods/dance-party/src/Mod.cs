@@ -103,7 +103,8 @@ public sealed class Mod
         try
         {
             var next = new Dance(menu.Owner, routine);
-            Stop();
+            Active?.Dispose();
+            Menu = null;
             Active = next;
         }
         catch (Exception e)
@@ -117,13 +118,16 @@ public sealed class Mod
     public void AfterGui(double dt)
     {
         if (Menu is not { } menu) return;
-        int slot = menu.Render();
+        var (center, scale, slot) = menu.UpdatePointer();
+        if (scale <= 0) return;
         if (ImGui.IsMouseClicked(ImGuiMouseButton.Right)) Menu = null;
         else if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
         {
             if (slot < 0) Menu = null;
             else Choose(slot);
         }
+        // Resolve the click before submitting the overlay for this frame.
+        Menu?.Render(center, scale, slot);
     }
 
     [StarMapUnload]
