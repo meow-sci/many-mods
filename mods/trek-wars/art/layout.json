@@ -301,11 +301,11 @@
     },
     "TW1701_Primary": {
       "collision": true,
-      "triangles": 68800
+      "triangles": 137632
     },
     "TW1701_Bridge": {
       "collision": false,
-      "triangles": 23608
+      "triangles": 74136
     },
     "TW1701_Sensor": {
       "collision": false,
@@ -329,15 +329,15 @@
     },
     "TW1701_PortEngine": {
       "collision": true,
-      "triangles": 26080
+      "triangles": 46470
     },
     "TW1701_Bussard": {
       "collision": false,
-      "triangles": 12648
+      "triangles": 35554
     },
     "TW1701_Tail": {
       "collision": false,
-      "triangles": 6152
+      "triangles": 13568
     },
     "TW1701_StarboardPylon": {
       "collision": true,
@@ -345,7 +345,7 @@
     },
     "TW1701_StarboardEngine": {
       "collision": true,
-      "triangles": 26080
+      "triangles": 46470
     }
   }
 }

@@ -1,10 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Assets Library="Library.blend" Atlas="TW1701">
   <Texture Id="TW1701_Diffuse" Category="Vessel" Path="Textures/TW1701_Diffuse.ktx2" />
+  <Texture Id="TW1701_Normal" Category="Vessel" Path="Textures/TW1701_Normal.ktx2" />
   <Texture Id="TW1701_ORM" Category="Vessel" Path="Textures/TW1701_ORM.ktx2" />
   <Texture Id="TW1701_Emissive" Category="Vessel" Path="Textures/TW1701_Emissive.ktx2" />
   <PbrMaterial Id="TW1701_Finish">
     <Diffuse Ref="TW1701_Diffuse" />
+    <Normal Ref="TW1701_Normal" />
     <AoRoughMetal Ref="TW1701_ORM" />
     <Emissive Ref="TW1701_Emissive" />
   </PbrMaterial>
@@ -233,7 +235,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="82000000" />
-        <MassSpecificInertia Ixx="2692.4863" Iyy="1445.1433" Izz="1445.1433" />
+        <MassSpecificInertia Ixx="2692.4863" Iyy="1445.2582" Izz="1445.2582" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -255,7 +257,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="3000000" />
-        <MassSpecificInertia Ixx="317.7525" Iyy="232.9585" Izz="103.3659" />
+        <MassSpecificInertia Ixx="317.7525" Iyy="232.9591" Izz="103.3665" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -328,7 +330,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="24500000" />
-        <MassSpecificInertia Ixx="1995.2525" Iyy="1993.7972" Izz="53.561" />
+        <MassSpecificInertia Ixx="1993.5584" Iyy="1993.9152" Izz="52.4972" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -379,7 +381,7 @@
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
         <Mass Kg="24500000" />
-        <MassSpecificInertia Ixx="1995.2525" Iyy="1993.7972" Izz="53.561" />
+        <MassSpecificInertia Ixx="1993.5584" Iyy="1993.9152" Izz="52.4972" />
       </CustomMass>
     </InertMasses>
   </Part>

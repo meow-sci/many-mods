@@ -20,7 +20,7 @@ p=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED')
 def tex(kind,y):
     t=nt.nodes.new('ShaderNodeTexImage');t.location=(-820,y)
     t.image=bpy.data.images.load(str(TEX/(prefix+kind+'.png')))
-    if kind=='ORM':t.image.colorspace_settings.name='Non-Color'
+    if kind in ('ORM','Normal'):t.image.colorspace_settings.name='Non-Color'
     t.image.pack()
     return t
 df=tex('Diffuse',410)
@@ -32,14 +32,50 @@ nt.links.new(split.outputs[1],p.inputs['Roughness'])
 nt.links.new(split.outputs[2],p.inputs['Metallic'])
 nt.links.new(tex('Emissive',-290).outputs[0],p.inputs['Emission Color'])
 p.inputs['Emission Strength'].default_value=2.8
+nmap=nt.nodes.new('ShaderNodeNormalMap');nmap.location=(-365,-465)
+nmap.inputs['Strength'].default_value=.78
+nt.links.new(tex('Normal',-660).outputs[0],nmap.inputs['Color'])
+nt.links.new(nmap.outputs[0],p.inputs['Normal'])
 nt.nodes.active=df
+# The Beam preview reads the Principled texture inputs directly. The studio
+# view also reveals the geometry behind the frosted lens and bulb sockets.
+lens=mat.copy()
+lens.name='TW1701 • Frosted collector'
+tree=lens.node_tree
+bs=next(k for k in tree.nodes if k.type=='BSDF_PRINCIPLED')
+out=next(k for k in tree.nodes if k.type=='OUTPUT_MATERIAL')
+bs.inputs['Emission Strength'].default_value=1.65
+bs.inputs['Specular IOR Level'].default_value=.21
+trans=tree.nodes.new('ShaderNodeBsdfRefraction');trans.location=(160,-420)
+trans.inputs[0].default_value=(1,.91,.82,1)
+trans.inputs['IOR'].default_value=1.085
+trans.inputs['Roughness'].default_value=.44
+mix=tree.nodes.new('ShaderNodeMixShader');mix.location=(430,50);out.location=(690,50)
+mix.inputs[0].default_value=.19
+tree.links.new(bs.outputs[0],mix.inputs[1])
+tree.links.new(trans.outputs[0],mix.inputs[2])
+tree.links.new(mix.outputs[0],out.inputs['Surface'])
+emitter=mat.copy()
+emitter.name='TW1701 • Collector lamps'
+next(k for k in emitter.node_tree.nodes if k.type=='BSDF_PRINCIPLED').inputs['Emission Strength'].default_value=18
+# The studio shader keeps physical transmission and a separate polished
+# surface. The native-style pass reads the base, ORM and emission maps.
+optic=mat.copy()
+optic.name='TW1701 • Cast signal glass'
+opt=next(n for n in optic.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+opt.inputs['IOR'].default_value=1.506
+opt.inputs['Transmission Weight'].default_value=.74
+opt.inputs['Coat Weight'].default_value=.36
+opt.inputs['Coat Roughness'].default_value=.045
+opt.inputs['Emission Strength'].default_value=.72
 parts={};models={}
 def part(key,title,origin,parent,seat,kg):
     global current
     current=key
     parts[key]=dict(title=title,origin=origin,parent=parent,seat=seat,mass=kg,models=[])
 def begin(key,origin=None):
-    global verts,faces,uvs,smooth,base,name
+    global verts,faces,uvs,smooth,base,name,optical_faces,bulb_faces
+    optical_faces=[];bulb_faces=[]
     verts=[];faces=[];uvs=[];smooth=[]
     name=prefix+key
     base=V(origin or parts[current]['origin'])
@@ -47,8 +83,16 @@ def begin(key,origin=None):
 def face(indices,color,sm=False,uv=None):
     faces.append(indices);smooth.append(sm)
     if uv is None:
-        i=fields.index(color);x=2621+(i%6)*255;y=2971+(i//6)*300
-        uv=[(x+46*cos(tau*j/len(indices)),y+46*sin(tau*j/len(indices))) for j in range(len(indices))]
+        i=fields.index(color)
+        x=2621+(i%6)*255 if i<24 else 3391+(i-24)*255
+        y=2971+(i//6)*300 if i<24 else 2621
+        # Continuous oblique projection across contiguous hull patches.
+        # The same vertex always samples the same atlas point in a field.
+        pts=[V(verts[i])-base for i in indices]
+        def coord(q,length):
+            return 2*(1-abs(((q/length+.5)%2)-1))-1
+        uv=[(x+101*coord(pt.x+.39*pt.y+.27*pt.z,11),
+             y+118*coord(pt.z-.34*pt.y+.19*pt.x,12)) for pt in pts]
     uvs.extend([(x/4096,1-y/4096) for x,y in uv])
 def finish(collision=False):
     col=bpy.data.collections.new(name);lib.collection.children.link(col)
@@ -60,6 +104,19 @@ def finish(collision=False):
     ob['ksa_key']=name[len(prefix):];ob['ksa_part']=prefix+current
     col['ksa_model']=name
     me.materials.append(mat)
+    if name==prefix+'Bussard':
+        me.materials.append(lens);me.materials.append(emitter)
+        for j in range(lens_end):me.polygons[j].material_index=1
+        for i,j in lamp_faces:
+            for pindex in range(i,j):me.polygons[pindex].material_index=2
+        ob['lamp_count']=len(lamp_faces)
+        ob['lighting']='Five perimeter lamps and one axial lamp below a frosted shell'
+    if optical_faces:
+        slot=len(me.materials)
+        me.materials.append(optic)
+        me.materials.append(emitter)
+        for i in optical_faces:me.polygons[i].material_index=slot
+        for i in bulb_faces:me.polygons[i].material_index=slot+1
     me.polygons.foreach_set('use_smooth',smooth)
     layer=me.uv_layers.new(name='Hull atlas')
     layer.data.foreach_set('uv',[f for pair in uvs for f in pair])
@@ -80,10 +137,18 @@ def finish(collision=False):
             obj.hide_render=True;obj.hide_viewport=True;obj.display_type='WIRE'
             obj['ksa_role']='collision' if suffix=='_Collision' else 'picking'
         bm.free()
+stock={'slate','dark','black','nickel','copper','bronze','brass','yellow','steel','blue','rust','grey','jade','rim','light','paint'}
+def metal_uv(c,u,v):
+    i=fields.index(c)
+    return 2509+(i%6)*255+224*u,2839+(i//6)*300+265*v
 def turn(profile,color,axis='Z',center=(0,0,0),n=96,stretch=(1,1,1),mapping=None):
     # Samples are (axis coordinate, radius). Front/top to rear/bottom.
     rows=[];coords=[]
-    for h,r in profile:
+    lathed=not mapping and color in stock
+    lengths=[0.]
+    for first,last in zip(profile,profile[1:]):
+        lengths.append(lengths[-1]+hypot(last[0]-first[0],last[1]-first[1]))
+    for step,(h,r) in enumerate(profile):
         row=[];uv=[]
         for j in range(n+1):
             t=tau*j/n
@@ -91,14 +156,24 @@ def turn(profile,color,axis='Z',center=(0,0,0),n=96,stretch=(1,1,1),mapping=None
             q=tuple(center[k]+v*stretch[k] for k,v in enumerate((x,y,z)))
             if j==n or (not r and j):row.append(row[0])
             else:row.append(len(verts));verts.append(q)
-            if mapping:uv.append(mapping(*q,j/n))
+            if mapping=='enamel':
+                # Use the actual saucer finish, keeping texel scale along the
+                # curved wall by unrolling its meridian from the crown outward.
+                reach=15.54*lengths[step] if r else 0
+                uv.append((1024-reach*sin(t),1024+reach*cos(t)))
+            elif mapping:uv.append(mapping(*q,j/n))
+            elif lathed:
+                # A strip follows each lathe revolution with no stretched polar projection.
+                tiles=4 if n%4==0 and n>=48 else 2
+                phase=1-abs(1-(tiles*j/n)%2)
+                uv.append(metal_uv(color,.066+.868*phase,lengths[step]/lengths[-1]))
         rows.append(row);coords.append(uv)
     for k,(ra,rb) in enumerate(zip(rows,rows[1:])):
         for j in range(n):
             seq=[(k,j),(k,j+1),(k+1,j+1),(k+1,j)]
             if ra[j]==ra[j+1]:seq.pop(0)
             if rb[j]==rb[j+1]:seq.pop()
-            face([rows[u][v] for u,v in seq],color,True,[coords[u][v] for u,v in seq] if mapping else None)
+            face([rows[u][v] for u,v in seq],color,True,[coords[u][v] for u,v in seq] if mapping or lathed else None)
 def drum(y1,y2,r,c,x=0,z=-34.5,b=.08,n=96):
     b=min(b,r*.32,(y1-y2)*.35)
     turn([(y1,0),(y1,r-b),(y1-b*.27,r-b*.27),(y1-b,r),(y2+b,r),(y2+b*.27,r-b*.27),(y2,r-b),(y2,0)],c,'Y',(x,0,z),n)
@@ -122,7 +197,15 @@ def block(at,dims,c,b=.0,rot=None,poly=None):
     bm.verts.index_update()
     k=len(verts)
     for v in bm.verts:verts.append(V(at)+(rot@v.co if rot else v.co.copy()))
-    for f in bm.faces:face([k+v.index for v in f.verts],c)
+    bm.normal_update()
+    for f in bm.faces:
+        coords=None
+        if dims and c in stock:
+            # Rolled sheet grain runs parallel to the longest edge of each face.
+            off=max(range(3),key=lambda q:abs(f.normal[q]))
+            a0,a1=sorted([i for i in range(3) if i!=off],key=lambda q:-dims[q])
+            coords=[metal_uv(c,.5+v.co[a0]/dims[a0],.5+v.co[a1]/dims[a1]) for v in f.verts]
+        face([k+v.index for v in f.verts],c,False,coords)
     bm.free()
 def R(a,axis='Z'):return Matrix.Rotation(a,3,axis)
 def plate(x,width,outline,col,bev):
@@ -132,6 +215,75 @@ def radial(t,r,z,dim,c,bevel=.01,tilt=0):
 def window(t,r,z,w,h,c,tilt=0):
     for dr,pad,tone in [(0,.15,'slate'),(.055,0,c)]:
         radial(t,r+dr,z,(w+pad,.094,h+pad),tone,.028,tilt)
+def fixture(at,scale,kind,normal=None):
+    """Navigation lamp with a stepped carrier, fasteners and prism cover."""
+    first=len(verts)
+    seg=64 if scale>.6 else 32
+    turn([(.114,0),(.114,.78),(.114,.89),(.105,1.02),(.078,1.064),(.015,1.087),(-.09,1.087),(-.09,0)],'slate',n=seg)
+    ring((0,0,.036),1.063,.032,'nickel',n=seg)
+    turn([(.165,0),(.165,.793),(.155,.822),(.113,.864),(.082,.875),(.068,0)],'steel',n=seg)
+    ring((0,0,.167),.801,.034,'nickel',n=seg)
+    ring((0,0,.18),.737,.035,'black',n=seg)
+    for k in range(8):
+        t=tau*(k+.5)/8
+        x=.945*cos(t);y=.945*sin(t)
+        turn([(.119,0),(.119,.053),(.113,.062),(.094,.062),(.094,0)],'dark',center=(x,y,0),n=14)
+        turn([(.126,0),(.126,.038),(.118,.046),(.111,.046),(.111,0)],'nickel',center=(x,y,0),n=14)
+        block((x,y,.127),(.057,.012,.005),'slate',0,R(t*2))
+    turn([(.35,.59),(.345,.54),(.25,.41),(.208,.285),(.19,0)],'nickel',n=56)
+    for r in [.33,.42,.51]:ring((0,0,.207+(r-.28)*.44),r,.023,'brass',n=24)
+    j=len(faces)
+    ball((0,0,.388),(.139,.139,.185),'hot',20)
+    bulb_faces.extend(range(j,len(faces)))
+    j=len(faces)
+    cx,cy=[(3852,2515),(4006,2515),(4006,2711)][kind]
+    contour=[(.259+.624*cos(pi*i/40),.723*sin(pi*i/40)) for i in range(21)]
+    contour += [(.206,.723),(.182,.707),(.182,.651),(.258,.648)]
+    contour += [(.263+.548*cos(pi*i/40),.648*sin(pi*i/40)) for i in reversed(range(20))]
+    turn(contour,'glass',n=seg,mapping=lambda x,y,z,u:(cx+x*62/.723,cy-y*76/.723))
+    optical_faces.extend(range(j,len(faces)))
+    for z,r in [(.229,.724),(.267,.724),(.302,.721)]:
+        j=len(faces)
+        ring((0,0,z),r,.012,'green' if not kind else 'ruby' if kind==1 else 'glass',n=seg)
+        optical_faces.extend(range(j,len(faces)))
+    rotation=R(pi,'X') if kind==2 else Matrix.Identity(3)
+    if normal is not None:rotation=V((0,0,1)).rotation_difference(V(normal).normalized()).to_matrix()
+    for i in range(first,len(verts)):
+        verts[i]=V(at)+rotation@V(verts[i])*scale
+
+def bridge_light():
+    # Fit the bezel to the slope of the forward B deck.
+    first=len(verts)
+    block((0,0,-.057),(2.48,2.27,.275),'slate',.107)
+    block((0,0,.07),(2.408,2.20,.128),'nickel',.049)
+    block((0,0,.136),(2.13,1.908,.043),'dark',.016)
+    block((0,0,.156),(1.988,1.788,.027),'bronze',.01)
+    for k in range(12):
+        x=(k-5.5)*.157
+        block((x,0,.179),(.127,1.65,.046),'brass',.015)
+        if k%2:
+            j=len(faces)
+            block((x,0,.199),(.039,1.52,.022),'dim',.006)
+            bulb_faces.extend(range(j,len(faces)))
+    j=len(faces)
+    block((0,0,.25),(1.95,1.742,.082),'glass',.031)
+    optical_faces.extend(range(j,len(faces)))
+    cursor=len(uvs)-sum(map(len,faces[j:]))
+    for f in faces[j:]:
+        for iv in f:
+            px,py,pz=verts[iv]
+            uvs[cursor]=((3852+px*63.58)/4096,1-(2711+py*87.26)/4096)
+            cursor+=1
+    for s in (-1,1):
+        block((s*1.015,0,.235),(.091,1.915,.194),'steel',.029)
+        block((0,s*.914,.235),(1.957,.09,.194),'steel',.029)
+        for t in (-1,1):
+            x=s*1.107;y=t*.978
+            turn([(.146,0),(.146,.048),(.14,.058),(.117,.062),(.117,0)],'dark',center=(x,y,0),n=16)
+            block((x,y,.149),(.072,.014,.007),'nickel',0,R(s*t*.61))
+    for i in range(first,len(verts)):
+        verts[i]=V((0,9.653,13.933))+R(-.323,'X')@V(verts[i])
+
 part('Engineering','Engineering hull',(0,-90,-34.5),None,None,41000000)
 begin('Secondary')
 hull=[(47,13.25),(49,14.3),(53,14.88),(59,15.17),(66,15.26),(73,15.19),(80,14.82),(88,14.13),(98,13.04),(110,11.78),(119,10.88),(120,10.79),(121,10.7),(123,10.53),(125,10.35),(128,10.14),(133,9.81),(136,9.61),(140.2,9.32)]
@@ -149,7 +301,7 @@ for v in range(len(verts)):
     if -y>119:verts[v]=(x,y,z-undercut(-y,z))
 for a in [53,66,80,110]:ring((0,-a,-34.5),radius(a),.047,'grey','Y')
 for s in [-1,1]:
-    for start,z,count,lit in [(64,8.6,1,0),(67,5.7,2,1),(70,3.6,5,1),(73,2.02,3,1),(79,-2.1,2,0),(66,-5.4,1,1),(72,-7.6,1,1),(55,-10,2,0),(93,3.5,1,0),(95,-2.1,2,0),(103,1.3,2,1),(105,-2.1,4,0),(105,-6,1,1),(127,5.3,2,1),(125,.1,2,1),(128,-2.4,1,0),(119,6.7,1,0)]:
+    for start,z,count,lit in [(64,8.6,1,0),(67,6.55,2,1),(70,4.58,5,1),(73,2.93,3,1),(79,-2.92,2,0),(66,-5.4,1,1),(72,-7.6,1,1),(55,-10,2,0),(93,3.5,1,0),(95,-2.1,2,0),(103,1.3,2,1),(105,-2.1,4,0),(105,-6,1,1),(127,5.3,2,1),(125,.1,2,1),(128,-2.4,1,0),(119,6.7,1,0)]:
         for j in range(count):
             a=start+j*2.55;r=radius(a)
             t=asin(z/r);v=V((s*cos(t),0,sin(t)))
@@ -158,8 +310,8 @@ for s in [-1,1]:
             for off,sz,col in [(.018,.12,'slate'),(.085,0,random.choice(['warm','warm','dim']) if lit else 'glass')]:
                 if count==1:ball(center+v*off,(.31,.35,.35),col,10) if not sz else None
                 else:block(center+v*off,(.112,1.19+sz,.54+sz),col,.027,rot)
-    block((s*13.84,-49.6,-34.5),(1.97,9.9,4.91),'rim',.32)
-    for i in range(13):block((s*14.84,-49.6,-36.52+i*.34),(.1,9,.17),'grey',.033)
+    block((s*13.94,-49.05,-34.5),(2.15,9.05,4.91),'rim',.32)
+    for i in range(13):block((s*15.037,-49.05,-36.52+i*.34),(.1,8.27,.17),'grey',.033)
 for a in (60,89,118):
     block((0,-a,-34.5-radius(a)+.18),(3,4.8,.55),'slate',.2)
     for s in [-1,1]:ball((s*.78,-a,-34.5-radius(a)-.1),(.25,.25,.38),'dim',12)
@@ -230,8 +382,7 @@ for s in (-1,1):
             radial(t+.081*j,25.4,-5.3,(1.1,.62,.19),'warm' if j%2 else 'glass',.016,.42)
         radial(t,28,-4.33,(1.03,2,.27),'yellow',.05,.36)
     for z in [3.15,-3.15]:
-        ball((s*57.7,0,z),(1.18,1.18,.22),'slate',20)
-        ball((s*57.7,0,z+( .16 if z>0 else -.16)),(.87,.87,.76),('green' if s>0 else 'ruby') if z>0 else 'ice',24)
+        fixture((s*57.7,0,z),1.07,2 if z<0 else 0 if s>0 else 1)
     for y in [-48,-44]:
         radial(pi+s*.245,abs(y),3.66+(48+y)*.186,(1.9,1.22,.13),'yellow',.035,-.18)
 ball((0,60,3.14),(.99,1.04,.54),'warm',24)
@@ -239,19 +390,33 @@ finish(True)
 begin('Bridge',(0,0,8))
 # Teardrop deckhouse aft of the circular bridge.
 for c,z,rx,ry,h in [('jade',8.15,11.15,14.98,1.24),('paint',8.55,10.98,14.84,5.72)]:
-    turn([(h*cos(i*pi/32),sin(i*pi/32) if i else 0) for i in range(19)]+[(-h*.45,0)],c,center=(0,-3.57,z),stretch=(rx,ry,1),n=128)
-turn([(14.55,0),(14.43,6.8),(14.25,8.5),(13.95,9.55),(13.48,10.84),(12.68,11.82),(11.92,12.42),(10.62,13.01),(9.03,13.51),(8.23,13.55),(8.1,0)],'paint',n=144)
+    turn([(h*cos(i*pi/32),sin(i*pi/32) if i else 0) for i in range(19)]+[(-h*.45,0)],c,center=(0,-3.57,z),stretch=(rx,ry,1),n=128,mapping=lambda x,y,z,u:(1024-15.54*x,1024+15.54*y))
+turn([(14.55,0),(14.43,6.8),(14.25,8.5),(13.95,9.55),(13.48,10.84),(12.68,11.82),(11.92,12.42),(10.62,13.01),(9.03,13.51),(8.23,13.55),(8.1,0)],'paint',n=144,mapping='enamel')
 ring((0,0,8.53),13.5,.12,'jade')
-turn([(17.42,0),(17.33,5.2),(16.98,6.22),(16.47,6.78),(15.87,7.21),(14.5,7.64),(14.18,7.6),(14.08,0)],'light')
+ring((0,0,8.79),13.537,.034,'grey',n=160)
+ring((0,0,14.25),8.50,.036,'grey',n=140)
+for k in range(32):
+    t=tau*k/32
+    radial(t,13.475,9.3,(.153,.094,.092),'grey',.03,.26)
+turn([(17.42,0),(17.33,5.2),(16.98,6.22),(16.47,6.78),(15.87,7.21),(14.5,7.64),(14.18,7.6),(14.08,0)],'paint',n=128,mapping='enamel')
 ring((0,0,14.48),7.63,.084,'grey')
-ball((0,0,17.13),(4.67,4.67,1.83),'warm',56)
-block((0,-7.32,15.3),(3.4,2.79,3.19),'light',.71)
-block((0,9.63,14.24),(2.3,2.1,.22),'yellow',.09,R(-.32,'X'))
+ring((0,0,17.34),4.69,.10,'steel',n=128)
+ring((0,0,17.39),4.56,.074,'nickel',n=128)
+turn([(17.14+1.84*cos(i*pi/52),4.64*sin(i*pi/52)) for i in range(26)],'warm',n=120,
+    mapping=lambda x,y,z,u:(4006+62*x/4.64,2711-76*y/4.64))
+block((0,-7.32,15.3),(3.4,2.79,3.19),'paint',.71)
+bridge_light()
 for j in (-1,1):
     for t in (j*.074,j*.86,j*1.03,j*1.47,j*2.3):
-        ball((12.77*sin(t),12.77*cos(t),11.03),(.29,.29,.29),'warm' if abs(t)<1 else 'glass',14)
+        center=V((12.86*sin(t),12.86*cos(t),11.03))
+        norm=V((sin(t),cos(t),.40)).normalized()
+        ori=V((0,0,1)).rotation_difference(norm).to_matrix()
+        first=len(verts)
+        ring((0,0,0),.302,.049,'steel',n=32)
+        ball((0,0,.028),(.28,.28,.094),'dim' if abs(t)<1 else 'glass',22)
+        for vi in range(first,len(verts)):verts[vi]=center+ori@V(verts[vi])
     for i in range(4):window(j*(1.78+i*.173),12.42,11.89,1.21,.5,'dim' if i==3 else 'glass',.56)
-    ball((j*6.18,3.89,15.98),(.39,.39,.41),'ruby',16)
+    fixture((j*6.04,3.80,15.98),.46,1,(j*.826,.519,.47))
 finish()
 begin('Sensor',(0,0,-12))
 turn([(-11.95,0),(-11.95,7.95),(-12.52,7.88),(-13.25,7.45),(-13.42,7.01),(-13.44,0)],'light')
@@ -305,67 +470,164 @@ for s,side in [(-1,'Port'),(1,'Starboard')]:
     X=46.25*s;Z=13.72
     part(side+'Warp',side+' warp nacelle',(X,-147,Z),side+'Arm',(41.25*s,-111.5,8.1),24500000)
     begin(side+'Engine')
-    profile=[(79.52,8.43),(80.47,8.68),(85.1,8.68),(96,8.56),(117,8.23),(140,7.86),(173,7.29),(195,6.91),(211,6.61),(216.54,6.52)]
-    turn([(-79.52,0),(-79.52,8.33)]+[(-a,r) for a,r in profile]+[(-216.54,6.43),(-216.54,0)],'paint','Y',(X,0,Z),128,mapping=lambda x,y,z,u:(24+(-y-79.52)*(17.5 if (u<.5)==(s<0) else 1.1),3350+u*700))
-    for a in [84.8,85.3,85.8,86.3,86.8,212.87,214.97]:
-        ring((X,-a,Z),radius(a,profile),.169 if a<90 else .09,'slate','Y')
+    # Sheets 2 and 3. Scale the 1,353 px longitudinal span to 153.655 m.
+    station=lambda px:71.44+(px-513)*153.655/1353
+    profile=[(79.52,7.91),(80.25,8.02),(84.43,8.02),(86.78,7.99),
+             (103,7.83),(123,7.62),(148,7.35),(173,7.06),(197,6.82),(213.86,6.63)]
+    def shell(a):return radius(a,profile)
+    # Distinct banks on either side of the UV seam, without stretching the
+    # outboard stripe across the inboard face.
+    turn([(-79.52,0),(-79.52,7.81)]+[(-a,r) for a,r in profile]+[(-213.86,6.5),(-213.86,0)],'paint','Y',(X,0,Z),160,
+         mapping=lambda x,y,z,u:(24+(-y-79.52)*17.5,3350+u*700))
+    # Small full-wrap margins keep the hatch outline continuous around
+    # the lower seam. Use a clean, unlettered field on the inner flank.
+    cursor=0
+    for f in faces:
+        u=sum(1-uvs[cursor+k][1] for k in range(len(f)))/len(f)
+        fraction=(u*4096-3350)/700
+        if .06 < (fraction if s>0 else 1-fraction) < .435:
+            for idx in range(cursor,cursor+len(f)):
+                a0,b0=uvs[idx]
+                frac=((1-b0)*4096-3350)/700
+                uvs[idx]=((3224+a0*855)/4096,1-(2186+((frac if s>0 else 1-frac)-.05)*510)/4096)
+        cursor+=len(f)
+    # Four rolled expansion joints, scalloped compressor band and aft shear line.
+    for a in (84.56,85.13,85.70,86.27):
+        turn([(-a+.23,7.991),(-a+.18,8.082),(-a+.05,8.19),(-a-.045,8.2),(-a-.24,8.002)],'steel','Y',(X,0,Z),112)
+        ring((X,-a-.19,Z),8.014,.044,'dark','Y')
+    for a in (80.22,86.64,212.33,213.56):ring((X,-a,Z),shell(a),.052,'slate','Y')
+    for k in range(16):
+        t=tau*k/16
+        ball((X+sin(t)*6.653,-211.94,Z+cos(t)*6.653),(.145,.144,.145),'steel',10)
+    # The radiator fins sit on the aft shoulder, both sides of the casing.
     for j in [-1,1]:
-        block((X+j*6.87,-205,Z),(.53,10.88,4.53),'grey',.22)
-        for k in range(11):
-            block((X+j*7.15,-205,Z-1.88+.37*k),(.105,10.37,.13),'steel',.04)
+        block((X+j*6.73,-204.6,Z),(.47,9.48,4.67),'slate',.16,R(-j*.011))
+        for k in range(17):
+            block((X+j*6.978,-204.61,Z-2.08+.26*k),(.138,9.2,.126),'nickel',.029,R(-j*.011))
+    # Raised intercooler bridges, taper-following runners, and fore return lines.
     for j in [-1,1]:
-        t=j*.815
+        t=j*pi/4
         unit=V((sin(t),0,cos(t)))
         def rail(a,r,w,h,l,c,b=.08):
-            block(V((X,-a,Z))+unit*r,(w,l,h),c,b,R(t,'Y')@R(.017,'X'))
-        rail(193,7.83,2.21,2.14,30.8,'light',.92)
-        rail(193,8.39,2.32,1.23,26.5,'nickel',.54)
+            block(V((X,-a,Z))+unit*r,(w,l,h),c,b,R(t,'Y')@R(.011,'X'))
+        rail(194,8.31,2.42,1.64,29.38,'light',.73)
+        rail(194,8.93,2.08,.64,21.88,'grey',.27)
         for k in range(5):
-            rr=8.8-.127*abs(k-2)
-            block(V((X,-193,Z))+unit*rr+V((cos(t),0,-sin(t)))*((k-2)*.389),(.17,24.48,.44),'steel',.079,R(t,'Y')@R(.017,'X'))
-        for a in [179.36,206.79]:rail(a,radius(a,profile),2.32,2.69,3.85,'light',.69)
-    # Outboard Pennant, inboard field grille and coolant conduit.
+            rr=9.29-.048*(k-2)**2
+            block(V((X,-194,Z))+unit*rr+V((cos(t),0,-sin(t)))*((k-2)*.362),(.17,21.16,.22),'nickel',.062,R(t,'Y')@R(.011,'X'))
+        for a in [181.08,207.09]:rail(a,shell(a)+.91,2.65,2.67,3.57,'light',.81)
+        rail(178.56,7.42,.93,1.02,4.28,'nickel',.38)
+        rail(178.34,7.92,.11,.08,3.6,'slate',.03)
     def inner(a,h,l,w,dep,col,off,b=.04):
-        block((X-s*(radius(a,profile)+off),-a,Z+h),(dep,l,w),col,b,R(s*.017))
-    inner(149,.03,85,5.32,1.02,'slate',-.34,.48)
-    inner(163,.08,53,3.9,.52,'dark',.16,.2)
-    for j in range(10):inner(163,-1.64+j*.38,52.67,.205,.28,'nickel',.34)
-    for j in range(32):inner(137.5+1.63*j,0,.094,3.61,.105,'grey',.51)
-    inner(122,.1,29.4,1.64,1.68,'light',.06,.76)
-    for j in range(3):inner(122,-.35+j*.42,24,.14,.17,'steel',.89)
+        block((X-s*(shell(a)+off),-a,Z+h),(dep,l,w),col,b,R(s*.0107))
+    # Inward reactor fairing. The collar return, perforated grille and
+    # inspection slots follow the station marks on the mirrored drawings.
+    inner(station(1316),0,85.9,5.9,1.86,'grey',-.58,.89)
+    for a in [station(939),station(1560)]:
+        ball((X-s*(shell(a)-.28),-a,Z),(.84,3.89,2.95),'grey',36)
+    inner(station(1318),0,82.8,4.54,1.13,'rim',.12,.52)
+    inner(station(1359),0,47.3,3.57,.47,'slate',.62,.18)
+    inner(station(1341),0,44.3,2.87,.36,'dark',.81,.13)
+    a1,a2=station(1149),station(1533)
+    k=len(verts)
+    verts.extend([(X-s*(shell(a)+1.015),-a,Z+h) for a,h in ((a1,1.12),(a2,1.12),(a2,-1.12),(a1,-1.12))])
+    order=[0,1,2,3] if s<0 else [3,2,1,0]
+    face([k+m for m in order],'steel',uv=[[(3259,2105),(4047,2105),(4047,2145),(3259,2145)][m] for m in order])
+    inner(121.25,0,30.2,2.21,1.48,'light',.95,.69)
+    inner(109.63,0,6.74,3.17,1.84,'nickel',.57,.71)
+    for off in (-.78,0,.78):
+        inner(125.15,off,20.57,.29,.31,'steel',1.59,.098)
     for j in (-1,1):
-        t=j*2.62
-        block((X+sin(t)*8.59,-86,Z+cos(t)*8.59),(3.14,11.5,1.21),'rim',.41,R(t,'Y'))
-        for i in range(5):
-            block((X+sin(t)*9.23,-82.8-i*.62,Z+cos(t)*9.23),(2.86,.28,.13),'slate',.039,R(t,'Y'))
-    for j in (-1,1):
-        block((X+j*1.7,-127.15,Z-8.09),(.18,21,.15),'rust',.05,R(.016,'X'))
+        inner(122.06,j*1.38,22.43,.56,.46,'slate',.83,.16)
+        inner(122.06,j*1.38,21.94,.25,.41,'nickel',.91,.12)
+        inner(135.06,j*1.4,1.99,.61,.58,'grey',.76,.2)
+        ball((X-s*(shell(109.31)+1.54),-109.31,Z+j*.62),(.12,.26,.18),'steel',12)
+    # Curved ventral saddle wrapping around all three field-generator housings.
+    for a,b,w1,w2 in [(86.72,103.2,1.067,1.067),(103.2,104.77,1.067,.728),(104.77,106.54,.728,.593),(106.54,108.74,.593,.517),(108.74,121.18,.517,.517)]:
+        for k in range(48):
+            v=len(verts)
+            for at,width,j in ((a,w1,k),(b,w2,k),(b,w2,k+1),(a,w1,k+1)):
+                t=pi+width*(2*j/48-1)
+                verts.append((X+sin(t)*(shell(at)+.031),-at,Z+cos(t)*(shell(at)+.031)))
+            face([v,v+1,v+2,v+3],'grey',True)
+    for t in (pi-.87266,pi,pi+.87266):
+        axis=V((sin(t),0,cos(t)))
+        def shoe(a,r,w,l,h,c,b):block(V((X,-a,Z))+axis*r,(w,l,h),c,b,R(t,'Y')@R(.01,'X'))
+        shoe(88.51,8.03,4.29,12.51,1.69,'grey',.62)
+        shoe(88.33,8.52,3.96,11.16,1.32,'rim',.58)
+        shoe(88.11,9.04,3.69,9.16,.47,'light',.2)
+        for i in range(3):shoe(84.8+i*.53,9.31,3.1,.205,.12,'steel',.042)
+
+    fixture((X,-80.88,Z+8.01),.484,0 if s>0 else 1)
     finish(True)
     if s<0:
         begin('Bussard',(X,-80,Z))
-        turn([(-79.99+8.56*cos(pi*i/64),8.13*sin(pi*i/64)) for i in range(33)],'copper','Y',(X,0,Z),128,mapping=lambda x,y,z,u:(2840+(x-X)*40.85,2430-(z-Z)*40.85))
-        drum(-79.27,-80.55,8.59,'light',X,Z,.19)
-        ring((X,-79.23,Z),8.19,.193,'brass','Y')
-        for j in range(6):
-            t=(j+.5)*tau/6
-            block((X+sin(t)*8.14,-79.07,Z+cos(t)*8.14),(1.28,1.98,.52),'nickel',.17,R(t,'Y'))
-            for v in [-1,1]:
-                ball((X+sin(t)*8.43+v*.34*cos(t),-78.74,Z+cos(t)*8.43-v*.34*sin(t)),(.123,.123,.123),'dark',10)
+        # One axial and five perimeter lamps sit in recessed copper sockets.
+        # Their projection is also carried by the atlas for the opaque KSA pass.
+        turn([(-79.962+8.522*cos(pi*i/80),7.72*sin(pi*i/80)) for i in range(41)],'copper','Y',(X,0,Z),160,mapping=lambda x,y,z,u:(2840+(x-X)*332/7.72,2430-(z-Z)*332/7.72))
+        lens_end=len(faces)
+        lamp_faces=[]
+        drum(-79.18,-80.38,7.99,'light',X,Z,.21)
+        drum(-79.06,-79.27,7.65,'lining',X,Z,.09)
+        ring((X,-79.12,Z),7.766,.134,'bronze','Y')
+        ring((X,-79.33,Z),7.924,.099,'nickel','Y')
+        for i in range(6):
+            t=tau*(i-1)/5
+            radial_dist=.571 if i else 0
+            cx=X+sin(t)*radial_dist*6.79
+            cz=Z+cos(t)*radial_dist*6.79
+            depth=79.962-7.42*sqrt(1-radial_dist**2)
+            drum(-depth-.41,-79.24,1.10,'bronze',cx,cz,.16,n=40)
+            ring((cx,-depth-.4,cz),1.035,.142,'brass','Y',40)
+            start=len(faces)
+            ball((cx,-depth,cz),(.777,.654,.777),'hot',26)
+            lamp_faces.append((start,len(faces)))
+        for j in range(3):
+            t=pi+j*tau/3
+            block((X+sin(t)*7.72,-79.06,Z+cos(t)*7.72),(.905,1.428,.51),'nickel',.154,R(t,'Y'))
+            # Captive socket screw on an oxidised washer and a lock plate.
+            seat=V((X,-79.13,Z))
+            first=len(verts)
+            block((0,.01,7.991),(.74,1.20,.105),'steel',.037)
+            turn([(8.076,0),(8.076,.269),(8.062,.291),(8.029,.299),(8.029,0)],'dark',n=40)
+            ring((0,0,8.076),.248,.022,'nickel',n=40)
+            turn([(8.232,.101),(8.232,.18),(8.222,.201),(8.2,.218),(8.087,.218),(8.077,.195),(8.077,0)],'steel',n=48)
+            turn([(8.232,.112),(8.213,.097),(8.139,.097),(8.139,0)],'black',n=6)
+            for idx in range(first,len(verts)):
+                verts[idx]=seat+R(t,'Y')@V(verts[idx])
         finish()
         begin('Tail',(X,-216,Z))
-        drum(-214.91,-217.06,6.62,'rim',X,Z,.14)
-        ring((X,-216.87,Z),6.55,.098,'dark','Y')
-        # The cowl is obliquely cut. The aft pearl emerges through its undercut.
-        def cap(t,f):
-            r=6.54-.19*f
-            return V((X-r*sin(t),-216.95-f*(4.22+3.925*cos(t)),Z+r*cos(t)))
-        for j in range(160):
-            t=j*tau/160;t1=(j+1)*tau/160
-            off=len(verts);q=[cap(t,0),cap(t1,0),cap(t1,1),cap(t,1)]
-            verts.extend(q+[V((X,-221.17,Z))])
-            face([off,off+1,off+2,off+3],'nickel' if j%2 else 'grey')
-            face([off+3,off+2,off+4],'steel')
-        ball((X,-219.15,Z-.92),(5.33,5.43,5.47),'porcelain',52)
+        drum(-213.56,-214.01,6.64,'rim',X,Z,.087)
+        ring((X,-213.82,Z),6.605,.068,'dark','Y')
+        # Interpolate the compound curve of the cowl past the upper pearl.
+        # Continuous longitudinal raised flutes run to the scalloped lip.
+        def cap(t,u,ridge=0):
+            c=cos(t)
+            edge=214.95+10.145*(1/(1+exp(-5.55*(c-.03)))-.0034)/.992
+            edge=min(225.095,edge)
+            r=6.619-.011*(edge-213.93)*u+ridge
+            return V((X-r*sin(t),-213.93-u*(edge-213.93),Z+r*cos(t)))
+        n=384
+        start=len(verts)
+        for j in range(n):
+            t=j*tau/n
+            ridge=.059 if j%4 in (1,2) else 0
+            verts.extend([cap(t,0,ridge),cap(t,.975,ridge),cap(t,1,ridge-.043),cap(t,1,-.17),cap(t,.98,-.21),cap(t,0,-.21)])
+        for j in range(n):
+            k=start+6*j;l=start+6*((j+1)%n)
+            for i in range(5):
+                face([k+i,l+i,l+i+1,k+i+1],('steel' if i>2 else 'nickel' if j%4==1 else 'grey'),i in (1,2))
+        # Curved retaining plate around the rear sphere.
+        for j in range(n):
+            t,t1=tau*j/n,tau*(j+1)/n
+            def seat(angle,inner):
+                if inner:return V((X-3.38*sin(angle),-218.43-2.1*cos(angle),Z+3.38*cos(angle)))
+                return cap(angle,.97,-.205)
+            k=len(verts)
+            verts.extend([seat(t,False),seat(t1,False),seat(t1,True),seat(t,True)])
+            face([k,k+1,k+2,k+3],'steel')
+        ball((X,-218.27,Z),(4.64,4.78,4.64),'porcelain',64)
+        ring((X,-214.14,Z),5.21,.236,'slate','Y')
         finish()
     else:
         parts[current]['models'] += [(prefix+'Bussard',(0,67,0)),(prefix+'Tail',(0,-69,0))]

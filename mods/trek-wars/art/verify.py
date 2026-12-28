@@ -14,6 +14,16 @@ ids=[n.get('LocalInstanceId') for n in vehicle.iter() if n.get('LocalInstanceId'
 assert len(ids)==len(set(ids))==26
 library=art/'Library.blend'
 ex.open_blend(library)
+def verify_finish():
+    refs={s.tag:s.get('Ref') for s in src.find('PbrMaterial')}
+    assert refs=={role:'TW1701_'+name for role,name in [('Diffuse','Diffuse'),('Normal','Normal'),('AoRoughMetal','ORM'),('Emissive','Emissive')]}
+    for ref in refs.values():
+        image=bpy.data.images[ref+'.png']
+        assert image.packed_file and tuple(image.size)==(4096,4096),ref
+        if ref.endswith(('ORM','Normal')):assert image.colorspace_settings.name=='Non-Color'
+    assert bpy.data.objects['TW1701_Bussard']['lamp_count']==6
+    print('Verified four packed 4K maps and six collector lamps',flush=True)
+verify_finish()
 graph=ex.enable_mesh_evaluation()
 total=0
 for name,_ in templates.values():
@@ -51,6 +61,7 @@ for node in vehicle.iter():
         axis=lambda x:Euler(read(x,'Rotation'),'XYZ').to_matrix()@Vector((0,0,1))
         assert axis(socket).dot(axis(plug))<-.9999
 ex.open_blend(art/'Enterprise.blend')
+verify_finish()
 sc=bpy.context.scene
 assert sc.name.startswith('Trek Wars')
 origin=Vector((0,-90,-34.5))

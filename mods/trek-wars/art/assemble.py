@@ -12,10 +12,10 @@ parts=layout['parts']
 prefix='TW1701_'
 visual=lambda name:prefix+'Visual_'+name.removeprefix(prefix)
 source=ET.Element('Assets',Library='Library.blend',Atlas='TW1701')
-for suffix in ('Diffuse','ORM','Emissive'):
+for suffix in ('Diffuse','Normal','ORM','Emissive'):
     ET.SubElement(source,'Texture',Id=prefix+suffix,Category='Vessel',Path=f'Textures/TW1701_{suffix}.ktx2')
 material=ET.SubElement(source,'PbrMaterial',Id=prefix+'Finish')
-for slot,suffix in [('Diffuse','Diffuse'),('AoRoughMetal','ORM'),('Emissive','Emissive')]:
+for slot,suffix in [('Diffuse','Diffuse'),('Normal','Normal'),('AoRoughMetal','ORM'),('Emissive','Emissive')]:
     ET.SubElement(material,slot,Ref=prefix+suffix)
 for name,model in layout['models'].items():
     wrapper=ET.SubElement(source,'SubPart',Id=visual(name),Model=name)
