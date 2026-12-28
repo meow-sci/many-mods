@@ -22,7 +22,7 @@ Verify nine parts and a warm glow on both domes. This checks rendering and assem
 
 ## Reflector
 
-Use the studio profile without a mod layer. Run the following with the studio instance active. Look for a narrow gold highlight, sparse shallow creases near the glint and independent machined rings. The surface view should reflect the sky and terrain.
+Use the studio profile without a mod layer. Run the following with the studio instance active. Look for a narrow gold highlight, sparse shallow creases near the glint and independent machined rings. The surface view should reflect the sky and terrain. Inspect the bronze hub and brass shaft for moving highlights, with continuous grain across the hub face. The nickel collar should remain neutral. Check that the nacelle retainers still have their own satin finish.
 
 ```sh
 python harness/studio/part_scene.py mods/trek-wars/assets/TrekWars.xml TW1701_Deflector --out .harness/deflector.json

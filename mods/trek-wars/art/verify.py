@@ -38,7 +38,15 @@ def verify_finish():
     patch=[(uv.uv.x*4096-176,(1-uv.uv.y)*4096-176)
            for uv in reflector.uv_layers.active.data if uv.uv.x<.09 and uv.uv.y>.91]
     assert patch and 158 < max((x*x+y*y)**.5 for x,y in patch) < 160, 'Missing gold reflector projection'
-    print('Verified four packed 4K maps and six collector lamps',flush=True)
+    # The reflector uses the four corners of the upper half of the atlas. Gold is top
+    # left, the bronze hub at bottom left, and brass and nickel on the right.
+    corners=set()
+    for item in reflector.uv_layers.active.data:
+        u,v=item.uv
+        assert min(u,1-u)<.09 and (v>.91 or .5<v<.59), 'Shared alloy swatch on deflector'
+        corners.add((u>.5,v>.75))
+    assert len(corners)==4, 'Missing deflector material'
+    print('Verified four packed 4K maps, deflector alloys and six collector lamps',flush=True)
 verify_finish()
 graph=ex.enable_mesh_evaluation()
 total=0

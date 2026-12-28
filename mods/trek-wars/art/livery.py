@@ -304,8 +304,9 @@ for index,key in enumerate(swatches):
 mill((1792,6,512,336),(149,155,158),117,217,(50,120),(850,558))
 mill((1792,1706,512,336),(183,183,178),103,231,(225,560),(631,414),.84)
 
-from foil import lay_foil
+from foil import lay_foil, lay_hardware
 lay_foil(a,orm,normal)
+lay_hardware(a,orm,normal,list(swatches))
 
 for im,name in [(normal,'Normal'),(a,'Diffuse'),(orm,'ORM'),(em,'Emissive')]:
     im.save(out/f'TW1701_{name}.png',compress_level=5)

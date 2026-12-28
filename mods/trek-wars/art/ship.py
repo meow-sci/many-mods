@@ -2,11 +2,13 @@
 Longitudinal stations run aft in metres from the primary hull axis.
 The saved library, assembled inspection copy and KSA sources share the same layout.
 """
-import bpy, bmesh, json, random
+import bpy, bmesh, json, random, sys
 from mathutils import Vector as V, Matrix
 from math import *
 from pathlib import Path
 ART=Path(__file__).resolve().parent
+sys.path.insert(0,str(ART))
+from foil import HARDWARE
 TEX=ART/'textures'
 fields=json.loads((TEX/'fields.json').read_text())
 random.seed(1701)
@@ -139,6 +141,9 @@ def finish(collision=False):
         bm.free()
 stock={'slate','dark','black','nickel','copper','bronze','brass','yellow','steel','blue','rust','grey','jade','rim','light','paint'}
 def metal_uv(c,u,v):
+    if current=='Deflector' and c in HARDWARE:
+        x,y=HARDWARE[c]
+        return x+9+224*u,y+9+265*v
     i=fields.index(c)
     return 2509+(i%6)*255+224*u,2839+(i//6)*300+265*v
 def turn(profile,color,axis='Z',center=(0,0,0),n=96,stretch=(1,1,1),mapping=None):
@@ -173,7 +178,16 @@ def turn(profile,color,axis='Z',center=(0,0,0),n=96,stretch=(1,1,1),mapping=None
             seq=[(k,j),(k,j+1),(k+1,j+1),(k+1,j)]
             if ra[j]==ra[j+1]:seq.pop(0)
             if rb[j]==rb[j+1]:seq.pop()
-            face([rows[u][v] for u,v in seq],color,True,[coords[u][v] for u,v in seq] if mapping or lathed else None)
+            ids=[rows[u][v] for u,v in seq]
+            patch=[coords[u][v] for u,v in seq] if mapping or lathed else None
+            # Project flat antenna end caps across the whole face. A mirrored
+            # lathe strip would repeat each crease radially around the pole.
+            if current=='Deflector' and color in HARDWARE and axis=='Y' and len(seq)==3 and profile[k][0]==profile[k+1][0]:
+                radius=max(profile[k][1],profile[k+1][1])
+                x,y=HARDWARE[color]
+                patch=[(x+121+100*(verts[jj][0]-center[0])/radius,
+                        y+141.5-100*(verts[jj][2]-center[2])/radius) for jj in ids]
+            face(ids,color,True,patch)
 def drum(y1,y2,r,c,x=0,z=-34.5,b=.08,n=96):
     b=min(b,r*.32,(y1-y2)*.35)
     turn([(y1,0),(y1,r-b),(y1-b*.27,r-b*.27),(y1-b,r),(y2+b,r),(y2+b*.27,r-b*.27),(y2,r-b),(y2,0)],c,'Y',(x,0,z),n)

@@ -1,9 +1,39 @@
-"""Shallow formed gold on the deflector. This atlas island clears the saucer by at least 35 px."""
+"""Gold reflector and matching turned deflector hardware on dedicated atlas islands."""
 import numpy as np
-from PIL import Image
+
+# Keep the deflector's alloy finishes independent of the hull and collectors.
+# These three 243 by 284 patches sit outside the two saucer discs.
+HARDWARE = {'bronze': (8, 1756), 'brass': (3845, 8), 'nickel': (3845, 1756)}
+
+
+def lay_hardware(diffuse, orm, normal, fields):
+    from PIL import Image
+
+    # Reuse the foil relief across the small turned fittings. Keep a trace
+    # of their machined grain and give the narrow rings slightly wider glints.
+    region = (56, 56, 296, 296)
+    relief = normal.crop(region).resize((243, 284), Image.Resampling.BICUBIC)
+    foil_xy = np.asarray(relief, dtype=float)[..., :2] - 127.5
+    for key, dest in HARDWARE.items():
+        index = fields.index(key)
+        x, y = 2500 + index % 6 * 255, 2830 + index // 6 * 300
+        rect = (x, y, x + 243, y + 284)
+        diffuse.paste(diffuse.crop(rect), dest)
+        grain = np.asarray(normal.crop(rect), dtype=float)[..., :2] - 128
+        xy = (.88 * foil_xy + .24 * grain) / 127.5
+        z = np.sqrt(np.maximum(0, 1 - (xy * xy).sum(axis=2)))
+        rgb = 127.5 * (np.dstack((xy, z)) + 1)
+        normal.paste(Image.fromarray(rgb.round().clip(0, 255).astype('uint8')), dest)
+        packed = np.array(orm.crop(rect))
+        rough = packed[:, :, 1].astype(float)
+        packed[:, :, 1] = (48 + .33 * (rough - rough.mean())).round().clip(37, 61)
+        packed[:, :, 2] = 250
+        orm.paste(Image.fromarray(packed), dest)
 
 
 def lay_foil(diffuse, orm, normal):
+    from PIL import Image
+
     # Stock CoreSurfacesB foil averages RGB 232/179/102, roughness 40/255,
     # metallic 255/255. Generate our own much flatter surface in dish space.
     rng = np.random.default_rng(1701)

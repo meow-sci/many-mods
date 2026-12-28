@@ -18,9 +18,11 @@ The engine drawings informed the collar spacing, three lower housings, mirrored 
 
 ## Gold deflector
 
-The main reflector uses a continuous planar projection around atlas pixel (176, 176). The rim, bronze rings, feed and recessed well keep their own machined finishes. The stock CoreSurfacesB gold foil supplied a color and gloss reference. Its patch near U 0.495–0.605 and V 0.39–0.49 in image coordinates averages RGB (232, 179, 102), roughness 40/255 and metallic 255/255. No Core textures are packaged.
+The main reflector uses a continuous planar projection around atlas pixel (176, 176). The stock CoreSurfacesB gold foil supplied a color and gloss reference. Its patch near U 0.495–0.605 and V 0.39–0.49 in image coordinates averages RGB (232, 179, 102), roughness 40/255 and metallic 255/255. No Core textures are packaged.
 
 Run `livery.py` with Pillow and NumPy to rebuild the masters. The procedural foil in `foil.py` uses that color, roughness 41/255 and metallic 250/255 to keep a trace of gold between reflections in space. The normal variation is about a tenth of the stock foil. The sheet has a few shallow tension ridges that catch the sun. Check the shape under grazing sunlight and over a planet. A dark area outside the reflection in space is expected.
+
+The bronze rings, brass shaft and nickel sleeve use three separate atlas corners. `lay_hardware` copies the existing alloy colors at full resolution, then combines the shallow foil relief with fine machining marks. Metallic is 250/255, matching the bowl. Roughness averages 48/255 for slightly broader reflections on the narrow fittings. The flat hub faces use a planar projection so a single crease cannot repeat around the shaft. The shared hull and nacelle alloys retain their original finish.
 
 ## Native collectors
 
