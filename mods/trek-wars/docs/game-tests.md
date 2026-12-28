@@ -18,7 +18,40 @@ harness/ksa-agent --instance twglow --mod trek-wars shots mods/trek-wars/tests/g
 harness/ksa-agent --instance twglow --mod trek-wars stop
 ```
 
-Verify nine parts and a warm glow on both domes. This checks rendering and assembly. It does not establish stable flight or landing behavior.
+Verify twelve parts and a warm glow on both domes. This checks rendering and assembly. It does not establish stable flight or landing behavior.
+
+## Earth flight
+
+The local test adds one command to a temporary AgentBridge build. It calls the native part menu and flight computer APIs and reads telemetry. The distributed asset ZIP excludes the adapter. Run from the repository root in PowerShell on the KSA test machine with the twglow instance configured and stopped. This replaces the TWtest vehicle in that instance and leaves the flight paused for inspection until stop.
+
+```powershell
+$test = (Resolve-Path mods/trek-wars/tests/game/flight).Path
+dotnet build mods/trek-wars/TrekWars.slnx -c Release
+dotnet build harness/src/AgentBridge/AgentBridge.csproj -c Release "-p:CustomAfterMicrosoftCommonTargets=$test/Probe.targets"
+dotnet harness/artifacts/bin/ksa-agent.dll --instance twglow --mod trek-wars launch --deploy --profile high
+python "$test/orbit.py" --landing
+python "$test/orbit.py"
+dotnet harness/artifacts/bin/ksa-agent.dll --instance twglow --mod trek-wars stop
+dotnet build harness/src/AgentBridge/AgentBridge.csproj -c Release -t:Rebuild
+```
+
+Check `.harness/out/enterprise` for the raw JSON lines, touchdown and four flight screenshots. The landing run waits on the pad, climbs at partial power, coasts and uses a throttle feedback loop to land. It requires a stationary vehicle with twelve parts at the original pad height. This loop belongs to the test pilot and does not add autopilot code to the mod. The test spawns the actual save at GSC ELA-4, checks the part picker at both domes, stages and flies with the game's RCS and automatic attitude control. It never sets an orbit, orientation or velocity, bypasses signal rules or enables protection. The vehicle body X axis is deck-up, so the vertical component of noseEnu must stay above 0.999 from liftoff to cutoff. The helm changes to body Y for forward flight. The test requires a bound Earth orbit clear of the atmosphere, a retrograde lock and powered trim followed by a prograde lock. Check the images for seven short plumes at lift and none at forward thrust. The Luna lighting scenario above is separate and uses a held pose.
+
+### Reference flight on KSA 2026.12.16.6121
+
+The 2026-12-28 test used the seven-jet vehicle at GSC ELA-4 with normal control and load rules. All 1,345 orbital test samples had full control and 12 parts. These are observations from one run. Use the script's checks when timing varies between machines.
+
+| Event | Measured result |
+| --- | --- |
+| Settled launch | 10 seconds on the pad before ignition |
+| Vertical climb | 0.45° maximum deck tilt rounded up, 78.6 kPa peak dynamic pressure |
+| Forward burn | 0.101° maximum error against Ahead, 4.50 g peak load |
+| Cutoff | 351.3 × 379.5 km Earth orbit, inertial speed 7,692.85 m/s |
+| Retrograde | 0.125° pointing error before a three-second 5% trim, speed decreased by 6.87 m/s |
+| Prograde | 0.280° pointing error after settling, final orbit 335.2 × 371.8 km |
+| Separate pad test | Waited 28 seconds, flew a short hop and returned to rest with 12 parts |
+
+Perform the final turns at 1×. In a 3× rehearsal the prograde turn was still 0.75° off after 35 seconds. The measured orbit also shifts slightly during a full reversal. Check the live apsides before trimming. The landing test covers a local hop. A full atmospheric return has not been verified.
 
 ## Reflector
 

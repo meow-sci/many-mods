@@ -1,6 +1,6 @@
 {
   "name": "smoke",
-  "description": "Load Enterprise and count its nine assembled parts.",
+  "description": "Load Enterprise and count its nine structural and three propulsion parts.",
   "steps": [
     {
       "call": "vehicle.spawn",
@@ -24,7 +24,7 @@
     {
       "expect": {
         "path": "craft.parts",
-        "equals": 9
+        "equals": 12
       }
     }
   ]

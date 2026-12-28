@@ -35,7 +35,7 @@ def generate(blender, scratch, check, relink):
     assets = scratch / "assets"
     art.mkdir()
     # Never run the procedural ship generator over hand-edited Blender sources.
-    for name in ("Library.blend", "Enterprise.blend", "layout.json", "assemble.py", "verify.py"):
+    for name in ("Library.blend", "Enterprise.blend", "layout.json", "assemble.py", "verify.py", "propulsion.py"):
         shutil.copyfile(ART / name, art / name)
 
     def background(script, *args):
@@ -47,7 +47,7 @@ def generate(blender, scratch, check, relink):
     export = (TOOLS / "export_parts.py", "--source", art / SOURCE, "--output", assets)
     background(*export)
 
-    assemblies = [art / p.attrib["Assembly"] for p in ET.parse(art / SOURCE).findall("Part")]
+    assemblies = [art / p.attrib["Assembly"] for p in ET.parse(art / SOURCE).findall("Part[@Assembly]")]
     if not relink:
         # Blender embeds session data. Compare the exported result of the saved
         # assemblies to the layout rebuild, instead of comparing .blend bytes.

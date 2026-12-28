@@ -21,9 +21,9 @@ for i,light in enumerate(lamps):
     assert abs(pos.xy.length-(10.65 if i else 0))<.001
 assert len(vehicle.findall(".//SubPartRef[@InstanceOf='TW1701_Visual_Bussard']"))==2
 print('Verified two warm collectors with six point lights each')
-templates={s.get('Id'):(s.get('Model'),s.get('Model')) for s in src.findall('SubPart')}
+templates={s.get('Id'):(s.get('Model'),s.get('Model')) for s in src.findall('SubPart[@Model]')}
 ids=[n.get('LocalInstanceId') for n in vehicle.iter() if n.get('LocalInstanceId')]
-assert len(ids)==len(set(ids))==26
+assert len(ids)==len(set(ids))==50
 library=art/'Library.blend'
 ex.open_blend(library)
 def verify_finish():
@@ -78,23 +78,71 @@ def read(el,n='Position'):
     return Vector(tuple(float(el.find('Transform/'+n).get(c)) for c in 'XYZ'))
 expected={}
 parts={p.get('Id'):p for p in src.findall('Part')}
+def rotate(node):
+    return Euler(read(node,'Rotation'),'XYZ').to_matrix()
+unlaunch=Euler((1.5707963267948966,0,0),'XYZ').to_matrix()
 for node in vehicle.iter():
     if node.tag not in ('RootPartRef','PartRef'): continue
     pid=node.get('InstanceOf')
     part=parts[pid]
+    if not part.get('Assembly'):
+        assert pid in ('TW1701_Lift','TW1701_Warp','TW1701_RCS')
+        assert [s.get('Ref') for s in part.findall('SubParts/SubPart')]==[s.get('InstanceOf') for s in node.findall('SubPartRef')]
+        continue
     placements,_=ex.read_assembly(art/part.get('Assembly'),library,templates,None)
     assert [s.get('Ref') for s in placements]==[s.get('InstanceOf') for s in node.findall('SubPartRef')],pid
     for item in placements:
-        expected[pid,item.get('Key')]=read(node)+read(item)
+        expected[pid,item.get('Key')]=unlaunch@(read(node)+rotate(node)@read(item))
     for child in node.findall('PartRef'):
         attach=child.find('PartConnectorRef')
         assert attach.get('ConnectedLocalInstanceId')==node.get('LocalInstanceId')
         relative=child.get('InstanceOf').removeprefix('TW1701_')
         socket=part.find(f'Connectors/Connector[@Key="{relative}"]')
         plug=parts[child.get('InstanceOf')].findall('Connectors/Connector')[int(attach.get('Index'))]
-        assert (read(node)+read(socket)-read(child)-read(plug)).length<.0001
+        assert (read(node)+rotate(node)@read(socket)-read(child)-rotate(child)@read(plug)).length<.0001
         axis=lambda x:Euler(read(x,'Rotation'),'XYZ').to_matrix()@Vector((0,0,1))
-        assert axis(socket).dot(axis(plug))<-.9999
+        assert (rotate(node)@axis(socket)).dot(rotate(child)@axis(plug))<-.9999
+# Check thrust in the actual launch frame, including the rotated bridge.
+refs={p.get('InstanceOf'):p for p in vehicle.iter() if p.tag in ('RootPartRef','PartRef')}
+assert len(refs)==12
+origin=Vector((0,0,0))
+dry=sum(float(p.find('InertMasses/CustomMass/Mass').get('Kg')) for p in parts.values())
+cm=sum((read(refs[k])*float(p.find('InertMasses/CustomMass/Mass').get('Kg')) for k,p in parts.items()),origin)/dry
+for key,stage,axis in [('Lift',1,(1,0,0)),('Warp',2,(0,1,0)),('RCS',0,None)]:
+    pid='TW1701_'+key
+    ref,part=refs[pid],parts[pid]
+    assert (read(ref)-cm).length<.0001
+    assert part.find('Components/Tank/SphericalTank/LocationAsmb').attrib==dict.fromkeys('XYZ','0')
+    if stage:
+        assert ref.find('EngineController').get('Sequence')==str(stage)
+        assert ref.find('EngineController').get('ActiveInStage')=='false'
+        assert (rotate(ref)@Vector((1,0,0))-Vector(axis)).length<.0001
+    else:
+        assert len(ref.findall("ThrusterController[@ActiveInStage='true']"))==12
+    torques=set()
+    thrusts=set()
+    for rocket in part.findall('Rockets/Rocket'):
+        force=Vector((0,0,0))
+        torque=Vector((0,0,0))
+        exits=rocket.findall('Nozzles/Nozzle')
+        if stage==1:
+            assert len(exits)==7
+            assert abs(sum(float(n.find('ExitDiameter').get('M'))**2 for n in part.findall('RocketNozzles/DeLavalNozzle'))-4*1.25**2)<.00001
+        for exit_ref in exits:
+            nozzle=part.find("RocketNozzles/DeLavalNozzle[@Key='%s']"%exit_ref.get('KeyRef'))
+            assert (nozzle.find('ReactionPlumes') is not None)==(stage==1)
+            vector=lambda field:rotate(ref)@Vector(tuple(float(nozzle.find(field).get(c)) for c in 'XYZ'))
+            thrust=-vector('ExhaustDirection')*float(nozzle.find('ExitDiameter').get('M'))**2
+            force+=thrust
+            torque+=vector('ExhaustLocation').cross(thrust)
+        if stage:
+            assert torque.length<.001 and (force.normalized()-Vector(axis)).length<.0001
+        else:
+            assert (force.length<.001)!=(torque.length<.001)
+            if force.length>.001:thrusts.add(tuple(round(c) for c in force.normalized()))
+            if torque.length>.001:torques.add(tuple(round(c) for c in torque.normalized()))
+    if not stage:assert len(torques)==len(thrusts)==6
+print('Verified centered lift, eastward drive and all six degrees of freedom')
 ex.open_blend(art/'Enterprise.blend')
 verify_finish()
 sc=bpy.context.scene
@@ -111,4 +159,4 @@ for obj in sc.objects:
 assert not expected
 span=[max(a)-min(a) for a in zip(*bounds)]
 assert abs(span[0]-127.102)<.03 and abs(span[1]-288.646)<.03
-print('PASS | 9 part assemblies, 15 models, 17 placements, 8 connector pairs, 26 unique IDs | dimensions',span,flush=True)
+print('PASS | 9 part assemblies, 15 models, 17 placements, 3 propulsion modules, 11 connector pairs, 50 unique IDs | dimensions',span,flush=True)

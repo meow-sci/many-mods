@@ -3,6 +3,7 @@ type: Log
 description: Bundle history.
 ---
 # Log
+- 2026-12-28 — Added seven balanced lift jets, a concealed forward drive, radio, six-axis RCS and the Earth flight test.
 - 2026-12-28 — Matched the backing plate and engineering collar to the dark bronze hub and replaced foil relief on machined hardware with fine turning marks.
 - 2026-12-28 — Matched the deflector hardware to the reflector’s metallic response and kept separate bronze, brass and nickel colors.
 - 2026-12-28 — Matched the deflector to KSA gold foil and isolated its shallow folds on a dedicated UV island.

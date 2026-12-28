@@ -9,11 +9,14 @@ def review(catalog,save):
     result=dict(models=[],lights=[])
     for instance in craft.iter():
         if instance.tag not in ('RootPartRef','PartRef'):continue
+        if not any(s.get('InstanceOf').startswith('TW1701_Visual_') for s in instance.findall('SubPartRef')):continue
         part=scene(catalog,instance.attrib['InstanceOf'])
         base=instance.find('Transform/Position')
         # +X up to +Y up, relative to the engineering hull at (0,-20.5,-10).
         def mount(item):
-            pos=[float(base.get(c))+v for c,v in zip('XYZ',item.get('position',[0]*3))]
+            # Undo the save's eastward launch rotation for the studio.
+            origin=(float(base.get('X')),-float(base.get('Z')),float(base.get('Y')))
+            pos=[a+b for a,b in zip(origin,item.get('position',[0]*3))]
             assert not any(item.get('rotation',[]))
             item.update(rotation=[0,0,90],position=[-pos[1],pos[0]-20.5,pos[2]-10])
         for draw in part['models']:

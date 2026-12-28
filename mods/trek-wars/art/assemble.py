@@ -1,11 +1,13 @@
 """Run in background Blender. Derive the linked part assemblies and game-space design from layout.json."""
-import bpy, json
+import bpy, json, sys
 from pathlib import Path
 from mathutils import Vector,Quaternion
 import xml.etree.ElementTree as ET
 from itertools import count
 from math import cos, sin, tau
 art=Path(__file__).resolve().parent
+sys.path.insert(0,str(art))
+from propulsion import add_propulsion
 prebuilt=art.parent/'assets'/'Vehicles'/'Enterprise'
 prebuilt.mkdir(exist_ok=True,parents=True)
 layout=json.loads((art/'layout.json').read_text())
@@ -96,7 +98,6 @@ for key,p in parts.items():
     ET.SubElement(mass,'Mass',Kg=str(p['mass']))
     dx,dy,dz=native(span)
     ET.SubElement(mass,'MassSpecificInertia',Ixx=str(round((dy*dy+dz*dz)/12,4)),Iyy=str(round((dx*dx+dz*dz)/12,4)),Izz=str(round((dx*dx+dy*dy)/12,4)))
-write(source,art/'TrekWars.source.xml')
 vehicle=ET.Element('VehicleSaveData',Id='Enterprise',ActiveSequence='0')
 uid=count(1)
 def ref(parent,key,pid=None):
@@ -109,5 +110,7 @@ def ref(parent,key,pid=None):
     for child,b in parts.items():
         if b['parent']==key:ref(v,child,idx)
 ref(vehicle,'Engineering')
+add_propulsion(source,vehicle,uid)
+write(source,art/'TrekWars.source.xml')
 write(vehicle,prebuilt/'vehicle.xml')
 (prebuilt/'meta.toml').write_text('name = "U.S.S. Enterprise NCC-1701"\ncreated = 2026-12-27T00:00:00\nupdated = 2026-12-27T00:00:00\nversion = "v2026.12.16.6121"\nsystems = ["Sol"]\n')

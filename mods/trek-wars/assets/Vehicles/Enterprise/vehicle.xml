@@ -3,23 +3,23 @@
   <RootPartRef InstanceOf="TW1701_Engineering" LocalInstanceId="1" Stage="0">
     <Transform>
       <Position X="0" Y="0" Z="0" />
-      <Rotation X="0" Y="0" Z="0" />
+      <Rotation X="-1.570796327" Y="0" Z="0" />
       <Scale X="1" Y="1" Z="1" />
     </Transform>
     <SubPartRef InstanceOf="TW1701_Visual_Secondary" LocalInstanceId="2" Stage="0" />
     <SubPartRef InstanceOf="TW1701_Visual_Shuttlebay" LocalInstanceId="3" Stage="0" />
     <PartRef InstanceOf="TW1701_Dorsal" LocalInstanceId="4" Stage="0">
       <Transform>
-        <Position X="22.5" Y="0" Z="34" />
-        <Rotation X="0" Y="0" Z="0" />
+        <Position X="22.5" Y="34" Z="0" />
+        <Rotation X="-1.570796327" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="TW1701_Visual_Neck" LocalInstanceId="5" Stage="0" />
       <PartRef InstanceOf="TW1701_Saucer" LocalInstanceId="6" Stage="0">
         <Transform>
-          <Position X="34.5" Y="0" Z="90" />
-          <Rotation X="0" Y="0" Z="0" />
+          <Position X="34.5" Y="90" Z="0" />
+          <Rotation X="-1.570796327" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="4" />
@@ -28,8 +28,8 @@
         <SubPartRef InstanceOf="TW1701_Visual_Sensor" LocalInstanceId="9" Stage="0" />
         <PartRef InstanceOf="TW1701_Impulse" LocalInstanceId="10" Stage="0">
           <Transform>
-            <Position X="35.5" Y="0" Z="30" />
-            <Rotation X="0" Y="0" Z="0" />
+            <Position X="35.5" Y="30" Z="0" />
+            <Rotation X="-1.570796327" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="6" />
@@ -39,8 +39,8 @@
     </PartRef>
     <PartRef InstanceOf="TW1701_Deflector" LocalInstanceId="12" Stage="0">
       <Transform>
-        <Position X="0" Y="0" Z="51" />
-        <Rotation X="0" Y="0" Z="0" />
+        <Position X="0" Y="51" Z="0" />
+        <Rotation X="-1.570796327" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
@@ -49,16 +49,16 @@
     </PartRef>
     <PartRef InstanceOf="TW1701_PortArm" LocalInstanceId="15" Stage="0">
       <Transform>
-        <Position X="26" Y="-26" Z="-21.5" />
-        <Rotation X="0" Y="0" Z="0" />
+        <Position X="26" Y="-21.5" Z="26" />
+        <Rotation X="-1.570796327" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="TW1701_Visual_PortPylon" LocalInstanceId="16" Stage="0" />
       <PartRef InstanceOf="TW1701_PortWarp" LocalInstanceId="17" Stage="0">
         <Transform>
-          <Position X="48.22" Y="-46.25" Z="-57" />
-          <Rotation X="0" Y="0" Z="0" />
+          <Position X="48.22" Y="-57" Z="46.25" />
+          <Rotation X="-1.570796327" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="15" />
@@ -69,16 +69,16 @@
     </PartRef>
     <PartRef InstanceOf="TW1701_StarboardArm" LocalInstanceId="21" Stage="0">
       <Transform>
-        <Position X="26" Y="26" Z="-21.5" />
-        <Rotation X="0" Y="0" Z="0" />
+        <Position X="26" Y="-21.5" Z="-26" />
+        <Rotation X="-1.570796327" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="TW1701_Visual_StarboardPylon" LocalInstanceId="22" Stage="0" />
       <PartRef InstanceOf="TW1701_StarboardWarp" LocalInstanceId="23" Stage="0">
         <Transform>
-          <Position X="48.22" Y="46.25" Z="-57" />
-          <Rotation X="0" Y="0" Z="0" />
+          <Position X="48.22" Y="-57" Z="-46.25" />
+          <Rotation X="-1.570796327" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="21" />
@@ -86,6 +86,69 @@
         <SubPartRef InstanceOf="TW1701_Visual_StarboardEngine" LocalInstanceId="25" Stage="0" />
         <SubPartRef InstanceOf="TW1701_Visual_Tail" LocalInstanceId="26" Stage="0" />
       </PartRef>
+    </PartRef>
+    <PartRef InstanceOf="TW1701_Lift" LocalInstanceId="27" Stage="0">
+      <Transform>
+        <Position X="29.56305263" Y="25.65" Z="0" />
+        <Rotation X="-1.570796327" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="TW1701_HelmPick" LocalInstanceId="28" Stage="0" />
+      <ControlData InstanceOf="Control" LocalInstanceId="29" VehicleName="Enterprise" />
+      <TankData InstanceOf="Reservoir" LocalInstanceId="30">
+        <RoleAffinity>Engine</RoleAffinity>
+        <Mole SubstancePhaseId="H2(l)">
+          <Mass Kg="90000" />
+          <MassFraction Value="1" />
+        </Mole>
+      </TankData>
+      <EngineController InstanceOf="VTOL" LocalInstanceId="31" ActiveInStage="false" Sequence="1" />
+    </PartRef>
+    <PartRef InstanceOf="TW1701_Warp" LocalInstanceId="32" Stage="0">
+      <Transform>
+        <Position X="29.56305263" Y="25.65" Z="0" />
+        <Rotation X="-1.570796327" Y="0" Z="1.570796327" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="TW1701_HelmPick" LocalInstanceId="33" Stage="0" />
+      <ControlData InstanceOf="Control" LocalInstanceId="34" VehicleName="Enterprise" />
+      <TankData InstanceOf="Reservoir" LocalInstanceId="35">
+        <RoleAffinity>Engine</RoleAffinity>
+        <Mole SubstancePhaseId="H2(l)">
+          <Mass Kg="620000" />
+          <MassFraction Value="1" />
+        </Mole>
+      </TankData>
+      <EngineController InstanceOf="Nacelles" LocalInstanceId="36" ActiveInStage="false" Sequence="2" />
+    </PartRef>
+    <PartRef InstanceOf="TW1701_RCS" LocalInstanceId="37" Stage="0">
+      <Transform>
+        <Position X="29.56305263" Y="25.65" Z="0" />
+        <Rotation X="-1.570796327" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <TankData InstanceOf="Reservoir" LocalInstanceId="38">
+        <RoleAffinity>Thruster</RoleAffinity>
+        <Mole SubstancePhaseId="H2(l)">
+          <Mass Kg="56000" />
+          <MassFraction Value="1" />
+        </Mole>
+      </TankData>
+      <ThrusterController InstanceOf="TurnXNeg" LocalInstanceId="39" ActiveInStage="true" />
+      <ThrusterController InstanceOf="MoveXNeg" LocalInstanceId="40" ActiveInStage="true" />
+      <ThrusterController InstanceOf="TurnXPos" LocalInstanceId="41" ActiveInStage="true" />
+      <ThrusterController InstanceOf="MoveXPos" LocalInstanceId="42" ActiveInStage="true" />
+      <ThrusterController InstanceOf="TurnYNeg" LocalInstanceId="43" ActiveInStage="true" />
+      <ThrusterController InstanceOf="MoveYNeg" LocalInstanceId="44" ActiveInStage="true" />
+      <ThrusterController InstanceOf="TurnYPos" LocalInstanceId="45" ActiveInStage="true" />
+      <ThrusterController InstanceOf="MoveYPos" LocalInstanceId="46" ActiveInStage="true" />
+      <ThrusterController InstanceOf="TurnZNeg" LocalInstanceId="47" ActiveInStage="true" />
+      <ThrusterController InstanceOf="MoveZNeg" LocalInstanceId="48" ActiveInStage="true" />
+      <ThrusterController InstanceOf="TurnZPos" LocalInstanceId="49" ActiveInStage="true" />
+      <ThrusterController InstanceOf="MoveZPos" LocalInstanceId="50" ActiveInStage="true" />
     </PartRef>
   </RootPartRef>
 </VehicleSaveData>

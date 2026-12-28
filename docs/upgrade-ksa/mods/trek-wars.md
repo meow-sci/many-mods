@@ -14,6 +14,10 @@ Asset-only project against the 2026.12.16.6121 snapshot. The collector depends o
 | assets/Vehicles/Enterprise/vehicle.xml | VehicleSaveData.RootPartInstance, PartInstance.Transform, Children, SubPartInstances, PartConnectorInstance.Index and ConnectedLocalInstanceId | Wrong pose, absent or separated parts |
 | Vehicles/Enterprise/meta.toml | UncompressedVehicleSave.FromDirectory and SaveMetaData.FromDirectory require both save files together | Vehicle absent from the instance save list |
 | TW1701_Visual_Bussard | LightModule.TemplateData and UpdateRenderData, Part.IsLightSwitchedOff, MeshIndirect.frag scalar emissive sample, local lighting and native PBR texture binding | White, dark or displaced glow in eclipse |
+| art/propulsion.py | ThermalReaction, ThermalCore, H2(l), SphericalTank, EngineController, ThrusterController, DeLavalNozzle, VolumetricExhaustTemplate and ReactionPlumes | Fuel unavailable, missing or extra plumes, nonzero thrust moment |
+| Landing support | ColliderModule, BoxColliderTemplate, CrashTolerance and PartStructuralLimits | Keel tips while stationary or lift bank fails on pad contact |
+| Hidden helms | MeshView, Part.RayCastEgo, Control, Antenna, S and X bands, Vehicle.SetControlPart and SequenceList.ActivateNextSequence | Inaccessible dome controls, loss of signal, wrong thrust axis or both banks active |
+| tests/game/flight | Test-only AgentBridge command, FlightComputer.TrackTarget, roll, RCS and attitude profile enums, EngineController.SetIsActive, Vehicle.GetHelm2Cci and telemetry | Adapter build fails, stage transition inverts the ship or orbit assertions fail |
 | mod.toml | Native asset list and the mod display name | Catalog absent in game |
 
-Run the Blender verification in the mod guide. Run the smoke scenario and inspect all nine parts including the shared collector and tail placements.
+Run the Blender verification in the mod guide. Run the smoke scenario and inspect all twelve parts including the shared collector and tail placements. Repeat the [Earth flight test](../../../mods/trek-wars/docs/game-tests.md#earth-flight) with the rebuilt test adapter.
