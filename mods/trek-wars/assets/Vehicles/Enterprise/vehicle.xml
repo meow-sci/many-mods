@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<VehicleSaveData Id="Enterprise" ActiveSequence="0">
+  <RootPartRef InstanceOf="TW1701_Engineering" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="TW1701_Visual_Secondary" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="TW1701_Visual_Shuttlebay" LocalInstanceId="3" Stage="0" />
+    <PartRef InstanceOf="TW1701_Dorsal" LocalInstanceId="4" Stage="0">
+      <Transform>
+        <Position X="22.5" Y="0" Z="34" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="TW1701_Visual_Neck" LocalInstanceId="5" Stage="0" />
+      <PartRef InstanceOf="TW1701_Saucer" LocalInstanceId="6" Stage="0">
+        <Transform>
+          <Position X="34.5" Y="0" Z="90" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="4" />
+        <SubPartRef InstanceOf="TW1701_Visual_Bridge" LocalInstanceId="7" Stage="0" />
+        <SubPartRef InstanceOf="TW1701_Visual_Primary" LocalInstanceId="8" Stage="0" />
+        <SubPartRef InstanceOf="TW1701_Visual_Sensor" LocalInstanceId="9" Stage="0" />
+        <PartRef InstanceOf="TW1701_Impulse" LocalInstanceId="10" Stage="0">
+          <Transform>
+            <Position X="35.5" Y="0" Z="30" />
+            <Rotation X="0" Y="0" Z="0" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="6" />
+          <SubPartRef InstanceOf="TW1701_Visual_ImpulseDeck" LocalInstanceId="11" Stage="0" />
+        </PartRef>
+      </PartRef>
+    </PartRef>
+    <PartRef InstanceOf="TW1701_Deflector" LocalInstanceId="12" Stage="0">
+      <Transform>
+        <Position X="0" Y="0" Z="51" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="TW1701_Visual_DeflectorWell" LocalInstanceId="13" Stage="0" />
+      <SubPartRef InstanceOf="TW1701_Visual_Reflector" LocalInstanceId="14" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="TW1701_PortArm" LocalInstanceId="15" Stage="0">
+      <Transform>
+        <Position X="26" Y="-26" Z="-21.5" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="TW1701_Visual_PortPylon" LocalInstanceId="16" Stage="0" />
+      <PartRef InstanceOf="TW1701_PortWarp" LocalInstanceId="17" Stage="0">
+        <Transform>
+          <Position X="48.22" Y="-46.25" Z="-57" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="15" />
+        <SubPartRef InstanceOf="TW1701_Visual_Bussard" LocalInstanceId="18" Stage="0" />
+        <SubPartRef InstanceOf="TW1701_Visual_PortEngine" LocalInstanceId="19" Stage="0" />
+        <SubPartRef InstanceOf="TW1701_Visual_Tail" LocalInstanceId="20" Stage="0" />
+      </PartRef>
+    </PartRef>
+    <PartRef InstanceOf="TW1701_StarboardArm" LocalInstanceId="21" Stage="0">
+      <Transform>
+        <Position X="26" Y="26" Z="-21.5" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="TW1701_Visual_StarboardPylon" LocalInstanceId="22" Stage="0" />
+      <PartRef InstanceOf="TW1701_StarboardWarp" LocalInstanceId="23" Stage="0">
+        <Transform>
+          <Position X="48.22" Y="46.25" Z="-57" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="21" />
+        <SubPartRef InstanceOf="TW1701_Visual_Bussard" LocalInstanceId="24" Stage="0" />
+        <SubPartRef InstanceOf="TW1701_Visual_StarboardEngine" LocalInstanceId="25" Stage="0" />
+        <SubPartRef InstanceOf="TW1701_Visual_Tail" LocalInstanceId="26" Stage="0" />
+      </PartRef>
+    </PartRef>
+  </RootPartRef>
+</VehicleSaveData>

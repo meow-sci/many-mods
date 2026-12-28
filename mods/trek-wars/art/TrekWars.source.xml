@@ -1,0 +1,386 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Assets Library="Library.blend" Atlas="TW1701">
+  <Texture Id="TW1701_Diffuse" Category="Vessel" Path="Textures/TW1701_Diffuse.ktx2" />
+  <Texture Id="TW1701_ORM" Category="Vessel" Path="Textures/TW1701_ORM.ktx2" />
+  <Texture Id="TW1701_Emissive" Category="Vessel" Path="Textures/TW1701_Emissive.ktx2" />
+  <PbrMaterial Id="TW1701_Finish">
+    <Diffuse Ref="TW1701_Diffuse" />
+    <AoRoughMetal Ref="TW1701_ORM" />
+    <Emissive Ref="TW1701_Emissive" />
+  </PbrMaterial>
+  <SubPart Id="TW1701_Visual_Secondary" Model="TW1701_Secondary">
+    <Components>
+      <PartModel Key="TW1701_Secondary_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_Secondary_Hull" />
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Shuttlebay" Model="TW1701_Shuttlebay">
+    <Components>
+      <PartModel Key="TW1701_Shuttlebay_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Neck" Model="TW1701_Neck">
+    <Components>
+      <PartModel Key="TW1701_Neck_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_Neck_Hull" />
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Primary" Model="TW1701_Primary">
+    <Components>
+      <PartModel Key="TW1701_Primary_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_Primary_Hull" />
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Bridge" Model="TW1701_Bridge">
+    <Components>
+      <PartModel Key="TW1701_Bridge_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Sensor" Model="TW1701_Sensor">
+    <Components>
+      <PartModel Key="TW1701_Sensor_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_ImpulseDeck" Model="TW1701_ImpulseDeck">
+    <Components>
+      <PartModel Key="TW1701_ImpulseDeck_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_ImpulseDeck_Hull" />
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_DeflectorWell" Model="TW1701_DeflectorWell">
+    <Components>
+      <PartModel Key="TW1701_DeflectorWell_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_DeflectorWell_Hull" />
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Reflector" Model="TW1701_Reflector">
+    <Components>
+      <PartModel Key="TW1701_Reflector_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_PortPylon" Model="TW1701_PortPylon">
+    <Components>
+      <PartModel Key="TW1701_PortPylon_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_PortPylon_Hull" />
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_PortEngine" Model="TW1701_PortEngine">
+    <Components>
+      <PartModel Key="TW1701_PortEngine_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_PortEngine_Hull" />
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Bussard" Model="TW1701_Bussard">
+    <Components>
+      <PartModel Key="TW1701_Bussard_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Tail" Model="TW1701_Tail">
+    <Components>
+      <PartModel Key="TW1701_Tail_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_StarboardPylon" Model="TW1701_StarboardPylon">
+    <Components>
+      <PartModel Key="TW1701_StarboardPylon_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_StarboardPylon_Hull" />
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_StarboardEngine" Model="TW1701_StarboardEngine">
+    <Components>
+      <PartModel Key="TW1701_StarboardEngine_Model">
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Collider Key="TW1701_StarboardEngine_Hull" />
+    </Components>
+  </SubPart>
+  <Part Id="TW1701_Engineering" DisplayName="NCC-1701 / Engineering hull" Assembly="Engineering.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Dorsal">
+        <Transform>
+          <Position X="14.5" Y="0" Z="22" />
+          <Rotation X="0" Y="0.58460122" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="Deflector">
+        <Transform>
+          <Position X="0" Y="0" Z="48" />
+          <Rotation X="0" Y="-0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="PortArm">
+        <Transform>
+          <Position X="8.3" Y="-8.6" Z="-21.5" />
+          <Rotation X="2.2617395" Y="0.65658373" Z="1.2528512" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="StarboardArm">
+        <Transform>
+          <Position X="8.3" Y="8.6" Z="-21.5" />
+          <Rotation X="-2.2617395" Y="0.65658373" Z="-1.2528512" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="41000000" />
+        <MassSpecificInertia Ixx="990.1029" Iyy="991.9407" Izz="157.9937" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Dorsal" DisplayName="NCC-1701 / Interconnecting dorsal" Assembly="Dorsal.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-8" Y="0" Z="-12" />
+          <Rotation X="0" Y="-2.5569916" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Saucer">
+        <Transform>
+          <Position X="9" Y="0" Z="13" />
+          <Rotation X="0" Y="0.21109335" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="7000000" />
+        <MassSpecificInertia Ixx="309.2649" Iyy="348.8046" Izz="44.5284" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Saucer" DisplayName="NCC-1701 / Primary hull" Assembly="Saucer.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-3" Y="0" Z="-43" />
+          <Rotation X="0" Y="-2.9304993" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Impulse">
+        <Transform>
+          <Position X="1" Y="0" Z="-57" />
+          <Rotation X="-0" Y="3.1249275" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="82000000" />
+        <MassSpecificInertia Ixx="2692.4863" Iyy="1445.1433" Izz="1445.1433" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Impulse" DisplayName="NCC-1701 / Impulse drive" Assembly="Impulse.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="3" />
+          <Rotation X="0" Y="-0.016665125" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3000000" />
+        <MassSpecificInertia Ixx="317.7525" Iyy="232.9585" Izz="103.3659" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Deflector" DisplayName="NCC-1701 / Navigational deflector" Assembly="Deflector.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="-3" />
+          <Rotation X="-3.1415925" Y="-6.1817239e-08" Z="1.5707965" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="1800000" />
+        <MassSpecificInertia Ixx="50.0381" Iyy="50.0381" Izz="72.3843" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_PortArm" DisplayName="NCC-1701 / Port warp pylon" Assembly="PortArm.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-17.7" Y="17.4" Z="0" />
+          <Rotation X="-0.87985319" Y="-0.65658367" Z="0.31794527" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="PortWarp">
+        <Transform>
+          <Position X="16.6" Y="-15.25" Z="0" />
+          <Rotation X="2.6232054" Y="0.49797973" Z="1.5288633" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3100000" />
+        <MassSpecificInertia Ixx="136.3204" Iyy="136.3204" Izz="253.0927" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_PortWarp" DisplayName="NCC-1701 / Port warp nacelle" Assembly="PortWarp.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-5.62" Y="5" Z="35.5" />
+          <Rotation X="-0.5183875" Y="-0.49797991" Z="0.13463791" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="24500000" />
+        <MassSpecificInertia Ixx="1995.2525" Iyy="1993.7972" Izz="53.561" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_StarboardArm" DisplayName="NCC-1701 / Starboard warp pylon" Assembly="StarboardArm.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-17.7" Y="-17.4" Z="0" />
+          <Rotation X="0.87985319" Y="-0.65658367" Z="-0.31794527" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="StarboardWarp">
+        <Transform>
+          <Position X="16.6" Y="15.25" Z="0" />
+          <Rotation X="-2.6232054" Y="0.49797973" Z="-1.5288633" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3100000" />
+        <MassSpecificInertia Ixx="136.3204" Iyy="136.3204" Izz="253.0927" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_StarboardWarp" DisplayName="NCC-1701 / Starboard warp nacelle" Assembly="StarboardWarp.blend">
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-5.62" Y="-5" Z="35.5" />
+          <Rotation X="0.5183875" Y="-0.49797991" Z="-0.13463791" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="24500000" />
+        <MassSpecificInertia Ixx="1995.2525" Iyy="1993.7972" Izz="53.561" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+</Assets>

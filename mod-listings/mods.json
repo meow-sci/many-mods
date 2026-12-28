@@ -166,6 +166,31 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "trek-wars",
+      "mod_id": "trek-wars",
+      "name": "Trek Wars",
+      "abstract": "A modular U.S.S. Enterprise NCC-1701 for Kitten Space Agency",
+      "description": [
+        "The original U.S.S. Enterprise is split into nine sections, with separate nacelles, pylons and a copper navigation deflector.",
+        "",
+        "This asset-only project is in Blender review."
+      ],
+      "tags": [
+        "parts",
+        "vehicles"
+      ],
+      "screenshot_count": 0,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/trek-wars",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "trek-wars-",
+      "spacedock_url": null,
+      "loader_id": null,
+      "loader_min": null
+    },
+    {
       "id": "magic-legs",
       "mod_id": "magic-legs",
       "name": "Magic Legs",

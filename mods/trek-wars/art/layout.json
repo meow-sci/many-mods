@@ -1,0 +1,351 @@
+{
+  "parts": {
+    "Engineering": {
+      "title": "Engineering hull",
+      "origin": [
+        0,
+        -90,
+        -34.5
+      ],
+      "parent": null,
+      "seat": null,
+      "mass": 41000000,
+      "models": [
+        [
+          "TW1701_Secondary",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          "TW1701_Shuttlebay",
+          [
+            0.0,
+            -49.0,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "Dorsal": {
+      "title": "Interconnecting dorsal",
+      "origin": [
+        0,
+        -56,
+        -12
+      ],
+      "parent": "Engineering",
+      "seat": [
+        0,
+        -68,
+        -20
+      ],
+      "mass": 7000000,
+      "models": [
+        [
+          "TW1701_Neck",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "Saucer": {
+      "title": "Primary hull",
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "parent": "Dorsal",
+      "seat": [
+        0,
+        -43,
+        -3
+      ],
+      "mass": 82000000,
+      "models": [
+        [
+          "TW1701_Primary",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          "TW1701_Bridge",
+          [
+            0.0,
+            0.0,
+            8.0
+          ]
+        ],
+        [
+          "TW1701_Sensor",
+          [
+            0.0,
+            0.0,
+            -12.0
+          ]
+        ]
+      ]
+    },
+    "Impulse": {
+      "title": "Impulse drive",
+      "origin": [
+        0,
+        -60,
+        1
+      ],
+      "parent": "Saucer",
+      "seat": [
+        0,
+        -57,
+        1
+      ],
+      "mass": 3000000,
+      "models": [
+        [
+          "TW1701_ImpulseDeck",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "Deflector": {
+      "title": "Navigational deflector",
+      "origin": [
+        0,
+        -39,
+        -34.5
+      ],
+      "parent": "Engineering",
+      "seat": [
+        0,
+        -42,
+        -34.5
+      ],
+      "mass": 1800000,
+      "models": [
+        [
+          "TW1701_DeflectorWell",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          "TW1701_Reflector",
+          [
+            0.0,
+            3.0,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "PortArm": {
+      "title": "Port warp pylon",
+      "origin": [
+        -26,
+        -111.5,
+        -8.5
+      ],
+      "parent": "Engineering",
+      "seat": [
+        -8.6,
+        -111.5,
+        -26.2
+      ],
+      "mass": 3100000,
+      "models": [
+        [
+          "TW1701_PortPylon",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "PortWarp": {
+      "title": "Port warp nacelle",
+      "origin": [
+        -46.25,
+        -147,
+        13.72
+      ],
+      "parent": "PortArm",
+      "seat": [
+        -41.25,
+        -111.5,
+        8.1
+      ],
+      "mass": 24500000,
+      "models": [
+        [
+          "TW1701_PortEngine",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          "TW1701_Bussard",
+          [
+            0.0,
+            67.0,
+            0.0
+          ]
+        ],
+        [
+          "TW1701_Tail",
+          [
+            0.0,
+            -69.0,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "StarboardArm": {
+      "title": "Starboard warp pylon",
+      "origin": [
+        26,
+        -111.5,
+        -8.5
+      ],
+      "parent": "Engineering",
+      "seat": [
+        8.6,
+        -111.5,
+        -26.2
+      ],
+      "mass": 3100000,
+      "models": [
+        [
+          "TW1701_StarboardPylon",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      ]
+    },
+    "StarboardWarp": {
+      "title": "Starboard warp nacelle",
+      "origin": [
+        46.25,
+        -147,
+        13.72
+      ],
+      "parent": "StarboardArm",
+      "seat": [
+        41.25,
+        -111.5,
+        8.1
+      ],
+      "mass": 24500000,
+      "models": [
+        [
+          "TW1701_StarboardEngine",
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          "TW1701_Bussard",
+          [
+            0,
+            67,
+            0
+          ]
+        ],
+        [
+          "TW1701_Tail",
+          [
+            0,
+            -69,
+            0
+          ]
+        ]
+      ]
+    }
+  },
+  "models": {
+    "TW1701_Secondary": {
+      "collision": true,
+      "triangles": 34900
+    },
+    "TW1701_Shuttlebay": {
+      "collision": false,
+      "triangles": 14748
+    },
+    "TW1701_Neck": {
+      "collision": true,
+      "triangles": 7236
+    },
+    "TW1701_Primary": {
+      "collision": true,
+      "triangles": 68800
+    },
+    "TW1701_Bridge": {
+      "collision": false,
+      "triangles": 23608
+    },
+    "TW1701_Sensor": {
+      "collision": false,
+      "triangles": 7408
+    },
+    "TW1701_ImpulseDeck": {
+      "collision": true,
+      "triangles": 5160
+    },
+    "TW1701_DeflectorWell": {
+      "collision": true,
+      "triangles": 15648
+    },
+    "TW1701_Reflector": {
+      "collision": false,
+      "triangles": 30032
+    },
+    "TW1701_PortPylon": {
+      "collision": true,
+      "triangles": 1656
+    },
+    "TW1701_PortEngine": {
+      "collision": true,
+      "triangles": 26080
+    },
+    "TW1701_Bussard": {
+      "collision": false,
+      "triangles": 12648
+    },
+    "TW1701_Tail": {
+      "collision": false,
+      "triangles": 6152
+    },
+    "TW1701_StarboardPylon": {
+      "collision": true,
+      "triangles": 1656
+    },
+    "TW1701_StarboardEngine": {
+      "collision": true,
+      "triangles": 26080
+    }
+  }
+}

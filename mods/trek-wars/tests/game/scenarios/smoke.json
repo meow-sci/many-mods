@@ -1,0 +1,31 @@
+{
+  "name": "smoke",
+  "description": "After native export, load Enterprise and count its nine assembled parts.",
+  "steps": [
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "Enterprise",
+        "id": "tw-1701-check",
+        "replace": true,
+        "body": "Luna",
+        "latitude": 0.61,
+        "longitude": 23.25
+      },
+      "save": "spawned"
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "tw-1701-check"
+      },
+      "save": "craft"
+    },
+    {
+      "expect": {
+        "path": "craft.parts",
+        "equals": 9
+      }
+    }
+  ]
+}

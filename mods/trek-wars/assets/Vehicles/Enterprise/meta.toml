@@ -1,0 +1,5 @@
+name = "U.S.S. Enterprise NCC-1701"
+created = 2026-12-27T00:00:00
+updated = 2026-12-27T00:00:00
+version = "v2026.12.16.6121"
+systems = ["Sol"]

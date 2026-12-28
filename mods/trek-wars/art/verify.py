@@ -1,0 +1,68 @@
+"""Blender-only source checks. No game payloads written.
+Run from the many-mods checkout or pass the tools/modeling directory after --.
+"""
+from pathlib import Path
+from mathutils import Vector, Euler
+import bpy, sys, xml.etree.ElementTree as ET
+art=Path(__file__).resolve().parent
+sys.path.insert(0,sys.argv[-1] if '--' in sys.argv else str(art.parents[2]/'tools/modeling'))
+import export_parts as ex
+src=ET.parse(art/'TrekWars.source.xml').getroot()
+vehicle=ET.parse(art.parent/'assets/Vehicles/Enterprise/vehicle.xml').getroot()
+templates={s.get('Id'):(s.get('Model'),s.get('Model')) for s in src.findall('SubPart')}
+ids=[n.get('LocalInstanceId') for n in vehicle.iter() if n.get('LocalInstanceId')]
+assert len(ids)==len(set(ids))==26
+library=art/'Library.blend'
+ex.open_blend(library)
+graph=ex.enable_mesh_evaluation()
+total=0
+for name,_ in templates.values():
+    col=ex.library_collection(bpy.context.scene.collection.children,library,name)
+    assert name in col.objects
+    for obj in col.objects:
+        assert obj.name in [name,name+'_VM',name+'_Collision']
+        if obj.name==name:
+            total+=len(obj.data.loop_triangles)
+            assert obj.data.uv_layers.active
+            assert all(0<=value<=1 for uv in obj.data.uv_layers.active.data for value in uv.uv)
+        if obj.name.endswith('_Collision'):ex.validate_hull(obj.name,[(v.co.x,v.co.y,v.co.z) for v in obj.data.vertices])
+        assert all(t.area>0 for t in obj.data.loop_triangles),obj.name
+        assert all(n.vector.length>.9 for n in obj.data.corner_normals),obj.name
+print('Verified library geometry, UVs, normals and hull volumes:',total,flush=True)
+def read(el,n='Position'):
+    return Vector(tuple(float(el.find('Transform/'+n).get(c)) for c in 'XYZ'))
+expected={}
+parts={p.get('Id'):p for p in src.findall('Part')}
+for node in vehicle.iter():
+    if node.tag not in ('RootPartRef','PartRef'): continue
+    pid=node.get('InstanceOf')
+    part=parts[pid]
+    placements,_=ex.read_assembly(art/part.get('Assembly'),library,templates,None)
+    assert [s.get('Ref') for s in placements]==[s.get('InstanceOf') for s in node.findall('SubPartRef')],pid
+    for item in placements:
+        expected[pid,item.get('Key')]=read(node)+read(item)
+    for child in node.findall('PartRef'):
+        attach=child.find('PartConnectorRef')
+        assert attach.get('ConnectedLocalInstanceId')==node.get('LocalInstanceId')
+        relative=child.get('InstanceOf').removeprefix('TW1701_')
+        socket=part.find(f'Connectors/Connector[@Key="{relative}"]')
+        plug=parts[child.get('InstanceOf')].findall('Connectors/Connector')[int(attach.get('Index'))]
+        assert (read(node)+read(socket)-read(child)-read(plug)).length<.0001
+        axis=lambda x:Euler(read(x,'Rotation'),'XYZ').to_matrix()@Vector((0,0,1))
+        assert axis(socket).dot(axis(plug))<-.9999
+ex.open_blend(art/'Enterprise.blend')
+sc=bpy.context.scene
+assert sc.name.startswith('Trek Wars')
+origin=Vector((0,-90,-34.5))
+assert len(expected)==17
+bounds=[]
+for obj in sc.objects:
+    if 'ksa_key' not in obj:continue
+    pos=obj.location-origin
+    assert (Vector((pos.z,pos.x,pos.y))-expected.pop((obj['ksa_part'],obj['ksa_key']))).length<.0001
+    assert obj.instance_collection.name==templates[obj['ksa_template']][0]
+    bounds.extend([obj.location+v.co for v in obj.instance_collection.objects[obj.instance_collection.name].data.vertices])
+assert not expected
+span=[max(a)-min(a) for a in zip(*bounds)]
+assert abs(span[0]-127.102)<.03 and abs(span[1]-288.646)<.03
+print('PASS | 9 part assemblies, 15 models, 17 placements, 8 connector pairs, 26 unique IDs | dimensions',span,flush=True)

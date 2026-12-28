@@ -1,0 +1,43 @@
+name: trek-wars
+
+# Keep this file name: its run number is trek-wars's build counter (trek-wars-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/trek-wars/**'
+      - '!mods/trek-wars/docs/**'
+      - '!mods/trek-wars/CHANGELOG.md'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/trek-wars.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    # Enable release jobs only after the native model has passed art review.
+    if: ${{ false }}
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: trek-wars
+      title: Trek Wars
+      solution: mods/trek-wars/TrekWars.slnx
+      project: mods/trek-wars/TrekWars.csproj
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

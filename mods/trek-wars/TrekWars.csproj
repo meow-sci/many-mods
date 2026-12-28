@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Description>Modular U.S.S. Enterprise NCC-1701 for Kitten Space Agency</Description>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IsPublishable>false</IsPublishable>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>trek-wars</ModId>
+    <ModDisplayName>Trek Wars</ModDisplayName>
+    <ModAssetOnly>true</ModAssetOnly>
+  </PropertyGroup>
+  <ItemGroup>
+    <ModContent Include="assets/TrekWars.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/*.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Vehicles/**/*" ModPath="Vehicles/%(RecursiveDir)%(Filename)%(Extension)" Condition="Exists('assets/Meshes/TW1701.glb')" />
+  </ItemGroup>
+  <Target Name="ReportArtReview" BeforeTargets="Build" Condition="!Exists('assets/Meshes/TW1701.glb')">
+    <Message Importance="high" Text="Trek Wars is in Blender review. No native parts or prebuilt are staged until export." />
+  </Target>
+</Project>

@@ -1,0 +1,11 @@
+{
+  "mods": [
+    {
+      "id": "trek-wars",
+      "solution": "TrekWars.slnx"
+    }
+  ],
+  "vehicles": [
+    "assets/Vehicles"
+  ]
+}
