@@ -23,6 +23,7 @@ Run `dotnet build mods/conductor/Conductor.slnx -c Release`, `dotnet run -c Rele
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
+| lib/EngineControls.cs, src/EngineHud.cs | Vehicle._manualControlInputs by UnsafeAccessor, ManualControlInputs.EngineThrottle, GetManualThrottle, GetMinThrottle, ControlsLockout.Create, Authority, Universe.GetSimulationSpeed, FlightComputer.BurnMode, AttitudeMode, PlannedBurnThrottle, IsThrottleGLoadLimited, ManualGLoadThrottleCap, EngineController.MinimumThrottle | field-access, typed-call | KSA/Vehicle.cs, ManualControlInputs.cs, Universe.cs, FlightComputer.cs, EngineController.cs | missing-field, control-lockout, wrong-range | high |
 | src/Mod.cs, lib/EngineControls.cs | FlightComputer.CommandEngineThrottles, ref FlightComputerOutput outputs, Engines.GetModulesAndNewStates, CommandThrottle and CommandBurnTime | harmony-postfix | KSA/FlightComputer.cs, FlightComputerOutput.cs, EngineControllerState.cs, Rocket.ApplyCommand in Rocket.cs | patch-install, silent-inert | high |
 | lib/EngineControls.cs, src/EngineHud.cs | Vehicle.Parts.Modules.Get<EngineController>, IsControllable, Parent.FullPart.Tree, SequenceList.ActiveSequence, EngineController.Sequence, IsActive, SetIsActive, InstanceId, TemplateId | typed-call | KSA/Vehicle.cs, PartTree.cs, SequenceList.cs, EngineController.cs, ModuleBase.cs, InputEvents.cs | compile, silent-inert | medium |
 | src/Mod.cs, lib/EngineControls.cs | PartTree.Dispose and ownership of transferred engines, CommandEngineThrottles boolean result | harmony-prefix, harmony-postfix | KSA/PartTree.cs, FlightComputer.cs | patch-install, silent-inert | high |
@@ -47,10 +48,10 @@ Check engine dispatch, minimum throttle, module update buffers, stage numbering,
 
 # In-game acceptance
 
-* `hud` checks Alt+C, wheel selection, both switch targets, stage gates, slider and projection. Inspect the locked tooltip and whole-row outline.
-* `burn` verifies 0%, 50% and 100% against live rocket state with the HUD closed. Reset and disposal must restore the previous limited engine count.
+* `hud` checks Alt+C, wheel selection, both switch targets, stage gates, master min/max, individual and global resets, row limits and projection. Inspect the locked tooltip and whole-row outline.
+* `burn` verifies cut, 50% cap and linked engines at 80%, 40% and 100% master against live rocket state with the HUD closed. Reset and disposal must restore the previous limited engine count.
 * `layout` exercises both handles, reopening, right-click reset and steady-state open and closed allocation samples.
 
 # Upgrade history
 
-* [2026.12.16.6121](../builds/2026.12.16.6121.md) — Direct HUD draw, layout persistence, cached projection and limiter cleanup. Release build, stage validation and all three live scenarios.
+* [2026.12.16.6121](../builds/2026.12.16.6121.md) — Native throttle access, engine caps, direct HUD draw, layout persistence, cached projection and limiter cleanup. Release build, stage validation and all three live scenarios.

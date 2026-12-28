@@ -13,9 +13,15 @@ The direct `Program.OnDrawUiViewports` postfix avoids reflected callback argumen
 
 The library reads the engine’s positive sequence against the vehicle’s active sequence. The stock Rocket starts with seven active switches at sequence one while the vehicle is at zero. A staged switch can also be off. Recheck stage, membership and full control before queuing an activation or changing the percentage.
 
+# Vehicle throttle
+
+The vertical line control uses the same draw-list approach as the Rovers limit sliders. The master reads Vehicle.GetManualThrottle and writes only ManualControlInputs.EngineThrottle via a typed field accessor during user input. Clamp to GetMinThrottle through 1, then apply the flight computer’s G-load cap. Check full authority, native time warp lockout and manual burn mode. During automatic burns show PlannedBurnThrottle read-only. Neither path changes ignition.
+
+Keep a fixed 0–100% scale on each row. Shading marks the portion above the master. The gold handle shows the lower of master and saved cap, and the tooltip shows the saved setting. A new positive cap respects the engine minimum up to the current master. Zero commands a cut. Reset and right-click return to linked mode. Reset all runs through the same stage and authority checks. No master change writes to the per-engine settings.
+
 # Solver
 
-A Harmony postfix runs after the flight computer fills the engine commands. It returns immediately if the game commanded no burn or the non-default limit count is zero. Otherwise it scales each positive command once and cancels burn duration at zero so the rocket’s minimum clamp cannot restart it. The worker reads each limit from a volatile integer on a weakly keyed setting. Identity follows the controller across stage splits. A PartTree disposal hook removes only limits on engines that still belong to the discarded tree. KSA owns the activation input queue and serialization.
+A Harmony postfix runs after the flight computer fills the engine commands. It returns immediately if the game commanded no burn or the non-default limit count is zero. Otherwise it caps each positive command at the stored absolute fraction and cancels burn duration at zero so the rocket’s minimum clamp cannot restart it. The worker reads each limit from a volatile float on a weakly keyed setting. A negative value means linked. A 100% override remains explicit in the UI but needs no extra solver work. Identity follows the controller across stage splits. A PartTree disposal hook removes only limits on engines that still belong to the discarded tree. KSA owns the activation input queue and serialization.
 
 # Geometry
 

@@ -1,6 +1,6 @@
 name = "Conductor"
 description = "Find individual engines in flight, switch them on or off and adjust their thrust limits."
-version = "0.1.1"
+version = "0.2.0"
 author = "meow sci"
 
 [StarMap]

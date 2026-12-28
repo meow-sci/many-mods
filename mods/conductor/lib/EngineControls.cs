@@ -6,17 +6,40 @@ namespace MeowSci.ConductorLib;
 public static class EngineControls
 {
     // A module survives stage splits and reordering. No stale indices or references to unloaded saves.
-    private sealed class Setting { public volatile int Percent = 100; }
+    private sealed class Setting { public volatile float Cap = EngineRules.Linked; }
     private static readonly ConditionalWeakTable<EngineController, Setting> Limits = new();
-    // Restoring the last limiter to 100% or disposing its craft disables the extra solver pass.
+    // Resetting the last restrictive cap or disposing its craft disables the extra solver pass.
     private static int _limitedCount;
     public static int LimitedCount => Volatile.Read(ref _limitedCount);
 
     public static bool Staged(Vehicle craft, EngineController engine) =>
         EngineRules.Staged(engine.Sequence, craft.Parts.SequenceList.ActiveSequence);
 
-    public static int Percent(EngineController engine) =>
-        Limits.TryGetValue(engine, out var setting) ? setting.Percent : 100;
+    public static float GetCap(EngineController engine) =>
+        Limits.TryGetValue(engine, out var setting) ? setting.Cap : EngineRules.Linked;
+
+    // KSA exposes the manual input as a getter only. Change just its throttle field on user input.
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_manualControlInputs")]
+    private static extern ref ManualControlInputs Inputs(Vehicle vehicle);
+
+    public static bool Automatic(Vehicle v) => v.FlightComputer.BurnMode == FlightComputerBurnMode.Auto;
+
+    public static float Maximum(Vehicle v) => !Automatic(v) && v.FlightComputer.IsThrottleGLoadLimited
+        ? Math.Clamp(v.FlightComputer.ManualGLoadThrottleCap, 0, 1) : 1;
+
+    public static float Master(Vehicle v) => Automatic(v)
+        ? Math.Clamp(v.FlightComputer.PlannedBurnThrottle, 0, 1)
+        : Math.Min(v.GetManualThrottle(), Maximum(v));
+
+    public static bool CanSetMaster(Vehicle v) => v.IsControllable && !Automatic(v) &&
+        !Vehicle.ControlsLockout.Create(Universe.GetSimulationSpeed(), v.FlightComputer.AttitudeMode,
+            v.FlightComputer.BurnMode, v.Authority, v.Id).IsLockedOutTimeWarp;
+
+    public static void SetMaster(Vehicle v, float request)
+    {
+        if (!CanSetMaster(v) || !float.IsFinite(request)) return;
+        Inputs(v).EngineThrottle = Math.Min(Math.Clamp(request, v.GetMinThrottle(), 1), Maximum(v));
+    }
 
     private static bool Editable(Vehicle craft, EngineController engine) =>
         !craft.IsDisposed && craft.IsControllable && engine.Parent.FullPart.Tree == craft.Parts && Staged(craft, engine);
@@ -28,20 +51,29 @@ public static class EngineControls
         return true;
     }
 
-    public static bool SetLimit(Vehicle craft, EngineController engine, int percent)
+    public static bool SetLimit(Vehicle craft, EngineController engine, float request)
+    {
+        if (!Editable(craft, engine) || !float.IsFinite(request)) return false;
+        float next = EngineRules.Cap(request, engine.MinimumThrottle, Master(craft));
+        var setting = Limits.GetOrCreateValue(engine);
+        float previous = setting.Cap;
+        if (previous == next) return true;
+        setting.Cap = next;
+        if (EngineRules.Limits(previous) != EngineRules.Limits(next))
+            Interlocked.Add(ref _limitedCount, EngineRules.Limits(next) ? 1 : -1);
+        return true;
+    }
+
+    public static bool Reset(Vehicle craft, EngineController engine)
     {
         if (!Editable(craft, engine)) return false;
-        if (!Limits.TryGetValue(engine, out var setting))
+        // Keep the slot on a live engine so a second adjustment needs no new allocation.
+        if (Limits.TryGetValue(engine, out var setting))
         {
-            if (percent >= 100) return true;
-            setting = Limits.GetOrCreateValue(engine);
+            float previous = setting.Cap;
+            setting.Cap = EngineRules.Linked;
+            if (EngineRules.Limits(previous)) Interlocked.Decrement(ref _limitedCount);
         }
-        int previous = setting.Percent;
-        int next = Math.Clamp(percent, 0, 100);
-        if (previous == next) return true;
-        setting.Percent = next;
-        if (previous == 100) Interlocked.Increment(ref _limitedCount);
-        if (next == 100) Interlocked.Decrement(ref _limitedCount);
         return true;
     }
 
@@ -55,7 +87,7 @@ public static class EngineControls
         {
             var item = iter.Current;
             if (item.State.CommandThrottle > 0 && Limits.TryGetValue(item.Module, out var setting))
-                EngineRules.Limit(ref item.State.CommandThrottle, ref item.State.CommandBurnTime, setting.Percent);
+                EngineRules.Limit(ref item.State.CommandThrottle, ref item.State.CommandBurnTime, setting.Cap);
         }
     }
 
@@ -64,7 +96,7 @@ public static class EngineControls
         if (LimitedCount == 0) return;
         // Mirror PartTree.Dispose's ownership check. Transferred parts may still be in the old list.
         foreach (var e in __instance.Modules.Get<EngineController>())
-            if (e.Parent.FullPart.Tree == __instance && Limits.Remove(e, out var setting) && setting.Percent != 100)
+            if (e.Parent.FullPart.Tree == __instance && Limits.Remove(e, out var setting) && EngineRules.Limits(setting.Cap))
                 Interlocked.Decrement(ref _limitedCount);
     }
 

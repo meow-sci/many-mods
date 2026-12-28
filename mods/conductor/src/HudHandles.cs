@@ -39,7 +39,7 @@ internal sealed class HudHandles
         var grip = pos + new float2(.86f, 1.15f) * em;
         MoveGrip = grip - view.Pos;
         ImGui.SetCursorScreenPos(pos + new float2(.35f,.15f) * em);
-        ImGui.InvisibleButton("move"u8, new float2(27.4f,1.8f) * em);
+        ImGui.InvisibleButton("move"u8, new float2(26.7f,1.8f) * em);
         bool moving = interactive && ImGui.IsItemActive();
         if (interactive && ImGui.IsItemActivated()) _grab = mouse - pos;
         if (moving)

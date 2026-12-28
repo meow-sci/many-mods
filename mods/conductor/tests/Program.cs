@@ -9,10 +9,18 @@ foreach (int percent in new[] { 0, 1, 37, 75, 99, 100 })
 {
     float throttle = .8f;
     double duration = .05;
-    EngineRules.Limit(ref throttle, ref duration, percent);
-    if (Math.Abs(throttle - .008 * percent) > 1e-6 || duration != (percent == 0 ? 0 : .05))
+    EngineRules.Limit(ref throttle, ref duration, percent/100f);
+    if (Math.Abs(throttle - Math.Min(.8, .01 * percent)) > 1e-6 || duration != (percent == 0 ? 0 : .05))
         throw new Exception($"Bad command at {percent}%");
 }
+if (EngineRules.Cap(.9f, .2f, .6f) != .6f || EngineRules.Cap(.01f,.2f,.6f) != .2f ||
+    EngineRules.Cap(0,.2f,.6f) != 0 || EngineRules.Cap(1,.7f,.6f) != .6f ||
+    EngineRules.Effective(.6f, EngineRules.Linked) != .6f || EngineRules.Limits(EngineRules.Linked) ||
+    EngineRules.Limits(1) || !EngineRules.Limits(0) || EngineRules.Cap(.6f,0,.6f) == EngineRules.Linked)
+    throw new Exception("Bad master ceiling, minimum, zero cut or link.");
+float saved = EngineRules.Cap(.6f, .1f, .8f);
+if (EngineRules.Effective(.3f, saved) != .3f || EngineRules.Effective(1, saved) != .6f)
+    throw new Exception("Lowering the master must preserve the cap.");
 Console.WriteLine("Conductor stage and limiter checks passed.");
 
 if (HudLayout.Resize(1, 400, 300, 100, 75) != 1.25f ||

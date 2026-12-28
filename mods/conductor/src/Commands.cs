@@ -37,15 +37,16 @@ internal static class Commands
         return JsonSerializer.Serialize(new { x = previous.X, y = previous.Y, scale = previous.Scale });
     }
 
-    [AgentCommand("conductor.edit", Summary = "Toggle one engine or set its percentage.", Params = ["index:int","percent:int"])]
+    [AgentCommand("conductor.edit", Summary = "Toggle one engine, set its cap or reset it to linked.", Params = ["index:int","percent:int","reset:bool"])]
     internal static string Edit(string parameters)
     {
         var v = Mod.Craft ?? throw new ArgumentException("No craft");
         using var args = JsonDocument.Parse(parameters);
         int i = args.RootElement.GetProperty("index").GetInt32();
         var e = v.Parts.Modules.Get<EngineController>()[i];
-        bool applied = args.RootElement.TryGetProperty("percent", out var percent)
-            ? EngineControls.SetLimit(v,e,percent.GetInt32()) : EngineControls.Toggle(v,e);
+        bool applied = args.RootElement.TryGetProperty("reset", out var reset) && reset.GetBoolean()
+            ? EngineControls.Reset(v,e) : args.RootElement.TryGetProperty("percent", out var percent)
+            ? EngineControls.SetLimit(v,e,percent.GetInt32()/100f) : EngineControls.Toggle(v,e);
         return JsonSerializer.Serialize(new { applied });
     }
 
@@ -63,8 +64,11 @@ internal static class Commands
             {
                 int i = engines.Count;
                 var target = hud?.Target(i) ?? default;
+                float cap = EngineControls.GetCap(e);
                 engines.Add(new { i, name = e.TemplateId, stage = e.Sequence, staged = EngineControls.Staged(v,e),
-                    active = e.IsActive, limit = EngineControls.Percent(e), command = states?.GetState(e).CommandThrottle,
+                    active = e.IsActive, linked = cap < 0, limit = EngineHud.Percent(cap < 0 ? 1 : cap),
+                    minimum = e.MinimumThrottle, effective = EngineRules.Effective(EngineControls.Master(v),cap),
+                    resetX = target.Left + (hud?.SliderWidth ?? 0) + (hud?.ResetOffset ?? 0), command = states?.GetState(e).CommandThrottle,
                     throttle = e.Rockets.Length > 0 ? rockets?.GetState(e.Rockets[0]).Throttle : null,
                     x = target.Label, y = target.Y, check = target.Check, left = target.Left,
                     half = target.Left + (hud?.SliderWidth ?? 0)*.5f });
@@ -72,6 +76,10 @@ internal static class Commands
         }
         var handles = hud?.Handles;
         return JsonSerializer.Serialize(new { ready = Mod.Ready, wheel = Mod.Ring != null,
+            master = v == null ? 0 : EngineControls.Master(v), manual = v?.GetManualThrottle(), min = v?.GetMinThrottle(),
+            masterX = hud?.MasterTop.X, top = hud?.MasterTop.Y, bottom = hud?.MasterBottom.Y,
+            master80 = hud?.MasterTop.Y*.8f + hud?.MasterBottom.Y*.2f,
+            resetX = hud?.ResetAll.X, resetY = hud?.ResetAll.Y,
             scale = handles?.Scale, panelX = handles?.Corner.X, panelY = handles?.Corner.Y,
             panelWidth = handles?.Size.X, panelHeight = handles?.Size.Y,
             moveX = handles?.MoveGrip.X, moveY = handles?.MoveGrip.Y,
