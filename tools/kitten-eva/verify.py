@@ -48,10 +48,29 @@ def check_skin(folder, key, rig_name):
     print(f'{rig_name}: {len(bones)} joints, {len(source["animations"])} Actions, {count} channels')
 
 
+def check_dance():
+    rig = bpy.data.objects['EVA']
+    action = bpy.data.actions['Windmill Floss']
+    assert action.frame_range[:] == (1, 151)
+    rig.animation_data.action = action
+    # The feet stay planted facing -Y. Measure the wrists from the moving hips
+    # in that frame, independent of the twist of the chest or the camera.
+    for i, frame in enumerate((10, 29, 45, 57, 70, 82, 95, 107, 123, 142)):
+        bpy.context.scene.frame_set(frame)
+        pose = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones
+        hips = rig.matrix_world @ pose['Root_M'].head
+        left, right = (rig.matrix_world @ pose['Wrist_' + side].head - hips for side in 'LR')
+        front, back = (left, right) if i % 2 == 0 else (right, left)
+        assert front.y < -.15 and back.y > .12, (frame, front, back)
+        if 42 <= frame <= 110:
+            assert front.x * back.x > 0, f'Front wrist missed the midline at {frame}'
+    print('PASS: alternating front/back wrists and six cross-body floss accents')
+
+
 folder = Path(sys.argv[sys.argv.index('--') + 1])
+check_dance()
 check_skin(folder, 'KittenGlb', 'EVA')
 check_skin(folder, 'KittenMMUGlb', 'MMU')
-assert bpy.data.actions['Windmill Floss'].frame_range[:] == (1, 151)
 for image in folder.glob('*.png'):
     assert bpy.data.images[image.name].packed_file, image
 print('PASS: skins, Actions, per-channel key counts and packed textures')

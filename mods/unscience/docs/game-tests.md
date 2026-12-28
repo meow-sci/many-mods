@@ -14,9 +14,11 @@ Run `harness/ksa-agent --mod unscience run dance` in a fresh harness instance at
 The scenario uses DOH to spawn an EVA target, takes control and uses `unscience.dance` to play
 the embedded Action. It checks the native sample clock at mid-clip and release at the endpoint.
 All 27 steps passed on 2026-12-28 in the isolated Windows low-profile instance on KSA
-2026.12.16.6121. The clock sampled 0, 1.8265872 and 5 seconds, and the override cleared at
+2026.12.16.6121. The clock sampled 0, 1.8574544 and 5 seconds, and the override cleared at
 the last check. Review the windmill, floss and rest screenshots for lowered elbows,
 glove clearance and the handles parking during the dance and returning after playback.
+A second run from the side (azimuth 200°, elevation −7°, distance 2) confirmed the near
+arm swinging behind the hip and then crossing the belly on consecutive beats.
 For a mesh check across the full clip, see
 [Blender verification](../../../tools/kitten-eva/README.md#verification).
 
