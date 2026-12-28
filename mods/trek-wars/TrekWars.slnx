@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="TrekWars.csproj" />
+  <Project Path="VehicleRegistrar/VehicleRegistrar.csproj" />
 </Solution>

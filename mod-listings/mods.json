@@ -173,7 +173,7 @@
       "description": [
         "The original U.S.S. Enterprise is split into nine sections, with separate nacelles, pylons and a gold-foil navigation deflector.",
         "",
-        "Fly the prebuilt from Earth with seven VTOL jets, then switch to the bridge helm for orbital flight. The asset-only ship has a concealed forward drive, six-axis RCS and red-orange collectors that stay lit in eclipse."
+        "Fly the prebuilt from Earth with seven VTOL jets, then switch to the bridge helm for orbital flight. StarMap adds USS_Enterprise_NCC_1701 to Launch Existing Vehicle on startup. The ship has a concealed forward drive, six-axis RCS and red-orange collectors that stay lit in eclipse."
       ],
       "tags": [
         "parts",
@@ -187,8 +187,8 @@
       "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
       "release_tag_prefix": "trek-wars-",
       "spacedock_url": null,
-      "loader_id": null,
-      "loader_min": null
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
     },
     {
       "id": "magic-legs",

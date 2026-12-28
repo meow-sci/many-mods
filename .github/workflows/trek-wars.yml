@@ -7,6 +7,7 @@ on:
     branches: ['**']
     paths: &mod-paths
       - 'mods/trek-wars/**'
+      - 'shared/VehicleRegistrar/**'
       - '!mods/trek-wars/docs/**'
       - '!mods/trek-wars/CHANGELOG.md'
       - 'build/**'

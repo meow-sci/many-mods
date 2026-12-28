@@ -90,7 +90,7 @@ def until(label, done, warp=6, timeout=200):
 
 def prepare(wait):
     speed(0)
-    call('vehicle.spawn', save='Enterprise', id=craft, replace=True, body='Earth', site='GSC ELA-4')
+    call('vehicle.spawn', save='USS_Enterprise_NCC_1701', source='saved', id=craft, replace=True, body='Earth', site='GSC ELA-4')
     call('time.advance', seconds=wait, speed=4)
     pad = sample('surface')
     assert pad['surfaceSpeed'] < .5 and pad['up'] < 2

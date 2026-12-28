@@ -21,7 +21,7 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [stargato](mods/stargato.md) - EVA traversal, paw animation, paired camera views and native gate rendering.
 * [home2](mods/home2.md) - Game touchpoints of HOME2 (a spinning drum with parking, walking and docking inside).
 * [influenced](mods/influenced.md) - Game touchpoints of Influenced (branding decals in the vehicle editor and flight).
-* [trek-wars](mods/trek-wars.md) - Enterprise part templates and prebuilt save.
+* [trek-wars](mods/trek-wars.md) - Enterprise part templates and native save registration.
 * [magic-legs](mods/magic-legs.md) - Game touchpoints of Magic Legs (one XML patch for the stock landing leg's strength).
 * [ooo-electrics](mods/ooo-electrics.md) - Native LED parts, power switches, beam direction and aiming clips.
 * [ooo-launch-complex](mods/ooo-launch-complex.md) - Launch complex, site collision and rendering, cart fleet, editor and Quick Vessel Switch.

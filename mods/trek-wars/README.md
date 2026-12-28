@@ -1,6 +1,6 @@
 # Trek Wars
 
-The original U.S.S. Enterprise NCC-1701 for Kitten Space Agency. This asset-only build includes nine modular sections, a prebuilt vehicle and red-orange nacelle collectors that stay lit in eclipse. The prebuilt includes seven VTOL jets, a concealed forward drive, a radio and six-axis RCS.
+The original U.S.S. Enterprise NCC-1701 for Kitten Space Agency. The mod includes nine modular sections, a prebuilt vehicle and red-orange nacelle collectors that stay lit in eclipse. The prebuilt includes seven VTOL jets, a concealed forward drive, a radio and six-axis RCS.
 
 Open **art/Enterprise.blend** for the assembled ship. The Rendering workspace holds the saved KSA-style views. Layout shows the model, and F12 uses a separate studio rig. The game lighting approximation is reproduced with the repository showcase.
 
@@ -8,7 +8,9 @@ Open **art/Enterprise.blend** for the assembled ship. The Rendering workspace ho
 
 ## Load the Enterprise
 
-Install the `trek-wars` folder from the Release ZIP in your instance’s `mods` directory and enable it. Copy the whole [Enterprise](assets/Vehicles/Enterprise) folder into that instance’s `Vehicles` directory. Keep [vehicle.xml](assets/Vehicles/Enterprise/vehicle.xml) and [meta.toml](assets/Vehicles/Enterprise/meta.toml) together. KSA skips a new save without its metadata. Back up an existing Enterprise save before replacing it.
+Install the `trek-wars` folder from the Release ZIP in your instance’s `mods` directory and enable it in StarMap 0.5.4. Start KSA and choose **Launch Existing Vehicle → USS_Enterprise_NCC_1701**. Trek Wars installs the [bundled design](assets/Vehicles/Enterprise) on startup.
+
+Existing saves take priority. To install a newer design, close KSA and move your old `Vehicles/Enterprise` folder and any save named `USS_Enterprise_NCC_1701` somewhere outside `Vehicles` as a backup. Restart with the mod enabled. Removing the mod leaves your save in place, but the ship needs the mod’s parts to load.
 
 ## Fly from Earth
 

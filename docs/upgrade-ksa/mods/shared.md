@@ -35,6 +35,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
 | KsaAbstractions | `mods/influenced`, `mods/unscience/ksa-abstractions.lib`, `mods/wing-walker/lib` | - |
 | GameProfiler | `mods/influenced`, `mods/purr2d2`, `mods/the-dish`, `mods/ooo-rovers-core/rovers/game` | - |
+| VehicleRegistrar | `mods/trek-wars/VehicleRegistrar` | [Fresh instance](../../../mods/trek-wars/docs/game-tests.md#registration) |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
 | ConsoleUi | `mods/blasto`, `mods/home2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/the-dish`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
@@ -44,6 +45,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 
 ```sh
 # from the repository root: every consumer of shared/ (never ManyMods.slnx in a parallel upgrade)
+dotnet build mods/trek-wars/TrekWars.slnx -c Release                # VehicleRegistrar
 dotnet build mods/influenced/Influenced.slnx -c Release
 dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, thug-life.lib, ModsMenu, ConsoleUi, tests
 dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
@@ -81,6 +83,16 @@ SPIR-V 1.6, with and without `RAY_QUERIES_SUPPORTED`). Point it at the new and o
 It is not in the repository yet.
 
 # Touchpoints
+
+## Vehicle saves (VehicleRegistrar)
+
+Check that StarMap discovers public inherited BeforeMain hooks on entry classes and applies the
+instance override to `Constants.DocumentsFolderPath` before invoking them. Verify that
+`VehicleSaves.SaveFolderPath` still uses the `Vehicles` child and `Program` calls
+`VehicleSaves.OnApplicationStart` afterward. Confirm `SaveMetaData.FromDirectory`, the metadata
+name used by `UncompressedVehicleSave`, the `VehicleSaveData/RootPartRef` XML shape and the
+`VehicleLaunchMenu` source. Run the [registration test](../../../mods/trek-wars/docs/game-tests.md#registration).
+A missing first-launch entry, duplicates or changed player files indicate a regression.
 
 ## Renderer (ProjectedDecals: pass seam, targets, formats)
 

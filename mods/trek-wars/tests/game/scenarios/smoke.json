@@ -5,7 +5,8 @@
     {
       "call": "vehicle.spawn",
       "params": {
-        "save": "Enterprise",
+        "save": "USS_Enterprise_NCC_1701",
+        "source": "saved",
         "id": "tw-1701-check",
         "replace": true,
         "body": "Luna",

@@ -6,10 +6,11 @@ status: draft
 ---
 # Trek Wars
 
-Asset-only project against the 2026.12.16.6121 snapshot. The collector depends on local point lighting and a scalar emission texture.
+StarMap code and assets against the 2026.12.16.6121 snapshot. The collector depends on local point lighting and a scalar emission texture.
 
 | Integration | Check on upgrade | Failure signal |
 | --- | --- | --- |
+| src/Mod.cs and TrekWars.VehicleRegistrar.dll | [VehicleRegistrar](shared.md#vehicle-saves-vehicleregistrar), inherited StarMapBeforeMain and instance path override | Missing or duplicated USS_Enterprise_NCC_1701 in Launch Existing Vehicle |
 | art/TrekWars.source.xml | PartTemplate, SubPart, PartModel, Collider, PbrMaterial, Vessel diffuse, tangent normal, packed ORM and emissive channels and shared exporter in tools/modeling | Unresolved wrappers, incorrect maps or missing collision |
 | assets/Vehicles/Enterprise/vehicle.xml | VehicleSaveData.RootPartInstance, PartInstance.Transform, Children, SubPartInstances, PartConnectorInstance.Index and ConnectedLocalInstanceId | Wrong pose, absent or separated parts |
 | Vehicles/Enterprise/meta.toml | UncompressedVehicleSave.FromDirectory and SaveMetaData.FromDirectory require both save files together | Vehicle absent from the instance save list |
@@ -18,6 +19,6 @@ Asset-only project against the 2026.12.16.6121 snapshot. The collector depends o
 | Landing support | ColliderModule, BoxColliderTemplate, CrashTolerance and PartStructuralLimits | Keel tips while stationary or lift bank fails on pad contact |
 | Hidden helms | MeshView, Part.RayCastEgo, Control, Antenna, S and X bands, Vehicle.SetControlPart and SequenceList.ActivateNextSequence | Inaccessible dome controls, loss of signal, wrong thrust axis or both banks active |
 | tests/game/flight | Test-only AgentBridge command, FlightComputer.TrackTarget, roll, RCS and attitude profile enums, EngineController.SetIsActive, Vehicle.GetHelm2Cci and telemetry | Adapter build fails, stage transition inverts the ship or orbit assertions fail |
-| mod.toml | Native asset list and the mod display name | Catalog absent in game |
+| mod.toml | StarMap entry assembly, native asset list and display name | Catalog absent in game |
 
-Run the Blender verification in the mod guide. Run the smoke scenario and inspect all twelve parts including the shared collector and tail placements. Repeat the [Earth flight test](../../../mods/trek-wars/docs/game-tests.md#earth-flight) with the rebuilt test adapter.
+Run the Blender verification in the mod guide. Run the [fresh-instance test](../../../mods/trek-wars/docs/game-tests.md#registration), then the smoke scenario and inspect all twelve parts including the shared collector and tail placements. Repeat the [Earth flight test](../../../mods/trek-wars/docs/game-tests.md#earth-flight) with the rebuilt test adapter.

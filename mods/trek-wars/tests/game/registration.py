@@ -1,0 +1,64 @@
+"""Check native Enterprise discovery and save preservation in a fresh harness instance."""
+import json
+from pathlib import Path
+import subprocess
+import uuid
+
+ROOT = Path(__file__).resolve().parents[4]
+INSTANCE = "twreg-" + uuid.uuid4().hex[:8]
+NAME = "USS_Enterprise_NCC_1701"
+
+
+def agent(*args):
+    command = ["dotnet", "harness/artifacts/bin/ksa-agent.dll", "--instance", INSTANCE,
+               "--mod", "trek-wars", *args]
+    result = subprocess.run(command, cwd=ROOT, stdout=subprocess.PIPE, encoding="utf-8")
+    if result.returncode:
+        raise RuntimeError(result.stdout)
+    return json.loads(result.stdout)
+
+
+def check_launch(folder, expected):
+    try:
+        agent("launch", "--profile", "low", "--no-startup")
+        # Read KSA's startup list before spawning or requesting a refresh.
+        saves = agent("call", "vehicle.saves")["result"]["saves"]
+        saved = [(s["id"], s["folderName"]) for s in saves if s["source"] == "saved"]
+        assert saved == [(NAME, folder.name)], saved
+        assert list(folder.parent.iterdir()) == [folder]
+        for file, content in expected.items():
+            assert (folder / file).read_bytes() == content, file
+        craft = agent("call", "vehicle.spawn", "source=saved", f"save={NAME}",
+                      "body=Earth", "site=GSC ELA-4")["result"]
+        assert (craft["id"], craft["parent"], craft["parts"]) == (NAME, "Earth", 12)
+        print(f"PASS: {folder.name} offered once by KSA and launched on Earth with 12 parts", flush=True)
+    finally:
+        agent("stop")
+
+
+def main():
+    instance = agent("setup", "--profile", "low")["instance"]
+    if not instance["created"]:
+        raise RuntimeError("A fresh test instance is required")
+    root = Path(instance["dir"])
+    vehicles = root / "Vehicles"
+    vehicles.mkdir(exist_ok=True)
+    assert not any(vehicles.iterdir()), "Harness must not install the save"
+    print(f"Empty before launch: {vehicles}", flush=True)
+
+    source = root / "mods/trek-wars/Vehicles/Enterprise"
+    files = {file: (source / file).read_bytes() for file in ("meta.toml", "vehicle.xml")}
+    folder = vehicles / "Enterprise"
+    check_launch(folder, files)
+
+    files["vehicle.xml"] += b"\n<!-- Player edit -->\n"
+    files["meta.toml"] += b"\n# Player edit\n"
+    for file, content in files.items():
+        (folder / file).write_bytes(content)
+    check_launch(folder, files)
+    renamed = folder.rename(vehicles / "PlayerCopy")
+    check_launch(renamed, files)
+
+
+if __name__ == "__main__":
+    main()

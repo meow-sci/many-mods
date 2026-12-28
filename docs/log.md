@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-28
+* Added [VehicleRegistrar](shared-code.md#modules) and its first consumer, [Trek Wars](../mods/trek-wars/docs/index.md).
+
 ## 2026-12-26
 * Added [Stargato](../mods/stargato/docs/index.md) with package ID `stargato` and its [KSA touchpoint map](upgrade-ksa/mods/stargato.md).
 

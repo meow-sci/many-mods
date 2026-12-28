@@ -6,6 +6,19 @@ description: Verify the prebuilt and compare the collector lamps with and withou
 
 Run the [Blender rebuild](overview.md#build-from-blender), then repeat it with `--check` to verify the checked-in files. They validate four packed maps, the two collector placements, six light components per collector, UVs, triangle area, normals, hull volumes, assembly links, subpart IDs and connectors. Build in Release and check the stage before launching.
 
+## Registration
+
+From the repository root with the harness built, run the following checks.
+
+```sh
+dotnet build mods/trek-wars/TrekWars.slnx -c Release
+python mods/trek-wars/tests/game/registration.py
+```
+
+The script creates a dedicated instance, checks that deployment left `Vehicles` empty and launches with startup commands disabled. It reads the native saved list without refreshing, compares both files byte for byte and launches the twelve-part ship on Earth using KSA’s save ID. It repeats after editing both files and after moving the folder under a different name. Each run must show exactly one saved design. It leaves the stopped test instance and logs available for inspection.
+
+Keep `vehicles` out of `ksa-agent.json`. Harness seeding would bypass the startup check and could overwrite local changes.
+
 ## Prebuilt
 
 Use a dedicated game instance. Run the shots after smoke, which spawns the vehicle used by the camera sequence. The shots hold the vehicle at 105 km over Luna and include local midnight. Stop the instance afterward.
@@ -22,7 +35,7 @@ Verify twelve parts and a warm glow on both domes. This checks rendering and ass
 
 ## Earth flight
 
-The local test adds one command to a temporary AgentBridge build. It calls the native part menu and flight computer APIs and reads telemetry. The distributed asset ZIP excludes the adapter. Run from the repository root in PowerShell on the KSA test machine with the twglow instance configured and stopped. This replaces the TWtest vehicle in that instance and leaves the flight paused for inspection until stop.
+The local test adds one command to a temporary AgentBridge build. It calls the native part menu and flight computer APIs and reads telemetry. The distributed ZIP excludes the adapter. Run from the repository root in PowerShell on the KSA test machine with the twglow instance configured and stopped. This replaces the TWtest vehicle in that instance and leaves the flight paused for inspection until stop.
 
 ```powershell
 $test = (Resolve-Path mods/trek-wars/tests/game/flight).Path

@@ -7,9 +7,13 @@
     <IsKsaMod>true</IsKsaMod>
     <ModId>trek-wars</ModId>
     <ModDisplayName>Trek Wars</ModDisplayName>
-    <ModAssetOnly>true</ModAssetOnly>
+    <UseStarMapApi>true</UseStarMapApi>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="src/Mod.cs" />
+    <ProjectReference Include="VehicleRegistrar/VehicleRegistrar.csproj" />
     <ModContent Include="assets/TrekWars.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />

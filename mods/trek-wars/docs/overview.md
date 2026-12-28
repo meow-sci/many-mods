@@ -45,9 +45,13 @@ The script uses the standard Blender 5.3 installation or accepts `--blender "D:/
 1. Edit the shared model collections in `art/Library.blend`. Save painted maps to the four external `art/textures/TW1701_*.png` masters. Keep the packed Blender preview images in sync. The assembled `Enterprise.blend` is a review snapshot. Changes made only to that snapshot stay there.
 2. Edit part origins, parents, mount seats, masses and model offsets in `art/layout.json`. Keep the review placements in sync. The build runs `assemble.py` in a temporary folder to create the nine linked assemblies, source XML and Enterprise save. Blender checks the tagged placements against the review scene and verifies eleven connector pairs, the two thrust axes, the area-weighted lift moment, the total lift nozzle area and RCS directions.
 3. The encoder uses Blender’s libktx to bake the scalar lamp mask and encode the four 4K UASTC maps with mipmaps and BC5 or BC7 sidecars. The shared exporter writes the visual and collision GLBs and native `TrekWars.xml`. The default build checks that the existing linked assemblies export identically to the regenerated layout before updating generated files.
-4. Release builds and validates `artifacts/stage/trek-wars` and produces `artifacts/dist/trek-wars-<version>.zip`. Run the [game checks](game-tests.md). For manual use copy `Vehicles/Enterprise` from the staged mod into the instance’s `Vehicles` directory. The two files are `vehicle.xml` and `meta.toml`.
+4. Release builds and validates `artifacts/stage/trek-wars` and produces `artifacts/dist/trek-wars-<version>.zip`. Run the [game checks](game-tests.md). The ZIP includes the `Vehicles/Enterprise` pair and both private DLLs.
 
 Use `--check` to repeat the comparison without updating assets or building the ZIP. Use `--relink` after intentional layout edits to replace the nine generated part files. This overwrites local edits in those nine files. Neither option rewrites Library.blend, Enterprise.blend or the PNG masters. A plain Release build uses the checked-in assets and needs no Blender installation.
+
+## Startup
+
+[Mod.cs](../src/Mod.cs) registers the Enterprise folder through [VehicleRegistrar](../../../shared/VehicleRegistrar/README.md). The inherited StarMap hook installs `vehicle.xml` and `meta.toml` before KSA lists available vehicles. KSA handles the menu and launch. The generated metadata name `USS_Enterprise_NCC_1701` is also a valid launch ID.
 
 ## Iterating
 

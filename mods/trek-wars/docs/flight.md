@@ -4,7 +4,7 @@ description: Fly the Enterprise from Earth using the two selectable helms, lift 
 ---
 # Flying the Enterprise
 
-Use the **new save and the matching mod together**. Install the mod folder in the instance's mods directory. Copy the Enterprise folder containing both vehicle.xml and meta.toml into Vehicles. Back up the previous save first.
+[Install Trek Wars](../README.md#load-the-enterprise) and select **USS_Enterprise_NCC_1701** in **Launch Existing Vehicle**. If you previously copied in an older Enterprise, back it up outside the instance’s `Vehicles` folder before starting KSA.
 
 ## Earth launch
 
@@ -26,4 +26,4 @@ With the engines shut down, clear **Active** at the bridge. Select the underside
 
 The two nacelles share one invisible thrust source at the assembled center of mass. The bridge helm's local forward axis follows that drive. All three hydrogen supplies sit at the same center so fuel burn preserves alignment. Each bank has an independent reservoir. Four engineering jets balance the longer lever arms of the two saucer side jets and the single bow jet. A saucer jet has about 61% of the thrust of an engineering jet. The seven outlets share one controller and the same total throat area as the earlier four. Six opposed pairs handle rotation and six centerline jets handle translation. KSA derives the RCS mappings from jet positions and directions when the helm changes.
 
-The powered parts use a fictional thermal reaction and native nozzles. Full lift produces about 7.33 GN and the forward drive about 8.61 GN at a launch mass of 190,832 tonnes. The drive favors endurance at high acceleration. At the tested load, full forward power stays below the stock 5 g limit. The test software is separate from the asset-only mod.
+The powered parts use a fictional thermal reaction and native nozzles. Full lift produces about 7.33 GN and the forward drive about 8.61 GN at a launch mass of 190,832 tonnes. The drive favors endurance at high acceleration. At the tested load, full forward power stays below the stock 5 g limit. The test software is excluded from the mod package.
