@@ -3,6 +3,7 @@ type: Log
 description: Bundle history.
 ---
 # Log
+- 2026-12-28 — Added the Blender rebuild, generated asset checks and instructions for copying the prebuilt save.
 - 2026-12-28 — Added native collector lighting, the scalar lamp mask, the exported vehicle assets and night checks.
 - 2026-12-28 — Rebuilt collector retainers with machined fasteners and integrated the CC0 Metal 011 material across exposed hardware.
 - 2026-12-28 — Revised the engine assemblies, collector lamps, glass, saucer enamel and metal finishes. Added Beam close-ups, studio comparisons and map checks.

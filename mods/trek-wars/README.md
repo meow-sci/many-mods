@@ -6,4 +6,10 @@ Open **art/Enterprise.blend** for the assembled ship. The Rendering workspace ho
 
 ![KSA lighting review](docs/media/Beam.png)
 
-The nine editable part assemblies link to **art/Library.blend**. Their prebuilt vehicle is in **assets/Vehicles/Enterprise/vehicle.xml**. See [authoring and checks](docs/overview.md).
+## Load the Enterprise
+
+Install the `trek-wars` folder from the Release ZIP in your instance’s `mods` directory and enable it. Copy the whole [Enterprise](assets/Vehicles/Enterprise) folder into that instance’s `Vehicles` directory. Keep [vehicle.xml](assets/Vehicles/Enterprise/vehicle.xml) and [meta.toml](assets/Vehicles/Enterprise/meta.toml) together. KSA skips a new save without its metadata. Back up an existing Enterprise save before replacing it.
+
+## Build from Blender
+
+The nine part assemblies link to [Library.blend](art/Library.blend). From the repository root, run `python mods/trek-wars/art/build_enterprise.py` to rebuild the native assets, vehicle save and installable mod. See [setup and verification](docs/overview.md#build-from-blender) for dependencies and options.

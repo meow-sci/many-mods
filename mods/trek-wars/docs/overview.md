@@ -22,6 +22,25 @@ KSA 6121 uses the red channel of the part emissive map as a white intensity. Eac
 
 The light positions are relative to each collector. The axial light is 15.7 m along +Z. The other five sit at radius 10.65 m and Z = 10.6 m. Their ranges are 14.5 and 13.5 m respectively. The extra lights may also illuminate a nearby object within those ranges. If the light budget is under pressure, compare both domes in shadow with no other local lights.
 
+## Build from Blender
+
+Use Windows, Blender 5.3, Python 3.12 with NumPy and Pillow, and the [repository build tools](../../../docs/build-system.md). Run these commands from the repository root. The first two lines set up an isolated Python environment once.
+
+```powershell
+py -3.12 -m venv artifacts/trek-wars-env
+artifacts/trek-wars-env/Scripts/python.exe -m pip install numpy==2.5.5 pillow==13.0.0
+artifacts/trek-wars-env/Scripts/python.exe mods/trek-wars/art/build_enterprise.py
+```
+
+The script uses the standard Blender 5.3 installation or accepts `--blender "D:/Blender/blender.exe"` or `BLENDER_EXE`. Blender runs in the background. Save source changes first.
+
+1. Edit the shared model collections in `art/Library.blend`. Save painted maps to the four external `art/textures/TW1701_*.png` masters. Keep the packed Blender preview images in sync. The assembled `Enterprise.blend` is a review snapshot. Changes made only to that snapshot stay there.
+2. Edit part origins, parents, mount seats, masses and model offsets in `art/layout.json`. Keep the review placements in sync. The build runs `assemble.py` in a temporary folder to create the nine linked assemblies, source XML and Enterprise save. Blender checks the tagged placements against the review scene and verifies the eight connector pairs.
+3. The encoder uses Blender’s libktx to bake the scalar lamp mask and encode the four 4K UASTC maps with mipmaps and BC5 or BC7 sidecars. The shared exporter writes the visual and collision GLBs and native `TrekWars.xml`. The default build checks that the existing linked assemblies export identically to the regenerated layout before updating generated files.
+4. Release builds and validates `artifacts/stage/trek-wars` and produces `artifacts/dist/trek-wars-<version>.zip`. Run the [game checks](game-tests.md). For manual use copy `Vehicles/Enterprise` from the staged mod into the instance’s `Vehicles` directory. The two files are `vehicle.xml` and `meta.toml`.
+
+Use `--check` to repeat the comparison without updating assets or building the ZIP. Use `--relink` after intentional layout edits to replace the nine generated part files. This overwrites local edits in those nine files. Neither option rewrites Library.blend, Enterprise.blend or the PNG masters. A plain Release build uses the checked-in assets and needs no Blender installation.
+
 ## Iterating
 
 Run from the many-mods root. The working masters are the 4K PNG maps and Library.blend. Edit the library for mesh changes and update the corresponding local review copy. Enterprise.blend is a self-contained review snapshot. The nine smaller Blender files link to Library.blend and are authoritative for export. To reconstruct the procedural baseline in a scratch copy, run livery.py with Pillow and Arial Bold installed, then run ship.py in a fresh Blender session and save a copy of the assembled scene as Enterprise.blend. Running the generators again replaces manual edits. assemble.py rebuilds linked assemblies, source XML and the prebuilt from layout.json. Run verify.py after assembly edits.
@@ -40,13 +59,3 @@ The shared ksa profile uses direct sunlight, GGX, contact occlusion, bloom and H
 ## Known issues and next pass
 
 This is a static art pass. Cabins, propulsion and control systems have no gameplay implementation. Proposed masses, box-based inertia and simplified convex hulls need later physical validation. The hull pennants are symmetrical where the real miniature had wiring. The six lights in each collector are stationary. The colored wash depends on local lights. The independent navigation markers still have a weak, neutral emission response in darkness.
-
-To refresh the build, run the following from the repository root. Use Python with Pillow for the mask and Blender’s bundled Python with the repository Basis encoder for all four KTX2 maps. Use UASTC and retain the generated sidecars. Encode the native mask in place of the RGB emission master.
-
-```sh
-python mods/trek-wars/art/bake_emission.py mods/trek-wars/art/textures/TW1701_Emissive.png artifacts/trek-wars/TW1701_Emissive.png
-blender -b --factory-startup --python-exit-code 1 -P tools/modeling/export_parts.py -- --source mods/trek-wars/art/TrekWars.source.xml --output mods/trek-wars/assets
-dotnet build mods/trek-wars/TrekWars.slnx -c Release
-```
-
-Run the [game checks](game-tests.md) after export. The vehicle is a separate save. The mod has no code to register it in a custom menu.

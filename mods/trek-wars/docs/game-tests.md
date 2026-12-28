@@ -4,7 +4,7 @@ description: Verify the prebuilt and compare the collector lamps with and withou
 ---
 # Tests
 
-Run the Blender checks in [overview](overview.md). They validate four packed maps, the two collector placements, six light components per collector, UVs, triangle area, normals, hull volumes, assembly links, subpart IDs and connectors. Build in Release and check the stage before launching.
+Run the [Blender rebuild](overview.md#build-from-blender), then repeat it with `--check` to verify the checked-in files. They validate four packed maps, the two collector placements, six light components per collector, UVs, triangle area, normals, hull volumes, assembly links, subpart IDs and connectors. Build in Release and check the stage before launching.
 
 ## Prebuilt
 
