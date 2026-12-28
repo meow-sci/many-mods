@@ -1,6 +1,6 @@
 {
   "name": "smoke",
-  "description": "After native export, load Enterprise and count its nine assembled parts.",
+  "description": "Load Enterprise and count its nine assembled parts.",
   "steps": [
     {
       "call": "vehicle.spawn",

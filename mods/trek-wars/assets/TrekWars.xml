@@ -1,3 +1,642 @@
 <Assets>
-  <!-- Blender review only. The shared exporter replaces this catalogue from art/TrekWars.source.xml after art approval. -->
+  <MeshAtlas Id="TW1701_CollisionAtlas" Path="Meshes/TW1701_Collision.glb" HostOnly="true" />
+  <MeshAtlas Id="TW1701_Atlas" Path="Meshes/TW1701.glb" />
+  <Texture Id="TW1701_Diffuse" Category="Vessel" Path="Textures/TW1701_Diffuse.ktx2" />
+  <Texture Id="TW1701_Normal" Category="Vessel" Path="Textures/TW1701_Normal.ktx2" />
+  <Texture Id="TW1701_ORM" Category="Vessel" Path="Textures/TW1701_ORM.ktx2" />
+  <Texture Id="TW1701_Emissive" Category="Vessel" Path="Textures/TW1701_Emissive.ktx2" />
+  <PbrMaterial Id="TW1701_Finish">
+    <Diffuse Ref="TW1701_Diffuse" />
+    <Normal Ref="TW1701_Normal" />
+    <AoRoughMetal Ref="TW1701_ORM" />
+    <Emissive Ref="TW1701_Emissive" />
+  </PbrMaterial>
+  <SubPart Id="TW1701_Visual_Secondary">
+    <Components>
+      <PartModel Key="TW1701_Secondary_Model">
+        <Mesh Ref="TW1701_Secondary" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_Secondary_VM" />
+      </MeshView>
+      <Collider Key="TW1701_Secondary_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_Secondary_Collision">
+            <Mesh Ref="TW1701_Secondary_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Shuttlebay">
+    <Components>
+      <PartModel Key="TW1701_Shuttlebay_Model">
+        <Mesh Ref="TW1701_Shuttlebay" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Neck">
+    <Components>
+      <PartModel Key="TW1701_Neck_Model">
+        <Mesh Ref="TW1701_Neck" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_Neck_VM" />
+      </MeshView>
+      <Collider Key="TW1701_Neck_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_Neck_Collision">
+            <Mesh Ref="TW1701_Neck_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Primary">
+    <Components>
+      <PartModel Key="TW1701_Primary_Model">
+        <Mesh Ref="TW1701_Primary" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_Primary_VM" />
+      </MeshView>
+      <Collider Key="TW1701_Primary_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_Primary_Collision">
+            <Mesh Ref="TW1701_Primary_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Bridge">
+    <Components>
+      <PartModel Key="TW1701_Bridge_Model">
+        <Mesh Ref="TW1701_Bridge" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Sensor">
+    <Components>
+      <PartModel Key="TW1701_Sensor_Model">
+        <Mesh Ref="TW1701_Sensor" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_ImpulseDeck">
+    <Components>
+      <PartModel Key="TW1701_ImpulseDeck_Model">
+        <Mesh Ref="TW1701_ImpulseDeck" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_ImpulseDeck_VM" />
+      </MeshView>
+      <Collider Key="TW1701_ImpulseDeck_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_ImpulseDeck_Collision">
+            <Mesh Ref="TW1701_ImpulseDeck_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_DeflectorWell">
+    <Components>
+      <PartModel Key="TW1701_DeflectorWell_Model">
+        <Mesh Ref="TW1701_DeflectorWell" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_DeflectorWell_VM" />
+      </MeshView>
+      <Collider Key="TW1701_DeflectorWell_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_DeflectorWell_Collision">
+            <Mesh Ref="TW1701_DeflectorWell_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Reflector">
+    <Components>
+      <PartModel Key="TW1701_Reflector_Model">
+        <Mesh Ref="TW1701_Reflector" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_PortPylon">
+    <Components>
+      <PartModel Key="TW1701_PortPylon_Model">
+        <Mesh Ref="TW1701_PortPylon" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_PortPylon_VM" />
+      </MeshView>
+      <Collider Key="TW1701_PortPylon_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_PortPylon_Collision">
+            <Mesh Ref="TW1701_PortPylon_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_PortEngine">
+    <Components>
+      <PartModel Key="TW1701_PortEngine_Model">
+        <Mesh Ref="TW1701_PortEngine" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_PortEngine_VM" />
+      </MeshView>
+      <Collider Key="TW1701_PortEngine_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_PortEngine_Collision">
+            <Mesh Ref="TW1701_PortEngine_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Bussard">
+    <Components>
+      <PartModel Key="TW1701_Bussard_Model">
+        <Mesh Ref="TW1701_Bussard" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Light Key="TW1701_CollectorGlow0">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="0.000000" Y="-0.000000" Z="15.7" />
+        </Transform>
+        <Range Value="14.5" />
+        <Intensity Value="341.25" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow1">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="10.650000" Y="0.000000" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow2">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="3.291031" Y="10.128752" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow3">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="-8.616031" Y="6.259913" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow4">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="-8.616031" Y="-6.259913" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow5">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="3.291031" Y="-10.128752" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Tail">
+    <Components>
+      <PartModel Key="TW1701_Tail_Model">
+        <Mesh Ref="TW1701_Tail" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_StarboardPylon">
+    <Components>
+      <PartModel Key="TW1701_StarboardPylon_Model">
+        <Mesh Ref="TW1701_StarboardPylon" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_StarboardPylon_VM" />
+      </MeshView>
+      <Collider Key="TW1701_StarboardPylon_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_StarboardPylon_Collision">
+            <Mesh Ref="TW1701_StarboardPylon_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_StarboardEngine">
+    <Components>
+      <PartModel Key="TW1701_StarboardEngine_Model">
+        <Mesh Ref="TW1701_StarboardEngine" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_StarboardEngine_VM" />
+      </MeshView>
+      <Collider Key="TW1701_StarboardEngine_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_StarboardEngine_Collision">
+            <Mesh Ref="TW1701_StarboardEngine_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="TW1701_Engineering" DisplayName="NCC-1701 / Engineering hull">
+    <SubParts>
+      <SubPart Key="Secondary" Ref="TW1701_Visual_Secondary">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Shuttlebay" Ref="TW1701_Visual_Shuttlebay">
+        <Transform>
+          <Position X="0" Y="0" Z="-49" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Dorsal">
+        <Transform>
+          <Position X="14.5" Y="0" Z="22" />
+          <Rotation X="0" Y="0.58460122" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="Deflector">
+        <Transform>
+          <Position X="0" Y="0" Z="48" />
+          <Rotation X="0" Y="-0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="PortArm">
+        <Transform>
+          <Position X="8.3" Y="-8.6" Z="-21.5" />
+          <Rotation X="2.2617395" Y="0.65658373" Z="1.2528512" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="StarboardArm">
+        <Transform>
+          <Position X="8.3" Y="8.6" Z="-21.5" />
+          <Rotation X="-2.2617395" Y="0.65658373" Z="-1.2528512" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="41000000" />
+        <MassSpecificInertia Ixx="990.1029" Iyy="991.9407" Izz="157.9937" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Dorsal" DisplayName="NCC-1701 / Interconnecting dorsal">
+    <SubParts>
+      <SubPart Key="Neck" Ref="TW1701_Visual_Neck">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-8" Y="0" Z="-12" />
+          <Rotation X="0" Y="-2.5569916" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Saucer">
+        <Transform>
+          <Position X="9" Y="0" Z="13" />
+          <Rotation X="0" Y="0.21109335" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="7000000" />
+        <MassSpecificInertia Ixx="313.4634" Iyy="353.0031" Izz="44.5284" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Saucer" DisplayName="NCC-1701 / Primary hull">
+    <SubParts>
+      <SubPart Key="Bridge" Ref="TW1701_Visual_Bridge">
+        <Transform>
+          <Position X="8" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Primary" Ref="TW1701_Visual_Primary">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Sensor" Ref="TW1701_Visual_Sensor">
+        <Transform>
+          <Position X="-12" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-3" Y="0" Z="-43" />
+          <Rotation X="0" Y="-2.9304993" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Impulse">
+        <Transform>
+          <Position X="1" Y="0" Z="-57" />
+          <Rotation X="-0" Y="3.1249275" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="82000000" />
+        <MassSpecificInertia Ixx="2692.4863" Iyy="1445.2582" Izz="1445.2582" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Impulse" DisplayName="NCC-1701 / Impulse drive">
+    <SubParts>
+      <SubPart Key="ImpulseDeck" Ref="TW1701_Visual_ImpulseDeck">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="3" />
+          <Rotation X="0" Y="-0.016665125" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3000000" />
+        <MassSpecificInertia Ixx="318.5271" Iyy="233.7337" Izz="103.3665" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Deflector" DisplayName="NCC-1701 / Navigational deflector">
+    <SubParts>
+      <SubPart Key="DeflectorWell" Ref="TW1701_Visual_DeflectorWell">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Reflector" Ref="TW1701_Visual_Reflector">
+        <Transform>
+          <Position X="0" Y="0" Z="3" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="-3" />
+          <Rotation X="-3.1415925" Y="-6.1817239e-08" Z="1.5707965" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="1800000" />
+        <MassSpecificInertia Ixx="50.0381" Iyy="50.0381" Izz="72.3843" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_PortArm" DisplayName="NCC-1701 / Port warp pylon">
+    <SubParts>
+      <SubPart Key="PortPylon" Ref="TW1701_Visual_PortPylon">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-17.7" Y="17.4" Z="0" />
+          <Rotation X="-0.87985319" Y="-0.65658367" Z="0.31794527" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="PortWarp">
+        <Transform>
+          <Position X="16.6" Y="-15.25" Z="0" />
+          <Rotation X="2.6232054" Y="0.49797973" Z="1.5288633" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3100000" />
+        <MassSpecificInertia Ixx="138.2425" Iyy="138.2425" Izz="256.9369" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_PortWarp" DisplayName="NCC-1701 / Port warp nacelle">
+    <SubParts>
+      <SubPart Key="Bussard" Ref="TW1701_Visual_Bussard">
+        <Transform>
+          <Position X="0" Y="0" Z="67" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PortEngine" Ref="TW1701_Visual_PortEngine">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Tail" Ref="TW1701_Visual_Tail">
+        <Transform>
+          <Position X="0" Y="0" Z="-69" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-5.62" Y="5" Z="35.5" />
+          <Rotation X="-0.5183875" Y="-0.49797991" Z="0.13463791" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="24500000" />
+        <MassSpecificInertia Ixx="1993.6797" Iyy="1993.9152" Izz="52.6185" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_StarboardArm" DisplayName="NCC-1701 / Starboard warp pylon">
+    <SubParts>
+      <SubPart Key="StarboardPylon" Ref="TW1701_Visual_StarboardPylon">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-17.7" Y="-17.4" Z="0" />
+          <Rotation X="0.87985319" Y="-0.65658367" Z="-0.31794527" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="StarboardWarp">
+        <Transform>
+          <Position X="16.6" Y="15.25" Z="0" />
+          <Rotation X="-2.6232054" Y="0.49797973" Z="-1.5288633" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3100000" />
+        <MassSpecificInertia Ixx="138.2425" Iyy="138.2425" Izz="256.9369" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_StarboardWarp" DisplayName="NCC-1701 / Starboard warp nacelle">
+    <SubParts>
+      <SubPart Key="Bussard" Ref="TW1701_Visual_Bussard">
+        <Transform>
+          <Position X="0" Y="0" Z="67" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="StarboardEngine" Ref="TW1701_Visual_StarboardEngine">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Tail" Ref="TW1701_Visual_Tail">
+        <Transform>
+          <Position X="0" Y="0" Z="-69" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-5.62" Y="-5" Z="35.5" />
+          <Rotation X="0.5183875" Y="-0.49797991" Z="-0.13463791" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="24500000" />
+        <MassSpecificInertia Ixx="1993.6797" Iyy="1993.9152" Izz="52.6185" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
 </Assets>

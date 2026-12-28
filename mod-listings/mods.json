@@ -173,7 +173,7 @@
       "description": [
         "The original U.S.S. Enterprise is split into nine sections, with separate nacelles, pylons and a copper navigation deflector.",
         "",
-        "This asset-only project is in Blender review."
+        "The asset-only build includes a prebuilt vehicle and red-orange collectors that stay lit in eclipse. Propulsion and flight systems are not included."
       ],
       "tags": [
         "parts",

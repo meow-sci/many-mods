@@ -4,6 +4,7 @@ from pathlib import Path
 from mathutils import Vector,Quaternion
 import xml.etree.ElementTree as ET
 from itertools import count
+from math import cos, sin, tau
 art=Path(__file__).resolve().parent
 prebuilt=art.parent/'assets'/'Vehicles'/'Enterprise'
 prebuilt.mkdir(exist_ok=True,parents=True)
@@ -23,6 +24,19 @@ for name,model in layout['models'].items():
     pm=ET.SubElement(comps,'PartModel',Key=name+'_Model')
     ET.SubElement(pm,'Material',Ref=prefix+'Finish')
     ET.SubElement(pm,'RayTracing').text='Enabled'
+    # The native part shader uses a scalar mask. Warm the diffuser with
+    # short-range point lights, mounted in the shared collector's +Z frame.
+    if name==prefix+'Bussard':
+        for i in range(6):
+            t=tau*(i-1)/5
+            radius=10.65 if i else 0
+            light=ET.SubElement(comps,'Light',Key=f'TW1701_CollectorGlow{i}')
+            ET.SubElement(light,'Type').text='Point'
+            pos=ET.SubElement(light,'Transform')
+            ET.SubElement(pos,'Position',X=f'{radius*cos(t):.6f}',Y=f'{radius*sin(t):.6f}',Z='10.6' if i else '15.7')
+            ET.SubElement(light,'Range',Value='13.5' if i else '14.5')
+            ET.SubElement(light,'Intensity',Value='286' if i else '341.25')
+            ET.SubElement(light,'Color',R='1',G='0.37',B='0.025')
     if model['collision']:ET.SubElement(comps,'Collider',Key=name+'_Hull')
 def xyz(v):
     return dict(zip('XYZ',(format(float(i),'.8g') for i in v)))

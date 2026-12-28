@@ -111,6 +111,60 @@
         <Material Ref="TW1701_Finish" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
+      <Light Key="TW1701_CollectorGlow0">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="0.000000" Y="-0.000000" Z="15.7" />
+        </Transform>
+        <Range Value="14.5" />
+        <Intensity Value="341.25" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow1">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="10.650000" Y="0.000000" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow2">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="3.291031" Y="10.128752" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow3">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="-8.616031" Y="6.259913" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow4">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="-8.616031" Y="-6.259913" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow5">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="3.291031" Y="-10.128752" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
     </Components>
   </SubPart>
   <SubPart Id="TW1701_Visual_Tail" Model="TW1701_Tail">

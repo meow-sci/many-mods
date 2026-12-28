@@ -5,5 +5,5 @@ description: Trek Wars art and validation notes.
 ---
 # Trek Wars
 - [Model and assembly](overview.md) covers dimensions, lighting, source files and limits.
-- [Tests](game-tests.md) covers the game-free checks and later runtime scenario.
+- [Tests](game-tests.md) covers assembly checks, native lighting tests and the vehicle smoke test.
 - [Log](log.md) tracks bundle changes.

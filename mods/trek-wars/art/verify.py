@@ -9,6 +9,18 @@ sys.path.insert(0,sys.argv[-1] if '--' in sys.argv else str(art.parents[2]/'tool
 import export_parts as ex
 src=ET.parse(art/'TrekWars.source.xml').getroot()
 vehicle=ET.parse(art.parent/'assets/Vehicles/Enterprise/vehicle.xml').getroot()
+collector=src.find("SubPart[@Id='TW1701_Visual_Bussard']")
+lamps=collector.findall('Components/Light')
+assert len(lamps)==len({light.get('Key') for light in lamps})==6
+for i,light in enumerate(lamps):
+    pos=Vector([float(light.find('Transform/Position').get(c)) for c in 'XYZ'])
+    rgb=[float(light.find('Color').get(c)) for c in 'RGB']
+    assert light.findtext('Type')=='Point' and 1==rgb[0]>rgb[1]>rgb[2]>0
+    assert 0<float(light.find('Intensity').get('Value'))<400
+    assert 8.522<pos.z and 0<pos.length-7.72<float(light.find('Range').get('Value'))
+    assert abs(pos.xy.length-(10.65 if i else 0))<.001
+assert len(vehicle.findall(".//SubPartRef[@InstanceOf='TW1701_Visual_Bussard']"))==2
+print('Verified two warm collectors with six point lights each')
 templates={s.get('Id'):(s.get('Model'),s.get('Model')) for s in src.findall('SubPart')}
 ids=[n.get('LocalInstanceId') for n in vehicle.iter() if n.get('LocalInstanceId')]
 assert len(ids)==len(set(ids))==26
