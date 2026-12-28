@@ -34,6 +34,10 @@ def verify_finish():
         assert image.packed_file and tuple(image.size)==(4096,4096),ref
         if ref.endswith(('ORM','Normal')):assert image.colorspace_settings.name=='Non-Color'
     assert bpy.data.objects['TW1701_Bussard']['lamp_count']==6
+    reflector=bpy.data.objects['TW1701_Reflector'].data
+    patch=[(uv.uv.x*4096-176,(1-uv.uv.y)*4096-176)
+           for uv in reflector.uv_layers.active.data if uv.uv.x<.09 and uv.uv.y>.91]
+    assert patch and 158 < max((x*x+y*y)**.5 for x,y in patch) < 160, 'Missing gold reflector projection'
     print('Verified four packed 4K maps and six collector lamps',flush=True)
 verify_finish()
 graph=ex.enable_mesh_evaluation()

@@ -537,7 +537,13 @@ for j in range(24):
 finish(True)
 begin('Reflector',(0,-36,-34.5))
 dish=lambda r:-37.52+2.72*(r/8.17)**2
-turn([(dish(i*.34),i*.34) for i in range(25)]+[(dish(i*.34)-.34,i*.34) for i in reversed(range(25))],'copper','Y',(0,0,-34.5),144)
+def dish_uv(x,y,z,u):
+    # One continuous sheet across the pole. A slightly smaller back projection
+    # gives the thin outer edge a nonzero UV area.
+    scale=19.5 if y>dish(hypot(x,z+34.5))-.17 else 19
+    return 176+x*scale,176-(z+34.5)*scale
+turn([(dish(i*.34),i*.34) for i in range(25)]+[(dish(i*.34)-.34,i*.34) for i in reversed(range(25))],
+     'gold','Y',(0,0,-34.5),144,mapping=dish_uv)
 for r in (1.65,4.88,6.32,7.95,8.15):ring((0,dish(r),-34.5),r,.114 if r>7 else .074,'brass' if r in [1.65,8.15] else 'bronze','Y',128)
 for y1,y2,r,c in [(-36.6,-37.6,1.57,'bronze'),(-35.8,-36.72,1.2,'brass'),(-34,-36,.81,'nickel'),(-30,-35,.31,'brass'),(-29.64,-30.6,.54,'bronze')]:drum(y1,y2,r,c,n=48)
 ball((0,-29.63,-34.5),(.47,.52,.47),'brass',24)

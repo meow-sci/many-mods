@@ -16,6 +16,12 @@ Four 4096 × 4096 maps supply base color, normals, packed occlusion/roughness/me
 
 The engine drawings informed the collar spacing, three lower housings, mirrored inboard grilles, radiators, cooling rails and fluted aft cowls. Each collector has an axial light and five outer lights in individual sockets. The studio shader mixes a frosted shell with refraction. Navigation lamps and the ribbed amber bridge panel use separate inner lights and coated glass. The opaque Beam preview uses the projected light pattern and surface highlights. Its red-channel emission approximation cannot reproduce colored transmission through glass.
 
+## Gold deflector
+
+The main reflector uses a continuous planar projection around atlas pixel (176, 176). The rim, bronze rings, feed and recessed well keep their own machined finishes. The stock CoreSurfacesB gold foil supplied a color and gloss reference. Its patch near U 0.495–0.605 and V 0.39–0.49 in image coordinates averages RGB (232, 179, 102), roughness 40/255 and metallic 255/255. No Core textures are packaged.
+
+Run `livery.py` with Pillow and NumPy to rebuild the masters. The procedural foil in `foil.py` uses that color, roughness 41/255 and metallic 250/255 to keep a trace of gold between reflections in space. The normal variation is about a tenth of the stock foil. The sheet has a few shallow tension ridges that catch the sun. Check the shape under grazing sunlight and over a planet. A dark area outside the reflection in space is expected.
+
 ## Native collectors
 
 KSA 6121 uses the red channel of the part emissive map as a white intensity. Each shared Bussard subpart has one axial and five radial point lights. The lights illuminate the red diffuser and the nearest edge of the retaining ring. The native mask reserves white emission for the six bright cores. The RGB emission master remains available to the Cycles shader. The Blender Beam approximation omits the local lights. Inspect the native shots for color.
@@ -43,7 +49,7 @@ Use `--check` to repeat the comparison without updating assets or building the Z
 
 ## Iterating
 
-Run from the many-mods root. The working masters are the 4K PNG maps and Library.blend. Edit the library for mesh changes and update the corresponding local review copy. Enterprise.blend is a self-contained review snapshot. The nine smaller Blender files link to Library.blend and are authoritative for export. To reconstruct the procedural baseline in a scratch copy, run livery.py with Pillow and Arial Bold installed, then run ship.py in a fresh Blender session and save a copy of the assembled scene as Enterprise.blend. Running the generators again replaces manual edits. assemble.py rebuilds linked assemblies, source XML and the prebuilt from layout.json. Run verify.py after assembly edits.
+Run from the many-mods root. The working masters are the 4K PNG maps and Library.blend. Edit the library for mesh changes and update the corresponding local review copy. Enterprise.blend is a self-contained review snapshot. The nine smaller Blender files link to Library.blend and are authoritative for export. To reconstruct the procedural baseline in a scratch copy, run livery.py with Pillow, NumPy and Arial Bold installed, then run ship.py in a fresh Blender session and save a copy of the assembled scene as Enterprise.blend. Running the generators again replaces manual edits. assemble.py rebuilds linked assemblies, source XML and the prebuilt from layout.json. Run verify.py after assembly edits.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P mods/trek-wars/art/verify.py

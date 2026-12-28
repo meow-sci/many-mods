@@ -20,6 +20,17 @@ harness/ksa-agent --instance twglow --mod trek-wars stop
 
 Verify nine parts and a warm glow on both domes. This checks rendering and assembly. It does not establish stable flight or landing behavior.
 
+## Reflector
+
+Use the studio profile without a mod layer. Run the following with the studio instance active. Look for a narrow gold highlight, sparse shallow creases near the glint and independent machined rings. The surface view should reflect the sky and terrain.
+
+```sh
+python harness/studio/part_scene.py mods/trek-wars/assets/TrekWars.xml TW1701_Deflector --out .harness/deflector.json
+harness/ksa-agent --instance studio call studio.load path=.harness/deflector.json
+harness/ksa-agent --instance studio call studio.view preset=earth-orbit azimuth=27 elevation=-11 sunAzimuth=-8 sunElevation=16 distance=44 fov=30
+harness/ksa-agent --instance studio call studio.view preset=earth-surface azimuth=-26 elevation=2 sunAzimuth=48 sunElevation=27 distance=51 fov=30
+```
+
 ## Isolated light check
 
 Use the [studio profile](../../../harness/docs/studio.md) without a mod layer. The complete ship has 757,520 distinct vertices, above the default studio limit. Use the nacelle subset to inspect both engines with the standard bridge. The full review used 32 MiB of vertex space per bank in a temporary bridge build. The packaged vehicle uses the normal game renderer.

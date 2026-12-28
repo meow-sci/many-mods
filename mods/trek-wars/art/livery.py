@@ -1,4 +1,4 @@
-"""Paint masters for the NCC-1701. Run with Python and Pillow. Coordinates in atlas pixels."""
+"""Paint masters for the NCC-1701. Run with Python, Pillow and NumPy. Coordinates in atlas pixels."""
 from PIL import Image as I,ImageDraw as D,ImageFont,ImageChops as C,ImageFilter as F
 from math import *
 from pathlib import Path
@@ -303,6 +303,9 @@ for index,key in enumerate(swatches):
 # Larger islands between the two saucer discs for close hardware.
 mill((1792,6,512,336),(149,155,158),117,217,(50,120),(850,558))
 mill((1792,1706,512,336),(183,183,178),103,231,(225,560),(631,414),.84)
+
+from foil import lay_foil
+lay_foil(a,orm,normal)
 
 for im,name in [(normal,'Normal'),(a,'Diffuse'),(orm,'ORM'),(em,'Emissive')]:
     im.save(out/f'TW1701_{name}.png',compress_level=5)
