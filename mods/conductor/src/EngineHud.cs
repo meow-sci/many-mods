@@ -13,42 +13,49 @@ internal sealed class EngineHud
     private static readonly ImColor8 Panel = new(3,7,11,206);
     internal int Hovered = -1, Locked = -1;
     internal bool Arrow;
-    internal float2[] Labels = [], Checks = [], Sliders = [];
-    internal float SliderWidth;
+    private readonly Schematic _schematic = new();
+    private float2 _firstRow;
+    private float _em;
+    private int _firstVisible, _endVisible;
+    internal float SliderWidth { get; private set; }
+    internal (float Label, float Y, float Check, float Left) Target(int i)
+    {
+        if (i < _firstVisible || i >= _endVisible) return default;
+        return (_firstRow.X + 6.2f*_em, _firstRow.Y + (i*Pitch + (Pitch-.18f)*.5f)*_em,
+            _firstRow.X + 1.05f*_em, MathF.Round(_firstRow.X + 11.4f*_em));
+    }
     private const float Pitch = 2.78f;
     private float2 _row;
     private Vehicle? _previous;
-    private float2? _place;
-    private float2 _grab;
+    internal readonly HudHandles Handles = new();
 
     internal static void Text(ImDrawListPtr d, float2 center, float size, ImColor8 color, ImString text, float width)
     {
         var font = ImGui.GetFont();
-        float w = font.CalcTextSizeA(size, float.MaxValue, 0, text).X;
-        if (w > width) size *= width/w;
-        d.AddText(font, size, center - font.CalcTextSizeA(size, float.MaxValue, 0, text)*.5f, color, text);
+        var extent = font.CalcTextSizeA(size, float.MaxValue, 0, text);
+        if (extent.X > width)
+        {
+            size *= width/extent.X;
+            extent = font.CalcTextSizeA(size, float.MaxValue, 0, text);
+        }
+        d.AddText(font, size, center - extent*.5f, color, text);
     }
 
     internal bool Draw(Vehicle v, bool interactive)
     {
         var list = v.Parts.Modules.Get<EngineController>();
         var view = ImGui.GetMainViewport();
-        float em = Math.Min(ImGui.GetFontSize(), view.WorkSize.X/78);
-        if (em < 1 || view.WorkSize.Y < em*6) return true;
+        float em = Math.Min(Math.Min(ImGui.GetFontSize(), view.WorkSize.X/78) * Handles.Scale, view.WorkSize.Y/8);
+        if (em < 1) return true;
         int count = list.Length;
-        if (Labels.Length != count)
-        {
-            Labels = new float2[count];
-            Checks = new float2[count];
-            Sliders = new float2[count];
-        }
+        _endVisible = 0;
         Hovered = Locked = -1;
         Arrow = false;
-        float rows = count == 0 ? 2 : Math.Min(Math.Max(count, 4)*Pitch, Math.Max(Pitch,view.WorkSize.Y/em*.78f - 3));
-        var size = new float2(30, rows+2.9f)*em;
-        var room = view.WorkSize-size;
-        var desired = _place ?? new float2(room.X-.8f*em, room.Y*.53f);
-        ImGui.SetNextWindowPos(view.WorkPos + new float2(Math.Clamp(desired.X,0,room.X), Math.Clamp(desired.Y,0,room.Y)));
+        // Keep the resize target clear of the last slider and the child scrollbar.
+        const float chrome = 3.5f;
+        float rows = count == 0 ? 2 : Math.Min(Math.Max(count, 4)*Pitch, Math.Max(Pitch,view.WorkSize.Y/em*.78f - chrome));
+        var size = new float2(MathF.Round(30*em), MathF.Round((rows+chrome)*em));
+        ImGui.SetNextWindowPos(view.WorkPos + Handles.Position(view.WorkSize-size));
         ImGui.SetNextWindowSize(size);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, .35f*em);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(.5f*em));
@@ -64,16 +71,13 @@ internal sealed class EngineHud
             var d = ImGui.GetWindowDrawList();
             var pos = ImGui.GetWindowPos();
             float2 At(float x, float y) => pos + new float2(x,y)*em;
-            ImGui.SetCursorScreenPos(At(.35f,.15f));
-            ImGui.InvisibleButton("move"u8, new float2(27.4f,1.8f)*em);
-            if (interactive && ImGui.IsItemActivated()) _grab = ImGui.GetMousePos()-pos;
-            if (interactive && ImGui.IsItemActive()) _place = ImGui.GetMousePos()-_grab-view.WorkPos;
+            Handles.Draw(d,view,em,interactive);
             int active = 0;
             foreach (var e in list) if (e.IsActive) active++;
-            Text(d, At(3.1f,1.15f), 1.19f*em, Ink, "ENGINES"u8, 5*em);
-            Text(d, At(8.5f,1.15f), .98f*em, Teal, $"{active}/{count} active", 5.4f*em);
-            Text(d, At(14.6f,1.15f), 1.02f*em, Muted, v.Id, 6*em);
-            if (count > 0) Text(d, At(22.7f,1.15f), .96f*em, Muted, "THRUST LIMIT"u8, 8*em);
+            Text(d, At(4,1.15f), 1.19f*em, Ink, "ENGINES"u8, 4.9f*em);
+            Text(d, At(9.5f,1.15f), .98f*em, Teal, $"{active}/{count} active", 5.4f*em);
+            Text(d, At(15.5f,1.15f), 1.02f*em, Muted, v.Id, 5.8f*em);
+            if (count > 0) Text(d, At(23,1.15f), .96f*em, Muted, "THRUST LIMIT"u8, 8*em);
             ImGui.SetCursorScreenPos(At(27.85f,.34f));
             if (ImGui.InvisibleButton("close"u8, new float2(1.64f*em)) && interactive) return false;
             var x = At(28.67f,1.16f);
@@ -103,17 +107,24 @@ internal sealed class EngineHud
                     _previous = v;
                     var first = ImGui.GetCursorScreenPos();
                     float width = ImGui.GetContentRegionAvail().X;
-                    for (int i = 0; i < count; ++i)
+                    _em = em;
+                    _firstRow = first - view.Pos;
+                    SliderWidth = 2*MathF.Round((width-14.9f*em)/2);
+                    float pitch = Pitch*em, scroll = ImGui.GetScrollY();
+                    _firstVisible = Math.Min(count,(int)(scroll/pitch));
+                    _endVisible = Math.Min(count,(int)MathF.Ceiling((scroll+ImGui.GetWindowHeight())/pitch));
+                    var tile = new float2(width, (Pitch-.18f)*em);
+                    var rowDraw = ImGui.GetWindowDrawList();
+                    bool canHover = interactive && ImGui.IsWindowHovered();
+                    bool control = v.IsControllable;
+                    for (int i = _firstVisible; i < _endVisible; ++i)
                     {
-                        var a = first + new float2(0, i*Pitch*em);
-                        ImGui.SetCursorScreenPos(a);
-                        var tile = new float2(width, (Pitch-.18f)*em);
-                        if (ImGui.IsRectVisible(tile))
-                            Row(v, list[i], i, a, tile, em, interactive, view.Pos);
-                        else Labels[i] = Checks[i] = Sliders[i] = default;
-                        ImGui.SetCursorScreenPos(a);
-                        ImGui.Dummy(new float2(width, Pitch*em));
+                        var a = first + new float2(0, i*pitch);
+                        Row(rowDraw,v,list[i],i,a,tile,em,interactive,canHover,control);
                     }
+                    // One spacer reserves the entire list. No ImGui calls for clipped rows.
+                    ImGui.SetCursorScreenPos(first);
+                    ImGui.Dummy(new float2(width, count*pitch));
                 }
             }
             finally
@@ -122,7 +133,7 @@ internal sealed class EngineHud
                 ImGui.PopStyleVar();
             }
 
-            Schematic.Draw(d, v, list, At(.55f,2.36f), new float2(6,rows-.18f)*em, em, Hovered);
+            _schematic.Draw(d, v, list, At(.55f,2.36f), new float2(6,rows-.18f)*em, em, Hovered);
             if (Hovered >= 0)
                 Arrow = Schematic.Point(v, list[Hovered], _row, pos, size, em);
             return true;
@@ -130,22 +141,18 @@ internal sealed class EngineHud
         finally { ImGui.End(); }
     }
 
-    private void Row(Vehicle v, EngineController e, int i, float2 at, float2 size, float em, bool interactive, float2 origin)
+    private void Row(ImDrawListPtr d, Vehicle v, EngineController e, int i, float2 at, float2 size,
+        float em, bool interactive, bool canHover, bool control)
     {
-        var d = ImGui.GetWindowDrawList();
         bool staged = EngineControls.Staged(v,e);
-        bool enabled = staged && v.IsControllable;
-        bool over = interactive && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(at, at+size);
+        bool enabled = staged && control;
+        bool over = canHover && ImGui.IsMouseHoveringRect(at, at+size);
         bool hover = over && enabled;
         var mid = at + new float2(0,size.Y*.5f);
         var box = mid + new float2(1.05f*em,0);
         var left = new float2(MathF.Round(mid.X+11.4f*em),mid.Y);
-        var right = left + new float2(2*MathF.Round((size.X-14.9f*em)/2),0);
+        var right = left + new float2(SliderWidth,0);
         var label = mid + new float2(6.2f*em,0);
-        Labels[i] = label-origin;
-        Checks[i] = box-origin;
-        Sliders[i] = left-origin;
-        SliderWidth = right.X-left.X;
         if (over && !enabled)
         {
             Locked = i;
@@ -155,6 +162,7 @@ internal sealed class EngineHud
         // Disabled rows submit no clickable widgets, including the label and the slider track.
         if (interactive && enabled)
         {
+            ImGui.SetCursorScreenPos(at);
             ImGui.PushID((nint)e.InstanceId);
             if (ImGui.InvisibleButton("active"u8, new float2(10.8f*em, size.Y))) EngineControls.Toggle(v,e);
             ImGui.SetCursorScreenPos(at + new float2(10.8f*em,0));
@@ -162,7 +170,7 @@ internal sealed class EngineHud
             if (ImGui.IsItemActive() && ImGui.IsMouseDown(ImGuiMouseButton.Left))
             {
                 hover = true;
-                int percent = (int)MathF.Round(100*(ImGui.GetMousePos().X-left.X)/SliderWidth);
+                int percent = Math.Clamp((int)MathF.Round(100*(ImGui.GetMousePos().X-left.X)/SliderWidth),0,100);
                 if (percent != EngineControls.Percent(e)) EngineControls.SetLimit(v,e,percent);
             }
             ImGui.PopID();

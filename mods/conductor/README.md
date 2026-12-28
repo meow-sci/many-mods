@@ -11,6 +11,8 @@ Extract the release ZIP into your StarMap instance’s Mods folder so it contain
 3. Click the checkbox or name to switch the engine on or off. Teal means active and amber means off. Staging unlocks each row, even if the saved design already has that engine checked. Gray rows show **Not yet staged** until their stage fires. The vehicle needs full control to edit settings.
 4. Drag a slider to scale that engine’s throttle command. At 80% main throttle, a 50% limit requests 40%. Zero cuts the burn without clearing the checkbox. KSA still applies the engine’s minimum throttle to positive commands.
 
-Drag the header to move the HUD. Scroll long lists and close with **×**. Limits stay with the live engines when you close the panel or switch vehicles. Reloading the vehicle resets limits to 100%. KSA saves its own active switches.
+Drag the **six dots in the top-left** or the rest of the header to move the HUD. Drag the **striped bottom-right corner** to resize from 60% to 180%. Right-click that corner to return to 100%. Conductor remembers the position and size. Scroll long lists and close with **×**.
+
+Limits stay with the live engines when you close the panel or switch vehicles. Reloading the vehicle resets limits to 100%. KSA saves its own active switches.
 
 ![Conductor’s radial menu with Engines selected](docs/media/screen2.webp)

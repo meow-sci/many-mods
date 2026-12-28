@@ -3,7 +3,7 @@
   "description": "Open the wheel, exercise stage locks, label, checkbox, slider and engine locator on a fresh stock rocket.",
   "steps": [
     {"call":"game.state","save":"before"},
-    {"call":"conductor.close"},
+    {"call":"conductor.close","save":"prior"},
     {"call":"vehicle.unlockControls","save":"controls"},
     {"call":"vehicle.spawn","params":{"save":"Rocket","source":"default","id":"Relay","replace":true}},
     {"call":"vehicle.unlockControls","params":{"enabled":true}},
@@ -64,6 +64,9 @@
     {"call":"conductor.close"},
     {"call":"vehicle.control","params":{"id":"${before.controlledVehicle}"}},
     {"call":"vehicle.destroy","params":{"id":"Relay"}},
+    {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"conductor.state","save":"cleanup"},
+    {"expect":{"path":"cleanup.limited","equals":"${prior.limited}"}},
     {"call":"vehicle.unlockControls","params":{"enabled":"${controls.enabled}"}},
     {"call":"ui.set","params":{"visible":false}}
   ]

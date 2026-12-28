@@ -6,8 +6,14 @@ using static MeowSci.Conductor.EngineHud;
 
 namespace MeowSci.Conductor;
 
-internal static class Schematic
+internal sealed class Schematic
 {
+    private ModuleStateList? _states;
+    private int _partCount, _engineCount, _boxCount;
+    private float2 _size;
+    private (float2 Min, float2 Max)[] _boxes = [];
+    private (float2 Side, float2 Aft)[] _markers = [];
+
     private static bool Valid(double3 lo, double3 hi) => lo.X <= hi.X && lo.Y <= hi.Y && lo.Z <= hi.Z &&
         double.IsFinite((hi.X-lo.X)+(hi.Y-lo.Y)+(hi.Z-lo.Z));
 
@@ -18,45 +24,71 @@ internal static class Schematic
         return Valid(lo,hi) && lo != hi ? (lo+hi)*.5 : part.PositionVehicleAsmb;
     }
 
-    internal static void Draw(ImDrawListPtr d, Vehicle v, ReadOnlySpan<EngineController> engines,
-        float2 at, float2 size, float em, int hovered)
+    // PartTree replaces States when it rebuilds the craft. Keep geometry panel-local so moving the
+    // window or the camera needs no hull traversal. Use grow-only buffers during staging and resize.
+    private void Project(PartTree tree, ReadOnlySpan<EngineController> engines, float2 size, float em, bool aft)
     {
+        _states = tree.States;
+        _partCount = tree.Count;
+        _engineCount = engines.Length;
+        _size = size;
+        _boxCount = 0;
+        if (_boxes.Length < tree.Count) Array.Resize(ref _boxes, tree.Count);
+        if (_markers.Length < engines.Length) Array.Resize(ref _markers, engines.Length);
         // KSA's assembly X is fore/aft. A second projection separates engines at the same station.
         double3 lo = Center(engines[0]), hi = lo;
-        foreach (var part in v.Parts.Parts)
+        foreach (var part in tree.Parts)
         {
             var (a,b) = part.BoundingBoxVehicleAsmb;
             if (!Valid(a,b)) continue;
             lo = new(Math.Min(lo.X,a.X), Math.Min(lo.Y,a.Y), Math.Min(lo.Z,a.Z));
             hi = new(Math.Max(hi.X,b.X), Math.Max(hi.Y,b.Y), Math.Max(hi.Z,b.Z));
         }
-        if (!Valid(lo,hi)) return;
+        if (!Valid(lo,hi)) { _engineCount = 0; return; }
         var span = hi-lo;
         var mid = (lo+hi)*.5;
-        d.AddRectFilled(at, at+size, Tile, .2f*em);
-        bool aft = size.Y >= 10*em;
         float height = size.Y-(aft ? 6*em : 0);
         double scale = Math.Min((height-em)/Math.Max(.01,span.X), (size.X-em)/Math.Max(.01,span.Z));
-        var basePoint = at + new float2(size.X,height)*.5f;
+        var basePoint = new float2(size.X,height)*.5f;
         float2 Side(double3 p) => basePoint + new float2((float)((p.Z-mid.Z)*scale), (float)((mid.X-p.X)*scale));
-        foreach (var part in v.Parts.Parts)
+        foreach (var part in tree.Parts)
         {
             var (a,b) = part.BoundingBoxVehicleAsmb;
             if (!Valid(a,b)) continue;
-            var min = new float2(Side(a).X,Side(b).Y);
-            var max = new float2(Side(b).X,Side(a).Y);
+            var l = Side(a);
+            var h = Side(b);
+            var min = new float2(l.X,h.Y);
+            var max = new float2(h.X,l.Y);
             if (max.X-min.X < 1 || max.Y-min.Y < 1) continue;
-            d.AddRectFilled(min,max,new ImColor8(185,207,223,45),.1f*em);
-            d.AddRect(min,max,Track,.1f*em);
+            _boxes[_boxCount++] = (min,max);
         }
-
-        var hub = at + new float2(size.X*.5f,size.Y-3*em);
-        double radius = .01;
-        foreach (var e in engines)
+        double radiusSquared = .0001;
+        for (int i = 0; i < engines.Length; i++)
         {
-            var p = Center(e)-mid;
-            radius = Math.Max(radius,Math.Sqrt(p.Z*p.Z+p.Y*p.Y));
+            var center = Center(engines[i]);
+            var p = center-mid;
+            radiusSquared = Math.Max(radiusSquared,p.Z*p.Z+p.Y*p.Y);
+            _markers[i] = (Side(center),new float2((float)p.Z,(float)-p.Y));
         }
+        float aftScale = 1.98f*em/(float)Math.Sqrt(radiusSquared);
+        for (int i = 0; i < engines.Length; i++) _markers[i].Aft *= aftScale;
+    }
+
+    internal void Draw(ImDrawListPtr d, Vehicle v, ReadOnlySpan<EngineController> engines,
+        float2 at, float2 size, float em, int hovered)
+    {
+        bool aft = size.Y >= 10*em;
+        var tree = v.Parts;
+        if (_states != tree.States || _partCount != tree.Count || _engineCount != engines.Length || size != _size)
+            Project(tree, engines, size, em, aft);
+        if (_engineCount == 0) return;
+        d.AddRectFilled(at, at+size, Tile, .2f*em);
+        foreach (var box in _boxes.AsSpan(0,_boxCount))
+        {
+            d.AddRectFilled(at+box.Min,at+box.Max,new ImColor8(185,207,223,45),.1f*em);
+            d.AddRect(at+box.Min,at+box.Max,Track,.1f*em);
+        }
+        var hub = at + new float2(size.X*.5f,size.Y-3*em);
         if (aft)
         {
             d.AddCircle(hub,2.56f*em,Track,48);
@@ -69,7 +101,6 @@ internal static class Schematic
             int i = j == engines.Length ? hovered : j;
             if (i < 0 || (i == hovered && j != engines.Length)) continue;
             var e = engines[i];
-            var p = Center(e);
             var color = !EngineControls.Staged(v,e) ? Dim : e.IsActive ? Teal : Gold;
             void Mark(float2 point)
             {
@@ -77,8 +108,8 @@ internal static class Schematic
                 d.AddCircleFilled(point,.24f*em,color);
                 if (i == hovered) d.AddCircle(point,.43f*em,Ink,24,.105f*em);
             }
-            Mark(Side(p));
-            if (aft) Mark(hub + new float2((float)((p.Z-mid.Z)/radius), (float)((mid.Y-p.Y)/radius))*(1.98f*em));
+            Mark(at + _markers[i].Side);
+            if (aft) Mark(hub + _markers[i].Aft);
         }
     }
 

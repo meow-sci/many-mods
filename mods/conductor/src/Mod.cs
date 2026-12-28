@@ -32,8 +32,14 @@ public sealed class Mod(IModMenuService menu)
     {
         try
         {
+            // Like the rover HUD, hook the game's draw site directly. StarMapAfterGui dispatches
+            // through reflection and creates argument arrays before even an idle callback can return.
+            Hooks.Patch(AccessTools.DeclaredMethod(typeof(Program), "OnDrawUiViewports"),
+                postfix: new HarmonyMethod(typeof(Mod), nameof(Draw)));
             Hooks.Patch(AccessTools.Method(typeof(FlightComputer), "CommandEngineThrottles"),
                 postfix: new HarmonyMethod(typeof(EngineControls), nameof(EngineControls.ApplyLimits)));
+            Hooks.Patch(AccessTools.DeclaredMethod(typeof(PartTree), nameof(PartTree.Dispose)),
+                prefix: new HarmonyMethod(typeof(EngineControls), nameof(EngineControls.ForgetTree)));
             Hooks.Patch(AccessTools.Method(typeof(GameSettings), nameof(GameSettings.OnKeyAll)),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(Key)));
             Hooks.Patch(AccessTools.Method(typeof(Program), nameof(Program.OnMouseButton)),
@@ -89,8 +95,18 @@ public sealed class Mod(IModMenuService menu)
         captured = __result = true;
     }
 
-    [StarMapAfterGui]
-    public void Draw(double dt)
+    private static void Draw()
+    {
+        if (!DrawProbe.Sampling)
+        {
+            if (Hud != null || Ring != null) DrawOpen();
+            return;
+        }
+        using var sample = new DrawProbe.Sample();
+        if (Hud != null || Ring != null) DrawOpen();
+    }
+
+    private static void DrawOpen()
     {
         var v = Craft;
         if (v == null || !CanDraw)
@@ -99,7 +115,7 @@ public sealed class Mod(IModMenuService menu)
             if (v == null) Hud = null;
             return;
         }
-        if (Ring?.Owner != v) Ring = null;
+        if (Ring != null && Ring.Owner != v) Ring = null;
         if (Hud != null && !Hud.Draw(v, Ring == null)) Hud = null;
         Ring?.Draw();
     }

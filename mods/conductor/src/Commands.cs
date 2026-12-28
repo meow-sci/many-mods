@@ -23,6 +23,20 @@ internal static class Commands
     [AgentCommand("conductor.close", Summary = "Close the menu and HUD.")]
     internal static string Close() { Mod.Ring = null; Mod.Hud = null; return State(); }
 
+    [AgentCommand("conductor.layout", Summary = "Save or restore normalized HUD placement for tests.",
+        Params = ["x:number", "y:number", "scale:number"])]
+    internal static string Layout(string parameters)
+    {
+        var handles = Mod.Hud?.Handles ?? throw new ArgumentException("Open Engines first");
+        using var args = JsonDocument.Parse(parameters);
+        var root = args.RootElement;
+        var previous = handles.Layout;
+        if (root.TryGetProperty("scale", out var scale))
+            handles.Restore(new HudLayout(Math.Clamp(root.GetProperty("x").GetSingle(), 0, 1),
+                Math.Clamp(root.GetProperty("y").GetSingle(), 0, 1), HudLayout.ClampScale(scale.GetSingle())));
+        return JsonSerializer.Serialize(new { x = previous.X, y = previous.Y, scale = previous.Scale });
+    }
+
     [AgentCommand("conductor.edit", Summary = "Toggle one engine or set its percentage.", Params = ["index:int","percent:int"])]
     internal static string Edit(string parameters)
     {
@@ -48,19 +62,23 @@ internal static class Commands
             foreach (var e in v.Parts.Modules.Get<EngineController>())
             {
                 int i = engines.Count;
-                bool drawn = hud != null && i < hud.Labels.Length;
+                var target = hud?.Target(i) ?? default;
                 engines.Add(new { i, name = e.TemplateId, stage = e.Sequence, staged = EngineControls.Staged(v,e),
                     active = e.IsActive, limit = EngineControls.Percent(e), command = states?.GetState(e).CommandThrottle,
                     throttle = e.Rockets.Length > 0 ? rockets?.GetState(e.Rockets[0]).Throttle : null,
-                    x = drawn ? hud!.Labels[i].X : 0, y = drawn ? hud!.Labels[i].Y : 0,
-                    check = drawn ? hud!.Checks[i].X : 0, left = drawn ? hud!.Sliders[i].X : 0,
-                    half = drawn ? hud!.Sliders[i].X + hud.SliderWidth*.5f : 0 });
+                    x = target.Label, y = target.Y, check = target.Check, left = target.Left,
+                    half = target.Left + (hud?.SliderWidth ?? 0)*.5f });
             }
         }
+        var handles = hud?.Handles;
         return JsonSerializer.Serialize(new { ready = Mod.Ready, wheel = Mod.Ring != null,
+            scale = handles?.Scale, panelX = handles?.Corner.X, panelY = handles?.Corner.Y,
+            panelWidth = handles?.Size.X, panelHeight = handles?.Size.Y,
+            moveX = handles?.MoveGrip.X, moveY = handles?.MoveGrip.Y,
+            resizeX = handles?.ResizeGrip.X, resizeY = handles?.ResizeGrip.Y,
             x = Mod.Ring?.Button.X, y = Mod.Ring?.Button.Y, open = hud != null,
             craft = v?.Id, control = v?.IsControllable, stage = v?.Parts.SequenceList.ActiveSequence,
             hovered = hud?.Hovered, locked = hud?.Locked, arrow = hud?.Arrow, width = hud?.SliderWidth,
-            count = engines.Count, engines });
+            limited = EngineControls.LimitedCount, count = engines.Count, engines });
     }
 }
