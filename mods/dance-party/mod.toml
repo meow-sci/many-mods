@@ -1,0 +1,7 @@
+name = "Dance Party"
+description = "Choose a looping dance for your EVA kitten with Shift+E."
+version = "0.1.0"
+author = "meow sci"
+
+[StarMap]
+EntryAssembly = "MeowSci.DanceParty"

@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-28
+
+* Added [Dance Party](../mods/dance-party/docs/index.md) and its [KSA touchpoints](upgrade-ksa/mods/dance-party.md). The Blender workflow now targets this standalone mod.
+
 ## 2026-12-26
 
 * Added the [EVA Action workflow](../tools/kitten-eva/README.md) and its Blender round-trip check.

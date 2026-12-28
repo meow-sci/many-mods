@@ -5,11 +5,6 @@ description: "Master index of every unscience game integration point (Harmony pa
 tags: [unscience, scope, game-integration, game, integration, surface]
 ---
 
-## EVA Actions
-
-[Blender Actions](character-and-materials.md#blender-actions) bind local transforms by bone and parent
-name and use the existing per-target playback hook and save record.
-
 ## IVA visibility follows explicit switches (5801, 2026-11-11)
 
 `IvaForceRender` now patches only `PartModel..ctor(PartModelModule.Template)`

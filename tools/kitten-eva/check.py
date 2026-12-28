@@ -49,7 +49,7 @@ def check(blender, temp):
     master = HERE / 'Windmill Floss.blend'
     run(master, '-P', HERE / 'export.py', '--', 'dance.eva')
     expected = tracks(temp / 'dance.eva')
-    shipped = HERE.parents[1] / 'mods/unscience/kitten-animations.lib/Windmill Floss.eva'
+    shipped = HERE.parents[1] / 'mods/dance-party/lib/Windmill Floss.eva'
     compare(expected, tracks(shipped))
 
     # Recreate the two-file layout, with actual skin weights and bone channels.

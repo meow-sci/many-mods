@@ -1,9 +1,5 @@
 # Kitten Animations library
 
-`BlenderClip` implements `KSA.IAnimation`. The catalog binds the embedded demo and local EVA1
-files to each target when it first resolves. Invalid files produce log entries and leave the other
-clips available. The [authoring guide](../../../tools/kitten-eva/README.md) describes the format.
-
 `KittenAnimationsSubmod` implements the Unscience panel for selecting a live EVA kitten,
 playing discovered body/MMU clips, triggering facial expressions, overriding processor strength and
 editing global animation-facing locomotion tuning. Each visited kitten has independent settings,

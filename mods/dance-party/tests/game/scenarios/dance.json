@@ -1,0 +1,450 @@
+{
+  "name": "dance",
+  "description": "EVA wheel, loop, Escape, walking and vertical RCS thrust.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "Capsule",
+        "replace": true,
+        "clearSite": true,
+        "save": "dance-capsule"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "Capsule"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      },
+      "save": "craft"
+    },
+    {
+      "expect": {
+        "path": "craft.menu",
+        "equals": false
+      }
+    },
+    {
+      "call": "dance.eva",
+      "save": "eva"
+    },
+    {
+      "expect": {
+        "path": "eva.request",
+        "equals": "Queued"
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "rcs",
+        "enabled": false
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "up"
+      }
+    },
+    {
+      "sleep": 0.15
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "release"
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "dance.state",
+      "save": "target"
+    },
+    {
+      "expect": {
+        "path": "target.mode",
+        "equals": "Grounded"
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "Capsule"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${target.kitten}",
+        "frame": "Surface",
+        "azimuth": 265,
+        "elevation": 5,
+        "distance": 2.1
+      }
+    },
+    {
+      "sleep": 0.6
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      },
+      "save": "opened"
+    },
+    {
+      "expect": {
+        "path": "opened.menu",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "dance.state",
+      "save": "wheel"
+    },
+    {
+      "expect": {
+        "path": "wheel.frames",
+        "min": 1
+      }
+    },
+    {
+      "shot": "wheel",
+      "ui": true
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      },
+      "save": "closed"
+    },
+    {
+      "expect": {
+        "path": "closed.menu",
+        "equals": false
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select"
+      },
+      "save": "playing"
+    },
+    {
+      "expect": {
+        "path": "playing.clip",
+        "equals": "Windmill Floss"
+      }
+    },
+    {
+      "expect": {
+        "path": "playing.hidden",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "playing.menu",
+        "equals": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "sleep": 1.1
+    },
+    {
+      "shot": "floss"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "dance.state",
+      "save": "loop"
+    },
+    {
+      "expect": {
+        "path": "loop.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loop.loops",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "loop.phase",
+        "min": 0,
+        "max": 5
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "stopped"
+    },
+    {
+      "expect": {
+        "path": "stopped.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.hidden",
+        "equals": false
+      }
+    },
+    {
+      "sleep": 0.4
+    },
+    {
+      "shot": "rest"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select"
+      },
+      "save": "startwalk"
+    },
+    {
+      "expect": {
+        "path": "startwalk.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "startwalk.mode",
+        "equals": "Grounded"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "walk"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "dance.state",
+      "save": "walk"
+    },
+    {
+      "expect": {
+        "path": "walk.flags",
+        "equals": "TranslateForward"
+      }
+    },
+    {
+      "expect": {
+        "path": "walk.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "walk.hidden",
+        "equals": false
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "release"
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "argumentOfPeriapsis": 180,
+        "id": "${target.kitten}",
+        "body": "Earth",
+        "periapsisAltitude": 300000
+      },
+      "save": "orbit"
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "rcs",
+        "enabled": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select"
+      },
+      "save": "startup"
+    },
+    {
+      "expect": {
+        "path": "startup.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "startup.rcs",
+        "equals": "Enabled"
+      }
+    },
+    {
+      "expect": {
+        "path": "orbit.altitude",
+        "min": 299000
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "dance.state",
+      "save": "drift"
+    },
+    {
+      "expect": {
+        "path": "drift.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "drift.phase",
+        "min": 0.1
+      }
+    },
+    {
+      "shot": "orbit"
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "up"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "dance.state",
+      "save": "up"
+    },
+    {
+      "expect": {
+        "path": "up.flags",
+        "equals": "TranslateUp"
+      }
+    },
+    {
+      "expect": {
+        "path": "up.mode",
+        "equals": "Mmu"
+      }
+    },
+    {
+      "expect": {
+        "path": "up.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "up.hidden",
+        "equals": false
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "release"
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "Rocket"
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${target.kitten}"
+      }
+    }
+  ]
+}

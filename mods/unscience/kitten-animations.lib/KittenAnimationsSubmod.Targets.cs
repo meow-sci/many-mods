@@ -58,7 +58,7 @@ public sealed partial class KittenAnimationsSubmod
         var processors = KittenAnimProcessors.Read(kitten.Renderable);
         var driver = new KittenAnimationDriver();
         var expressions = new KittenExpressionController();
-        driver.BindTarget(avatar.Core.CharacterModel, processors, kitten.Renderable);
+        driver.BindTarget(avatar.Core.CharacterModel, processors);
         expressions.Attach(avatar);
         var ui = new AnimationUiContext
         {
@@ -67,11 +67,6 @@ public sealed partial class KittenAnimationsSubmod
         };
         target.Context = ui;
         _drivers.Add(avatar.Core.CharacterModel, driver);
-        if (avatar.Attachments.Mmu.MmuMesh is { } mesh)
-        {
-            driver.Mmu = mesh;
-            _drivers.Add(mesh, driver);
-        }
         if (target.Pending != null)
         {
             RestoreTarget(target.Pending, ui, new SaveRestoreContext(
@@ -87,7 +82,6 @@ public sealed partial class KittenAnimationsSubmod
         var ui = target.Context;
         if (ui == null) return;
         _drivers.Remove(ui.Avatar.Core.CharacterModel);
-        if (ui.Driver.Mmu is { } mmu) _drivers.Remove(mmu);
         ui.Expressions.Detach();
         ui.Driver.Reset();
         target.Context = null;

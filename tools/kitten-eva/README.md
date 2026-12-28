@@ -37,10 +37,11 @@ $b = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
 ```
 
 Omit `--action` to use the saved active Action. Put the resulting file in
-`.unscience/animations/` under the active KSA user data folder. Start KSA with this branch's
-Unscience build and select **F11 → Kitten Animations → Animations → Blender** on an EVA kitten.
-The embedded Windmill Floss needs no file installation. Pick a unique filename for edits.
-The catalog loads when a target first binds. Restart the game to pick up file changes.
+`dance-party/animations/` under the active KSA user data folder. Install
+[Dance Party](../../mods/dance-party/README.md), control an EVA kitten, press **Shift+E**
+and click a dance. Reopen the wheel to refresh the catalog after exporting.
+Every Action loops. Match the first and last poses and press **Escape** to stop.
+The bundled Windmill Floss needs no file installation. Pick a unique filename for edits.
 
 ## Build a character project from supplied assets
 
@@ -84,8 +85,8 @@ sockets. Extreme arm poses can intersect the equipment, so check silhouettes in 
 & $b -b artifacts/eva/KittenEva-Studio.blend --python-exit-code 1 -P tools/kitten-eva/verify.py -- artifacts/eva/prepared
 & $b -b artifacts/eva/KittenEva-Studio.blend --python-exit-code 1 -P tools/kitten-eva/clearance.py
 py -3.14 tools/kitten-eva/check.py $b
-dotnet build mods/unscience/Unscience.slnx -c Release -m:1
-dotnet run --project mods/unscience/kitten-animations.tests -c Release --no-build
+dotnet build mods/dance-party/DanceParty.slnx -c Release -m:1
+dotnet run --project mods/dance-party/tests -c Release --no-build
 ```
 
 The Blender verifier checks the saved project against the prepared skin hierarchy, weighted meshes,
@@ -105,8 +106,8 @@ pack in KSA. A local copy of the clip would intersect the pack.
 The robot check uses the Pillow environment above. It compares the demo export to the embedded file,
 separates the robot skin and animation, checks BC1 and BC7 decoding, reimports, saves, reopens
 and compares every joint sample. To update the demo, export the active EVA Action from the kitten project to
-`mods/unscience/kitten-animations.lib/Windmill Floss.eva` before rebuilding.
-The [game scenario](../../mods/unscience/docs/game-tests.md#blender-playback) exercises playback.
+`mods/dance-party/lib/Windmill Floss.eva` before rebuilding.
+The [game scenario](../../mods/dance-party/docs/game-tests.md) exercises playback.
 
 ## EVA1 layout
 
@@ -116,4 +117,4 @@ its UTF-8 byte count in one byte. Each uniformly spaced sample stores ten float3
 parent-local TRS order (translation XYZ, quaternion XYZW, scale XYZ). The exporter evaluates the
 pose including constraints, keeps quaternion signs continuous and omits rest-only tracks.
 The player binds names against the live skeleton and fills omitted tracks from its default pose.
-The custom format requires Unscience. It does not modify Core assets or register global locomotion states.
+The custom format requires Dance Party. It does not modify Core assets or register global locomotion states.

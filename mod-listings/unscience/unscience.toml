@@ -7,7 +7,7 @@ abstract = "A supermod of silly submods that break physics and resize, recolor a
 description = """
 unscience lets you do things to KSA.
 
-It changes physics, replaces colors, moves parts, resizes things, changes effects and shaders, and makes noises. Kitten Animations also plays Blender actions on EVA, including a five-second Windmill Floss. In general, it helps you break stuff for fun and no profit.
+It changes physics, replaces colors, moves parts, resizes things, changes effects and shaders, and makes noises. In general, it helps you break stuff for fun and no profit.
 
 ## Media
 
@@ -36,7 +36,7 @@ repository = "https://github.com/meow-sci/many-mods/tree/main/mods/unscience"
 bugtracker = "https://github.com/meow-sci/many-mods/issues"
 
 [compatibility]
-game_min = "2026.12.16.6121"
+game_min = "2026.12.7.6067"
 
 [loader]
 id = "StarMap"

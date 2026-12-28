@@ -58,13 +58,6 @@ full solution build and package validation pass against 5801. Native acceptance 
 
 [Feature checks and native acceptance](YOU_DIDNT_SEE_ANYTHING.md).
 
-## Blender Action acceptance
-
-Start Windmill Floss at 1× and freeze halfway through. Save and reload, verify the same target
-and pose, then resume and check locomotion returns at five seconds. Repeat with a local clip,
-move the file outside the library before a fresh launch and check the missing-clip warning.
-The `dance` scenario checks the normal playback clock and release. Live save/load remains pending.
-
 ## Kitten animation hold follow-up (5801 port)
 
 Per-kitten drivers/expressions survive control/camera/selection changes. The existing v1 record saves

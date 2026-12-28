@@ -1,0 +1,4 @@
+{
+  "mods": [{ "id": "dance-party", "solution": "DanceParty.slnx" }],
+  "vehicles": ["tests/game/vehicles"]
+}

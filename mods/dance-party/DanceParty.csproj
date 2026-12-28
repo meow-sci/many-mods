@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.DanceParty</AssemblyName>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>dance-party</ModId>
+    <ModDisplayName>Dance Party</ModDisplayName>
+    <Version>0.1.0</Version>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+  </PropertyGroup>
+
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <ProjectReference Include="lib/DanceParty.Lib.csproj" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Collections;Brutal.Numerics;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;Planet.Core;BepuUtilities" />
+  </ItemGroup>
+</Project>

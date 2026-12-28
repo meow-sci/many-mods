@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace KSA
 {
-    public interface IAnimation { float AnimLength => 1f; }
+    public interface IAnimation { }
     public sealed class AnimationAssetRef(string id) : IAnimation { public string Id = id; }
     public sealed class BoneAnimRuntime
     {
@@ -17,7 +17,7 @@ namespace KSA
         public BoneAnimRuntime Clock => RuntimeAnim;
         public bool FreezeAnimation;
         public List<object> AnimProcessors = new();
-        public void PlayAnimation(IAnimation animation, float blend, bool loop = true)
+        public void PlayAnimation(IAnimation animation, float blend)
         {
             RuntimeAnim.CurrentAnimation = animation;
             RuntimeAnim.TimeSinceTransition = 0;
@@ -27,7 +27,6 @@ namespace KSA
             if (!ReferenceEquals(RuntimeAnim.CurrentAnimation, animation)) PlayAnimation(animation, blend);
         }
         public void UpdateAnimation(double dt) { }
-        public void Draw() { }
     }
     public sealed class CatExpressionAnim
     {
@@ -42,12 +41,6 @@ namespace KSA
     public sealed class CatEarAnim { public float ExpressionWeight = 0.8f; }
     public sealed class CharacterAvatar
     {
-        public sealed class Pack
-        {
-            public AnimatedRenderable? MmuMesh;
-        }
-        public sealed class CharacterAttachments { public Pack Mmu = new(); }
-        public CharacterAttachments Attachments = new();
         public sealed class CharacterCore { public AnimatedRenderable CharacterModel = new(); }
         public sealed class ExpressionClips
         {
@@ -74,7 +67,6 @@ namespace KSA
         public CatExpressionAnim _catExpressionAnim = new();
         public CatEyeAnim _catEyeAnim = new();
         public CatEarAnim _catEarAnim = new();
-        public float GroundAnimPlaybackRate = 1f;
         public AnimationAssetRef Clip = new("walk");
     }
     public sealed class ObjectCollection : List<object> { public List<object> UnsafeAsList() => this; }

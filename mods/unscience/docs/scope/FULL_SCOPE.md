@@ -13,7 +13,6 @@ submission/custom-input compatibility. Flags are scene-owned; native rendering/i
 acceptance remains pending. [UI integration](ui-customization.md#you-didnt-see-anything-5801) ·
 [implementation and acceptance](../plans/YOU_DIDNT_SEE_ANYTHING.md).
 
-Kitten Animations also plays [Blender Actions](character-and-materials.md#blender-actions) through the existing pose hook.
 Kitten Animations retains per-kitten holds across camera/control switches and saves all targets by
 exact vehicle ID; legacy records migrate. Ported from `feature/animation-stickyness` to KSA 5801;
 41 ownership/adapter checks, shared save/upgrade suites and the full build pass. Native multi-kitten

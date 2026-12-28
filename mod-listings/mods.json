@@ -37,6 +37,33 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "dance-party",
+      "mod_id": "dance-party",
+      "name": "Dance Party",
+      "abstract": "A radial dance menu for EVA kittens",
+      "description": [
+        "Control a kitten on EVA, press Shift+E and click Windmill Floss. The dance loops until you walk, fire your RCS controls or press Escape.",
+        "",
+        "- Dance on the ground or while drifting in orbit",
+        "- Add your own Blender animations to the wheel with the EVA exporter"
+      ],
+      "tags": [
+        "eva",
+        "animation",
+        "visual"
+      ],
+      "screenshot_count": 2,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/dance-party",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "dance-party-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "floaty-mcfloatface",
       "mod_id": "floaty-mcfloatface",
       "name": "Floaty McFloatface",
@@ -428,7 +455,7 @@
       "description": [
         "unscience lets you do things to KSA.",
         "",
-        "It changes physics, replaces colors, moves parts, resizes things, changes effects and shaders, and makes noises. Kitten Animations also plays Blender actions on EVA, including a five-second Windmill Floss. In general, it helps you break stuff for fun and no profit."
+        "It changes physics, replaces colors, moves parts, resizes things, changes effects and shaders, and makes noises. In general, it helps you break stuff for fun and no profit."
       ],
       "tags": [
         "parts",

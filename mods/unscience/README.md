@@ -110,8 +110,7 @@ and unchanged DOH tracking. See [DOH usage](doh/README.md#usage).
 
 Kitten Animations keeps holds and animation settings independently for each EVA kitten, even after
 switching control or the camera to another vessel. Select a kitten in the panel to edit or clear
-its holds. In **Animations → Blender**, play Windmill Floss once or select a [custom Action](../../tools/kitten-eva/README.md).
-Scene saves restore all configured kittens. See [Kitten Animations](kitten-animations/README.md).
+its holds. Scene saves restore all configured kittens. See [Kitten Animations](kitten-animations/README.md).
 
 # build and releases
 

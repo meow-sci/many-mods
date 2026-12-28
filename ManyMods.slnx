@@ -7,6 +7,13 @@
   <Folder Name="/blasto/tests/">
     <Project Path="mods/blasto/tests/Blasto.Tests.csproj" />
   </Folder>
+  <Folder Name="/dance-party/">
+    <Project Path="mods/dance-party/DanceParty.csproj" />
+    <Project Path="mods/dance-party/lib/DanceParty.Lib.csproj" />
+  </Folder>
+  <Folder Name="/dance-party/tests/">
+    <Project Path="mods/dance-party/tests/DanceParty.Tests.csproj" />
+  </Folder>
   <Folder Name="/floaty-mcfloatface/">
     <Project Path="mods/floaty-mcfloatface/FloatyMcFloatface.csproj" />
   </Folder>

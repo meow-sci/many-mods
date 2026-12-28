@@ -17,16 +17,14 @@ namespace MeowSci.KittenAnimationsLib;
 /// call SetAnimation unconditionally, so anything set from a StarMap callback is discarded.
 ///
 /// The prefix runs for every AnimatedRenderable in the scene; the registry filters by reference to each
-/// registered kitten body or MMU model and returns immediately for anything else.
+/// registered kitten body model and returns immediately for anything else.
 /// </remarks>
 public static class KittenAnimationPatches
 {
     private static MethodInfo? _updateAnimation;
     private static MethodInfo? _prefix;
-    private static MethodInfo? _draw;
-    private static MethodInfo? _drawPrefix;
 
-    /// <summary>Live body and MMU models share a driver per kitten. Owned by the submod.</summary>
+    /// <summary>Live body models and their independent drivers. Owned by the submod.</summary>
     public static IReadOnlyDictionary<AnimatedRenderable, KittenAnimationDriver>? Drivers { get; set; }
 
     public static void Apply(Harmony harmony)
@@ -39,20 +37,7 @@ public static class KittenAnimationPatches
         if (_prefix == null)
             throw new MissingMethodException(typeof(KittenAnimationPatches).FullName, nameof(UpdateAnimationPrefix));
 
-        _draw = AccessTools.Method(typeof(AnimatedRenderable), nameof(AnimatedRenderable.Draw))
-            ?? throw new MissingMethodException(typeof(AnimatedRenderable).FullName, nameof(AnimatedRenderable.Draw));
-        _drawPrefix = AccessTools.Method(typeof(KittenAnimationPatches), nameof(DrawPrefix))
-            ?? throw new MissingMethodException(typeof(KittenAnimationPatches).FullName, nameof(DrawPrefix));
-        harmony.Patch(_draw, prefix: new HarmonyMethod(_drawPrefix));
-        try
-        {
-            harmony.Patch(_updateAnimation, prefix: new HarmonyMethod(_prefix));
-        }
-        catch
-        {
-            harmony.Unpatch(_draw, _drawPrefix);
-            throw;
-        }
+        harmony.Patch(_updateAnimation, prefix: new HarmonyMethod(_prefix));
 
         Console.WriteLine("kitten-animations.lib: patches applied");
     }
@@ -61,11 +46,7 @@ public static class KittenAnimationPatches
     {
         if (_updateAnimation != null && _prefix != null)
             harmony.Unpatch(_updateAnimation, _prefix);
-        if (_draw != null && _drawPrefix != null)
-            harmony.Unpatch(_draw, _drawPrefix);
 
-        _draw = null;
-        _drawPrefix = null;
         _updateAnimation = null;
         _prefix = null;
         Drivers = null;
@@ -78,10 +59,4 @@ public static class KittenAnimationPatches
         if (Drivers != null && Drivers.TryGetValue(__instance, out var driver))
             driver.ApplyBeforePose(__instance, ref dt);
     }
-
-    // The glove crosses the space occupied by the MMU. Skip only its draw
-    // call, so KSA keeps the attachment, RCS and handle animation up to date.
-    internal static bool DrawPrefix(AnimatedRenderable __instance) =>
-        Drivers == null || !Drivers.TryGetValue(__instance, out var driver) ||
-        !ReferenceEquals(__instance, driver.Mmu) || !driver.HidePack;
 }

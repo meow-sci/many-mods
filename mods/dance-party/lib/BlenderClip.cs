@@ -3,19 +3,17 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using Brutal.Numerics;
-using KSA;
 using RenderCore;
 using RenderCore.Animation;
 
-namespace MeowSci.KittenAnimationsLib;
+namespace MeowSci.DancePartyLib;
 
 /// <summary>Baked local transforms. Each catalog binds once to its own live rig.</summary>
-internal sealed class BlenderClip : IOneShot
+internal sealed class BlenderClip
 {
     private readonly TransformTRS[] _rest;
     private readonly Dictionary<int, TransformTRS[]> _tracks = new();
     public float AnimLength { get; }
-    public float LastSample { get; private set; }
 
     public BlenderClip(Stream stream, Skeleton rig)
     {
@@ -67,11 +65,10 @@ internal sealed class BlenderClip : IOneShot
 
     public void Sample(float time, Span<TransformTRS> output)
     {
-        LastSample = Math.Clamp(time, 0, AnimLength);
         _rest.AsSpan().CopyTo(output);
         foreach (var (bone, keys) in _tracks)
         {
-            float cursor = LastSample / AnimLength * (keys.Length - 1);
+            float cursor = time / AnimLength * (keys.Length - 1);
             int index = Math.Min((int)cursor, keys.Length - 2);
             output[bone] = TransformTRS.Lerp(keys[index], keys[index + 1], cursor - index);
         }

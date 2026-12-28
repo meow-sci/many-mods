@@ -7,23 +7,6 @@ tags: [unscience, scope, game-integration, character, and, materials]
 
 # Character / Material / GPU-Customization Mods — Game Integration Scope
 
-## Blender Actions
-
-The Blender group creates an `IAnimation` per character and file. It checks each joint and parent
-against `AnimatedRenderable.Skeleton`, takes untouched transforms from `DefaultLocalPose` and
-interpolates keyed transforms with `TransformTRS.Lerp`. The existing pose prefix restarts a displaced
-clip at its last sample with zero blend and looping disabled. It divides out positive
-`KittenRenderable.GroundAnimPlaybackRate`. Simulation speed, UI speed and native culling still apply.
-The Blender preview uses the helmet mask on the ear joints. For the embedded dance
-the studio excludes the MMU geometry and the `AnimatedRenderable.Draw` prefix skips the
-registered dancer's `CharacterAvatar.Attachments.Mmu.MmuMesh`. The glove crosses the
-lower back through the space normally occupied by the pack. Equipment, handle animation
-and flight inputs remain game-owned. The saved clip source and override flag determine
-this behavior on restore. Releasing the override resumes normal drawing.
-KSA ignores the first joint in each skin when sampling.
-Check the body root, sockets, mesh material indices and separate MMU skin against
-`CharacterAssets.xml`, `CharacterAvatar` and `KittenRenderable` after upgrades.
-
 ## KSA 6067 → 6121 verification (2026-12-24)
 
 - No change. The paint shaders are unchanged on disk (only their includes changed), and the yellow sequence highlight

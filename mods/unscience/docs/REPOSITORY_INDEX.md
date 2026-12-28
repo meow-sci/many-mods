@@ -424,7 +424,7 @@ Light-part pixel grid builder. Builds Blinky-style NxM grids using KSA's built-i
 - **its-so-shiny.lib**: `ItsSoShinySubmod` (ISubmod UI), `ShinyGridManager` (registration, patterns, static display, scroll APIs), `ShinyGridBuilder` (runtime creation/destruction), `ShinyPixelGrid`, `ShinyPixelCell`, `ShinyGridConfig`, `ShinyScrollAnimation`, `ShinyPixelPatterns`.
 
 ### [kitten-animations](../kitten-animations) / [kitten-animations.lib](../kitten-animations.lib)
-Kitten avatar animation controller. Includes the Blender Action player, embedded Windmill Floss demo and per-target local file catalog. Plays every animation the game has loaded for a selected live EVA kitten, triggers facial expressions, and exposes the blend weights and locomotion tuning that decide how hard each animation lands.
+Kitten avatar animation controller. Plays every animation the game has loaded for a selected live EVA kitten, triggers facial expressions, and exposes the blend weights and locomotion tuning that decide how hard each animation lands.
 - Filterable target dropdown: follow the controlled kitten automatically or pin the panel to any live EVA kitten by stable vehicle id without changing game control
 - Independent holds/settings per exact kitten vessel id: camera/control/selection changes preserve body clips, frozen poses, expressions and strength; scene saves restore all targets (legacy single-target records migrate)
 - Full ground/EVA locomotion set: idle, walk, run, jump, jump land, tumble/flail, ladder, moon walk, moon run, swim, swim idle, seated idle + seated idle actions

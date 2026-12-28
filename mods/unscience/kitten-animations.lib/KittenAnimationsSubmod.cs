@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using KSA;
 using MeowSci.KittenAnimationsLib.Ui;
 using MeowSci.KsaAbstractions;
@@ -52,17 +51,6 @@ public sealed partial class KittenAnimationsSubmod : ISubmod, MeowSci.KsaAbstrac
         return _selectedKittenId == null
             ? KittenAvatarAccessor.GetControlledKitten()
             : KittenAvatarAccessor.FindKitten(_selectedKittenId);
-    }
-
-    public (bool Active, float Length, float Sample) InspectDance(bool play)
-    {
-        var ui = _context ?? throw new InvalidOperationException("Select an EVA kitten first.");
-        var entry = ui.Catalog.Groups.SelectMany(g => g.Entries)
-            .SingleOrDefault(e => e.Source == KittenAnimationDriver.DanceSource) ?? throw new InvalidOperationException("Windmill Floss is missing.");
-        if (play) ui.Driver.Play(entry);
-        var clip = (IOneShot)entry.Animation;
-        return (ui.Driver.OverrideActive && ReferenceEquals(ui.Driver.ForcedAnimation, clip),
-            clip.AnimLength, clip.LastSample);
     }
 
     private void SelectTarget(string? kittenId)
