@@ -17,14 +17,14 @@ namespace MeowSci.KittenAnimationsLib;
 /// call SetAnimation unconditionally, so anything set from a StarMap callback is discarded.
 ///
 /// The prefix runs for every AnimatedRenderable in the scene; the registry filters by reference to each
-/// registered kitten body model and returns immediately for anything else.
+/// registered kitten body or MMU model and returns immediately for anything else.
 /// </remarks>
 public static class KittenAnimationPatches
 {
     private static MethodInfo? _updateAnimation;
     private static MethodInfo? _prefix;
 
-    /// <summary>Live body models and their independent drivers. Owned by the submod.</summary>
+    /// <summary>Live body and MMU models share a driver per kitten. Owned by the submod.</summary>
     public static IReadOnlyDictionary<AnimatedRenderable, KittenAnimationDriver>? Drivers { get; set; }
 
     public static void Apply(Harmony harmony)

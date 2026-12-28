@@ -58,7 +58,7 @@ public sealed partial class KittenAnimationsSubmod : ISubmod, MeowSci.KsaAbstrac
     {
         var ui = _context ?? throw new InvalidOperationException("Select an EVA kitten first.");
         var entry = ui.Catalog.Groups.SelectMany(g => g.Entries)
-            .SingleOrDefault(e => e.Source == "embedded/Windmill Floss.eva") ?? throw new InvalidOperationException("Windmill Floss is missing.");
+            .SingleOrDefault(e => e.Source == KittenAnimationDriver.DanceSource) ?? throw new InvalidOperationException("Windmill Floss is missing.");
         if (play) ui.Driver.Play(entry);
         var clip = (IOneShot)entry.Animation;
         return (ui.Driver.OverrideActive && ReferenceEquals(ui.Driver.ForcedAnimation, clip),

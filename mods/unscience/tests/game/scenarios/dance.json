@@ -63,7 +63,7 @@
         "frame": "Surface",
         "azimuth": 260,
         "elevation": 10,
-        "distance": 1.5
+        "distance": 2.2
       }
     },
     {
@@ -89,7 +89,13 @@
       }
     },
     {
-      "sleep": 2
+      "sleep": 0.5
+    },
+    {
+      "shot": "windmill"
+    },
+    {
+      "sleep": 1.1
     },
     {
       "call": "unscience.dance",
@@ -109,6 +115,9 @@
       }
     },
     {
+      "shot": "floss"
+    },
+    {
       "sleep": 5
     },
     {
@@ -126,6 +135,9 @@
         "path": "end.active",
         "equals": false
       }
+    },
+    {
+      "shot": "rest"
     },
     {
       "call": "vehicle.control",

@@ -1,6 +1,15 @@
 using System;
 using System.Collections.Generic;
 
+namespace KSA.Rendering
+{
+    public sealed class AnimationScrubSampler
+    {
+        public float Time;
+        public float AnimLength => 0.75f;
+    }
+}
+
 namespace KSA
 {
     public interface IAnimation { float AnimLength => 1f; }
@@ -41,6 +50,13 @@ namespace KSA
     public sealed class CatEarAnim { public float ExpressionWeight = 0.8f; }
     public sealed class CharacterAvatar
     {
+        public sealed class Pack
+        {
+            public AnimatedRenderable? MmuMesh;
+            public Rendering.AnimationScrubSampler? ArmScrub;
+        }
+        public sealed class CharacterAttachments { public Pack Mmu = new(); }
+        public CharacterAttachments Attachments = new();
         public sealed class CharacterCore { public AnimatedRenderable CharacterModel = new(); }
         public sealed class ExpressionClips
         {

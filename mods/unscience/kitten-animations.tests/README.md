@@ -12,4 +12,6 @@ pose dispatch, per-kitten release, detached multi-target capture, native-style r
 pre-first-frame re-save, repeated load, disposed/missing/ambiguous identities, avatar replacement,
 old-shaped single-target JSON migration, invalid payloads, vanilla/new-scene cleanup, one-shot
 exclusion and unload. A Blender one-shot fixture checks gait speed, sample time retention when
-locomotion takes the clock, and release when playback ends. No native rendering, animation culling or actual KSA load is exercised.
+locomotion takes the clock, and release when playback ends. MMU checks cover the embedded
+dance, unaffected local clips, release and removal of the pack registration.
+No native rendering, animation culling or actual KSA load is exercised.

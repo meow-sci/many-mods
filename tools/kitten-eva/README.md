@@ -4,10 +4,12 @@ Open the generated **KittenEva-Studio.blend** in Blender 5.3 and press Space. Se
 for the full body rig or **MMU** for the jetpack. In the Action Editor, choose an Action from the
 dropdown. Set the timeline range to its keys when previewing another clip. The supplied game art
 stays local. The tracked **Windmill Floss.blend** robot provides a lightweight test rig.
-The Windmill Floss Action animates 15 joints.
+The Windmill Floss Action animates 17 joints.
 Frames 1–150 play at 30 fps, with a matching key at 151 for exactly five seconds between endpoints.
-`motion.py` builds the choreography with opposing arm circles, waist sweeps and a two-link knee
-solve that keeps the ankle targets planted.
+`motion.py` keeps the elbows out and rolls the shoulder blades forward under the helmet.
+The gloves circle below the visor, then sweep in front of the waist as the hips shift the
+other way. The pack occupies the space behind the hips. A two-link knee solve keeps both
+ankle targets planted.
 
 ## Export an Action
 
@@ -67,13 +69,23 @@ sockets. Extreme arm poses can intersect the equipment, so check silhouettes in 
 
 ```powershell
 & $b -b artifacts/eva/KittenEva-Studio.blend --python-exit-code 1 -P tools/kitten-eva/verify.py -- artifacts/eva/prepared
+& $b -b artifacts/eva/KittenEva-Studio.blend --python-exit-code 1 -P tools/kitten-eva/clearance.py
 py -3.14 tools/kitten-eva/check.py $b
 dotnet build mods/unscience/Unscience.slnx -c Release -m:1
 dotnet run --project mods/unscience/kitten-animations.tests -c Release --no-build
 ```
 
 The Blender verifier checks the saved project against the prepared skin hierarchy, weighted meshes,
-per-channel key counts, Action slots and packed textures. The robot check uses the Pillow environment above. It compares the demo export to the embedded file,
+per-channel key counts, Action slots and packed textures.
+
+`clearance.py` checks the active body Action in a full character project. It tests each frame
+and half frame, including both endpoints (301 poses for the dance). It groups skin triangles
+by dominant bone weight and checks the posed gloves and sleeves against the suit, helmet
+and MMU. It excludes shared seams and the upper arm's shoulder joint. This sampled check
+cannot rule out all contacts between samples or during game transitions. The embedded dance
+parks the handles as in the studio. Local clips use the game's current handle position.
+
+The robot check uses the Pillow environment above. It compares the demo export to the embedded file,
 separates the robot skin and animation, checks BC1 and BC7 decoding, reimports, saves, reopens
 and compares every joint sample. To update the demo, export the active EVA Action from the kitten project to
 `mods/unscience/kitten-animations.lib/Windmill Floss.eva` before rebuilding.

@@ -25,9 +25,10 @@ internal static class Checks
         (AnimationUiContext)typeof(KittenAnimationsSubmod).GetField("_context", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(mod)!;
     private static void Select(KittenAnimationsSubmod mod, string? id) => typeof(KittenAnimationsSubmod)
         .GetMethod("SelectTarget", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(mod, new object?[] { id });
-    private static double Pose(KittenEva kitten)
+    private static double Pose(KittenEva kitten) => Pose(kitten.Renderable._characterAvatar.Core.CharacterModel);
+    private static double Pose(AnimatedRenderable model)
     {
-        object[] args = { kitten.Renderable._characterAvatar.Core.CharacterModel, 0.5d };
+        object[] args = { model, 0.5d };
         typeof(KittenAnimationPatches).GetMethod("UpdateAnimationPrefix", BindingFlags.Static | BindingFlags.NonPublic)!.Invoke(null, args);
         return (double)args[1];
     }
@@ -183,6 +184,9 @@ internal static class Checks
         mod.Update(0);
         Check(!Panel(mod).Driver.OverrideActive && !Panel(mod).Expressions.Latch, "vanilla/new scene restores defaults");
         Panel(mod).Expressions.Trigger(Panel(mod).Avatar, KittenExpressionController.ExpressionType.Sad, 0, Panel(mod).Random);
+        var pack = Panel(mod).Avatar.Attachments.Mmu;
+        var mesh = pack.MmuMesh = new AnimatedRenderable();
+        var scrub = pack.ArmScrub = new KSA.Rendering.AnimationScrubSampler();
         snapshot = participant.CaptureState(); participant.ResetState(); participant.PrepareRestore(snapshot, Diagnostics())();
         Check(Panel(mod).Expressions.Current == KittenExpressionController.ExpressionType.None, "unlatched one-shot stays stopped on load");
         var driver = Panel(mod).Driver;
@@ -190,6 +194,11 @@ internal static class Checks
         var model = Panel(mod).Avatar.Core.CharacterModel;
         var entry = new AnimationEntry { Label = "Dance", Animation = shot, Source = "animations/Dance.eva" };
         driver.Play(entry);
+        Pose(mesh);
+        Check(scrub.Time == 0, "local Blender clips leave the MMU alone");
+        driver.Play(new AnimationEntry { Label = "Windmill Floss", Animation = shot, Source = "embedded/Windmill Floss.eva" });
+        Check(Pose(mesh) == .5 && scrub.Time == scrub.AnimLength && mesh.Clock.CurrentAnimation == null,
+            "the embedded dance parks handles without applying the body pose to the pack");
         Panel(mod).Kitten.Renderable.GroundAnimPlaybackRate = 2;
         Check(Pose(Panel(mod).Kitten) == .25, "gait speed does not shorten Blender actions");
         Check(ReferenceEquals(model.Clock.CurrentAnimation, shot), "starts a Blender action");
@@ -203,6 +212,11 @@ internal static class Checks
         Pose(Panel(mod).Kitten);
         Check(!driver.OverrideActive && driver.ForcedAnimation == null && !model.FreezeAnimation
             && model.Clock.CurrentAnimation is AnimationAssetRef, "gives control back at the endpoint");
+        scrub.Time = .25f;
+        Pose(mesh);
+        Check(scrub.Time == .25f, "native handle motion resumes on release");
+        participant.ResetState();
+        Check(!KittenAnimationPatches.Drivers!.ContainsKey(mesh), "reset unregisters the pack");
         mod.Dispose();
         Check(KittenAnimationPatches.Drivers == null && a.Renderable._characterAvatar.Core.CharacterModel.AnimProcessors.Count == 0, "unload releases all references and processors");
         Console.WriteLine($"Kitten animation ownership and real save adapter: {_checks} checks passed.");

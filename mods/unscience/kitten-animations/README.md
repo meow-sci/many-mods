@@ -13,7 +13,9 @@ control or the camera elsewhere. Select that kitten again to clear or disable it
 
 With a live EVA kitten selected, open **Animations → Blender → Windmill Floss**. The dance runs
 once for five simulation seconds at 1×. Freeze and Restart work here. Blender clips start without a
-crossfade. Playback returns to locomotion after the last sample.
+crossfade. The embedded dance retracts the jetpack handles so the gloves can swing past them.
+This affects only their appearance. RCS keeps its current setting. KSA resumes control of
+the handles and body after the last sample.
 
 Put additional `.eva` files in the active KSA user folder under `.unscience/animations/` before
 starting the game. Use unique filenames. The scene save records the source, label and sampled time.
@@ -51,7 +53,8 @@ jetpacking. A clip set from a StarMap callback is therefore overwritten before i
 The mod prefixes `AnimatedRenderable.UpdateAnimation(double dt)`. That is the call the game makes
 immediately after it has finished choosing a clip and immediately before the pose is evaluated, so it
 is the last point in the frame where an override still lands. The prefix runs for every animated
-renderable in the scene and returns immediately unless the instance is the kitten's body model.
+renderable in the scene and filters by the registered body and MMU models. The MMU pass
+only parks the handles while the embedded dance is active.
 
 The same hook re-applies the animation-processor knobs, because the game rewrites several of them per
 frame (`CatEyeAnim.LookPitchOffsetDeg` and the reactive `CatExpressionAnim.ExpressionWeight`).

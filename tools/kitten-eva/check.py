@@ -25,7 +25,7 @@ def tracks(path):
             result[key] = values
         assert not f.read()
         for side in ('_L', '_R'):
-            for joint in ('Hip', 'Knee', 'Shoulder', 'Elbow'):
+            for joint in ('Hip', 'Knee', 'Ankle', 'Scapula', 'Shoulder', 'Elbow', 'Wrist'):
                 assert any(bone == joint + side for bone, parent in result)
         return result
 

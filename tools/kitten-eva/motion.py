@@ -74,21 +74,35 @@ def dance(rig):
             rotate(ankle, shin.inverted())
 
             shoulder, elbow, wrist = (n + side for n in ("Shoulder", "Elbow", "Wrist"))
-            # Windmills tilt outwards to clear the head. In the floss, alternate
-            # which hand passes behind the waist on successive beats.
+            # Keep elbows outside the suit. Protract and lower the shoulder
+            # under the helmet rim so the glove can sweep in front of the pack.
+            scapula = "Scapula" + side
             phase = 8 * pi * t * sign
-            circle = Vector((sign * (.86 - .61 * cos(phase)), -1.18 * sin(phase), -.8 - .71 * cos(phase)))
-            depth = -sign * max(-1, min(1, 2 * cos(beat * .5 + pi/4)))
-            sweep = Vector((1.1 * swing + sign * .19, depth * (.68 - .24 * sign * swing), -.9))
-            # Travel round the outside of the hip when switching depth.
-            if abs(depth) < 1:
-                sweep.x += sign * (1 - abs(depth)) * .55
-            arm = aim(shoulder, elbow, circle.lerp(sweep, mix), upper)
-            fore = circle.lerp(sweep + Vector((.48*swing, depth*.35, .06)), mix)
-            fore.y -= .23 * cos(phase) * (1-mix)
-            fore.z += .46 * (1-mix)
-            aim(elbow, wrist, fore, arm)
-            rotate(wrist, Quaternion(X, .13 * sin(beat - .6)))
+            s, c = sin(phase), cos(phase)
+            across = (1 - sign * swing) * .5
+            lead = .5 + .5 * sign * sin(.5 * beat)
+            extension = .5 + .4 * s
+            extension += (across * (.68 + .32 * lead) - extension) * mix
+            roll = Quaternion(Z, -sign * (.38 + .25 * extension))
+            rotate(scapula, roll)
+            slide = Vector((sign * (3.1 + .9*extension), -3.2 - 3*extension, -2.3)) * unit
+            blade = rig.pose.bones[scapula]
+            blade.location = (rig.matrix_world @ blade.bone.matrix_local).inverted().to_3x3() @ slide
+            blade.keyframe_insert('location', frame=frame, group=scapula)
+
+            # Directions in the chest frame, expressed as out, forward, down.
+            def move(circle, floss):
+                v = Vector(circle).lerp(Vector(floss), mix)
+                return upper @ Vector((sign * v.x, -v.y, -v.z))
+
+            arm_dir = move((1, .5 + .37*s, .81 + .24*c),
+                           (1 - .62*extension, .22 + .78*extension, .59 - .19*across))
+            fore_dir = move((.77 - .69*s, .54 + .72*s, .63 + .63*c),
+                            (1 - 1.95*extension, .26 + 1.1*extension, .31 + .26*across))
+            arm = aim(shoulder, elbow, arm_dir, upper @ roll)
+            fore = aim(elbow, wrist, fore_dir, arm)
+            curl = Quaternion(Z, -sign * (.09 + .12 * extension))
+            rotate(wrist, fore.inverted() @ upper @ curl @ upper.inverted() @ fore)
     action = rig.animation_data.action
     action.name = 'Windmill Floss'
     action.use_fake_user = True

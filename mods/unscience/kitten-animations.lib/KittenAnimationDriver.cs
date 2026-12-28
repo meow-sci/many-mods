@@ -1,5 +1,6 @@
 using System;
 using KSA;
+using KSA.Rendering;
 
 namespace MeowSci.KittenAnimationsLib;
 
@@ -20,6 +21,9 @@ internal interface IOneShot : IAnimation
 /// </summary>
 public sealed class KittenAnimationDriver
 {
+    internal const string DanceSource = "embedded/Windmill Floss.eva";
+    internal (AnimatedRenderable Model, AnimationScrubSampler Scrub)? Mmu { get; set; }
+    private bool _parkHandles;
     private KittenRenderable? _renderable;
     private float? _savedPlaybackPhase;
     private bool _wasOverriding;
@@ -74,6 +78,7 @@ public sealed class KittenAnimationDriver
     {
         _savedPlaybackPhase = null;
         ForcedAnimation = entry.Animation;
+        _parkHandles = entry.Source == DanceSource;
         ForcedLabel = entry.Label;
         OverrideActive = true;
         _restartRequested = true;
@@ -140,6 +145,7 @@ public sealed class KittenAnimationDriver
             TargetModel.FreezeAnimation = false;
 
         TargetModel = null;
+        Mmu = null;
         _renderable = null;
         Processors = null;
         _originalEarWeight = null;
@@ -169,11 +175,19 @@ public sealed class KittenAnimationDriver
     }
 
     /// <summary>
-    /// Applies the mod's overrides to <paramref name="model"/> if it is the kitten body. Called from the
+    /// Applies the mod's overrides to the kitten body or its MMU. Called from the
     /// Harmony prefix on every AnimatedRenderable in the scene, so it stays cheap and never throws.
     /// </summary>
     public void ApplyBeforePose(AnimatedRenderable model, ref double dt)
     {
+        // KSA advances the handle animation after sampling the body. Park the
+        // handles just before the pack is posed, leaving flight inputs alone.
+        if (OverrideActive && _parkHandles && ForcedAnimation != null &&
+            Mmu is { } mmu && ReferenceEquals(model, mmu.Model))
+        {
+            mmu.Scrub.Time = mmu.Scrub.AnimLength;
+            return;
+        }
         var target = TargetModel;
         if (target == null || !ReferenceEquals(model, target)) return;
 
