@@ -4,12 +4,23 @@ Open the generated **KittenEva-Studio.blend** in Blender 5.3 and press Space. Se
 for the full body rig or **MMU** for the jetpack. In the Action Editor, choose an Action from the
 dropdown. Set the timeline range to its keys when previewing another clip. The supplied game art
 stays local. The tracked **Windmill Floss.blend** robot provides a lightweight test rig.
-The Windmill Floss Action animates 17 joints.
+The Windmill Floss Action animates 31 joints, including the fingers.
 Frames 1–150 play at 30 fps, with a matching key at 151 for exactly five seconds between endpoints.
-`motion.py` opens and closes with opposing arm circles below the visor. On each of the six
-floss accents the torso turns, one glove sweeps across the belly and the other goes behind
-the hip around the outside of the jetpack. The hands swap roles on the next accent.
-The elbows stay low and a two-link knee solve keeps both ankle targets planted.
+`motion.py` repeats a 50-frame phrase three times. The arms swing to one side, pull
+through with the leading glove behind the hip, then return to the same side before
+switching. The hips move opposite the swing and a two-link knee solve plants the feet.
+The windmill carries both gloves up together during the switch. The helmet is taller
+than the kitten's reach, so this arc peaks just under the visor.
+
+| Action markers | First half | Mirrored half |
+| --- | --- | --- |
+| Out | 1 | 26 |
+| Thread behind hip | 9 | 34 |
+| Return | 17 | 42 |
+| Windmill | 22 | 47 |
+
+The timing follows the [Jumpstart three-count exercise](https://primaryschooldance.co.uk/2018/05/02/learn-the-floss/)
+and [STEEZY hip and arm breakdown](https://www.steezy.co/posts/how-to-do-the-floss-dance-move).
 
 ## Export an Action
 
@@ -76,9 +87,8 @@ dotnet run --project mods/unscience/kitten-animations.tests -c Release --no-buil
 ```
 
 The Blender verifier checks the saved project against the prepared skin hierarchy, weighted meshes,
-per-channel key counts, Action slots and packed textures. It also checks alternating wrist
-depth at ten poses relative to the hips and a cross-body reach on each floss accent.
-Inspect frames 45 and 57 from the side to see the change of direction.
+per-channel key counts, Action slots and packed textures. For each half phrase it also
+checks the initial reach, opposite hip sway, rear pass, same-side return and paired lift.
 
 `clearance.py` checks the active body Action in a full character project. It tests each frame
 and half frame, including both endpoints (301 poses for the dance). It groups skin triangles

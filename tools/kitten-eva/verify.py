@@ -53,18 +53,28 @@ def check_dance():
     action = bpy.data.actions['Windmill Floss']
     assert action.frame_range[:] == (1, 151)
     rig.animation_data.action = action
-    # The feet stay planted facing -Y. Measure the wrists from the moving hips
-    # in that frame, independent of the twist of the chest or the camera.
-    for i, frame in enumerate((10, 29, 45, 57, 70, 82, 95, 107, 123, 142)):
+    # The fixed feet face -Y. Check the whole phrase, including the same-side
+    # return and the paired high arc that distinguish it from alternating punches.
+    def sample(frame, sign):
         bpy.context.scene.frame_set(frame)
         pose = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones
         hips = rig.matrix_world @ pose['Root_M'].head
-        left, right = (rig.matrix_world @ pose['Wrist_' + side].head - hips for side in 'LR')
-        front, back = (left, right) if i % 2 == 0 else (right, left)
-        assert front.y < -.15 and back.y > .12, (frame, front, back)
-        if 42 <= frame <= 110:
-            assert front.x * back.x > 0, f'Front wrist missed the midline at {frame}'
-    print('PASS: alternating front/back wrists and six cross-body floss accents')
+        sides = 'LR' if sign == 1 else 'RL'
+        lead, other = (rig.matrix_world @ pose['Wrist_' + side].head - hips for side in sides)
+        return hips.x * sign, lead, other
+
+    for i, start in enumerate(range(1, 151, 25)):
+        sign = 1 if i % 2 == 0 else -1
+        for frame in (start, start + 16):
+            hip, lead, other = sample(frame, sign)
+            assert hip < -.035 and min(sign * lead.x, sign * other.x) > .02, ('out', frame)
+            assert lead.z < .09 and other.z < .13, ('elbows down', frame)
+        hip, lead, other = sample(start + 8, sign)
+        assert hip > .035 and lead.y > .14 and other.y < -.15, ('thread', start)
+        assert sign * other.x < -.15, ('pull across', start)
+        _, lead, other = sample(start + 21, sign)
+        assert min(lead.z, other.z) > .16 and max(lead.y, other.y) < -.18, ('arc', start)
+    print('PASS: six out/thread/return sequences with opposing hips and paired arcs')
 
 
 folder = Path(sys.argv[sys.argv.index('--') + 1])

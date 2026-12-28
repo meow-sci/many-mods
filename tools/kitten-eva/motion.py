@@ -6,6 +6,20 @@ from mathutils import Vector, Quaternion
 X, Y, Z = (Vector(v) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
 
 
+# Each pose gives the scapula slide in cm, its roll, the upper and lower
+# arm directions (out, forward, down) and the angle of the glove.
+OUT = (5.6, 6.7, 2.6, .41,  1, .63, .87,   1, 1.3, .53, .17)
+CROSS = (3, 6.9, 2.5, .63,  .04, 1.33, 1.04,  -1.15, 1.45, .64, .2)
+REAR = (10.15, 3.55, 3.7, .06,  1, -.16, .94,  1, -2, 1.09, .32)
+PULL = (8, 5.7, 2.7, .22,  1, .1, .76,  1.36, -.41, .37, .08)
+LOW = (5.45, 6, 2.6, .4,  .93, .74, 1.3,  .78, .68, 1.34, .09)
+HIGH = (3, 8.7, 2.7, .62,  .13, 1.4, .75,  -.38, 1.3, -.52, .1)
+
+
+def blend(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b, strict=True))
+
+
 def dance(rig):
     scene = bpy.context.scene
     scene.render.fps, scene.render.fps_base = 30, 1
@@ -38,27 +52,29 @@ def dance(rig):
         rotate(name, parent.inverted() @ turn @ parent)
         return turn @ parent
 
-    for frame in range(1, 152, 2):
-        t = (frame - 1) / 150
-        beat = 12 * pi * t
-        # The windmill and floss pass through neutral together at 1/4 and 3/4.
-        mix = min(1, max(0, (min(t, 1-t) - .205) / .065))
-        mix = mix * mix * (3 - 2 * mix)
-        swing = sin(beat)
-        shift = unit * Vector((-2.55 * swing, 0, -2.05 - .48 * cos(2 * beat)))
-        hips = Quaternion(Z, -.13 * swing)
+    for frame in range(1, 152):
+        # Three six-count phrases. Each side gets out, thread, return, then
+        # both gloves circle together to set up the mirrored half.
+        tick = (frame - 1) % 50
+        side_sign = 1 if tick < 25 else -1
+        offset = tick % 25
+        pull = .5 - .5 * cos(pi * offset / 8) if offset < 16 else 0
+        # The last nine frames carry both arms up and over, under the visor.
+        u = max(0, (offset - 16) / 9)
+        transfer = .5 - .5 * cos(pi * u)
+        lift = sin(pi * u) ** 2
+        sway = side_sign * (1 - 2 * (pull + transfer))
+        twist = side_sign * (.64 + .04*pull - 1.28*transfer)
+        shift = unit * Vector((-5.1*sway, 0, -3.6 + .75*sway*sway + .65*lift))
+        hips = Quaternion(Z, -.11 * sway)
         rotate("Root_M", hips)
         root = rig.pose.bones["Root_M"]
         root.location = (rig.matrix_world @ root.bone.matrix_local).inverted().to_3x3() @ shift
         root.keyframe_insert('location', frame=frame, group=root.name)
-        # Turn the rear shoulder away as the opposite glove crosses the belly.
-        phase = 8 * pi * t
-        windmill = -sin(phase) * (1 - mix)
-        circle = cos(phase) * (1 - mix)
-        floss = swing * mix
-        upper = Quaternion(Y, .13 * swing) @ Quaternion(Z, .44 * windmill + .56 * floss)
+        upper = Quaternion(Y, .235*sway - .11*side_sign*pull) @ Quaternion(X, -.17*lift) @ Quaternion(Z, twist)
         rotate("Spine1_M", hips.inverted() @ upper)
-        rotate("Neck_M", upper.inverted() @ Quaternion(X, .075 * cos(beat * 2)))
+        head = Quaternion(Z, twist * .2) @ Quaternion(Y, .16*sway) @ Quaternion(X, -.25*lift)
+        rotate("Neck_M", upper.inverted() @ head)
 
         for sign, side in [(1, "_L"), (-1, "_R")]:
             # Analytic knee bend. Keep ankle targets planted as the pelvis bounces.
@@ -70,7 +86,7 @@ def dance(rig):
             if not abs(a-b) < d < a+b:
                 raise ValueError(f"Unreachable foot at {frame}: {side}")
             axis = reach.normalized()
-            pole = Vector((sign * (.38 + .32 * cos(beat)), -1, 0))
+            pole = Vector((sign * (.47 - .32 * sign * sway), -1, 0))
             pole = (pole - axis * pole.dot(axis)).normalized()
             along = (a*a - b*b + d*d) / (2*d)
             thigh = axis * along + pole * sqrt(max(0, a*a - along*along))
@@ -78,37 +94,39 @@ def dance(rig):
             shin = aim(knee, ankle, reach - thigh, leg)
             rotate(ankle, shin.inverted())
 
-            shoulder, elbow, wrist = (n + side for n in ("Shoulder", "Elbow", "Wrist"))
-            # Mirror the two arms in the chest frame. On each hip accent one
-            # reaches across the front as the other circles behind the hip.
+            if sign == side_sign:
+                pose = blend(OUT, REAR, pull)
+                pose = blend(pose, CROSS, transfer)
+            else:
+                pose = blend(CROSS, PULL, pull)
+                pose = blend(pose, OUT, transfer)
+            pose = blend(pose, LOW, 2.25 * pull * (1 - pull))
+            pose = blend(pose, HIGH, lift)
+            x, y, z, roll, ax, ay, az, fx, fy, fz, curl = pose
             scapula = "Scapula" + side
-            depth = sign * (windmill + floss)
-            front = max(0, -depth)
-            back = max(0, depth)
-            lateral = 1 - depth * depth
-            roll = Quaternion(Z, -sign * (.41 + .22 * front - .36 * back))
-            rotate(scapula, roll)
-            # Widen the arc on the way past the folded MMU handles.
-            slide = Vector((sign * (6 - 2.95*front + 3.8*back + 2.1*back*lateral),
-                            -6.7 - 1.1*front + 3.3*back + 3*front*lateral, -2.5)) * unit
             blade = rig.pose.bones[scapula]
+            slide = Vector((sign*x, -y, -z)) * unit
             blade.location = (rig.matrix_world @ blade.bone.matrix_local).inverted().to_3x3() @ slide
             blade.keyframe_insert('location', frame=frame, group=scapula)
+            turn = Quaternion(Z, -sign * roll)
+            rotate(scapula, turn)
+            arm = aim("Shoulder" + side, "Elbow" + side, upper @ Vector((sign*ax, -ay, -az)), upper @ turn)
+            fore = aim("Elbow" + side, "Wrist" + side, upper @ Vector((sign*fx, -fy, -fz)), arm)
+            bend = Quaternion(Z, -sign * curl)
+            rotate("Wrist" + side, fore.inverted() @ upper @ bend @ upper.inverted() @ fore)
 
-            def move(out, forward, down):
-                return upper @ Vector((sign * out, -forward, -down))
-
-            arm_dir = move(1 - .83*front - .4*front*lateral, .46 + .87*front - .63*back,
-                           1.02 + .12*front - .12*back + .14*circle)
-            fore_dir = move(1 - 2.15*front - .18*back,
-                            .32 + 1.13*front - 2.32*back,
-                            .64 + .24*lateral + .62*circle)
-            arm = aim(shoulder, elbow, arm_dir, upper @ roll)
-            fore = aim(elbow, wrist, fore_dir, arm)
-            curl = Quaternion(Z, -sign * (.1 + .1*front + .03*back))
-            rotate(wrist, fore.inverted() @ upper @ curl @ upper.inverted() @ fore)
+            # The loose fist tightens on the pull and relaxes through the arc.
+            squeeze = .92 + .08 * pull - .12 * lift
+            for digit in ("Index", "Middle", "Pinky"):
+                for joint, angle in ((1, .84), (2, 1.08)):
+                    rotate(f"{digit}Finger{joint}{side}", Quaternion(Y, sign * angle * squeeze))
+            rotate("ThumbFinger2" + side, Quaternion(X, -.52 * squeeze))
     action = rig.animation_data.action
     action.name = 'Windmill Floss'
     action.use_fake_user = True
+    for start in (1, 51, 101):
+        for offset, name in ((0, "Out"), (8, "Thread"), (16, "Return"), (21, "Windmill")):
+            for side, delay in (("L", 0), ("R", 25)):
+                action.pose_markers.new(f"{name} {side}").frame = start + delay + offset
     scene.frame_set(1)
     return action

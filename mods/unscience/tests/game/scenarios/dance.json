@@ -89,13 +89,13 @@
       }
     },
     {
-      "sleep": 0.5
+      "sleep": 0.67
     },
     {
       "shot": "windmill"
     },
     {
-      "sleep": 1.1
+      "sleep": 1.04
     },
     {
       "call": "unscience.dance",
