@@ -172,7 +172,7 @@ internal sealed class EngineHud
     {
         bool auto = EngineControls.Automatic(v);
         bool enabled = EngineControls.CanSetMaster(v);
-        float minimum = v.GetMinThrottle(), maximum = EngineControls.Maximum(v);
+        float minimum = v.GetMinThrottle();
         var size = new float2(3.65f*em,height);
         float x = at.X + size.X*.5f;
         float top = MathF.Round(at.Y+1.91f*em), bottom = MathF.Round(at.Y+height-1.91f*em);
@@ -194,7 +194,7 @@ internal sealed class EngineHud
                         EngineControls.SetMaster(v,MathF.Round(100*(bottom-ImGui.GetMousePos().Y)/(bottom-top))/100);
                     else if (ImGui.GetIO().MouseWheel != 0)
                         EngineControls.SetMaster(v,v.GetManualThrottle()+.01f*MathF.Sign(ImGui.GetIO().MouseWheel));
-                    else ImGui.SetTooltip($"Vehicle throttle {Percent(minimum)}–{Percent(maximum)}%%. Scroll for 1%% steps.");
+                    else ImGui.SetTooltip($"Vehicle throttle {Percent(minimum)}–100%%. Scroll for 1%% steps.");
                 }
             }
             else if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(at,at+size))
@@ -211,10 +211,10 @@ internal sealed class EngineHud
         Text(d,new float2(x,at.Y+height-.88f*em),1.14f*em,color,$"{Percent(value)}%",3.3f*em);
         if (bottom <= top) return;
         float y = bottom-value*(bottom-top);
-        float high = bottom-maximum*(bottom-top), low = bottom-minimum*(bottom-top);
+        float low = bottom-minimum*(bottom-top);
         float w = .15f*em;
         d.AddRectFilled(new float2(x-w,top),new float2(x+w,bottom),Tile,2);
-        d.AddRectFilled(new float2(x-w,high),new float2(x+w,low),Track,2);
+        d.AddRectFilled(new float2(x-w,top),new float2(x+w,low),Track,2);
         if (y < low) d.AddRectFilled(new float2(x-w,y),new float2(x+w,low),color,2);
         for (int i=0; i<=10; ++i)
         {

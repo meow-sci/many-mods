@@ -22,6 +22,8 @@ Use the [repository harness](../../../docs/test-harness.md) with `--mod conducto
 
 Verified on Windows with KSA 2026.12.16.6121 and StarMap 0.5.4.
 
+For 0.2.1, layout, hud and burn passed at 960×540. The master matched KSA’s manual throttle at the stock Rocket minimum of 10%, at 80% and at 100%. Both 24-frame draw samples recorded zero managed bytes. The release DLLs no longer reference the two G-load fields.
+
 For 0.2.0, layout, hud and burn passed at 960×540. The 50% cap yielded 50%, 40% and 50% actual throttle at 80%, 40% and 100% master. At 1920×1080, warmed 60-frame samples recorded zero managed bytes each with the panel closed, hovering a capped slider, hovering the master and dragging the master. Closed draw time including the probe averaged 0.21 µs. The harness did not exercise an automatic maneuver or a G-load intervention.
 
 For 0.1.1 on 2026-12-28, all three scenarios passed. Warmed 60-frame samples on the eight-engine Rocket at 960×540 averaged 0.32 µs closed, 19.8 µs on the wheel, 53.0 µs on the panel, 61.4 µs on hover and 58.1 µs while holding the slider. Each sample recorded zero managed bytes. A 48-frame resize sample and a 40-frame moving-slider sample at 1920×1080 also recorded zero managed bytes before release. Initial profiling during development recorded one-off allocations. The closed measurement includes the timing probe and is not a claim of zero hook cost.

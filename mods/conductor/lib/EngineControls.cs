@@ -24,12 +24,9 @@ public static class EngineControls
 
     public static bool Automatic(Vehicle v) => v.FlightComputer.BurnMode == FlightComputerBurnMode.Auto;
 
-    public static float Maximum(Vehicle v) => !Automatic(v) && v.FlightComputer.IsThrottleGLoadLimited
-        ? Math.Clamp(v.FlightComputer.ManualGLoadThrottleCap, 0, 1) : 1;
-
     public static float Master(Vehicle v) => Automatic(v)
         ? Math.Clamp(v.FlightComputer.PlannedBurnThrottle, 0, 1)
-        : Math.Min(v.GetManualThrottle(), Maximum(v));
+        : v.GetManualThrottle();
 
     public static bool CanSetMaster(Vehicle v) => v.IsControllable && !Automatic(v) &&
         !Vehicle.ControlsLockout.Create(Universe.GetSimulationSpeed(), v.FlightComputer.AttitudeMode,
@@ -38,7 +35,7 @@ public static class EngineControls
     public static void SetMaster(Vehicle v, float request)
     {
         if (!CanSetMaster(v) || !float.IsFinite(request)) return;
-        Inputs(v).EngineThrottle = Math.Min(Math.Clamp(request, v.GetMinThrottle(), 1), Maximum(v));
+        Inputs(v).EngineThrottle = Math.Clamp(request, v.GetMinThrottle(), 1);
     }
 
     private static bool Editable(Vehicle craft, EngineController engine) =>

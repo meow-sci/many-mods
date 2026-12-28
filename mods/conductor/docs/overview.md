@@ -15,7 +15,7 @@ The library reads the engine’s positive sequence against the vehicle’s activ
 
 # Vehicle throttle
 
-The vertical line control uses the same draw-list approach as the Rovers limit sliders. The master reads Vehicle.GetManualThrottle and writes only ManualControlInputs.EngineThrottle via a typed field accessor during user input. Clamp to GetMinThrottle through 1, then apply the flight computer’s G-load cap. Check full authority, native time warp lockout and manual burn mode. During automatic burns show PlannedBurnThrottle read-only. Neither path changes ignition.
+The vertical line control uses the same draw-list approach as the Rovers limit sliders. The master reads Vehicle.GetManualThrottle and writes only ManualControlInputs.EngineThrottle via a typed field accessor during user input. Clamp the request to the range from GetMinThrottle to 100%. KSA alone handles G-load restrictions. Check full authority, native time warp lockout and manual burn mode. During automatic burns show PlannedBurnThrottle read-only. Neither path changes ignition.
 
 Keep a fixed 0–100% scale on each row. Shading marks the portion above the master. The gold handle shows the lower of master and saved cap, and the tooltip shows the saved setting. A new positive cap respects the engine minimum up to the current master. Zero commands a cut. Reset and right-click return to linked mode. Reset all runs through the same stage and authority checks. No master change writes to the per-engine settings.
 
