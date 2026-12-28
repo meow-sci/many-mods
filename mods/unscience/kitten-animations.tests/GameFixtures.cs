@@ -1,15 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-namespace KSA.Rendering
-{
-    public sealed class AnimationScrubSampler
-    {
-        public float Time;
-        public float AnimLength => 0.75f;
-    }
-}
-
 namespace KSA
 {
     public interface IAnimation { float AnimLength => 1f; }
@@ -36,6 +27,7 @@ namespace KSA
             if (!ReferenceEquals(RuntimeAnim.CurrentAnimation, animation)) PlayAnimation(animation, blend);
         }
         public void UpdateAnimation(double dt) { }
+        public void Draw() { }
     }
     public sealed class CatExpressionAnim
     {
@@ -53,7 +45,6 @@ namespace KSA
         public sealed class Pack
         {
             public AnimatedRenderable? MmuMesh;
-            public Rendering.AnimationScrubSampler? ArmScrub;
         }
         public sealed class CharacterAttachments { public Pack Mmu = new(); }
         public CharacterAttachments Attachments = new();

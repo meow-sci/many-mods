@@ -67,10 +67,9 @@ public sealed partial class KittenAnimationsSubmod
         };
         target.Context = ui;
         _drivers.Add(avatar.Core.CharacterModel, driver);
-        var pack = avatar.Attachments.Mmu;
-        if (pack.MmuMesh is { } mesh && pack.ArmScrub is { } scrub)
+        if (avatar.Attachments.Mmu.MmuMesh is { } mesh)
         {
-            driver.Mmu = (mesh, scrub);
+            driver.Mmu = mesh;
             _drivers.Add(mesh, driver);
         }
         if (target.Pending != null)
@@ -88,7 +87,7 @@ public sealed partial class KittenAnimationsSubmod
         var ui = target.Context;
         if (ui == null) return;
         _drivers.Remove(ui.Avatar.Core.CharacterModel);
-        if (ui.Driver.Mmu is { } mmu) _drivers.Remove(mmu.Model);
+        if (ui.Driver.Mmu is { } mmu) _drivers.Remove(mmu);
         ui.Expressions.Detach();
         ui.Driver.Reset();
         target.Context = null;

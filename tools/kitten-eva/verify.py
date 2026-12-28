@@ -69,12 +69,16 @@ def check_dance():
             hip, lead, other = sample(frame, sign)
             assert hip < -.035 and min(sign * lead.x, sign * other.x) > .02, ('out', frame)
             assert lead.z < .09 and other.z < .13, ('elbows down', frame)
-        hip, lead, other = sample(start + 8, sign)
-        assert hip > .035 and lead.y > .14 and other.y < -.15, ('thread', start)
-        assert sign * other.x < -.15, ('pull across', start)
+        # A wrist can be behind the hip plane while still sticking out to the
+        # side. Require it to pass the midline and stay there through the beat.
+        for frame in range(start + 7, start + 10):
+            hip, lead, other = sample(frame, sign)
+            assert hip > .035 and lead.y > .16 and other.y < -.15, ('thread', frame)
+            assert sign * lead.x < -.04 and sign * other.x < -.15, ('pull across', frame)
         _, lead, other = sample(start + 21, sign)
         assert min(lead.z, other.z) > .16 and max(lead.y, other.y) < -.18, ('arc', start)
-    print('PASS: six out/thread/return sequences with opposing hips and paired arcs')
+    assert bpy.context.view_layer.layer_collection.children["MMU geometry"].exclude
+    print('PASS: six cross-back pulls with opposing hips, returns and paired arcs')
 
 
 folder = Path(sys.argv[sys.argv.index('--') + 1])

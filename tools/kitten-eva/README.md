@@ -7,7 +7,7 @@ stays local. The tracked **Windmill Floss.blend** robot provides a lightweight t
 The Windmill Floss Action animates 31 joints, including the fingers.
 Frames 1–150 play at 30 fps, with a matching key at 151 for exactly five seconds between endpoints.
 `motion.py` repeats a 50-frame phrase three times. The arms swing to one side, pull
-through with the leading glove behind the hip, then return to the same side before
+through with the leading fist crossing the spine behind the waist, then return to the same side before
 switching. The hips move opposite the swing and a two-link knee solve plants the feet.
 The windmill carries both gloves up together during the switch. The helmet is taller
 than the kitten's reach, so this arc peaks just under the visor.
@@ -66,8 +66,10 @@ and locomotion blending are runtime effects.
 
 Build 6121 has 242 body joints, 36 XML-listed body Actions and two more takes in the
 older `KSA_Cat.Anim.Run.glb`. The MMU has three joints and one retract Action. Including
-the dance this gives 40 Actions. The studio opens with the handles parked at the RCS-off
-end of the retract Action. Both legacy runs and the MMU clip retain their original top-level
+the dance this gives 40 Actions. The studio opens with **MMU geometry** unchecked in
+the Outliner to match the embedded dance. Check it to preview other Actions with the
+pack and its labels, initially at the RCS-off end of the retract Action.
+Both legacy runs and the MMU clip retain their original top-level
 joint keys with those curves muted to match KSA's root handling.
 
 The helmet ear mask uses four preview constraints. Mute them when editing ear motion.
@@ -88,14 +90,17 @@ dotnet run --project mods/unscience/kitten-animations.tests -c Release --no-buil
 
 The Blender verifier checks the saved project against the prepared skin hierarchy, weighted meshes,
 per-channel key counts, Action slots and packed textures. For each half phrase it also
-checks the initial reach, opposite hip sway, rear pass, same-side return and paired lift.
+checks the initial reach, opposite hip sway, same-side return and paired lift. At the pull
+the rear wrist must cross the centerline by at least 4 cm for three consecutive frames.
+Inspect frames 9 and 34 from the back to see both passes.
 
 `clearance.py` checks the active body Action in a full character project. It tests each frame
 and half frame, including both endpoints (301 poses for the dance). It groups skin triangles
-by dominant bone weight and checks the posed gloves and sleeves against the suit, helmet
-and MMU. It excludes shared seams and the upper arm's shoulder joint. This sampled check
-cannot rule out all contacts between samples or during game transitions. The embedded dance
-parks the handles as in the studio. Local clips use the game's current handle position.
+by dominant bone weight and checks the posed gloves and sleeves against the suit and helmet.
+It includes the pack for custom Actions or when **MMU geometry** is checked. It excludes
+shared seams and the upper arm's shoulder joint. This sampled check cannot rule out all
+contacts between samples or during game transitions. Only the embedded demo hides the
+pack in KSA. A local copy of the clip would intersect the pack.
 
 The robot check uses the Pillow environment above. It compares the demo export to the embedded file,
 separates the robot skin and animation, checks BC1 and BC7 decoding, reimports, saves, reopens

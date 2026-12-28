@@ -66,6 +66,16 @@ def attach(body, objects, entry):
     mmu = next((o for o in objects if o.type == 'ARMATURE' and 'MMU_Root' in o.data.bones), None)
     if mmu:
         mmu.name = 'MMU'
+        # The embedded dance leaves the pack off. Keep its rig available and
+        # group all pack geometry, including the label meshes, for one-click preview.
+        pack = bpy.data.collections.new('MMU geometry')
+        bpy.context.scene.collection.children.link(pack)
+        for obj in objects:
+            if obj.type == 'MESH':
+                for collection in list(obj.users_collection):
+                    collection.objects.unlink(obj)
+                pack.objects.link(obj)
+        bpy.context.view_layer.layer_collection.children[pack.name].exclude = True
         # Park at the end of the retract clip, as when RCS is off in KSA.
         retract = bpy.data.actions.get('ANI_VEH_KSA_MMU_ArmRetract')
         if retract:

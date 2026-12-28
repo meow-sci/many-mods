@@ -13,9 +13,9 @@ control or the camera elsewhere. Select that kitten again to clear or disable it
 
 With a live EVA kitten selected, open **Animations → Blender → Windmill Floss**. The dance runs
 once for five simulation seconds at 1×. Freeze and Restart work here. Blender clips start without a
-crossfade. The embedded dance retracts the jetpack handles so the gloves can swing past them.
-This affects only their appearance. RCS keeps its current setting. KSA resumes control of
-the handles and body after the last sample.
+crossfade. The embedded dance temporarily hides the jetpack so each glove can sweep
+across the lower back. The pack stays equipped, with RCS and handle animation running.
+It reappears on release. Local clips keep the pack visible.
 
 Put additional `.eva` files in the active KSA user folder under `.unscience/animations/` before
 starting the game. Use unique filenames. The scene save records the source, label and sampled time.
@@ -53,8 +53,8 @@ jetpacking. A clip set from a StarMap callback is therefore overwritten before i
 The mod prefixes `AnimatedRenderable.UpdateAnimation(double dt)`. That is the call the game makes
 immediately after it has finished choosing a clip and immediately before the pose is evaluated, so it
 is the last point in the frame where an override still lands. The prefix runs for every animated
-renderable in the scene and filters by the registered body and MMU models. The MMU pass
-only parks the handles while the embedded dance is active.
+renderable in the scene and applies pose overrides only to registered bodies. A separate
+`AnimatedRenderable.Draw` prefix skips the dancing kitten's MMU during the embedded dance.
 
 The same hook re-applies the animation-processor knobs, because the game rewrites several of them per
 frame (`CatEyeAnim.LookPitchOffsetDeg` and the reactive `CatExpressionAnim.ExpressionWeight`).
@@ -136,8 +136,8 @@ Never throws out of the prefix — any exception logs and resets the driver.
 
 #### `KittenAnimationPatches`
 
-`Apply(Harmony)` / `Remove(Harmony)` around a prefix on
-`AnimatedRenderable.UpdateAnimation(double)`. Applied from `kitten-animations/Patcher.cs` when
+`Apply(Harmony)` / `Remove(Harmony)` manage prefixes on
+`AnimatedRenderable.UpdateAnimation(double)` and `Draw`. Applied from `kitten-animations/Patcher.cs` when
 standalone and from `unscience/Patcher.cs` when embedded.
 
 #### `KittenAnimationsSubmod`

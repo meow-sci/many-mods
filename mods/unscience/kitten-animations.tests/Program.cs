@@ -186,7 +186,6 @@ internal static class Checks
         Panel(mod).Expressions.Trigger(Panel(mod).Avatar, KittenExpressionController.ExpressionType.Sad, 0, Panel(mod).Random);
         var pack = Panel(mod).Avatar.Attachments.Mmu;
         var mesh = pack.MmuMesh = new AnimatedRenderable();
-        var scrub = pack.ArmScrub = new KSA.Rendering.AnimationScrubSampler();
         snapshot = participant.CaptureState(); participant.ResetState(); participant.PrepareRestore(snapshot, Diagnostics())();
         Check(Panel(mod).Expressions.Current == KittenExpressionController.ExpressionType.None, "unlatched one-shot stays stopped on load");
         var driver = Panel(mod).Driver;
@@ -194,11 +193,16 @@ internal static class Checks
         var model = Panel(mod).Avatar.Core.CharacterModel;
         var entry = new AnimationEntry { Label = "Dance", Animation = shot, Source = "animations/Dance.eva" };
         driver.Play(entry);
-        Pose(mesh);
-        Check(scrub.Time == 0, "local Blender clips leave the MMU alone");
-        driver.Play(new AnimationEntry { Label = "Windmill Floss", Animation = shot, Source = "embedded/Windmill Floss.eva" });
-        Check(Pose(mesh) == .5 && scrub.Time == scrub.AnimLength && mesh.Clock.CurrentAnimation == null,
-            "the embedded dance parks handles without applying the body pose to the pack");
+        Check(KittenAnimationPatches.DrawPrefix(mesh), "local Blender clips leave the MMU visible");
+        var dance = new AnimationEntry { Label = "Windmill Floss", Animation = shot, Source = "embedded/Windmill Floss.eva" };
+        driver.RestorePlayback(dance, true, true, 1f);
+        Check(!KittenAnimationPatches.DrawPrefix(mesh) && KittenAnimationPatches.DrawPrefix(model)
+            && KittenAnimationPatches.DrawPrefix(new AnimatedRenderable()), "only the restored dancer's pack is hidden");
+        driver.Release();
+        Check(KittenAnimationPatches.DrawPrefix(mesh), "early release immediately restores the pack");
+        driver.Play(dance);
+        Check(!KittenAnimationPatches.DrawPrefix(mesh) && Pose(mesh) == .5 && mesh.Clock.CurrentAnimation == null,
+            "the embedded dance skips the pack draw but preserves the native pose pass");
         Panel(mod).Kitten.Renderable.GroundAnimPlaybackRate = 2;
         Check(Pose(Panel(mod).Kitten) == .25, "gait speed does not shorten Blender actions");
         Check(ReferenceEquals(model.Clock.CurrentAnimation, shot), "starts a Blender action");
@@ -212,9 +216,7 @@ internal static class Checks
         Pose(Panel(mod).Kitten);
         Check(!driver.OverrideActive && driver.ForcedAnimation == null && !model.FreezeAnimation
             && model.Clock.CurrentAnimation is AnimationAssetRef, "gives control back at the endpoint");
-        scrub.Time = .25f;
-        Pose(mesh);
-        Check(scrub.Time == .25f, "native handle motion resumes on release");
+        Check(KittenAnimationPatches.DrawPrefix(mesh), "the pack returns at the endpoint");
         participant.ResetState();
         Check(!KittenAnimationPatches.Drivers!.ContainsKey(mesh), "reset unregisters the pack");
         mod.Dispose();

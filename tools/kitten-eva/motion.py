@@ -10,7 +10,8 @@ X, Y, Z = (Vector(v) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
 # arm directions (out, forward, down) and the angle of the glove.
 OUT = (5.6, 6.7, 2.6, .41,  1, .63, .87,   1, 1.3, .53, .17)
 CROSS = (3, 6.9, 2.5, .63,  .04, 1.33, 1.04,  -1.15, 1.45, .64, .2)
-REAR = (10.15, 3.55, 3.7, .06,  1, -.16, .94,  1, -2, 1.09, .32)
+REAR = (3.08, -8, 2.43, -.72,  -.36, -1.9, .99,  -1.53, -.93, 1.04, -.17)
+FLANK = (7.55, -.75, 3.09, .14,  1.21, -.51, .94,  .05, -.98, 1.25, -.27)
 PULL = (8, 5.7, 2.7, .22,  1, .1, .76,  1.36, -.41, .37, .08)
 LOW = (5.45, 6, 2.6, .4,  .93, .74, 1.3,  .78, .68, 1.34, .09)
 HIGH = (3, 8.7, 2.7, .62,  .13, 1.4, .75,  -.38, 1.3, -.52, .1)
@@ -64,14 +65,14 @@ def dance(rig):
         transfer = .5 - .5 * cos(pi * u)
         lift = sin(pi * u) ** 2
         sway = side_sign * (1 - 2 * (pull + transfer))
-        twist = side_sign * (.64 + .04*pull - 1.28*transfer)
+        twist = side_sign * (.64 + .02*pull - 1.28*transfer)
         shift = unit * Vector((-5.1*sway, 0, -3.6 + .75*sway*sway + .65*lift))
         hips = Quaternion(Z, -.11 * sway)
         rotate("Root_M", hips)
         root = rig.pose.bones["Root_M"]
         root.location = (rig.matrix_world @ root.bone.matrix_local).inverted().to_3x3() @ shift
         root.keyframe_insert('location', frame=frame, group=root.name)
-        upper = Quaternion(Y, .235*sway - .11*side_sign*pull) @ Quaternion(X, -.17*lift) @ Quaternion(Z, twist)
+        upper = Quaternion(Y, .235*sway) @ Quaternion(X, -.17*lift) @ Quaternion(Z, twist)
         rotate("Spine1_M", hips.inverted() @ upper)
         head = Quaternion(Z, twist * .2) @ Quaternion(Y, .16*sway) @ Quaternion(X, -.25*lift)
         rotate("Neck_M", upper.inverted() @ head)
@@ -95,12 +96,15 @@ def dance(rig):
             rotate(ankle, shin.inverted())
 
             if sign == side_sign:
+                # Round the near hip before pulling the fist across the lower
+                # back. Retrace the same arc before both arms lift together.
                 pose = blend(OUT, REAR, pull)
+                pose = blend(pose, FLANK, 3 * pull * (1 - pull))
                 pose = blend(pose, CROSS, transfer)
             else:
                 pose = blend(CROSS, PULL, pull)
                 pose = blend(pose, OUT, transfer)
-            pose = blend(pose, LOW, 2.25 * pull * (1 - pull))
+                pose = blend(pose, LOW, 2.25 * pull * (1 - pull))
             pose = blend(pose, HIGH, lift)
             x, y, z, roll, ax, ay, az, fx, fy, fz, curl = pose
             scapula = "Scapula" + side

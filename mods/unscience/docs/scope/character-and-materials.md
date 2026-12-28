@@ -14,11 +14,12 @@ against `AnimatedRenderable.Skeleton`, takes untouched transforms from `DefaultL
 interpolates keyed transforms with `TransformTRS.Lerp`. The existing pose prefix restarts a displaced
 clip at its last sample with zero blend and looping disabled. It divides out positive
 `KittenRenderable.GroundAnimPlaybackRate`. Simulation speed, UI speed and native culling still apply.
-The Blender preview uses the helmet mask on the ear joints and parks the MMU handles at
-the RCS-off end of the retract clip. For the embedded dance the same prefix also handles
-`CharacterAvatar.Attachments.Mmu.MmuMesh`. Just before the pack samples its pose it sets
-`ArmScrub.Time` to `AnimLength`. KSA resumes moving the handles toward its RCS target
-when the override ends. The saved clip source determines this behavior on restore.
+The Blender preview uses the helmet mask on the ear joints. For the embedded dance
+the studio excludes the MMU geometry and the `AnimatedRenderable.Draw` prefix skips the
+registered dancer's `CharacterAvatar.Attachments.Mmu.MmuMesh`. The glove crosses the
+lower back through the space normally occupied by the pack. Equipment, handle animation
+and flight inputs remain game-owned. The saved clip source and override flag determine
+this behavior on restore. Releasing the override resumes normal drawing.
 KSA ignores the first joint in each skin when sampling.
 Check the body root, sockets, mesh material indices and separate MMU skin against
 `CharacterAssets.xml`, `CharacterAvatar` and `KittenRenderable` after upgrades.

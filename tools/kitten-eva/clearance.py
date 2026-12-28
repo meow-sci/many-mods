@@ -47,7 +47,14 @@ def check():
     action = objects["EVA"].animation_data.action
     body = objects["model:KittyBody"]
     groups = body_regions(body)
-    equipment = ("KittyHelmet_Combined", "KSA_MMU", "KSA_MMU_arm", "KSA_MMU_handles")
+    equipment = ["KittyHelmet_Combined"]
+    # Match the embedded dance. For custom clips include the pack, even if
+    # the author left its collection unchecked when switching Actions.
+    pack = bpy.context.view_layer.layer_collection.children.get("MMU geometry")
+    if pack and action.name != "Windmill Floss":
+        pack.exclude = False
+    if not pack or not pack.exclude:
+        equipment.extend(("KSA_MMU", "KSA_MMU_arm", "KSA_MMU_handles"))
     meshes = {name: [tuple(t.vertices) for t in objects[name].data.loop_triangles]
               for name in equipment}
     hits = defaultdict(list)
@@ -79,7 +86,7 @@ def check():
         print(f"{limb} vs {obstacle}: {len(frames)} samples, first frame {frames[0]:g}")
     if hits:
         raise ValueError(f"Arm intersections in {action.name}")
-    print(f"{action.name}: {steps + 1} poses clear of suit, helmet and MMU")
+    print(f"{action.name}: {steps + 1} poses clear of suit and {', '.join(equipment)}")
 
 
 if __name__ == "__main__":
