@@ -1,17 +1,41 @@
 # Dance Party
 
-Dance Party is a standalone StarMap mod for Kitten Space Agency. Install the `dance-party` folder from the ZIP in your StarMap mods directory. If you used the Blender preview in Unscience, update Unscience and install Dance Party separately. No Unscience files are required.
+Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. Windmill Floss comes with the mod. Music comes from your own files.
 
-1. Take control of an EVA kitten and stand still or drift.
-2. Press **Shift+E** to open the wheel at the pointer. Click **Windmill Floss** at the top. The wheel closes as the dance starts.
-3. The five-second dance repeats. Walk, use the kitten's RCS controls or press **Escape** to stop. Drifting without input keeps the loop going.
+## Play
 
-![Dance Party in KSA](docs/media/screen1.webp)
+Take control of an EVA kitten. Press **Shift+E** and click Windmill Floss. The wheel closes and the five-second animation loops. The pack stays equipped but is hidden so the arms can swing behind the kitten.
 
-Press **Shift+E** again or right-click to dismiss the wheel without interrupting playback. **Escape** closes the wheel and stops playback together. Changing control also stops the dance. The jetpack stays equipped but disappears during Windmill Floss to make room for the rear arm sweeps.
+- Walk or use manual RCS to stop a dance and its paired audio. Drifting is fine.
+- Choose an audio-only button to start a track without interrupting your dance. An independent track can keep playing while you walk. A new track replaces the previous one.
+- **Escape** stops both, including delayed playback. Changing kittens also stops playback.
+- Click a folder to enter it. Click the center or right-click to go back. At the main wheel, the center opens settings and a right-click dismisses the wheel. Shift+E toggles the wheel without stopping playback.
 
-## Add more dances
+## Set up music
 
-Export an Action with the [Blender tools](../../tools/kitten-eva/README.md). Save the `.eva` file in `dance-party/animations/` inside the active KSA user data folder. Move any custom clips from the preview's `.unscience/animations/` folder there. Give each one a short, distinct filename. Match the first and last poses and allow space for the pack.
+1. Open **Mods > Dance Party > Audio library**. Choose **Import audio...** to copy a file, or **Open folder** to drop several files into the library and **Rescan**. Use WAV, MP3, Ogg Vorbis or FLAC. The picker keeps the source file and avoids overwriting names.
+2. Select a file, preview it, and optionally enter a label. Clear the label to show the filename including its extension. Labels apply across wheels.
+3. To create a song menu, open **Wheel**, select **Music**, then **Edit folder**. Switch to **Audio library** and choose **Fill empty buttons**. It uses files in filename order and keeps assigned buttons.
 
-Reopen the wheel to see changes. Each page holds six dances. Scroll for more pages. Empty slots are inactive.
+## Customize a button
+
+Click an empty wedge to edit it directly, or choose **Mods > Dance Party > Wheel**. Each wheel holds 1–12 buttons numbered clockwise from the top. Shrinking a wheel hides extra assignments until you expand it again. Move buttons up or down to reorder them.
+
+- **Dance** selects a built-in animation. Enable **Play audio** and select a file to pair them. The dance starts immediately. The track can start later.
+- **Audio** plays a file on its own.
+- **Folder** opens another wheel with its own size and choices. The default Music folder holds eight buttons.
+- **Empty** clears the action. The button remembers its previous settings if you switch back.
+
+| Audio control | Behavior |
+|---|---|
+| Volume | 0–200%, default 100%. Uses KSA's music mixer. |
+| Speed | 0–200%, default 100%. Speed changes pitch. Zero pauses the track. |
+| Initial delay | 0–5 seconds before the first play, default 0. |
+| No repeat | Play once. This is the default. |
+| Repeat N | Play once plus 0–10 extra plays. |
+| Loop | Repeat until stopped. |
+| Repeat delay | 0–5 seconds between plays, default 0. Available for Repeat N and Loop. |
+
+Settings save automatically in `dance-party/settings.json` under the active KSA user data directory. The library lives beside it in `dance-party/audio/`. Files must be directly inside that folder. In-game folders organize buttons independently of disk folders.
+
+Animation choices are built in. Mod authors can [export new Actions from Blender](../../tools/kitten-eva/README.md) and register them in the mod before building.

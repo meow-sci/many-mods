@@ -87,6 +87,7 @@ not to format and pass changes. Validate mod shaders with the game's own shaderc
 
 | Area | Watch in the game | Mods |
 |---|---|---|
+| Local audio | `GameAudio.System`, `Brutal.FmodApi/Fmod.cs`, `AudioBindings`, Core `Sounds.xml` | dance-party (MusicChannel), unscience (BYO Music) |
 | ImGui binding | `cmp` the `Brutal.ImGui*.dll`; `Brutal.ImGuiApi/ImGuiContext.cs`, `Internal/ImGuiWindow.cs`, draw-data types; `ImGuiBackendVulkanImpl.RenderState` | wobbly-windows (native draw data), purrtty (draw callback), foldpaw |
 | Gauges | `GaugeCanvas.IsVisibleIn(contexts, match)` with `GaugeContextMatch` (AND / OR per canvas since 6073; `IsVisibleInAll` before), `GaugeComponent.IsContextVisible`, `GaugeButtonFlightComputer.IsDisabled` / `PackData`, `GaugeCanvas.AllCanvases` | spacecat-spiff (EVA/vessel context and button-policy transpilers), unscience (You Didn't See Anything hides the stock gauge windows found through `AllCanvases`) |
 | Game windows and menus | `KSA/ConsoleStyle.cs` (5968 collapse, 6053 clamp), `ConsoleWidgets.cs`, `ImGuiWindow.cs`, `ImGuiHelper.cs`, `Program.DrawProgramMenusHook`, `DrawMenuBar`, `ConsoleWindow.Print` | every mod with a window or menu (multi-entry menus through `shared/ModsMenu`); wobbly-windows (window internals) |

@@ -40,16 +40,19 @@
       "id": "dance-party",
       "mod_id": "dance-party",
       "name": "Dance Party",
-      "abstract": "A radial dance menu for EVA kittens",
+      "abstract": "A customizable radial menu for EVA dances and local audio",
       "description": [
-        "Control a kitten on EVA, press Shift+E and click Windmill Floss. The dance loops until you walk, fire your RCS controls or press Escape.",
+        "Press Shift+E on EVA to dance, play your own audio or start both with one button.",
         "",
-        "- Dance on the ground or while drifting in orbit",
-        "- Add your own Blender animations to the wheel with the EVA exporter"
+        "- Organize dances and tracks into nested wheels with up to 12 buttons each",
+        "- Import local files, rescan the audio folder and add display labels",
+        "- Set volume, speed, start delay, repeats and time between plays per button",
+        "- Includes Windmill Floss. Press Escape to stop."
       ],
       "tags": [
         "eva",
         "animation",
+        "audio",
         "visual"
       ],
       "screenshot_count": 2,

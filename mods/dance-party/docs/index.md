@@ -1,7 +1,7 @@
 ---
 okf_version: "0.2"
 type: Index
-description: Dance Party architecture, verification and maintenance.
+description: Dance Party wheel and audio architecture, verification and maintenance.
 ---
 
 # Dance Party

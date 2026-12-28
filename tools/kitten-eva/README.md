@@ -36,12 +36,12 @@ $b = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
 & $b -b 'artifacts/eva/KittenEva-Studio.blend' --python-exit-code 1 -P tools/kitten-eva/export.py -- 'My Dance.eva' --action 'Windmill Floss'
 ```
 
-Omit `--action` to use the saved active Action. Put the resulting file in
-`dance-party/animations/` under the active KSA user data folder. Install
-[Dance Party](../../mods/dance-party/README.md), control an EVA kitten, press **Shift+E**
-and click a dance. Reopen the wheel to refresh the catalog after exporting.
-Every Action loops. Match the first and last poses and press **Escape** to stop.
-The bundled Windmill Floss needs no file installation. Pick a unique filename for edits.
+Omit `--action` to use the saved active Action. Match the first and last poses for looping.
+Dance Party lists built-in animations only. To ship a new one, copy the exported `.eva` to
+`mods/dance-party/lib/`, register a unique name and embedded resource in
+[`Routine.BuiltIns`](../../mods/dance-party/lib/Routine.cs), rebuild and install the ZIP.
+Select the new dance in **Mods > Dance Party > Wheel**. Use **Shift+E** on EVA to play it.
+Audio is assigned separately and never baked into the animation.
 
 ## Build a character project from supplied assets
 
@@ -101,7 +101,7 @@ by dominant bone weight and checks the posed gloves and sleeves against the suit
 It includes the pack for custom Actions or when **MMU geometry** is checked. It excludes
 shared seams and the upper arm's shoulder joint. This sampled check cannot rule out all
 contacts between samples or during game transitions. Only the embedded demo hides the
-pack in KSA. A local copy of the clip would intersect the pack.
+pack in KSA. A new routine using the same arm sweep would intersect a visible pack.
 
 The robot check uses the Pillow environment above. It compares the demo export to the embedded file,
 separates the robot skin and animation, checks BC1 and BC7 decoding, reimports, saves, reopens

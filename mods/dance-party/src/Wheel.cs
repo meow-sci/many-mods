@@ -6,17 +6,26 @@ using static MeowSci.DanceParty.WheelLayout;
 
 namespace MeowSci.DanceParty;
 
-internal sealed class Wheel(KittenEva owner)
+internal sealed class Wheel(KittenEva owner, Party party)
 {
     private readonly float2 _anchor = ImGui.GetMousePos();
-    private readonly List<Routine> _routines = Routine.Catalog();
-    private int _page;
+    public const int Hub = -2;
+    private readonly Stack<Assignment> _path = new();
+    private Ring Current => _path.TryPeek(out var parent) ? parent.Children() : party.Data.Root;
+    public int Depth => _path.Count;
+    public IEnumerable<Assignment> Folders => _path.Reverse();
     public KittenEva Owner { get; } = owner;
     public string? Message { get; set; }
-    public int Count => _routines.Count;
+    public int Count => Current.Count;
     public int Frames { get; private set; }
-    public Routine? At(int slot) => slot >= 0 && slot < Slots
-        ? _routines.ElementAtOrDefault(_page * Slots + slot) : null;
+    public Assignment? At(int slot) => slot >= 0 && slot < Count ? Current.Buttons[slot] : null;
+
+    public void Enter(Assignment folder) => _path.Push(folder);
+    public bool Back()
+    {
+        Message = null;
+        return _path.TryPop(out _);
+    }
 
     private static readonly ImColor8 Accent = new(83, 242, 225, 255);
     private static readonly ImColor8 Ink = new(12, 21, 38, 236);
@@ -34,13 +43,7 @@ internal sealed class Wheel(KittenEva owner)
         var center = new float2(Math.Clamp(_anchor.X, view.Pos.X + margin, view.Pos.X + view.Size.X - margin),
             Math.Clamp(_anchor.Y, view.Pos.Y + margin, view.Pos.Y + view.Size.Y - margin));
         var mouse = (ImGui.GetMousePos() - center) / s;
-        int hover = Hit(mouse.X, mouse.Y);
-        int pages = Pages(Count);
-        if (pages > 1 && ImGui.GetIO().MouseWheel != 0)
-        {
-            _page = (_page + pages - Math.Sign(ImGui.GetIO().MouseWheel)) % pages;
-            Message = null;
-        }
+        int hover = mouse.Length() <= 59 ? Hub : Hit(mouse.X, mouse.Y, Count);
         return (center, s, hover);
     }
 
@@ -48,7 +51,6 @@ internal sealed class Wheel(KittenEva owner)
     {
         Frames++;
         var view = ImGui.GetMainViewport();
-        int pages = Pages(Count);
         ImGui.SetNextWindowPos(center - new float2(Outer*s));
         ImGui.SetNextWindowSize(new float2(2*Outer*s));
         ImGui.Begin("##DancePartyWheel"u8, ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoDecoration |
@@ -66,48 +68,82 @@ internal sealed class Wheel(KittenEva owner)
 
         const int steps = 24;
         Span<float2> points = stackalloc float2[(steps + 1)*2];
-        for (int slot = 0; slot < Slots; slot++)
+        for (int slot = 0; slot < Count; slot++)
         {
-            var routine = At(slot);
-            var hot = slot == hover && routine != null;
-            float a = Angle(slot);
+            var button = Current.Buttons[slot];
+            bool empty = button.Kind == ActionKind.Empty;
+            var hot = slot == hover;
+            float a = Angle(slot, Count);
             for (int i = 0; i <= steps; i++)
             {
                 float t = 2f*i/steps - 1;
-                points[i] = center + Unit(a + t*HalfArc(Outer)) * (Outer*s);
-                points[points.Length-1-i] = center + Unit(a + t*HalfArc(Inner)) * (Inner*s);
+                points[i] = center + Unit(a + t*HalfArc(Outer, Count)) * (Outer*s);
+                points[points.Length-1-i] = center + Unit(a + t*HalfArc(Inner, Count)) * (Inner*s);
             }
-            draw.AddConcavePolyFilled(points, routine == null ? new ImColor8(10, 18, 35, 140) :
+            draw.AddConcavePolyFilled(points, empty ? new ImColor8(10, 18, 35, 140) :
                 hot ? new ImColor8(19, 97, 108, 248) : Ink);
             draw.AddPolyline(points, hot ? Accent : Rim, ImDrawFlags.Closed, (hot ? 2.5f : 1.2f)*s);
             var at = center + Unit(a) * (121*s);
-            if (routine == null)
+            if (empty)
             {
-                draw.AddCircleFilled(at, 2.5f*s, Rim);
+                if (hot) Text(at, 15, Accent, "+ Add"u8, 60);
+                else draw.AddCircleFilled(at, 2.5f*s, Rim);
                 continue;
             }
             draw.AddPolyline(points[7..18], Accent, ImDrawFlags.None, 3*s);
-            // Equalizer bars above the clip label.
-            for (int j = -2; j <= 2; j++)
+            var icon = at - new float2(0, 19*s);
+            if (button.Kind == ActionKind.Folder)
+            {
+                draw.AddRectFilled(icon - new float2(11,7)*s, icon + new float2(11,8)*s, Accent, 2*s);
+                draw.AddRectFilled(icon - new float2(11,10)*s, icon - new float2(1,5)*s, Accent, 2*s);
+            }
+            else if (button.Kind == ActionKind.Dance)
+            {
+                draw.AddCircleFilled(icon - new float2(0,8*s), 3*s, Accent);
+                draw.AddLine(icon - new float2(0,4*s), icon + new float2(0,3*s), Accent, 2*s);
+                for (int j = -1; j <= 1; j += 2)
+                {
+                    draw.AddLine(icon - new float2(0,2*s), icon + new float2(10*j,4*j-2)*s, Accent, 2*s);
+                    draw.AddLine(icon + new float2(0,3*s), icon + new float2(6*j,10)*s, Accent, 2*s);
+                }
+            }
+            else for (int j = -2; j <= 2; j++)
             {
                 float h = j switch { -1 => 9, 1 => 7, 0 => 5, _ => 3 };
-                var p = at + new float2(6*j, -19)*s;
+                var p = icon + new float2(6*j,0)*s;
                 draw.AddLine(p - new float2(0,h*s), p + new float2(0,h*s), Accent, 3*s);
             }
-            string name = routine.Name;
-            int split = name.Length > 10 ? name.IndexOf(' ', name.Length / 3) : -1;
-            if (split > 0)
+
+            string name = button.Title(party.Data);
+            float width = Math.Min(112, 840f / Count);
+            int limit = (int)(width / 8);
+            if (button.Kind == ActionKind.Dance && button.WithAudio)
             {
-                Text(at, 17, ImColor8.White, name[..split]);
-                Text(at + new float2(0,18*s), 17, ImColor8.White, name[(split+1)..]);
+                string label = button.File.Length == 0 ? "Pick audio" : party.Data.Label(button.File);
+                Text(at, 16, ImColor8.White, name, width);
+                Text(at + new float2(0,17*s), 14, Accent,
+                    "+ " + (label.Length > limit ? label[..(limit-2)] + ".." : label), width);
             }
-            else Text(at + new float2(0,9*s), 17, ImColor8.White, name);
+            else if (name.Length > limit)
+            {
+                int split = name.LastIndexOf(' ', limit);
+                if (split < limit / 2) split = limit;
+                string tail = name[split..].TrimStart();
+                Text(at, 16, ImColor8.White, name[..split], width);
+                Text(at + new float2(0,17*s), 16, ImColor8.White,
+                    tail.Length > limit ? tail[..(limit-2)] + ".." : tail, width);
+            }
+            else Text(at + new float2(0,9*s), 16, ImColor8.White, name, width);
+            if (hot && button.Kind == ActionKind.Dance && button.WithAudio)
+                ImGui.SetTooltip($"{name}  +  {party.Data.Label(button.File)}");
+            if (hot && button.Kind == ActionKind.Audio)
+                ImGui.SetTooltip($"{name}  /  {button.Audio.Volume:0}%  /  {button.Audio.Speed:0}%");
         }
-        draw.AddCircleFilled(center, 59*s, Ink);
-        draw.AddCircle(center, 59*s, Rim, 64, 1.4f*s);
-        Text(center - new float2(0,10*s), 17, Accent, "Dance Party"u8);
-        if (Message != null) Text(center + new float2(0,12*s), 14, ImColor8.White, Message);
-        else if (pages > 1) Text(center + new float2(0,12*s), 14, ImColor8.White, $"Scroll  {_page+1}/{pages}");
-        else Text(center + new float2(0,12*s), 14, ImColor8.White, Mod.Active == null ? "Esc  Close" : "Esc  Stop");
+        draw.AddCircleFilled(center, 59*s, hover == Hub ? new ImColor8(19,97,108,248) : Ink);
+        draw.AddCircle(center, 59*s, hover == Hub ? Accent : Rim, 64, 1.4f*s);
+        Text(center - new float2(0,10*s), 17, Accent,
+            _path.TryPeek(out var folder) ? folder.Title(party.Data) : "Dance Party");
+        Text(center + new float2(0,12*s), 14, ImColor8.White,
+            Message ?? (Depth > 0 ? "< Back" : "Settings"));
     }
 }

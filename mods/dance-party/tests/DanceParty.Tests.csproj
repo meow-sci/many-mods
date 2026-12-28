@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../lib/Playback.cs" />
+    <Compile Include="../lib/PartySettings.cs" />
+    <Compile Include="$(RepoRoot)shared/MediaLibrary/SharedFileLibrary.cs" />
     <Compile Include="../src/WheelLayout.cs" />
   </ItemGroup>
 </Project>

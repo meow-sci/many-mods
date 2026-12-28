@@ -9,6 +9,8 @@ on:
       - 'mods/dance-party/**'
       - '!mods/dance-party/docs/**'
       - '!mods/dance-party/CHANGELOG.md'
+      - 'shared/ConsoleUi/**'
+      - 'shared/MediaLibrary/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

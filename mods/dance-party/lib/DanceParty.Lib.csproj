@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Collections;Brutal.Memory;Brutal.Numerics;Planet.Core;Planet.Render.Core" />
+    <HostAssembly Include="KSA;Brutal.Strings;Brutal.Fmod;Brutal.Core;Brutal.Collections;Brutal.Memory;Brutal.Numerics;Planet.Core;Planet.Render.Core" />
     <EmbeddedResource Include="*.eva" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

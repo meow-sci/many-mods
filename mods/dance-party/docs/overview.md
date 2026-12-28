@@ -9,9 +9,15 @@ The wheel handles selection before drawing each frame. Starting or switching a d
 
 `src/Mod.cs` consumes Shift+E on a controlled EVA and Escape during menu or dance ownership. It tracks releases to avoid also dispatching stock controls. The foreground ring in `src/Wheel.cs` follows Stargato's AdjustHud geometry. Each slot shares its angular inset with hit testing. The overlay reserves its footprint and suppresses mouse presses that would also pick parts or move the camera.
 
-`lib/Routine.cs` lists embedded Actions first and user files second on each open. The library embeds `lib/*.eva` by filename. `lib/BlenderClip.cs` validates a selected stream against the current skeleton before swapping players. Only the bundled Windmill Floss suppresses its owner's MMU draw.
+`lib/Routine.cs` explicitly lists the built-in Actions available in settings. The library embeds `lib/*.eva` by filename. `lib/BlenderClip.cs` validates a selected stream against the current skeleton before swapping players. Only the bundled Windmill Floss suppresses its owner's MMU draw.
 
 `lib/Dance.cs` inserts a local pose processor ahead of the kitten's facial processors. KSA still advances locomotion. The player divides out gait speed and wraps simulation time at clip duration. Stopping detaches the processor. No clock, selection or menu state is saved. Movement checks run even with the UI hidden.
+
+# Wheels and local audio
+
+The Mods entry and main wheel center open `src/SettingsWindow.cs`. The editor uses shared ConsoleUi and the same MediaLibrary browser as Influenced. `src/Party.cs` scans the audio folder on startup, opening settings, import and Rescan. File labels are global. Each button stores its own audio options, including dance buttons with optional playback. Folders have their own button list and visible count. The editor allows ten nested levels. Shrinking or changing a button type keeps its inactive values. JSON writes are debounced and flushed on close and shutdown.
+
+`lib/AudioTrack.cs` owns a single 2D FMOD stream on the music channel. Selection starts the initial timer while opening the file. A channel starts paused so the volume and speed apply before the first sample. Speed zero keeps it paused. Completion starts the repeat wait and checks the extra play count. These timers use real time. A paired track ends with its dance. Independent audio continues until playback ends, another file replaces it, control changes or Escape is pressed. Preview stops when the editor closes. Playback and pending timers are transient.
 
 # Checks
 

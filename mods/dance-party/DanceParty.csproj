@@ -20,4 +20,6 @@
     <ProjectReference Include="lib/DanceParty.Lib.csproj" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Collections;Brutal.Numerics;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;Planet.Core;BepuUtilities" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
+  <Import Project="$(RepoRoot)shared/MediaLibrary/MediaLibrary.props" />
 </Project>
