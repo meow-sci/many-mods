@@ -9,24 +9,30 @@ HARDWARE = {'bronze': (8, 1756), 'brass': (3845, 8), 'nickel': (3845, 1756)}
 def lay_hardware(diffuse, orm, normal, fields):
     from PIL import Image
 
-    # Reuse the foil relief across the small turned fittings. Keep a trace
-    # of their machined grain and give the narrow rings slightly wider glints.
-    region = (56, 56, 296, 296)
-    relief = normal.crop(region).resize((243, 284), Image.Resampling.BICUBIC)
-    foil_xy = np.asarray(relief, dtype=float)[..., :2] - 127.5
+    # Each alloy has a straight strip for cylindrical walls and a disc for
+    # flat ends. Fine turning marks affect gloss more than the surface slope.
+    row, col = np.mgrid[:284, :243] + .5
+    radius = np.hypot(col - 121, row - 174)
+    distance = np.where(row < 69, row, radius)
     for key, dest in HARDWARE.items():
         index = fields.index(key)
         x, y = 2500 + index % 6 * 255, 2830 + index // 6 * 300
         rect = (x, y, x + 243, y + 284)
         diffuse.paste(diffuse.crop(rect), dest)
+
+        # Vary tool spacing without engraving regular stripes or foil folds.
+        rng = np.random.default_rng(1701 + index)
+        spacing = np.arange(0, distance.max() + 1.4, 1.4)
+        track = np.interp(distance, spacing, rng.standard_normal(spacing.size))
         grain = np.asarray(normal.crop(rect), dtype=float)[..., :2] - 128
-        xy = (.88 * foil_xy + .24 * grain) / 127.5
+        dy, dx = np.gradient(track)
+        xy = (.16 * grain + .72 * np.dstack((-dx, dy))) / 127.5
         z = np.sqrt(np.maximum(0, 1 - (xy * xy).sum(axis=2)))
         rgb = 127.5 * (np.dstack((xy, z)) + 1)
         normal.paste(Image.fromarray(rgb.round().clip(0, 255).astype('uint8')), dest)
         packed = np.array(orm.crop(rect))
         rough = packed[:, :, 1].astype(float)
-        packed[:, :, 1] = (48 + .33 * (rough - rough.mean())).round().clip(37, 61)
+        packed[:, :, 1] = (48 + .28 * (rough - rough.mean()) + 1.8 * track).round().clip(37, 61)
         packed[:, :, 2] = 250
         orm.paste(Image.fromarray(packed), dest)
 

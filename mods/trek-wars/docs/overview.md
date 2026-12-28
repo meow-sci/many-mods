@@ -22,7 +22,7 @@ The main reflector uses a continuous planar projection around atlas pixel (176, 
 
 Run `livery.py` with Pillow and NumPy to rebuild the masters. The procedural foil in `foil.py` uses that color, roughness 41/255 and metallic 250/255 to keep a trace of gold between reflections in space. The normal variation is about a tenth of the stock foil. The sheet has a few shallow tension ridges that catch the sun. Check the shape under grazing sunlight and over a planet. A dark area outside the reflection in space is expected.
 
-The bronze rings, brass shaft and nickel sleeve use three separate atlas corners. `lay_hardware` copies the existing alloy colors at full resolution, then combines the shallow foil relief with fine machining marks. Metallic is 250/255, matching the bowl. Roughness averages 48/255 for slightly broader reflections on the narrow fittings. The flat hub faces use a planar projection so a single crease cannot repeat around the shaft. The shared hull and nacelle alloys retain their original finish.
+The bronze rings, brass shaft and nickel sleeve use three separate atlas corners. The 5.41 m radius backing plate in DeflectorWell and the 10.9 m radius collar in Secondary share the hub’s dark bronze. `lay_hardware` keeps the alloy colors and generates faint tool marks independently of the gold foil. Each alloy has a straight strip around cylindrical walls and a circular pattern centered on flat faces. Metallic is 250/255, matching the bowl. Roughness averages 48/255 for slightly broader reflections on the narrow fittings. The shared hull and nacelle alloys retain their original finish.
 
 ## Native collectors
 

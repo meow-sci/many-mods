@@ -46,7 +46,18 @@ def verify_finish():
         assert min(u,1-u)<.09 and (v>.91 or .5<v<.59), 'Shared alloy swatch on deflector'
         corners.add((u>.5,v>.75))
     assert len(corners)==4, 'Missing deflector material'
-    print('Verified four packed 4K maps, deflector alloys and six collector lamps',flush=True)
+    # These two coaxial bands are on different meshes. Both must use the
+    # bronze wall strip, including the aft band on the engineering hull.
+    for model,radius in [('DeflectorWell',5.41),('Secondary',10.9)]:
+        mesh=bpy.data.objects['TW1701_'+model].data
+        strip=mesh.uv_layers.active.data
+        wall={v.index for v in mesh.vertices if abs(v.co.x**2+v.co.z**2-radius**2)<.001}
+        assert wall, model
+        for loop in mesh.loops:
+            if loop.vertex_index in wall:
+                u,v=strip[loop.index].uv
+                assert 8 < u*4096 < 251 and 1756 < (1-v)*4096 < 1825, model
+    print('Verified four packed 4K maps, deflector alloys, both bronze bands and six collector lamps',flush=True)
 verify_finish()
 graph=ex.enable_mesh_evaluation()
 total=0

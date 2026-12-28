@@ -140,10 +140,14 @@ def finish(collision=False):
             obj['ksa_role']='collision' if suffix=='_Collision' else 'picking'
         bm.free()
 stock={'slate','dark','black','nickel','copper','bronze','brass','yellow','steel','blue','rust','grey','jade','rim','light','paint'}
+def machined(c):
+    # The wide bronze mounting collar belongs to the engineering hull.
+    return (current=='Deflector' and c in HARDWARE) or (name==prefix+'Secondary' and c=='bronze')
+
 def metal_uv(c,u,v):
-    if current=='Deflector' and c in HARDWARE:
+    if machined(c):
         x,y=HARDWARE[c]
-        return x+9+224*u,y+9+265*v
+        return x+9+224*u,y+8+52*v
     i=fields.index(c)
     return 2509+(i%6)*255+224*u,2839+(i//6)*300+265*v
 def turn(profile,color,axis='Z',center=(0,0,0),n=96,stretch=(1,1,1),mapping=None):
@@ -180,13 +184,12 @@ def turn(profile,color,axis='Z',center=(0,0,0),n=96,stretch=(1,1,1),mapping=None
             if rb[j]==rb[j+1]:seq.pop()
             ids=[rows[u][v] for u,v in seq]
             patch=[coords[u][v] for u,v in seq] if mapping or lathed else None
-            # Project flat antenna end caps across the whole face. A mirrored
-            # lathe strip would repeat each crease radially around the pole.
-            if current=='Deflector' and color in HARDWARE and axis=='Y' and len(seq)==3 and profile[k][0]==profile[k+1][0]:
+            # Project flat ends around the center of the circular machining marks.
+            if machined(color) and axis=='Y' and len(seq)==3 and profile[k][0]==profile[k+1][0]:
                 radius=max(profile[k][1],profile[k+1][1])
                 x,y=HARDWARE[color]
                 patch=[(x+121+100*(verts[jj][0]-center[0])/radius,
-                        y+141.5-100*(verts[jj][2]-center[2])/radius) for jj in ids]
+                        y+174-100*(verts[jj][2]-center[2])/radius) for jj in ids]
             face(ids,color,True,patch)
 def drum(y1,y2,r,c,x=0,z=-34.5,b=.08,n=96):
     b=min(b,r*.32,(y1-y2)*.35)
@@ -543,7 +546,7 @@ for s in [-1,1]:block((s*1.87,-39.88,6.6),(.24,44.6,.4),'nickel',.1,R(.086,'X'))
 finish(True)
 part('Deflector','Navigational deflector',(0,-39,-34.5),'Engineering',(0,-42,-34.5),1800000)
 begin('DeflectorWell')
-for y1,y2,r,c in [(-39,-42,10.42,'dark'),(-38.8,-39.45,9.85,'brass'),(-38.41,-39.4,9.41,'black'),(-38.12,-40,5.41,'copper'),(-35.6,-40,2.38,'bronze')]:drum(y1,y2,r,c)
+for y1,y2,r,c in [(-39,-42,10.42,'dark'),(-38.8,-39.45,9.85,'brass'),(-38.41,-39.4,9.41,'black'),(-38.12,-40,5.41,'bronze'),(-35.6,-40,2.38,'bronze')]:drum(y1,y2,r,c)
 for r in (5.35,6.76,8.22,9.5):ring((0,-38.46,-34.5),r,.117,'brass','Y')
 for j in range(24):
     t=tau*j/24
