@@ -1,5 +1,6 @@
-"""Check native Enterprise discovery and save preservation in a fresh harness instance."""
+"""Check native Enterprise discovery and template updates in a fresh harness instance."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import uuid
@@ -51,13 +52,34 @@ def main():
     folder = vehicles / "Enterprise"
     check_launch(folder, files)
 
-    files["vehicle.xml"] += b"\n<!-- Player edit -->\n"
-    files["meta.toml"] += b"\n# Player edit\n"
-    for file, content in files.items():
-        (folder / file).write_bytes(content)
+    # Simulate an old launch ID and a newer local edit of exactly the same length.
+    xml = folder / "vehicle.xml"
+    meta = folder / "meta.toml"
+    stale = files["vehicle.xml"].replace(b'ActiveSequence="0"', b'ActiveSequence="1"', 1)
+    assert stale != files["vehicle.xml"]
+    xml.write_bytes(stale)
+    meta.write_bytes(files["meta.toml"].replace(NAME.encode(), b"U.S.S. Enterprise NCC-1701"))
+    notes = folder / "notes.txt"
+    notes.write_text("keep me")
     check_launch(folder, files)
+    assert notes.read_text() == "keep me"
+
+    # Matching content must keep its timestamp even when older than the shipped file.
+    for path in (xml, meta):
+        os.utime(path, (1000000000, 1000000000))
+    check_launch(folder, files)
+    assert all(p.stat().st_mtime == 1000000000 for p in (xml, meta))
+
+    xml.unlink()
+    check_launch(folder, files)
+    assert meta.stat().st_mtime == 1000000000
+
+    # Matching metadata in another folder is a name collision, never an update target.
     renamed = folder.rename(vehicles / "PlayerCopy")
+    files["vehicle.xml"] += b"\n<!-- Player edit -->\n"
+    (renamed / "vehicle.xml").write_bytes(files["vehicle.xml"])
     check_launch(renamed, files)
+    print("PASS: stale files updated, unchanged files skipped, missing XML restored, variant preserved")
 
 
 if __name__ == "__main__":

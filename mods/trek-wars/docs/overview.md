@@ -51,7 +51,7 @@ Use `--check` to repeat the comparison without updating assets or building the Z
 
 ## Startup
 
-[Mod.cs](../src/Mod.cs) registers the Enterprise folder through [VehicleRegistrar](../../../shared/VehicleRegistrar/README.md). The inherited StarMap hook installs `vehicle.xml` and `meta.toml` before KSA lists available vehicles. KSA handles the menu and launch. The generated metadata name `USS_Enterprise_NCC_1701` is also a valid launch ID.
+[Mod.cs](../src/Mod.cs) registers the Enterprise folder through [VehicleRegistrar](../../../shared/VehicleRegistrar/README.md). The inherited StarMap hook restores missing or changed copies of `vehicle.xml` and `meta.toml` in `Vehicles/Enterprise` before KSA lists available vehicles. KSA handles the menu and launch. The generated metadata name `USS_Enterprise_NCC_1701` is also a valid launch ID.
 
 ## Iterating
 

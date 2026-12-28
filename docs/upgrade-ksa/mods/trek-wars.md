@@ -10,7 +10,7 @@ StarMap code and assets against the 2026.12.16.6121 snapshot. The collector depe
 
 | Integration | Check on upgrade | Failure signal |
 | --- | --- | --- |
-| src/Mod.cs and TrekWars.VehicleRegistrar.dll | [VehicleRegistrar](shared.md#vehicle-saves-vehicleregistrar), inherited StarMapBeforeMain and instance path override | Missing or duplicated USS_Enterprise_NCC_1701 in Launch Existing Vehicle |
+| src/Mod.cs and TrekWars.VehicleRegistrar.dll | [VehicleRegistrar](shared.md#vehicle-saves-vehicleregistrar), inherited StarMapBeforeMain and instance path override | Stale, missing or duplicated USS_Enterprise_NCC_1701 in Launch Existing Vehicle |
 | art/TrekWars.source.xml | PartTemplate, SubPart, PartModel, Collider, PbrMaterial, Vessel diffuse, tangent normal, packed ORM and emissive channels and shared exporter in tools/modeling | Unresolved wrappers, incorrect maps or missing collision |
 | assets/Vehicles/Enterprise/vehicle.xml | VehicleSaveData.RootPartInstance, PartInstance.Transform, Children, SubPartInstances, PartConnectorInstance.Index and ConnectedLocalInstanceId | Wrong pose, absent or separated parts |
 | Vehicles/Enterprise/meta.toml | UncompressedVehicleSave.FromDirectory and SaveMetaData.FromDirectory require both save files together | Vehicle absent from the instance save list |

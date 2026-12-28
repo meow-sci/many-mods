@@ -3,6 +3,7 @@ type: Log
 description: Bundle history.
 ---
 # Log
+- 2026-12-28 — Documented automatic Enterprise template updates and added restart checks for changed, unchanged and missing files.
 - 2026-12-28 — Added StarMap startup registration, save ownership rules and the fresh-instance test.
 - 2026-12-28 — Added seven balanced lift jets, a concealed forward drive, radio, six-axis RCS and the Earth flight test.
 - 2026-12-28 — Matched the backing plate and engineering collar to the dark bronze hub and replaced foil relief on machined hardware with fine turning marks.

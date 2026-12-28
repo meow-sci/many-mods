@@ -92,7 +92,7 @@ instance override to `Constants.DocumentsFolderPath` before invoking them. Verif
 `VehicleSaves.OnApplicationStart` afterward. Confirm `SaveMetaData.FromDirectory`, the metadata
 name used by `UncompressedVehicleSave`, the `VehicleSaveData/RootPartRef` XML shape and the
 `VehicleLaunchMenu` source. Run the [registration test](../../../mods/trek-wars/docs/game-tests.md#registration).
-A missing first-launch entry, duplicates or changed player files indicate a regression.
+Check first install, replacement of stale files at the registered path, unchanged timestamps on matching files, and isolation of designs in other folders.
 
 ## Renderer (ProjectedDecals: pass seam, targets, formats)
 

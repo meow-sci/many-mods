@@ -10,7 +10,7 @@ Open **art/Enterprise.blend** for the assembled ship. The Rendering workspace ho
 
 Install the `trek-wars` folder from the Release ZIP in your instance’s `mods` directory and enable it in StarMap 0.5.4. Start KSA and choose **Launch Existing Vehicle → USS_Enterprise_NCC_1701**. Trek Wars installs the [bundled design](assets/Vehicles/Enterprise) on startup.
 
-Existing saves take priority. To install a newer design, close KSA and move your old `Vehicles/Enterprise` folder and any save named `USS_Enterprise_NCC_1701` somewhere outside `Vehicles` as a backup. Restart with the mod enabled. Removing the mod leaves your save in place, but the ship needs the mod’s parts to load.
+Trek Wars keeps `Vehicles/Enterprise/vehicle.xml` and `meta.toml` in sync with the bundled design. **Save custom designs under a different name in a separate folder.** The next startup replaces edits to those two files. Updating the template leaves ships already in flight and game saves alone. Removing Trek Wars leaves the template in place, but the ship still needs the mod’s parts to load.
 
 ## Fly from Earth
 

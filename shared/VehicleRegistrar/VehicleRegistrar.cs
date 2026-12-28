@@ -5,7 +5,7 @@ using StarMap.API;
 
 namespace MeowSci.Vehicles;
 
-/// <summary>Seeds native KSA saves before the game's first VehicleSaves scan.</summary>
+/// <summary>Synchronizes native KSA templates before the game's first VehicleSaves scan.</summary>
 public abstract class VehicleRegistrar(params string[] folders)
 {
     // StarMap discovers public inherited methods on the mod's entry class.
@@ -39,12 +39,6 @@ public abstract class VehicleRegistrar(params string[] folders)
         var instance = Constants.DocumentsFolderPath;
         var vehicles = Path.Combine(instance, "Vehicles");
         var destination = Path.Combine(vehicles, folder);
-        if (Path.Exists(destination))
-        {
-            Console.WriteLine($"[VehicleRegistrar] Preserved existing {destination}");
-            return;
-        }
-
         var source = Path.Combine(modRoot, "Vehicles", folder);
         var meta = Path.Combine(source, "meta.toml");
         var xml = Path.Combine(source, "vehicle.xml");
@@ -54,6 +48,22 @@ public abstract class VehicleRegistrar(params string[] folders)
         var name = SaveMetaData.FromDirectory(new DirectoryInfo(source))?.Name;
         if (string.IsNullOrWhiteSpace(name) || name == "Unnamed")
             throw new InvalidDataException($"Missing vehicle name in {meta}");
+
+        var root = XDocument.Load(xml).Root;
+        if (root?.Name != "VehicleSaveData" || root.Element("RootPartRef") == null)
+            throw new InvalidDataException($"Expected VehicleSaveData with a RootPartRef in {xml}");
+
+        // The registered folder belongs to the mod. Never redirect an update by save ID.
+        if (Directory.Exists(destination))
+        {
+            if (File.GetAttributes(destination).HasFlag(FileAttributes.ReparsePoint))
+                throw new IOException($"Refusing to update a linked vehicle directory: {destination}");
+
+            var updated = SyncFile(xml, destination);
+            updated |= SyncFile(meta, destination);
+            Console.WriteLine($"[VehicleRegistrar] {(updated ? "Updated" : "Current")} {name} in {destination}");
+            return;
+        }
 
         // KSA indexes saves by metadata name, even if the containing folder has another name.
         Directory.CreateDirectory(vehicles);
@@ -78,10 +88,6 @@ public abstract class VehicleRegistrar(params string[] folders)
             }
         }
 
-        var root = XDocument.Load(xml).Root;
-        if (root?.Name != "VehicleSaveData" || root.Element("RootPartRef") == null)
-            throw new InvalidDataException($"Expected VehicleSaveData with a RootPartRef in {xml}");
-
         // Stage outside Vehicles so a partial copy is never visible to the native directory scan.
         var staging = Path.Combine(instance, $".vehicle-{Guid.NewGuid():N}");
         Directory.CreateDirectory(staging);
@@ -95,6 +101,27 @@ public abstract class VehicleRegistrar(params string[] folders)
         finally
         {
             if (Directory.Exists(staging)) Directory.Delete(staging, recursive: true);
+        }
+    }
+
+    private static bool SyncFile(string source, string folder)
+    {
+        var target = Path.Combine(folder, Path.GetFileName(source));
+        var bytes = File.ReadAllBytes(source);
+        if (File.Exists(target) && bytes.AsSpan().SequenceEqual(File.ReadAllBytes(target)))
+            return false;
+
+        // Publish only a completed file, keeping the prior copy intact if writing fails.
+        var temp = Path.Combine(folder, $".{Guid.NewGuid():N}.tmp");
+        try
+        {
+            File.WriteAllBytes(temp, bytes);
+            File.Move(temp, target, overwrite: true);
+            return true;
+        }
+        finally
+        {
+            File.Delete(temp);
         }
     }
 }

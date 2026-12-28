@@ -4,7 +4,7 @@ description: Fly the Enterprise from Earth using the two selectable helms, lift 
 ---
 # Flying the Enterprise
 
-[Install Trek Wars](../README.md#load-the-enterprise) and select **USS_Enterprise_NCC_1701** in **Launch Existing Vehicle**. If you previously copied in an older Enterprise, back it up outside the instance’s `Vehicles` folder before starting KSA.
+[Install Trek Wars](../README.md#load-the-enterprise) and select **USS_Enterprise_NCC_1701** in **Launch Existing Vehicle**. The mod updates the Enterprise template at startup. Give any custom variant its own name and folder before restarting KSA.
 
 ## Earth launch
 

@@ -1,6 +1,6 @@
 # VehicleRegistrar
 
-A headless StarMap helper that installs a mod's bundled vehicle designs into the active KSA instance.
+A headless StarMap helper that keeps a mod's bundled vehicle designs current in the active KSA instance.
 The game supplies the vehicle list, editor and launch flow.
 
 ## Adopt it
@@ -29,14 +29,18 @@ and call the static method inside that hook instead.
 VehicleRegistrar.Register(typeof(Mod).Assembly, "Scout", "Tug");
 ```
 
-## Save ownership
+## Template ownership
 
-The helper reads only explicitly registered folders. It checks the metadata name and XML structure,
-then stages both files together outside the save list and moves the directory into `Vehicles`.
-KSA resolves the parts at load time. Messages prefixed with `[VehicleRegistrar]` report installation,
-conflicts and failures. A bad template does not block subsequent registrations.
+The mod owns `vehicle.xml` and `meta.toml` in each registered instance folder. Choose a unique folder
+and launch ID for every design. Every startup validates the bundled metadata name and XML structure.
+First install stages the pair outside the save list and moves the directory into `Vehicles`. Subsequent
+starts restore missing files and replace each file whose bytes differ, regardless of timestamps or version.
+Each replacement uses a temporary file in the same directory. Identical files keep their timestamps.
 
-Existing paths and saves with the same metadata name take priority, including edits and older versions.
-The helper never updates or uninstalls a player's copy. Moving it out of `Vehicles` lets the next startup
-install the bundled version again. Remove any harness vehicle seeding for these designs so tests exercise
-the real startup path. See the [fresh-instance test](../../mods/trek-wars/docs/game-tests.md#registration).
+Save variants under a different name in a separate folder. If the registered folder is absent but KSA
+already has the same metadata name elsewhere, the helper logs the conflict and skips installation to
+avoid duplicate menu entries. It never updates another folder by name. Other files, live vessels and
+game saves are untouched. Removing a mod leaves its templates behind.
+
+Look for `[VehicleRegistrar]` in the log for updates and errors. Invalid source templates are skipped.
+Keep harness vehicle seeding disabled for these designs. See the [fresh-instance test](../../mods/trek-wars/docs/game-tests.md#registration).
