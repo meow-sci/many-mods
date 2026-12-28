@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-28
+* Added the [Conductor](mods/conductor.md) input, projection and engine command map.
+
 ## 2026-12-26
 * Mapped [Stargato](mods/stargato.md) asset IDs, save data, projection, animation, cameras and physics dependencies.
 

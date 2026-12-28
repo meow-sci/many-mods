@@ -1,0 +1,7 @@
+name = "Conductor"
+description = "Find individual engines in flight, switch them on or off and adjust their thrust limits."
+version = "0.1.0"
+author = "meow sci"
+
+[StarMap]
+EntryAssembly = "MeowSci.Conductor"

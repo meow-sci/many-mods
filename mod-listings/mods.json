@@ -37,6 +37,35 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "conductor",
+      "mod_id": "conductor",
+      "name": "Conductor",
+      "abstract": "A flight HUD for switching individual engines and setting their thrust limits",
+      "description": [
+        "Press Alt+C and choose Engines to see the whole stack, including the engines still waiting for staging.",
+        "",
+        "- Hover over a row to find the engine on the diagram and follow a red arrow to its position on the vehicle.",
+        "- Click the engine name or checkbox to toggle it. Drag its slider to scale its share of the main throttle from 0 to 100%.",
+        "- Limits stay in effect with the HUD closed and reset when you reload the vehicle."
+      ],
+      "tags": [
+        "flight",
+        "engines",
+        "utility",
+        "ui"
+      ],
+      "screenshot_count": 2,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/conductor",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "conductor-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "floaty-mcfloatface",
       "mod_id": "floaty-mcfloatface",
       "name": "Floaty McFloatface",

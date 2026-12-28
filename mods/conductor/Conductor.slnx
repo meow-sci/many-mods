@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Conductor.csproj" />
+  <Project Path="lib/Conductor.Lib.csproj" />
+  <Project Path="tests/Conductor.Tests.csproj" />
+</Solution>

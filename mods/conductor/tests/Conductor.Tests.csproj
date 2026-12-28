@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../lib/EngineRules.cs" Link="EngineRules.cs" />
+  </ItemGroup>
+</Project>

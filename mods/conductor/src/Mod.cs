@@ -1,0 +1,117 @@
+using Brutal.GlfwApi;
+using Brutal.ImGuiApi;
+using HarmonyLib;
+using KSA;
+using KSA.Kfs;
+using MeowSci.ConductorLib;
+using RenderCore.Input;
+using StarMap.API;
+using StarMap.API.Services;
+
+namespace MeowSci.Conductor;
+
+[StarMapMod]
+public sealed class Mod(IModMenuService menu)
+{
+    private static readonly Harmony Hooks = new("meow-sci.conductor");
+    private static bool _capturedC, _capturedEscape;
+    private IDisposable? _entry;
+    internal static Wheel? Ring;
+    internal static EngineHud? Hud;
+    internal static bool Ready;
+    public bool ImmediateUnload => false;
+
+    internal static Vehicle? Craft => !Program.EditorFlag &&
+        Program.ControlledVehicle is { IsDisposed: false } v && v is not KittenEva ? v : null;
+
+    private static bool CanDraw => Program.DrawUI && Program.MainViewport.Mode != CameraMode.Map &&
+        !Program.ConsoleWindow.IsOpen && !Program.IsModalOpen();
+
+    [StarMapAllModsLoaded]
+    public void Load()
+    {
+        try
+        {
+            Hooks.Patch(AccessTools.Method(typeof(FlightComputer), "CommandEngineThrottles"),
+                postfix: new HarmonyMethod(typeof(EngineControls), nameof(EngineControls.ApplyLimits)));
+            Hooks.Patch(AccessTools.Method(typeof(GameSettings), nameof(GameSettings.OnKeyAll)),
+                postfix: new HarmonyMethod(typeof(Mod), nameof(Key)));
+            Hooks.Patch(AccessTools.Method(typeof(Program), nameof(Program.OnMouseButton)),
+                prefix: new HarmonyMethod(typeof(Mod), nameof(Button)));
+            _entry = menu.AddModMenuItem("Conductor", ToggleWheel);
+            Ready = true;
+        }
+        catch
+        {
+            Unload();
+            throw;
+        }
+    }
+
+    internal static void ToggleWheel()
+    {
+        Ring = Ring == null && CanDraw && Craft is { } v ? new Wheel(v) : null;
+    }
+
+    internal static void Engines()
+    {
+        Ring = null;
+        if (Craft != null) Hud ??= new EngineHud();
+    }
+
+    private static bool Button(GlfwMouseButton button, GlfwButtonAction action) =>
+        Ring == null || action != GlfwButtonAction.Press || button is not (GlfwMouseButton.Left or GlfwMouseButton.Right);
+
+    private static void Key(GlfwKeyEvent keyEvent, ref bool __result)
+    {
+        if (keyEvent.Key is not (GlfwKey.C or GlfwKey.Escape)) return;
+        bool cancel = keyEvent.Key == GlfwKey.Escape;
+        ref bool captured = ref (cancel ? ref _capturedEscape : ref _capturedC);
+        if (keyEvent.Action != GlfwKeyAction.Press)
+        {
+            if (captured) __result = true;
+            if (keyEvent.Action == GlfwKeyAction.Release) captured = false;
+            return;
+        }
+        captured = false;
+        if (__result || !CanDraw || Craft == null || KfsTextBoxWidget.IsTyping || ImGui.GetIO().WantTextInput) return;
+        if (cancel)
+        {
+            if (Ring == null) return;
+            Ring = null;
+        }
+        else
+        {
+            const GlfwModifier mask = GlfwModifier.Shift | GlfwModifier.Control | GlfwModifier.Alt | GlfwModifier.Super;
+            if ((keyEvent.Mods & mask) != GlfwModifier.Alt || (Ring == null && ImGui.GetIO().WantCaptureKeyboard)) return;
+            ToggleWheel();
+        }
+        captured = __result = true;
+    }
+
+    [StarMapAfterGui]
+    public void Draw(double dt)
+    {
+        var v = Craft;
+        if (v == null || !CanDraw)
+        {
+            Ring = null;
+            if (v == null) Hud = null;
+            return;
+        }
+        if (Ring?.Owner != v) Ring = null;
+        if (Hud != null && !Hud.Draw(v, Ring == null)) Hud = null;
+        Ring?.Draw();
+    }
+
+    [StarMapUnload]
+    public void Unload()
+    {
+        _entry?.Dispose();
+        Hooks.UnpatchAll(Hooks.Id);
+        Ready = _capturedC = _capturedEscape = false;
+        Ring = null;
+        Hud = null;
+        EngineControls.Clear();
+    }
+}
