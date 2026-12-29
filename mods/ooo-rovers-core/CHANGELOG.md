@@ -2,6 +2,20 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.63.0 (2026-12-27)
+
+Changes since [`ooo-rovers-core-1.60.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.60.0...ooo-rovers-core-1.63.0).
+
+### Fixes
+
+- preserve custom motors and wheels in vehicle and game saves (276b0e6)
+
+## 1.60.0 (2026-12-27)
+
+Changes since [`ooo-rovers-core-1.57.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.57.0...ooo-rovers-core-1.60.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.57.0 (2026-12-24)
 
 Changes since [`ooo-rovers-core-1.54.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.54.0...ooo-rovers-core-1.57.0).

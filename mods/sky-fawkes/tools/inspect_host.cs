@@ -28,13 +28,14 @@ static class HostInspection
         public string Signature => $"{Type}.{Name}({string.Join(", ", Parameters.Select(p => $"{p.Type} {p.Name}"))})";
     }
 
-    // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.12.16.6121 (unchanged since 5949).
+    // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.12.16.6121.
     private static readonly Target[] Targets =
     [
         new("KSA.AeroVoxelSourceGatherer", "Gather", true, MethodAttributes.Public, "System.Void",
             ("KSA.PartTree", "tree"), ("KSA.AeroVoxelSourceType", "sourceType"), ("KSA.AeroVoxelSources", "sources")),
         new("KSA.AerodynamicEffectsRenderer", "GatherVoxelSources", false, MethodAttributes.Public, "System.Void"),
-        new("KSA.AerodynamicEffectsRenderer", "Voxelize", false, MethodAttributes.Public, "System.Void",
+        new("KSA.PlanetRenderer", "OnPreRender", false, MethodAttributes.Public, "System.Void",
+            ("System.ReadOnlySpan`1<KSA.IViewport>", "viewports"),
             ("Brutal.VulkanApi.CommandBuffer", "commandBuffer"), ("System.Int32", "frameIndex")),
         new("KSA.ModLibrary", "LoadAll", true, MethodAttributes.Public, "System.Void",
             ("KSA.IContentLoadProgress", "progress")),

@@ -250,10 +250,15 @@ All on the main thread, in the order of a frame:
 | `AeroVoxelSourceGatherer.Gather(...)` postfix | Within `Gather` only: adds the kittens on the craft's seats (`CrewShapes`). The game's own collections are left alone |
 | `Program.OnFrameEditor(double)` postfix | The frame hook: samples every vehicle's flight, evaluates the entry model, submits what glows, then `Plan` gives each craft the size of its box |
 | `Program.UpdateRenderingResources(int)` prefix | Point lights |
-| `AerodynamicEffectsRenderer.Voxelize(CommandBuffer, int)` postfix | `Compute`: voxels, then the solver. Outside any pass, before the first view |
+| `PlanetRenderer.OnPreRender(ReadOnlySpan<IViewport>, CommandBuffer, int)` postfix | `Compute` records the mod's voxels and solver outside any pass, before the game's voxelization and the first view |
 | `PartModelGlass.Shared.WriteCommandsColor(...)` prefix | The main view from inside a craft |
 | `SuperMeshRenderSystem.RenderTranslucencyPass(...)` postfix | Every other view |
 | `Program.Dispose()` prefix | Waits for the device and frees everything |
+
+The mod owns its voxelizers and needs no output from the game's voxelization. In 6121 the next call after
+`PlanetRenderer.OnPreRender` is a one-line wrapper, `AerodynamicEffectsRenderer.Voxelize`. If another mod patches
+`Program.RenderGame` first, the JIT can inline that wrapper before our hooks are installed. A postfix there then
+installs successfully but never runs. See the [Webcast Telemetry Overlay check](game-tests.md#webcast-telemetry-overlay).
 
 The frame hook meets every vehicle of the star system, so its tests are ordered for those that will not glow: one that
 is not flown, has no effect and touches the ground or is outside an atmosphere returns before anything is sampled. With
@@ -651,6 +656,12 @@ concepts. What is particular to sky-fawkes:
 ## 9. In the game
 
 ### 9.1 Run in the game
+
+On KSA 2026.12.16.6121 and StarMap 0.5.4, 2026-12-27, `low` at 960×540, with Webcast Telemetry Overlay 1.3.0
+and its Flight Recorder enabled, `capsule` passed in both load orders. The five-part capsule at 60 km and
+7 km/s had a 96-cell box again. With the overlay first, `hook-cost` and `game-profiler` passed. With sky-fawkes
+first, `second-view` passed and the recorder saved a silent 161-frame clip showing both plasma and telemetry.
+With the overlay removed, `smoke`, `capsule` and `iva` passed on the same build.
 
 On KSA 2026.12.16.6121, 2026-12-24, same machine: all 27 scenarios passed; the craft's sizes and the pictures with the flow
 held are those of 6067 (the numbers are in `docs/upgrade-ksa/mods/sky-fawkes.md`, "Upgrade history"). The costs below were

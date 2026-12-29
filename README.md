@@ -9,7 +9,7 @@ Mod authors can find the shared Blender library and assembly workflow in the [pa
 | [Blasto](mods/blasto/README.md) | Persistent rocket-exhaust blast marks and dust on planetary surfaces. |
 | [Dance Party](mods/dance-party/README.md) | Build Shift+E wheels of EVA dances, local audio and folders. |
 | [Floaty McFloatface](mods/floaty-mcfloatface/README.md) | A Mk1 pod you can see into, with sardine tins, yarn balls and plushies floating and bouncing around its cabin. |
-| [Foldpaw](mods/foldpaw/README.md) | Equip a paired-gate projector on EVA. Walk or jump through a pink opening and emerge through yellow with your speed intact. |
+| [Stargato](mods/stargato/README.md) | Equip a paired-gate projector on EVA. Walk or jump through a solid rim and emerge through its dashed partner with your speed intact. |
 | [HOME2](mods/home2/README.md) | A spinning O'Neill cylinder in orbit: 1 g on the inside wall, kittens that walk on it, an open end to fly in through, and time warp that still works with everyone inside. |
 | [Influenced](mods/influenced/README.md) | Brand logos on your vessels: place them with a live preview, or plaster them on at launch. |
 | [Magic Legs](mods/magic-legs/README.md) | Landing legs that survive a soft touchdown but still break on a hard one. |
@@ -17,6 +17,7 @@ Mod authors can find the shared Blender library and assembly workflow in the [pa
 | [Pre Game](mods/ooo-launch-complex/README.md) | An Earth launch complex with a crawler, VAB, proving grounds and drivable golf carts. Requires the rover core and official rover parts. |
 | [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
 | [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
+| [Save State Test](mods/save-state-test/README.md) | A test probe stores its channel in KSA vehicle designs and game saves. |
 | [Sky Fawkes](mods/sky-fawkes/README.md) | Re-entry plasma, shock glow and ionization trails for vessels. |
 | [Spacecat Spiff](mods/spacecat-spiff/README.md) | Turns an EVA kitten into a tiny rocket with a hidden tank and foot rockets, in place or in the editor. |
 | [The Dish](mods/the-dish/README.md) | The 64 m Parkes radio telescope as a vehicle part, full size or 2 m wide: a real antenna that turns to follow its signal. Put engines under the big one and it flies. |

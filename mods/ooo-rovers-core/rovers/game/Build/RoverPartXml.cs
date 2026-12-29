@@ -34,6 +34,7 @@ public static class RoverPartXml
         harmony.Patch(AccessTools.Method(typeof(XmlHelper), nameof(XmlHelper.BuildAttributeOverrides))
                 ?? throw new MissingMethodException("XmlHelper.BuildAttributeOverrides"),
             postfix: new HarmonyMethod(typeof(RoverPartXml), nameof(AddElements)));
+        RepairEarlySaveSerializers(harmony);
         harmony.Patch(AccessTools.Method(typeof(PartTemplate), nameof(PartTemplate.OnDataLoad))
                 ?? throw new MissingMethodException("PartTemplate.OnDataLoad"),
             postfix: new HarmonyMethod(typeof(RoverPartXml), nameof(Collect)));
@@ -41,6 +42,30 @@ public static class RoverPartXml
     }
 
     public static void Failed(string why) => Problem = why;
+
+    // Content uses a fresh map, but both save serializers snapshot the same static map.
+    // Another BeforeMain can have initialized any or all of those three caches already.
+    private static void RepairEarlySaveSerializers(Harmony harmony)
+    {
+        var elements = XmlHelper.AttributeOverrides[typeof(PartInstance), nameof(PartInstance.Components)]!.XmlElements;
+        bool Knows(Type type) => elements.Cast<XmlElementAttribute>().Any(e => e.Type == type);
+        if (Knows(typeof(MotorSettings.SaveData)) && Knows(typeof(WheelSettings.SaveData))) return;
+
+        // Leave the shared map alone. Supply the corrected base serializer before other
+        // postfixes (e.g. Spacecat Spiff) extend it using the patched builder themselves.
+        harmony.Patch(AccessTools.PropertyGetter(typeof(VehicleSaves), nameof(VehicleSaves.VehicleSerializer)),
+            postfix: new HarmonyMethod(typeof(RoverPartXml), nameof(VehicleSerializer)) { priority = Priority.First });
+        harmony.Patch(AccessTools.PropertyGetter(typeof(GameSaves), nameof(GameSaves.UniverseSerializer)),
+            postfix: new HarmonyMethod(typeof(RoverPartXml), nameof(UniverseSerializer)) { priority = Priority.First });
+    }
+
+    private static readonly Lazy<XmlSerializer> VehicleXml = new(() =>
+        new XmlSerializer(typeof(VehicleSaveData), XmlHelper.BuildAttributeOverrides()));
+    private static readonly Lazy<XmlSerializer> UniverseXml = new(() =>
+        new XmlSerializer(typeof(UniverseData), XmlHelper.BuildAttributeOverrides()));
+
+    private static void VehicleSerializer(ref XmlSerializer __result) => __result = VehicleXml.Value;
+    private static void UniverseSerializer(ref XmlSerializer __result) => __result = UniverseXml.Value;
 
     private static void AddElements(XmlAttributeOverrides __result)
     {

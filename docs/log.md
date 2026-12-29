@@ -11,6 +11,7 @@
 ## 2026-12-26
 
 * Added the [EVA Action workflow](../tools/kitten-eva/README.md) and its Blender round-trip check.
+* Added [Stargato](../mods/stargato/docs/index.md) with package ID `stargato` and its [KSA touchpoint map](upgrade-ksa/mods/stargato.md).
 
 ## 2026-12-24
 * Added [Foldpaw](../mods/foldpaw/docs/index.md) and its [KSA touchpoint map](upgrade-ksa/mods/foldpaw.md).

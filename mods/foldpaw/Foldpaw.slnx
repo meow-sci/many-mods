@@ -1,4 +1,0 @@
-<Solution>
-  <Project Path="Foldpaw.csproj" />
-  <Project Path="tests/core/Foldpaw.Tests.csproj" />
-</Solution>

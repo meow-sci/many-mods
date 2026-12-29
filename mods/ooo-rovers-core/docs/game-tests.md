@@ -80,6 +80,35 @@ The [ooo-launch-complex guide](../../ooo-launch-complex/docs/game-tests.md) list
 rover editor assembly and shared camera layout). Use `--mod ooo-rovers-core,ooo-launch-complex` for those.
 Out of Power Systems is an optional, independent asset package with [its own checks](../../ooo-electrics/docs/game-tests.md).
 
+## Custom rover saves
+
+Run `custom-rover-saves` in flight with the core and official parts, both normally and after preloading
+KSA's serializers. For the latter, start a fresh process with the bridge first in the manifest.
+
+```powershell
+$env:KSA_AGENT_PRELOAD_SAVE_SERIALIZERS = "1"
+harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves launch --build
+Remove-Item Env:KSA_AGENT_PRELOAD_SAVE_SERIALIZERS
+harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves run custom-rover-saves
+python mods/ooo-rovers-core/tests/game/custom-rover-schemas.py --instance rover-saves
+harness\ksa-agent.cmd --instance rover-saves stop
+```
+
+Check for `preloaded KSA` in `.harness/runs/rover-saves.stdout.log`. The provider reports eight part XML
+hooks in this configuration and six on a clean launch. Before the fix, preloading reproduced #64 at the first
+`editor.save` with just the 3,750 N·m edit. A wheel-only change also broke `game.save`.
+
+The Python check needs the scenario's `pg-custom-rovers` save. It creates a separate game, mixes schema 1
+and future motor and wheel data, adds an inline sub-part record and replaces the vehicle sidecar with a
+future schema. It checks applied defaults, retained extension XML and byte-for-byte JSON after overwrite.
+
+On KSA 6121 (2026-12-27), all 82 steps and the schema check passed on normal startup and with both
+serializers preloaded. The two Earth Bajas retained 3,750 and 5,000 N·m on their first motors, different
+wheel settings and separate Sticky and Car modes. `save`, `saves`, `saves-brake`, `motor-settings` and
+`motor-overdrive` passed with preloading. The headless runs passed 122 adapter and 160 physics checks.
+With Spacecat Spiff also installed and both caches preloaded, the 82 rover steps and Spiff's 39-step
+`saves` scenario passed in the same process. Both mods extend the same XML serializer getters.
+
 ## Motor overdrive
 
 Run `motor-settings` for the existing cruise governor and speed-change ramp, `motor-overdrive-ui` for the stock motor
@@ -476,6 +505,7 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `sample-wheel` | The part data line: `tests/game/mods/ooo-rovers-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed with the explicit fixture config), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
 | `sample-sounds` | Parts of the sample mod with sounds of their own (`pg-sample-sounds`, the Scout rover with `Sample_HumMotor`, `Sample_ClankWheel` and `Sample_DrumChassis`): the motor's low loop from the mod's own file beside the default high loop, the wheel's borrowed hit, the chassis' own crunch and silent scrape, then a Moon Buggy with the defaults; every filter given back |
 | `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `OutOfOptionsSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by OutOfOptions (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067, before the split): every required step passed (56), alone and with Wing Walker; Wing Walker's `riders` and `editor` passed in the same game |
+| `custom-rover-saves` | D11, D19, D21. Earth Baja stall torque, two independently customized vehicles in one game, a design overwrite and a fresh copy with its own driving mode. See [custom rover saves](#custom-rover-saves). |
 | `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
 | `rover-steering-rate` | Feature D19: both TELEM limit sliders, linked and independent editing, 50% and zero steering rates with STEER off, and native save/load |
 | `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |

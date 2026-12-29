@@ -177,6 +177,12 @@ files were used.
 | `launch.startup[]` | Bridge calls made once after every launch that waited for ready: `{call, params, timeoutMs, optional}`. |
 | `video.obs`, `video.window`, `video.ffmpeg` | Where OBS is (empty: the usual places), the start of the game window's title (default `Kitten Space Agency`), the folder holding ffmpeg and ffprobe (empty: `PATH`, then the usual places). See [Video](#video). |
 
+To test mods that extend saved part XML, set `KSA_AGENT_PRELOAD_SAVE_SERIALIZERS=1` in the launch environment.
+With the bridge first in the manifest, its BeforeMain reads `VehicleSaves.VehicleSerializer` and
+`GameSaves.UniverseSerializer` before later mods register their elements. Confirm `preloaded KSA` in the stdout log.
+The default launch leaves both caches alone. The `game.save` command checks the result of `UncompressedSave.Make`
+after KSA's editor and name checks. A partially written directory can appear in `game.saves` even when the write failed.
+
 A build command is run without a shell, in the repository root. Its only contract is that it leaves the complete
 mod folder (`mod.toml`, the DLL and whatever else the mod ships) in `stage`; every mod's Release build does that
 through the repository's distribution contract. The bridge's own Release build stages it in
