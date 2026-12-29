@@ -10,6 +10,7 @@ Use a fresh instance at 1× with the standard Rocket available. The scenario spa
 ```sh
 harness/ksa-agent --mod dance-party launch --build --profile low
 harness/ksa-agent --mod dance-party run dance
+harness/ksa-agent --mod dance-party run group
 harness/ksa-agent --mod dance-party run audio
 harness/ksa-agent --mod dance-party stop
 ```
@@ -17,13 +18,19 @@ harness/ksa-agent --mod dance-party stop
 | Command | Effect |
 |---|---|
 | `dance.eva` | Fill a free capsule seat from the roster and request native EVA. |
-| `dance.state` | Report the controlled kitten, locomotion, wheel depth, selected clip, duration, phase, wraps, camera visibility, flash count, pack suppression, track state, plays and FMOD volume and pitch. |
+| `dance.state` | Report the controlled kitten, locomotion, wheel depth, selected clip, duration, phase, wraps, camera visibility, flash count, pack suppression, total dancers and tracks, the selected kitten's FMOD distance in metres, track state, plays and FMOD volume and pitch. |
 | `dance.library` | Use `action=scan`, `library`, `picker`, `edit`, `close`, `stop`, `state` or `assign`. Assignment takes a scanned file, slot, optional folder child, label, paired flag, optional `loop` boolean for the paired dance and separate audio options. It writes instance settings. |
 | `dance.input` | `action=toggle` and `escape` send press and release through Program.OnKey. `back` uses the center. `select` uses the hit test at the midpoint of a zero-based slot. `walk`, `up`, `release` and `rcs` with enabled true or false operate native control inputs. |
 
 All 167 steps passed on KSA 2026.12.16.6121 with only the harness bridge and Dance Party loaded. The scenario checks the shortcut is inactive on a capsule, both toggle directions on EVA, wheel rendering, playback past a full cycle with the HUD hidden, Escape, grounded walking and RCS translation after drifting at 300 km. Compare the wheel and dance-start captures with UI enabled. The wheel must disappear when the dance starts while the rest of the HUD remains visible. The scenario checks the menu flag immediately and again after that capture. Inspect the windmill and floss captures for the two-hand lift and the subsequent split swing. The scenario also selects You can't C me on the third button, checks its 7.224-second duration and loop, then replays it for walking and RCS cancellation. Inspect face-sweep and open-palm. The helmet should angle toward the hand with the kitten's face visible. A view of the helmet underside points to a facial processor overwriting the head track. Check the dab capture for the head tuck and diagonal reach. The heel, elbows and griddy captures show the skipping step, the elbow flare and the single close pair of paw signs at the lower visor. Griddy returns from the visor directly into the opening backswing over a 228-frame cycle at 60 fps. The test checks two wraps. Both clips must wrap and restore pack visibility on Escape. Select Neat on button six with simulation paused. The scenario steps to the raised camera and shutter press, then resumes simulation. Compare neat, neat-flash and neat-stopped for grip, light spill and camera removal. Expect two flashes across two cycles and the pack back on Escape. Exact poses vary with capture latency.
 
 On this build, setting an orbit can leave the locomotion mode at Grounded until the first control input. Check the altitude before thrust and Mmu mode after thrust. Slot selection uses the same code as a click but does not move the desktop pointer. Check pointer hover, edge clamping and navigation manually when changing the overlay.
+
+# Group scenario
+
+All 129 steps passed on KSA 2026.12.16.6121. Run the group scenario after dance and before audio. It assigns tracks to buttons 4 and 6. Two crew members leave the same capsule. The test holds the kittens about 1.2 metres apart above the launch site. Inspect the pair screenshot for Neat and Dab running together. Switching to the capsule while the first kitten dances keeps both its animation clock and its repeating stream running. Editing its volume from 70% to 25% affects the next start only.
+
+The test reads the actual FMOD channel mode and 3D attributes. Moving the camera from 3 to 15 metres away should change the reported source distance. Escape on the first kitten must leave the second dancing at 125% volume. Walking stops the second one. The scenario also checks a delayed track paired with a single play while controlling Rocket, then removes a dancing kitten and checks that no dance or stream remains. The silent WAV tests positioning and channel lifetime. For a listening check, assign two distinct sounds and move the camera past both kittens.
 
 # Audio scenario
 

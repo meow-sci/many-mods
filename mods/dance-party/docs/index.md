@@ -7,7 +7,7 @@ description: Dance Party wheel and audio architecture, verification and maintena
 # Dance Party
 
 * [Overview](overview.md) covers ownership, animation files and release checks.
-* [Game tests](game-tests.md) describes the harness commands and acceptance scenario.
+* [Game tests](game-tests.md) describes the dance, group and audio scenarios.
 * [Known issues](known-issues.md) documents equipment and animation limitations.
 * [Update log](log.md) records changes to this bundle.
 * [Game touchpoints](../../../docs/upgrade-ksa/mods/dance-party.md) maps the KSA integration.

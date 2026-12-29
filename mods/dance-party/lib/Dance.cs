@@ -55,7 +55,7 @@ public sealed class Dance : IAnimProcessor, IDisposable
         (kitten.FlightComputer.RCSMode == FlightComputerRCSMode.Enabled &&
          kitten.GetThrusterFlags() != ThrusterMapFlags.None);
 
-    public bool CanContinue(KittenEva? kitten) => !_clock.Finished && kitten == _owner && !_owner.IsDisposed &&
+    public bool CanContinue() => !_clock.Finished && !_owner.IsDisposed &&
         _owner.Renderable == _renderable && Avatar?.GetValue(_renderable) == _avatar && !Moving(_owner);
 
     public Dance(KittenEva owner, Routine routine, bool loop)
@@ -78,25 +78,17 @@ public sealed class Dance : IAnimProcessor, IDisposable
         _model.AnimProcessors.Add(this);
     }
 
-    // Neat needs this frame's pose before KSA uploads its light list.
-    public void PrepareProp()
+    // Advance once per frame even when KSA culls a distant kitten's pose.
+    // This is also early enough to submit the camera light before the upload.
+    public void Advance(float simulationDelta)
     {
-        if (_camera == null) return;
-        _clock.Advance((float)(Program.GetPlayerDeltaTime() * Universe.GetSimulationSpeed() * Universe.GetAchivedSpeedFraction()));
-        _camera.Sample(Phase);
-        _camera.SubmitFlash(_owner, _avatar.Core.Scale);
+        _clock.Advance(simulationDelta);
+        _camera?.Sample(Phase);
+        _camera?.SubmitFlash(_owner, _avatar.Core.Scale);
     }
 
     public void UpdateLocalPose(float4x4 transform, Skeleton skeleton, Span<TransformTRS> localPose, float dt)
-    {
-        if (_camera == null)
-        {
-            // KittenRenderable supplies simulation time scaled for walking speed.
-            var gait = _renderable.GroundAnimPlaybackRate;
-            _clock.Advance(gait > 0 ? dt / gait : dt);
-        }
-        _clip.Sample(Phase, localPose);
-    }
+        => _clip.Sample(Phase, localPose);
 
     public void UpdateSkeleton(float4x4 transform, Skeleton skeleton, float dt) { }
 

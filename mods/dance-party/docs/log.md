@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2026-12-29
 
+Documented simultaneous dancers and positional wheel audio.
+
 Added Neat camera playback, the shutter timing reference and native flash checks.
 
 # 2026-12-28

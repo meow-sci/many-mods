@@ -18,7 +18,8 @@ internal static class Commands
         {
             kitten = kitten?.Id, mode = kitten?.LocomotionState.Mode.ToString(), menu = Mod.Menu != null, frames = Mod.Menu?.Frames,
             count = Mod.Menu?.Count, depth = Mod.Menu?.Depth, message = Mod.Menu?.Message,
-            volume = levels?.Volume, speed = levels?.Speed,
+            volume = levels?.Volume, speed = levels?.Speed, distance = Mod.Party.Track?.SourceDistance(),
+            dancers = Mod.DanceCount, tracks = Mod.Party.TrackCount,
             audio = Mod.Party.Track?.Status, plays = Mod.Party.Track?.Plays, error = Mod.Party.Error,
             file = Mod.Party.Track?.FileName, files = Mod.Party.Files.Length, settings = Mod.Settings.Visible,
             active = active != null, clip = active?.Name, duration = active?.Duration, phase = active?.Phase, loops = active?.Loops,

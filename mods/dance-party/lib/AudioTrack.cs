@@ -5,9 +5,11 @@ using KSA;
 
 namespace MeowSci.DancePartyLib;
 
-/// <summary>One local stereo stream on the game's music bus. No simulation warp or positional attenuation.</summary>
+/// <summary>One real-time stream on the music bus. Only settings previews are 2D.</summary>
 public sealed class AudioTrack : IDisposable
 {
+    private readonly KittenEva? _source;
+    public bool Paired { get; }
     private Sound _sound;
     private Channel _channel;
     private readonly Stopwatch _timer = Stopwatch.StartNew();
@@ -26,14 +28,24 @@ public sealed class AudioTrack : IDisposable
         return (volume, speed);
     }
 
-    public AudioTrack(string path, AudioOptions options)
+    public float? SourceDistance()
+    {
+        if (!_playing || _channel.TryGetMode(out var mode) != Result.Ok || (mode & Mode._3d) == 0)
+            return null;
+        return _channel.TryGet3dAttributes(out var position, out _) == Result.Ok ? position.Length() : null;
+    }
+
+    public AudioTrack(string path, AudioOptions options, KittenEva? source, bool paired)
     {
         if (!File.Exists(path)) throw new FileNotFoundException("Missing file. Rescan the audio folder.");
         if (GameAudio.System.IsNull()) throw new InvalidOperationException("Game audio is unavailable.");
         FileName = Path.GetFileName(path);
-        Options = options;
+        _source = source;
+        Paired = paired;
+        Options = source == null ? options : options.Snapshot();
+        var mode = source == null ? Mode._2d : Mode._3d | Mode._3dLinearSquareRolloff;
         var bytes = Encoding.UTF8.GetBytes(path + "\0");
-        Check(GameAudio.System.TryCreateStream(bytes.AsSpan(), Mode._2d | Mode.NonBlocking | Mode.LoopOff,
+        Check(GameAudio.System.TryCreateStream(bytes.AsSpan(), mode | Mode.NonBlocking | Mode.LoopOff,
             new CreateSoundExInfo(), out _sound));
     }
 
@@ -54,12 +66,12 @@ public sealed class AudioTrack : IDisposable
         if (_playing)
         {
             var result = _channel.TryIsPlaying(out var playing);
-            if (result == Result.ErrChannelStolen) return false;
-            if (result != Result.ErrInvalidHandle) Check(result);
+            // FMOD can reuse a finished channel before the next poll, notably
+            // while another vehicle is loading. Preserve this track's repeat policy.
+            if (result is not (Result.ErrInvalidHandle or Result.ErrChannelStolen)) Check(result);
             if (result == Result.Ok && playing)
             {
-                Apply();
-                return true;
+                if (Apply()) return true;
             }
             _playing = false;
             _timer.Restart();
@@ -84,13 +96,32 @@ public sealed class AudioTrack : IDisposable
         Check(GameAudio.System.TryPlaySound(_sound, bus, true, out _channel));
         _playing = true;
         Plays++;
+        if (_source != null)
+        {
+            Check(_channel.TrySet3dMinMaxDistance(3f, 60f));
+            Check(_channel.TrySet3dLevel(1));
+            // Keep the configured speed during camera jumps and orbital motion.
+            Check(_channel.TrySet3dDopplerLevel(0));
+        }
         _speed = _volume = -1;
-        Apply();
+        if (!Apply())
+        {
+            _playing = false;
+            _timer.Restart();
+        }
         return true;
     }
 
-    private void Apply()
+    private bool Apply()
     {
+        if (_source != null)
+        {
+            // KSA uses listener-view coordinates, including on the first paused frame.
+            var spatial = new SpatialAudio(_source);
+            var result = _channel.TrySet3dAttributes(spatial.PositionView(), spatial.VelocityView());
+            if (result is Result.ErrInvalidHandle or Result.ErrChannelStolen) return false;
+            Check(result);
+        }
         if (_volume != Options.Volume)
         {
             Check(_channel.TrySetVolume(Options.Volume / 100));
@@ -103,6 +134,7 @@ public sealed class AudioTrack : IDisposable
             _speed = Options.Speed;
             Status = _speed == 0 ? "Paused" : "Playing";
         }
+        return true;
     }
 
     private static void Check(Result result)

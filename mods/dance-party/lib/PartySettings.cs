@@ -15,6 +15,8 @@ public sealed class AudioOptions
     public float InitialDelay;
     public float Delay;
 
+    public AudioOptions Snapshot() => (AudioOptions)MemberwiseClone();
+
     public void Normalize()
     {
         Volume = Math.Clamp(Volume, 0, 200);

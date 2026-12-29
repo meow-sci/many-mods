@@ -19,10 +19,13 @@ Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes th
 
 Your saved wheel stays as you arranged it. To add Neat to an existing wheel, open **Mods → Dance Party**, select a button and choose **Dance → Neat**.
 
-- Walk or use manual RCS to stop a dance and its paired audio. Drifting is fine.
-- Choose an audio-only button to start a track without interrupting your dance. An independent track can keep playing while you walk. A new track replaces the previous one.
-- **Escape** stops both, including delayed playback. Changing kittens also stops playback.
+- Start a dance, switch vehicles and start another on a different kitten. Each keeps its own animation and audio settings. Changes to a button apply the next time you start it.
+- Walk or use manual RCS to stop the controlled kitten's dance and its paired audio. Drifting is fine.
+- Choose an audio-only button to start a track without interrupting your dance. An independent track can keep playing while you walk. A new track replaces only that kitten's previous track.
+- **Escape** stops the controlled kitten's dance and audio, including delayed playback. Switch back to a kitten to stop it.
 - Click a folder to enter it. Click the center or right-click to go back. At the main wheel, the center opens settings and a right-click dismisses the wheel. Shift+E toggles the wheel without stopping playback.
+
+Wheel audio comes from the kitten that started it. Move the camera to hear the direction and distance change. Each source plays at full volume within 3 metres and fades to silence at 60 metres. It keeps playing out of earshot. Settings previews stay in 2D.
 
 ## Set up music
 

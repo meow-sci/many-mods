@@ -17,7 +17,9 @@ public sealed class Mod(IModMenuService mods)
 {
     private static readonly Harmony Hooks = new("meow-sci.dance-party");
     internal static Wheel? Menu { get; private set; }
-    internal static Dance? Active { get; private set; }
+    private static readonly Dictionary<KittenEva, Dance> Dances = new(ReferenceEqualityComparer.Instance);
+    internal static int DanceCount => Dances.Count;
+    internal static Dance? Active => Controlled is { } owner ? Dances.GetValueOrDefault(owner) : null;
     internal static Party Party { get; private set; } = null!;
     internal static SettingsWindow Settings { get; private set; } = null!;
     private IDisposable? _entry;
@@ -41,7 +43,7 @@ public sealed class Mod(IModMenuService mods)
             Hooks.Patch(AccessTools.Method(typeof(Program), "OnFrameViewports"),
                 prefix: new HarmonyMethod(typeof(Mod), nameof(Frame)));
             Hooks.Patch(AccessTools.Method(typeof(Program), nameof(Program.UpdateRenderingResources)),
-                prefix: new HarmonyMethod(typeof(Mod), nameof(PrepareProp)));
+                prefix: new HarmonyMethod(typeof(Mod), nameof(AdvanceDances)));
             Hooks.Patch(AccessTools.Method(typeof(AnimatedRenderable), nameof(AnimatedRenderable.Draw)),
                 prefix: new HarmonyMethod(typeof(Mod), nameof(Draw)));
         }
@@ -53,7 +55,7 @@ public sealed class Mod(IModMenuService mods)
         }
     }
 
-    private static KittenEva? Controlled => !Program.EditorFlag &&
+    internal static KittenEva? Controlled => !Program.EditorFlag &&
         Program.ControlledVehicle is KittenEva { IsDisposed: false } kitten ? kitten : null;
 
     // KSA routes Cancel on release. Consume both edges only when we owned the press.
@@ -74,7 +76,9 @@ public sealed class Mod(IModMenuService mods)
         if (escape)
         {
             if (Menu == null && Active == null && Party.Track == null) return;
-            Stop();
+            Menu = null;
+            if (Controlled is { } owner) EndDance(owner);
+            Party.StopAudio();
         }
         else
         {
@@ -92,13 +96,20 @@ public sealed class Mod(IModMenuService mods)
     private static bool BeforeButton(GlfwMouseButton button, GlfwButtonAction action) =>
         Menu == null || action != GlfwButtonAction.Press || button is not (GlfwMouseButton.Left or GlfwMouseButton.Right);
 
-    private static void PrepareProp() => Active?.PrepareProp();
+    private static void AdvanceDances()
+    {
+        if (Dances.Count == 0) return;
+        var delta = (float)(Program.GetPlayerDeltaTime() * Universe.GetSimulationSpeed() * Universe.GetAchivedSpeedFraction());
+        foreach (var dance in Dances.Values) dance.Advance(delta);
+    }
 
     private static bool Draw(AnimatedRenderable __instance, ViewHandle view)
     {
-        if (Active is not { } dance) return true;
-        if (__instance == dance.HiddenPack) return false;
-        dance.DrawProp(__instance, view);
+        foreach (var dance in Dances.Values)
+        {
+            if (__instance == dance.HiddenPack) return false;
+            dance.DrawProp(__instance, view);
+        }
         return true;
     }
 
@@ -106,13 +117,9 @@ public sealed class Mod(IModMenuService mods)
     private static void Frame()
     {
         var kitten = Controlled;
-        if (Active != null && !Active.CanContinue(kitten))
-        {
-            Active.Dispose();
-            Active = null;
-            Party.EndDance();
-        }
-        Party.Update(kitten);
+        foreach (var (owner, dance) in Dances)
+            if (!dance.CanContinue()) EndDance(owner);
+        Party.Update();
         if (Menu != null && (Menu.Owner != kitten || !Program.DrawUI || Program.ConsoleWindow.IsOpen ||
             Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen())) Menu = null;
     }
@@ -126,16 +133,18 @@ public sealed class Mod(IModMenuService mods)
 
     private static void Shutdown()
     {
-        Stop();
+        Menu = null;
+        foreach (var dance in Dances.Values) dance.Dispose();
+        Dances.Clear();
+        Party?.StopAllAudio();
         Party?.Flush();
     }
 
-    internal static void Stop()
+    private static void EndDance(KittenEva owner)
     {
-        Menu = null;
-        Active?.Dispose();
-        Active = null;
-        Party?.StopAudio();
+        if (!Dances.Remove(owner, out var dance)) return;
+        dance.Dispose();
+        Party.EndDance(owner);
     }
 
     internal static void Choose(int slot)
@@ -170,10 +179,9 @@ public sealed class Mod(IModMenuService mods)
             if (Dance.Moving(menu.Owner)) { menu.Message = "Stand still"; return; }
             var routine = Routine.BuiltIns.First(r => r.Name == button.Dance);
             var next = new Dance(menu.Owner, routine, button.Loop);
-            Active?.Dispose();
+            EndDance(menu.Owner);
+            Dances.Add(menu.Owner, next);
             Menu = null;
-            Active = next;
-            Party.EndDance();
             if (button.WithAudio)
             {
                 // The dance still runs if its optional soundtrack has been moved or removed.

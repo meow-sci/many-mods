@@ -10,14 +10,15 @@ internal sealed class Party
     private readonly string _path;
     private long? _saveAt;
     private readonly bool _readOnly;
-    private KittenEva? _owner;
-    private bool _paired;
+    private readonly Dictionary<KittenEva, AudioTrack> _tracks = new(ReferenceEqualityComparer.Instance);
+    private AudioTrack? _preview;
     public SharedFileLibrary Library { get; }
     public PartySettings Data { get; }
     public string[] Files { get; private set; } = [];
-    public AudioTrack? Track { get; private set; }
+    public AudioTrack? Track => _preview ?? (Mod.Controlled is { } owner ? _tracks.GetValueOrDefault(owner) : null);
+    public int TrackCount => _tracks.Count;
     public string? Error { get; set; }
-    public bool Preview => Track != null && _owner == null;
+    public bool Preview => _preview != null;
 
     public Party(ModDataDirectory root)
     {
@@ -63,43 +64,64 @@ internal sealed class Party
         catch (Exception ex) { Error = "Save failed. " + ex.Message; }
     }
 
-    public void EndDance()
+    public void EndDance(KittenEva owner)
     {
-        if (_paired) StopAudio();
+        if (_tracks.GetValueOrDefault(owner)?.Paired == true) StopTrack(owner);
     }
 
     public void Play(string file, AudioOptions options, KittenEva? kitten, bool paired = false)
     {
         if (!Library.Supports(file)) throw new IOException("Select an audio file first.");
-        var next = new AudioTrack(Library.FullPath(file), options);
-        StopAudio();
-        Track = next;
-        _owner = kitten;
-        _paired = paired;
+        var next = new AudioTrack(Library.FullPath(file), options, kitten, paired);
+        if (kitten == null)
+        {
+            _preview?.Dispose();
+            _preview = next;
+        }
+        else
+        {
+            StopTrack(kitten);
+            _tracks.Add(kitten, next);
+        }
         Error = null;
+    }
+
+    private void StopTrack(KittenEva owner)
+    {
+        if (_tracks.Remove(owner, out var track)) track.Dispose();
     }
 
     public void StopAudio()
     {
-        Track?.Dispose();
-        Track = null;
-        _owner = null;
-        _paired = false;
+        if (_preview == null && Mod.Controlled is { } owner) StopTrack(owner);
+        _preview?.Dispose();
+        _preview = null;
     }
 
-    public void Update(KittenEva? controlled)
+    public void StopAllAudio()
+    {
+        foreach (var track in _tracks.Values) track.Dispose();
+        _tracks.Clear();
+        _preview?.Dispose();
+        _preview = null;
+    }
+
+    public void Update()
     {
         if (_saveAt <= Environment.TickCount64) Flush();
-        if (Track == null) return;
-        try
-        {
-            if ((_owner != null && _owner != controlled) || !Track.Update()) StopAudio();
-        }
+        if (_preview != null && !UpdateTrack(_preview)) StopAudio();
+        foreach (var (owner, track) in _tracks)
+            if (owner.IsDisposed || !UpdateTrack(track)) StopTrack(owner);
+    }
+
+    private bool UpdateTrack(AudioTrack track)
+    {
+        try { return track.Update(); }
         catch (Exception e)
         {
             Error = e.Message;
-            Console.WriteLine($"dance-party: {Track?.FileName}: {Error}");
-            StopAudio();
+            Console.WriteLine($"dance-party: {track.FileName}: {Error}");
+            return false;
         }
     }
 }
