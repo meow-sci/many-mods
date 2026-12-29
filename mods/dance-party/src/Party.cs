@@ -11,6 +11,8 @@ internal sealed class Party
     private long? _saveAt;
     private readonly bool _readOnly;
     private readonly Dictionary<KittenEva, AudioTrack> _tracks = new(ReferenceEqualityComparer.Instance);
+    private readonly List<AudioTrack> _fading = [];
+    internal int FadeCount => _fading.Count;
     private AudioTrack? _preview;
     public SharedFileLibrary Library { get; }
     public PartySettings Data { get; }
@@ -86,9 +88,11 @@ internal sealed class Party
         Error = null;
     }
 
-    private void StopTrack(KittenEva owner)
+    private void StopTrack(KittenEva owner, bool fade = true)
     {
-        if (_tracks.Remove(owner, out var track)) track.Dispose();
+        if (!_tracks.Remove(owner, out var track)) return;
+        if (fade && !owner.IsDisposed && track.BeginFade()) _fading.Add(track);
+        else track.Dispose();
     }
 
     public void StopAudio()
@@ -102,16 +106,24 @@ internal sealed class Party
     {
         foreach (var track in _tracks.Values) track.Dispose();
         _tracks.Clear();
+        foreach (var track in _fading) track.Dispose();
+        _fading.Clear();
         _preview?.Dispose();
         _preview = null;
     }
 
     public void Update()
     {
+        for (int i = _fading.Count - 1; i >= 0; i--)
+        {
+            if (_fading[i].Fading) continue;
+            _fading[i].Dispose();
+            _fading.RemoveAt(i);
+        }
         if (_saveAt <= Environment.TickCount64) Flush();
         if (_preview != null && !UpdateTrack(_preview)) StopAudio();
         foreach (var (owner, track) in _tracks)
-            if (owner.IsDisposed || !UpdateTrack(track)) StopTrack(owner);
+            if (owner.IsDisposed || !UpdateTrack(track)) StopTrack(owner, fade: false);
     }
 
     private bool UpdateTrack(AudioTrack track)

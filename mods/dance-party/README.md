@@ -4,7 +4,7 @@ Install the `dance-party` folder from the ZIP in your StarMap mods directory. Da
 
 ## Play
 
-Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes the wheel. Dances loop by default and hide the equipped pack so it clears the kitten's arms.
+Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Dances loop by default and hide the equipped pack so it clears the kitten's arms.
 
 | Button on a fresh wheel | Action | Duration |
 |---|---|---|

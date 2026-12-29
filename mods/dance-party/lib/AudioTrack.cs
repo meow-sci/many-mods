@@ -112,6 +112,24 @@ public sealed class AudioTrack : IDisposable
         return true;
     }
 
+    // FMOD interpolates gain on the mixer's clock, even between long game frames.
+    // Fade points multiply the configured volume. Never start another play on this channel.
+    public bool BeginFade()
+    {
+        if (!_playing || _speed <= 0 || _volume <= 0 ||
+            GameAudio.System.TryGetSoftwareFormat(out var rate, out _, out _) != Result.Ok || rate <= 0 ||
+            _channel.TryGetDspClock(out _, out var start) != Result.Ok) return false;
+        ulong end = start + (ulong)Math.Round(rate * .150);
+        if (_channel.TryAddFadePoint(start, 1) != Result.Ok ||
+            _channel.TryAddFadePoint(end, 0) != Result.Ok ||
+            _channel.TrySetDelay(0, end, true) != Result.Ok) return false;
+        _timer.Restart();
+        return true;
+    }
+
+    public bool Fading => _timer.ElapsedMilliseconds < 500 &&
+        _channel.TryIsPlaying(out var playing) == Result.Ok && playing;
+
     private bool Apply()
     {
         if (_source != null)

@@ -28,9 +28,9 @@ On this build, setting an orbit can leave the locomotion mode at Grounded until 
 
 # Group scenario
 
-All 129 steps passed on KSA 2026.12.16.6121. Run the group scenario after dance and before audio. It assigns tracks to buttons 4 and 6. Two crew members leave the same capsule. The test holds the kittens about 1.2 metres apart above the launch site. Inspect the pair screenshot for Neat and Dab running together. Switching to the capsule while the first kitten dances keeps both its animation clock and its repeating stream running. Editing its volume from 70% to 25% affects the next start only.
+All 131 steps passed on KSA 2026.12.16.6121. Run the group scenario after dance and before audio. It assigns tracks to buttons 4 and 6. Two crew members leave the same capsule. The test holds the kittens about 1.2 metres apart above the launch site. Inspect the pair screenshot for Neat and Dab running together. Switching to the capsule while the first kitten dances keeps both its animation clock and its repeating stream running. Editing its volume from 70% to 25% affects the next start only.
 
-The test reads the actual FMOD channel mode and 3D attributes. Moving the camera from 3 to 15 metres away should change the reported source distance. Escape on the first kitten must leave the second dancing at 125% volume. Walking stops the second one. The scenario also checks a delayed track paired with a single play while controlling Rocket, then removes a dancing kitten and checks that no dance or stream remains. The silent WAV tests positioning and channel lifetime. For a listening check, assign two distinct sounds and move the camera past both kittens.
+The test reads the actual FMOD channel mode and 3D attributes. Moving the camera from 3 to 15 metres away should change the reported source distance. Escape schedules a 150 ms channel fade. The test checks that the fading channel is released while the second kitten keeps dancing at 125% volume. Walking stops the second one. The scenario also checks a delayed track paired with a single play while controlling Rocket, then removes a dancing kitten and checks that no dance or stream remains. The silent WAV tests positioning and channel lifetime. For a listening check, assign two distinct sounds and move the camera past both kittens.
 
 # Audio scenario
 
