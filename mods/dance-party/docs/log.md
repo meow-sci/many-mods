@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2026-12-29
 
+Added visual checks for the grayscale wheel, hover states and audio hint.
+
 Documented Shift+E with the HUD hidden and the F2 regression scenario.
 
 Added checks for the palm direction and wrist rotation on both You can't C me sweeps.

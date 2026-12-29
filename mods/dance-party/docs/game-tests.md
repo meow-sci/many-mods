@@ -45,7 +45,7 @@ All 86 steps passed on KSA 2026.12.16.6121. Use simulation time to line up captu
 
 # Hidden HUD scenario
 
-All 80 steps passed on KSA 2026.12.16.6121. Run `hud` before `audio` on the default wheel. It assigns the silent WAV to the second Music slot and sends F2 through the game input path. Check the wheel stays open across F2, then closes and reopens with Shift+E. Inspect the root and Music screenshots with the stock flight HUD absent. Selecting Dab and then audio closes the wheel each time, with both playing together. The hub still opens settings. The last F2 restores the HUD with the wheel open.
+All 86 steps passed on KSA 2026.12.16.6121. Run `hud` before `audio` on the default wheel. It assigns the silent WAV to the second Music slot and sends F2 through the game input path. Check the wheel stays open across F2, then closes and reopens with Shift+E. Inspect the root and Music screenshots with the stock flight HUD absent. At 960 by 540 the pointer highlights the hub, then the right wedge, then the Sound check track. Look for translucent black buttons, thin gray outlines and a lighter gray hover fill. The entire audio hint should be legible above the wheel. Selecting Dab and then audio closes the wheel each time, with both playing together. The hub still opens settings. The last F2 restores the HUD with the wheel open.
 
 # Audio scenario
 
