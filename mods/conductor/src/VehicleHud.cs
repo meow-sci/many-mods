@@ -53,6 +53,10 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
     protected virtual int First(int row) => row;
     protected abstract bool Active(T module);
     protected abstract void Reset(Vehicle v,T module);
+    protected virtual void ResetPanel(Vehicle v, Span<T> modules)
+    {
+        foreach (var module in modules) Reset(v,module);
+    }
     protected abstract void DrawMaster(ImDrawListPtr d, Vehicle v, float2 at, float height, float em, float2 viewport, bool interactive);
     protected abstract void Row(ImDrawListPtr d, Vehicle v, T module, int i, float2 at, float2 size,
         float em, bool interactive, bool canHover, bool control);
@@ -105,8 +109,7 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
                 if (interactive && v.IsControllable)
                 {
                     ImGui.SetCursorScreenPos(reset);
-                    if (ImGui.InvisibleButton("resetAll"u8, hit))
-                        foreach (var e in list) Reset(v,e);
+                    if (ImGui.InvisibleButton("resetAll"u8, hit)) ResetPanel(v,list);
                     over = ImGui.IsItemHovered();
                     if (over)
                     {

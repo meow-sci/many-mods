@@ -27,6 +27,10 @@ if (Brightness.FromPosition(-1) != 0 || Brightness.FromPosition(.5f) != 100 || B
     throw new Exception("Bad brightness bounds.");
 for (int i=0; i<=500; ++i)
     if (Brightness.FromPosition(Brightness.Position(i)) != i) throw new Exception($"Bad brightness {i}");
+foreach (int setting in new[] { 0, 40, 100, 260, 500 })
+    foreach (int master in new[] { 0, 50, 100, 300, 500 })
+        if (Brightness.Effective(setting,master) != (setting < master ? setting : master))
+            throw new Exception($"Bad brightness cap at {setting}% under {master}%");
 Console.WriteLine("Conductor brightness checks passed.");
 
 if (HudLayout.Resize(1, 400, 300, 100, 75) != 1.25f ||

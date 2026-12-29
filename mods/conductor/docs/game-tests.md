@@ -8,7 +8,7 @@ description: Exercising the Conductor wheel, engine controls, lights and live so
 Use the [repository harness](../../../docs/test-harness.md) with `--mod conductor`. Launch with `launch --build`, then run `run layout`, `run hud`, `run burn` and `run lights`. The last three use a temporary stock Rocket called Relay in the isolated instance, restore the previous controlled vehicle and authority override, and hide the interface on completion.
 
 * `conductor.wheel` sends both Alt+C edges through GameSettings. `conductor.engines` selects the engine panel directly. `conductor.close` hides both panels and the wheel.
-* `conductor.lights` opens Lights. `conductor.lightState` reports each emitter’s switch, group, color, brightness, intensity and the HUD targets.
+* `conductor.lights` opens Lights. `conductor.lightState` reports each emitter’s switch, group, color, saved and effective brightness, intensity, the vehicle limit and the HUD targets.
 * `conductor.state` reports hook readiness, wheel and row pointer targets, stage, actual switch and throttle values, limit, hovered or locked index, and whether an arrow was drawn.
 * `conductor.edit` takes a zero-based index and an optional integer percent. Passing `reset: true` relinks it. Omitting both toggles the switch. All operations use the HUD’s edit checks.
 * `conductor.layout` returns the previous normalized x, y and scale, optionally replacing them to set up and restore the test. The state command reports viewport coordinates for both handles and the global count of limited controllers.
@@ -18,11 +18,13 @@ Use the [repository harness](../../../docs/test-harness.md) with `--mod conducto
 
 * **layout** uses the stock startup Rocket and the low profile. It drags both handles, checks anchoring, reloads saved placement, resets scale by right-click, and samples the closed and visible callbacks for allocations.
 * **hud** opens the wheel, selects Engines, clicks a locked label, stages, toggles an engine off by label and on by checkbox, exercises master bounds, capped and linked rows, both single reset paths and reset all, then tries the locked upper stage. Inspect its three screenshots for sector alignment, tooltip text, diagram rings and the arrow. Destroying Relay must restore the initial count of limited controllers.
-* **lights** opens the right sector and checks five Rocket emitters across three controls. It exercises all-on/off, group labels and boxes, three arrows, the slider extremes and midpoint, color picker edits, resets, reopening and a warmed allocation sample. Verify the selected map rings and the fan of arrows in the screenshot.
+* **lights** opens the right sector and checks five Rocket emitters across three controls. It exercises the master toggle from mixed, on and off states, capping and restoring saved brightness across close and reopen, group labels and boxes, three arrows, the slider extremes and midpoint, color picker edits, resets, reopening and a warmed allocation sample. Verify the selected map rings and the fan of arrows in the screenshot.
 * **burn** checks rejection before staging, reads actual rocket throttles at 80%, 40% and 100% master with a 50% cap, zero cut and linked engine after closing the HUD, and verifies the active limit count after reset.
 * Manual visual checks cover occlusion, readability and following a part through camera moves. The harness cannot verify a physical keyboard or mouse.
 
 Verified on Windows with KSA 2026.12.16.6121 and StarMap 0.5.4.
+
+For 0.3.1, all four scenarios passed at 960×540. A separate 1080p run verified a 306% limit on a 500% group and two unchanged 100% lights. Switching to the original vehicle and back with the HUD closed preserved distinct 500% and 100% master limits. Warmed master drag and hover samples each recorded zero managed bytes in 48 frames.
 
 For 0.3.0, all four scenarios passed at 960×540. Lights showed three rows for five modules, with three arrows on the shared cabin circuit. Its two 2.0 lamps and one 0.05 lamp read 10, 10 and 0.25 at 500%. The 24-frame warmed hover check recorded zero managed bytes. Separate 48-frame samples at 1920×1080 recorded zero managed bytes with the color picker open and with both panels open. The first use of the probe can allocate, so the scenario warms it up first.
 

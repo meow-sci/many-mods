@@ -5,6 +5,8 @@ description: Conductor documentation history.
 
 # 2026-12-28
 
+Replaced the Lights master buttons with one toggle and a vertical brightness limit for each vehicle.
+
 Added the Lights panel, switch grouping, per-emitter mapping, color and brightness controls and the lights scenario.
 
 Removed the duplicate G-load clamp from the master throttle and its display.

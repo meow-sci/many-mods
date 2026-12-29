@@ -18,7 +18,9 @@ internal sealed class LightHud : VehicleHud<LightModule>
     private Group[] _rows = [];
     private (LightModule Light, PowerConsumer? Power, int Next)[] _members = [];
     private int _length, _picker = -1;
-    private bool _open;
+    private bool _open, _refresh;
+    private int _master;
+    internal float ToggleY;
     internal int Count { get; private set; }
     internal bool Picking { get; private set; }
     internal float2 PickerTarget;
@@ -33,6 +35,7 @@ internal sealed class LightHud : VehicleHud<LightModule>
         for (int i=0; !changed && i<modules.Length; i++)
             changed = _members[i].Light != modules[i] || _members[i].Power != LightControls.Circuit(modules[i]);
         if (!changed) return Count;
+        _refresh = true;
         _picker = -1;
         _open = Picking = false;
         _switches.Clear();
@@ -80,40 +83,101 @@ internal sealed class LightHud : VehicleHud<LightModule>
         for (int i=First(row); i>=0; i=_members[i].Next) Reset(v,_members[i].Light);
     }
 
+    protected override void ResetPanel(Vehicle v, Span<LightModule> modules)
+    {
+        LightControls.SetMaster(v,Brightness.Maximum);
+        base.ResetPanel(v,modules);
+    }
+
     protected override void DrawMaster(ImDrawListPtr d, Vehicle v, float2 at, float height, float em, float2 viewport, bool interactive)
     {
+        bool control = v.IsControllable;
+        if (_refresh && control)
+        {
+            LightControls.ApplyMaster(v);
+            _refresh = false;
+        }
+        _master = LightControls.Master(v);
         int active = 0;
         for (int i=0; i<Count; ++i)
             if (Active(_members[First(i)].Light)) ++active;
+
         var size = new float2(3.65f*em,height);
-        var middle = at+size*.5f;
+        float x = at.X+size.X*.5f;
+        float unit = Math.Min(em,height/7);
         d.AddRectFilled(at,at+size,Tile,.2f*em);
-        Text(d,new float2(middle.X,at.Y+.85f*em),.96f*em,Ink,"ALL"u8,3*em);
-        if (height > 7*em)
-            Wheel.Bulb(d,middle-new float2(0,2*em),em*.073f,active == 0 ? Dim : Gold);
-        var center = middle+new float2(0,height > 7*em ? 1.27f*em : .56f*em);
-        var hit = new float2(2.93f*em,Math.Min(1.95f*em,height*.26f));
-        for (int i=0; i<2; ++i)
+        Text(d,new float2(x,at.Y+.79f*unit),.93f*unit,control ? Ink : Dim,"ALL"u8,3*em);
+
+        var center = new float2(x,at.Y+2.25f*unit);
+        ToggleY = center.Y-viewport.Y;
+        var half = new float2(1.48f*em,.78f*unit);
+        bool hot = false;
+        if (interactive && control)
         {
-            bool on = i == 0;
-            var point = center + new float2(0,(i-.5f)*(hit.Y+.2f*em));
-            if (on) MasterTop = point-viewport;
-            else MasterBottom = point-viewport;
-            bool hot = false;
-            var p = point-hit*.5f;
-            if (interactive && v.IsControllable)
+            ImGui.SetCursorScreenPos(center-half);
+            if (ImGui.InvisibleButton("toggleAll"u8,half*2))
             {
-                ImGui.SetCursorScreenPos(p);
-                if (ImGui.InvisibleButton(on ? "allOn"u8 : "allOff"u8,hit))
-                    LightControls.SetAll(v,on);
-                hot = ImGui.IsItemHovered();
-                if (hot) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                LightControls.SetAll(v,active == 0);
+                active = active == 0 ? Count : 0;
             }
-            bool selected = active == (on ? Count : 0);
-            var tint = !v.IsControllable ? Dim : on ? Teal : Gold;
-            d.AddRectFilled(p,p+hit,selected ? tint : hot ? Track : Tile,.18f*em);
-            Text(d,point,em,selected ? new ImColor8(6,14,20,255) : tint,on ? "ON"u8 : "OFF"u8,2.7f*em);
+            hot = ImGui.IsItemHovered();
+            if (hot)
+            {
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                ImGui.SetTooltip(active == 0 ? "Turn all lights on"u8 : "Turn all lights off"u8);
+            }
         }
+        var tint = !control ? Dim : active == 0 ? Muted : active == Count ? Teal : Gold;
+        d.AddRectFilled(center-half,center+half,tint,.2f*unit);
+        if (hot) d.AddRect(center-half,center+half,Ink,.2f*unit,ImDrawFlags.None,.08f*unit);
+        Text(d,center,unit,new ImColor8(6,14,20,255),
+            active == 0 ? "OFF"u8 : active == Count ? "ON"u8 : "MIX"u8,2.7f*em);
+
+        float top = MathF.Round(at.Y+3.84f*unit);
+        float bottom = MathF.Round(at.Y+height-1.75f*unit);
+        MasterTop = new float2(x,top)-viewport;
+        MasterBottom = new float2(x,bottom)-viewport;
+        if (bottom <= top) return;
+        if (interactive && control)
+        {
+            ImGui.SetCursorScreenPos(new float2(at.X,top-.48f*unit));
+            ImGui.InvisibleButton("ceiling"u8,new float2(size.X,bottom-top+.96f*unit));
+            bool held = ImGui.IsItemActive() && ImGui.IsMouseDown(ImGuiMouseButton.Left);
+            if (held || ImGui.IsItemHovered())
+            {
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                int next = _master;
+                if (held)
+                {
+                    float y = ImGui.GetMousePos().Y;
+                    next = Math.Abs(y-(top+bottom)*.5f) < .14f*unit ? 100 :
+                        Brightness.FromPosition((bottom-y)/(bottom-top));
+                }
+                else if (ImGui.IsMouseClicked(ImGuiMouseButton.Right)) next = Brightness.Maximum;
+                else if (ImGui.GetIO().MouseWheel != 0)
+                    next = Math.Clamp(_master+MathF.Sign(ImGui.GetIO().MouseWheel),0,Brightness.Maximum);
+                else ImGui.SetTooltip("Brightness limit. Center is 100%%. Right-click for 500%%."u8);
+                if (next != _master)
+                {
+                    LightControls.SetMaster(v,next);
+                    _master = next;
+                }
+            }
+        }
+        float level = bottom-Brightness.Position(_master)*(bottom-top);
+        var color = !control ? Dim : _master == Brightness.Maximum ? Teal : Gold;
+        float w = .15f*em;
+        d.AddRectFilled(new float2(x-w,top),new float2(x+w,bottom),Track,2);
+        if (level < bottom) d.AddRectFilled(new float2(x-w,level),new float2(x+w,bottom),color,2);
+        for (int i=0; i<=4; ++i)
+        {
+            float tick = top+(bottom-top)*i*.25f;
+            d.AddLine(new float2(x-1.2f*em,tick),new float2(x-(i==2 ? .38f : .85f)*em,tick),
+                i==2 ? Muted : Track,Math.Max(1,.08f*unit));
+        }
+        var line = new float2(.52f*em,.1f*unit);
+        d.AddRectFilled(new float2(x,level)-line,new float2(x,level)+line,color,2);
+        Text(d,new float2(x,at.Y+height-.78f*unit),1.1f*unit,color,$"{_master}%",3.3f*em);
     }
 
     protected override void Popup(Vehicle v, float em, float2 viewport, bool interactive)
@@ -182,13 +246,19 @@ internal sealed class LightHud : VehicleHud<LightModule>
                 hover = true;
                 float dx = ImGui.GetMousePos().X-left.X;
                 int percent = !held || Math.Abs(dx-SliderWidth*.5f) < .14f*em ? 100 : Brightness.FromPosition(dx/SliderWidth);
+                if (held) percent = Math.Min(percent,_master);
                 for (int j=First(i); j>=0; j=_members[j].Next)
                 {
                     var member = _members[j].Light;
-                    if (LightControls.Percent(member) != percent) LightControls.SetBrightness(v,member,percent);
+                    if (LightControls.Percent(member) != percent) LightControls.SetBrightness(v,member,percent,restore: !held);
                 }
             }
-            else if (track) ImGui.SetTooltip("Center is 100%%. Right-click to restore brightness."u8);
+            else if (track)
+            {
+                int saved = LightControls.Percent(light);
+                if (saved > _master) ImGui.SetTooltip($"Saved {saved}%%. Limited to {_master}%% by the master.");
+                else ImGui.SetTooltip("Center is 100%%. Right-click to restore brightness."u8);
+            }
             ImGui.SetCursorScreenPos(at+new float2(size.X-3*em,0));
             if (ImGui.InvisibleButton("reset"u8,new float2(3*em,size.Y))) ResetGroup(v,i);
             resetHot = ImGui.IsItemHovered();
@@ -242,12 +312,19 @@ internal sealed class LightHud : VehicleHud<LightModule>
         }
         d.AddCircle(swatch,radius,tintHot ? Teal : Muted,24,tintHot ? .14f*em : 1);
 
-        int value = LightControls.Percent(light);
+        int savedPercent = LightControls.Percent(light);
+        int value = Brightness.Effective(savedPercent,_master);
         var handle = left+new float2(SliderWidth*Brightness.Position(value),0);
         var middle = (left+right)*.5f;
         var tick = new float2(0,.34f*em);
-        var color = !control ? Dim : value == 100 ? Teal : Gold;
-        d.AddLine(left,right,Track,.25f*em);
+        var color = !control ? Dim : savedPercent == 100 ? Teal : Gold;
+        var ceiling = left+new float2(SliderWidth*Brightness.Position(_master),0);
+        d.AddLine(left,ceiling,Track,.25f*em);
+        if (_master < Brightness.Maximum)
+        {
+            d.AddLine(ceiling,right,Tile,.25f*em);
+            d.AddLine(ceiling-tick,ceiling+tick,Gold,Math.Max(1,.08f*em));
+        }
         if (value > 0) d.AddLine(left,handle,color,.25f*em);
         d.AddLine(middle-tick,middle+tick,Muted,Math.Max(1,.07f*em));
         var line = new float2(.1f,.49f)*em;

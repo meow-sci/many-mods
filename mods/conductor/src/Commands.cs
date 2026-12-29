@@ -39,6 +39,7 @@ internal static class Commands
                 lights.Add(new { name = lamp.TemplateId, part = lamp.Parent.FullPart.DisplayName,
                     group, circuit = LightControls.Circuit(lamp)?.InstanceId, on = LightControls.On(lamp),
                     active = lamp.IsActive, intensity = lamp.Template.Intensity.Value, percent = LightControls.Percent(lamp),
+                    effective = Brightness.Effective(LightControls.Percent(lamp),LightControls.Master(v)),
                     r = rgb.X, g = rgb.Y, b = rgb.Z, x = target.Label, y = target.Y, check = target.Check,
                     swatch = target.Left-(hud?.SwatchOffset ?? 0), left = target.Left,
                     half = target.Left+width*.5f, right = target.Left+width,
@@ -46,7 +47,11 @@ internal static class Commands
             }
         return JsonSerializer.Serialize(new { open = hud != null, groups = hud?.Count, lights, master = v?.LightsOn,
             wheelX = Mod.Ring?.LightsButton.X, wheelY = Mod.Ring?.LightsButton.Y,
-            masterX = hud?.MasterTop.X, onY = hud?.MasterTop.Y, offY = hud?.MasterBottom.Y,
+            limit = v == null ? 0 : LightControls.Master(v), masterX = hud?.MasterTop.X, toggleY = hud?.ToggleY,
+            top = hud?.MasterTop.Y, bottom = hud?.MasterBottom.Y,
+            middle = (hud?.MasterTop.Y + hud?.MasterBottom.Y)*.5f,
+            quarter = hud?.MasterTop.Y*.25f + hud?.MasterBottom.Y*.75f,
+            upper = hud?.MasterTop.Y*.75f + hud?.MasterBottom.Y*.25f,
             hovered = hud?.Hovered, arrows = hud?.ArrowCount, resetX = hud?.ResetAll.X, resetY = hud?.ResetAll.Y,
             picker = hud?.Picking, pickerX = hud?.PickerTarget.X, pickerY = hud?.PickerTarget.Y });
     }

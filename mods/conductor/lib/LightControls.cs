@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Brutal.Numerics;
 using KSA;
 
@@ -5,6 +6,33 @@ namespace MeowSci.ConductorLib;
 
 public static class LightControls
 {
+    private sealed class Ceiling { public int Percent = Brightness.Maximum; }
+    private static readonly ConditionalWeakTable<Vehicle,Ceiling> Masters = new();
+
+    public static int Master(Vehicle v) => Masters.TryGetValue(v,out var limit) ? limit.Percent : Brightness.Maximum;
+
+    public static void SetMaster(Vehicle v, int percent)
+    {
+        if (v.IsDisposed || !v.IsControllable) return;
+        percent = Math.Clamp(percent,0,Brightness.Maximum);
+        if (percent == Master(v)) return;
+        Masters.GetOrCreateValue(v).Percent = percent;
+        ApplyMaster(v);
+    }
+
+    // Update live templates only on edits or a change of vehicle/wiring. Neither the
+    // stored individual percentages nor the state of any switch changes here.
+    public static void ApplyMaster(Vehicle v)
+    {
+        if (v.IsDisposed || !v.IsControllable) return;
+        int master = Master(v);
+        foreach (var light in v.Parts.Modules.Get<LightModule>())
+        {
+            if (light.Template is Instance local) local.Apply(master);
+            else if (master < 100) Edit(light).Apply(master);
+        }
+    }
+
     // KSA gives identical parts the same template. Only an edited emitter gets a private
     // copy. KSA's renderer reads these values directly, including after the HUD closes.
     private sealed class Tint : ColorRgbReference
@@ -41,7 +69,8 @@ public static class LightControls
             ColorRgb = tint;
         }
 
-        public void Apply() => Intensity.Value = Muted ? 0 : Original.Intensity.Value * (Percent / 100f);
+        public void Apply(int master) => Intensity.Value = Muted ? 0 :
+            Original.Intensity.Value * (Brightness.Effective(Percent,master) / 100f);
     }
 
     private static Instance Edit(LightModule light)
@@ -69,12 +98,12 @@ public static class LightControls
 
     public static int Percent(LightModule light) => light.Template is Instance local ? local.Percent : 100;
 
-    private static void Mute(LightModule light, bool muted)
+    private static void Mute(Vehicle v, LightModule light, bool muted)
     {
         if ((light.Template is Instance { Muted: true }) == muted) return;
         var local = Edit(light);
         local.Muted = muted;
-        local.Apply();
+        local.Apply(Master(v));
     }
 
     public static void SetAll(Vehicle v, bool on)
@@ -85,7 +114,7 @@ public static class LightControls
         {
             var power = Circuit(light);
             if (power != null) power.LightIsActive = on;
-            Mute(light, power == null && !on);
+            Mute(v,light, power == null && !on);
         }
     }
 
@@ -94,15 +123,16 @@ public static class LightControls
         if (!Editable(v,light)) return;
         var power = Circuit(light);
         if (power != null) power.LightIsActive = !power.LightIsActive;
-        else Mute(light,On(light));
+        else Mute(v,light,On(light));
     }
 
-    public static void SetBrightness(Vehicle v, LightModule light, int percent)
+    public static void SetBrightness(Vehicle v, LightModule light, int percent, bool restore = false)
     {
         if (!Editable(v,light)) return;
         var local = Edit(light);
-        local.Percent = Math.Clamp(percent,0,500);
-        local.Apply();
+        int master = Master(v);
+        local.Percent = restore ? 100 : Math.Clamp(percent,0,master);
+        local.Apply(master);
     }
 
     public static void SetColor(Vehicle v, LightModule light, float3 rgb)
@@ -116,6 +146,6 @@ public static class LightControls
         if (!Editable(v,light) || light.Template is not Instance local) return;
         local.Percent = 100;
         ((Tint)local.ColorRgb).Set(local.Original.ColorRgb);
-        local.Apply();
+        local.Apply(Master(v));
     }
 }

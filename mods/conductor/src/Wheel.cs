@@ -30,7 +30,7 @@ internal sealed class Wheel(Vehicle owner)
         }
     }
 
-    internal static void Bulb(ImDrawListPtr d, float2 p, float s, ImColor8 color)
+    private static void Bulb(ImDrawListPtr d, float2 p, float s, ImColor8 color)
     {
         d.AddCircleFilled(p,9*s,color,20);
         d.AddRectFilled(p+new float2(-4,6)*s,p+new float2(4,11)*s,color,s);
