@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.Ui;
 using MeowSci.OneSmallStepLib;
 using StarMap.API;
 using StarMap.API.Services;
@@ -35,33 +36,61 @@ public sealed class Mod(IModMenuService menu)
     public void Draw(double dt)
     {
         if (!_open) return;
-        bool shown = ImGui.Begin("One Small Step"u8, ref _open, ImGuiWindowFlags.AlwaysAutoResize);
+        ConsoleUi.PlaceFirstUse(.5f, .5f, new float2(.5f, .5f));
+        if (!ConsoleStyle.BeginWindow("one-small-step", "ONE SMALL STEP", "MSC-OSS", ref _open,
+            ConsoleUi.InitialSize(28, 22), ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)) return;
         try
         {
-            if (!shown) return;
-            ImGui.Text($"Bootprints retained   {Footprints.Count:N0} / {Footprints.Limit:N0}");
-            ImGui.Separator();
-            ImGui.SetNextItemWidth(260);
-            if (ImGui.SliderInt("In memory"u8, ref _retain, 0, Footprints.Max))
-                _save = Math.Min(_save, _retain);
-            ImGui.SetNextItemWidth(260);
-            ImGui.SliderInt("Per save"u8, ref _save, 0, _retain);
-            ImGui.SetNextItemWidth(260);
-            ImGui.SliderInt("Full or deep"u8, ref _full, 0, 100, "%d%%"u8);
-            ImGui.TextDisabled("Other steps favor partial prints over light ones, 2 to 1."u8);
-            if (_retain == 0) ImGui.TextDisabled("Applying zero clears the trail and disables footprints."u8);
-            else if (_save == 0) ImGui.TextDisabled("Session only. Saving removes this save's old prints."u8);
-            else ImGui.TextDisabled("The newest prints survive when a limit is reached."u8);
-            if (ImGui.Button("Apply"u8)) Footprints.Configure(_retain,_save,_full,true);
-            ImGui.SameLine();
-            if (ImGui.Button("Defaults"u8))
+            ConsoleStyle.BeginBody("one-small-step-body");
+            ConsoleStyle.PushWidgetStyle();
+            try
             {
-                _retain = _save = Footprints.Default;
-                _full = Footprints.DefaultFullPercent;
+                ConsoleUi.Section("Trail history", first: true);
+                if (Slider("In memory"u8, "##oss-memory"u8, ref _retain, Footprints.Max))
+                    _save = Math.Min(_save, _retain);
+                Slider("Per save"u8, "##oss-save"u8, ref _save, _retain);
+                if (_retain == 0) ConsoleUi.Warning("Applying zero clears the trail and turns off footprints.");
+                else if (_save == 0) ConsoleUi.Warning("Session only. Saving removes this slot's previous trail.");
+                else ConsoleUi.Hint("Lower limits keep the newest prints. Landing pairs stay together.");
+                ConsoleUi.Section("Walking prints");
+                Slider("Full tread"u8, "##oss-full"u8, ref _full, 100, true);
+                ConsoleUi.Hint("Of the remaining steps, two in three show minor wear. Jump landings use a deeper tread.");
+                ConsoleUi.Gap();
+                float width = ConsoleUi.ButtonColumn(2);
+                if (ConsoleUi.Button("Defaults", width, id: "oss-defaults"))
+                {
+                    _retain = _save = Footprints.Default;
+                    _full = Footprints.DefaultFullPercent;
+                }
+                ConsoleUi.SameLine();
+                if (ConsoleUi.Button("Apply", width, ConsoleButton.Primary, id: "oss-apply"))
+                    Footprints.Configure(_retain, _save, _full, true);
             }
-            if (Footprints.Problem is { } problem) ImGui.TextWrapped(problem);
+            finally { ConsoleStyle.PopWidgetStyle(); ConsoleStyle.EndBody(); }
+            ConsoleStyle.BeginFooter();
+            if (Footprints.Problem is { } error) ConsoleStyle.FooterWarning(error);
+            else if (_retain != Footprints.Limit || _save != Footprints.SaveLimit || _full != Footprints.FullPercent)
+                ConsoleStyle.FooterStatus("Changes pending", true);
+            else
+            {
+                Span<char> status = stackalloc char[64];
+                if (status.TryWrite($"{Footprints.Count:N0} / {Footprints.Limit:N0} prints retained", out int n))
+                    ConsoleStyle.FooterStatus(status[..n], false);
+            }
+            ConsoleStyle.EndFooter();
         }
-        finally { ImGui.End(); }
+        finally { ConsoleStyle.EndWindow(); }
+    }
+
+    private static bool Slider(ReadOnlySpan<byte> label, ReadOnlySpan<byte> id, ref int value, int max, bool percent = false)
+    {
+        float column = MathF.Max(ConsoleUi.FullWidth*.32f, ImGui.CalcTextSize("Full tread"u8).X + ImGui.GetStyle().ItemSpacing.X);
+        bool inline = ConsoleUi.FullWidth - column >= ImGui.GetTextLineHeight()*6;
+        if (inline) ImGui.AlignTextToFramePadding();
+        ImGui.Text(label);
+        if (inline) ImGui.SameLine(0, column - ImGui.CalcTextSize(label).X);
+        ImGui.SetNextItemWidth(ConsoleUi.FullWidth);
+        return ImGui.SliderInt(id, ref value, 0, max, percent ? "%d%%"u8 : "%d prints"u8, ImGuiSliderFlags.AlwaysClamp);
     }
 
     [StarMapUnload]
@@ -81,6 +110,9 @@ public sealed class Mod(IModMenuService menu)
         {
             state["kitten"] = eva.Id;
             state["mode"] = eva.LocomotionState.Mode.ToString();
+            state["alignment"] = eva.LocomotionState.UprightAlignment;
+            state["liftoffTime"] = eva.LocomotionState.LiftoffTime;
+            state["jumpTime"] = eva.LocomotionState.JumpFiredTime;
             state["speed"] = eva.LocomotionState.GroundSpeed;
             state["situation"] = eva.Situation.ToString();
         }
@@ -122,14 +154,24 @@ public sealed class Mod(IModMenuService menu)
     }
 
     [AgentCommand("steps.inspect", Summary = "Aim the free camera at a recent print for a texture check.",
-        Params = ["back:int - steps before the newest", "fov:float - degrees"])]
+        Params = ["back:int - steps before the newest", "fov:float - degrees", "landing:bool - frame the latest landing pair"])]
     internal static string Inspect(string parameters)
     {
         var args = JsonNode.Parse(parameters)!;
-        if (Program.ControlledVehicle is not KittenEva { Parent: Celestial body } eva ||
-            !Footprints.TryGetPose(args["back"]?.GetValue<int>() ?? 0, body.Id,
-                out var point, out var normal, out var forward, out int tile))
+        if (Program.ControlledVehicle is not KittenEva { Parent: Celestial body } eva)
+            throw new ArgumentException("No EVA kitten");
+        bool pair = args["landing"]?.GetValue<bool>() ?? false;
+        int back = args["back"]?.GetValue<int>() ?? 0;
+        while (pair && back < Footprints.Count &&
+            (!Footprints.TryGetPose(back, body.Id, out _, out _, out _, out int id) || id != 11)) back++;
+        if (!Footprints.TryGetPose(back,body.Id,out var point,out var normal,out var forward,out int tile))
             throw new ArgumentException("No such print on this kitten's body");
+        if (pair)
+        {
+            if (!Footprints.TryGetPose(back+1,body.Id,out var left,out _,out _,out int idLeft) || idLeft != -11)
+                throw new ArgumentException("Missing left boot");
+            point = (point+left)*.5;
+        }
         var viewport = Program.MainViewport;
         viewport.SetCameraMode(CameraMode.Free);
         var camera = viewport.BaseCamera;

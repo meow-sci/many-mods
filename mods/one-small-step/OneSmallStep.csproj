@@ -21,5 +21,6 @@
     <ProjectReference Include="lib/OneSmallStep.Lib.csproj" />
     <ModContent Include="assets/Soles.png" ModPath="Soles.png" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
 </Project>

@@ -8,7 +8,7 @@ internal static class SaveFile
 {
     public const string Name = "one-small-step.bin.gz";
     private const uint Magic = 0x3153534F;
-    private const ushort Version = 1;
+    private const ushort Version = 2;
     private const int MaxBytes = 4*1024*1024;
     private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
 
@@ -49,7 +49,7 @@ internal static class SaveFile
         using var writer = new BinaryWriter(gzip);
         writer.Write(Magic);
         writer.Write(Version);
-        int count = Math.Clamp(budget, 0, trail.Count);
+        int count = trail.Retained(budget);
         writer.Write(count);
         Span<byte> id = stackalloc byte[255];
         for (int i = trail.Count-count; i < trail.Count; i++)
@@ -83,25 +83,32 @@ internal static class SaveFile
         if (stream.Length > MaxBytes) throw new InvalidDataException("Oversized footprint file");
         using var gzip = new GZipStream(stream, CompressionMode.Decompress, leaveOpen: true);
         using var reader = new BinaryReader(gzip);
-        if (reader.ReadUInt32() != Magic || reader.ReadUInt16() != Version)
+        uint magic = reader.ReadUInt32();
+        ushort version = reader.ReadUInt16();
+        if (magic != Magic || version is < 1 or > Version)
             throw new InvalidDataException("Unknown footprint format");
         int count = reader.ReadInt32();
         if (count is < 0 or > Trail.Max) throw new InvalidDataException("Bad footprint count");
         var result = new Trail();
         result.Resize(limit);
         Span<byte> id = stackalloc byte[255];
+        string? pairBody = null;
         for (int i = 0; i < count; i++)
         {
             int length = reader.ReadByte();
             if (length == 0) throw new InvalidDataException("Empty body id");
             gzip.ReadExactly(id[..length]);
-            bool known = bodies.TryGetValue(Utf8.GetString(id[..length]), out string? body);
+            string name = Utf8.GetString(id[..length]);
+            bool known = bodies.TryGetValue(name, out string? body);
             var p = new Print(body!, new Point(reader.ReadDouble(),reader.ReadDouble(),reader.ReadDouble()),
                 ReadVector(reader), ReadVector(reader), reader.ReadSByte());
             if (!p.Valid) throw new InvalidDataException("Invalid footprint");
+            if ((version == 1 && p.Scale > 1) || (pairBody != null ? p.Tile != Print.Landing || name != pairBody : p.Tile == Print.Landing))
+                throw new InvalidDataException("Broken landing pair");
+            pairBody = p.Tile == -Print.Landing ? name : null;
             if (known) result.Add(p);
         }
-        if (reader.ReadUInt32() != ~Magic || gzip.ReadByte() != -1)
+        if (pairBody != null || reader.ReadUInt32() != ~Magic || gzip.ReadByte() != -1)
             throw new InvalidDataException("Bad footprint footer");
         return result;
     }

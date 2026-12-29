@@ -58,6 +58,18 @@
     {"call":"bridge.wait","params":{"frames":8}},
     {"call":"steps.state","save":"midair"},
     {"call":"bridge.wait","params":{"frames":360}},
+    {"call":"steps.state","save":"landed"},
+    {"expect":{"path":"landed.landings","equals":1}},
+    {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"press"}},
+    {"call":"bridge.wait","params":{"frames":95}},
+    {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"release"}},
+    {"call":"bridge.wait","params":{"frames":55}},
+    {"call":"steps.state","save":"after"},
+    {"expect":{"path":"after.landings","equals":1}},
+    {"call":"steps.inspect","params":{"landing":true,"fov":10},"save":"pair"},
+    {"expect":{"path":"pair.tile","equals":11}},
+    {"call":"bridge.wait","params":{"frames":10}},
+    {"shot":"landing"},
     {"log":"Slow ${slow.speed} m/s, outbound ${out.count}, retraced ${back.count}, jump ${jump.mode}, sprint ${run.speed} m/s, total ${end.count}"},
     {"expect":{"path":"slow.speed","min":0.2,"max":0.55}},
     {"expect":{"path":"out.count","min":3}},
@@ -67,6 +79,6 @@
     {"expect":{"path":"end.fault","equals":null}},
     {"expect":{"path":"returning.speed","min":0.2,"max":0.6}},
     {"expect":{"path":"run.speed","min":2.2}},
-    {"expect":{"path":"jump.mode","equals":"Mmu"}}
+    {"expect":{"path":"jump.landings","equals":0}}
   ]
 }

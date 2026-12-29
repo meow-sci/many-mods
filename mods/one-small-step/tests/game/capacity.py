@@ -18,7 +18,7 @@ def call(*args):
 def grid(seed):
     # Synthetic worst case. Use the real normal and forward, filling one tangent plane.
     data = gzip.decompress(seed)
-    assert struct.unpack_from("<4sHiB4s", data) == (b"OSS1", 1, 3, 4, b"Luna")
+    assert struct.unpack_from("<4sHiB4s", data) == (b"OSS1", 2, 3, 4, b"Luna")
     mark = struct.Struct("<3d6fb")
     *p, x, y, z, nx, ny, nz, tile = mark.unpack_from(data, 15)
     right = (y*nz-z*ny, z*nx-x*nz, x*ny-y*nx)
@@ -37,6 +37,7 @@ def measure():
     call("game.load", "name=one-small-step-test")
     call("camera.orbit", "frame=Surface", "elevation=-87", "distance=50", "fieldOfView=50")
     call("bridge.wait", "frames=40")
+    warm = call("steps.state")
     toggle = ("reflect.call", "path=KSA.ProfilerUi", "method=ToggleWindow")
     call(*toggle)
     try:
@@ -46,8 +47,14 @@ def measure():
             state = call("steps.state")
             print(json.dumps(state))
             assert state["count"] == 8192 and not state["fault"]
-            assert state["visible"] == (8192 if distance == 50 else 0)
+            assert state["uploadedBytes"] == warm["uploadedBytes"]
+            assert state["ranges"] == (1 if distance == 50 else 0)
+            assert state["submitted"] == (8192 if distance == 50 else 0)
             assert state["profiler"]["cpu"]["draw"]["allocBytesPerFrame"] == 0
+        call("camera.orbit", "distance=50")
+        call("bridge.wait", "frames=12")
+        back = call("steps.state")
+        assert back["submitted"] == 8192 and back["uploadedBytes"] == warm["uploadedBytes"]
     finally:
         call(*toggle)
 

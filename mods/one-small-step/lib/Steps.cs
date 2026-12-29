@@ -15,6 +15,7 @@ public static partial class Footprints
         public readonly int LeftAnkle, LeftToe, RightAnkle, RightToe;
         public readonly bool HasBoots;
         public Foot Left, Right;
+        public Jump Jump;
         public ulong Frame = ulong.MaxValue;
         public Celestial? Body;
 
@@ -27,7 +28,7 @@ public static partial class Footprints
         }
     }
 
-    private static long _left, _right, _rejected;
+    private static long _left, _right, _rejected, _landings;
     private static int _previousTile;
 
     // Post-animation. Only read the published pose and locomotion result, never solver buffers.
@@ -39,11 +40,7 @@ public static partial class Footprints
         {
             var eva = __instance;
             var motion = eva.LocomotionState;
-            if (motion.Mode != LocomotionMode.Grounded || motion.JumpFired || eva.AnimJumpChainStage != JumpChainStage.None
-                || motion.GroundSpeed < KittenLocomotionTuning.Current.IdleSpeedThreshold
-                || !eva.Situation.HasTerrainContact() || eva.Situation.HasOceanContact() || eva.Situation.IsOnRails()
-                || eva.Parent is not Celestial body) return;
-
+            if (eva.Parent is not Celestial body) return;
             CheckWorld();
             KittenRenderable model = eva.Renderable;
             Gait gait = Walkers.GetValue(model, static m => new Gait(m));
@@ -52,13 +49,61 @@ public static partial class Footprints
             {
                 gait.Body = body;
                 gait.Left = gait.Right = default;
+                gait.Jump = default;
             }
             gait.Frame = Program.FrameNumber;
+            if (eva.Situation.HasOceanContact() || eva.Situation.IsOnRails())
+            {
+                gait.Jump = default;
+                return;
+            }
+            bool grounded = motion.Mode == LocomotionMode.Grounded;
+            bool contact = eva.Situation.HasTerrainContact();
+            if (gait.Jump.Touchdown(motion.JumpFiredTime, motion.JumpFired,
+                motion.Mode is LocomotionMode.Airborne or LocomotionMode.Mmu, grounded, contact,
+                grounded && contact && motion.UprightAlignment >= MathF.Cos(KittenLocomotionTuning.Current.FeetDownTiltDeg * (MathF.PI/180)), motion.LiftoffTime))
+            {
+                Land(eva, body, gait);
+                return;
+            }
+            if (!grounded || !contact || motion.JumpFired || eva.AnimJumpChainStage != JumpChainStage.None
+                || motion.GroundSpeed < KittenLocomotionTuning.Current.IdleSpeedThreshold) return;
             bool sprint = eva.GetSprintInput();
             Sample(eva, body, ref gait.Left, gait.LeftAnkle, gait.LeftToe, sprint, left: true);
             Sample(eva, body, ref gait.Right, gait.RightAnkle, gait.RightToe, sprint, left: false);
         }
         catch (Exception ex) { Fault(ex); }
+    }
+
+    private static void Land(KittenEva eva, Celestial body, Gait gait)
+    {
+        if (Limit < 2) return;
+        var model = eva.Renderable;
+        double3 left = double3.Unpack(model.GetBoneAsmbOffset(gait.LeftAnkle)+model.GetBoneAsmbOffset(gait.LeftToe))*.5;
+        double3 right = double3.Unpack(model.GetBoneAsmbOffset(gait.RightAnkle)+model.GetBoneAsmbOffset(gait.RightToe))*.5;
+        // Keep the animated midpoint and stance width. Use the body's forward axis as
+        // the boots can still be pitching during the first frame of contact.
+        doubleQuat ccf = body.GetCce2Ccf();
+        doubleQuat rotation = doubleQuat.Concatenate(eva.Body2Cce, ccf);
+        double3 origin = eva.GetPositionCce().Transform(ccf);
+        double3 forward = new double3(1,0,0).Transform(rotation);
+        double3 side = new double3(0,1,0);
+        double offset = Math.Max(0, .095 - (right.Y-left.Y)*.5);
+        double3 l = origin + eva.PosAsmbToBody(left-side*offset).Transform(rotation);
+        double3 r = origin + eva.PosAsmbToBody(right+side*offset).Transform(rotation);
+        if (!Project(body,l,forward,-Print.Landing,out Print a) || !Project(body,r,forward,Print.Landing,out Print b))
+        {
+            _rejected++;
+            return;
+        }
+        _trail.Add(a);
+        _trail.Add(b);
+        gait.Left = gait.Right = default;
+        gait.Left.Moved(a.Centre);
+        gait.Right.Moved(b.Centre);
+        _left++; _right++; _landings++;
+        _distantBody = null;
+        DecalPassHook.Active = true;
     }
 
     private static void Sample(KittenEva eva, Celestial body, ref Foot foot, int ankleIndex, int toeIndex, bool sprint, bool left)
@@ -71,29 +116,38 @@ public static partial class Footprints
         doubleQuat rotation = doubleQuat.Concatenate(eva.Body2Cce, cceToCcf);
         double3 boot = eva.GetPositionCce().Transform(cceToCcf)
             + eva.PosAsmbToBody(double3.Unpack(ankle+toe)*.5).Transform(rotation);
+        int tile = Impressions.Pick(Random.Shared, FullPercent, _previousTile);
+        if (!Project(body, boot, double3.Unpack(toe-ankle).Transform(rotation), (sbyte)(left ? -tile : tile), out var print))
+        {
+            _rejected++;
+            return;
+        }
+        if (!foot.Moved(print.Centre)) return;
+        _previousTile = tile;
+        _trail.Add(print);
+        if (left) _left++; else _right++;
+        _distantBody = null;
+        DecalPassHook.Active = true;
+    }
+
+    private static bool Project(Celestial body, double3 boot, double3 heading, sbyte tile, out Print print)
+    {
+        print = default;
         double3 up = double3.Normalize(boot);
         double3 centre = Surface(body, up);
         // The midpoint lies a few cm above the sole. Reject elevated static objects and badly mismatched terrain.
-        if (!(Math.Abs(double3.Dot(boot-centre,up)-.04) < .16)) { _rejected++; return; }
+        if (!(Math.Abs(double3.Dot(boot-centre,up)-.04) < .16)) return false;
         var point = new Point(centre.X, centre.Y, centre.Z);
-        if (!foot.Moved(point)) return;
 
         // Sample the terrain gradient only on a new contact. TerrainPatchMirror is debug-only in 6121.
-        double3 heading = double3.Unpack(toe-ankle).Transform(rotation);
         double3 right = double3.Normalize(double3.Cross(heading, up));
         double3 ahead = double3.Cross(up, right);
         double3 dx = Surface(body, double3.Normalize(centre + right*.2)) - centre;
         double3 dy = Surface(body, double3.Normalize(centre + ahead*.2)) - centre;
         double3 normal = double3.Normalize(double3.Cross(dx,dy));
         double3 tangent = double3.Normalize(heading-normal*double3.Dot(heading,normal));
-        int tile = Impressions.Pick(Random.Shared, FullPercent, _previousTile);
-        var print = new Print(body.Id, point, Pack(tangent), Pack(normal), (sbyte)(left ? -tile : tile));
-        if (!print.Valid) { _rejected++; return; }
-        _previousTile = tile;
-        _trail.Add(print);
-        _nearBody = null;
-        if (left) _left++; else _right++;
-        DecalPassHook.Active = true;
+        print = new Print(body.Id, point, Pack(tangent), Pack(normal), tile);
+        return print.Valid;
     }
 
     private static double3 Surface(Celestial body, double3 direction) =>

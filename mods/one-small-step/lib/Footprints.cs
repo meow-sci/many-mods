@@ -15,18 +15,16 @@ public static partial class Footprints
 {
     public const int Default = Trail.Default, Max = Trail.Max;
     private static readonly Harmony Patches = new("meowsci.one-small-step");
-    private static readonly ProfilerRows Profile = new(["OneSmallStep.Sample", "OneSmallStep.Draw"], ["One Small Step"]);
+    private static readonly ProfilerRows Profile = new(["OneSmallStep.Sample", "OneSmallStep.Draw", "OneSmallStep.Cull", "OneSmallStep.Upload", "OneSmallStep.Submit"], ["One Small Step"]);
     private static Trail _trail = new();
-    private static PrintRenderer.Instance[] _instances = [];
     private static PrintRenderer? _renderer;
-    private static ushort[] _near = [];
-    private static int _nearCount;
-    private static string? _nearBody;
-    private static Point _nearEye;
+    private static DrawRange[] _ranges = [];
+    private static int _rangeCount, _submitted;
+    private static string? _distantBody;
+    private static Point _distantEye;
     private static CelestialSystem? _world;
     private static bool _started;
     private static long _draws, _bytes;
-    private static int _visible;
     private static string? _fault;
     private static string _save = "", _load = "";
     public static bool Enabled => _started && _fault == null && Limit > 0;
@@ -92,12 +90,11 @@ public static partial class Footprints
         SaveLimit = Math.Clamp(save, 0, retain);
         if (retain != Limit)
         {
+            _distantBody = null;
             _trail.Resize(retain);
-            _nearBody = null;
-            _near = new ushort[retain];
-            _instances = new PrintRenderer.Instance[retain];
+            _ranges = new DrawRange[retain];
             Release();
-            _visible = 0;
+            _rangeCount = _submitted = 0;
             if (retain == 0) Clear();
         }
         if (!persist) return;
@@ -112,8 +109,9 @@ public static partial class Footprints
     public static void Clear()
     {
         DecalPassHook.Active = false;
-        _visible = _previousTile = 0;
-        _nearBody = null;
+        _rangeCount = _submitted = _previousTile = 0;
+        _landings = _left = _right = _rejected = 0;
+        _distantBody = null;
         Walkers.Clear();
         _trail.Clear();
         _world = Universe.CurrentSystem;
@@ -166,26 +164,46 @@ public static partial class Footprints
         catch (Exception ex) { Log(_load = "load failed",ex); }
     }
 
-    // Cache conservative candidates until the observer travels 8 m or the ring changes.
-    // Far-away history costs a single distance check per frame, with no spatial index to maintain.
-    private static void Gather(string body, Point eye)
+    // Conservative bounds for contiguous, same-body groups. Merge adjacent visible
+    // ranges in insertion order. The vertex shader handles the exact distance cut.
+    private static void Gather(Camera camera, string body, Point eye, in Matrix4x4 rotation)
     {
-        if (body == _nearBody && eye.RelativeTo(_nearEye).LengthSquared() < 8*8) return;
-        _nearEye = eye;
-        _nearBody = body;
-        _nearCount = 0;
-        for (int i = 0; i < Count; i++)
+        using var cpu = Profile.Cpu(2);
+        // Cache only distance rejection. Turning in place must always recheck the frustum.
+        if (_distantBody == body && eye.RelativeTo(_distantEye).LengthSquared() < 8*8) return;
+        bool distant = true;
+        int slot = _trail.First;
+        for (int remaining = Count; remaining > 0;)
         {
-            ref readonly Print p = ref _trail[i];
-            if (p.Body == body && p.Centre.RelativeTo(eye).LengthSquared() <= 104*104)
-                _near[_nearCount++] = (ushort)i;
+            if (slot == Limit) slot = 0;
+            int start = slot;
+            ref readonly Chunk chunk = ref _trail.Group(start);
+            slot += chunk.Length;
+            remaining -= chunk.Length;
+            if (_trail.Physical(start).Body != body) continue;
+            Vector3 delta = chunk.Anchor.RelativeTo(eye);
+            float reach = 96 + chunk.Radius;
+            float distance2 = delta.LengthSquared();
+            if (distance2 > (reach+8)*(reach+8)) continue;
+            distant = false;
+            if (distance2 > reach*reach) continue;
+            Vector3 centre = Vector3.TransformNormal(delta, rotation);
+            if (camera.IsSphereOutsideFrustum(new double3(centre.X,centre.Y,centre.Z), chunk.Radius+.30)) continue;
+            _submitted += chunk.Length;
+            DrawRange prev = _rangeCount > 0 ? _ranges[_rangeCount-1] : default;
+            if (prev.Count != 0 && prev.Start+prev.Count == start)
+                _ranges[_rangeCount-1] = new(prev.Start, prev.Count+chunk.Length);
+            else
+                _ranges[_rangeCount++] = new(start, chunk.Length);
         }
+        _distantBody = distant ? body : null;
+        _distantEye = eye;
     }
 
     private static void Draw(CommandBuffer command)
     {
         using var cpu = Profile.Cpu(1);
-        _visible = 0;
+        _rangeCount = _submitted = 0;
         try
         {
             CheckWorld();
@@ -196,43 +214,29 @@ public static partial class Footprints
             doubleQuat q = body.GetCcf2Cce();
             double3 ccf = (-camera.GetPositionEgo(body)).Transform(q.Inverse());
             var eye = new Point(ccf.X,ccf.Y,ccf.Z);
-            Gather(body.Id, eye);
-            if (_nearCount == 0) return;
-            var rotation = Matrix4x4.CreateFromQuaternion(new Quaternion((float)q.X,(float)q.Y,(float)q.Z,(float)q.W));
-            for (int i = 0; i < _nearCount; i++)
+            var r = Matrix4x4.CreateFromQuaternion(new Quaternion((float)q.X,(float)q.Y,(float)q.Z,(float)q.W));
+            Gather(camera, body.Id, eye, r);
+            if (_rangeCount == 0) return;
+            var renderer = Program.GetRenderer();
+            if (_renderer != null && !_renderer.Matches(renderer,colour,depth)) Release();
+            _renderer ??= new PrintRenderer(renderer,colour.Format,depth.Format,Limit);
+            using (Profile.Cpu(3))
+                _bytes += _renderer.Sync(_trail) * Unsafe.SizeOf<PrintRenderer.Instance>();
+            var high = eye.RelativeTo(default);
+            var low = eye.RelativeTo(new Point(high.X,high.Y,high.Z));
+            var view = new PrintRenderer.View
             {
-                ref readonly Print p = ref _trail[_near[i]];
-                Vector3 delta = p.Centre.RelativeTo(eye);
-                float distance2 = delta.LengthSquared();
-                if (distance2 > 96*96) continue;
-                Vector3 centre = Vector3.TransformNormal(delta, rotation);
-                if (camera.IsSphereOutsideFrustum(new double3(centre.X,centre.Y,centre.Z), .24)) continue;
-                if (_visible == 0)
-                {
-                    var renderer = Program.GetRenderer();
-                    if (_renderer != null && !_renderer.Matches(renderer,colour,depth)) Release();
-                    _renderer ??= new PrintRenderer(renderer,colour.Format,depth.Format,Limit);
-                }
-                Vector3 forward = Vector3.TransformNormal(p.Forward,rotation);
-                Vector3 normal = Vector3.TransformNormal(p.Normal,rotation);
-                float fade = Math.Min(1f,(96*96-distance2)/(96*96-72*72));
-                _instances[_visible++] = new PrintRenderer.Instance
-                {
-                    Wear = _trail.WearAt(_near[i]),
-                    CentreTile = Vector(centre,p.Tile), RightOpacity = Vector(Vector3.Cross(forward,normal),fade),
-                    ForwardAtlas = Vector(forward,_renderer!.Atlas), Normal = Vector(normal,0),
-                };
-            }
-            if (_visible == 0) return;
+                EyeHighAtlas = new(high.X, high.Y, high.Z, _renderer.Atlas),
+                EyeLow = new(low.X, low.Y, low.Z, 0),
+                X = new(r.M11,r.M12,r.M13,0), Y = new(r.M21,r.M22,r.M23,0), Z = new(r.M31,r.M32,r.M33,0),
+            };
+            using (Profile.Cpu(4))
             using (Profile.Gpu(0,command))
-                _renderer!.Record(command,target,depth,colour,_instances.AsSpan(0,_visible));
-            _draws++;
-            _bytes += _visible * Unsafe.SizeOf<PrintRenderer.Instance>();
+                _renderer.Record(command,target,depth,colour,_ranges.AsSpan(0,_rangeCount),view);
+            _draws += _rangeCount;
         }
         catch (Exception ex) { Fault(ex); }
     }
-
-    private static float4 Vector(Vector3 p, float w) => new(p.X,p.Y,p.Z,w);
 
     private static void Release()
     {
@@ -273,11 +277,12 @@ public static partial class Footprints
     public static JsonObject State() => new()
     {
         ["enabled"] = Enabled, ["fault"] = _fault, ["limit"] = Limit, ["saveLimit"] = SaveLimit,
-        ["count"] = Count, ["visible"] = _visible, ["draws"] = _draws, ["uploadedBytes"] = _bytes,
-        ["left"] = _left, ["right"] = _right, ["rejected"] = _rejected, ["save"] = _save, ["load"] = _load,
-        ["fullPercent"] = FullPercent, ["candidates"] = _nearBody == null ? 0 : _nearCount,
-        ["managedBytes"] = Limit * (sizeof(ushort) + 2*sizeof(long) + Unsafe.SizeOf<Wear>() + Unsafe.SizeOf<Print>() + Unsafe.SizeOf<PrintRenderer.Instance>()),
+        ["count"] = Count, ["submitted"] = _submitted, ["ranges"] = _rangeCount, ["draws"] = _draws, ["uploadedBytes"] = _bytes,
+        ["landings"] = _landings, ["left"] = _left, ["right"] = _right, ["rejected"] = _rejected, ["save"] = _save, ["load"] = _load,
+        ["fullPercent"] = FullPercent,
+        ["managedBytes"] = Limit * (Unsafe.SizeOf<Chunk>() + 2*sizeof(long) + Unsafe.SizeOf<Wear>() + Unsafe.SizeOf<Print>() + Unsafe.SizeOf<DrawRange>())
+            + _trail.Changes.Words.Length * sizeof(ulong) * (1 + (_renderer?.FrameSlots ?? 0)),
         ["gpuInstanceBytes"] = Limit * Unsafe.SizeOf<PrintRenderer.Instance>() * (_renderer?.FrameSlots ?? 0),
-        ["profiler"] = Profile.Report(["sample","draw"],["draw"]),
+        ["profiler"] = Profile.Report(["sample","draw","cull","upload","submit"],["draw"]),
     };
 }

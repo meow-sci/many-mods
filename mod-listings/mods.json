@@ -252,7 +252,8 @@
       "description": [
         "Look back on a moonwalk and follow the trail to your lander. Each boot leaves a ribbed impression as it plants on terrain.",
         "",
-        "- Ten impressions range from deep, complete soles to light scuffs and partial heel or toe marks.",
+        "- Ten walking textures vary in depth and wear. Most leave a complete or nearly complete tread.",
+        "- Feet-first jump landings leave two larger, deeper prints.",
         "- New steps wear away older prints where the paths cross.",
         "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step."
       ],

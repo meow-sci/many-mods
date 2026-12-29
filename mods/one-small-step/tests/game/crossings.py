@@ -8,7 +8,7 @@ import subprocess
 
 def crossings(seed):
     data = gzip.decompress(seed)
-    assert struct.unpack_from("<4sHiB4s", data) == (b"OSS1", 1, 3, 4, b"Luna")
+    assert struct.unpack_from("<4sHiB4s", data) == (b"OSS1", 2, 3, 4, b"Luna")
     mark = struct.Struct("<3d6fb")
     *p, x, y, z, nx, ny, nz, tile = mark.unpack_from(data, 15)
     right = (y*nz-z*ny, z*nx-x*nz, x*ny-y*nx)

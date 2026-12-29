@@ -13,15 +13,16 @@ internal struct Wear
         Vector3 right = Vector3.Cross(older.Forward, older.Normal) * Math.Sign(older.Tile);
         Vector3 newRight = Vector3.Cross(fresh.Forward, fresh.Normal) * Math.Sign(fresh.Tile);
         ReadOnlySpan<uint> mask = SoleMasks.Rows.Slice((Math.Abs(fresh.Tile)-1)*12, 12);
+        float scale = older.Scale, inverse = 1 / fresh.Scale;
         Span<uint> words = [A,B,C,D];
         for (int y = 0; y < 8; y++)
         {
-            Vector3 row = older.Forward * ((3.5f-y)*(.225f/8)) - offset;
+            Vector3 row = older.Forward * ((3.5f-y)*(.225f/8)*scale) - offset;
             for (int x = 0; x < 8; x++)
             {
-                Vector3 delta = row + right * ((x-3.5f)*(.15f/8));
-                int u = (int)MathF.Floor(4 + Vector3.Dot(delta,newRight)*(8/.15f));
-                int v = (int)MathF.Floor(6 - Vector3.Dot(delta,fresh.Forward)*(12/.225f));
+                Vector3 delta = row + right * ((x-3.5f)*(.15f/8)*scale);
+                int u = (int)MathF.Floor(4 + Vector3.Dot(delta,newRight)*(8/.15f)*inverse);
+                int v = (int)MathF.Floor(6 - Vector3.Dot(delta,fresh.Forward)*(12/.225f)*inverse);
                 if ((uint)u >= 8 || (uint)v >= 12) continue;
                 uint coverage = (mask[v] >> (4*u)) & 15;
                 if (coverage < 4) continue;
@@ -43,6 +44,7 @@ internal sealed class Overlaps(int capacity)
 {
     private readonly long[] _heads = new long[capacity], _links = new long[capacity];
     private readonly Wear[] _wear = new Wear[capacity];
+    public readonly DirtySlots Changes = new(capacity);
     private long _serial;
 
     public ref readonly Wear At(int slot) => ref _wear[slot];
@@ -52,7 +54,7 @@ internal sealed class Overlaps(int capacity)
 
     public void Add(Print[] prints, int slot, in Print fresh)
     {
-        const double radius = .28, width = 2*radius;
+        const double radius = .32, width = 2*radius;
         Point p = fresh.Centre;
         int x = (int)Math.Floor((p.X-radius)/width);
         int y = (int)Math.Floor((p.Y-radius)/width);
@@ -71,7 +73,13 @@ internal sealed class Overlaps(int capacity)
                 Vector3 delta = p.RelativeTo(old.Centre);
                 if (delta.LengthSquared() < radius*radius && old.Body == fresh.Body
                     && MathF.Abs(Vector3.Dot(delta,old.Normal)) < .08f)
+                {
+                    Wear before = _wear[index];
                     _wear[index].Press(old, fresh, delta);
+                    ref readonly Wear after = ref _wear[index];
+                    if (before.A != after.A || before.B != after.B || before.C != after.C || before.D != after.D)
+                        Changes.Mark(index);
+                }
                 n = _links[index];
             }
         }
@@ -79,11 +87,13 @@ internal sealed class Overlaps(int capacity)
         _links[slot] = _heads[bucket];
         _heads[bucket] = ++_serial;
         _wear[slot] = default;
+        Changes.Mark(slot);
     }
 
     public void Clear()
     {
         _serial = 0;
+        Changes.Clear();
         Array.Clear(_heads);
     }
 }

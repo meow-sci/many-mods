@@ -15,9 +15,10 @@
     {"call":"steps.settings","params":{"retain":2048,"save":2048,"clear":true},"save":"start"},
     {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"press"}},
     {"call":"bridge.wait","params":{"frames":250}},
-    {"call":"bridge.wait","params":{"frames":180}},
+    {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"release"}},
     {"call":"reflect.call","params":{"path":"KSA.ProfilerUi","method":"ToggleWindow"}},
-    {"call":"bridge.wait","params":{"frames":380},"timeoutMs":45000},
+    {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"press"}},
+    {"call":"bridge.wait","params":{"frames":330},"timeoutMs":45000},
     {"call":"steps.state","save":"sample"},
     {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"release"}},
     {"call":"camera.orbit","params":{"target":"${k.id}","frame":"Surface","azimuth":315,"elevation":-24,"distance":4}},
@@ -25,9 +26,13 @@
     {"call":"steps.state","save":"draw"},
     {"call":"reflect.call","params":{"path":"KSA.ProfilerUi","method":"ToggleWindow"}},
     {"log":"${sample.profiler} ${draw.profiler}"},
+    {"expect":{"path":"sample.speed","min":0.2}},
     {"expect":{"path":"sample.profiler.cpu.sample.allocBytesPerFrame","equals":0}},
     {"expect":{"path":"draw.profiler.cpu.draw.allocBytesPerFrame","equals":0}},
     {"expect":{"path":"draw.profiler.gpu.draw.average","min":0.0001}},
-    {"expect":{"path":"draw.visible","min":1}}
+    {"expect":{"path":"draw.profiler.cpu.cull.allocBytesPerFrame","equals":0}},
+    {"expect":{"path":"draw.profiler.cpu.upload.allocBytesPerFrame","equals":0}},
+    {"expect":{"path":"draw.profiler.cpu.submit.allocBytesPerFrame","equals":0}},
+    {"expect":{"path":"draw.submitted","min":1}}
   ]
 }

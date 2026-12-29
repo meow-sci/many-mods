@@ -9,6 +9,7 @@ on:
       - 'mods/one-small-step/**'
       - '!mods/one-small-step/docs/**'
       - '!mods/one-small-step/CHANGELOG.md'
+      - 'shared/ConsoleUi/**'
       - 'shared/GameProfiler/**'
       - 'shared/ProjectedDecals/**'
       - 'harness/sdk/**'

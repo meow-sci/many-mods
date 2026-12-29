@@ -4,7 +4,9 @@ internal static class PrintShaders
 {
     // Match the aspect of the 128 x 192 cells. The tread occupies 82 x 156 pixels.
     private const string Dimensions = """
-        const vec3 size = vec3(0.20, 0.30, 0.32);
+        vec3 box(float tile) {
+            return vec3(vec2(.20,.30)*(abs(tile)==11.0 ? 1.18 : 1.0),.32);
+        }
 
         """;
 
@@ -13,10 +15,13 @@ internal static class PrintShaders
         #include "Common/Camera.glsl"
         layout(location=0) in vec3 cube;
         layout(location=1) in vec4 centreTile;
-        layout(location=2) in vec4 rightOpacity;
-        layout(location=3) in vec4 forwardAtlas;
+        layout(location=2) in vec4 low;
+        layout(location=3) in vec4 forwardBody;
         layout(location=4) in vec4 normal;
         layout(location=5) in uvec4 packedWear;
+        layout(push_constant) uniform View {
+            vec4 eyeHighAtlas, eyeLow, x, y, z;
+        } frame;
         layout(location=4) flat out uvec4 wear;
         layout(location=0) flat out vec4 centre;
         layout(location=1) flat out vec4 across;
@@ -26,11 +31,20 @@ internal static class PrintShaders
         """ + Dimensions + """
         void main() {
             wear = packedWear;
-            centre = centreTile;
-            across = rightOpacity;
-            along = forwardAtlas;
-            up = normal.xyz;
-            vec3 local = cube * size;
+            // Subtract high parts and residuals separately, retaining millimetres at planetary radii.
+            precise vec3 delta = (centreTile.xyz - frame.eyeHighAtlas.xyz) + (low.xyz - frame.eyeLow.xyz);
+            float distance2 = dot(delta,delta);
+            if (distance2 >= 96.0*96.0) {
+                gl_Position = vec4(2.0,2.0,2.0,1.0);
+                return;
+            }
+            mat3 rotation = mat3(frame.x.xyz,frame.y.xyz,frame.z.xyz);
+            centre = vec4(rotation * delta,centreTile.w);
+            along = vec4(rotation * forwardBody.xyz,frame.eyeHighAtlas.w);
+            up = rotation * normal.xyz;
+            float fade = min(1.0,(96.0*96.0-distance2)/(96.0*96.0-72.0*72.0));
+            across = vec4(cross(along.xyz,up),fade);
+            vec3 local = cube * box(centre.w);
             vec3 ego = centre.xyz + local.x * across.xyz + local.y * along.xyz + local.z * up;
             gl_Position = global.camera.viewProjection * vec4(ego, 1.0);
         }
@@ -52,7 +66,10 @@ internal static class PrintShaders
 
         // B holds height in texel units. Neighbour lookups stay inside the cell's apron.
         vec4 reliefSample(vec2 cell, vec2 uv, float lod) {
-            vec2 coord = (cell + clamp(uv, vec2(.055), vec2(.945))) / vec2(5,2);
+            // Clamp only by the half texel needed at the coarser sampled mip.
+            // A fixed inset smears the toe and heel rim across the texture apron.
+            vec2 inset = exp2(ceil(lod)) * vec2(.5/128.0,.5/192.0);
+            vec2 coord = (cell + clamp(uv, inset, 1.0-inset)) / vec2(6,2);
             return textureLod(TEXTURE_SAMPLER(uint(along.w), 0), coord, lod);
         }
         float elevation(vec4 tap) { return tap.b * 24.0 - 16.0; }
@@ -81,6 +98,7 @@ internal static class PrintShaders
             vec3 rel = p - centre.xyz;
             vec3 x = across.xyz * sign(centre.w);
             vec3 y = -along.xyz;
+            vec3 size = box(centre.w);
             vec2 uv = vec2(dot(rel,x), dot(rel,y)) / size.xy + 0.5;
             float height = abs(dot(rel,up)) / size.z;
             float facing = dot(n,up);
@@ -90,7 +108,7 @@ internal static class PrintShaders
             if (!(depth > 0.0 && height < 0.5 && facing > 0.53 &&
                   all(greaterThan(uv,vec2(0))) && all(lessThan(uv,vec2(1))))) discard;
             float tile = abs(centre.w) - 1.0;
-            vec2 cell = vec2(mod(tile,5.0), floor(tile/5.0));
+            vec2 cell = vec2(mod(tile,6.0), floor(tile/6.0));
             vec4 sampleData = reliefSample(cell,uv,lod);
             if (sampleData.a < .004) discard;
             vec2 texel = 1.0 / vec2(128,192);
@@ -124,6 +142,9 @@ internal static class PrintShaders
             }
             float relief = dot(slope,light) * 1.35 - .65*shadow;
             float value = 1.03 + .024*h + .115*localHeight + relief*mix(.22,1.0,smoothstep(0.0,.22,rise));
+            // As ribs filter together, retain some of the shadow lost in the averaged normals.
+            // Only the depressed bed contributes, leaving the rim and close-up shading alone.
+            value -= .085*smoothstep(2.15,3.95,lod)*smoothstep(.25,5.5,-h)*smoothstep(.0,.28,rise);
             // Multiply the scene's lit terrain. The dark side moves with the sun.
             value = clamp(value, .23, 2.25);
             outColor = vec4(vec3(value * coverage), coverage);

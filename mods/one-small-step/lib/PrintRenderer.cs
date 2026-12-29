@@ -13,16 +13,23 @@ using RenderCore;
 
 namespace MeowSci.OneSmallStepLib;
 
-/// <summary>One dynamic rendering pass and one indexed instance draw, with a mapped vertex buffer per flight frame.</summary>
+/// <summary>One dynamic rendering pass and merged indexed instance draws, with a mapped vertex buffer per flight frame.</summary>
 internal sealed unsafe class PrintRenderer : IDisposable
 {
     [StructLayout(LayoutKind.Sequential)]
     internal struct Instance
     {
-        public float4 CentreTile, RightOpacity, ForwardAtlas, Normal;
+        public float4 HighTile, Low, Forward, Normal;
         public Wear Wear;
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct View
+    {
+        public float4 EyeHighAtlas, EyeLow, X, Y, Z;
+    }
+
+    private readonly DirtySlots[] _pending;
     private readonly Renderer _renderer;
     private readonly VkFormat _colourFormat, _depthFormat;
     private DescriptorSetLayoutEx? _depthLayout;
@@ -42,6 +49,7 @@ internal sealed unsafe class PrintRenderer : IDisposable
         _depthFormat = depthFormat;
         int frames = Math.Max(1, renderer.MaxFramesInFlight);
         _sets = new VkDescriptorSet[frames];
+        _pending = new DirtySlots[frames];
         _instances = new BufferEx[frames];
         _mapped = new MappedMemory[frames];
         try
@@ -59,13 +67,16 @@ internal sealed unsafe class PrintRenderer : IDisposable
                 { MaxSets = frames, PoolSizes = new Span<VkDescriptorPoolSize>(ref size) }, null);
             for (int i = 0; i < frames; i++)
             {
+                _pending[i] = new DirtySlots(capacity);
                 _sets[i] = device.AllocateDescriptorSet(_pool, _depthLayout);
                 _instances[i] = Buffer<Instance>("one-small-step-instances", capacity, VkBufferUsageFlags.VertexBufferBit);
                 _mapped[i] = _instances[i].Map();
             }
             Span<VkDescriptorSetLayout> layouts = stackalloc VkDescriptorSetLayout[3]
                 { GlobalShaderBindings.DescriptorSetLayout, _depthLayout, Program.Instance.BindlessTextures.DescriptorSetLayout };
-            _layout = device.CreatePipelineLayout(layouts, default, null);
+            var push = new VkPushConstantRange { StageFlags = VkShaderStageFlags.VertexBit,
+                Offset = ByteSize.Zero, Size = ByteSize.Of<View>() };
+            _layout = device.CreatePipelineLayout(layouts, [push], null);
             _pipeline = BuildPipeline();
             BuildGeometry();
             string path = Path.Combine(Path.GetDirectoryName(typeof(PrintRenderer).Assembly.Location)!, "Soles.png");
@@ -180,12 +191,58 @@ internal sealed unsafe class PrintRenderer : IDisposable
         }
     }
 
-    public void Record(CommandBuffer command, RenderTarget target, RenderImage depth, RenderImage colour,
-        ReadOnlySpan<Instance> instances)
+    private int Frame => Program.Instance.ResourceFrameIndex % _sets.Length;
+    private bool _initial = true;
+
+    // Never touch a buffer still owned by another frame. OR edits into each frame's
+    // backlog and consume only the current one. A recreated renderer needs a full seed.
+    public int Sync(Trail trail)
     {
-        if (_disposed || instances.IsEmpty) return;
-        int slot = Program.Instance.ResourceFrameIndex % _sets.Length;
-        instances.CopyTo(_mapped[slot].AsSpan<Instance>());
+        int frame = Frame;
+        if (_initial)
+        {
+            for (int i = 0; i < trail.Count; i++) trail.Changes.Mark((trail.First+i) % trail.Limit);
+            _initial = false;
+        }
+        if (trail.Changes.Any)
+        {
+            foreach (var pending in _pending) pending.Merge(trail.Changes);
+            trail.Changes.Clear();
+        }
+        DirtySlots dirty = _pending[frame];
+        if (!dirty.Any) return 0;
+
+        var buffer = _mapped[frame].AsSpan<Instance>();
+        int written = 0;
+        for (int i = 0; i < dirty.Words.Length; i++)
+        {
+            for (ulong mask = dirty.Words[i]; mask != 0; mask &= mask-1)
+            {
+                int slot = i*64 + System.Numerics.BitOperations.TrailingZeroCount(mask);
+                if ((slot+trail.Limit-trail.First) % trail.Limit >= trail.Count) continue; // clear or reload with fewer prints
+                ref readonly Print p = ref trail.Physical(slot);
+                var high = p.Centre.RelativeTo(default);
+                var low = p.Centre.RelativeTo(new Point(high.X, high.Y, high.Z));
+                buffer[slot] = new Instance
+                {
+                    HighTile = new(high.X, high.Y, high.Z, p.Tile),
+                    Low = new(low.X, low.Y, low.Z, 0),
+                    Forward = new(p.Forward.X, p.Forward.Y, p.Forward.Z, 0),
+                    Normal = new(p.Normal.X, p.Normal.Y, p.Normal.Z, 0),
+                    Wear = trail.PhysicalWear(slot),
+                };
+                written++;
+            }
+        }
+        dirty.Clear();
+        return written;
+    }
+
+    public void Record(CommandBuffer command, RenderTarget target, RenderImage depth, RenderImage colour,
+        ReadOnlySpan<DrawRange> ranges, in View view)
+    {
+        if (_disposed || ranges.IsEmpty) return;
+        int slot = Frame;
         VkDescriptorSet depthSet = _sets[slot];
         var image = new VkDescriptorImageInfo
         {
@@ -237,7 +294,9 @@ internal sealed unsafe class PrintRenderer : IDisposable
                 { (ByteSize64)_vertices.BindOffset, (ByteSize64)_instances[slot].BindOffset };
             command.BindVertexBuffers(0, buffers, offsets);
             command.BindIndexBuffer(_indices.VkBuffer, (ByteSize64)_indices.BindOffset, VkIndexType.UInt16);
-            command.DrawIndexed(36, instances.Length, 0, 0, 0);
+            command.PushConstants(_layout, VkShaderStageFlags.VertexBit, ByteSize.Zero, view);
+            foreach (var range in ranges)
+                command.DrawIndexed(36, range.Count, 0, 0, range.Start);
         }
         finally
         {

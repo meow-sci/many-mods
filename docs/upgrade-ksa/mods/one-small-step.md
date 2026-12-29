@@ -24,7 +24,7 @@ Build `mods/one-small-step/OneSmallStep.slnx` in Release. Run the executable pro
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | lib/Steps.cs | KittenEva.UpdateRenderData(IViewport,int) postfix, Program.MainViewport, FrameNumber, EditorFlag, KittenRenderable.TryFindBoneIndex, GetBoneAsmbOffset, Ankle_L/R and Toes_L/R | Harmony, content-id | KSA/KittenEva.cs, KittenRenderable.cs, Core character glTF | silent-inert, wrong-draw | high |
-| lib/Steps.cs | LocomotionState.Mode, JumpFired, GroundSpeed, AnimJumpChainStage, GetSprintInput, KittenLocomotionTuning.Current.IdleSpeedThreshold, SituationEx.HasTerrainContact / HasOceanContact / IsOnRails | typed | KSA/KittenLocomotion.cs, KittenLocomotionTuning.cs, SituationEx.cs | silent-inert | medium |
+| lib/Steps.cs | LocomotionState.Mode (Grounded, Airborne, Mmu), JumpFired, JumpFiredTime, LiftoffTime, UprightAlignment, KittenLocomotionTuning.Current.FeetDownTiltDeg, GroundSpeed, AnimJumpChainStage, GetSprintInput, KittenLocomotionTuning.Current.IdleSpeedThreshold, SituationEx.HasTerrainContact / HasOceanContact / IsOnRails | typed | KSA/KittenLocomotion.cs, KittenLocomotionTuning.cs, SituationEx.cs | silent-inert | medium |
 | lib/Steps.cs | Vehicle.PosAsmbToBody, Body2Cce, GetPositionCce, Parent, Celestial.GetCce2Ccf, MeanRadius, GetTerrainHeightFromDirCcf | typed | KSA/Vehicle.cs, Celestial.cs, CelestialTerrain.cs | wrong-draw | medium |
 | src/Mod.cs test hooks | Program.ControlledVehicle, Rocket, EnsureHabitatZones, AssignedKittenHash, EVADoor.PerformEvaForSeat, KittenLocomotionTuning.Current.WalkSpeed, CameraMode.Free, BaseCamera.PositionCce, LocalRotation, LookAtRotation, FlyController.CacheOffset, SetFieldOfView | typed, content-id | KSA/EVADoor.cs, KittenLocomotionTuning.cs, FlyController.cs, Camera.cs | compile, wrong-draw | medium |
 
@@ -34,7 +34,7 @@ Build `mods/one-small-step/OneSmallStep.slnx` in Release. Run the executable pro
 |---|---|---|---|---|---|
 | lib/Footprints.cs, shared/ProjectedDecals/DecalPassHook.cs | RenderTarget.ResolveAttachments(CommandBuffer,bool) postfix on the flight colour resolve. MainViewport, RenderedViewport, OffscreenTarget, DepthImage.HasStencil, ColorImage, GetEffectiveNearbyCelestial, GetPositionEgo, GetCcf2Cce, IsSphereOutsideFrustum | Harmony, typed | KSA/Program.cs RenderGame, KSA/Camera.cs, RenderTarget.cs | wrong-draw | high |
 | lib/PrintRenderer.cs | Program.Dispose prefix, JobSystems.WaitAll, Program.GetRenderer, Device.WaitIdle, MaxFramesInFlight, ResourceFrameIndex, PointClampedSampler, SetViewport. Dynamic rendering with runtime single-sample colour and read-only depth/stencil formats, terrain stencil 0, DstColor blend | Harmony, native | KSA/Program.cs, KSA.Rendering/RenderTarget.cs, planet and mesh prepasses | validation-error | high |
-| lib/PrintRenderer.cs, PrintShaders.cs | GridFrag shader include root, Common/Camera.glsl inverseProjection, inverseView, viewProjection, global.lighting.sunPosition, Common/TextureSet.glsl TEXTURE_SAMPLER. Set 0 GlobalShaderBindings and ShaderSlot, 1 scene depth, 2 BindlessTextures and sampler 0, shared DecalTextureCache RGBA8 UNorm with mips. 80 byte instance, four float4 attributes plus R32G32B32A32UInt for Wear | shader, descriptor-layout | Core/Shaders/Common, KSA/Program.cs, BindlessTextureLibrary.cs | wrong-draw, validation-error | high |
+| lib/PrintRenderer.cs, PrintShaders.cs | GridFrag shader include root, Common/Camera.glsl inverseProjection, inverseView, viewProjection, global.lighting.sunPosition, Common/TextureSet.glsl TEXTURE_SAMPLER. Set 0 GlobalShaderBindings and ShaderSlot, 1 scene depth, 2 BindlessTextures and sampler 0, shared DecalTextureCache RGBA8 UNorm with mips. 80 byte body-fixed instance and 80 byte vertex push constants via CommandBuffer.PushConstants, ResourceFrameIndex mapped updates, DrawIndexed firstInstance for merged ranges. Four float4 attributes plus R32G32B32A32UInt for Wear | shader, descriptor-layout | Core/Shaders/Common, KSA/Program.cs, BindlessTextureLibrary.cs | wrong-draw, validation-error | high |
 
 ### Saves and system swap
 
@@ -47,7 +47,7 @@ Build `mods/one-small-step/OneSmallStep.slnx` in Release. Run the executable pro
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | lib/Footprints.cs, shared/GameProfiler | ProfilerRows.Register, Cpu, Gpu, Report, Unregister | typed | KSA/Profiler.cs, CpuProfiler.cs, GpuProfiler.cs | silent-inert | medium |
-| src/Mod.cs | StarMapMod, StarMapAllModsLoaded, StarMapAfterGui, StarMapUnload, IModMenuService.AddModMenuItem, ImGui Begin, SliderInt, Button and End | lifecycle, imgui | StarMap.API, Brutal.ImGuiApi/ImGui.cs | compile | low |
+| src/Mod.cs | StarMapMod, StarMapAllModsLoaded, StarMapAfterGui, StarMapUnload, IModMenuService.AddModMenuItem, KSA.ConsoleStyle window, body, footer and widget styles, shared/ConsoleUi, ImGui SliderInt and AlwaysClamp | lifecycle, imgui | StarMap.API, KSA/ConsoleStyle.cs, Brutal.ImGuiApi/ImGui.cs | compile | low |
 
 ## Watch signals
 
@@ -55,7 +55,7 @@ Check EVA clip, rig, physics contact, terrain tessellation, stencil, bloom, bind
 
 ## In-game acceptance
 
-Use walk for left/right marks, settings and close-ups, slow for low speed and jumping, save for restoration and disabling, profile for CPU and GPU. Check crossings.py and capacity.py for layered prints and full buffers.
+Use walk for left/right marks, settings and close-ups, slow for low speed and jumping, landing for a pair after reload, save for restoration and disabling, profile for CPU and GPU. Check crossings.py, zoom.py and capacity.py for layered prints and full buffers.
 
 ## Upgrade history
 
