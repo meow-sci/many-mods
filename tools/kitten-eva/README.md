@@ -6,21 +6,24 @@ dropdown. Set the timeline range to its keys when previewing another clip. The s
 stays local. The tracked **Windmill Floss.blend** robot provides a lightweight test rig.
 The Windmill Floss Action animates 31 joints, including the fingers.
 Frames 1–150 play at 30 fps, with a matching key at 151 for exactly five seconds between endpoints.
-`motion.py` repeats a 50-frame phrase three times. The arms swing to one side, pull
-through with the leading fist crossing the spine behind the waist, then return to the same side before
-switching. The hips move opposite the swing and a two-link knee solve plants the feet.
-The windmill carries both gloves up together during the switch. The helmet is taller
-than the kitten's reach, so this arc peaks just under the visor.
+`motion.py` repeats a 75-frame phrase twice. Both hands circle together in front of
+the suit, rising to the lower helmet rim and returning to the low point. The kitten
+tips its head back and bends its elbows for clearance. The shoulder blades slide,
+but the upper arms, forearms and gloves keep their original lengths. After each circle
+one hand passes behind the waist and the other stays in front. Both swing back out
+before the circle reverses and the other hand goes behind. The hips counter the swing
+and the knee solve keeps the feet planted.
 
-| Action markers | First half | Mirrored half |
+| Action markers | Right hand behind | Left hand behind |
 | --- | --- | --- |
-| Out | 1 | 26 |
-| Thread behind hip | 9 | 34 |
-| Return | 17 | 42 |
-| Windmill | 22 | 47 |
-
-The timing follows the [Jumpstart three-count exercise](https://primaryschooldance.co.uk/2018/05/02/learn-the-floss/)
-and [STEEZY hip and arm breakdown](https://www.steezy.co/posts/how-to-do-the-floss-dance-move).
+| Low | 1 | 38 |
+| Rise | 5 | 43 |
+| Crest | 10 | 47 |
+| Fall | 14 | 51 |
+| Low again | 18 | 56 |
+| Out | 22 | 59 |
+| Thread | 28 | 66 |
+| Return | 35 | 72 |
 
 ## Export an Action
 
@@ -90,14 +93,15 @@ dotnet run --project mods/dance-party/tests -c Release --no-build
 ```
 
 The Blender verifier checks the saved project against the prepared skin hierarchy, weighted meshes,
-per-channel key counts, Action slots and packed textures. For each half phrase it also
-checks the initial reach, opposite hip sway, same-side return and paired lift. At the pull
+per-channel key counts, Action slots and packed textures. It compares the upper arm and forearm
+lengths to the rest skeleton at every frame. For each half phrase it also
+checks both sides of the circle, the crest, opposite hip sway and same-side return. At the pull
 the rear wrist must cross the centerline by at least 4 cm for three consecutive frames.
-Inspect frames 9 and 34 from the back to see both passes.
+Inspect frames 28 and 66 from the back to see both passes.
 
 `clearance.py` checks the active body Action in a full character project. It tests each frame
 and half frame, including both endpoints (301 poses for the dance). It groups skin triangles
-by dominant bone weight and checks the posed gloves and sleeves against the suit and helmet.
+by dominant bone weight and checks the posed gloves and sleeves against the suit, helmet shell and visor glass.
 It includes the pack for custom Actions or when **MMU geometry** is checked. It excludes
 shared seams and the upper arm's shoulder joint. This sampled check cannot rule out all
 contacts between samples or during game transitions. Only the embedded demo hides the

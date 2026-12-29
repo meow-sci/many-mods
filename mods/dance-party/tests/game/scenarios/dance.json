@@ -214,7 +214,10 @@
       }
     },
     {
-      "sleep": 1.1
+      "shot": "windmill"
+    },
+    {
+      "sleep": 0.55
     },
     {
       "shot": "floss"

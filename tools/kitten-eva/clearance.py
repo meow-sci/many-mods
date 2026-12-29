@@ -47,7 +47,7 @@ def check():
     action = objects["EVA"].animation_data.action
     body = objects["model:KittyBody"]
     groups = body_regions(body)
-    equipment = ["KittyHelmet_Combined"]
+    equipment = ["KittyHelmet_Combined", "KittyHelmet_Glass"]
     # Match the embedded dance. For custom clips include the pack, even if
     # the author left its collection unchecked when switching Actions.
     pack = bpy.context.view_layer.layer_collection.children.get("MMU geometry")

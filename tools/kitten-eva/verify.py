@@ -53,8 +53,20 @@ def check_dance():
     action = bpy.data.actions['Windmill Floss']
     assert action.frame_range[:] == (1, 151)
     rig.animation_data.action = action
-    # The fixed feet face -Y. Check the whole phrase, including the same-side
-    # return and the paired high arc that distinguish it from alternating punches.
+    # Compare the posed segments against the supplied skeleton. Checking only
+    # for a constant length would miss an arm stretched on every frame.
+    segments = {}
+    for side in ('_L', '_R'):
+        for start, end in (('Shoulder', 'Elbow'), ('Elbow', 'Wrist')):
+            a, b = start + side, end + side
+            segments[a, b] = (rig.data.bones[b].head_local - rig.data.bones[a].head_local).length
+    for frame in range(1, 152):
+        bpy.context.scene.frame_set(frame)
+        pose = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones
+        for (a, b), length in segments.items():
+            assert abs((pose[b].head - pose[a].head).length - length) < length * 1e-4, (a, b, frame)
+
+    # The fixed feet face -Y. Measure each wrist relative to the moving hips.
     def sample(frame, sign):
         bpy.context.scene.frame_set(frame)
         pose = rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones
@@ -63,22 +75,31 @@ def check_dance():
         lead, other = (rig.matrix_world @ pose['Wrist_' + side].head - hips for side in sides)
         return hips.x * sign, lead, other
 
-    for i, start in enumerate(range(1, 151, 25)):
-        sign = 1 if i % 2 == 0 else -1
-        for frame in (start, start + 16):
+    for half in range(4):
+        start = 1 + half * 37.5
+        sign = -1 if half % 2 == 0 else 1
+        # A complete low-side-high-side-low circle, reversing each time.
+        for frame in (round(start), round(start + 17)):
+            _, lead, other = sample(frame, sign)
+            assert max(lead.z, other.z) < .09 and max(lead.y, other.y) < -.18, ('low', frame)
+        for offset, direction in ((4.25, sign), (12.75, -sign)):
+            frame = round(start + offset)
+            _, lead, other = sample(frame, sign)
+            assert min(direction * lead.x, direction * other.x) > .06, ('sweep', frame)
+        frame = round(start + 8.5)
+        _, lead, other = sample(frame, sign)
+        assert min(lead.z, other.z) > .24 and max(lead.y, other.y) < -.19, ('crest', frame)
+        for frame in (round(start + 20.5), round(start + 34)):
             hip, lead, other = sample(frame, sign)
             assert hip < -.035 and min(sign * lead.x, sign * other.x) > .02, ('out', frame)
             assert lead.z < .09 and other.z < .13, ('elbows down', frame)
-        # A wrist can be behind the hip plane while still sticking out to the
-        # side. Require it to pass the midline and stay there through the beat.
-        for frame in range(start + 7, start + 10):
+        center = round(start + 27.25)
+        for frame in range(center - 1, center + 2):
             hip, lead, other = sample(frame, sign)
             assert hip > .035 and lead.y > .16 and other.y < -.15, ('thread', frame)
             assert sign * lead.x < -.04 and sign * other.x < -.15, ('pull across', frame)
-        _, lead, other = sample(start + 21, sign)
-        assert min(lead.z, other.z) > .16 and max(lead.y, other.y) < -.18, ('arc', start)
     assert bpy.context.view_layer.layer_collection.children["MMU geometry"].exclude
-    print('PASS: six cross-back pulls with opposing hips, returns and paired arcs')
+    print('PASS: original arm lengths, four alternating circles, cross-back pulls and returns')
 
 
 folder = Path(sys.argv[sys.argv.index('--') + 1])

@@ -22,6 +22,12 @@ def tracks(path):
             key = name(), name()
             values = [struct.unpack('<10f', f.read(40)) for _ in range(frames)]
             assert len(set(values)) > 10 and values[0] == values[-1], key
+            # Only the hips and shoulder blades slide. Preserve arm lengths
+            # and the model's original scale throughout the exported loop.
+            for sample in values:
+                if key[0] not in {'Root_M', 'Scapula_L', 'Scapula_R'}:
+                    assert max(abs(a-b) for a, b in zip(sample[:3], values[0][:3])) < .0002, key
+                assert max(abs(x-1) for x in sample[7:]) < .0002, key
             result[key] = values
         assert not f.read()
         for side in ('_L', '_R'):
