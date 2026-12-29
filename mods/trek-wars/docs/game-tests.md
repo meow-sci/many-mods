@@ -43,26 +43,26 @@ dotnet build mods/trek-wars/TrekWars.slnx -c Release
 dotnet build harness/src/AgentBridge/AgentBridge.csproj -c Release "-p:CustomAfterMicrosoftCommonTargets=$test/Probe.targets"
 dotnet harness/artifacts/bin/ksa-agent.dll --instance twglow --mod trek-wars launch --deploy --profile high
 python "$test/orbit.py" --landing
-python "$test/orbit.py"
+python "$test/orbit.py" --crew
 dotnet harness/artifacts/bin/ksa-agent.dll --instance twglow --mod trek-wars stop
 dotnet build harness/src/AgentBridge/AgentBridge.csproj -c Release -t:Rebuild
 ```
 
-Check `.harness/out/enterprise` for the raw JSON lines, touchdown and four flight screenshots. The landing run waits on the pad, climbs at partial power, coasts and uses a throttle feedback loop to land. It requires a stationary vehicle with twelve parts at the original pad height. This loop belongs to the test pilot and does not add autopilot code to the mod. The test spawns the actual save at GSC ELA-4, checks the part picker at both domes, stages and flies with the game's RCS and automatic attitude control. It never sets an orbit, orientation or velocity, bypasses signal rules or enables protection. The vehicle body X axis is deck-up, so the vertical component of noseEnu must stay above 0.999 from liftoff to cutoff. The helm changes to body Y for forward flight. The test requires a bound Earth orbit clear of the atmosphere, a retrograde lock and powered trim followed by a prograde lock. Check the images for seven short plumes at lift and none at forward thrust. The Luna lighting scenario above is separate and uses a held pose.
+Check `.harness/out/enterprise` for the raw JSON lines, touchdown and four flight screenshots. The landing run waits on the pad, climbs at partial power, coasts and uses a throttle feedback loop to land. It requires a stationary vehicle with twelve parts at the original pad height. This loop belongs to the test pilot and does not add autopilot code to the mod. The test spawns the actual save at GSC ELA-4, checks the part picker at both domes, stages and flies with the game's RCS and automatic attitude control. It never sets an orbit, orientation or velocity, bypasses signal rules or enables protection. The vehicle body X axis is deck-up, so the vertical component of noseEnu must stay above 0.999 from liftoff to cutoff. The bridge stays selected from before ignition through orbital maneuvers. The test requires a body +Y helm with Roll Up. With `--crew`, the probe uses the launch menu’s FillSeats function on the spawned ship before takeoff. Each sample must show four distinct occupants, an able command crew, full control without a radio link and no supply shortage. The test requires a bound Earth orbit clear of the atmosphere, a retrograde lock and powered trim followed by a prograde lock. Check the images for seven short plumes at lift and none at forward thrust. The Luna lighting scenario above is separate and uses a held pose.
 
 ### Reference flight on KSA 2026.12.16.6121
 
-The 2026-12-28 test used the seven-jet vehicle at GSC ELA-4 with normal control and load rules. All 1,345 orbital test samples had full control and 12 parts. These are observations from one run. Use the script's checks when timing varies between machines.
+The 2026-12-28 test used the seven-jet vehicle at GSC ELA-4 with normal control and load rules. All 1,364 orbital test samples had four crew, full onboard control, no supply shortages and 12 parts. These are observations from one run. Use the script's checks when timing varies between machines.
 
 | Event | Measured result |
 | --- | --- |
 | Settled launch | 10 seconds on the pad before ignition |
-| Vertical climb | 0.45° maximum deck tilt rounded up, 78.6 kPa peak dynamic pressure |
-| Forward burn | 0.101° maximum error against Ahead, 4.50 g peak load |
-| Cutoff | 351.3 × 379.5 km Earth orbit, inertial speed 7,692.85 m/s |
-| Retrograde | 0.125° pointing error before a three-second 5% trim, speed decreased by 6.87 m/s |
-| Prograde | 0.280° pointing error after settling, final orbit 335.2 × 371.8 km |
-| Separate pad test | Waited 28 seconds, flew a short hop and returned to rest with 12 parts |
+| Vertical climb | 0.45° maximum deck tilt rounded up, 77.7 kPa peak dynamic pressure |
+| Forward burn | 0.135° maximum error against Ahead, 4.50 g peak load |
+| Cutoff | 358.5 × 391.2 km Earth orbit, inertial speed 7,693.60 m/s |
+| Retrograde | 0.334° pointing error before a three-second 5% trim, speed decreased by 6.91 m/s |
+| Prograde | 0.721° pointing error after settling, final orbit 346.2 × 379.5 km |
+| Separate pad test | Flew an uncrewed VTOL hop with the bridge selected and returned to rest with 12 parts |
 
 Perform the final turns at 1×. In a 3× rehearsal the prograde turn was still 0.75° off after 35 seconds. The measured orbit also shifts slightly during a full reversal. Check the live apsides before trimming. The landing test covers a local hop. A full atmospheric return has not been verified.
 

@@ -9,6 +9,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--instance', default='twglow')
 parser.add_argument('--out', type=Path, default=Path('.harness/out/enterprise'))
 parser.add_argument('--landing', action='store_true', help='Fly a short hop and land instead of going to orbit')
+parser.add_argument('--crew', action='store_true', help='Fill all four saucer seats using KSA crew assignment')
 args = parser.parse_args()
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=True)
@@ -57,6 +58,11 @@ def sample(event):
     samples.append(d)
     print(json.dumps(d), file=log, flush=True)
     assert d['authority']=='Full' and d['parts']==12 and d['parent']=='Earth', d
+    if event!='surface':
+        assert d['helm']==[0, 1, 0] and d['roll']=='Up'
+    assert d['seats']==4 and d['crew']==(4 if args.crew else 0)
+    if args.crew:
+        assert d['commandPod']=='Able' and d['localAuthority']=='Full' and d['shortages']==0, d
     return d
 
 
@@ -91,12 +97,17 @@ def until(label, done, warp=6, timeout=200):
 def prepare(wait):
     speed(0)
     call('vehicle.spawn', save='USS_Enterprise_NCC_1701', source='saved', id=craft, replace=True, body='Earth', site='GSC ELA-4')
+    empty = helm()
+    assert empty['seats']==4 and empty['crew']==0
+    if args.crew:
+        assert helm(fillCrew=True)['crew']==4
     call('time.advance', seconds=wait, speed=4)
     pad = sample('surface')
     assert pad['surfaceSpeed'] < .5 and pad['up'] < 2
     assert pad['sequence']==0 and pad['radarAltitude'] < 60
     assert not pad['VTOL'] and not pad['Nacelles']
-    controls = helm(helm='VTOL', track='Up')
+    # Keep the bow as the FC reference for lift, forward burns and coasting.
+    controls = helm(helm='Nacelles', track='Ahead')
     assert controls['sensor'].endswith('VTOL lift bank') and controls['bridge'].endswith('Nacelle drive')
     call('vehicle.stage', id=craft)
     return pad
@@ -137,7 +148,7 @@ def landing():
     d = sample('touchdown')
     report(d)
     assert abs(d['radarAltitude']-pad['radarAltitude']) < 1
-    assert d['parts']==12 and d['up'] < 3 and d['surfaceSpeed'] < .3
+    assert d['parts']==12 and d['attitude']['noseEnu'][2] > .999 and d['surfaceSpeed'] < .3
     shot('Touchdown', 138, -6, 390, 33)
     print('PASS', len(samples), 'landing samples')
 
@@ -154,11 +165,10 @@ def orbit():
     helm(VTOL=False)
     advance(.25)
     call('vehicle.stage', id=craft)
-    helm(helm='Nacelles', track='Ahead')
     advance(.25)
     stage = sample('handoff')
     assert stage['sequence']==2 and not stage['VTOL'] and stage['Nacelles']
-    assert stage['helm']==[0, 1, 0] and stage['roll']=='Up'
+    assert stage['target']=='Ahead'
     coast = until('coast', lambda d: d['speed']['vertical'] < 948, 8)
     assert coast['ahead'] < .5 and not coast['air']['inAtmosphere']
     engine(True)

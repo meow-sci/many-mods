@@ -446,6 +446,71 @@
         <MassSpecificInertia Ixx="2692.4863" Iyy="1445.2582" Izz="1445.2582" />
       </CustomMass>
     </InertMasses>
+    <Components>
+      <IVASeat Key="FrontPort">
+        <Position X="3" Y="-1" Z="1.2" />
+        <ForwardAxis X="0" Y="0" Z="1" />
+        <UpAxis X="1" Y="0" Z="0" />
+      </IVASeat>
+      <IVASeat Key="FrontStarboard">
+        <Position X="3" Y="1" Z="1.2" />
+        <ForwardAxis X="0" Y="0" Z="1" />
+        <UpAxis X="1" Y="0" Z="0" />
+      </IVASeat>
+      <IVASeat Key="RearPort">
+        <Position X="3" Y="-1" Z="-1.2" />
+        <ForwardAxis X="0" Y="0" Z="1" />
+        <UpAxis X="1" Y="0" Z="0" />
+      </IVASeat>
+      <IVASeat Key="RearStarboard">
+        <Position X="3" Y="1" Z="-1.2" />
+        <ForwardAxis X="0" Y="0" Z="1" />
+        <UpAxis X="1" Y="0" Z="0" />
+      </IVASeat>
+      <Control />
+      <Habitat Key="Cabin" MaxMeals="36">
+        <HabitableVolume M3="24" />
+        <StorageVolume M3="0.084" />
+        <LocationAsmb X="3" Y="0" Z="0" />
+      </Habitat>
+      <RadiationShield Key="CabinLiner" HullGPerCm2="5" />
+      <Tank Key="PortAir">
+        <SphericalTank>
+          <LocationAsmb X="2" Y="-2" Z="1" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.175" />
+          <WallThickness Mm="8.3" />
+          <RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="PortWater">
+        <SphericalTank>
+          <LocationAsmb X="2" Y="-2" Z="-1" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.1672" />
+          <WallThickness Mm="1" />
+          <RoleAffinity>Water</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="StarboardAir">
+        <SphericalTank>
+          <LocationAsmb X="2" Y="2" Z="1" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.175" />
+          <WallThickness Mm="8.3" />
+          <RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="StarboardWater">
+        <SphericalTank>
+          <LocationAsmb X="2" Y="2" Z="-1" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.1672" />
+          <WallThickness Mm="1" />
+          <RoleAffinity>Water</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+    </Components>
   </Part>
   <Part Id="TW1701_Impulse" DisplayName="NCC-1701 / Impulse drive">
     <SubParts>

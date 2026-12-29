@@ -3,6 +3,7 @@ type: Log
 description: Bundle history.
 ---
 # Log
+- 2026-12-28 — Added four saucer seats, cabin supplies and a bridge-only flight test with crew.
 - 2026-12-28 — Added a restart test for byte-level template comparison across multiple blocks.
 - 2026-12-28 — Documented automatic Enterprise template updates and added restart checks for changed, unchanged and missing files.
 - 2026-12-28 — Added StarMap startup registration, save ownership rules and the fresh-instance test.

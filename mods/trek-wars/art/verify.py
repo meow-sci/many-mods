@@ -23,7 +23,7 @@ assert len(vehicle.findall(".//SubPartRef[@InstanceOf='TW1701_Visual_Bussard']")
 print('Verified two warm collectors with six point lights each')
 templates={s.get('Id'):(s.get('Model'),s.get('Model')) for s in src.findall('SubPart[@Model]')}
 ids=[n.get('LocalInstanceId') for n in vehicle.iter() if n.get('LocalInstanceId')]
-assert len(ids)==len(set(ids))==50
+assert len(ids)==len(set(ids))==60
 library=art/'Library.blend'
 ex.open_blend(library)
 def verify_finish():
@@ -105,6 +105,24 @@ for node in vehicle.iter():
 # Check thrust in the actual launch frame, including the rotated bridge.
 refs={p.get('InstanceOf'):p for p in vehicle.iter() if p.tag in ('RootPartRef','PartRef')}
 assert len(refs)==12
+saucer=refs['TW1701_Saucer']
+seats=parts['TW1701_Saucer'].findall('Components/IVASeat')
+assert len(src.findall('.//IVASeat'))==len(seats)==4
+assert [s.get('Key') for s in seats]==[s.get('InstanceOf') for s in saucer.findall('IVASeatData')]
+assert len({s.get('Key') for s in seats})==4
+assert all(not s.get('AssignedKittenName') for s in saucer.findall('IVASeatData'))
+positions=set()
+for seat in seats:
+    def axis(tag):
+        return Vector(tuple(float(seat.find(tag).get(c)) for c in 'XYZ'))
+    pos=axis('Position')
+    assert -10<pos.x<6 and pos.yz.length<5
+    positions.add(tuple(pos))
+    assert (rotate(saucer)@axis('ForwardAxis')-Vector((0,1,0))).length<.0001
+    assert (rotate(saucer)@axis('UpAxis')-Vector((1,0,0))).length<.0001
+assert len(positions)==4
+assert saucer.find('HabitatData').get('Meals')=='36'
+assert sorted(t.findtext('RoleAffinity') for t in saucer.findall('TankData'))==['Air','Air','Water','Water']
 origin=Vector((0,0,0))
 dry=sum(float(p.find('InertMasses/CustomMass/Mass').get('Kg')) for p in parts.values())
 cm=sum((read(refs[k])*float(p.find('InertMasses/CustomMass/Mass').get('Kg')) for k,p in parts.items()),origin)/dry
@@ -159,4 +177,4 @@ for obj in sc.objects:
 assert not expected
 span=[max(a)-min(a) for a in zip(*bounds)]
 assert abs(span[0]-127.102)<.03 and abs(span[1]-288.646)<.03
-print('PASS | 9 part assemblies, 15 models, 17 placements, 3 propulsion modules, 11 connector pairs, 50 unique IDs | dimensions',span,flush=True)
+print('PASS | 9 part assemblies, 15 models, 17 placements, 3 propulsion modules, 11 connector pairs, 4 crew seats, 60 unique IDs | dimensions',span,flush=True)

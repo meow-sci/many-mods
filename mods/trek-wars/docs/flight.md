@@ -1,6 +1,6 @@
 ---
 type: Guide
-description: Fly the Enterprise from Earth using the two selectable helms, lift bank and concealed drive.
+description: Fly the Enterprise from Earth using the bridge helm for both lift and orbital flight.
 ---
 # Flying the Enterprise
 
@@ -8,11 +8,13 @@ description: Fly the Enterprise from Earth using the two selectable helms, lift 
 
 ## Earth launch
 
-These cues are for Earth at **GSC ELA-4**. Use the default east-facing placement, with the bridge above the saucer. This is a remote-controlled ship. Use a ground station with a clear link and check control authority before launch. The deflector carries an S/X-band radio. Earth can block the link later in orbit. An uncrewed ship needs relays for continuous coverage under normal signal rules.
+These cues are for Earth at **GSC ELA-4** with the default east-facing placement. In the launch window, use **Fill ALL vehicle seats** for four crew or assign individuals. An able crew gives the ship local control. With no crew, check for a radio link and use relays for continuous coverage.
 
-1. **Lift.** Use the default vertical helm, RCS enabled, strict attitude control, roll decoupled and the flight computer tracking **Up**. Activate sequence 1 and start the main engines at full throttle. Seven short blue-white jets should appear, four beneath the engineering hull and three under the saucer. Watch predicted apoapsis.
+Before liftoff, right-click the **bridge dome on top of the saucer** and choose **Control From Here**. Leave it selected for the whole flight. KSA initially uses the vertical launch axis. The bridge makes the bow the flight computer’s forward axis.
+
+1. **Lift.** Enable RCS, use the Strict profile and select **Ahead** under ORBT with **Roll Up**. Ahead keeps the bow along the local horizon while the jets push up through the deck. **Up** would point the bow skyward. Activate sequence 1 and start the main engines at full throttle. Seven short blue-white jets should appear, four beneath the engineering hull and three under the saucer. Watch predicted apoapsis.
 2. **Cut off** near **355–360 km apoapsis**. The ship should be about 93 km above Earth and still climbing quickly. Shut down the engines. Right-click the sensor dome in the center of the saucer's underside and clear **Active** for the VTOL lift bank.
-3. **Change helms.** Activate sequence 2 with the main engines off. Right-click the bridge dome on top of the saucer and select **Control From Here**. Select **Ahead** in the local horizontal frame (LVLH), with **Roll Up**. Confirm the bow points along the horizon, the deck is upright and only the nacelle drive is active. Let the ship coast.
+3. **Switch engines.** Activate sequence 2 with the main engines off. Keep **Ahead** and **Roll Up**. Confirm the deck is upright and only the nacelle drive is active. Let the ship coast.
 4. **Insert.** Start the forward drive at full throttle as upward speed falls through approximately **945 m/s** around 310 km altitude. Keep tracking Ahead throughout. Watch the actual orbit and return to 1× near 7.4 km/s inertial speed. Shut down near **7.69 km/s inertial** when the periapsis is well above the atmosphere and close to the apoapsis. At full power one second adds about 45 m/s. Use small throttle settings for final adjustments.
 5. **Steer.** Leave the bridge helm selected and use 1× for turns. Switch to **Prograde** or **Retrograde** for orbital maneuvers. Wait for attitude lock before applying thrust. The RCS jets are invisible. Watch the navball and angular rates. The orange collectors stay lit independently of throttle.
 
@@ -20,7 +22,11 @@ KSA adds active engines when staging. **Sequence 2 alone leaves lift enabled.** 
 
 ## Using lift again
 
-With the engines shut down, clear **Active** at the bridge. Select the underside sensor dome, set **Control From Here** there, enable its lift bank, and track Up with roll decoupled. Near Earth's surface the starting hover estimate is 25–26% throttle. Adjust against actual vertical speed. An invisible 24 × 46 m landing contact steadies the rounded keel on the pad. Use level ground and aim for less than 1 m/s at touchdown. Radar altitude refers to the center of mass. Note the reading before takeoff, about 47 m at GSC ELA-4, and use that as your touchdown reference.
+With the engines shut down, clear **Active** at the bridge. Keep the bridge selected, enable the lift bank at the underside sensor dome and use **Ahead** with **Roll Up**. Ahead needs a horizontal component of orbital velocity. When that direction is undefined, use the underside sensor dome’s **Control From Here** with **Up** and roll decoupled. Return to the bridge before using Prograde. Near Earth's surface the starting hover estimate is 25–26% throttle. Adjust against actual vertical speed. An invisible 24 × 46 m landing contact steadies the rounded keel on the pad. Use level ground and aim for less than 1 m/s at touchdown. Radar altitude refers to the center of mass. Note the reading before takeoff, about 47 m at GSC ELA-4, and use that as your touchdown reference.
+
+## Reading the green bars
+
+Both engine icons display the volume fraction of matching hydrogen in the same resource group. That includes the RCS supply. Each engine can only use its own reservoir. A green bar can remain when the selected bank is empty. Check which bank is active before burning.
 
 ## How the ship stays balanced
 

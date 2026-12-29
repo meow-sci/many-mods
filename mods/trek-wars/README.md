@@ -12,9 +12,13 @@ Install the `trek-wars` folder from the Release ZIP in your instance’s `mods` 
 
 Trek Wars keeps `Vehicles/Enterprise/vehicle.xml` and `meta.toml` in sync with the bundled design. **Save custom designs under a different name in a separate folder.** The next startup replaces edits to those two files. Updating the template leaves ships already in flight and game saves alone. Removing Trek Wars leaves the template in place, but the ship still needs the mod’s parts to load.
 
+## Crew
+
+In **Launch Existing Vehicle**, select **Fill ALL vehicle seats** or assign up to four kittens individually. The saucer has two rows of seats and supplies for about three days with four crew. You can also fly by radio with the seats empty. The interior has no modeled IVA cockpit.
+
 ## Fly from Earth
 
-See the [flight guide](docs/flight.md) for launch, orbital insertion and switching back to lift. Stage 1 powers the seven VTOL jets. **Shut down and uncheck Active on the underside sensor dome before staging again.** Stage 2 enables the hidden forward drive. Select **Control From Here** at the bridge, then track **Ahead** with **Roll Up**.
+At GSC ELA-4, right-click the top bridge dome and choose **Control From Here** once before liftoff. Set **Ahead** and **Roll Up** for level VTOL. **Up** would aim the bow at the sky. Leave the bridge selected when changing engines. Shut down and disable VTOL before activating the nacelle drive. See the [flight guide](docs/flight.md) for cutoff, orbit and landing.
 
 ## Build from Blender
 

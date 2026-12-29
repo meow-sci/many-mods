@@ -10,12 +10,29 @@ namespace AgentBridge.Game;
 internal static class FlightProbe
 {
     [BridgeCommand("test.helm", "Select a control part, toggle engine banks or track a flight computer target.",
-        Params = ["id:string", "helm:string", "VTOL:bool", "Nacelles:bool", "track:string"])]
+        Params = ["id:string", "helm:string", "VTOL:bool", "Nacelles:bool", "track:string", "fillCrew:bool"])]
     public static object Helm(CommandContext context)
     {
         Vehicle v = VehicleFor(context);
         var fc = v.FlightComputer;
         var state = Telemetry.Describe(v);
+        var seats = v.Crew.ToArray();
+        if (context.Flag("fillCrew", false))
+            CrewAssignmentWindow.FillSeats([.. seats], v.Parts, v.Id, hasLaunched: true);
+        var occupied = new HashSet<KeyHash>();
+        int shortages = 0;
+        foreach (var seat in seats)
+        {
+            if (seat.AssignedKittenHash == KeyHash.Zero) continue;
+            occupied.Add(seat.AssignedKittenHash);
+            shortages |= v.GetCrewOutMask(seat.AssignedKittenHash);
+        }
+        state["seats"] = seats.Length;
+        state["crew"] = occupied.Count;
+        state["shortages"] = shortages;
+        state["commandPod"] = v.CommandPod.ToString();
+        state["localAuthority"] = v.AuthorityWithoutSignal.ToString();
+        state["frame"] = fc.ActiveControlFrame.ToString();
         foreach (var engine in v.Parts.Modules.Get<EngineController>())
         {
             string name = engine.TemplateId;

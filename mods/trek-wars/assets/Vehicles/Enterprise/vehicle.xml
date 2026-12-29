@@ -35,6 +35,40 @@
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="6" />
           <SubPartRef InstanceOf="TW1701_Visual_ImpulseDeck" LocalInstanceId="11" Stage="0" />
         </PartRef>
+        <IVASeatData InstanceOf="FrontPort" LocalInstanceId="51" />
+        <IVASeatData InstanceOf="FrontStarboard" LocalInstanceId="52" />
+        <IVASeatData InstanceOf="RearPort" LocalInstanceId="53" />
+        <IVASeatData InstanceOf="RearStarboard" LocalInstanceId="54" />
+        <ControlData InstanceOf="Control" LocalInstanceId="55" VehicleName="Enterprise" />
+        <HabitatData InstanceOf="Cabin" LocalInstanceId="56" Meals="36" Canisters="8" />
+        <TankData InstanceOf="PortAir" LocalInstanceId="57">
+          <RoleAffinity>Air</RoleAffinity>
+          <Mole SubstancePhaseId="O2(g)">
+            <Mass Kg="5.365" />
+            <MassFraction Value="1" />
+          </Mole>
+        </TankData>
+        <TankData InstanceOf="PortWater" LocalInstanceId="58">
+          <RoleAffinity>Water</RoleAffinity>
+          <Mole SubstancePhaseId="H2O(l)">
+            <Mass Kg="19.2" />
+            <MassFraction Value="1" />
+          </Mole>
+        </TankData>
+        <TankData InstanceOf="StarboardAir" LocalInstanceId="59">
+          <RoleAffinity>Air</RoleAffinity>
+          <Mole SubstancePhaseId="O2(g)">
+            <Mass Kg="5.365" />
+            <MassFraction Value="1" />
+          </Mole>
+        </TankData>
+        <TankData InstanceOf="StarboardWater" LocalInstanceId="60">
+          <RoleAffinity>Water</RoleAffinity>
+          <Mole SubstancePhaseId="H2O(l)">
+            <Mass Kg="19.2" />
+            <MassFraction Value="1" />
+          </Mole>
+        </TankData>
       </PartRef>
     </PartRef>
     <PartRef InstanceOf="TW1701_Deflector" LocalInstanceId="12" Stage="0">

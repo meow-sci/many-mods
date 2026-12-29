@@ -111,6 +111,53 @@ def ref(parent,key,pid=None):
         if b['parent']==key:ref(v,child,idx)
 ref(vehicle,'Engineering')
 add_propulsion(source,vehicle,uid)
+
+def add_cabin():
+    # Add crew after propulsion to preserve all existing local instance IDs.
+    saucer=source.find("Part[@Id='TW1701_Saucer']")
+    cabin=ET.SubElement(saucer,'Components')
+    saved=vehicle.find(".//PartRef[@InstanceOf='TW1701_Saucer']")
+    def module(tag,key,**attrs):
+        return ET.SubElement(saved,tag,InstanceOf=key,LocalInstanceId=str(next(uid)),**attrs)
+
+    # Local X is deck-up and Z is bow. Two rows below the bridge dome.
+    for row,z in [('Front',1.2),('Rear',-1.2)]:
+        for side,y in [('Port',-1),('Starboard',1)]:
+            key=row+side
+            seat=ET.SubElement(cabin,'IVASeat',Key=key)
+            ET.SubElement(seat,'Position',xyz((3,y,z)))
+            ET.SubElement(seat,'ForwardAxis',xyz((0,0,1)))
+            ET.SubElement(seat,'UpAxis',xyz((1,0,0)))
+            module('IVASeatData',key)
+    ET.SubElement(cabin,'Control')
+    module('ControlData','Control',VehicleName='Enterprise')
+    habitat=ET.SubElement(cabin,'Habitat',Key='Cabin',MaxMeals='36')
+    ET.SubElement(habitat,'HabitableVolume',M3='24')
+    ET.SubElement(habitat,'StorageVolume',M3='0.084')
+    ET.SubElement(habitat,'LocationAsmb',xyz((3,0,0)))
+    module('HabitatData','Cabin',Meals='36',Canisters='8')
+    ET.SubElement(cabin,'RadiationShield',Key='CabinLiner',HullGPerCm2='5')
+
+    # One stock medium capsule supply set per pair of seats.
+    for side,y in [('Port',-2),('Starboard',2)]:
+        for role,phase,kg,radius,wall,z in [
+            ('Air','O2(g)',5.365,.175,8.3,1),
+            ('Water','H2O(l)',19.2,.1672,1,-1),
+        ]:
+            key=side+role
+            tank=ET.SubElement(ET.SubElement(cabin,'Tank',Key=key),'SphericalTank')
+            ET.SubElement(tank,'LocationAsmb',xyz((2,y,z)))
+            ET.SubElement(tank,'Material',Ref='Aluminum.2014',Phase='Solid')
+            ET.SubElement(tank,'OuterRadius',M=str(radius))
+            ET.SubElement(tank,'WallThickness',Mm=str(wall))
+            data=module('TankData',key)
+            for node in (tank,data):
+                ET.SubElement(node,'RoleAffinity').text=role
+            mole=ET.SubElement(data,'Mole',SubstancePhaseId=phase)
+            ET.SubElement(mole,'Mass',Kg=str(kg))
+            ET.SubElement(mole,'MassFraction',Value='1')
+
+add_cabin()
 write(source,art/'TrekWars.source.xml')
 write(vehicle,prebuilt/'vehicle.xml')
 (prebuilt/'meta.toml').write_text('name = "USS_Enterprise_NCC_1701"\ncreated = 2026-12-27T00:00:00\nupdated = 2026-12-27T00:00:00\nversion = "v2026.12.16.6121"\nsystems = ["Sol"]\n')
