@@ -6,6 +6,7 @@ using KSA.Kfs;
 using MeowSci.DancePartyLib;
 using MeowSci.ModData;
 using RenderCore.Input;
+using RenderCore.Systems;
 using StarMap.API;
 using StarMap.API.Services;
 
@@ -39,6 +40,8 @@ public sealed class Mod(IModMenuService mods)
                 prefix: new HarmonyMethod(typeof(Mod), nameof(BeforeButton)));
             Hooks.Patch(AccessTools.Method(typeof(Program), "OnFrameViewports"),
                 prefix: new HarmonyMethod(typeof(Mod), nameof(Frame)));
+            Hooks.Patch(AccessTools.Method(typeof(Program), nameof(Program.UpdateRenderingResources)),
+                prefix: new HarmonyMethod(typeof(Mod), nameof(PrepareProp)));
             Hooks.Patch(AccessTools.Method(typeof(AnimatedRenderable), nameof(AnimatedRenderable.Draw)),
                 prefix: new HarmonyMethod(typeof(Mod), nameof(Draw)));
         }
@@ -89,7 +92,15 @@ public sealed class Mod(IModMenuService mods)
     private static bool BeforeButton(GlfwMouseButton button, GlfwButtonAction action) =>
         Menu == null || action != GlfwButtonAction.Press || button is not (GlfwMouseButton.Left or GlfwMouseButton.Right);
 
-    private static bool Draw(AnimatedRenderable __instance) => !ReferenceEquals(__instance, Active?.HiddenPack);
+    private static void PrepareProp() => Active?.PrepareProp();
+
+    private static bool Draw(AnimatedRenderable __instance, ViewHandle view)
+    {
+        if (Active is not { } dance) return true;
+        if (__instance == dance.HiddenPack) return false;
+        dance.DrawProp(__instance, view);
+        return true;
+    }
 
     // Runs even with the HUD hidden. Check player input, never inertial velocity or SAS.
     private static void Frame()

@@ -13,8 +13,11 @@ Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes th
 | 3 | You can't C me | 7.224 seconds |
 | 4 | Dab | 2 seconds |
 | 5 | Griddy | 3.8 seconds |
+| 6 | Neat | 2.067 seconds |
 
-Your saved wheel stays as you arranged it. To add a dance, select an empty button, choose **Dance** and pick an animation.
+**Neat** brings a camera up to the visor and snaps a photo with a brief flash. To pair your own shutter sound, put the click at 1.1167 seconds (sample 53,600 at 48 kHz). Use 100% speed and zero initial delay. For repeats at normal simulation speed, use a 2.0667-second file (99,200 samples at 48 kHz), Loop audio and zero repeat delay. Audio follows real time, so pauses and changes in simulation speed can shift the timing.
+
+Your saved wheel stays as you arranged it. To add Neat to an existing wheel, open **Mods → Dance Party**, select a button and choose **Dance → Neat**.
 
 - Walk or use manual RCS to stop a dance and its paired audio. Drifting is fine.
 - Choose an audio-only button to start a track without interrupting your dance. An independent track can keep playing while you walk. A new track replaces the previous one.

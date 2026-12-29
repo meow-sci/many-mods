@@ -160,6 +160,16 @@
     {"expect": {"path": "griddyDone.active", "equals": false}},
     {"expect": {"path": "griddyDone.audio", "equals": null}},
     {"expect": {"path": "griddyDone.hidden", "equals": false}},
+    {"call": "dance.library", "params": {"action": "assign", "slot": 5, "file": "silence.wav", "paired": true, "loop": false, "options": {"repeat": "Loop"}}},
+    {"call": "dance.input", "params": {"action": "toggle"}},
+    {"call": "dance.input", "params": {"action": "select", "slot": 5}, "save": "neatOnce"},
+    {"expect": {"path": "neatOnce.clip", "equals": "Neat"}},
+    {"sleep": 2.45},
+    {"call": "dance.state", "save": "neatDone"},
+    {"expect": {"path": "neatDone.active", "equals": false}},
+    {"expect": {"path": "neatDone.audio", "equals": null}},
+    {"expect": {"path": "neatDone.hidden", "equals": false}},
+    {"expect": {"path": "neatDone.camera", "equals": false}},
     {"call": "vehicle.control", "params": {"id": "Rocket"}},
     {"call": "vehicle.destroy", "params": {"id": "${target.kitten}"}}
   ]

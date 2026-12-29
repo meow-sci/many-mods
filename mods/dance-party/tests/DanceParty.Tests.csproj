@@ -7,7 +7,7 @@
     <Compile Include="../lib/Playback.cs" />
     <Compile Include="../lib/PartySettings.cs" />
     <Compile Include="../lib/Routine.cs" />
-    <EmbeddedResource Include="../lib/*.eva" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../lib/*.eva;../lib/*.prop" LogicalName="%(Filename)%(Extension)" />
     <ProjectReference Include="$(RepoRoot)shared/ModData/ModData.csproj" />
     <Compile Include="../src/WheelLayout.cs" />
   </ItemGroup>

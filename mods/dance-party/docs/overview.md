@@ -9,9 +9,13 @@ The wheel handles selection before drawing each frame. Starting or switching a d
 
 `src/Mod.cs` consumes Shift+E on a controlled EVA and Escape during menu or dance ownership. It tracks releases to avoid also dispatching stock controls. The foreground ring in `src/Wheel.cs` follows Stargato's AdjustHud geometry. Each slot shares its angular inset with hit testing. The overlay reserves its footprint and suppresses mouse presses that would also pick parts or move the camera.
 
-`lib/Routine.cs` explicitly lists the built-in Actions available in settings. The library embeds `lib/*.eva` by filename. `lib/BlenderClip.cs` validates a selected stream against the current skeleton before swapping players. All four built-in routines suppress the dancing kitten's MMU draw. A new wheel puts Windmill Floss, Music, You can't C me, Dab and Griddy on buttons 1–5. Loading a saved wheel preserves the player's layout.
+`lib/Routine.cs` explicitly lists the built-in Actions available in settings. The library embeds `lib/*.eva` by filename. `lib/BlenderClip.cs` validates a selected stream against the current skeleton before swapping players. All five built-in routines suppress the dancing kitten's MMU draw. A new wheel puts Windmill Floss, Music, You can't C me, Dab, Griddy and Neat on buttons 1–6. Loading a saved wheel preserves the player's layout.
 
 `lib/Dance.cs` resets the kitten to its rest pose before KSA runs its facial processors. KSA expressions also write the head joint. A second processor applies only keyed Blender tracks after expressions, preserving the authored head tilt and the native facial motion. KSA still advances locomotion. The player divides out gait speed. Each dance reads its button's `Loop` flag at startup. New buttons and saved assignments without the flag default to true. Looping playback wraps at the clip duration. Single playback holds the last sample until the next frame check detaches both processors, restores pack visibility and stops paired audio before processing any scheduled repeats. No clock, selection or menu state is saved. Movement checks run even with the UI hidden.
+
+## Neat camera
+
+The Neat Action and the embedded CAM1 track use the same phase. The camera is authored relative to the EVA model, so the left hand can approach independently. The shutter and flash move with the camera. The existing AnimatedRenderable.Draw hook submits two static meshes only for the dancing model and its current view. Both meshes share the PBR material in Assets/Neat.xml. A zero scale skips drawing during stow. KSA uploads lights before drawing kittens. For Neat alone the Program.UpdateRenderingResources prefix advances the clock by simulation delta, samples the camera and submits the transient point light. The pose callback reads this phase without advancing it again. Disposing the dance unregisters both mesh handles. The prop adds no physics, inventory, screenshot or audio behavior.
 
 # Wheels and local audio
 

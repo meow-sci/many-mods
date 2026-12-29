@@ -1,6 +1,6 @@
 {
   "name": "dance",
-  "description": "EVA wheel, all four built-in dances, loop timing, Escape, walking and vertical RCS thrust.",
+  "description": "EVA wheel, all five built-in dances, camera and flash, loop timing, Escape, walking and vertical RCS thrust.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -461,6 +461,150 @@
         "path": "griddyStop.hidden",
         "equals": false
       }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 5
+      },
+      "save": "neat"
+    },
+    {
+      "expect": {
+        "path": "neat.clip",
+        "equals": "Neat"
+      }
+    },
+    {
+      "expect": {
+        "path": "neat.menu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "neat.duration",
+        "min": 2.06665,
+        "max": 2.06668
+      }
+    },
+    {
+      "expect": {
+        "path": "neat.hidden",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.88,
+        "speed": 0.25
+      }
+    },
+    {
+      "call": "dance.state",
+      "save": "aim"
+    },
+    {
+      "expect": {
+        "path": "aim.camera",
+        "equals": true
+      }
+    },
+    {
+      "shot": "neat"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.24,
+        "speed": 0.25
+      }
+    },
+    {
+      "call": "dance.state",
+      "save": "click"
+    },
+    {
+      "expect": {
+        "path": "click.flashes",
+        "equals": 1
+      }
+    },
+    {
+      "shot": "neat-flash"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "sleep": 2.7
+    },
+    {
+      "call": "dance.state",
+      "save": "repeatNeat"
+    },
+    {
+      "expect": {
+        "path": "repeatNeat.loops",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "repeatNeat.flashes",
+        "min": 2
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "neatStopped"
+    },
+    {
+      "expect": {
+        "path": "neatStopped.camera",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "neatStopped.hidden",
+        "equals": false
+      }
+    },
+    {
+      "shot": "neat-stopped"
     },
     {
       "call": "ui.set",

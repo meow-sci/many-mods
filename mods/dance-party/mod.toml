@@ -2,6 +2,7 @@ name = "Dance Party"
 description = "Choose EVA dances and local audio from customizable Shift+E wheels."
 version = "0.1.0"
 author = "meow sci"
+assets = ["Assets/Neat.xml"]
 
 [StarMap]
 EntryAssembly = "MeowSci.DanceParty"

@@ -17,6 +17,7 @@
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
+    <ModContent Include="Assets/*.xml;Assets/*.glb;Assets/*.png" ModPath="Assets/%(Filename)%(Extension)" />
     <ProjectReference Include="lib/DanceParty.Lib.csproj" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Collections;Brutal.Numerics;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;Planet.Core;BepuUtilities" />
   </ItemGroup>

@@ -3,6 +3,7 @@ using Brutal.Numerics;
 using KSA;
 using RenderCore;
 using RenderCore.Animation;
+using RenderCore.Systems;
 
 namespace MeowSci.DancePartyLib;
 
@@ -19,6 +20,15 @@ public sealed class Dance : IAnimProcessor, IDisposable
     private readonly BlenderClip _clip;
     private readonly Playback _clock;
     private readonly RestPose _restPose;
+    private readonly NeatCamera? _camera;
+
+    public bool CameraVisible => _camera?.Visible == true;
+    public int Flashes => _camera?.Flashes ?? 0;
+
+    public void DrawProp(AnimatedRenderable model, ViewHandle view)
+    {
+        if (model == _model) _camera?.Draw(model.Transform, view);
+    }
 
     private sealed class RestPose(BlenderClip clip) : IAnimProcessor
     {
@@ -59,6 +69,7 @@ public sealed class Dance : IAnimProcessor, IDisposable
         _clip = new BlenderClip(stream, _model.Skeleton);
         _clock = new Playback(Duration, loop);
         Name = routine.Name;
+        if (Name == Routine.Neat) _camera = new NeatCamera(Duration);
         if (routine.HidePack) HiddenPack = _avatar.Attachments.Mmu.MmuMesh;
         // CatExpressionAnim writes the entire Head_M subtree. Put the authored
         // head rotation back after that pass without touching unkeyed facial bones.
@@ -67,11 +78,23 @@ public sealed class Dance : IAnimProcessor, IDisposable
         _model.AnimProcessors.Add(this);
     }
 
+    // Neat needs this frame's pose before KSA uploads its light list.
+    public void PrepareProp()
+    {
+        if (_camera == null) return;
+        _clock.Advance((float)(Program.GetPlayerDeltaTime() * Universe.GetSimulationSpeed() * Universe.GetAchivedSpeedFraction()));
+        _camera.Sample(Phase);
+        _camera.SubmitFlash(_owner, _avatar.Core.Scale);
+    }
+
     public void UpdateLocalPose(float4x4 transform, Skeleton skeleton, Span<TransformTRS> localPose, float dt)
     {
-        // KittenRenderable supplies simulation time scaled for walking speed.
-        var gait = _renderable.GroundAnimPlaybackRate;
-        _clock.Advance(gait > 0 ? dt / gait : dt);
+        if (_camera == null)
+        {
+            // KittenRenderable supplies simulation time scaled for walking speed.
+            var gait = _renderable.GroundAnimPlaybackRate;
+            _clock.Advance(gait > 0 ? dt / gait : dt);
+        }
         _clip.Sample(Phase, localPose);
     }
 
@@ -81,5 +104,6 @@ public sealed class Dance : IAnimProcessor, IDisposable
     {
         _model.AnimProcessors.Remove(this);
         _model.AnimProcessors.Remove(_restPose);
+        _camera?.Dispose();
     }
 }

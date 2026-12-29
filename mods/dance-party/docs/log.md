@@ -3,6 +3,10 @@ type: Log
 description: Changes to Dance Party documentation.
 ---
 
+# 2026-12-29
+
+Added Neat camera playback, the shutter timing reference and native flash checks.
+
 # 2026-12-28
 
 Added the standalone mod overview, test scenario and equipment notes.

@@ -43,6 +43,7 @@ var settings = new PartySettings();
 Check(settings.Root.Buttons[2] is { Kind: ActionKind.Dance, Dance: "You can't C me", WithAudio: false });
 Check(settings.Root.Buttons[3] is { Kind: ActionKind.Dance, Dance: "Dab", WithAudio: false });
 Check(settings.Root.Buttons[4] is { Kind: ActionKind.Dance, Dance: "Griddy", WithAudio: false });
+Check(settings.Root.Buttons[5] is { Kind: ActionKind.Dance, Dance: "Neat", WithAudio: false });
 foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance))
 {
     Check(button.Loop);
@@ -58,6 +59,26 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
         Check(routine.HidePack && frames == 61 && duration == 2);
     if (routine.Name == Routine.Griddy)
         Check(routine.HidePack && frames == 229 && duration == 3.8f);
+    if (routine.Name == Routine.Neat)
+    {
+        Check(routine.HidePack && frames == 125 && duration == 124 / 60f);
+        using var prop = typeof(Routine).Assembly.GetManifestResourceStream("Neat.prop")!;
+        using var camera = new BinaryReader(prop);
+        Check(camera.ReadBytes(4).AsSpan().SequenceEqual("CAM1"u8));
+        Check(camera.ReadInt32() == frames && camera.ReadSingle() == duration);
+        prop.Seek(24, SeekOrigin.Current); // Flash offset and color
+        var keys = new List<float[]>();
+        for (int frame = 1; frame <= frames; frame++)
+        {
+            var key = Enumerable.Range(0, 12).Select(_ => camera.ReadSingle()).ToArray();
+            Check(key.All(float.IsFinite) && key[7] >= 0 && key[11] >= 0);
+            keys.Add(key);
+        }
+        Check(prop.Position == prop.Length && keys[0].SequenceEqual(keys[^1]));
+        Check(keys[0][7] == 0 && keys[67][7] > 0);
+        Check(keys.FindIndex(k => k[11] > 0) == 67 && keys.FindLastIndex(k => k[11] > 0) == 69);
+        Check(keys[67][10] < keys[60][10] && keys[67][10] == keys.Min(k => k[10]));
+    }
     Check(tracks > 0 && frames > 1 && duration > 0);
     for (int i = 0; i < tracks; i++)
     {

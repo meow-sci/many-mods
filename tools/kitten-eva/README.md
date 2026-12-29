@@ -109,6 +109,18 @@ so the face remains visible. Cycles includes them, studio lighting and a floor a
 Press F12 for a single rendered frame. The supplied helmet and MMU sit on their original
 sockets. Extreme arm poses can intersect the equipment, so check silhouettes in profile too.
 
+## Neat
+
+The Neat.blend library contains the approved Action, the NEAT camera collection, packed maps and flash. Append both the Action and the collection for edits in a clean local studio. Play frames 1 through 124 at 60 fps. Key 125 repeats the opening pose. The button reaches full travel and the light peaks on frame 68 (67/60 seconds from playback start).
+
+From the repository root, regenerate the two rigid GLBs, texture maps, EVA1 and CAM1 tracks together with
+
+```powershell
+& $b -b artifacts/eva/KittenEva-Studio.blend --python-exit-code 1 -P tools/kitten-eva/neat.py
+```
+
+The exporter keeps the GLB vertices in Blender local axes and applies the inverse rig transform to the camera pose. The little-endian CAM1 header stores the magic, uint32 sample count, float32 duration, then three floats each for lamp offset and color. Each sample stores twelve floats for camera XYZ, quaternion XYZW, uniform scale, local button XYZ and light energy. Both mesh origins must stay fixed. Recheck clearance with the pack hidden and inspect the native game capture after editing.
+
 ## Verification
 
 ```powershell
@@ -127,11 +139,11 @@ the rear wrist must cross the centerline by at least 4 cm for three consecutive 
 Inspect frames 28 and 66 from the back to see both passes.
 
 `clearance.py` checks the active body Action in a full character project. It tests each frame
-and half frame, including both endpoints (301 poses for Windmill Floss, 867 for You can't C me, 121 for Dab and 457 for Griddy). It groups skin triangles
+and half frame, including both endpoints (301 poses for Windmill Floss, 867 for You can't C me, 121 for Dab 457 for Griddy and 249 for Neat). It groups skin triangles
 by dominant bone weight and checks the posed gloves and sleeves against the suit, helmet shell and visor glass.
 It includes the pack for custom Actions or when **MMU geometry** is checked. It excludes
 shared seams and the upper arm's shoulder joint. This sampled check cannot rule out all
-contacts between samples or during game transitions. All four bundled routines hide the
+contacts between samples or during game transitions. All five bundled routines hide the
 pack in KSA. Check new routines with the pack visible before registering them.
 
 The robot check uses the Pillow environment above. It compares the demo export to the embedded file,

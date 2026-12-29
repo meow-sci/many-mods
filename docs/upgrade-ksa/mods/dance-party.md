@@ -24,7 +24,7 @@ Build DanceParty.slnx and run [dance](../../../mods/dance-party/docs/game-tests.
 | src/Mod.cs | Constants.DocumentsFolderPath for `.mods/dance-party/` | typed-call | KSA/Constants.cs | silent-inert | medium |
 | src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, DrawUI, MainViewport.Mode, IsModalOpen, ConsoleWindow, KfsTextBoxWidget.IsTyping | lifecycle | StarMap.API, KSA/Program.cs, KSA.Kfs | silent-inert | medium |
 | src/Mod.cs | GameSettings.OnKeyAll(GlfwKeyEvent) consumes Shift+E, Escape and matching releases before Program.DispatchKeyEvent | harmony-postfix | KSA/GameSettings.cs, Program.cs, RenderCore.Input | silent-inert | high |
-| src/Mod.cs | Program.OnMouseButton, OnFrameViewports, AnimatedRenderable.Draw(ViewHandle) | harmony-prefix | KSA/Program.cs, AnimatedRenderable.cs | patch-install | high |
+| src/Mod.cs | Program.OnMouseButton, OnFrameViewports, UpdateRenderingResources, AnimatedRenderable.Draw(ViewHandle) | harmony-prefix | KSA/Program.cs, AnimatedRenderable.cs | patch-install | high |
 | src/Mod.cs | IModMenuService.AddModMenuItem, Program.Dispose before native audio shutdown | harmony-prefix | StarMap.API.Services, KSA/Program.cs | crash | high |
 | src/SettingsWindow.cs | ConsoleStyle shell, ConsoleWidgets, ImInputString, child panels, shared ConsoleUi and MediaLibrary | imgui | KSA/ConsoleStyle.cs, Brutal.ImGuiApi, [shared map](shared.md) | wrong-draw | medium |
 | lib/AudioTrack.cs | GameAudio.System.TryCreateStream, TryGetOpenState, TryPlaySound, Channel volume, pitch, pause, state, stop and Sound.TryRelease | typed-call | KSA/GameAudio.cs, Brutal.FmodApi/Fmod.cs | silent-inert | high |
@@ -33,6 +33,9 @@ Build DanceParty.slnx and run [dance](../../../mods/dance-party/docs/game-tests.
 | lib/Dance.cs | KittenRenderable._characterAvatar | reflection-string | KSA/KittenRenderable.cs | silent-inert | high |
 | lib/Dance.cs | KittenEva.Renderable, Vehicle.GetTranslateInput and GetThrusterFlags, FlightComputer.RCSMode, IsDisposed | typed-call | KSA/Vehicle.cs, KittenEva.cs | silent-inert | high |
 | lib/Dance.cs | CharacterAvatar.Core.CharacterModel.AnimProcessors, Attachments.Mmu.MmuMesh, GroundAnimPlaybackRate, IAnimProcessor.UpdateLocalPose order and dt | typed-call | KSA/KittenRenderable.cs, IAnimProcessor.cs, AnimatedRenderable.cs, CatExpressionAnim.cs, CatPostAnim.cs | wrong-draw | high |
+| lib/Dance.cs | Program.GetPlayerDeltaTime, Universe.GetSimulationSpeed and GetAchivedSpeedFraction before the light upload | typed-call | KSA/Program.cs, Universe.cs, KittenRenderable.cs | wrong-draw | high |
+| lib/NeatCamera.cs, src/Mod.cs | AnimatedRenderable.Draw(ViewHandle), Transform, StaticMeshRenderable constructor, Draw and Dispose, SuperMeshRenderSystem static PBR and prepass renderers, KittenEva.GetWorldMatrix, CenterOfMassAsmbF, Core.Scale, ViewportRegistry.Views, Program.LightSystem.CreateLightInstance and Light.CreatePointLight | typed-call | KSA/KittenRenderable.cs, AnimatedRenderable.cs, StaticMeshRenderable.cs, SuperMeshRenderSystem.cs, Program.cs, KSA.Rendering.Lighting/Light.cs | wrong-draw | high |
+| Assets/Neat.xml | GltfFile Materials index 0, PbrMaterial Diffuse, Normal and AoRoughMetal, DanceParty_Camera and DanceParty_Shutter | content-id | KSA/Gltf2Reference.cs, GltfPbrSystem.cs, PbrMaterialReference.cs | validation-error | high |
 | lib/BlenderClip.cs, Routine.cs | Skeleton.BoneNames, BoneCount, GetBoneInfo, DefaultLocalPose, TransformTRS.FromMatrix and Lerp | typed-call | RenderCore.Animation, RenderCore, Core/CharacterAssets.xml | wrong-draw | high |
 | src/Commands.cs | Program.OnKey and GetWindow, KittenRoster.Kittens, Vehicle.SetSeatCrew, Parts.Modules.Get<IVASeat>, EVADoor.PerformEvaForSeat, KittenEva.ProcessInput and LocomotionState, ToggleRCSMode, ClearHeldPlayerInput | typed-call | KSA/Program.cs, Vehicle.cs, EVADoor.cs, KittenEva.cs | validation-error | medium |
 
@@ -45,6 +48,8 @@ Check the private avatar field and the gait multiplier after every animation ref
 Only a controlled EVA gets the wheel. Check the center settings and back controls, two successive hotkey presses, selection, two loops, and the rear glove path. Walk or apply manual RCS, then verify the pack and native animation return. Test Escape with the HUD hidden. Select You can't C me and check both hand sweeps, the 7.224-second loop, and pack restoration after stopping.
 
 Check the helmet tuck in Dab and the alternating heel taps, elbow flare and close paw signs at the visor in Griddy. Confirm Dab wraps and Griddy flows from the hand signs straight into its opening backswing without a pause.
+
+Check Neat in a front view. The lens faces out, the shutter depresses at 67/60 seconds and the flash lights the gloves. The camera disappears on stop and returns on the next cycle.
 
 Run the audio scenario to check the music bus, both delays, repeat limits, nested navigation and cancellation. With Loop unchecked and paired audio repeating, verify that the dance ends after one cycle, the pack returns and the track stops. Check the import browser and label field in the settings window.
 

@@ -22,6 +22,7 @@ internal static class Commands
             audio = Mod.Party.Track?.Status, plays = Mod.Party.Track?.Plays, error = Mod.Party.Error,
             file = Mod.Party.Track?.FileName, files = Mod.Party.Files.Length, settings = Mod.Settings.Visible,
             active = active != null, clip = active?.Name, duration = active?.Duration, phase = active?.Phase, loops = active?.Loops,
+            camera = active?.CameraVisible == true, flashes = active?.Flashes ?? 0,
             hidden = active?.HiddenPack != null, rcs = kitten?.FlightComputer.RCSMode.ToString(),
             flags = kitten?.GetThrusterFlags().ToString()
         });
