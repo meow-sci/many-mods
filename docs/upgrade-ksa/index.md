@@ -26,6 +26,7 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [ooo-launch-complex](mods/ooo-launch-complex.md) - Launch complex, site collision and rendering, cart fleet, editor and Quick Vessel Switch.
 * [purr2d2](mods/purr2d2.md) - Game touchpoints of purr2d2 (sabers, slicing, force powers).
 * [purrtty](mods/purrtty.md) - Game touchpoints of purrTTY (in-game terminal emulator).
+* [save-state-test](mods/save-state-test.md) - Stateful channel module, XML registration and part menus.
 * [sky-fawkes](mods/sky-fawkes.md) - Game touchpoints of Sky Fawkes (re-entry effects).
 * [spacecat-spiff](mods/spacecat-spiff.md) - Game touchpoints of Spacecat Spiff (an EVA kitten flown as a tiny rocket).
 * [the-dish](mods/the-dish.md) - Game touchpoints of The Dish (a steerable 64 m antenna part).

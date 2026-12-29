@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MeowSci.SaveStateTest</AssemblyName>
+    <RootNamespace>MeowSci.SaveStateTest</RootNamespace>
+    <Version>0.1.0</Version>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>save-state-test</ModId>
+    <ModDisplayName>Save State Test</ModDisplayName>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <ModContent Include="assets/SaveStateTest.xml" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Brutal.Localization" />
+  </ItemGroup>
+</Project>
