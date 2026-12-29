@@ -1,6 +1,6 @@
 {
   "name": "dance",
-  "description": "EVA wheel, both built-in dances, loop timing, Escape, walking and vertical RCS thrust.",
+  "description": "EVA wheel, all four built-in dances, loop timing, Escape, walking and vertical RCS thrust.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -272,6 +272,188 @@
     },
     {
       "shot": "rest"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 3
+      },
+      "save": "dab"
+    },
+    {
+      "expect": {
+        "path": "dab.clip",
+        "equals": "Dab"
+      }
+    },
+    {
+      "expect": {
+        "path": "dab.duration",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "dab.menu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dab.hidden",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "sleep": 0.77
+    },
+    {
+      "shot": "dab"
+    },
+    {
+      "sleep": 1.53
+    },
+    {
+      "call": "dance.state",
+      "save": "dabLoop"
+    },
+    {
+      "expect": {
+        "path": "dabLoop.loops",
+        "min": 1
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "dabStop"
+    },
+    {
+      "expect": {
+        "path": "dabStop.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dabStop.hidden",
+        "equals": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 4
+      },
+      "save": "griddy"
+    },
+    {
+      "expect": {
+        "path": "griddy.clip",
+        "equals": "Griddy"
+      }
+    },
+    {
+      "expect": {
+        "path": "griddy.duration",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "griddy.menu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "griddy.hidden",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "sleep": 0.43
+    },
+    {
+      "shot": "heel"
+    },
+    {
+      "sleep": 1.02
+    },
+    {
+      "shot": "griddy"
+    },
+    {
+      "sleep": 2.85
+    },
+    {
+      "call": "dance.state",
+      "save": "griddyLoop"
+    },
+    {
+      "expect": {
+        "path": "griddyLoop.loops",
+        "min": 1
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "griddyStop"
+    },
+    {
+      "expect": {
+        "path": "griddyStop.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "griddyStop.hidden",
+        "equals": false
+      }
     },
     {
       "call": "ui.set",

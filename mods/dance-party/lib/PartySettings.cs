@@ -91,6 +91,8 @@ public sealed class PartySettings
         Root.Buttons[0].Kind = ActionKind.Dance;
         Root.Buttons[1] = new() { Kind = ActionKind.Folder, FolderName = "Music", Folder = new Ring(8) };
         Root.Buttons[2] = new() { Kind = ActionKind.Dance, Dance = Routine.YouCantCMe };
+        Root.Buttons[3] = new() { Kind = ActionKind.Dance, Dance = Routine.Dab };
+        Root.Buttons[4] = new() { Kind = ActionKind.Dance, Dance = Routine.Griddy };
     }
 
     public string Label(string file) => Labels.TryGetValue(file, out var label) &&

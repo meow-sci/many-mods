@@ -40,6 +40,8 @@ Console.WriteLine("Passed loop, single play, wedge, gap and dead-zone checks.");
 
 var settings = new PartySettings();
 Check(settings.Root.Buttons[2] is { Kind: ActionKind.Dance, Dance: "You can't C me", WithAudio: false });
+Check(settings.Root.Buttons[3] is { Kind: ActionKind.Dance, Dance: "Dab", WithAudio: false });
+Check(settings.Root.Buttons[4] is { Kind: ActionKind.Dance, Dance: "Griddy", WithAudio: false });
 foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance))
 {
     Check(button.Loop);
@@ -51,6 +53,10 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
     float duration = reader.ReadSingle();
     if (routine.Name == Routine.YouCantCMe)
         Check(routine.HidePack && frames == 434 && Math.Abs(duration - 7.224f) < .00001f);
+    if (routine.Name == Routine.Dab)
+        Check(routine.HidePack && frames == 61 && duration == 2);
+    if (routine.Name == Routine.Griddy)
+        Check(routine.HidePack && frames == 121 && duration == 4);
     Check(tracks > 0 && frames > 1 && duration > 0);
     for (int i = 0; i < tracks; i++)
     {
