@@ -114,17 +114,29 @@ internal sealed class Wheel(KittenEva owner, Party party)
                 draw.AddLine(p - new float2(0,h*s), p + new float2(0,h*s), Foreground, 3*s);
             }
 
-            string name = button.Title(party.Data);
+            var (name, second) = button.WheelLabel(party.Data);
             float width = Math.Min(112, 840f / Count);
             int limit = (int)(width / 8);
-            if (button.Kind == ActionKind.Dance && button.WithAudio)
+            if (second.Length > 0)
+            {
+                // Fit both lines at the same size, then center each on the icon axis.
+                var font = ImGui.GetFont();
+                float longest = Math.Max(font.CalcTextSizeA(16*s, float.MaxValue, 0, name).X,
+                    font.CalcTextSizeA(16*s, float.MaxValue, 0, second).X);
+                float size = 16 * Math.Min(1, width*s / longest);
+                var mid = at + new float2(0, 9*s);
+                var offset = new float2(0, (size + 1)*s*.5f);
+                Text(mid - offset, size, name, width);
+                Text(mid + offset, size, second, width);
+            }
+            else if (button.Kind == ActionKind.Dance && button.WithAudio)
             {
                 string label = button.File.Length == 0 ? "Pick audio" : party.Data.Label(button.File);
                 Text(at, 16, name, width);
                 Text(at + new float2(0,17*s), 14,
                     "+ " + (label.Length > limit ? label[..(limit-2)] + ".." : label), width);
             }
-            else if (name.Length > limit)
+            else if (name.Length > limit && string.IsNullOrWhiteSpace(button.LabelLine1))
             {
                 int split = name.LastIndexOf(' ', limit);
                 if (split < limit / 2) split = limit;

@@ -18,6 +18,7 @@ internal sealed class SettingsWindow(Party party)
     private readonly ConsoleFilterCombo _audio = new("dp-audio", "Find audio...");
     private readonly AudioOptions _preview = new();
     private readonly ImInputString _label = new(256), _folder = new(128);
+    private readonly ImInputString _line1 = new(128), _line2 = new(128);
     private readonly Stack<(Ring Ring, int Slot)> _path = new();
     private readonly LibraryFileBrowser _browser = new(party.Library, "dance-party", "IMPORT AUDIO")
         { ConsoleSignature = "MSC-DP" };
@@ -84,6 +85,8 @@ internal sealed class SettingsWindow(Party party)
         if (party.Preview && index != _slot) party.StopAudio();
         _slot = Math.Clamp(index, 0, _ring.Count - 1);
         _folder.SetValue(Selected.FolderName.AsSpan());
+        _line1.SetValue(Selected.LabelLine1.AsSpan());
+        _line2.SetValue(Selected.LabelLine2.AsSpan());
     }
 
     public void Render()
@@ -189,6 +192,20 @@ internal sealed class SettingsWindow(Party party)
             party.Changed();
         }
         Gap();
+        if (b.Kind != ActionKind.Empty)
+        {
+            var (first, second) = b.WheelLabel(party.Data);
+            bool edited = TextRow("Label line 1", "dp-line-1", _line1, hint: first);
+            edited |= TextRow("Label line 2", "dp-line-2", _line2, hint: second.Length > 0 ? second : "Optional");
+            if (edited)
+            {
+                b.LabelLine1 = _line1.ToString();
+                b.LabelLine2 = _line2.ToString();
+                party.Changed();
+            }
+            Hint("Clear both lines to use the default wheel label.");
+            Gap();
+        }
         switch (b.Kind)
         {
             case ActionKind.Empty:

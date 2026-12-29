@@ -40,6 +40,8 @@ Wheel audio comes from the kitten that started it. Move the camera to hear the d
 
 Click an empty wedge to edit it directly, or choose **Mods > Dance Party > Wheel**. Each wheel holds 1–12 buttons numbered clockwise from the top. Shrinking a wheel hides extra assignments until you expand it again. Move buttons up or down to reorder them.
 
+Use **Label line 1** and **Label line 2** for a centered caption on any dance, audio or folder button. Clear both fields to restore its default. The label stays with that button. It leaves the dance name, folder name and audio library unchanged. When both lines are in use, hover over a paired dance to see its track.
+
 - **Dance** selects a built-in animation. Uncheck **Loop** to play it once. Each button remembers its own choice, so you can put the same dance on two buttons with different settings. Enable **Play audio** to pair a track with the dance. The track has its own repeat controls and stops when the dance ends.
 - **Audio** plays a file on its own.
 - **Folder** opens another wheel with its own size and choices. The default Music folder holds eight buttons.

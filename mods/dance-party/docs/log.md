@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2026-12-29
 
+Documented per-button captions and two-line alignment checks.
+
 Added visual checks for the grayscale wheel, hover states and audio hint.
 
 Documented Shift+E with the HUD hidden and the F2 regression scenario.

@@ -1,6 +1,6 @@
 {
   "name": "hud",
-  "description": "Keep the Dance Party wheel usable across F2 HUD toggles, including folders and playback.",
+  "description": "Check the centered two-line labels, folder navigation and playback across F2 HUD toggles.",
   "steps": [
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "ui.set", "params": {"visible": true}},

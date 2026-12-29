@@ -38,9 +38,24 @@ public sealed class Assignment
     public bool Loop = true;
     public string File = "";
     public string FolderName = "New folder";
+    public string LabelLine1 = "";
+    public string LabelLine2 = "";
     public bool WithAudio;
     public AudioOptions Audio = new();
     public Ring? Folder;
+
+    public (string First, string Second) WheelLabel(PartySettings settings)
+    {
+        if (!string.IsNullOrWhiteSpace(LabelLine1) || !string.IsNullOrWhiteSpace(LabelLine2))
+            return (string.IsNullOrWhiteSpace(LabelLine1) ? Title(settings) : LabelLine1.Trim(), LabelLine2.Trim());
+
+        return Kind == ActionKind.Dance ? Dance switch
+        {
+            Routine.WindmillFloss => ("Windmill", "Floss"),
+            Routine.YouCantCMe => ("You can’t", "C me"),
+            _ => (Dance, "")
+        } : (Title(settings), "");
+    }
 
     public Ring Children() => Folder ??= new Ring(8);
     public string Title(PartySettings settings) => Kind switch
@@ -75,7 +90,7 @@ public sealed class Ring
         foreach (var b in Buttons)
         {
             if (b == null || !Enum.IsDefined(b.Kind) || b.File == null || b.FolderName == null ||
-                b.Dance == null || b.Audio == null) throw new InvalidDataException("Invalid button.");
+                b.LabelLine1 == null || b.LabelLine2 == null || b.Dance == null || b.Audio == null) throw new InvalidDataException("Invalid button.");
             b.Audio.Normalize();
             b.Folder?.Normalize();
         }

@@ -41,6 +41,15 @@ for (int i = 0; i < count; i++)
 Console.WriteLine("Passed loop, single play, wedge, gap and dead-zone checks.");
 
 var settings = new PartySettings();
+Check(settings.Root.Buttons[0].WheelLabel(settings) == ("Windmill", "Floss"));
+Check(settings.Root.Buttons[2].WheelLabel(settings) == ("You can’t", "C me"));
+Check(settings.Root.Buttons[3].WheelLabel(settings) == ("Dab", ""));
+var custom = settings.Root.Buttons[1];
+custom.LabelLine1 = " My ";
+custom.LabelLine2 = " Tracks ";
+Check(custom.WheelLabel(settings) == ("My", "Tracks") && custom.Title(settings) == "Music");
+custom.LabelLine1 = custom.LabelLine2 = "";
+Check(custom.WheelLabel(settings) == ("Music", ""));
 Check(settings.Root.Buttons[2] is { Kind: ActionKind.Dance, Dance: "You can't C me", WithAudio: false });
 Check(settings.Root.Buttons[3] is { Kind: ActionKind.Dance, Dance: "Dab", WithAudio: false });
 Check(settings.Root.Buttons[4] is { Kind: ActionKind.Dance, Dance: "Griddy", WithAudio: false });
@@ -141,6 +150,10 @@ last.File = "Track.ogg";
 Check(settings.Label(last.File) == last.File);
 settings.SetLabel(last.File, " Custom label ");
 Check(settings.Label(last.File) == "Custom label");
+last.LabelLine1 = "Track";
+Check(last.WheelLabel(settings) == ("Track", ""));
+last.LabelLine2 = "One";
+Check(last.WheelLabel(settings) == ("Track", "One") && settings.Label(last.File) == "Custom label");
 var options = last.Audio;
 Check(options.Volume == 100 && options.Speed == 100 && options.InitialDelay == 0 && options.Delay == 0 && !options.RepeatAfter(1));
 options.Repeat = RepeatMode.Repeat;
@@ -175,6 +188,7 @@ try
     var loaded = PartySettings.Load(path);
     Check(loaded.Root.Buttons[0] is { Kind: ActionKind.Dance, Loop: false,
         WithAudio: true, File: "Track.ogg", Audio.Repeat: RepeatMode.Loop });
+    Check(loaded.Root.Buttons[0].WheelLabel(loaded) == ("Windmill", "Floss"));
     Check(loaded.Root.Buttons[2] is { Kind: ActionKind.Audio, File: "My pick.wav" });
     var folder = loaded.Root.Buttons[1].Children();
     Check(folder.Count == 1);
@@ -182,6 +196,9 @@ try
     var retained = folder.Buttons[7];
     Check(retained.Kind == ActionKind.Audio && retained.Title(loaded) == "Custom label");
     Check(retained.Audio is { Speed: 200, Volume: 0, InitialDelay: 2.25f, Delay: 5, Repeat: RepeatMode.Loop });
+    Check(retained.WheelLabel(loaded) == ("Track", "One"));
+    retained.LabelLine1 = retained.LabelLine2 = " ";
+    Check(retained.WheelLabel(loaded) == ("Custom label", ""));
     loaded.SetLabel(retained.File, "  ");
     Check(retained.Title(loaded) == "Track.ogg");
 
