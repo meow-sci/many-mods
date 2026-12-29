@@ -619,6 +619,12 @@
       }
     },
     {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
       "call": "dance.input",
       "params": {
         "action": "select",
@@ -658,19 +664,53 @@
       }
     },
     {
-      "sleep": 1.15
+      "call": "time.advance",
+      "params": {
+        "seconds": 1.19,
+        "speed": 0.5
+      }
     },
     {
       "shot": "face-sweep"
     },
     {
-      "sleep": 1.65
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.095,
+        "speed": 0.25
+      }
+    },
+    {
+      "shot": "sweep-out"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1.44,
+        "speed": 1
+      }
     },
     {
       "shot": "open-palm"
     },
     {
-      "sleep": 4.6
+      "call": "time.advance",
+      "params": {
+        "seconds": 1.49,
+        "speed": 0.5
+      }
+    },
+    {
+      "shot": "sweep-return"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "sleep": 3.14
     },
     {
       "call": "dance.state",

@@ -1,3 +1,4 @@
+using System.Numerics;
 using MeowSci.DanceParty;
 using MeowSci.DancePartyLib;
 using MeowSci.ModData;
@@ -104,14 +105,31 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
         Check(keys[67][10] < keys[60][10] && keys[67][10] == keys.Min(k => k[10]));
     }
     Check(tracks > 0 && frames > 1 && duration > 0);
+    bool checkedWave = false;
     for (int i = 0; i < tracks; i++)
     {
-        for (int name = 0; name < 2; name++) stream.Seek(reader.ReadByte(), SeekOrigin.Current);
+        var bone = reader.ReadBytes(reader.ReadByte());
+        stream.Seek(reader.ReadByte(), SeekOrigin.Current); // Parent name
         const int sampleBytes = 10 * sizeof(float);
         var first = reader.ReadBytes(sampleBytes);
-        stream.Seek((frames - 2) * sampleBytes, SeekOrigin.Current);
+        if (routine.Name == Routine.YouCantCMe && bone.AsSpan().SequenceEqual("Wrist_R"u8))
+        {
+            // Compare local rotations to the relaxed opening pose. The old wave
+            // rolled the wrist almost 180 degrees during each face pass.
+            static Quaternion Rotation(byte[] sample) => new(BitConverter.ToSingle(sample, 12),
+                BitConverter.ToSingle(sample, 16), BitConverter.ToSingle(sample, 20), BitConverter.ToSingle(sample, 24));
+            var neutral = Rotation(first);
+            for (int frame = 1; frame < frames - 1; frame++)
+            {
+                var pose = Rotation(reader.ReadBytes(sampleBytes));
+                Check(Math.Abs(Quaternion.Dot(neutral, pose)) >= MathF.Cos(MathF.PI / 6)); // 60° limit
+            }
+            checkedWave = true;
+        }
+        else stream.Seek((frames - 2) * sampleBytes, SeekOrigin.Current);
         Check(first.Length == sampleBytes && first.SequenceEqual(reader.ReadBytes(sampleBytes)));
     }
+    Check(routine.Name != Routine.YouCantCMe || checkedWave);
     Check(stream.Position == stream.Length);
     Console.WriteLine($"Passed {routine.Name} resource and loop seam checks ({duration:g} s).");
 }

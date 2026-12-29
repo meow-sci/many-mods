@@ -33,7 +33,9 @@ Select the EVA armature and choose the new Action. Use frames 1–433 for playba
 434 closes the loop. Set the scene frame rate to Custom with FPS 60 and Base
 `60 * 7.224 / 433` to match the original 7.224 seconds. Switch back to 30 fps and Base 1
 when working on Windmill Floss. Check the right-hand passes at frames 73 and 255 and
-the open hand at 165. Export the active Action to `mods/dance-party/lib/You can't C me.eva`.
+the open hand at 165. During each sweep the paw pads face the visor and the glove panel
+faces the viewer. Keep the roll in the upper arm and forearm as the hand rises.
+Compare frames 73 and 79 to check the wrist stays upright through a reversal. Export the active Action to `mods/dance-party/lib/You can't C me.eva`.
 
 ## Dab and Griddy
 

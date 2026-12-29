@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2026-12-29
 
+Added checks for the palm direction and wrist rotation on both You can't C me sweeps.
+
 Documented backpack release, landing, return and the side-view test.
 
 Added the Moon Shot prop workflow, debris transfer and low-gravity checks.
