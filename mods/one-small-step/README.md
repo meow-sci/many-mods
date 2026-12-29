@@ -1,6 +1,6 @@
 # One Small Step
 
-Look back after an EVA. Every moving kitten leaves a trail of ribbed overshoe impressions in the terrain. The newest tread softens older ones where they cross. Ten walking textures vary in depth and wear. A feet-first jump landing stamps a matched pair of larger, deeper prints. The pair stays together when the trail fills up or the save limit changes. A limit of one leaves room only for walking prints.
+Look back after an EVA. Every moving kitten leaves a trail of ribbed overshoe impressions in the terrain. The newest tread softens older ones where they cross. Ten walking textures vary in depth and wear. A feet-first jump landing stamps a matched pair of larger, deeper prints. The pair stays together when the trail fills up or the save limit changes. A tumble leaves one patch of disturbed soil. A soft knock makes a faint hollow, a hard fall digs a deeper one, and a sliding impact leaves a scrape along the direction of travel. Each patch uses one slot. A limit of one still allows walking prints and tumble marks.
 
 ![Walking prints on Luna](docs/media/screen2.webp)
 
@@ -18,6 +18,8 @@ Extract the `one-small-step` folder from the release zip into your KSA instance'
 The mod writes `one-small-step.bin.gz` beside the game save. Copy it along with that save. The marks are a visual surface effect. They do not change terrain height or traction. Prints are drawn within 96 metres and reappear when you return.
 
 ![Two prints after a feet-first jump landing](docs/media/landing.webp)
+
+![Soft and hard falls, a belly flop and a sliding impact on Luna](docs/media/tumble.webp)
 
 ![Ten walking impressions in texture ID order](docs/media/soles.png)
 

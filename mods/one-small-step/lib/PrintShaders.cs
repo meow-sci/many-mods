@@ -3,13 +3,6 @@ namespace MeowSci.OneSmallStepLib;
 internal static class PrintShaders
 {
     // Match the aspect of the 128 x 192 cells. The tread occupies 82 x 156 pixels.
-    private const string Dimensions = """
-        vec3 box(float tile) {
-            return vec3(vec2(.20,.30)*(abs(tile)==11.0 ? 1.18 : 1.0),.32);
-        }
-
-        """;
-
     public const string Vertex = """
         #version 450
         #include "Common/Camera.glsl"
@@ -23,12 +16,12 @@ internal static class PrintShaders
             vec4 eyeHighAtlas, eyeLow, x, y, z;
         } frame;
         layout(location=4) flat out uvec4 wear;
+        layout(location=5) flat out vec3 imprint;
         layout(location=0) flat out vec4 centre;
         layout(location=1) flat out vec4 across;
         layout(location=2) flat out vec4 along;
         layout(location=3) flat out vec3 up;
 
-        """ + Dimensions + """
         void main() {
             wear = packedWear;
             // Subtract high parts and residuals separately, retaining millimetres at planetary radii.
@@ -44,7 +37,8 @@ internal static class PrintShaders
             up = rotation * normal.xyz;
             float fade = min(1.0,(96.0*96.0-distance2)/(96.0*96.0-72.0*72.0));
             across = vec4(cross(along.xyz,up),fade);
-            vec3 local = cube * box(centre.w);
+            imprint = vec3(forwardBody.w, normal.w, low.w);
+            vec3 local = cube * vec3(imprint.xy,.32);
             vec3 ego = centre.xyz + local.x * across.xyz + local.y * along.xyz + local.z * up;
             gl_Position = global.camera.viewProjection * vec4(ego, 1.0);
         }
@@ -57,6 +51,7 @@ internal static class PrintShaders
         #include "Common/TextureSet.glsl"
         layout(set=1,binding=0) uniform sampler2D sceneDepth;
         layout(location=4) flat in uvec4 wear;
+        layout(location=5) flat in vec3 imprint;
         layout(location=0) flat in vec4 centre;
         layout(location=1) flat in vec4 across;
         layout(location=2) flat in vec4 along;
@@ -69,7 +64,7 @@ internal static class PrintShaders
             // Clamp only by the half texel needed at the coarser sampled mip.
             // A fixed inset smears the toe and heel rim across the texture apron.
             vec2 inset = exp2(ceil(lod)) * vec2(.5/128.0,.5/192.0);
-            vec2 coord = (cell + clamp(uv, inset, 1.0-inset)) / vec2(6,2);
+            vec2 coord = (cell + clamp(uv, inset, 1.0-inset)) / vec2(6,3);
             return textureLod(TEXTURE_SAMPLER(uint(along.w), 0), coord, lod);
         }
         float elevation(vec4 tap) { return tap.b * 24.0 - 16.0; }
@@ -87,7 +82,6 @@ internal static class PrintShaders
                        mix(remaining(i+ivec2(0,1)), remaining(i+ivec2(1,1)), f.x), f.y);
         }
 
-        """ + Dimensions + """
         void main() {
             float depth = texelFetch(sceneDepth, ivec2(gl_FragCoord.xy), 0).r;
             vec2 ndc = gl_FragCoord.xy * 2.0 / vec2(textureSize(sceneDepth, 0)) - 1.0;
@@ -98,7 +92,7 @@ internal static class PrintShaders
             vec3 rel = p - centre.xyz;
             vec3 x = across.xyz * sign(centre.w);
             vec3 y = -along.xyz;
-            vec3 size = box(centre.w);
+            vec3 size = vec3(imprint.xy,.32);
             vec2 uv = vec2(dot(rel,x), dot(rel,y)) / size.xy + 0.5;
             float height = abs(dot(rel,up)) / size.z;
             float facing = dot(n,up);
@@ -117,16 +111,16 @@ internal static class PrintShaders
                 // The floor of a depression moves away from the eye at oblique angles.
                 vec3 eye = -normalize(p);
                 vec2 ray = vec2(dot(eye,x),dot(eye,y)) / max(.65,dot(eye,up));
-                uv += texel * ray * elevation(sampleData) * .48 * (1.0-smoothstep(.5,2.0,lod));
+                uv += texel * ray * elevation(sampleData) * imprint.z * .48 * (1.0-smoothstep(.5,2.0,lod));
                 sampleData = reliefSample(cell,uv,lod);
             }
-            float coverage = sampleData.a * contrast(uv) * across.w * smoothstep(0.53,0.86,facing)
+            float coverage = sampleData.a * mix(.52,1.0,imprint.z) * contrast(uv) * across.w * smoothstep(0.53,0.86,facing)
                 * (1.0-smoothstep(0.3,0.5,height)) * (1.0-smoothstep(0.16,0.48,max(footprint.x,footprint.y)));
             vec3 sun = normalize(global.lighting.sunPosition.xyz - p);
             vec2 light = vec2(dot(x,sun),dot(y,sun));
             float rise = max(dot(up,sun),0.0);
-            float h = elevation(sampleData);
-            vec2 slope = sampleData.rg * 2.0 - 1.0;
+            float h = elevation(sampleData) * imprint.z;
+            vec2 slope = (sampleData.rg * 2.0 - 1.0) * imprint.z;
             float shadow = 0.0;
             float localHeight = 0.0;
             if (detail > 0.0) {
@@ -136,9 +130,9 @@ internal static class PrintShaders
                 float a = elevation(reliefSample(cell,uv + 3.0*stepUV,lod)) - 3.0*bias;
                 float b = elevation(reliefSample(cell,uv + 7.0*stepUV,lod)) - 7.0*bias;
                 float c = elevation(reliefSample(cell,uv + 13.0*stepUV,lod)) - 13.0*bias;
-                shadow = smoothstep(.0,2.4,max(a,max(b,c))-h) * detail;
+                shadow = smoothstep(.0,2.4,max(a,max(b,c))-elevation(sampleData)) * detail * imprint.z;
                 // Local relief keeps ridges readable in overhead light without a static outline.
-                localHeight = (h-elevation(reliefSample(cell,uv,3.1))) * detail;
+                localHeight = (h-imprint.z*elevation(reliefSample(cell,uv,3.1))) * detail;
             }
             float relief = dot(slope,light) * 1.35 - .65*shadow;
             float value = 1.03 + .024*h + .115*localHeight + relief*mix(.22,1.0,smoothstep(0.0,.22,rise));

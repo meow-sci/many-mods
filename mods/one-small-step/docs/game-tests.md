@@ -18,7 +18,7 @@ The console suite checks the selector over 100,000 draws, repeat suppression, gr
 
 ## Isolated game
 
-Use the default harness instance with the stock Rocket. Save and landing write the disposable slots `one-small-step-test` and `one-small-step-landing`. The capacity test also writes `one-small-step-capacity`. The Python fixtures temporarily replace the first slot’s footprint file and restore the original in a finally block. Keep the KSA window visible and the stock profiler closed when starting each measurement.
+Use the default harness instance with the stock Rocket. Save and landing write the disposable slots `one-small-step-test`, `one-small-step-landing` and `one-small-step-tumble`. The capacity test also writes `one-small-step-capacity`. The Python fixtures temporarily replace the first slot’s footprint file and restore the original in a finally block. Keep the KSA window visible and the stock profiler closed when starting each measurement.
 
 ```powershell
 harness/ksa-agent.cmd --mod one-small-step setup --profile high
@@ -26,6 +26,7 @@ harness/ksa-agent.cmd --mod one-small-step launch --profile high
 harness/ksa-agent.cmd --mod one-small-step run walk
 harness/ksa-agent.cmd --mod one-small-step run slow
 harness/ksa-agent.cmd --mod one-small-step run landing
+harness/ksa-agent.cmd --mod one-small-step run tumble
 harness/ksa-agent.cmd --mod one-small-step run save
 harness/ksa-agent.cmd --mod one-small-step run profile
 python -B mods/one-small-step/tests/game/crossings.py
@@ -38,6 +39,7 @@ harness/ksa-agent.cmd --mod one-small-step stop
 - **Walk** checks both feet, idle counts, rendering and a 90% full-print setting. Inspect the trail at walking distance and a single print up close. The lit lip should break up along the perimeter and the inner shadow should follow the sun.
 - **Slow** walks out and back, stops, jumps and sprints. The test recorded 0.41 m/s on the outward walk and 3.25 m/s on the sprint. The count stayed constant while stopped and during the sampled airborne interval.
 - **Landing** jumps from rest on Luna immediately after clearing the per-kitten state. This checks the first airborne pose without a prior grounded sample. It checks zero prints through flight, two on touchdown, two after save/load and zero after shrinking to one slot. The slow scenario also checks that walking away never emits a second pair. Offline tests cover a tumble, bad alignment and unrelated flight.
+- **Tumble** drops the kitten on Luna inverted at two speeds, face down, then face down with lateral velocity. Check the [impact captures](media/tumble.webp) for a shallow and a deep hollow, a wider impression and a directional scrape. Each fall must create one mark, no landing pair and no duplicate during recovery. Reload the last scrape and compare the texture ID and appearance.
 - **Soles** arranges the [walking IDs on Luna](media/screen2.webp) in reading order. Compare the two rows with the [side-lit proof](media/soles.png). The [landing pair](media/landing.webp) uses a separate eleventh cell.
 - **Zoom** compares the same line of full prints at 4, 9 and 16 m. Use `--before` for the reference build and reuse the same saved slot for the comparison. Look for a subtle increase in visibility without any dark perimeter.
 - **Save** keeps three prints, clears memory, reloads, shrinks to two and disables tracking at zero.
@@ -57,17 +59,19 @@ Averages in milliseconds from the original 8,192-limit movement and capacity sce
 
 The original 8,192-print benchmark averaged 0.4540 ms CPU and 0.0515 ms GPU. The optimized draw includes nested Cull, Upload and Submit scopes that averaged 0.0079, 0.0004 and 0.0069 ms. Repeated runs varied with load. The 8,192-instance grid required one draw and no additional instance uploads during measurement.
 
+With the tumble textures installed, a repeat with 8,196 bootprints visible averaged 0.0133 ms CPU for Draw and 0.0434 ms GPU. With those marks out of range Draw averaged 0.0013 ms CPU and skipped GPU work. The walking test averaged 0.0019 ms for Sample. The host allocation loop also exercises a mixture of walking and tumble marks.
+
 All measured CPU scopes reported 0 allocated bytes per frame. These numbers exclude initialization, save I/O, resizing, test command serialization and the settings window. Results vary with hardware, screen coverage and game load.
 
 ## Save size
 
-Version 2 uses 14 bytes plus 50 bytes and the UTF-8 body ID per print before gzip. The reproducible synthetic Luna walk in the console suite used 110,606 bytes for 2,048 records and compressed to 101,353 bytes. Other routes vary. The in-game counters at the same limit reported 279,296 bytes of managed array payload and 327,680 bytes of mapped instances for two frames, excluding array headers, textures and pipeline resources.
+Version 2 uses 14 bytes plus 50 bytes and the UTF-8 body ID per print before gzip. Version 3 adds two bytes per tumble and leaves the boot record size unchanged. The reproducible synthetic Luna walk in the console suite used 110,606 bytes for 2,048 records and compressed to 101,353 bytes. Other routes vary. The in-game counters at the same limit reported 279,296 bytes of managed array payload and 327,680 bytes of mapped instances for two frames, excluding array headers, textures and pipeline resources.
 
 ## Harness commands
 
 Use `harness/ksa-agent.cmd --mod one-small-step call` followed by one of these commands.
 
-- `steps.state` reports counters, settings, locomotion, save status, faults and profiler windows.
+- `steps.state` reports counters, the last tumble texture ID and terrain-relative inward and lateral speeds in m/s, settings, locomotion, save status, faults and profiler windows.
 - `steps.eva` finds an EVA kitten or starts an EVA from the stock Rocket. Wait for the spawn before querying again.
 - `steps.settings` accepts session overrides for `retain`, `save`, `fullPercent`, `window` and `clear`.
 - `steps.testSpeed speed=0.45` temporarily changes the game's walking speed. Omit the argument to restore the original tuning.

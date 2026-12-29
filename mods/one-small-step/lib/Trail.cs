@@ -8,14 +8,72 @@ internal readonly record struct Point(double X, double Y, double Z)
 }
 
 // A signed one-based tile encodes both handedness and the chosen impression.
-internal readonly record struct Print(string Body, Point Centre, Vector3 Forward, Vector3 Normal, sbyte Tile)
+internal readonly record struct Print(string Body, Point Centre, Vector3 Forward, Vector3 Normal, sbyte Tile, byte Force = 0, byte Slip = 0)
 {
     public const sbyte Landing = 11;
-    public float Scale => Math.Abs((int)Tile) == Landing ? 1.18f : 1;
-    public bool Valid => Tile is >= -Landing and <= Landing and not 0
+    public bool Pair => Math.Abs((int)Tile) == Landing;
+    public bool Scuff => Tile >= 12;
+    public Vector2 Size
+    {
+        get
+        {
+            if (!Scuff) return new Vector2(.20f,.30f) * (Pair ? 1.18f : 1);
+            float scale = .76f + .30f * (Force/255f);
+            return Tile switch
+            {
+                12 or 13 => new Vector2(.55f,.54f)*scale,
+                14 or 15 => new Vector2(.63f,.94f)*scale,
+                _ => new Vector2(.56f*scale, .74f+.80f*(Slip/255f))
+            };
+        }
+    }
+    public bool Valid => Tile is >= -Landing and <= 17 and not 0
+        && (Scuff ? Force > 0 : Force == 0 && Slip == 0)
         && Centre.RelativeTo(default).LengthSquared() is > 0 and < 1e26f
         && MathF.Abs(Forward.LengthSquared()-1) < .002f && MathF.Abs(Normal.LengthSquared()-1) < .002f
         && MathF.Abs(Vector3.Dot(Forward, Normal)) < .002f;
+}
+
+// Velocity is the last published surface-relative sample before the solver
+// resolves contact. The normal component drives the bowl and the tangent the furrow.
+internal struct Impact
+{
+    private Vector3 _incoming;
+    private bool _armed;
+    public void Air(Vector3 velocity)
+    {
+        _incoming = velocity;
+        _armed = true;
+    }
+
+    public bool Consume(out Vector3 incoming)
+    {
+        incoming = _incoming;
+        bool armed = _armed;
+        _armed = false;
+        return armed;
+    }
+
+    public static Print Shape(in Print surface, Vector3 velocity, float upright, float faceDown, int variant,
+        out float downward, out float sideways)
+    {
+        float normalSpeed = Vector3.Dot(velocity,surface.Normal);
+        downward = Math.Max(0,-normalSpeed);
+        Vector3 tangent = velocity-surface.Normal*normalSpeed;
+        sideways = tangent.Length();
+        bool sliding = sideways > 1.15f && sideways > downward*.32f;
+        bool torso = MathF.Abs(upright) < .55f && MathF.Abs(faceDown) > .42f;
+        int tile = (sliding ? 16 : torso ? 14 : 12) + variant;
+        byte force = (byte)Math.Clamp(48 + 33*downward + 4*sideways, 48, 255);
+        byte slip = (byte)Math.Clamp((sideways-1)*32, 0, 255);
+        var p = surface with { Tile = (sbyte)tile, Force = force, Slip = slip };
+        if (!sliding) return p;
+        Vector3 forward = tangent / sideways;
+        // Start the scrape near the impact, piling material ahead of the moving suit.
+        Vector3 shift = forward * (p.Size.Y*.24f);
+        var c = p.Centre;
+        return p with { Forward = forward, Centre = new(c.X+shift.X,c.Y+shift.Y,c.Z+shift.Z) };
+    }
 }
 
 internal static class Impressions
@@ -175,7 +233,7 @@ internal sealed class Trail
 
     public void Add(in Print print)
     {
-        if (Limit == 0 || (Limit == 1 && print.Scale > 1)) return;
+        if (Limit == 0 || (Limit == 1 && print.Pair)) return;
         int slot = (_first+Count) % Limit;
         if (Count == Limit)
         {

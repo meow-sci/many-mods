@@ -3,8 +3,9 @@
 import { crc32, deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-const w = 128, h = 192, width = 6*w, height = 2*h
-const atlas = Buffer.alloc(width*height*4), proof = Buffer.alloc(5*w*height*4)
+const w = 128, h = 192, width = 6*w, height = 3*h
+const atlas = Buffer.alloc(width*height*4), proof = Buffer.alloc(5*w*2*h*4)
+const scuffs=Buffer.alloc(3*w*2*h*4)
 const clamp = x => Math.min(1, Math.max(0,x))
 const mix = (a,b,t) => a+(b-a)*t
 function smooth(x) { x=clamp(x); return x*x*(3-2*x) }
@@ -21,7 +22,7 @@ function noise(x,y,k) {
 
 // Walking IDs run left-to-right on the 5x2 proof. The atlas has a sixth
 // column, with a separate impact sole that walking can never select.
-for (let k=0;k<11;k++) {
+for (let k=0;k<17;k++) {
   const depth=[1,1.38,1.22,1.12,1.15,1.05,1.25,1.24,1.03,.78,1.95][k]
   const loss=[0,.045,.052,.25,.127,.135,.085,.082,1/3,0,0][k]
   // x, y and elliptical falloff of the worn patch in each mostly intact print.
@@ -33,6 +34,44 @@ for (let k=0;k<11;k++) {
     const grit=grain(x+.5,y+.5,k), sand=noise(x/2,y/2,k+24)
     const clod=noise(x/5,y/5,k+15), patch=noise(x/16,y/15,k+42)
     const wear=clod*.48+patch*.56+sand*.28+grit*.16
+    if(k>=11) {
+      // A shallow crushed bed, loose rims and small fans of material. The positive
+      // forward end is at the top. Keep the side lighting in the game shader.
+      const skid=k>=15, torso=k===13 || k===14
+      const clumps=noise(x/9,y/11,k+72), scatter=.65*clod+.46*patch+.24*sand
+      const shift=(k%2 ? 1 : -1)*(2+4*Math.sin(y/31))+patch*2
+      const u=x+shift, v=y+clumps*2
+      const oval=(a,b,rx,ry)=>(Math.hypot(a/rx,b/ry)-1)*Math.min(rx,ry)
+      let d, bowl, push
+      if (skid) {
+        // Unequal ploughed shoulders and narrow longitudinal drag striations.
+        const taper=1-.36*smooth((v+34)/96)
+        d=oval(u,v,43*taper,72)
+        const grooves=noise((u+.9*clod)/2.7,y/35,k+7)+.6*noise(u/7,y/48,k+8)
+        bowl=-7.8+grooves*(1.4+.7*patch)+2.15*scatter+.9*clumps+2.8*smooth((v+10)/80)
+        push=2.1+4.1*smooth((-v-30)/35)
+      } else if (torso) {
+        const chest=oval(u,v-15,34,45)
+        const shoulder=oval(u+4,v+9,42,22)
+        const head=oval(u-3,v+40,32,26)
+        d=Math.min(chest,shoulder,head)
+        bowl=-6+Math.min(0,head*.27,chest*.13)+2.2*scatter+1.1*clumps
+        push=3.5+.8*patch
+      } else {
+        d=oval(u,v,39,58)
+        bowl=-4-8.5*clamp(-d/33)+1.65*scatter+.75*clumps
+        push=3.2+1.35*smooth((-v+10)/45)
+      }
+      d+=3.8*scatter+1.5*clumps+.55*grit
+      const bed=smooth((4-d)/12)
+      const rim=Math.exp(-((d-2)**2)/(27+13*clod))
+      const clods=Math.max(0,scatter+.22*grit-.26)*smooth((17-d)/12)
+      const fade=smooth((53-Math.abs(x))/10)*smooth((83-Math.abs(y))/14)
+      const pressure=skid ? 1-.67*smooth((v-12)/55) : 1
+      z[i]=fade*pressure*(bed*(bowl+.44*grit)+push*rim*(.68+.52*wear)+clods*4.5)
+      mask[i]=fade*pressure*clamp(bed+rim*(.76+.37*scatter)+clods)
+      continue
+    }
     // Broad rounded toe, pinched instep, smaller heel, displaced granular shoulder.
     const waist=Math.exp(-((y-26)**2)/550)
     const dx=Math.abs(x+2.5*waist+1.3*Math.sin(y/25))-(41-3*y/78-4*waist)
@@ -101,6 +140,9 @@ for (let k=0;k<11;k++) {
     if (k<10) {
       const dest=(Math.floor(k/5)*h+Math.floor(i/w))*5*w+(k%5)*w+i%w
       proof.set([grey,grey,grey,255],dest*4)
+    } else if(k>=11) {
+      const dest=(Math.floor((k-11)/3)*h+Math.floor(i/w))*3*w+((k-11)%3)*w+i%w
+      scuffs.set([grey,grey,grey,255],dest*4)
     }
   }
 }
@@ -111,6 +153,7 @@ function chunk(id,data){
   return Buffer.concat([uint(data.length),block,uint(crc32(block))])
 }
 function save(name,rgba,width){
+  const height=rgba.length/(4*width)
   const rows=Buffer.alloc(rgba.length+height)
   for(let row=0;row<height;row++) rgba.copy(rows,row*(width*4+1)+1,row*width*4,(row+1)*width*4)
   writeFileSync(new URL('../'+name,import.meta.url),Buffer.concat([
@@ -120,12 +163,13 @@ function save(name,rgba,width){
 }
 save('assets/Soles.png',atlas,width)
 save('docs/media/soles.png',proof,5*w)
+save('docs/media/scuffs.png',scuffs,3*w)
 
 
 // Contact masks for CPU-side wear. One nibble per sample across the central tread.
 // Downsample so the ridges themselves don't punch holes in the worn area.
 let masks = []
-for(let tile=0;tile<11;tile++) {
+for(let tile=0;tile<17;tile++) {
   for(let y=0;y<12;y++){
     let row=0
     for(let x=0;x<8;x++){

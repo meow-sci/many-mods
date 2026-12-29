@@ -149,6 +149,44 @@ void Reject(byte[] data)
     catch (Exception e) when (e is InvalidDataException or EndOfStreamException) { return; }
     throw new Exception("Bad save accepted");
 }
+// A sustained tumble consumes one pre-contact sample. Separate the local
+// normal and sliding components, even when the terrain isn't horizontal.
+var impact = new Impact();
+Check(!impact.Consume(out _));
+impact.Air(new Vector3(-2,0,0));
+impact.Air(new Vector3(-1,0,0));
+Check(impact.Consume(out var incoming) && incoming.X == -1 && !impact.Consume(out _));
+var soft = Impact.Shape(a,incoming,-1,0,0,out float normalSpeed,out float lateral);
+Check(soft.Tile == 12 && soft.Valid && normalSpeed == 1 && lateral == 0);
+var hard = Impact.Shape(a,new Vector3(-6,0,0),-1,0,1,out _,out _);
+Check(hard.Tile == 13 && hard.Force > soft.Force && hard.Size.X > soft.Size.X);
+var belly = Impact.Shape(a,new Vector3(-3,0,0),0,1,0,out _,out _);
+Check(belly.Tile == 14 && belly.Size.Y > hard.Size.Y);
+var skid = Impact.Shape(a,new Vector3(-3,0,8),0,1,1,out normalSpeed,out lateral);
+Check(skid.Tile == 17 && skid.Valid && normalSpeed == 3 && lateral == 8);
+Check(skid.Forward == Vector3.UnitZ && skid.Centre.Z > a.Centre.Z && skid.Size.Y > belly.Size.Y);
+var shorter = Impact.Shape(a,new Vector3(-3,-2,0),0,-1,0,out _,out _);
+Check(shorter.Tile == 16 && shorter.Forward == -Vector3.UnitY && shorter.Size.Y < skid.Size.Y);
+var incline = a with { Normal = Vector3.Normalize(new Vector3(1,0,1)) };
+var oblique = Impact.Shape(incline, -incline.Normal*5+Vector3.UnitY,0,-1,1,out normalSpeed,out lateral);
+Check(oblique.Valid && oblique.Tile == 15 && MathF.Abs(normalSpeed-5) < .001f && MathF.Abs(lateral-1) < .001f);
+var disturbance = new Trail();
+disturbance.Resize(1);
+disturbance.Add(hard);
+Check(disturbance.Count == 1);
+disturbance.Resize(4);
+disturbance.Add(a);
+disturbance.Add(belly);
+disturbance.Add(skid);
+Check(disturbance.WearAt(1).B != 0);
+using var mixed = new MemoryStream();
+SaveFile.Write(mixed,disturbance,4);
+mixed.Position = 0;
+var replayed = SaveFile.Read(mixed,4,bodies);
+for (int i = 0; i < 4; i++)
+    Check(replayed[i] == disturbance[i] && replayed.WearAt(i).Equals(disturbance.WearAt(i)));
+Check(!(skid with {Force=0}).Valid && !(skid with {Tile=18}).Valid);
+Reject(mixed.ToArray()[..20]);
 Reject(stream.ToArray()[..20]);
 Reject(new byte[5 * 1024 * 1024]);
 trail.Add(Mark(1) with { Tile = 42 });
@@ -239,7 +277,7 @@ try
 {
     using (var file = File.Create(path))
     using (var zip = new GZipStream(file, CompressionLevel.Fastest))
-        zip.Write("OSS1\x03\0future"u8);
+        zip.Write("OSS1\x04\0future"u8);
     byte[] newer = File.ReadAllBytes(path);
     var preserved = SaveFile.PreserveNewer(path);
     SaveFile.Save(path,trail,0,preserved);
@@ -257,9 +295,15 @@ for (int pass = 0; pass < 2; pass++)
     {
         previous = Impressions.Pick(random, 70, previous);
         var p = Mark(i);
+        if ((i & 15) == 0)
+        {
+            impact.Air(new Vector3(-3,0,i%9));
+            Check(impact.Consume(out var v));
+            p = Impact.Shape(p, v, 0, 1, (i >> 4) & 1, out _, out _);
+        }
         if (p.Valid) trail.Add(p);
         _ = trail[0].Centre.RelativeTo(default);
     }
     if (pass != 0) Check(GC.GetAllocatedBytesForCurrentThread() == start);
 }
-Console.WriteLine($"Passed contact, mix, trail, allocation and sidecar checks. {all.Count} marks, {large.Length} compressed bytes.");
+Console.WriteLine($"Passed contact, tumble, mix, trail, allocation and sidecar checks. {all.Count} marks, {large.Length} compressed bytes.");

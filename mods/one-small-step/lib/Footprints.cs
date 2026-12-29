@@ -110,6 +110,9 @@ public static partial class Footprints
     {
         DecalPassHook.Active = false;
         _rangeCount = _submitted = _previousTile = 0;
+        _scuffs = 0;
+        _lastScuff = 0;
+        _downward = _sideways = 0;
         _landings = _left = _right = _rejected = 0;
         _distantBody = null;
         Walkers.Clear();
@@ -188,7 +191,7 @@ public static partial class Footprints
             distant = false;
             if (distance2 > reach*reach) continue;
             Vector3 centre = Vector3.TransformNormal(delta, rotation);
-            if (camera.IsSphereOutsideFrustum(new double3(centre.X,centre.Y,centre.Z), chunk.Radius+.30)) continue;
+            if (camera.IsSphereOutsideFrustum(new double3(centre.X,centre.Y,centre.Z), chunk.Radius+.86)) continue;
             _submitted += chunk.Length;
             DrawRange prev = _rangeCount > 0 ? _ranges[_rangeCount-1] : default;
             if (prev.Count != 0 && prev.Start+prev.Count == start)
@@ -278,6 +281,7 @@ public static partial class Footprints
     {
         ["enabled"] = Enabled, ["fault"] = _fault, ["limit"] = Limit, ["saveLimit"] = SaveLimit,
         ["count"] = Count, ["submitted"] = _submitted, ["ranges"] = _rangeCount, ["draws"] = _draws, ["uploadedBytes"] = _bytes,
+        ["scuffs"] = _scuffs, ["scuffTile"] = _lastScuff, ["impactSpeed"] = _downward, ["slideSpeed"] = _sideways,
         ["landings"] = _landings, ["left"] = _left, ["right"] = _right, ["rejected"] = _rejected, ["save"] = _save, ["load"] = _load,
         ["fullPercent"] = FullPercent,
         ["managedBytes"] = Limit * (Unsafe.SizeOf<Chunk>() + 2*sizeof(long) + Unsafe.SizeOf<Wear>() + Unsafe.SizeOf<Print>() + Unsafe.SizeOf<DrawRange>())

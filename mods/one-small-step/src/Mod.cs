@@ -111,6 +111,7 @@ public sealed class Mod(IModMenuService menu)
         {
             state["kitten"] = eva.Id;
             state["mode"] = eva.LocomotionState.Mode.ToString();
+            state["faceDown"] = eva.LocomotionState.FaceDownAlignment;
             state["alignment"] = eva.LocomotionState.UprightAlignment;
             state["liftoffTime"] = eva.LocomotionState.LiftoffTime;
             state["jumpTime"] = eva.LocomotionState.JumpFiredTime;

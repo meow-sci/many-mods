@@ -223,12 +223,13 @@ internal sealed unsafe class PrintRenderer : IDisposable
                 ref readonly Print p = ref trail.Physical(slot);
                 var high = p.Centre.RelativeTo(default);
                 var low = p.Centre.RelativeTo(new Point(high.X, high.Y, high.Z));
+                var size = p.Size;
                 buffer[slot] = new Instance
                 {
                     HighTile = new(high.X, high.Y, high.Z, p.Tile),
-                    Low = new(low.X, low.Y, low.Z, 0),
-                    Forward = new(p.Forward.X, p.Forward.Y, p.Forward.Z, 0),
-                    Normal = new(p.Normal.X, p.Normal.Y, p.Normal.Z, 0),
+                    Low = new(low.X, low.Y, low.Z, p.Scuff ? p.Force/255f : 1f),
+                    Forward = new(p.Forward.X, p.Forward.Y, p.Forward.Z, size.X),
+                    Normal = new(p.Normal.X, p.Normal.Y, p.Normal.Z, size.Y),
                     Wear = trail.PhysicalWear(slot),
                 };
                 written++;

@@ -8,7 +8,7 @@ internal static class SaveFile
 {
     public const string Name = "one-small-step.bin.gz";
     private const uint Magic = 0x3153534F;
-    private const ushort Version = 2;
+    private const ushort Version = 3;
     private const int MaxBytes = 4*1024*1024;
     private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
 
@@ -48,8 +48,12 @@ internal static class SaveFile
         using var gzip = new GZipStream(stream, CompressionLevel.Fastest, leaveOpen: true);
         using var writer = new BinaryWriter(gzip);
         writer.Write(Magic);
-        writer.Write(Version);
         int count = trail.Retained(budget);
+        // Keep the v2 format for saves containing only walking and landing prints.
+        ushort version = 2;
+        for (int i = trail.Count-count; i < trail.Count; i++)
+            if (trail[i].Scuff) { version = Version; break; }
+        writer.Write(version);
         writer.Write(count);
         Span<byte> id = stackalloc byte[255];
         for (int i = trail.Count-count; i < trail.Count; i++)
@@ -64,6 +68,11 @@ internal static class SaveFile
             WriteVector(writer, p.Forward);
             WriteVector(writer, p.Normal);
             writer.Write(p.Tile);
+            if (p.Scuff)
+            {
+                writer.Write(p.Force);
+                writer.Write(p.Slip);
+            }
         }
         writer.Write(~Magic);
     }
@@ -102,8 +111,10 @@ internal static class SaveFile
             bool known = bodies.TryGetValue(name, out string? body);
             var p = new Print(body!, new Point(reader.ReadDouble(),reader.ReadDouble(),reader.ReadDouble()),
                 ReadVector(reader), ReadVector(reader), reader.ReadSByte());
+            if (p.Scuff && version >= 3)
+                p = p with { Force = reader.ReadByte(), Slip = reader.ReadByte() };
             if (!p.Valid) throw new InvalidDataException("Invalid footprint");
-            if ((version == 1 && p.Scale > 1) || (pairBody != null ? p.Tile != Print.Landing || name != pairBody : p.Tile == Print.Landing))
+            if ((version == 1 && p.Pair) || (pairBody != null ? p.Tile != Print.Landing || name != pairBody : p.Tile == Print.Landing))
                 throw new InvalidDataException("Broken landing pair");
             pairBody = p.Tile == -Print.Landing ? name : null;
             if (known) result.Add(p);

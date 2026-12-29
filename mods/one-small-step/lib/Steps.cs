@@ -16,6 +16,7 @@ public static partial class Footprints
         public readonly bool HasBoots;
         public Foot Left, Right;
         public Jump Jump;
+        public Impact Impact;
         public ulong Frame = ulong.MaxValue;
         public Celestial? Body;
 
@@ -29,7 +30,9 @@ public static partial class Footprints
     }
 
     private static long _left, _right, _rejected, _landings;
-    private static int _previousTile;
+    private static int _previousTile, _lastScuff;
+    private static long _scuffs;
+    private static float _downward, _sideways;
 
     // Post-animation. Only read the published pose and locomotion result, never solver buffers.
     private static void AfterPose(KittenEva __instance, IViewport viewport)
@@ -50,17 +53,31 @@ public static partial class Footprints
                 gait.Body = body;
                 gait.Left = gait.Right = default;
                 gait.Jump = default;
+                gait.Impact = default;
             }
             gait.Frame = Program.FrameNumber;
             if (eva.Situation.HasOceanContact() || eva.Situation.IsOnRails())
             {
                 gait.Jump = default;
+                gait.Impact = default;
                 return;
             }
             bool grounded = motion.Mode == LocomotionMode.Grounded;
             bool contact = eva.Situation.HasTerrainContact();
+            bool flight = motion.Mode is LocomotionMode.Airborne or LocomotionMode.Mmu;
+            if (flight && !contact)
+                gait.Impact.Air(Pack(eva.GetSurfaceVelocityCci().Transform(body.GetCci2Ccf())));
+            else if (motion.Mode == LocomotionMode.Tumbling)
+            {
+                gait.Jump = default;
+                if (contact && gait.Impact.Consume(out var incoming))
+                    Disturb(eva, body, incoming, motion.UprightAlignment, motion.FaceDownAlignment);
+                return;
+            }
+            else if (!flight) gait.Impact = default;
+
             if (gait.Jump.Touchdown(motion.JumpFiredTime, motion.JumpFired,
-                motion.Mode is LocomotionMode.Airborne or LocomotionMode.Mmu, grounded, contact,
+                flight, grounded, contact,
                 grounded && contact && motion.UprightAlignment >= MathF.Cos(KittenLocomotionTuning.Current.FeetDownTiltDeg * (MathF.PI/180)), motion.LiftoffTime))
             {
                 Land(eva, body, gait);
@@ -73,6 +90,29 @@ public static partial class Footprints
             Sample(eva, body, ref gait.Right, gait.RightAnkle, gait.RightToe, sprint, left: false);
         }
         catch (Exception ex) { Fault(ex); }
+    }
+
+    private static void Disturb(KittenEva eva, Celestial body, Vector3 incoming, float upright, float faceDown)
+    {
+        doubleQuat ccf = body.GetCce2Ccf();
+        doubleQuat rotation = doubleQuat.Concatenate(eva.Body2Cce, ccf);
+        double3 origin = eva.GetPositionCce().Transform(ccf);
+        // Point the broad end towards the helmet. When inverted the body axis
+        // is nearly vertical, so use the facing vector to orient the dent.
+        double3 axis = Math.Abs(upright) > .80f ? new(1,0,0) : new(0,0,-1);
+        if (!Project(body,origin,axis.Transform(rotation),12,out var surface))
+        {
+            _rejected++;
+            return;
+        }
+        Print mark = Impact.Shape(surface, incoming, upright, faceDown, Random.Shared.Next(2),
+            out _downward, out _sideways);
+        if (!mark.Valid || (_downward < .20f && _sideways < .55f)) return;
+        _trail.Add(mark);
+        _lastScuff = mark.Tile;
+        _scuffs++;
+        _distantBody = null;
+        DecalPassHook.Active = true;
     }
 
     private static void Land(KittenEva eva, Celestial body, Gait gait)
@@ -136,7 +176,8 @@ public static partial class Footprints
         double3 up = double3.Normalize(boot);
         double3 centre = Surface(body, up);
         // The midpoint lies a few cm above the sole. Reject elevated static objects and badly mismatched terrain.
-        if (!(Math.Abs(double3.Dot(boot-centre,up)-.04) < .16)) return false;
+        double clearance = double3.Dot(boot-centre,up);
+        if (tile >= 12 ? !(clearance is > -.10 and < .88) : !(Math.Abs(clearance-.04) < .16)) return false;
         var point = new Point(centre.X, centre.Y, centre.Z);
 
         // Sample the terrain gradient only on a new contact. TerrainPatchMirror is debug-only in 6121.
@@ -146,7 +187,7 @@ public static partial class Footprints
         double3 dy = Surface(body, double3.Normalize(centre + ahead*.2)) - centre;
         double3 normal = double3.Normalize(double3.Cross(dx,dy));
         double3 tangent = double3.Normalize(heading-normal*double3.Dot(heading,normal));
-        print = new Print(body.Id, point, Pack(tangent), Pack(normal), tile);
+        print = new Print(body.Id, point, Pack(tangent), Pack(normal), tile, tile >= 12 ? (byte)1 : (byte)0);
         return print.Valid;
     }
 
