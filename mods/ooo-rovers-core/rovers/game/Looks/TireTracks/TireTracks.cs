@@ -214,7 +214,7 @@ internal static partial class TireTracks
                     CentreStrength = Vector(position, (0.38f + 0.50f * strip.Strength) * Store.Opacity(i)),
                     RightWidth = Vector(right, strip.Width), ForwardLength = Vector(forward, strip.Length),
                     NormalDepth = Vector(normal, strip.HalfDepth),
-                    Tread = new float4(strip.Period, strip.Phase, strip.Overlap, strip.Slip),
+                    Tread = new float4(strip.WearTile, strip.Phase, strip.Overlap, strip.Slip),
                 };
             }
             _frames++;
@@ -269,7 +269,13 @@ internal static partial class TireTracks
     public static JsonObject State()
     {
         double retainedMetres = 0;
-        for (int i = 0; i < Store.Count; i++) retainedMetres += Store.At(i).Strip.Length;
+        int tiles = 0;
+        for (int i = 0; i < Store.Count; i++)
+        {
+            ref readonly var strip = ref Store.At(i).Strip;
+            retainedMetres += strip.Length;
+            tiles |= 1 << strip.WearTile;
+        }
         int frameSlots = _renderer?.FrameSlots ?? 0;
         int instanceBytes = Unsafe.SizeOf<TrackRenderer.Instance>();
         var rovers = new JsonArray();
@@ -283,7 +289,7 @@ internal static partial class TireTracks
         return new JsonObject
         {
             ["limit"] = Limit, ["enabled"] = Enabled, ["retained"] = Retained, ["visible"] = _visible,
-            ["drawSuppressed"] = _suppressDraw,
+            ["wearVariants"] = BitOperations.PopCount((uint)tiles), ["drawSuppressed"] = _suppressDraw,
             ["segments"] = _segments, ["rejected"] = _rejected, ["frames"] = _frames, ["draws"] = _draws,
             ["emittedMetres"] = _emittedMetres, ["retainedMetres"] = retainedMetres,
             ["meanStripMetres"] = _segments > 0 ? _emittedMetres / _segments : 0,

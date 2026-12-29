@@ -14,6 +14,7 @@
     { "call": "camera.orbit", "params": { "target": "LightMars", "frame": "Chase", "azimuth": 180, "elevation": 45, "distance": 16, "fieldOfView": 60 } },
     { "call": "bridge.wait", "params": { "frames": 30 } },
     { "call": "rover.tireTracks", "save": "marsDay" },
+    { "expect": { "path": "marsDay.wearVariants", "equals": 5 } },
     { "expect": { "path": "marsDay.visible", "min": 4 } },
     { "expect": { "path": "marsDay.fault", "equals": null } },
     { "call": "game.bodies", "save": "marsSunDay" },

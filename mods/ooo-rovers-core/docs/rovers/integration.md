@@ -303,8 +303,8 @@ Tire tracks are temporary, visual soil imprints. At the worker join after `ShowL
 solved wheel report with a finite positive soil load and neither a rock contact nor an on-rails or airborne vehicle.
 The contact position relative to the sensed physics pose is converted into the parent body's fixed frame in double
 precision. Each wheel emits a width-matched strip after a minimum travel distance. The chain stops on gaps, lost
-contact, non-finite samples, rig/body changes and rover recovery or reset. The repeated tread phase advances in metres;
-pressure, sinkage and slip change its strength. The physics rut field is independent of the visual effect.
+contact, non-finite samples, rig/body changes and rover recovery or reset. The saved phase advances with distance and offsets the tread texture along each strip.
+Pressure, sinkage and slip change its strength. The physics rut field is independent of the visual effect.
 
 The `Tire tracks` slider on **World** in Mods > Out of Alignment Rovers applies in both flight and the editor
 and persists in `ooo-rovers-core/tire-tracks.json` in the KSA documents directory. The global cap defaults to 2048 segments,
@@ -344,16 +344,22 @@ while preserving the exact 104 B ring entry and the depth projection.
 The pass reuses the projected-decal flight resolve hook before the blooms, samples the resolved reverse-Z depth and
 tests the game's read-only stencil (terrain is 0, opaque deferred objects write 1 or 2). It projects narrow shallow
 volumes, rejects wrong-facing and out-of-volume fragments, and modulates the already lit surface with a filtered
-procedural tread. The fragment shader models a bed, staggered lug cuts and a low rim in tire-width units.
-Slip smears the lugs. Two scales of periodic noise perturb the walls, wrapping at the existing tread phase.
+tread. The fragment shader models a compressed bed, short irregular bars and a low rim in tire-width units.
+Slip smears the bars. Five 128 × 512 cells in `assets/Tread.png` share the same base strokes with different gaps,
+worn patches and grain. Red holds the remaining tread, green the local compaction and blue the soil grain.
+Regenerate the checked-in PNG from the mod directory with `node tools/tread.mjs` (Node 22.2+). Keep the seed
+fixed for reproducible output. `TrackStrip.WearTile` mixes the saved centre bits to select a cell. No extra save
+field, per-frame random state or per-tile draw is needed. The phase offsets the crop along the track. Adjacent
+strips crossfade through the existing end overlap. Half-texel insets at the coarser mip keep sampling in the cell.
 As in One Small Step, a short view offset gives the floor parallax. Samples along the projected sun direction
 supply a directional slope and two tests for shadow inside the cut. The shader multiplies the already lit terrain
 by a factor that can brighten or darken it (source factor `DstColor`, destination `OneMinusSrcAlpha`,
 RGB output `coverage * value`). Derivatives fade grain, lugs and directional relief as they become too small.
 The pass leaves the actual terrain mesh, scene depth, contact solver and sidecar format unchanged.
 
-The pass updates the depth descriptor against the current target after resize. There is no texture
-upload, per-mark draw or physics-thread code. The main-thread and GPU work appears in View > Profiler as
+The pass updates the depth descriptor against the current target after resize. The shared `DecalTextureCache` uploads
+one linear atlas with mipmaps per renderer (about 1.67 MiB of RGBA8 texels). Its bindless handle is a fragment
+push constant. Renderer disposal releases the texture after the device goes idle. The main-thread and GPU work appears in View > Profiler as
 `OutOfOptions.TrackSamples`, `OutOfOptions.TrackPass` and `OutOfOptions Tire Tracks`. The harness's `rover.tireTracks` returns
 counts and timings. Dust puffs remain postponed ([known issues](known-issues.md)).
 

@@ -20,6 +20,7 @@
     { "call": "bridge.wait", "params": { "frames": 20 } },
     { "call": "rover.tireTracks", "save": "lunaDay" },
     { "expect": { "path": "lunaDay.retained", "min": 20 } },
+    { "expect": { "path": "lunaDay.wearVariants", "equals": 5 } },
     { "expect": { "path": "lunaDay.visible", "min": 4 } },
     { "expect": { "path": "lunaDay.fault", "equals": null } },
     { "call": "game.bodies", "save": "lunaSunDay" },

@@ -30,6 +30,28 @@ internal readonly struct TrackStrip
         Radius = MathF.BitIncrement((float)Math.Sqrt(Width * Width * 0.25 + halfLength * halfLength + HalfDepth * HalfDepth));
     }
 
+    // Use only the saved centre. Unlike a ring index or runtime RNG, this survives eviction,
+    // camera movement and a fresh-process load without adding bytes to the sidecar or ring.
+    internal int WearTile
+    {
+        get
+        {
+            static uint Bits(double value)
+            {
+                ulong bits = BitConverter.DoubleToUInt64Bits(value);
+                return (uint)(bits ^ (bits >> 32));
+            }
+            unchecked
+            {
+                uint h = Bits(Centre.X) * 73856093u ^ Bits(Centre.Y) * 19349663u ^ Bits(Centre.Z) * 83492791u;
+                h ^= h >> 16;
+                h *= 0x7feb352du;
+                h ^= h >> 15;
+                return (int)(h % 5);
+            }
+        }
+    }
+
     public bool WithinRange(Vec3d cameraOffset, double range)
     {
         double bound = range + Radius;

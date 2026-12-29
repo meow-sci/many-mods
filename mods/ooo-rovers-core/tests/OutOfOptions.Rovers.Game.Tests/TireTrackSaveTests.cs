@@ -7,6 +7,7 @@ internal static class TireTrackSaveTests
     public static (string, Action)[] All =>
     [
         ("Tire-track sidecar preserves loaded geometry and order on two bodies", RoundTrip),
+        ("Track wear uses all five variants on a straight path and survives reload", Wear),
         ("Tire-track sidecar rejects truncated and corrupt payloads", Invalid),
         ("Tire-track sidecar identifies an unsupported version", Version),
         ("Tire-track sidecar restores the newest known-body strips up to the limit", Restore),
@@ -40,6 +41,7 @@ internal static class TireTrackSaveTests
         Check.Equal(a.Strength, b.Strength, "strength");
         Check.Equal(a.Slip, b.Slip, "slip");
         Check.Equal(a.Radius, b.Radius, "cached radius");
+        Check.Equal(a.WearTile, b.WearTile, "stable wear tile");
         Check.Equal(a.Period, b.Period, "cached period");
         Check.Equal(a.Overlap, b.Overlap, "cached overlap");
         Check.Equal(a.HalfDepth, b.HalfDepth, "cached half depth");
@@ -52,6 +54,22 @@ internal static class TireTrackSaveTests
         Check.Equal(TrackReadStatus.Valid, read.Status, "round trip");
         Check.Equal(old.Length, read.Marks.Length, "count");
         for (int i = 0; i < old.Length; i++) EqualMark(old[i], read.Marks[i]);
+    }
+
+    private static void Wear()
+    {
+        var trail = new SavedTrack[512];
+        for (int i = 0; i < trail.Length; i++) trail[i] = Mark("Mars", 1_500_000 + i * .5);
+        var loaded = Read(Write(trail));
+        Check.Equal(TrackReadStatus.Valid, loaded.Status, "wear round trip");
+        int[] counts = new int[5];
+        for (int i = 0; i < trail.Length; i++)
+        {
+            int tile = loaded.Marks[i].Strip.WearTile;
+            Check.Equal(trail[i].Strip.WearTile, tile, "same tile after load");
+            counts[tile]++;
+        }
+        foreach (int n in counts) Check.True(n > 50 && n < 155, "all tiles in rotation");
     }
 
     private static byte[] Inflate(byte[] bytes)

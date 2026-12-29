@@ -299,7 +299,8 @@ itself are in the [overview](../known-issues.md).
   can obscure it, as in the Earth scene. Buildings and deferred vehicle meshes are masked out. The effect is visible
   in the main flight viewport; secondary inspection cameras do not draw the marks. Older saves without a tire sidecar
   begin with an empty history. Relief is a shading effect. It cannot change the silhouette at grazing angles.
-  Overlapping front and rear strips multiply their shading, so retracing a path can deepen the contrast. Check
+  Short bars can overlap or soften where wear variants meet. Overlapping front and rear strips multiply
+  their shading, so retracing a path can deepen the contrast. Check
   `tire-tracks-lighting` close-ups and the turn in `tire-tracks` when tuning this. If repeated passes become
   too pronounced, compare the overlap against a single wheel before changing the global strength.
 * **The final art pass** over all rover parts ([plan](../plans/rovers.md) Task 25, [art](../../../ooo-rovers/docs/rovers/art.md)), on hold at the owner's wish until
