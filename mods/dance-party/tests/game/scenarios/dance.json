@@ -390,7 +390,8 @@
     {
       "expect": {
         "path": "griddy.duration",
-        "equals": 4
+        "min": 6.06665,
+        "max": 6.06668
       }
     },
     {
@@ -418,13 +419,19 @@
       "shot": "heel"
     },
     {
-      "sleep": 1.02
+      "sleep": 1.82
+    },
+    {
+      "shot": "elbows"
+    },
+    {
+      "sleep": 0.55
     },
     {
       "shot": "griddy"
     },
     {
-      "sleep": 2.85
+      "sleep": 3.5
     },
     {
       "call": "dance.state",

@@ -38,14 +38,14 @@ the open hand at 165. Export the active Action to `mods/dance-party/lib/You can'
 ## Dab and Griddy
 
 Each `.blend` library contains one Action without game art. Append **Dab** or **Griddy**
-to a fresh character project and assign it to EVA as above. Use 30 fps with Base 1
+to a fresh character project and assign it to EVA as above. Use 30 fps for Dab and 60 fps for Griddy with Base 1
 and disable **MMU geometry** to match Dance Party. The last key repeats the first
 pose and stays outside the playback range.
 
 | Action | Playback | Closing key | Poses to inspect |
 | --- | --- | --- | --- |
 | Dab | 1–60 | 61 | Wind-up at 10, diagonal reach at 18, helmet tuck at 20, release at 41 |
-| Griddy | 1–120 | 121 | Alternate heels every 15 frames, lift both paw signs toward the visor at 46 and 106 |
+| Griddy | 1–364 | 365 | Alternate heels on 16 steps. Flare the elbows at 146, bring the signs together under the visor at 181, drop at 218 and return to the swings. |
 
 The short arms reach the lower rim of the helmet. Keep the sleeve lengths unchanged
 when adjusting the head tilt. Export each Action to the matching `.eva` filename.
@@ -125,7 +125,7 @@ the rear wrist must cross the centerline by at least 4 cm for three consecutive 
 Inspect frames 28 and 66 from the back to see both passes.
 
 `clearance.py` checks the active body Action in a full character project. It tests each frame
-and half frame, including both endpoints (301 poses for Windmill Floss, 867 for You can't C me, 121 for Dab and 241 for Griddy). It groups skin triangles
+and half frame, including both endpoints (301 poses for Windmill Floss, 867 for You can't C me, 121 for Dab and 729 for Griddy). It groups skin triangles
 by dominant bone weight and checks the posed gloves and sleeves against the suit, helmet shell and visor glass.
 It includes the pack for custom Actions or when **MMU geometry** is checked. It excludes
 shared seams and the upper arm's shoulder joint. This sampled check cannot rule out all

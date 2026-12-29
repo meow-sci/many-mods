@@ -12,7 +12,7 @@ Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes th
 | 2 | Music folder | |
 | 3 | You can't C me | 7.224 seconds |
 | 4 | Dab | 2 seconds |
-| 5 | Griddy | 4 seconds |
+| 5 | Griddy | 6.067 seconds |
 
 Your saved wheel stays as you arranged it. To add a dance, select an empty button, choose **Dance** and pick an animation.
 
