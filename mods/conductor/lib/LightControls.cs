@@ -6,10 +6,10 @@ namespace MeowSci.ConductorLib;
 
 public static class LightControls
 {
-    private sealed class Ceiling { public int Percent = Brightness.Maximum; }
+    private sealed class Ceiling { public int Percent = Brightness.Default; }
     private static readonly ConditionalWeakTable<Vehicle,Ceiling> Masters = new();
 
-    public static int Master(Vehicle v) => Masters.TryGetValue(v,out var limit) ? limit.Percent : Brightness.Maximum;
+    public static int Master(Vehicle v) => Masters.TryGetValue(v,out var limit) ? limit.Percent : Brightness.Default;
 
     public static void SetMaster(Vehicle v, int percent)
     {
@@ -29,7 +29,7 @@ public static class LightControls
         foreach (var light in v.Parts.Modules.Get<LightModule>())
         {
             if (light.Template is Instance local) local.Apply(master);
-            else if (master < 100) Edit(light).Apply(master);
+            else if (master != Brightness.Default) Edit(light).Apply(master);
         }
     }
 
@@ -49,7 +49,7 @@ public static class LightControls
     private sealed class Instance : LightModule.TemplateData
     {
         public readonly LightModule.TemplateData Original;
-        public int Percent = 100;
+        public int Cap = Brightness.Linked;
         public bool Muted;
 
         public Instance(LightModule.TemplateData source)
@@ -70,7 +70,7 @@ public static class LightControls
         }
 
         public void Apply(int master) => Intensity.Value = Muted ? 0 :
-            Original.Intensity.Value * (Brightness.Effective(Percent,master) / 100f);
+            Original.Intensity.Value * (Brightness.Effective(Cap,master) / 100f);
     }
 
     private static Instance Edit(LightModule light)
@@ -96,7 +96,7 @@ public static class LightControls
     public static bool On(LightModule light) =>
         light.Template is not Instance { Muted: true } && Circuit(light)?.LightIsActive != false;
 
-    public static int Percent(LightModule light) => light.Template is Instance local ? local.Percent : 100;
+    public static int GetCap(LightModule light) => light.Template is Instance local ? local.Cap : Brightness.Linked;
 
     private static void Mute(Vehicle v, LightModule light, bool muted)
     {
@@ -126,12 +126,12 @@ public static class LightControls
         else Mute(v,light,On(light));
     }
 
-    public static void SetBrightness(Vehicle v, LightModule light, int percent, bool restore = false)
+    public static void SetCap(Vehicle v, LightModule light, int cap)
     {
         if (!Editable(v,light)) return;
         var local = Edit(light);
         int master = Master(v);
-        local.Percent = restore ? 100 : Math.Clamp(percent,0,master);
+        local.Cap = cap == Brightness.Linked ? cap : Math.Clamp(cap,0,master);
         local.Apply(master);
     }
 
@@ -144,7 +144,7 @@ public static class LightControls
     public static void Reset(Vehicle v, LightModule light)
     {
         if (!Editable(v,light) || light.Template is not Instance local) return;
-        local.Percent = 100;
+        local.Cap = Brightness.Linked;
         ((Tint)local.ColorRgb).Set(local.Original.ColorRgb);
         local.Apply(Master(v));
     }

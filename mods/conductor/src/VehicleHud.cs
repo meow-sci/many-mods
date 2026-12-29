@@ -114,7 +114,7 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
                     if (over)
                     {
                         ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                        ImGui.SetTooltip(Lights ? "Restore original colors and brightness"u8 : "Link all staged engines to the vehicle throttle"u8);
+                        ImGui.SetTooltip(Lights ? "Reset master to 100%%, link all lights and restore colors"u8 : "Link all staged engines to the vehicle throttle"u8);
                     }
                 }
                 d.AddRectFilled(reset,reset+hit,over ? Track : Tile,.2f*em);

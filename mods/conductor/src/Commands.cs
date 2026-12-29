@@ -36,10 +36,12 @@ internal static class Commands
                 var target = hud?.Target(group) ?? default;
                 float width = hud?.SliderWidth ?? 0;
                 Brutal.Numerics.float3 rgb = lamp.Template.ColorRgb;
+                int cap = LightControls.GetCap(lamp);
+                int effective = Brightness.Effective(cap,LightControls.Master(v));
                 lights.Add(new { name = lamp.TemplateId, part = lamp.Parent.FullPart.DisplayName,
                     group, circuit = LightControls.Circuit(lamp)?.InstanceId, on = LightControls.On(lamp),
-                    active = lamp.IsActive, intensity = lamp.Template.Intensity.Value, percent = LightControls.Percent(lamp),
-                    effective = Brightness.Effective(LightControls.Percent(lamp),LightControls.Master(v)),
+                    active = lamp.IsActive, intensity = lamp.Template.Intensity.Value, linked = cap == Brightness.Linked,
+                    percent = cap == Brightness.Linked ? effective : cap, effective,
                     r = rgb.X, g = rgb.Y, b = rgb.Z, x = target.Label, y = target.Y, check = target.Check,
                     swatch = target.Left-(hud?.SwatchOffset ?? 0), left = target.Left,
                     half = target.Left+width*.5f, right = target.Left+width,
