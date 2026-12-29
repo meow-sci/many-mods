@@ -5,6 +5,8 @@ description: Conductor documentation history.
 
 # 2026-12-28
 
+Added horizontal resizing of engine sliders before panel scaling. The grip remembers and resets both dimensions.
+
 Enabled live engine controls on load, including reactivation after closing the panel at sequence zero. Inactive future engines remain locked.
 
 Changed the wheel shortcut to Shift+D.

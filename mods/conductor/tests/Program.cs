@@ -47,4 +47,13 @@ if (HudLayout.Resize(1, 400, 300, 100, 75) != 1.25f ||
 var moved = HudLayout.Default.Move(40, 180, 160, 240);
 if (moved != new HudLayout(.25f,.75f,1) || moved.Move(-30,600,160,240) != new HudLayout(0,1,1))
     throw new Exception("Bad relative HUD placement.");
-Console.WriteLine("Conductor HUD placement and scale checks passed.");
+var narrow = HudLayout.Default.ResizeWidth(370,-30);
+var minimum = HudLayout.Default.ResizeWidth(370,-40);
+var smaller = HudLayout.Default.ResizeWidth(370,-73);
+if (narrow.Trim != 3 || narrow.Scale != 1 || narrow.Move(1,2,3,4).Trim != 3
+    || minimum.Trim != HudLayout.MaxTrim || minimum.Scale != 1
+    || smaller.Trim != HudLayout.MaxTrim || Math.Abs(smaller.Scale - .9f) > .0001f
+    || narrow.ResizeWidth(340,30) != HudLayout.Default
+    || minimum.ResizeWidth(330,-300).Scale != .6f || HudLayout.Default.ResizeWidth(370,500).Scale != 1.8f)
+    throw new Exception("Engine sliders must shorten before scaling the whole HUD.");
+Console.WriteLine("Conductor HUD placement, width and scale checks passed.");

@@ -15,7 +15,7 @@ Extract the release ZIP into your StarMap instance’s Mods folder so it contain
 5. Linked engines follow the master. Drag a row slider to set a gold cap up to the current master. At 80% master, a 50% cap requests 50%. Lowering the master to 40% temporarily brings that engine down to 40%. Raising it restores the cap. Hover over the slider to see the saved cap.
 6. Click **Reset** or right-click a slider to link that engine again. **Reset all limits** links every available engine on this vehicle. A 0% cap cuts the command without clearing the checkbox. Positive commands are subject to each engine’s physical minimum.
 
-Drag the **six dots in the top-left** or the rest of the header to move the HUD. Drag the **striped bottom-right corner** to resize from 60% to 180%. Right-click that corner to return to 100%. Conductor remembers the position and size. Scroll long lists and close with **×**.
+Drag the **six dots in the top-left** or the rest of the header to move the HUD. Drag the **striped bottom-right corner** to resize. In Engines, drag left to shorten the sliders while keeping the labels and diagram the same size. Keep dragging past the shortest slider width to scale the whole panel, or start with a vertical drag to scale directly. Right-click the corner to restore the original width and 100% scale. Conductor remembers the position, width and scale (60% to 180%). Scroll long lists and close with **×**.
 
 Limits stay with the live engines when you close the panel or switch vehicles. Reloading the vehicle links every engine again. KSA saves its own active switches.
 

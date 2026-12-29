@@ -62,7 +62,7 @@ internal static class Commands
     internal static string Close() { Mod.Ring = null; Mod.Hud = null; Mod.Lamps = null; return State(); }
 
     [AgentCommand("conductor.layout", Summary = "Save or restore normalized HUD placement for tests.",
-        Params = ["x:number", "y:number", "scale:number"])]
+        Params = ["x:number", "y:number", "scale:number", "trim:number"])]
     internal static string Layout(string parameters)
     {
         var handles = Mod.Hud?.Handles ?? throw new ArgumentException("Open Engines first");
@@ -71,8 +71,9 @@ internal static class Commands
         var previous = handles.Layout;
         if (root.TryGetProperty("scale", out var scale))
             handles.Restore(new HudLayout(Math.Clamp(root.GetProperty("x").GetSingle(), 0, 1),
-                Math.Clamp(root.GetProperty("y").GetSingle(), 0, 1), HudLayout.ClampScale(scale.GetSingle())));
-        return JsonSerializer.Serialize(new { x = previous.X, y = previous.Y, scale = previous.Scale });
+                Math.Clamp(root.GetProperty("y").GetSingle(), 0, 1), HudLayout.ClampScale(scale.GetSingle()),
+                root.TryGetProperty("trim", out var trim) ? Math.Clamp(trim.GetSingle(), 0, HudLayout.MaxTrim) : 0));
+        return JsonSerializer.Serialize(new { x = previous.X, y = previous.Y, scale = previous.Scale, trim = previous.Trim });
     }
 
     [AgentCommand("conductor.edit", Summary = "Toggle one engine, set its cap or reset it to linked.", Params = ["index:int","percent:int","reset:bool"])]
@@ -118,7 +119,7 @@ internal static class Commands
             masterX = hud?.MasterTop.X, top = hud?.MasterTop.Y, bottom = hud?.MasterBottom.Y,
             master80 = hud?.MasterTop.Y*.8f + hud?.MasterBottom.Y*.2f,
             resetX = hud?.ResetAll.X, resetY = hud?.ResetAll.Y,
-            scale = handles?.Scale, panelX = handles?.Corner.X, panelY = handles?.Corner.Y,
+            scale = handles?.Scale, trim = handles?.Trim, panelX = handles?.Corner.X, panelY = handles?.Corner.Y,
             panelWidth = handles?.Size.X, panelHeight = handles?.Size.Y,
             moveX = handles?.MoveGrip.X, moveY = handles?.MoveGrip.Y,
             resizeX = handles?.ResizeGrip.X, resizeY = handles?.ResizeGrip.Y,

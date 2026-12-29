@@ -76,7 +76,9 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
         // Keep the resize target clear of the last slider and the child scrollbar.
         const float chrome = 3.5f;
         float rows = count == 0 ? 2 : Math.Min(Math.Max(count, 4)*Pitch, Math.Max(Pitch,view.WorkSize.Y/em*.78f - chrome));
-        var size = new float2(MathF.Round(37*em), MathF.Round((rows+chrome)*em));
+        float trim = Handles.Trim;
+        float panelWidth = HudLayout.FullWidth - trim;
+        var size = new float2(MathF.Round(panelWidth*em), MathF.Round((rows+chrome)*em));
         ImGui.SetNextWindowPos(view.WorkPos + Handles.Position(view.WorkSize-size));
         ImGui.SetNextWindowSize(size);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, .35f*em);
@@ -101,8 +103,9 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
             Text(d, At(15.5f,1.15f), 1.02f*em, Muted, v.Id, 5.8f*em);
             if (count > 0)
             {
-                Text(d, At(23,1.15f), .96f*em, Muted, Lights ? "BRIGHTNESS"u8 : "THRUST LIMIT"u8, 7*em);
-                var reset = At(27.35f,.39f);
+                Text(d, At(23-trim*.5f,1.15f), .96f*em, Muted,
+                    Lights ? "BRIGHTNESS"u8 : trim > 1.5f ? "LIMIT"u8 : "THRUST LIMIT"u8, (7.8f-trim)*em);
+                var reset = At(27.35f-trim,.39f);
                 var hit = new float2(6.9f,1.52f)*em;
                 ResetAll = reset + hit*.5f - view.Pos;
                 bool over = false;
@@ -120,9 +123,9 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
                 d.AddRectFilled(reset,reset+hit,over ? Track : Tile,.2f*em);
                 Text(d, reset+hit*.5f,.91f*em,v.IsControllable ? Ink : Dim,Lights ? "Reset all"u8 : "Reset all limits"u8,6.4f*em);
             }
-            ImGui.SetCursorScreenPos(At(34.85f,.34f));
+            ImGui.SetCursorScreenPos(At(34.85f-trim,.34f));
             if (ImGui.InvisibleButton("close"u8, new float2(1.64f*em)) && interactive) return false;
-            var x = At(35.67f,1.16f);
+            var x = At(35.67f-trim,1.16f);
             bool hot = ImGui.IsItemHovered();
             d.AddCircleFilled(x, .68f*em, hot ? Track : Tile);
             for (int i = -1; i <= 1; i += 2)
@@ -130,10 +133,10 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
                 var offset = new float2(.26f,.26f*i)*em;
                 d.AddLine(x-offset, x+offset, Ink, .1f*em);
             }
-            d.AddLine(At(.6f,2.04f), At(36.4f,2.04f), Track);
+            d.AddLine(At(.6f,2.04f), At(36.4f-trim,2.04f), Track);
             if (count == 0)
             {
-                Text(d, At(18.5f,3.35f), em, Muted, Lights ? "No lights on this vehicle"u8 : "No engines on this vehicle"u8, 26*em);
+                Text(d, At(panelWidth*.5f,3.35f), em, Muted, Lights ? "No lights on this vehicle"u8 : "No engines on this vehicle"u8, 26*em);
                 return true;
             }
 
@@ -141,7 +144,7 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
             Popup(v,em,view.Pos,interactive);
             ImGui.SetCursorScreenPos(At(10.9f,2.36f));
             ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(0));
-            bool visible = ImGui.BeginChild("rows"u8, new float2(25.6f,rows)*em,
+            bool visible = ImGui.BeginChild("rows"u8, new float2(25.6f-trim,rows)*em,
                 ImGuiChildFlags.None, ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove);
             try
             {

@@ -3,14 +3,26 @@ using System.Text.Json;
 namespace MeowSci.Conductor;
 
 // Position is a fraction of the space left around the panel, so it survives a resolution change.
-internal readonly record struct HudLayout(float X, float Y, float Scale)
+internal readonly record struct HudLayout(float X, float Y, float Scale, float Trim = 0)
 {
+    // Widths in font units. The engine tracks start at 7.7 and can give up 4.
+    internal const float FullWidth = 37, MaxTrim = 4;
+    internal float Width => FullWidth - Trim;
     internal static HudLayout Default => new(.99f, .53f, 1);
     internal static float ClampScale(float value) => float.IsFinite(value) ? Math.Clamp(value, .6f, 1.8f) : 1;
 
     internal HudLayout Move(float x, float y, float roomX, float roomY) =>
         new(roomX > 0 ? Math.Clamp(x / roomX, 0, 1) : X,
-            roomY > 0 ? Math.Clamp(y / roomY, 0, 1) : Y, Scale);
+            roomY > 0 ? Math.Clamp(y / roomY, 0, 1) : Y, Scale, Trim);
+
+    // First use the free slider width. Scale only the distance beyond either endpoint.
+    internal HudLayout ResizeWidth(float width, float dx)
+    {
+        if (width <= 0 || dx == 0) return this;
+        float target = Width * (1 + dx / width);
+        float next = Math.Clamp(target, FullWidth - MaxTrim, FullWidth);
+        return this with { Trim = FullWidth - next, Scale = ClampScale(Scale * (target / next)) };
+    }
 
     // Project onto the starting diagonal, as in the rover HUD. Never compound per-frame deltas.
     internal static float Resize(float scale, float width, float height, float dx, float dy)
@@ -26,7 +38,8 @@ internal readonly record struct HudLayout(float X, float Y, float Scale)
             if (!File.Exists(path)) return Default;
             var layout = JsonSerializer.Deserialize<HudLayout>(File.ReadAllText(path));
             if (layout.Scale <= 0) return Default;
-            return new(Math.Clamp(layout.X, 0, 1), Math.Clamp(layout.Y, 0, 1), ClampScale(layout.Scale));
+            return new(Math.Clamp(layout.X, 0, 1), Math.Clamp(layout.Y, 0, 1), ClampScale(layout.Scale),
+                Math.Clamp(layout.Trim, 0, MaxTrim));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {

@@ -49,7 +49,7 @@
         "- Drag a row slider to cap that engine. Lowering the master preserves the cap. Right-click to relink or use Reset all limits.",
         "- Toggle all lights or a single circuit. Hover over a row to locate all lights on its switch.",
         "- Pick a color and adjust the master brightness from 0% to 500%. Drag a row to cap it or right-click to follow the master again.",
-        "- Move the panel with the top-left grip and resize from the bottom-right. Conductor remembers both settings.",
+        "- Move a panel with the top-left grip and resize from the bottom-right. Drag left on Engines to shorten the sliders before scaling the whole panel. Conductor remembers each layout.",
         "- Limits stay in effect with the HUD closed and reset when you reload the vehicle."
       ],
       "tags": [
