@@ -4,7 +4,7 @@ Install the `dance-party` folder from the ZIP in your StarMap mods directory. Da
 
 ## Play
 
-Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Dances loop by default. The backpack slips off behind the kitten as the emote begins, settles with a little wobble, then slips back onto the shoulders in 200 ms when you stop. It stays down across loops and direct dance changes.
+Take control of an EVA kitten and press **Shift+E**. The wheel works with the HUD hidden by **F2**, and toggling the HUD keeps the wheel open. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Dances loop by default. The backpack slips off behind the kitten as the emote begins, settles with a little wobble, then slips back onto the shoulders in 200 ms when you stop. It stays down across loops and direct dance changes.
 
 | Button on a fresh wheel | Action | Duration |
 |---|---|---|

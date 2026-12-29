@@ -24,7 +24,7 @@ internal sealed class SettingsWindow(Party party)
     private Ring _ring = party.Data.Root;
     private int _slot, _tab;
     private string _file = "";
-    private bool _visible;
+    private bool _visible, _openedWithoutHud;
     internal void ShowLibrary(bool browser)
     {
         Open();
@@ -38,6 +38,7 @@ internal sealed class SettingsWindow(Party party)
 
     public void Open()
     {
+        _openedWithoutHud = !Program.DrawUI;
         _visible = true;
         Scan();
         Select(_slot);
@@ -88,6 +89,10 @@ internal sealed class SettingsWindow(Party party)
     public void Render()
     {
         if (!_visible && !Browsing) return;
+        // Only show the editor over a hidden HUD when explicitly opened there
+        // (wheel hub or empty slot). F2 still hides an ordinary settings window.
+        if (Program.DrawUI) _openedWithoutHud = false;
+        else if (!_openedWithoutHud) return;
         if (_visible) DrawWindow();
         _browser.Render(file =>
         {

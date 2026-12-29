@@ -7,7 +7,7 @@ description: How the EVA wheel plays a Blender clip once or on a loop for each E
 
 Dances and gameplay tracks are keyed by the originating KittenEva object. Only the open wheel and player commands follow control. Escape targets the controlled kitten. Movement and disposal checks run on each owner. Shutdown disposes all processors, camera meshes and channels. Removing a dance leaves any independent audio alone.
 
-The wheel handles selection before drawing each frame. Starting or switching a dance dismisses the overlay immediately. A failed selection keeps it open so the player can read the error and try another clip.
+The wheel handles selection before drawing each frame. With the HUD visible, StarMapAfterGui draws the overlay. F2 skips that callback, so the existing OnFrameViewports prefix draws it after PrepareImGui when DrawUI is false. The mod never changes the HUD flag. The hub and empty slots can open settings over the hidden HUD. F2 still hides a settings window opened with the HUD visible. Starting or switching a dance dismisses the overlay immediately. A failed selection keeps it open so the player can read the error and try another clip.
 
 `src/Mod.cs` consumes Shift+E on a controlled EVA and Escape during menu or dance ownership. It tracks releases to avoid also dispatching stock controls. The foreground ring in `src/Wheel.cs` follows Stargato's AdjustHud geometry. Each slot shares its angular inset with hit testing. The overlay reserves its footprint and suppresses mouse presses that would also pick parts or move the camera.
 

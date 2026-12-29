@@ -27,7 +27,7 @@ Build DanceParty.slnx and run [dance](../../../mods/dance-party/docs/game-tests.
 | src/Mod.cs | Constants.DocumentsFolderPath for `.mods/dance-party/` | typed-call | KSA/Constants.cs | silent-inert | medium |
 | src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, DrawUI, MainViewport.Mode, IsModalOpen, ConsoleWindow, KfsTextBoxWidget.IsTyping | lifecycle | StarMap.API, KSA/Program.cs, KSA.Kfs | silent-inert | medium |
 | src/Mod.cs | GameSettings.OnKeyAll(GlfwKeyEvent) consumes Shift+E, Escape and matching releases before Program.DispatchKeyEvent | harmony-postfix | KSA/GameSettings.cs, Program.cs, RenderCore.Input | silent-inert | high |
-| src/Mod.cs | Program.OnMouseButton, OnFrameViewports, UpdateRenderingResources, AnimatedRenderable.Draw(ViewHandle) | harmony-prefix | KSA/Program.cs, AnimatedRenderable.cs | patch-install | high |
+| src/Mod.cs | Program.OnMouseButton, OnFrameViewports after PrepareImGui even with DrawUI false, UpdateRenderingResources, AnimatedRenderable.Draw(ViewHandle) | harmony-prefix | KSA/Program.cs, AnimatedRenderable.cs | patch-install | high |
 | src/Mod.cs | IModMenuService.AddModMenuItem, Program.Dispose before native audio shutdown | harmony-prefix | StarMap.API.Services, KSA/Program.cs | crash | high |
 | src/SettingsWindow.cs | ConsoleStyle shell, ConsoleWidgets, ImInputString, child panels, shared ConsoleUi and MediaLibrary | imgui | KSA/ConsoleStyle.cs, Brutal.ImGuiApi, [shared map](shared.md) | wrong-draw | medium |
 | lib/AudioTrack.cs | GameAudio.System.TryCreateStream, TryGetOpenState, TryPlaySound, TryGetSoftwareFormat, Channel.TryGetDspClock, TryAddFadePoint, TrySetDelay, Channel volume, pitch, pause, state, stop and Sound.TryRelease | typed-call | KSA/GameAudio.cs, Brutal.FmodApi/Fmod.cs | silent-inert | high |
@@ -50,7 +50,7 @@ Check the private avatar field and the simulation delta and avatar lifetime acro
 
 # In-game acceptance
 
-Only a controlled EVA gets the wheel. Check the center settings and back controls, two successive hotkey presses, selection, two loops, and the rear glove path. Walk or apply manual RCS, then verify the pack and native animation return. Test Escape with the HUD hidden. Select You can't C me and check both hand sweeps, the 7.224-second loop, and pack restoration after stopping.
+Only a controlled EVA gets the wheel. Check the center settings and back controls, two successive hotkey presses, selection, two loops, and the rear glove path. Walk or apply manual RCS, then verify the pack and native animation return. Run `hud` to verify Shift+E, folder navigation, playback and Escape with the HUD hidden. Check KSA/Input.cs for ToggleUi (F2) and Program.OnFrame for the DrawUI gate on StarMap's OnDrawUiViewports hook. Select You can't C me and check both hand sweeps, the 7.224-second loop, and pack restoration after stopping.
 
 Check the helmet tuck in Dab and the alternating heel taps, elbow flare and close paw signs at the visor in Griddy. Confirm Dab wraps and Griddy flows from the hand signs straight into its opening backswing without a pause.
 

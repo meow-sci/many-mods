@@ -42,7 +42,7 @@
       "name": "Dance Party",
       "abstract": "A customizable radial menu for EVA dances and local audio",
       "description": [
-        "Press Shift+E on EVA to dance, play your own audio or start both with one button.",
+        "Press Shift+E on EVA to dance, play your own audio or start both with one button, even with the HUD hidden.",
         "",
         "- Organize dances and tracks into nested wheels with up to 12 buttons each",
         "- Watch the backpack drop behind the kitten and slide back on when the dance ends",

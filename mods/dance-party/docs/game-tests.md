@@ -13,6 +13,7 @@ harness/ksa-agent --mod dance-party run dance
 harness/ksa-agent --mod dance-party run pack
 harness/ksa-agent --mod dance-party run moon
 harness/ksa-agent --mod dance-party run group
+harness/ksa-agent --mod dance-party run hud
 harness/ksa-agent --mod dance-party run audio
 harness/ksa-agent --mod dance-party stop
 ```
@@ -20,9 +21,9 @@ harness/ksa-agent --mod dance-party stop
 | Command | Effect |
 |---|---|
 | `dance.eva` | Fill a free capsule seat from the roster and request native EVA. |
-| `dance.state` | Report the controlled kitten, locomotion, wheel depth, selected clip, duration, phase, wraps, camera visibility, flash count, pack stage and detachment, total dancers and tracks, the selected kitten's FMOD distance in metres, track state, plays and FMOD volume and pitch. |
+| `dance.state` | Report the controlled kitten, locomotion, HUD visibility, wheel depth, selected clip, duration, phase, wraps, camera visibility, flash count, pack stage and detachment, total dancers and tracks, the selected kitten's FMOD distance in metres, track state, plays and FMOD volume and pitch. |
 | `dance.library` | Use `action=scan`, `library`, `picker`, `edit`, `close`, `stop`, `state` or `assign`. Assignment takes a scanned file, slot, optional folder child, label, paired flag, optional `loop` boolean for the paired dance and separate audio options. It writes instance settings. |
-| `dance.input` | `action=toggle` and `escape` send press and release through Program.OnKey. `back` uses the center. `select` uses the hit test at the midpoint of a zero-based slot. `walk`, `up`, `release` and `rcs` with enabled true or false operate native control inputs. |
+| `dance.input` | `action=toggle`, `hud` (F2) and `escape` send press and release through Program.OnKey. `back` uses the center. `select` uses the hit test at the midpoint of a zero-based slot. `walk`, `up`, `release` and `rcs` with enabled true or false operate native control inputs. |
 
 All 173 steps passed on KSA 2026.12.16.6121 with only the harness bridge and Dance Party loaded. The scenario checks the shortcut is inactive on a capsule, both toggle directions on EVA, wheel rendering, playback past a full cycle with the HUD hidden, Escape, grounded walking and RCS translation after drifting at 300 km. Compare the wheel and dance-start captures with UI enabled. The wheel must disappear when the dance starts while the rest of the HUD remains visible. The scenario checks the menu flag immediately and again after that capture. Inspect the windmill and floss captures for the two-hand lift and the subsequent split swing. The scenario also selects You can't C me on the third button, checks its 7.224-second duration and loop, then replays it for walking and RCS cancellation. Inspect face-sweep, sweep-out and sweep-return for the back of the right glove facing outward through both waves. The paw pads should face the visor. Check open-palm between the waves. The helmet should angle toward the hand with the kitten's face visible. A view of the helmet underside points to a facial processor overwriting the head track. Check the dab capture for the head tuck and diagonal reach. The heel, elbows and griddy captures show the skipping step, the elbow flare and the single close pair of paw signs at the lower visor. Griddy returns from the visor directly into the opening backswing over a 228-frame cycle at 60 fps. The test checks two wraps. Both clips must wrap and start the pack return on Escape. Select Neat on button six with simulation paused. The scenario steps to the raised camera and shutter press, then resumes simulation. Compare neat, neat-flash and neat-stopped for grip, light spill and camera removal. Expect two flashes across two cycles and the pack back on Escape. Exact poses vary with capture latency.
 
@@ -41,6 +42,10 @@ All 46 steps passed on KSA 2026.12.16.6121. Run `pack` on a fresh wheel. Inspect
 # Moon Shot scenario
 
 All 86 steps passed on KSA 2026.12.16.6121. Use simulation time to line up captures while the game loads terrain. Run `moon` once in a fresh game process with the default seven wedges. The test places a grounded kitten on Luna and Mars in turn. Inspect the ball drop, resting pose, swing and strike. The test checks the shot count before and after contact, local release speed and debris separation after Escape. The release counter is cumulative for the game process. Debris can remain in this disposable save.
+
+# Hidden HUD scenario
+
+All 80 steps passed on KSA 2026.12.16.6121. Run `hud` before `audio` on the default wheel. It assigns the silent WAV to the second Music slot and sends F2 through the game input path. Check the wheel stays open across F2, then closes and reopens with Shift+E. Inspect the root and Music screenshots with the stock flight HUD absent. Selecting Dab and then audio closes the wheel each time, with both playing together. The hub still opens settings. The last F2 restores the HUD with the wheel open.
 
 # Audio scenario
 

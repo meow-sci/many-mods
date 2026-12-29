@@ -88,7 +88,7 @@ public sealed class Mod(IModMenuService mods)
         else
         {
             const GlfwModifier mask = GlfwModifier.Shift | GlfwModifier.Control | GlfwModifier.Alt | GlfwModifier.Super;
-            if ((keyEvent.Mods & mask) != GlfwModifier.Shift || !Program.DrawUI ||
+            if ((keyEvent.Mods & mask) != GlfwModifier.Shift ||
                 Program.MainViewport.Mode == CameraMode.Map || Controlled is not { } kitten ||
                 (Menu == null && ImGui.GetIO().WantCaptureKeyboard)) return;
             if (Settings.Browsing) return;
@@ -136,8 +136,11 @@ public sealed class Mod(IModMenuService mods)
         foreach (var (owner, dance) in Dances)
             if (!dance.CanContinue()) EndDance(owner);
         Party.Update();
-        if (Menu != null && (Menu.Owner != kitten || !Program.DrawUI || Program.ConsoleWindow.IsOpen ||
+        if (Menu != null && (Menu.Owner != kitten || Program.ConsoleWindow.IsOpen ||
             Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen())) Menu = null;
+
+        // F2 skips StarMapAfterGui, but ImGui already has an active frame here.
+        if (!Program.DrawUI) DrawOverlay();
     }
 
     internal static void ToggleSettings()
@@ -226,7 +229,9 @@ public sealed class Mod(IModMenuService mods)
     }
 
     [StarMapAfterGui]
-    public void AfterGui(double dt)
+    public void AfterGui(double dt) => DrawOverlay();
+
+    private static void DrawOverlay()
     {
         Settings.Render();
         if (Menu is not { } menu) return;

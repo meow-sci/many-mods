@@ -16,7 +16,7 @@ internal static class Commands
         var kitten = Program.ControlledVehicle as KittenEva;
         return JsonSerializer.Serialize(new
         {
-            kitten = kitten?.Id, mode = kitten?.LocomotionState.Mode.ToString(), menu = Mod.Menu != null, frames = Mod.Menu?.Frames,
+            kitten = kitten?.Id, mode = kitten?.LocomotionState.Mode.ToString(), hud = Program.DrawUI, menu = Mod.Menu != null, frames = Mod.Menu?.Frames,
             count = Mod.Menu?.Count, depth = Mod.Menu?.Depth, message = Mod.Menu?.Message,
             volume = levels?.Volume, speed = levels?.Speed, distance = Mod.Party.Track?.SourceDistance(),
             dancers = Mod.DanceCount, tracks = Mod.Party.TrackCount, fading = Mod.Party.FadeCount,
@@ -34,7 +34,7 @@ internal static class Commands
     }
 
     [AgentCommand("dance.input", Summary = "Exercise the wheel, selection, Escape and native kitten movement.",
-        Params = ["action:string - toggle, select, back, escape, walk, up, release, rcs", "slot:int - zero-based wedge", "enabled:bool - RCS state"])]
+        Params = ["action:string - toggle, hud, select, back, escape, walk, up, release, rcs", "slot:int - zero-based wedge", "enabled:bool - RCS state"])]
     internal static string Input(string parameters)
     {
         using var args = JsonDocument.Parse(parameters);
@@ -42,10 +42,11 @@ internal static class Commands
         string? action = args.RootElement.GetProperty("action").GetString();
         switch (action)
         {
+            case "hud":
             case "escape":
             case "toggle":
-                var key = action == "escape" ? GlfwKey.Escape : GlfwKey.E;
-                var mods = action == "escape" ? default : GlfwModifier.Shift;
+                var key = action switch { "hud" => GlfwKey.F2, "escape" => GlfwKey.Escape, _ => GlfwKey.E };
+                var mods = action == "toggle" ? GlfwModifier.Shift : default;
                 Program.Instance.OnKey(Program.GetWindow(), key, 0, GlfwKeyAction.Press, mods);
                 Program.Instance.OnKey(Program.GetWindow(), key, 0, GlfwKeyAction.Release, mods);
                 break;
