@@ -7,7 +7,7 @@ description: Exercising the Conductor wheel, engine controls, lights and live so
 
 Use the [repository harness](../../../docs/test-harness.md) with `--mod conductor`. Launch with `launch --build`, then run `run layout`, `run hud`, `run burn` and `run lights`. The last three use a temporary stock Rocket called Relay in the isolated instance, restore the previous controlled vehicle and authority override, and hide the interface on completion.
 
-* `conductor.wheel` sends both Alt+C edges through GameSettings. `conductor.engines` selects the engine panel directly. `conductor.close` hides both panels and the wheel.
+* `conductor.wheel` sends both Shift+D edges through GameSettings. `conductor.engines` selects the engine panel directly. `conductor.close` hides both panels and the wheel.
 * `conductor.lights` opens Lights. `conductor.lightState` reports each emitter’s switch, group, color, link state, saved and effective brightness, intensity, the vehicle limit and the HUD targets.
 * `conductor.state` reports hook readiness, wheel and row pointer targets, stage, actual switch and throttle values, limit, hovered or locked index, and whether an arrow was drawn.
 * `conductor.edit` takes a zero-based index and an optional integer percent. Passing `reset: true` relinks it. Omitting both toggles the switch. All operations use the HUD’s edit checks.

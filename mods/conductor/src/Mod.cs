@@ -14,7 +14,7 @@ namespace MeowSci.Conductor;
 public sealed class Mod(IModMenuService menu)
 {
     private static readonly Harmony Hooks = new("meow-sci.conductor");
-    private static bool _capturedC, _capturedEscape;
+    private static bool _capturedWheel, _capturedEscape;
     private IDisposable? _entry;
     internal static Wheel? Ring;
     internal static EngineHud? Hud;
@@ -77,9 +77,9 @@ public sealed class Mod(IModMenuService menu)
 
     private static void Key(GlfwKeyEvent keyEvent, ref bool __result)
     {
-        if (keyEvent.Key is not (GlfwKey.C or GlfwKey.Escape)) return;
+        if (keyEvent.Key is not (GlfwKey.D or GlfwKey.Escape)) return;
         bool cancel = keyEvent.Key == GlfwKey.Escape;
-        ref bool captured = ref (cancel ? ref _capturedEscape : ref _capturedC);
+        ref bool captured = ref (cancel ? ref _capturedEscape : ref _capturedWheel);
         if (keyEvent.Action != GlfwKeyAction.Press)
         {
             if (captured) __result = true;
@@ -87,6 +87,8 @@ public sealed class Mod(IModMenuService menu)
             return;
         }
         captured = false;
+        const GlfwModifier mask = GlfwModifier.Shift | GlfwModifier.Control | GlfwModifier.Alt | GlfwModifier.Super;
+        if (!cancel && (keyEvent.Mods & mask) != GlfwModifier.Shift) return;
         if (__result || !CanDraw || Craft == null || KfsTextBoxWidget.IsTyping || ImGui.GetIO().WantTextInput) return;
         if (cancel)
         {
@@ -95,8 +97,7 @@ public sealed class Mod(IModMenuService menu)
         }
         else
         {
-            const GlfwModifier mask = GlfwModifier.Shift | GlfwModifier.Control | GlfwModifier.Alt | GlfwModifier.Super;
-            if ((keyEvent.Mods & mask) != GlfwModifier.Alt || (Ring == null && ImGui.GetIO().WantCaptureKeyboard)) return;
+            if (Ring == null && ImGui.GetIO().WantCaptureKeyboard) return;
             ToggleWheel();
         }
         captured = __result = true;
@@ -133,7 +134,7 @@ public sealed class Mod(IModMenuService menu)
     {
         _entry?.Dispose();
         Hooks.UnpatchAll(Hooks.Id);
-        Ready = _capturedC = _capturedEscape = false;
+        Ready = _capturedWheel = _capturedEscape = false;
         Ring = null;
         Hud = null;
         Lamps = null;

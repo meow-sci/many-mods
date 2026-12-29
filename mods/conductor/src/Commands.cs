@@ -8,12 +8,12 @@ namespace MeowSci.Conductor;
 
 internal static class Commands
 {
-    [AgentCommand("conductor.wheel", Summary = "Send both Alt+C edges through the game key handler.")]
+    [AgentCommand("conductor.wheel", Summary = "Send both Shift+D edges through the game key handler.")]
     internal static string Wheel()
     {
         var window = Program.GetWindow();
-        GameSettings.OnKeyAll(new GlfwKeyEvent(window, GlfwKeyAction.Press, GlfwKey.C, GlfwModifier.Alt));
-        GameSettings.OnKeyAll(new GlfwKeyEvent(window, GlfwKeyAction.Release, GlfwKey.C, GlfwModifier.Alt));
+        GameSettings.OnKeyAll(new GlfwKeyEvent(window, GlfwKeyAction.Press, GlfwKey.D, GlfwModifier.Shift));
+        GameSettings.OnKeyAll(new GlfwKeyEvent(window, GlfwKeyAction.Release, GlfwKey.D, GlfwModifier.Shift));
         return State();
     }
 

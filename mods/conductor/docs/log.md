@@ -5,6 +5,8 @@ description: Conductor documentation history.
 
 # 2026-12-28
 
+Changed the wheel shortcut to Shift+D.
+
 Set the Lights master default and both master resets to 100%. Linked lights follow the master up to 500%. Manual row caps persist until relinked.
 
 Replaced the Lights master buttons with one toggle and a vertical brightness limit for each vehicle.
