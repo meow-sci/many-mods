@@ -55,7 +55,7 @@ Check EVA clip, rig, physics contact, terrain tessellation, stencil, bloom, bind
 
 ## In-game acceptance
 
-Use walk for left/right marks, settings and close-ups, slow for low speed and jumping, landing for a pair after reload, tumble for positive FaceDownAlignment with paw impressions, separate body scuffs on back-first falls, slides and version 3 reload, save for restoration and disabling, profile for CPU and GPU. Check crossings.py, zoom.py and capacity.py for layered prints and full buffers.
+Use walk for left/right marks, settings and close-ups, slow for low speed and jumping, landing for a pair after reload, tumble for positive FaceDownAlignment with paw impressions, separate body scuffs on back-first falls, slides and version 3 or 4 reload, save for restoration and disabling, profile for CPU and GPU. Use soles.py --impacts to check the six-column, five-row atlas and all 18 impact cells. Check crossings.py, zoom.py and capacity.py for layered prints and full buffers.
 
 ## Upgrade history
 

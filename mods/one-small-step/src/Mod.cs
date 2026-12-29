@@ -157,14 +157,16 @@ public sealed class Mod(IModMenuService menu)
     }
 
     [AgentCommand("steps.inspect", Summary = "Aim the free camera at a recent print for a texture check.",
-        Params = ["back:int - steps before the newest", "fov:float - degrees", "landing:bool - frame the latest landing pair"])]
+        Params = ["back:int - steps before the newest", "oldest:bool - select first retained mark",
+            "through:int - overhead view centred between back and this second offset", "fov:float - degrees", "landing:bool - frame the latest landing pair"])]
     internal static string Inspect(string parameters)
     {
         var args = JsonNode.Parse(parameters)!;
         if (Program.ControlledVehicle is not KittenEva { Parent: Celestial body } eva)
             throw new ArgumentException("No EVA kitten");
         bool pair = args["landing"]?.GetValue<bool>() ?? false;
-        int back = args["back"]?.GetValue<int>() ?? 0;
+        int back = args["oldest"]?.GetValue<bool>() == true ? Footprints.Count-1 : args["back"]?.GetValue<int>() ?? 0;
+        double tilt = 1.2;
         while (pair && back < Footprints.Count &&
             (!Footprints.TryGetPose(back, body.Id, out _, out _, out _, out int id) || id != 11)) back++;
         if (!Footprints.TryGetPose(back,body.Id,out var point,out var normal,out var forward,out int tile))
@@ -175,14 +177,21 @@ public sealed class Mod(IModMenuService menu)
                 throw new ArgumentException("Missing left boot");
             point = (point+left)*.5;
         }
+        else if (args["through"] is JsonNode through)
+        {
+            if (!Footprints.TryGetPose(through.GetValue<int>(),body.Id,out var other,out _,out _,out _))
+                throw new ArgumentException("Missing second mark");
+            point = (point+other)*.5;
+            tilt = 0;
+        }
         var viewport = Program.MainViewport;
         viewport.SetCameraMode(CameraMode.Free);
         var camera = viewport.BaseCamera;
         doubleQuat q = body.GetCcf2Cce();
         double3 up = normal.Transform(q);
         double3 along = forward.Transform(q);
-        camera.PositionCce = point.Transform(q) - eva.GetPositionCce() + up*2.5 - along*1.2;
-        camera.LocalRotation = Camera.LookAtRotation(along*1.2-up*2.5,along);
+        camera.PositionCce = point.Transform(q) - eva.GetPositionCce() + up*2.5 - along*tilt;
+        camera.LocalRotation = Camera.LookAtRotation(along*tilt-up*2.5,along);
         viewport.FlyController.CacheOffset();
         camera.SetFieldOfView(Math.Clamp(args["fov"]?.GetValue<float>() ?? 6, 2, 80));
         return new JsonObject { ["tile"] = tile }.ToJsonString();

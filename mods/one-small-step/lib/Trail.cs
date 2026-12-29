@@ -12,18 +12,23 @@ internal readonly record struct Print(string Body, Point Centre, Vector3 Forward
 {
     public const sbyte Landing = 11;
     public bool Pair => Math.Abs((int)Tile) == Landing;
-    public bool Scuff => Tile >= 12;
+    public const int FirstImpact = 12, Layouts = 6, WearPatterns = 3;
+    public const int LastImpact = FirstImpact + Layouts * WearPatterns - 1;
+    public bool Scuff => Tile >= FirstImpact;
+    // Each set of six cells repeats the same silhouettes with different erosion.
+    public static int LayoutOf(int tile) => tile < FirstImpact ? tile : FirstImpact + (tile - FirstImpact) % Layouts;
+    public int Layout => LayoutOf(Tile);
     // Static impacts have no slide length. Use the spare high bit to remember
     // which side landed hardest, sharing the boot mirror with the wear mask.
     public const byte Mirror = 128;
-    public int AtlasTile => Tile is >= 12 and <= 15 && (Slip & Mirror) != 0 ? -Tile : Tile;
+    public int AtlasTile => (Slip & Mirror) != 0 && Layout is >= 12 and <= 15 ? -Tile : Tile;
     public Vector2 Size
     {
         get
         {
             if (!Scuff) return new Vector2(.20f,.30f) * (Pair ? 1.18f : 1);
             float scale = .76f + .30f * (Force/255f);
-            return Tile switch
+            return Layout switch
             {
                 12 or 13 => new Vector2(.84f,1.26f)*scale,
                 14 or 15 => new Vector2(.84f,.84f)*scale,
@@ -31,7 +36,7 @@ internal readonly record struct Print(string Body, Point Centre, Vector3 Forward
             };
         }
     }
-    public bool Valid => Tile is >= -Landing and <= 17 and not 0
+    public bool Valid => Tile is >= -Landing and <= LastImpact and not 0
         && (Scuff ? Force > 0 : Force == 0 && Slip == 0)
         && Centre.RelativeTo(default).LengthSquared() is > 0 and < 1e26f
         && MathF.Abs(Forward.LengthSquared()-1) < .002f && MathF.Abs(Normal.LengthSquared()-1) < .002f
@@ -67,7 +72,8 @@ internal struct Impact
         sideways = tangent.Length();
         bool sliding = sideways > 1.15f && sideways > downward*.32f;
         bool facePlant = MathF.Abs(upright) < .80f && faceDown > .50f;
-        int tile = (sliding ? 16 : facePlant ? 14 : 12) + (variant & 1);
+        // One uniform roll selects layout, mirror and wear independently.
+        int tile = (sliding ? 16 : facePlant ? 14 : 12) + (variant & 1) + (variant >> 2) * Print.Layouts;
         byte force = (byte)Math.Clamp(48 + 33*downward + 4*sideways, 48, 255);
         byte slip = sliding ? (byte)Math.Clamp((sideways-1)*32, 0, 255)
             : (variant & 2) != 0 ? Print.Mirror : (byte)0;

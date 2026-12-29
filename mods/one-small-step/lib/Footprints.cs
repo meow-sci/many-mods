@@ -281,7 +281,9 @@ public static partial class Footprints
     {
         ["enabled"] = Enabled, ["fault"] = _fault, ["limit"] = Limit, ["saveLimit"] = SaveLimit,
         ["count"] = Count, ["submitted"] = _submitted, ["ranges"] = _rangeCount, ["draws"] = _draws, ["uploadedBytes"] = _bytes,
-        ["scuffs"] = _scuffs, ["scuffTile"] = _lastScuff, ["impactSpeed"] = _downward, ["slideSpeed"] = _sideways,
+        ["scuffs"] = _scuffs, ["scuffTile"] = _lastScuff,
+        ["scuffLayout"] = Print.LayoutOf(_lastScuff),
+        ["impactSpeed"] = _downward, ["slideSpeed"] = _sideways,
         ["landings"] = _landings, ["left"] = _left, ["right"] = _right, ["rejected"] = _rejected, ["save"] = _save, ["load"] = _load,
         ["fullPercent"] = FullPercent,
         ["managedBytes"] = Limit * (Unsafe.SizeOf<Chunk>() + 2*sizeof(long) + Unsafe.SizeOf<Wear>() + Unsafe.SizeOf<Print>() + Unsafe.SizeOf<DrawRange>())

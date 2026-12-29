@@ -64,7 +64,7 @@ internal static class PrintShaders
             // Clamp only by the half texel needed at the coarser sampled mip.
             // A fixed inset smears the toe and heel rim across the texture apron.
             vec2 inset = exp2(ceil(lod)) * vec2(.5/128.0,.5/192.0);
-            vec2 coord = (cell + clamp(uv, inset, 1.0-inset)) / vec2(6,3);
+            vec2 coord = (cell + clamp(uv, inset, 1.0-inset)) / vec2(6,5);
             return textureLod(TEXTURE_SAMPLER(uint(along.w), 0), coord, lod);
         }
         float elevation(vec4 tap) { return tap.b * 24.0 - 16.0; }

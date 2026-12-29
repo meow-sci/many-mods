@@ -203,7 +203,52 @@ mixed.Position = 0;
 var replayed = SaveFile.Read(mixed,4,bodies);
 for (int i = 0; i < 4; i++)
     Check(replayed[i] == disturbance[i] && replayed.WearAt(i).Equals(disturbance.WearAt(i)));
-Check(!(skid with {Force=0}).Valid && !(skid with {Tile=18}).Valid);
+Check(!(skid with {Force=0}).Valid && !(skid with {Tile=30}).Valid);
+// Exhaust the uniform roll for each contact type. Mirroring is independent
+// of wear, and the slide byte must retain its whole range even above 127.
+var variants = new Trail();
+variants.Resize(36);
+int[] frequencies = new int[30];
+for (int roll = 0; roll < 12; roll++)
+{
+    var bodyMark = Impact.Shape(a,new Vector3(-6,0,0),-1,0,roll,out _,out _);
+    var faceMark = Impact.Shape(a,new Vector3(-3,0,0),0,1,roll,out _,out _);
+    var slideMark = Impact.Shape(a,new Vector3(-3,0,8),0,1,roll,out _,out _);
+    Check(bodyMark.Size == hard.Size && bodyMark.Layout is 12 or 13);
+    Check(faceMark.Size == face.Size && faceMark.Layout is 14 or 15);
+    Check(slideMark.Size == skid.Size && slideMark.Layout is 16 or 17);
+    Check(slideMark.Slip == skid.Slip && slideMark.AtlasTile > 0);
+    Check((faceMark.AtlasTile < 0) == ((roll & 2) != 0));
+    foreach (var mark in new[] {bodyMark,faceMark,slideMark})
+    {
+        Check(mark.Valid);
+        frequencies[mark.Tile]++;
+        variants.Add(mark);
+    }
+}
+for (int id = 12; id <= 29; id++)
+{
+    Check(frequencies[id] == 2);
+    var mask = SoleMasks.Rows.Slice((id-1)*12,12);
+    for (int other = id-6; other >= 12; other -= 6)
+        Check(!mask.SequenceEqual(SoleMasks.Rows.Slice((other-1)*12,12)));
+}
+using var wornSave = new MemoryStream();
+SaveFile.Write(wornSave,variants,36);
+wornSave.Position = 0;
+var wornReload = SaveFile.Read(wornSave,36,bodies);
+Check(wornReload.Count == 36);
+for (int i=0; i<36; i++)
+    Check(wornReload[i] == variants[i] && wornReload.WearAt(i).Equals(variants.WearAt(i)));
+static int FormatVersion(MemoryStream file)
+{
+    file.Position = 0;
+    using var gzip = new GZipStream(file, CompressionMode.Decompress, leaveOpen:true);
+    using var reader = new BinaryReader(gzip);
+    reader.ReadUInt32();
+    return reader.ReadUInt16();
+}
+Check(FormatVersion(stream)==2 && FormatVersion(mixed)==3 && FormatVersion(wornSave)==4);
 Reject(mixed.ToArray()[..20]);
 Reject(stream.ToArray()[..20]);
 Reject(new byte[5 * 1024 * 1024]);
@@ -295,7 +340,7 @@ try
 {
     using (var file = File.Create(path))
     using (var zip = new GZipStream(file, CompressionLevel.Fastest))
-        zip.Write("OSS1\x04\0future"u8);
+        zip.Write("OSS1\x05\0future"u8);
     byte[] newer = File.ReadAllBytes(path);
     var preserved = SaveFile.PreserveNewer(path);
     SaveFile.Save(path,trail,0,preserved);
@@ -317,7 +362,7 @@ for (int pass = 0; pass < 2; pass++)
         {
             impact.Air(new Vector3(-3,0,i%9));
             Check(impact.Consume(out var v));
-            p = Impact.Shape(p, v, 0, 1, (i >> 4) & 3, out _, out _);
+            p = Impact.Shape(p, v, 0, 1, (i >> 4) % (4 * Print.WearPatterns), out _, out _);
         }
         if (p.Valid) trail.Add(p);
         _ = trail[0].Centre.RelativeTo(default);

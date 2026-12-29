@@ -8,7 +8,7 @@ internal static class SaveFile
 {
     public const string Name = "one-small-step.bin.gz";
     private const uint Magic = 0x3153534F;
-    private const ushort Version = 3;
+    private const ushort Version = 4;
     private const int MaxBytes = 4*1024*1024;
     private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
 
@@ -49,10 +49,14 @@ internal static class SaveFile
         using var writer = new BinaryWriter(gzip);
         writer.Write(Magic);
         int count = trail.Retained(budget);
-        // Keep the v2 format for saves containing only walking and landing prints.
+        // Write the oldest compatible version. Extended IDs still fit in the tile byte.
         ushort version = 2;
         for (int i = trail.Count-count; i < trail.Count; i++)
-            if (trail[i].Scuff) { version = Version; break; }
+        {
+            ref readonly Print p = ref trail[i];
+            if (p.Tile >= Print.FirstImpact + Print.Layouts) { version = Version; break; }
+            if (p.Scuff) version = 3;
+        }
         writer.Write(version);
         writer.Write(count);
         Span<byte> id = stackalloc byte[255];
@@ -113,7 +117,7 @@ internal static class SaveFile
                 ReadVector(reader), ReadVector(reader), reader.ReadSByte());
             if (p.Scuff && version >= 3)
                 p = p with { Force = reader.ReadByte(), Slip = reader.ReadByte() };
-            if (!p.Valid) throw new InvalidDataException("Invalid footprint");
+            if (!p.Valid || (version < 4 && p.Tile >= Print.FirstImpact + Print.Layouts)) throw new InvalidDataException("Invalid footprint");
             if ((version == 1 && p.Pair) || (pairBody != null ? p.Tile != Print.Landing || name != pairBody : p.Tile == Print.Landing))
                 throw new InvalidDataException("Broken landing pair");
             pairBody = p.Tile == -Print.Landing ? name : null;

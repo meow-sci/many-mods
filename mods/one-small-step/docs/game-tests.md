@@ -31,6 +31,7 @@ harness/ksa-agent.cmd --mod one-small-step run save
 harness/ksa-agent.cmd --mod one-small-step run profile
 python -B mods/one-small-step/tests/game/crossings.py
 python -B mods/one-small-step/tests/game/soles.py
+python -B mods/one-small-step/tests/game/soles.py --impacts
 python -B mods/one-small-step/tests/game/zoom.py
 python -B mods/one-small-step/tests/game/capacity.py
 harness/ksa-agent.cmd --mod one-small-step stop
@@ -39,8 +40,9 @@ harness/ksa-agent.cmd --mod one-small-step stop
 - **Walk** checks both feet, idle counts, rendering and a 90% full-print setting. Inspect the trail at walking distance and a single print up close. The lit lip should break up along the perimeter and the inner shadow should follow the sun.
 - **Slow** walks out and back, stops, jumps and sprints. The test recorded 0.41 m/s on the outward walk and 3.25 m/s on the sprint. The count stayed constant while stopped and during the sampled airborne interval.
 - **Landing** jumps from rest on Luna immediately after clearing the per-kitten state. This checks the first airborne pose without a prior grounded sample. It checks zero prints through flight, two on touchdown, two after save/load and zero after shrinking to one slot. The slow scenario also checks that walking away never emits a second pair. Offline tests cover a tumble, bad alignment and unrelated flight.
-- **Tumble** drops the kitten inverted at low speed, back first, sliding and face first on Luna. Check the [impact captures](media/tumble.webp) for separate helmet, torso and limb hollows, a tapered scrape, and two paws beside the visor. Each first impact must create one mark and no landing pair. Check the slide promptly because the 8 m/s skid can launch the kitten again. The other drops include a longer recovery check. The scenario reloads the faceplant and verifies the tile and draw count. The host test also checks the saved mirror bit and wear.
+- **Tumble** drops the kitten inverted at low speed, back first, sliding and face first on Luna. Check the [impact captures](media/tumble.webp) for separate helmet, torso and limb hollows, a tapered scrape, and two paws beside the visor. Each first impact must create one mark and no landing pair. Check the slide promptly because the 8 m/s skid can launch the kitten again. The other drops include a longer recovery check. The camera selects the first retained impact even if a recovery step follows. The scenario reloads the faceplant and verifies the tile and draw count. The host test also checks the saved mirror bit and wear.
 - **Soles** arranges the [walking IDs on Luna](media/screen2.webp) in reading order. Compare the two rows with the [side-lit proof](media/soles.png). The [landing pair](media/landing.webp) uses a separate eleventh cell.
+- **Impact wear** uses `soles.py --impacts` to load [all 18 tiles](media/impact-wear.webp) in a version 4 test save. Each column shows the same layout and force with three different wear patterns. The host suite checks all 12 possible rolls per contact type, verifies that the masks differ and reloads their saved tiles and overlap wear.
 - **Zoom** compares the same line of full prints at 4, 9 and 16 m. Use `--before` for the reference build and reuse the same saved slot for the comparison. Look for a subtle increase in visibility without any dark perimeter.
 - **Save** keeps three prints, clears memory, reloads, shrinks to two and disables tracking at zero.
 - **Crossings** uses the real saved ground plane with synthetic rotations of 25° and 90°, plus stacks of three and six treads. Inspect `.harness/cross-*.png` for surviving older ribs outside the intersection and a readable newest tread inside it.
@@ -65,14 +67,14 @@ All measured CPU scopes reported 0 allocated bytes per frame. These numbers excl
 
 ## Save size
 
-Version 2 uses 14 bytes plus 50 bytes and the UTF-8 body ID per print before gzip. Version 3 adds two bytes per tumble and leaves the boot record size unchanged. The reproducible synthetic Luna walk in the console suite used 110,606 bytes for 2,048 records and compressed to 101,353 bytes. Other routes vary. The in-game counters at the same limit reported 279,296 bytes of managed array payload and 327,680 bytes of mapped instances for two frames, excluding array headers, textures and pipeline resources.
+Version 2 uses 14 bytes plus 50 bytes and the UTF-8 body ID per print before gzip. Versions 3 and 4 add two bytes per tumble and leave the boot record size unchanged. The reproducible synthetic Luna walk in the console suite used 110,606 bytes for 2,048 records and compressed to 101,353 bytes. Other routes vary. The in-game counters at the same limit reported 279,296 bytes of managed array payload and 327,680 bytes of mapped instances for two frames, excluding array headers, textures and pipeline resources.
 
 ## Harness commands
 
 Use `harness/ksa-agent.cmd --mod one-small-step call` followed by one of these commands.
 
-- `steps.state` reports counters, the last tumble texture ID and terrain-relative inward and lateral speeds in m/s, settings, locomotion, save status, faults and profiler windows.
+- `steps.state` reports counters, the last tumble texture ID and base layout and terrain-relative inward and lateral speeds in m/s, settings, locomotion, save status, faults and profiler windows.
 - `steps.eva` finds an EVA kitten or starts an EVA from the stock Rocket. Wait for the spawn before querying again.
 - `steps.settings` accepts session overrides for `retain`, `save`, `fullPercent`, `window` and `clear`.
 - `steps.testSpeed speed=0.45` temporarily changes the game's walking speed. Omit the argument to restore the original tuning.
-- `steps.inspect back=1 fov=7` points the free camera at the second newest print. Zero selects the newest. Use `steps.inspect landing=true fov=11` to centre the latest landing pair.
+- `steps.inspect back=1 fov=7` points the free camera at the second newest print. Zero selects the newest. Use `oldest=true` to frame the first retained mark. Add `through=9` to centre an overhead view between the selected mark and the tenth newest. Use `steps.inspect landing=true fov=11` to centre the latest landing pair.

@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- Added three wear patterns per impact layout, a comparison on Luna and version 4 save checks.
 - Added paired paw impressions for faceplants and separate helmet, torso and limb depressions for other falls.
 - Added tumble detection, direction and strength of disturbed soil, version 3 saves and the four lunar drop tests.
 - Documented the 8,196 per-save limit and full-capacity save and reload test.

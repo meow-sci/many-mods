@@ -3,9 +3,9 @@
 import { crc32, deflateSync } from 'node:zlib'
 import { writeFileSync } from 'node:fs'
 
-const w = 128, h = 192, width = 6*w, height = 3*h
+const w = 128, h = 192, width = 6*w, height = 5*h
 const atlas = Buffer.alloc(width*height*4), proof = Buffer.alloc(5*w*2*h*4)
-const scuffs=Buffer.alloc(3*w*2*h*4)
+const scuffs=Buffer.alloc(6*w*3*h*4)
 const clamp = x => Math.min(1, Math.max(0,x))
 const mix = (a,b,t) => a+(b-a)*t
 function smooth(x) { x=clamp(x); return x*x*(3-2*x) }
@@ -71,10 +71,42 @@ function contacts(k) {
   return shapes
 }
 
+// Each row corresponds to one impact layout. Two sets of local wear
+// patches complement the original lightly disturbed surface. Coordinates
+// are in atlas texels, including the vertical stretch of the visor cells.
+const wornAreas = [
+  [[[-20,-51,17,15],[12,6,13,18],[-10,55,12,13]], [[3,-36,16,13],[-31,-4,11,16],[21,44,11,14]]],
+  [[[21,-54,16,16],[-12,10,14,19],[-19,58,11,14]], [[-1,-38,16,15],[-31,-15,11,16],[10,49,12,14]]],
+  [[[-16,-18,16,26],[10,11,11,14],[37,20,9,13]], [[15,-30,15,23],[-4,0,13,17],[-38,26,9,13]]],
+  [[[13,-2,17,24],[-12,-29,13,17],[-39,9,10,12]], [[-19,1,16,22],[2,-17,12,19],[32,39,10,14]]],
+  [[[-32,-30,20,31],[8,15,18,28],[32,-29,12,18]], [[14,-46,24,25],[-19,21,16,29],[9,47,12,23]]],
+  [[[30,-4,20,36],[-8,-39,17,24],[-19,44,15,24]], [[-27,-26,19,37],[3,11,21,24],[23,-51,15,17]]]
+]
+function erode(z,mask,k,patches) {
+  let original=0, removed=0
+  for (let i=0;i<w*h;i++) {
+    if (!mask[i]) continue
+    const x=i%w-63.5, y=Math.floor(i/w)-95.5
+    let field=-1
+    for(const [cx,cy,rx,ry] of patches)
+      field=Math.max(field,1-Math.hypot((x-cx)/rx,(y-cy)/ry))
+    const breakup=.42*noise(x/6,y/7,k+90)+.21*noise(x/2,y/3,k+91)+.08*grain(i,k,92)
+    const wear=.79*smooth((field+breakup+.14)/.98)
+    original+=mask[i]
+    removed+=mask[i]*wear
+    z[i]*=1-wear
+    mask[i]*=1-wear
+  }
+  if (!(removed/original>.035 && removed/original<.28)) throw new Error('Check wear on tile '+(k+1)+' '+removed/original)
+  console.log('Impact', k+1, 'wear', (100*removed/original).toFixed(1)+'%')
+}
+
 // Walking IDs run left-to-right on the 5x2 proof. The atlas has a sixth
 // column, with a separate impact sole that walking can never select.
-for (let k=0;k<17;k++) {
-  const parts=k>=11 && k<15 ? contacts(k) : null
+const tiles=11+3*wornAreas.length
+for (let k=0;k<tiles;k++) {
+  const layout=k<11 ? k : 11+(k-11)%6
+  const parts=layout>=11 && layout<15 ? contacts(layout) : null
   const depth=[1,1.38,1.22,1.12,1.15,1.05,1.25,1.24,1.03,.78,1.95][k]
   const loss=[0,.045,.052,.25,.127,.135,.085,.082,1/3,0,0][k]
   // x, y and elliptical falloff of the worn patch in each mostly intact print.
@@ -91,7 +123,7 @@ for (let k=0;k<17;k++) {
       // forward end is at the top. Keep the side lighting in the game shader.
       const clumps=noise(x/9,y/11,k+72), scatter=.65*clod+.46*patch+.24*sand
       if (parts) {
-        const py=k>=13 ? y*2/3 : y
+        const py=layout>=13 ? y*2/3 : y
         let floor=0, lip=0, coverage=0
         for(const p of parts) {
           const dx=x-p.x, dy=py-p.y
@@ -160,6 +192,7 @@ for (let k=0;k<17;k++) {
     z[i]=pressure*depth*(bed+(k===10 ? 4.8 : 3.6)*gritPile+.2*sole*wear)
     mask[i]=pressure*clamp(sole+gritPile*1.65+rim*.25)*Math.min(1,.60+depth*.45)
   }
+  if (k>=17) erode(z,mask,k,wornAreas[layout-11][Math.floor((k-17)/6)])
   // Calibrate the missing fraction over the sole, including soft edges.
   if(loss) {
     const softness=spot ? 1.48 : .46
@@ -202,7 +235,7 @@ for (let k=0;k<17;k++) {
       const dest=(Math.floor(k/5)*h+Math.floor(i/w))*5*w+(k%5)*w+i%w
       proof.set([grey,grey,grey,255],dest*4)
     } else if(k>=11) {
-      const dest=(Math.floor((k-11)/3)*h+Math.floor(i/w))*3*w+((k-11)%3)*w+i%w
+      const dest=(Math.floor((k-11)/6)*h+Math.floor(i/w))*6*w+((k-11)%6)*w+i%w
       scuffs.set([grey,grey,grey,255],dest*4)
     }
   }
@@ -224,13 +257,13 @@ function save(name,rgba,width){
 }
 save('assets/Soles.png',atlas,width)
 save('docs/media/soles.png',proof,5*w)
-save('docs/media/scuffs.png',scuffs,3*w)
+save('docs/media/scuffs.png',scuffs,6*w)
 
 
 // Contact masks for CPU-side wear. One nibble per sample across the central tread.
 // Downsample so the ridges themselves don't punch holes in the worn area.
 let masks = []
-for(let tile=0;tile<17;tile++) {
+for(let tile=0;tile<tiles;tile++) {
   for(let y=0;y<12;y++){
     let row=0
     for(let x=0;x<8;x++){
