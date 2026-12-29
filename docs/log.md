@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-29
+
+* Added [RadialMenu](../shared/RadialMenu/README.md) to the [shared modules](shared-code.md).
+
 ## 2026-12-28
 
 * Added [Dance Party](../mods/dance-party/docs/index.md) and its [KSA touchpoints](upgrade-ksa/mods/dance-party.md). The Blender workflow now targets this standalone mod.

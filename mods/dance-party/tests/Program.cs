@@ -1,8 +1,8 @@
 using System.Numerics;
-using MeowSci.DanceParty;
 using MeowSci.DancePartyLib;
 using MeowSci.ModData;
-using static MeowSci.DanceParty.WheelLayout;
+using MeowSci.RadialMenu;
+using static MeowSci.RadialMenu.RadialLayout;
 
 static void Check(bool condition)
 {
@@ -29,7 +29,7 @@ var overshoot = new Playback(5, loop: false);
 overshoot.Advance(10.125f);
 Check(overshoot.Finished && overshoot.Phase == 5 && overshoot.Loops == 0);
 
-Check(Hit(0, 0, 6) == -1 && Hit(0, -120, 6) == 0 && Hit(0, -180, 6) == -1);
+Check(Hit(0, 0, 6) == Hub && Hit(0, 61, 6) == Outside && Hit(0, -120, 6) == 0 && Hit(0, -180, 6) == -1);
 for (int count = 1; count <= 12; count++)
 for (int i = 0; i < count; i++)
 {
@@ -39,6 +39,36 @@ for (int i = 0; i < count; i++)
     Check(Hit(120 * MathF.Cos(a), 120 * MathF.Sin(a), count) == -1);
 }
 Console.WriteLine("Passed loop, single play, wedge, gap and dead-zone checks.");
+
+// Exercise the standalone library with items unrelated to Dance Party or the game.
+var menu = new RadialMenu<string>("tools", new("Tools", ["Create", "Edit"]))
+{
+    Submenu = item => item switch
+    {
+        "Edit" => new("Edit", ["Shape"]),
+        "Shape" => new("Shape", ["Box", "Sphere"]),
+        _ => null
+    }
+};
+var other = new RadialMenu<int>("other", new("Other", [42]));
+var selected = new List<(int Slot, string Item)>();
+RadialResult Activate(int slot, string item)
+{
+    selected.Add((slot, item));
+    return item == "Box" ? RadialResult.KeepOpen : RadialResult.Close;
+}
+Check(menu.Select(1, Activate) == RadialResult.KeepOpen && menu.Title == "Edit" && menu.Count == 1);
+Check(menu.Select(0, Activate) == RadialResult.KeepOpen && menu.Depth == 2 && selected.Count == 0);
+Check(menu.Path.SequenceEqual(["Edit", "Shape"]) && other.Depth == 0 && other.Title == "Other");
+Check(menu.Select(0, Activate) == RadialResult.KeepOpen && selected.Single() == (0, "Box"));
+menu.Message = "Try again";
+Check(menu.Select(Hub, Activate) == RadialResult.KeepOpen && menu.Message == null && menu.Depth == 1);
+Check(menu.Select(0, Activate, rightClick: true) == RadialResult.KeepOpen && menu.Depth == 0);
+Check(menu.Select(Hub, Activate) == RadialResult.RootHub && menu.Title == "Tools");
+Check(menu.Select(Outside, Activate) == RadialResult.Close);
+Check(menu.Select(1, Activate, rightClick: true) == RadialResult.Close && selected.Count == 1);
+Check(menu.Select(0, Activate) == RadialResult.Close && selected.Last() == (0, "Create"));
+Console.WriteLine("Passed generic menu navigation, selection, close and independent instance checks.");
 
 var settings = new PartySettings();
 Check(settings.Root.Buttons[0].WheelLabel(settings) == ("Windmill", "Floss"));

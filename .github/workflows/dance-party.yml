@@ -12,6 +12,7 @@ on:
       - 'shared/ConsoleUi/**'
       - 'shared/MediaLibrary/**'
       - 'shared/ModData/**'
+      - 'shared/RadialMenu/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

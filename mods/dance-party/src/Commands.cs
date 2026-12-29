@@ -2,6 +2,7 @@ using System.Text.Json;
 using Brutal.GlfwApi;
 using KSA;
 using MeowSci.DancePartyLib;
+using MeowSci.RadialMenu;
 using RenderCore.Input;
 
 namespace MeowSci.DanceParty;
@@ -12,12 +13,13 @@ internal static class Commands
     internal static string State(string parameters)
     {
         var active = Mod.Active;
+        var wheel = Mod.OpenWheel?.Menu;
         var levels = Mod.Party.Track?.Levels();
         var kitten = Program.ControlledVehicle as KittenEva;
         return JsonSerializer.Serialize(new
         {
-            kitten = kitten?.Id, mode = kitten?.LocomotionState.Mode.ToString(), hud = Program.DrawUI, menu = Mod.Menu != null, frames = Mod.Menu?.Frames,
-            count = Mod.Menu?.Count, depth = Mod.Menu?.Depth, message = Mod.Menu?.Message,
+            kitten = kitten?.Id, mode = kitten?.LocomotionState.Mode.ToString(), hud = Program.DrawUI, menu = wheel != null, frames = wheel?.Frames,
+            count = wheel?.Count, depth = wheel?.Depth, message = wheel?.Message,
             volume = levels?.Volume, speed = levels?.Speed, distance = Mod.Party.Track?.SourceDistance(),
             dancers = Mod.DanceCount, tracks = Mod.Party.TrackCount, fading = Mod.Party.FadeCount,
             audio = Mod.Party.Track?.Status, plays = Mod.Party.Track?.Plays, error = Mod.Party.Error,
@@ -50,12 +52,12 @@ internal static class Commands
                 Program.Instance.OnKey(Program.GetWindow(), key, 0, GlfwKeyAction.Press, mods);
                 Program.Instance.OnKey(Program.GetWindow(), key, 0, GlfwKeyAction.Release, mods);
                 break;
-            case "back": Mod.Choose(Wheel.Hub); break;
+            case "back": Mod.Choose(RadialLayout.Hub); break;
             case "select":
                 int slot = args.RootElement.TryGetProperty("slot", out var field) ? field.GetInt32() : 0;
-                int count = Mod.Menu?.Count ?? 6;
-                float a = WheelLayout.Angle(slot, count);
-                Mod.Choose(WheelLayout.Hit(120 * MathF.Cos(a), 120 * MathF.Sin(a), count));
+                int count = Mod.OpenWheel?.Menu.Count ?? 6;
+                float a = RadialLayout.Angle(slot, count);
+                Mod.Choose(RadialLayout.Hit(120 * MathF.Cos(a), 120 * MathF.Sin(a), count));
                 break;
             case "walk": kitten?.ProcessInput(InputAction.TranslateForward, GlfwKeyAction.Press, default); break;
             case "up": kitten?.ProcessInput(InputAction.TranslateUp, GlfwKeyAction.Press, default); break;

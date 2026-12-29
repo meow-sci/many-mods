@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2026-12-29
 
+Recorded the shared radial menu and in-game pointer navigation checks.
+
 Documented per-button captions and two-line alignment checks.
 
 Added visual checks for the grayscale wheel, hover states and audio hint.

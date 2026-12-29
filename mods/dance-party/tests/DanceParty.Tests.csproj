@@ -9,6 +9,6 @@
     <Compile Include="../lib/Routine.cs" />
     <EmbeddedResource Include="../lib/*.eva;../lib/*.prop" LogicalName="%(Filename)%(Extension)" />
     <ProjectReference Include="$(RepoRoot)shared/ModData/ModData.csproj" />
-    <Compile Include="../src/WheelLayout.cs" />
+    <ProjectReference Include="$(RepoRoot)shared/RadialMenu/RadialMenu.csproj" />
   </ItemGroup>
 </Project>

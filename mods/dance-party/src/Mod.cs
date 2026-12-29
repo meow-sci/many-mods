@@ -5,6 +5,7 @@ using KSA;
 using KSA.Kfs;
 using MeowSci.DancePartyLib;
 using MeowSci.ModData;
+using MeowSci.RadialMenu;
 using RenderCore.Input;
 using RenderCore.Systems;
 using StarMap.API;
@@ -16,7 +17,7 @@ namespace MeowSci.DanceParty;
 public sealed class Mod(IModMenuService mods)
 {
     private static readonly Harmony Hooks = new("meow-sci.dance-party");
-    internal static Wheel? Menu { get; private set; }
+    internal static Wheel? OpenWheel { get; private set; }
     private static readonly Dictionary<KittenEva, Dance> Dances = new(ReferenceEqualityComparer.Instance);
     private static readonly Dictionary<KittenEva, PackMotion> Packs = new(ReferenceEqualityComparer.Instance);
     internal static string PackStage => Controlled is { } owner && Packs.TryGetValue(owner, out var pack)
@@ -80,8 +81,8 @@ public sealed class Mod(IModMenuService mods)
             Program.IsModalOpen()) return;
         if (escape)
         {
-            if (Menu == null && Active == null && Party.Track == null) return;
-            Menu = null;
+            if (OpenWheel == null && Active == null && Party.Track == null) return;
+            OpenWheel = null;
             if (Controlled is { } owner) EndDance(owner);
             Party.StopAudio();
         }
@@ -90,16 +91,16 @@ public sealed class Mod(IModMenuService mods)
             const GlfwModifier mask = GlfwModifier.Shift | GlfwModifier.Control | GlfwModifier.Alt | GlfwModifier.Super;
             if ((keyEvent.Mods & mask) != GlfwModifier.Shift ||
                 Program.MainViewport.Mode == CameraMode.Map || Controlled is not { } kitten ||
-                (Menu == null && ImGui.GetIO().WantCaptureKeyboard)) return;
+                (OpenWheel == null && ImGui.GetIO().WantCaptureKeyboard)) return;
             if (Settings.Browsing) return;
             Settings.Close();
-            Menu = Menu == null ? new Wheel(kitten, Party) : null;
+            OpenWheel = OpenWheel == null ? new Wheel(kitten, Party) : null;
         }
         captured = __result = true;
     }
 
     private static bool BeforeButton(GlfwMouseButton button, GlfwButtonAction action) =>
-        Menu == null || action != GlfwButtonAction.Press || button is not (GlfwMouseButton.Left or GlfwMouseButton.Right);
+        OpenWheel == null || action != GlfwButtonAction.Press || button is not (GlfwMouseButton.Left or GlfwMouseButton.Right);
 
     // Program.PrepareFrame has applied the vehicle and cloth jobs. Vehicle
     // enumeration and the next physics dispatch have not started yet.
@@ -136,8 +137,8 @@ public sealed class Mod(IModMenuService mods)
         foreach (var (owner, dance) in Dances)
             if (!dance.CanContinue()) EndDance(owner);
         Party.Update();
-        if (Menu != null && (Menu.Owner != kitten || Program.ConsoleWindow.IsOpen ||
-            Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen())) Menu = null;
+        if (OpenWheel != null && (OpenWheel.Owner != kitten || Program.ConsoleWindow.IsOpen ||
+            Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen())) OpenWheel = null;
 
         // F2 skips StarMapAfterGui, but ImGui already has an active frame here.
         if (!Program.DrawUI) DrawOverlay();
@@ -145,14 +146,14 @@ public sealed class Mod(IModMenuService mods)
 
     internal static void ToggleSettings()
     {
-        Menu = null;
+        OpenWheel = null;
         if (Settings.Visible) Settings.Close();
         else Settings.Open();
     }
 
     private static void Shutdown()
     {
-        Menu = null;
+        OpenWheel = null;
         foreach (var dance in Dances.Values) dance.Dispose();
         Dances.Clear();
         Packs.Clear();
@@ -172,59 +173,59 @@ public sealed class Mod(IModMenuService mods)
 
     internal static void Choose(int slot)
     {
-        var menu = Menu;
-        if (menu == null || menu.Owner != Controlled) return;
-        if (slot == Wheel.Hub)
-        {
-            if (!menu.Back()) ToggleSettings();
-            return;
-        }
-        if (menu.At(slot) is not { } button) return;
-        menu.Message = null;
+        if (OpenWheel is { } wheel && wheel.Owner == Controlled)
+            HandleMenuResult(wheel.Menu.Select(slot, Activate));
+    }
+
+    private static void HandleMenuResult(RadialResult result)
+    {
+        if (result == RadialResult.RootHub) ToggleSettings();
+        else if (result == RadialResult.Close) OpenWheel = null;
+    }
+
+    private static RadialResult Activate(int slot, Assignment button)
+    {
+        if (OpenWheel is not { } wheel || wheel.Owner != Controlled) return RadialResult.Close;
+        var menu = wheel.Menu;
         try
         {
-            switch (button.Kind)
+            if (button.Kind == ActionKind.Audio)
             {
-                case ActionKind.Folder:
-                    menu.Enter(button);
-                    return;
-                case ActionKind.Audio:
-                    Party.Play(button.File, button.Audio, menu.Owner);
-                    Menu = null;
-                    return;
-                case ActionKind.Dance:
-                    break;
-                default:
-                    Settings.Edit(menu.Folders, slot);
-                    Menu = null;
-                    return;
+                Party.Play(button.File, button.Audio, wheel.Owner);
+                return RadialResult.Close;
             }
-            if (Dance.Moving(menu.Owner)) { menu.Message = "Stand still"; return; }
+            if (button.Kind == ActionKind.Empty)
+            {
+                Settings.Edit(menu.Path, slot);
+                return RadialResult.Close;
+            }
+            if (Dance.Moving(wheel.Owner)) { menu.Message = "Stand still"; return RadialResult.KeepOpen; }
             var routine = Routine.BuiltIns.First(r => r.Name == button.Dance);
-            var next = new Dance(menu.Owner, routine, button.Loop);
-            EndDance(menu.Owner, keepPackDown: next.Pack != null);
+            var next = new Dance(wheel.Owner, routine, button.Loop);
+            EndDance(wheel.Owner, keepPackDown: next.Pack != null);
             if (next.Pack != null)
             {
-                if (Packs.TryGetValue(menu.Owner, out var pack) && pack.Mesh == next.Pack) pack.Drop();
-                else Packs[menu.Owner] = next.StartPack();
+                if (Packs.TryGetValue(wheel.Owner, out var pack) && pack.Mesh == next.Pack) pack.Drop();
+                else Packs[wheel.Owner] = next.StartPack();
             }
-            Dances.Add(menu.Owner, next);
-            Menu = null;
+            Dances.Add(wheel.Owner, next);
             if (button.WithAudio)
             {
                 // The dance still runs if its optional soundtrack has been moved or removed.
-                try { Party.Play(button.File, button.Audio, menu.Owner, paired: true); }
+                try { Party.Play(button.File, button.Audio, wheel.Owner, paired: true); }
                 catch (Exception e)
                 {
                     Party.Error = e.Message;
                     Console.WriteLine($"dance-party: {e.Message}");
                 }
             }
+            return RadialResult.Close;
         }
         catch (Exception e)
         {
             Console.WriteLine($"dance-party: {e.Message}");
             menu.Message = button.Kind == ActionKind.Audio ? "Check file" : "Invalid clip";
+            return RadialResult.KeepOpen;
         }
     }
 
@@ -234,20 +235,7 @@ public sealed class Mod(IModMenuService mods)
     private static void DrawOverlay()
     {
         Settings.Render();
-        if (Menu is not { } menu) return;
-        var (center, scale, slot) = menu.UpdatePointer();
-        if (scale <= 0) return;
-        if (ImGui.IsMouseClicked(ImGuiMouseButton.Right))
-        {
-            if (!menu.Back()) Menu = null;
-        }
-        else if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
-        {
-            if (slot == -1) Menu = null;
-            else Choose(slot);
-        }
-        // Resolve the click before submitting the overlay for this frame.
-        Menu?.Render(center, scale, slot);
+        if (OpenWheel is { } wheel) HandleMenuResult(wheel.Menu.Draw(wheel.Describe, Activate));
     }
 
     [StarMapUnload]
