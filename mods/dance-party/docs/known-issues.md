@@ -5,4 +5,4 @@ description: Physical limits of the EVA rig and equipment.
 
 # Equipment clearance
 
-Windmill Floss uses the space behind the waist. In You can't C me the forearm and glove cross the pack handles, and the upper arm reaches the pack during the open-hand hold. Dab clips the handles during its wind-up and Griddy swings both gloves through the pack on the backswing. These four routines and Neat skip drawing the pack while leaving its attachment and flight controls active. A custom export of the same pose will intersect the visible pack. Check custom Actions with MMU geometry enabled and adjust the rear sweep before export.
+The stock pack handles obstruct the rear arm sweeps. Dance Party moves the equipped pack behind the kitten for all six routines. The landing assumes a level surface at boot height, even in free flight. On sloping or uneven terrain the pack can float or intersect the ground. This is a fixed visual animation. Preview Blender clips with MMU geometry disabled for the settled portion. Check the transition with the in-game pack scenario.

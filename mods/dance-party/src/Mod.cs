@@ -18,6 +18,9 @@ public sealed class Mod(IModMenuService mods)
     private static readonly Harmony Hooks = new("meow-sci.dance-party");
     internal static Wheel? Menu { get; private set; }
     private static readonly Dictionary<KittenEva, Dance> Dances = new(ReferenceEqualityComparer.Instance);
+    private static readonly Dictionary<KittenEva, PackMotion> Packs = new(ReferenceEqualityComparer.Instance);
+    internal static string PackStage => Controlled is { } owner && Packs.TryGetValue(owner, out var pack)
+        ? pack.Stage : "Attached";
     internal static int DanceCount => Dances.Count;
     internal static Dance? Active => Controlled is { } owner ? Dances.GetValueOrDefault(owner) : null;
     internal static Party Party { get; private set; } = null!;
@@ -112,19 +115,18 @@ public sealed class Mod(IModMenuService mods)
 
     private static void AdvanceDances()
     {
-        if (Dances.Count == 0) return;
+        if (Dances.Count == 0 && Packs.Count == 0) return;
         var delta = (float)(Program.GetPlayerDeltaTime() * Universe.GetSimulationSpeed() * Universe.GetAchivedSpeedFraction());
         foreach (var dance in Dances.Values) dance.Advance(delta);
+        foreach (var (owner, pack) in Packs)
+            if (owner.IsDisposed || !pack.Advance(delta)) Packs.Remove(owner);
     }
 
-    private static bool Draw(AnimatedRenderable __instance, ViewHandle view)
+    private static void Draw(AnimatedRenderable __instance, ViewHandle view)
     {
-        foreach (var dance in Dances.Values)
-        {
-            if (__instance == dance.HiddenPack) return false;
-            dance.DrawProp(__instance, view);
-        }
-        return true;
+        foreach (var pack in Packs.Values)
+            if (__instance == pack.Mesh) pack.Draw();
+        foreach (var dance in Dances.Values) dance.DrawProp(__instance, view);
     }
 
     // Runs even with the HUD hidden. Check player input, never inertial velocity or SAS.
@@ -150,14 +152,17 @@ public sealed class Mod(IModMenuService mods)
         Menu = null;
         foreach (var dance in Dances.Values) dance.Dispose();
         Dances.Clear();
+        Packs.Clear();
         GolfBalls.Forget();
         Party?.StopAllAudio();
         Party?.Flush();
     }
 
-    private static void EndDance(KittenEva owner)
+    private static void EndDance(KittenEva owner, bool keepPackDown = false)
     {
         if (!Dances.Remove(owner, out var dance)) return;
+        if (owner.IsDisposed) Packs.Remove(owner);
+        else if (!keepPackDown && Packs.TryGetValue(owner, out var pack)) pack.Return();
         dance.Dispose();
         Party.EndDance(owner);
     }
@@ -194,7 +199,12 @@ public sealed class Mod(IModMenuService mods)
             if (Dance.Moving(menu.Owner)) { menu.Message = "Stand still"; return; }
             var routine = Routine.BuiltIns.First(r => r.Name == button.Dance);
             var next = new Dance(menu.Owner, routine, button.Loop);
-            EndDance(menu.Owner);
+            EndDance(menu.Owner, keepPackDown: next.Pack != null);
+            if (next.Pack != null)
+            {
+                if (Packs.TryGetValue(menu.Owner, out var pack) && pack.Mesh == next.Pack) pack.Drop();
+                else Packs[menu.Owner] = next.StartPack();
+            }
             Dances.Add(menu.Owner, next);
             Menu = null;
             if (button.WithAudio)

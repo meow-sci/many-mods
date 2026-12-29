@@ -177,7 +177,7 @@
     },
     {
       "expect": {
-        "path": "playing.hidden",
+        "path": "playing.detached",
         "equals": true
       }
     },
@@ -263,7 +263,7 @@
     },
     {
       "expect": {
-        "path": "stopped.hidden",
+        "path": "stopped.detached",
         "equals": false
       }
     },
@@ -313,7 +313,7 @@
     },
     {
       "expect": {
-        "path": "dab.hidden",
+        "path": "dab.detached",
         "equals": true
       }
     },
@@ -357,7 +357,7 @@
     },
     {
       "expect": {
-        "path": "dabStop.hidden",
+        "path": "dabStop.detached",
         "equals": false
       }
     },
@@ -402,7 +402,7 @@
     },
     {
       "expect": {
-        "path": "griddy.hidden",
+        "path": "griddy.detached",
         "equals": true
       }
     },
@@ -458,7 +458,7 @@
     },
     {
       "expect": {
-        "path": "griddyStop.hidden",
+        "path": "griddyStop.detached",
         "equals": false
       }
     },
@@ -509,7 +509,7 @@
     },
     {
       "expect": {
-        "path": "neat.hidden",
+        "path": "neat.detached",
         "equals": true
       }
     },
@@ -599,7 +599,7 @@
     },
     {
       "expect": {
-        "path": "neatStopped.hidden",
+        "path": "neatStopped.detached",
         "equals": false
       }
     },
@@ -647,7 +647,7 @@
     },
     {
       "expect": {
-        "path": "wave.hidden",
+        "path": "wave.detached",
         "equals": true
       }
     },
@@ -703,7 +703,7 @@
     },
     {
       "expect": {
-        "path": "waveStop.hidden",
+        "path": "waveStop.detached",
         "equals": false
       }
     },
@@ -766,7 +766,7 @@
     },
     {
       "expect": {
-        "path": "walk.hidden",
+        "path": "walk.detached",
         "equals": false
       }
     },
@@ -883,7 +883,7 @@
     },
     {
       "expect": {
-        "path": "up.hidden",
+        "path": "up.detached",
         "equals": false
       }
     },

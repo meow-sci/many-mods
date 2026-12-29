@@ -55,14 +55,14 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
     int tracks = reader.ReadInt32(), frames = reader.ReadInt32();
     float duration = reader.ReadSingle();
     if (routine.Name == Routine.YouCantCMe)
-        Check(routine.HidePack && frames == 434 && Math.Abs(duration - 7.224f) < .00001f);
+        Check(routine.DropPack && frames == 434 && Math.Abs(duration - 7.224f) < .00001f);
     if (routine.Name == Routine.Dab)
-        Check(routine.HidePack && frames == 61 && duration == 2);
+        Check(routine.DropPack && frames == 61 && duration == 2);
     if (routine.Name == Routine.Griddy)
-        Check(routine.HidePack && frames == 229 && duration == 3.8f);
+        Check(routine.DropPack && frames == 229 && duration == 3.8f);
     if (routine.Name == Routine.MoonShot)
     {
-        Check(routine.HidePack && frames == 337 && duration == 5.6f);
+        Check(routine.DropPack && frames == 337 && duration == 5.6f);
         using var prop = typeof(Routine).Assembly.GetManifestResourceStream("Moon Shot.prop")!;
         using var golf = new BinaryReader(prop);
         Check(golf.ReadBytes(4).AsSpan().SequenceEqual("GLF1"u8));
@@ -85,7 +85,7 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
     }
     if (routine.Name == Routine.Neat)
     {
-        Check(routine.HidePack && frames == 125 && duration == 124 / 60f);
+        Check(routine.DropPack && frames == 125 && duration == 124 / 60f);
         using var prop = typeof(Routine).Assembly.GetManifestResourceStream("Neat.prop")!;
         using var camera = new BinaryReader(prop);
         Check(camera.ReadBytes(4).AsSpan().SequenceEqual("CAM1"u8));

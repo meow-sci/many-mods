@@ -28,7 +28,7 @@ internal static class Commands
             separation = GolfBalls.Latest is { IsDisposed: false } shot && kitten != null
                 ? (shot.GetPositionEcl() - kitten.GetPositionEcl()).Length() : 0,
             camera = active?.CameraVisible == true, flashes = active?.Flashes ?? 0,
-            hidden = active?.HiddenPack != null, rcs = kitten?.FlightComputer.RCSMode.ToString(),
+            detached = active?.Pack != null, pack = Mod.PackStage, rcs = kitten?.FlightComputer.RCSMode.ToString(),
             flags = kitten?.GetThrusterFlags().ToString()
         });
     }

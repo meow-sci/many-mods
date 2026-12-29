@@ -55,7 +55,8 @@ public sealed class Dance : IAnimProcessor, IDisposable
     public float Duration => _clip.AnimLength;
     public float Phase => _clock.Phase;
     public int Loops => _clock.Loops;
-    public AnimatedRenderable? HiddenPack { get; }
+    public AnimatedRenderable? Pack { get; }
+    public PackMotion StartPack() => new(_avatar, Pack!);
 
     public static bool Moving(KittenEva kitten) => kitten.GetTranslateInput() ||
         (kitten.FlightComputer.RCSMode == FlightComputerRCSMode.Enabled &&
@@ -77,7 +78,8 @@ public sealed class Dance : IAnimProcessor, IDisposable
         Name = routine.Name;
         if (Name == Routine.MoonShot) _golf = new MoonShot(Duration);
         if (Name == Routine.Neat) _camera = new NeatCamera(Duration);
-        if (routine.HidePack) HiddenPack = _avatar.Attachments.Mmu.MmuMesh;
+        if (routine.DropPack && _avatar.Attachments.Mmu.HasAttachment)
+            Pack = _avatar.Attachments.Mmu.MmuMesh;
         // CatExpressionAnim writes the entire Head_M subtree. Put the authored
         // head rotation back after that pass without touching unkeyed facial bones.
         _restPose = new RestPose(_clip);

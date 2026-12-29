@@ -4,7 +4,7 @@ Install the `dance-party` folder from the ZIP in your StarMap mods directory. Da
 
 ## Play
 
-Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Dances loop by default and hide the equipped pack so it clears the kitten's arms.
+Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Dances loop by default. The backpack slips off behind the kitten as the emote begins, settles with a little wobble, then slips back onto the shoulders in 200 ms when you stop. It stays down across loops and direct dance changes.
 
 | Button on a fresh wheel | Action | Duration |
 |---|---|---|
@@ -16,7 +16,7 @@ Take control of an EVA kitten and press **Shift+E**. Selecting a dance closes th
 | 6 | Neat | 2.067 seconds |
 | 7 | Moon Shot | 5.6 seconds |
 
-**Moon Shot** drops a striped ball and chips it with a short wedge. Impact is at 3.667 seconds. After 0.1 seconds of animated flight it becomes physical debris and keeps travelling if you stop. Turn off **Loop** for a single shot. On an existing wheel assign Moon Shot in settings. Local physics is required for a live ball. Up to 16 shots can be active at once. Normal debris cleanup applies and the mod retires unpiloted balls after 60 simulation seconds during the session. A save taken during flight can contain debris.
+**Moon Shot** drops a striped ball and chips it with a short wedge. For a matching 5.600 s sound, place the strike at 3⅔ s from the start (zero-based sample 176,000 of 268,800 at 48 kHz). Use 100% speed and zero start and repeat delays. After 0.1 seconds of animated flight it becomes physical debris and keeps travelling if you stop. Turn off **Loop** for a single shot. On an existing wheel assign Moon Shot in settings. Local physics is required for a live ball. Up to 16 shots can be active at once. Normal debris cleanup applies and the mod retires unpiloted balls after 60 simulation seconds during the session. A save taken during flight can contain debris.
 
 **Neat** brings a camera up to the visor and snaps a photo with a brief flash. To pair your own shutter sound, put the click at 1.1167 seconds (sample 53,600 at 48 kHz). Use 100% speed and zero initial delay. For repeats at normal simulation speed, use a 2.0667-second file (99,200 samples at 48 kHz), Loop audio and zero repeat delay. Audio follows real time, so pauses and changes in simulation speed can shift the timing.
 
