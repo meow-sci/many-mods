@@ -44,6 +44,7 @@ Check(settings.Root.Buttons[2] is { Kind: ActionKind.Dance, Dance: "You can't C 
 Check(settings.Root.Buttons[3] is { Kind: ActionKind.Dance, Dance: "Dab", WithAudio: false });
 Check(settings.Root.Buttons[4] is { Kind: ActionKind.Dance, Dance: "Griddy", WithAudio: false });
 Check(settings.Root.Buttons[5] is { Kind: ActionKind.Dance, Dance: "Neat", WithAudio: false });
+Check(settings.Root.Buttons[6] is { Kind: ActionKind.Dance, Dance: "Moon Shot", WithAudio: false });
 foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance))
 {
     Check(button.Loop);
@@ -59,6 +60,29 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
         Check(routine.HidePack && frames == 61 && duration == 2);
     if (routine.Name == Routine.Griddy)
         Check(routine.HidePack && frames == 229 && duration == 3.8f);
+    if (routine.Name == Routine.MoonShot)
+    {
+        Check(routine.HidePack && frames == 337 && duration == 5.6f);
+        using var prop = typeof(Routine).Assembly.GetManifestResourceStream("Moon Shot.prop")!;
+        using var golf = new BinaryReader(prop);
+        Check(golf.ReadBytes(4).AsSpan().SequenceEqual("GLF1"u8));
+        Check(golf.ReadInt32() == frames && golf.ReadSingle() == duration);
+        int hit = golf.ReadInt32(), release = golf.ReadInt32();
+        Check(hit == 220 && release == hit + 6);
+        Check(Math.Abs(golf.ReadSingle() - 580) < .1 && Math.Abs(golf.ReadSingle() - 440) < .1 &&
+              Math.Abs(golf.ReadSingle()) < .1);
+        var keys = new List<float[]>();
+        for (int frame = 1; frame <= frames; frame++)
+        {
+            var key = Enumerable.Range(0, 12).Select(_ => golf.ReadSingle()).ToArray();
+            Check(key.All(float.IsFinite) && key[7] >= 0 && key[11] >= 0);
+            keys.Add(key);
+        }
+        Check(prop.Position == prop.Length && keys[0].SequenceEqual(keys[^1]));
+        Check(keys[22][7] > 0 && keys[22][11] == 0 && keys[69][9] > 65);
+        Check(keys[123][9] < keys[134][9] && keys[134][9] < 6 && keys[123][9] == keys[145][9]);
+        Check(keys[145][9] == keys[hit][9] && keys[release][8] - keys[hit][8] > 57);
+    }
     if (routine.Name == Routine.Neat)
     {
         Check(routine.HidePack && frames == 125 && duration == 124 / 60f);

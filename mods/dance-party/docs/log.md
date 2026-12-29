@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2026-12-29
 
+Added the Moon Shot prop workflow, debris transfer and low-gravity checks.
+
 Documented the 150 ms cancellation fade and mixer cleanup checks.
 
 Documented simultaneous dancers and positional wheel audio.

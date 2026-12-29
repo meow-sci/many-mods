@@ -22,12 +22,18 @@ public sealed class Dance : IAnimProcessor, IDisposable
     private readonly RestPose _restPose;
     private readonly NeatCamera? _camera;
 
+    private readonly MoonShot? _golf;
+    public bool BallVisible => _golf?.BallVisible == true;
+    public void ReleaseBall() => _golf?.Release(_owner, _clock, _avatar.Core.Scale);
+
     public bool CameraVisible => _camera?.Visible == true;
     public int Flashes => _camera?.Flashes ?? 0;
 
     public void DrawProp(AnimatedRenderable model, ViewHandle view)
     {
-        if (model == _model) _camera?.Draw(model.Transform, view);
+        if (model != _model) return;
+        _camera?.Draw(model.Transform, view);
+        _golf?.Draw(model.Transform, view);
     }
 
     private sealed class RestPose(BlenderClip clip) : IAnimProcessor
@@ -69,6 +75,7 @@ public sealed class Dance : IAnimProcessor, IDisposable
         _clip = new BlenderClip(stream, _model.Skeleton);
         _clock = new Playback(Duration, loop);
         Name = routine.Name;
+        if (Name == Routine.MoonShot) _golf = new MoonShot(Duration);
         if (Name == Routine.Neat) _camera = new NeatCamera(Duration);
         if (routine.HidePack) HiddenPack = _avatar.Attachments.Mmu.MmuMesh;
         // CatExpressionAnim writes the entire Head_M subtree. Put the authored
@@ -83,6 +90,7 @@ public sealed class Dance : IAnimProcessor, IDisposable
     public void Advance(float simulationDelta)
     {
         _clock.Advance(simulationDelta);
+        _golf?.Sample(_owner, _clock, _avatar.Core.Scale);
         _camera?.Sample(Phase);
         _camera?.SubmitFlash(_owner, _avatar.Core.Scale);
     }
@@ -96,6 +104,7 @@ public sealed class Dance : IAnimProcessor, IDisposable
     {
         _model.AnimProcessors.Remove(this);
         _model.AnimProcessors.Remove(_restPose);
+        _golf?.Dispose();
         _camera?.Dispose();
     }
 }

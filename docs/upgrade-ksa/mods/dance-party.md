@@ -21,6 +21,9 @@ Build DanceParty.slnx and run [dance](../../../mods/dance-party/docs/game-tests.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
+| src/Mod.cs | Universe.ApplyClothSolvers after vehicle jobs and before enumeration and dispatch | harmony-postfix | KSA/Program.PrepareFrame, Universe.cs | crash | high |
+| lib/GolfBalls.cs | PartTemplate, Part, Vehicle.SpawnSubPartDebris, GetPhysicsStatesMutable, SetFlightPlan, UpdatePerFrameData, Universe.DestroyVehicle, GetElapsedTime | typed-call | KSA/Vehicle.cs, PhysicsStates.cs, Part.cs, Universe.cs | crash | high |
+| lib/MoonShot.cs, Assets/Moon.xml | StaticMeshRenderable, LocomotionState.GravityMagnitude, DanceParty_Wedge and DanceParty_GolfBall GLB, MeshAtlas and DanceParty_Ball sphere | content-id | KSA/KittenRenderable.cs, MeshAtlasFileReference.cs, PartTemplate.cs | silent-inert | high |
 | src/Mod.cs | Constants.DocumentsFolderPath for `.mods/dance-party/` | typed-call | KSA/Constants.cs | silent-inert | medium |
 | src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, DrawUI, MainViewport.Mode, IsModalOpen, ConsoleWindow, KfsTextBoxWidget.IsTyping | lifecycle | StarMap.API, KSA/Program.cs, KSA.Kfs | silent-inert | medium |
 | src/Mod.cs | GameSettings.OnKeyAll(GlfwKeyEvent) consumes Shift+E, Escape and matching releases before Program.DispatchKeyEvent | harmony-postfix | KSA/GameSettings.cs, Program.cs, RenderCore.Input | silent-inert | high |

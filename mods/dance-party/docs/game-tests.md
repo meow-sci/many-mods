@@ -10,6 +10,7 @@ Use a fresh instance at 1× with the standard Rocket available. The scenario spa
 ```sh
 harness/ksa-agent --mod dance-party launch --build --profile low
 harness/ksa-agent --mod dance-party run dance
+harness/ksa-agent --mod dance-party run moon
 harness/ksa-agent --mod dance-party run group
 harness/ksa-agent --mod dance-party run audio
 harness/ksa-agent --mod dance-party stop
@@ -31,6 +32,10 @@ On this build, setting an orbit can leave the locomotion mode at Grounded until 
 All 131 steps passed on KSA 2026.12.16.6121. Run the group scenario after dance and before audio. It assigns tracks to buttons 4 and 6. Two crew members leave the same capsule. The test holds the kittens about 1.2 metres apart above the launch site. Inspect the pair screenshot for Neat and Dab running together. Switching to the capsule while the first kitten dances keeps both its animation clock and its repeating stream running. Editing its volume from 70% to 25% affects the next start only.
 
 The test reads the actual FMOD channel mode and 3D attributes. Moving the camera from 3 to 15 metres away should change the reported source distance. Escape schedules a 150 ms channel fade. The test checks that the fading channel is released while the second kitten keeps dancing at 125% volume. Walking stops the second one. The scenario also checks a delayed track paired with a single play while controlling Rocket, then removes a dancing kitten and checks that no dance or stream remains. The silent WAV tests positioning and channel lifetime. For a listening check, assign two distinct sounds and move the camera past both kittens.
+
+# Moon Shot scenario
+
+Run `moon` once in a fresh game process with the default seven wedges. The test places a grounded kitten on Luna and Mars in turn. Inspect the ball drop, resting pose and swing. The test checks the shot count before and after contact, local release speed and debris separation after Escape. The release counter is cumulative for the game process. Debris can remain in this disposable save.
 
 # Audio scenario
 

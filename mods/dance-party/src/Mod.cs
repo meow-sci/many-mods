@@ -40,6 +40,8 @@ public sealed class Mod(IModMenuService mods)
                 postfix: new HarmonyMethod(typeof(Mod), nameof(OnKey)));
             Hooks.Patch(AccessTools.Method(typeof(Program), nameof(Program.OnMouseButton)),
                 prefix: new HarmonyMethod(typeof(Mod), nameof(BeforeButton)));
+            Hooks.Patch(AccessTools.Method(typeof(Universe), nameof(Universe.ApplyClothSolvers)),
+                postfix: new HarmonyMethod(typeof(Mod), nameof(ReleaseShots)));
             Hooks.Patch(AccessTools.Method(typeof(Program), "OnFrameViewports"),
                 prefix: new HarmonyMethod(typeof(Mod), nameof(Frame)));
             Hooks.Patch(AccessTools.Method(typeof(Program), nameof(Program.UpdateRenderingResources)),
@@ -96,6 +98,18 @@ public sealed class Mod(IModMenuService mods)
     private static bool BeforeButton(GlfwMouseButton button, GlfwButtonAction action) =>
         Menu == null || action != GlfwButtonAction.Press || button is not (GlfwMouseButton.Left or GlfwMouseButton.Right);
 
+    // Program.PrepareFrame has applied the vehicle and cloth jobs. Vehicle
+    // enumeration and the next physics dispatch have not started yet.
+    private static void ReleaseShots()
+    {
+        GolfBalls.Collect();
+        foreach (var dance in Dances.Values)
+        {
+            try { dance.ReleaseBall(); }
+            catch (Exception e) { Console.WriteLine($"dance-party: shot failed: {e}"); }
+        }
+    }
+
     private static void AdvanceDances()
     {
         if (Dances.Count == 0) return;
@@ -136,6 +150,7 @@ public sealed class Mod(IModMenuService mods)
         Menu = null;
         foreach (var dance in Dances.Values) dance.Dispose();
         Dances.Clear();
+        GolfBalls.Forget();
         Party?.StopAllAudio();
         Party?.Flush();
     }

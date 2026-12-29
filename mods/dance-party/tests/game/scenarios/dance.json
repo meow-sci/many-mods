@@ -1,6 +1,6 @@
 {
   "name": "dance",
-  "description": "EVA wheel, all five built-in dances, camera and flash, loop timing, Escape, walking and vertical RCS thrust.",
+  "description": "EVA wheel, five non-golf dances, camera and flash, loop timing, Escape, walking and vertical RCS thrust.",
   "steps": [
     {
       "call": "vehicle.protect",

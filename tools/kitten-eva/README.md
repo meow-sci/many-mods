@@ -121,6 +121,16 @@ From the repository root, regenerate the two rigid GLBs, texture maps, EVA1 and 
 
 The exporter keeps the GLB vertices in Blender local axes and applies the inverse rig transform to the camera pose. The little-endian CAM1 header stores the magic, uint32 sample count, float32 duration, then three floats each for lamp offset and color. Each sample stores twelve floats for camera XYZ, quaternion XYZW, uniform scale, local button XYZ and light energy. Both mesh origins must stay fixed. Recheck clearance with the pack hidden and inspect the native game capture after editing.
 
+## Moon Shot
+
+Append the **Moon Shot** Action and **MOON** collection from the adjacent library to a clean studio. Preview frames 1–336 at 60 fps. Frame 337 closes the loop. The wedge and ball use one small swatch atlas. The ball drops from visor height at frame 70, touches down at 124, makes one small bounce and rests from 146. Impact and Release markers at 221 and 227 delimit the first 100 ms of travel. The exported velocity comes from the first two airborne intervals. Preview gravity is lunar, with the game substituting the local acceleration for flight. Keep the ball radius at 32 mm to match the native collider.
+
+```powershell
+& $b -b artifacts/eva/KittenEva-Studio.blend --python-exit-code 1 -P tools/kitten-eva/moon.py
+```
+
+GLF1 stores the sample count, duration, zero-based impact and release indices, then launch XYZ in model cm/s. Each sample packs club XYZ, quaternion XYZW and scale followed by ball XYZ and scale, all little-endian floats. The exporter writes both meshes, their maps and both tracks.
+
 ## Verification
 
 ```powershell

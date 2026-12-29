@@ -7,6 +7,7 @@ public sealed record Routine(string Name, bool HidePack, Func<Stream> Open)
     public const string YouCantCMe = "You can't C me";
     public const string Dab = "Dab";
     public const string Griddy = "Griddy";
+    public const string MoonShot = "Moon Shot";
     public const string Neat = "Neat";
 
     public static readonly Routine[] BuiltIns = [
@@ -14,7 +15,8 @@ public sealed record Routine(string Name, bool HidePack, Func<Stream> Open)
         Embedded(YouCantCMe, hidePack: true),
         Embedded(Dab, hidePack: true),
         Embedded(Griddy, hidePack: true),
-        Embedded(Neat, hidePack: true)
+        Embedded(Neat, hidePack: true),
+        Embedded(MoonShot, hidePack: true)
     ];
 
     private static Routine Embedded(string name, bool hidePack) =>

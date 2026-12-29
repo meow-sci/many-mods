@@ -85,7 +85,7 @@ public sealed class Ring
 public sealed class PartySettings
 {
     public const int MaxDepth = 10;
-    public Ring Root = new();
+    public Ring Root = new(7);
     public Dictionary<string, string> Labels = new();
 
     public PartySettings()
@@ -95,6 +95,7 @@ public sealed class PartySettings
         Root.Buttons[2] = new() { Kind = ActionKind.Dance, Dance = Routine.YouCantCMe };
         Root.Buttons[3] = new() { Kind = ActionKind.Dance, Dance = Routine.Dab };
         Root.Buttons[4] = new() { Kind = ActionKind.Dance, Dance = Routine.Griddy };
+        Root.Buttons[6] = new() { Kind = ActionKind.Dance, Dance = Routine.MoonShot };
         Root.Buttons[5] = new() { Kind = ActionKind.Dance, Dance = Routine.Neat };
     }
 

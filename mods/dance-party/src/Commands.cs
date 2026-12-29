@@ -23,6 +23,10 @@ internal static class Commands
             audio = Mod.Party.Track?.Status, plays = Mod.Party.Track?.Plays, error = Mod.Party.Error,
             file = Mod.Party.Track?.FileName, files = Mod.Party.Files.Length, settings = Mod.Settings.Visible,
             active = active != null, clip = active?.Name, duration = active?.Duration, phase = active?.Phase, loops = active?.Loops,
+            ball = active?.BallVisible == true, shots = GolfBalls.Shots, balls = GolfBalls.Count,
+            debris = GolfBalls.Latest?.IsDebris, launch = GolfBalls.ReleaseSpeed,
+            separation = GolfBalls.Latest is { IsDisposed: false } shot && kitten != null
+                ? (shot.GetPositionEcl() - kitten.GetPositionEcl()).Length() : 0,
             camera = active?.CameraVisible == true, flashes = active?.Flashes ?? 0,
             hidden = active?.HiddenPack != null, rcs = kitten?.FlightComputer.RCSMode.ToString(),
             flags = kitten?.GetThrusterFlags().ToString()
