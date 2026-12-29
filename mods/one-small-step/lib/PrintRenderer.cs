@@ -226,7 +226,7 @@ internal sealed unsafe class PrintRenderer : IDisposable
                 var size = p.Size;
                 buffer[slot] = new Instance
                 {
-                    HighTile = new(high.X, high.Y, high.Z, p.Tile),
+                    HighTile = new(high.X, high.Y, high.Z, p.AtlasTile),
                     Low = new(low.X, low.Y, low.Z, p.Scuff ? p.Force/255f : 1f),
                     Forward = new(p.Forward.X, p.Forward.Y, p.Forward.Z, size.X),
                     Normal = new(p.Normal.X, p.Normal.Y, p.Normal.Z, size.Y),

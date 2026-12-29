@@ -20,9 +20,61 @@ function noise(x,y,k) {
   return mix(mix(grain(i,j,k),grain(i+1,j,k),u),mix(grain(i,j+1,k),grain(i+1,j+1,k),u),v)
 }
 
+// Each contact has its own soft bed and broken rim, with undisturbed soil
+// between them. Angles are measured about the long axis in the local surface.
+function contacts(k) {
+  const shapes=[]
+  function press(x,y,rx,ry,angle,depth) {
+    shapes.push({x,y,rx,ry,c:Math.cos(angle),s:Math.sin(angle),depth})
+  }
+  if (k<13) {
+    // Helmet, pack or chest, elbows, and a variable set of knees or shins.
+    if (k===11) {
+      press(-7,-43,22,21,.25,12)
+      press(2,7,17,21,-.28,9)
+      press(-30,-4,6,14,-.58,5.8)
+      press(32,11,7,10,.23,6.8)
+      press(-13,51,8,13,.46,6.5)
+      press(25,45,6,9,-.39,4.2)
+    } else {
+      press(11,-42,21,22,-.16,11)
+      press(-4,5,16,22,.42,10)
+      press(-34,-14,7,14,.26,6)
+      press(-21,48,8,15,.24,7)
+      press(14,53,6,8,-.55,3.9)
+    }
+  } else {
+    // A rounded visor and two splayed paws. Convert vertical texels to
+    // square units for the square faceplant projection.
+    function paw(x,y,angle,weight) {
+      function pad(u,v,rx,ry,tilt,strength) {
+        press(x+u*Math.cos(angle)-v*Math.sin(angle),y+u*Math.sin(angle)+v*Math.cos(angle),
+              rx,ry,angle+tilt,strength*weight)
+      }
+      pad(0,2,7.4,5.5,0,9.3)
+      pad(0,-.9,4.2,4.3,0,8.8)
+      for(const side of [-1,1]) {
+        pad(side*3.25,-10.4,2.55,3.55,side*.12,8.6)
+        pad(side*8.75,-6.8,2.4,3.1,side*.48,7.7)
+      }
+    }
+    if (k===13) {
+      press(1,-6,23,22,.13,12.8)
+      paw(-35,17,-.42,.98)
+      paw(36,9,.29,.85)
+    } else {
+      press(-2,-4,24,22,-.09,12)
+      paw(-37,5,-.22,.84)
+      paw(31,24,.68,1)
+    }
+  }
+  return shapes
+}
+
 // Walking IDs run left-to-right on the 5x2 proof. The atlas has a sixth
 // column, with a separate impact sole that walking can never select.
 for (let k=0;k<17;k++) {
+  const parts=k>=11 && k<15 ? contacts(k) : null
   const depth=[1,1.38,1.22,1.12,1.15,1.05,1.25,1.24,1.03,.78,1.95][k]
   const loss=[0,.045,.052,.25,.127,.135,.085,.082,1/3,0,0][k]
   // x, y and elliptical falloff of the worn patch in each mostly intact print.
@@ -37,37 +89,46 @@ for (let k=0;k<17;k++) {
     if(k>=11) {
       // A shallow crushed bed, loose rims and small fans of material. The positive
       // forward end is at the top. Keep the side lighting in the game shader.
-      const skid=k>=15, torso=k===13 || k===14
       const clumps=noise(x/9,y/11,k+72), scatter=.65*clod+.46*patch+.24*sand
+      if (parts) {
+        const py=k>=13 ? y*2/3 : y
+        let floor=0, lip=0, coverage=0
+        for(const p of parts) {
+          const dx=x-p.x, dy=py-p.y
+          const a=(p.c*dx+p.s*dy)/p.rx, b=(p.c*dy-p.s*dx)/p.ry
+          const r=Math.min(p.rx,p.ry)
+          const scale=Math.min(1,r/17)
+          const edge=(Math.sqrt(a*a+b*b)-1)*r + (2.8*scatter+1.4*clumps+.6*grit)*scale
+          if (edge>9*scale) continue
+          const bed=smooth((.3*r-edge)/(.64*r))
+          const rim=Math.exp(-((edge-1.6*scale)**2)/(scale*scale*(10+4*clod)))
+          const gritPile=Math.max(0,scatter+.32*grit-.17)*smooth((9-edge/scale)/8)
+          const strength=p.depth*(.59+.41*clamp(-edge/r))
+          floor=Math.min(floor,bed*(-strength+(2*scatter+clumps+.5*grit)*scale))
+          lip=Math.max(lip,scale*(rim*(2.3+2.2*wear)+3.8*gritPile))
+          coverage=Math.max(coverage,bed+rim*(.56+.31*scatter)+gritPile)
+        }
+        const fade=smooth((55-Math.abs(x))/6)*smooth((84-Math.abs(y))/10)
+        z[i]=fade*(floor+lip)
+        mask[i]=fade*clamp(coverage)
+        continue
+      }
       const shift=(k%2 ? 1 : -1)*(2+4*Math.sin(y/31))+patch*2
       const u=x+shift, v=y+clumps*2
       const oval=(a,b,rx,ry)=>(Math.hypot(a/rx,b/ry)-1)*Math.min(rx,ry)
-      let d, bowl, push
-      if (skid) {
-        // Unequal ploughed shoulders and narrow longitudinal drag striations.
-        const taper=1-.36*smooth((v+34)/96)
-        d=oval(u,v,43*taper,72)
-        const grooves=noise((u+.9*clod)/2.7,y/35,k+7)+.6*noise(u/7,y/48,k+8)
-        bowl=-7.8+grooves*(1.4+.7*patch)+2.15*scatter+.9*clumps+2.8*smooth((v+10)/80)
-        push=2.1+4.1*smooth((-v-30)/35)
-      } else if (torso) {
-        const chest=oval(u,v-15,34,45)
-        const shoulder=oval(u+4,v+9,42,22)
-        const head=oval(u-3,v+40,32,26)
-        d=Math.min(chest,shoulder,head)
-        bowl=-6+Math.min(0,head*.27,chest*.13)+2.2*scatter+1.1*clumps
-        push=3.5+.8*patch
-      } else {
-        d=oval(u,v,39,58)
-        bowl=-4-8.5*clamp(-d/33)+1.65*scatter+.75*clumps
-        push=3.2+1.35*smooth((-v+10)/45)
-      }
+
+      // Unequal ploughed shoulders and narrow longitudinal drag striations.
+      const taper=1-.36*smooth((v+34)/96)
+      let d=oval(u,v,43*taper,72)
+      const grooves=noise((u+.9*clod)/2.7,y/35,k+7)+.6*noise(u/7,y/48,k+8)
+      const bowl=-7.8+grooves*(1.4+.7*patch)+2.15*scatter+.9*clumps+2.8*smooth((v+10)/80)
+      const push=2.1+4.1*smooth((-v-30)/35)
       d+=3.8*scatter+1.5*clumps+.55*grit
       const bed=smooth((4-d)/12)
       const rim=Math.exp(-((d-2)**2)/(27+13*clod))
       const clods=Math.max(0,scatter+.22*grit-.26)*smooth((17-d)/12)
       const fade=smooth((53-Math.abs(x))/10)*smooth((83-Math.abs(y))/14)
-      const pressure=skid ? 1-.67*smooth((v-12)/55) : 1
+      const pressure=1-.67*smooth((v-12)/55)
       z[i]=fade*pressure*(bed*(bowl+.44*grit)+push*rim*(.68+.52*wear)+clods*4.5)
       mask[i]=fade*pressure*clamp(bed+rim*(.76+.37*scatter)+clods)
       continue

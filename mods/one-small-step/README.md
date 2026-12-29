@@ -1,6 +1,8 @@
 # One Small Step
 
-Look back after an EVA. Every moving kitten leaves a trail of ribbed overshoe impressions in the terrain. The newest tread softens older ones where they cross. Ten walking textures vary in depth and wear. A feet-first jump landing stamps a matched pair of larger, deeper prints. The pair stays together when the trail fills up or the save limit changes. A tumble leaves one patch of disturbed soil. A soft knock makes a faint hollow, a hard fall digs a deeper one, and a sliding impact leaves a scrape along the direction of travel. Each patch uses one slot. A limit of one still allows walking prints and tumble marks.
+Look back after an EVA. Every moving kitten leaves a trail of ribbed overshoe impressions in the terrain. The newest tread softens older ones where they cross. Ten walking textures vary in depth and wear. A feet-first jump landing stamps a matched pair of larger, deeper prints. The pair stays together when the trail fills up or the save limit changes.
+
+A faceplant leaves a visor dent with two pawprints. Other tumbles leave separate helmet, torso and limb impressions. Harder falls dig deeper, and a sliding impact leaves a scrape along the direction of travel. All the marks from a single impact share one slot. A limit of one still allows walking prints and tumble marks.
 
 ![Walking prints on Luna](docs/media/screen2.webp)
 
@@ -19,7 +21,7 @@ The mod writes `one-small-step.bin.gz` beside the game save. Copy it along with 
 
 ![Two prints after a feet-first jump landing](docs/media/landing.webp)
 
-![Soft and hard falls, a belly flop and a sliding impact on Luna](docs/media/tumble.webp)
+![Soft, back-first, sliding and face-first impacts on Luna](docs/media/tumble.webp)
 
 ![Ten walking impressions in texture ID order](docs/media/soles.png)
 

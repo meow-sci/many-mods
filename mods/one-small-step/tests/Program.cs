@@ -160,23 +160,41 @@ var soft = Impact.Shape(a,incoming,-1,0,0,out float normalSpeed,out float latera
 Check(soft.Tile == 12 && soft.Valid && normalSpeed == 1 && lateral == 0);
 var hard = Impact.Shape(a,new Vector3(-6,0,0),-1,0,1,out _,out _);
 Check(hard.Tile == 13 && hard.Force > soft.Force && hard.Size.X > soft.Size.X);
-var belly = Impact.Shape(a,new Vector3(-3,0,0),0,1,0,out _,out _);
-Check(belly.Tile == 14 && belly.Size.Y > hard.Size.Y);
+var face = Impact.Shape(a,new Vector3(-3,0,0),0,1,0,out _,out _);
+Check(face.Tile == 14 && face.Size.Y < hard.Size.Y && face.Centre.Y > a.Centre.Y);
 var skid = Impact.Shape(a,new Vector3(-3,0,8),0,1,1,out normalSpeed,out lateral);
 Check(skid.Tile == 17 && skid.Valid && normalSpeed == 3 && lateral == 8);
-Check(skid.Forward == Vector3.UnitZ && skid.Centre.Z > a.Centre.Z && skid.Size.Y > belly.Size.Y);
+Check(skid.Forward == Vector3.UnitZ && skid.Centre.Z > a.Centre.Z && skid.Size.Y > face.Size.Y && skid.AtlasTile == 17);
 var shorter = Impact.Shape(a,new Vector3(-3,-2,0),0,-1,0,out _,out _);
 Check(shorter.Tile == 16 && shorter.Forward == -Vector3.UnitY && shorter.Size.Y < skid.Size.Y);
 var incline = a with { Normal = Vector3.Normalize(new Vector3(1,0,1)) };
 var oblique = Impact.Shape(incline, -incline.Normal*5+Vector3.UnitY,0,-1,1,out normalSpeed,out lateral);
-Check(oblique.Valid && oblique.Tile == 15 && MathF.Abs(normalSpeed-5) < .001f && MathF.Abs(lateral-1) < .001f);
+Check(oblique.Valid && oblique.Tile == 13 && MathF.Abs(normalSpeed-5) < .001f && MathF.Abs(lateral-1) < .001f);
+var mirrored = Impact.Shape(a,new Vector3(-4,0,0),0,1,3,out _,out _);
+Check(mirrored.Tile == 15 && mirrored.AtlasTile == -15 && mirrored.Valid);
+var side = Impact.Shape(a,new Vector3(-4,0,0),0,0,2,out _,out _);
+Check(side.Tile == 12 && side.AtlasTile == -12 && side.Valid);
+// Crossing the same paw on opposite sides of mirrored impacts should wear
+// the corresponding boot identically. The inverse order must agree too.
+var plain = mirrored with { Slip = 0 };
+var opposite = a with { Tile = -1 };
+var pawOffset = new Vector3(0,.12f,.20f);
+var oppositeOffset = pawOffset with { Z = -pawOffset.Z };
+Wear first = default, second = default;
+first.Press(a,plain,pawOffset);
+second.Press(opposite,mirrored,oppositeOffset);
+Check(first.Equals(second) && !first.Equals(default(Wear)));
+first = second = default;
+first.Press(plain,a,-pawOffset);
+second.Press(mirrored,opposite,-oppositeOffset);
+Check(first.Equals(second) && !first.Equals(default(Wear)));
 var disturbance = new Trail();
 disturbance.Resize(1);
 disturbance.Add(hard);
 Check(disturbance.Count == 1);
 disturbance.Resize(4);
 disturbance.Add(a);
-disturbance.Add(belly);
+disturbance.Add(mirrored);
 disturbance.Add(skid);
 Check(disturbance.WearAt(1).B != 0);
 using var mixed = new MemoryStream();
@@ -299,7 +317,7 @@ for (int pass = 0; pass < 2; pass++)
         {
             impact.Air(new Vector3(-3,0,i%9));
             Check(impact.Consume(out var v));
-            p = Impact.Shape(p, v, 0, 1, (i >> 4) & 1, out _, out _);
+            p = Impact.Shape(p, v, 0, 1, (i >> 4) & 3, out _, out _);
         }
         if (p.Valid) trail.Add(p);
         _ = trail[0].Centre.RelativeTo(default);

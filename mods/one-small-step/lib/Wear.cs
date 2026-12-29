@@ -10,8 +10,8 @@ internal struct Wear
 
     public void Press(in Print older, in Print fresh, Vector3 offset)
     {
-        Vector3 right = Vector3.Cross(older.Forward, older.Normal) * Math.Sign(older.Tile);
-        Vector3 newRight = Vector3.Cross(fresh.Forward, fresh.Normal) * Math.Sign(fresh.Tile);
+        Vector3 right = Vector3.Cross(older.Forward, older.Normal) * Math.Sign(older.AtlasTile);
+        Vector3 newRight = Vector3.Cross(fresh.Forward, fresh.Normal) * Math.Sign(fresh.AtlasTile);
         ReadOnlySpan<uint> mask = SoleMasks.Rows.Slice((Math.Abs(fresh.Tile)-1)*12, 12);
         Vector2 span = older.Size * .75f, contact = fresh.Size * .75f;
         float invX = 8/contact.X, invY = 12/contact.Y;

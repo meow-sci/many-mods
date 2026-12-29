@@ -24,7 +24,7 @@ Build `mods/one-small-step/OneSmallStep.slnx` in Release. Run the executable pro
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | lib/Steps.cs | KittenEva.UpdateRenderData(IViewport,int) postfix, Program.MainViewport, FrameNumber, EditorFlag, KittenRenderable.TryFindBoneIndex, GetBoneAsmbOffset, Ankle_L/R and Toes_L/R | Harmony, content-id | KSA/KittenEva.cs, KittenRenderable.cs, Core character glTF | silent-inert, wrong-draw | high |
-| lib/Steps.cs | LocomotionState.Mode (Grounded, Airborne, Mmu, Tumbling), JumpFired, JumpFiredTime, LiftoffTime, UprightAlignment, FaceDownAlignment, KittenLocomotionTuning.Current.FeetDownTiltDeg, GroundSpeed, AnimJumpChainStage, GetSprintInput, KittenLocomotionTuning.Current.IdleSpeedThreshold, SituationEx.HasTerrainContact / HasOceanContact / IsOnRails | typed | KSA/KittenLocomotion.cs, KittenLocomotionTuning.cs, SituationEx.cs | silent-inert | medium |
+| lib/Steps.cs | LocomotionState.Mode (Grounded, Airborne, Mmu, Tumbling), JumpFired, JumpFiredTime, LiftoffTime, UprightAlignment, FaceDownAlignment, KittenLocomotionTuning.Current.FeetDownTiltDeg, GroundSpeed, AnimJumpChainStage, GetSprintInput, KittenLocomotionTuning.Current.IdleSpeedThreshold, SituationEx.HasTerrainContact / HasOceanContact / IsOnRails | typed | KSA/KittenLocomotion.cs, PhysicsBubble.cs, KittenLocomotionTuning.cs, SituationEx.cs | silent-inert | medium |
 | lib/Steps.cs | Vehicle.PosAsmbToBody, Body2Cce, GetPositionCce, GetSurfaceVelocityCci, Parent, Celestial.GetCci2Ccf, GetCce2Ccf, MeanRadius, GetTerrainHeightFromDirCcf | typed | KSA/Vehicle.cs, Celestial.cs, CelestialTerrain.cs | wrong-draw | medium |
 | src/Mod.cs test hooks | Program.ControlledVehicle, Rocket, EnsureHabitatZones, AssignedKittenHash, EVADoor.PerformEvaForSeat, KittenLocomotionTuning.Current.WalkSpeed, CameraMode.Free, BaseCamera.PositionCce, LocalRotation, LookAtRotation, FlyController.CacheOffset, SetFieldOfView | typed, content-id | KSA/EVADoor.cs, KittenLocomotionTuning.cs, FlyController.cs, Camera.cs | compile, wrong-draw | medium |
 
@@ -55,7 +55,7 @@ Check EVA clip, rig, physics contact, terrain tessellation, stencil, bloom, bind
 
 ## In-game acceptance
 
-Use walk for left/right marks, settings and close-ups, slow for low speed and jumping, landing for a pair after reload, tumble for head and body impacts, slides and version 3 reload, save for restoration and disabling, profile for CPU and GPU. Check crossings.py, zoom.py and capacity.py for layered prints and full buffers.
+Use walk for left/right marks, settings and close-ups, slow for low speed and jumping, landing for a pair after reload, tumble for positive FaceDownAlignment with paw impressions, separate body scuffs on back-first falls, slides and version 3 reload, save for restoration and disabling, profile for CPU and GPU. Check crossings.py, zoom.py and capacity.py for layered prints and full buffers.
 
 ## Upgrade history
 

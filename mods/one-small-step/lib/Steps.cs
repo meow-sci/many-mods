@@ -105,7 +105,7 @@ public static partial class Footprints
             _rejected++;
             return;
         }
-        Print mark = Impact.Shape(surface, incoming, upright, faceDown, Random.Shared.Next(2),
+        Print mark = Impact.Shape(surface, incoming, upright, faceDown, Random.Shared.Next(4),
             out _downward, out _sideways);
         if (!mark.Valid || (_downward < .20f && _sideways < .55f)) return;
         _trail.Add(mark);

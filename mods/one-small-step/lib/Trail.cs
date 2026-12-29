@@ -13,6 +13,10 @@ internal readonly record struct Print(string Body, Point Centre, Vector3 Forward
     public const sbyte Landing = 11;
     public bool Pair => Math.Abs((int)Tile) == Landing;
     public bool Scuff => Tile >= 12;
+    // Static impacts have no slide length. Use the spare high bit to remember
+    // which side landed hardest, sharing the boot mirror with the wear mask.
+    public const byte Mirror = 128;
+    public int AtlasTile => Tile is >= 12 and <= 15 && (Slip & Mirror) != 0 ? -Tile : Tile;
     public Vector2 Size
     {
         get
@@ -21,8 +25,8 @@ internal readonly record struct Print(string Body, Point Centre, Vector3 Forward
             float scale = .76f + .30f * (Force/255f);
             return Tile switch
             {
-                12 or 13 => new Vector2(.55f,.54f)*scale,
-                14 or 15 => new Vector2(.63f,.94f)*scale,
+                12 or 13 => new Vector2(.84f,1.26f)*scale,
+                14 or 15 => new Vector2(.84f,.84f)*scale,
                 _ => new Vector2(.56f*scale, .74f+.80f*(Slip/255f))
             };
         }
@@ -62,15 +66,17 @@ internal struct Impact
         Vector3 tangent = velocity-surface.Normal*normalSpeed;
         sideways = tangent.Length();
         bool sliding = sideways > 1.15f && sideways > downward*.32f;
-        bool torso = MathF.Abs(upright) < .55f && MathF.Abs(faceDown) > .42f;
-        int tile = (sliding ? 16 : torso ? 14 : 12) + variant;
+        bool facePlant = MathF.Abs(upright) < .80f && faceDown > .50f;
+        int tile = (sliding ? 16 : facePlant ? 14 : 12) + (variant & 1);
         byte force = (byte)Math.Clamp(48 + 33*downward + 4*sideways, 48, 255);
-        byte slip = (byte)Math.Clamp((sideways-1)*32, 0, 255);
+        byte slip = sliding ? (byte)Math.Clamp((sideways-1)*32, 0, 255)
+            : (variant & 2) != 0 ? Print.Mirror : (byte)0;
         var p = surface with { Tile = (sbyte)tile, Force = force, Slip = slip };
-        if (!sliding) return p;
-        Vector3 forward = tangent / sideways;
-        // Start the scrape near the impact, piling material ahead of the moving suit.
-        Vector3 shift = forward * (p.Size.Y*.24f);
+        if (!sliding && !facePlant) return p;
+        // The visor is ahead of the suit centre. A skid starts at the impact
+        // and extends along the direction of travel regardless of attitude.
+        Vector3 forward = sliding ? tangent / sideways : p.Forward;
+        Vector3 shift = forward * (sliding ? p.Size.Y*.24f : .14f);
         var c = p.Centre;
         return p with { Forward = forward, Centre = new(c.X+shift.X,c.Y+shift.Y,c.Z+shift.Z) };
     }
