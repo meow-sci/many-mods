@@ -89,9 +89,9 @@ It is not in the repository yet.
 Check that StarMap discovers public inherited BeforeMain hooks on entry classes and applies the
 instance override to `Constants.DocumentsFolderPath` before invoking them. Verify that
 `VehicleSaves.SaveFolderPath` still uses the `Vehicles` child and `Program` calls
-`VehicleSaves.OnApplicationStart` afterward. Confirm `SaveMetaData.FromDirectory`, the metadata
-name used by `UncompressedVehicleSave`, the `VehicleSaveData/RootPartRef` XML shape and the
-`VehicleLaunchMenu` source. Run the [registration test](../../../mods/trek-wars/docs/game-tests.md#registration).
+`VehicleSaves.OnApplicationStart` afterward. Confirm `SaveMetaData.FromDirectory` and the name
+used by `UncompressedVehicleSave` for first-install conflict checks. Verify that `VehicleLaunchMenu`
+still lists the resulting design. Updates compare raw file bytes. Run the [registration test](../../../mods/trek-wars/docs/game-tests.md#registration).
 Check first install, replacement of stale files at the registered path, unchanged timestamps on matching files, and isolation of designs in other folders.
 
 ## Renderer (ProjectedDecals: pass seam, targets, formats)

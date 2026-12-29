@@ -49,15 +49,17 @@ def main():
 
     source = root / "mods/trek-wars/Vehicles/Enterprise"
     files = {file: (source / file).read_bytes() for file in ("meta.toml", "vehicle.xml")}
+    # End with a one-byte final block. Only modify this isolated instance's bundled copy.
+    files["vehicle.xml"] = files["vehicle.xml"].ljust(3 * 65536, b" ") + b"\n"
+    (source / "vehicle.xml").write_bytes(files["vehicle.xml"])
     folder = vehicles / "Enterprise"
     check_launch(folder, files)
 
     # Simulate an old launch ID and a newer local edit of exactly the same length.
     xml = folder / "vehicle.xml"
     meta = folder / "meta.toml"
-    stale = files["vehicle.xml"].replace(b'ActiveSequence="0"', b'ActiveSequence="1"', 1)
-    assert stale != files["vehicle.xml"]
-    xml.write_bytes(stale)
+    # A final newline versus a space is identical to an XML parser but differs on disk.
+    xml.write_bytes(files["vehicle.xml"][:-1] + b" ")
     meta.write_bytes(files["meta.toml"].replace(NAME.encode(), b"U.S.S. Enterprise NCC-1701"))
     notes = folder / "notes.txt"
     notes.write_text("keep me")

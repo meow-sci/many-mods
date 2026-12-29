@@ -1,5 +1,5 @@
+using System.Buffers;
 using System.Reflection;
-using System.Xml.Linq;
 using KSA;
 using StarMap.API;
 
@@ -45,14 +45,6 @@ public abstract class VehicleRegistrar(params string[] folders)
         if (!File.Exists(meta) || !File.Exists(xml))
             throw new InvalidDataException($"Expected meta.toml and vehicle.xml in {source}");
 
-        var name = SaveMetaData.FromDirectory(new DirectoryInfo(source))?.Name;
-        if (string.IsNullOrWhiteSpace(name) || name == "Unnamed")
-            throw new InvalidDataException($"Missing vehicle name in {meta}");
-
-        var root = XDocument.Load(xml).Root;
-        if (root?.Name != "VehicleSaveData" || root.Element("RootPartRef") == null)
-            throw new InvalidDataException($"Expected VehicleSaveData with a RootPartRef in {xml}");
-
         // The registered folder belongs to the mod. Never redirect an update by save ID.
         if (Directory.Exists(destination))
         {
@@ -61,15 +53,20 @@ public abstract class VehicleRegistrar(params string[] folders)
 
             var updated = SyncFile(xml, destination);
             updated |= SyncFile(meta, destination);
-            Console.WriteLine($"[VehicleRegistrar] {(updated ? "Updated" : "Current")} {name} in {destination}");
+            Console.WriteLine($"[VehicleRegistrar] {(updated ? "Updated" : "Current")} {folder} in {destination}");
             return;
         }
 
-        // KSA indexes saves by metadata name, even if the containing folder has another name.
+        // Only a first-install conflict check needs the KSA save ID. Sync compares raw bytes.
+        string? name = null;
         Directory.CreateDirectory(vehicles);
         foreach (var existing in new DirectoryInfo(vehicles).EnumerateDirectories())
         {
             if (!File.Exists(Path.Combine(existing.FullName, "meta.toml"))) continue;
+            name ??= SaveMetaData.FromDirectory(new DirectoryInfo(source))?.Name;
+            if (string.IsNullOrWhiteSpace(name) || name == "Unnamed")
+                throw new InvalidDataException($"Missing vehicle name in {meta}");
+
             string? existingName;
             try
             {
@@ -96,7 +93,7 @@ public abstract class VehicleRegistrar(params string[] folders)
             File.Copy(meta, Path.Combine(staging, "meta.toml"));
             File.Copy(xml, Path.Combine(staging, "vehicle.xml"));
             Directory.Move(staging, destination);
-            Console.WriteLine($"[VehicleRegistrar] Installed {name} in {destination}");
+            Console.WriteLine($"[VehicleRegistrar] Installed {folder} in {destination}");
         }
         finally
         {
@@ -104,18 +101,41 @@ public abstract class VehicleRegistrar(params string[] folders)
         }
     }
 
+    private static bool FilesEqual(string source, string target)
+    {
+        using var left = File.OpenRead(source);
+        using var right = File.OpenRead(target);
+        long remaining = left.Length;
+        if (remaining != right.Length) return false;
+        if (remaining == 0) return true;
+
+        int size = (int)Math.Min(remaining, 64 * 1024);
+        using var leftBuffer = MemoryPool<byte>.Shared.Rent(size);
+        using var rightBuffer = MemoryPool<byte>.Shared.Rent(size);
+        while (remaining > 0)
+        {
+            int count = (int)Math.Min(remaining, size);
+            var a = leftBuffer.Memory.Span[..count];
+            var b = rightBuffer.Memory.Span[..count];
+            left.ReadExactly(a);
+            right.ReadExactly(b);
+            if (!a.SequenceEqual(b)) return false;
+            remaining -= count;
+        }
+        return true;
+    }
+
     private static bool SyncFile(string source, string folder)
     {
         var target = Path.Combine(folder, Path.GetFileName(source));
-        var bytes = File.ReadAllBytes(source);
-        if (File.Exists(target) && bytes.AsSpan().SequenceEqual(File.ReadAllBytes(target)))
+        if (File.Exists(target) && FilesEqual(source, target))
             return false;
 
         // Publish only a completed file, keeping the prior copy intact if writing fails.
         var temp = Path.Combine(folder, $".{Guid.NewGuid():N}.tmp");
         try
         {
-            File.WriteAllBytes(temp, bytes);
+            File.Copy(source, temp);
             File.Move(temp, target, overwrite: true);
             return true;
         }

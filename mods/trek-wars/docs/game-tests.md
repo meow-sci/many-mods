@@ -15,7 +15,7 @@ dotnet build mods/trek-wars/TrekWars.slnx -c Release
 python mods/trek-wars/tests/game/registration.py
 ```
 
-The script checks that deployment left a fresh instance’s `Vehicles` folder empty. Five launches cover initial installation, a same-length XML edit and obsolete launch ID, an unchanged template with older timestamps, missing XML, and a moved copy with the same ID. Each launch reads the native list without refreshing, verifies file contents and launches the twelve-part ship on Earth. The stopped instance and logs remain available for inspection.
+The script checks that deployment left a fresh instance’s `Vehicles` folder empty. Five launches cover initial installation, a whitespace-only XML change in the last one-byte block and an obsolete launch ID, an unchanged template with older timestamps, missing XML, and a moved copy with the same ID. The test pads only the isolated instance’s bundled XML to span three 64 KiB blocks and one final byte. Each launch reads the native list without refreshing, verifies file contents and launches the twelve-part ship on Earth. The stopped instance and logs remain available for inspection.
 
 Keep `vehicles` out of `ksa-agent.json`. Harness seeding would bypass the startup check and mask failures to update templates.
 

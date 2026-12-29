@@ -32,15 +32,18 @@ VehicleRegistrar.Register(typeof(Mod).Assembly, "Scout", "Tug");
 ## Template ownership
 
 The mod owns `vehicle.xml` and `meta.toml` in each registered instance folder. Choose a unique folder
-and launch ID for every design. Every startup validates the bundled metadata name and XML structure.
+and launch ID for every design. Supply both files. KSA handles XML parsing when it loads the design.
 First install stages the pair outside the save list and moves the directory into `Vehicles`. Subsequent
 starts restore missing files and replace each file whose bytes differ, regardless of timestamps or version.
+The comparison checks length first, then compares raw bytes in blocks of up to 64 KiB with two
+pooled buffers. It stops at the first mismatch. Even a change to whitespace triggers replacement.
 Each replacement uses a temporary file in the same directory. Identical files keep their timestamps.
 
-Save variants under a different name in a separate folder. If the registered folder is absent but KSA
+Save variants under a different name in a separate folder. The helper reads TOML names through KSA
+only to check for conflicts when installing into a missing folder. If KSA
 already has the same metadata name elsewhere, the helper logs the conflict and skips installation to
 avoid duplicate menu entries. It never updates another folder by name. Other files, live vessels and
 game saves are untouched. Removing a mod leaves its templates behind.
 
-Look for `[VehicleRegistrar]` in the log for updates and errors. Invalid source templates are skipped.
+Look for `[VehicleRegistrar]` in the log for updates and errors. A missing source file skips the pair.
 Keep harness vehicle seeding disabled for these designs. See the [fresh-instance test](../../mods/trek-wars/docs/game-tests.md#registration).
