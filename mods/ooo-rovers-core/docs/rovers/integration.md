@@ -344,7 +344,15 @@ while preserving the exact 104 B ring entry and the depth projection.
 The pass reuses the projected-decal flight resolve hook before the blooms, samples the resolved reverse-Z depth and
 tests the game's read-only stencil (terrain is 0, opaque deferred objects write 1 or 2). It projects narrow shallow
 volumes, rejects wrong-facing and out-of-volume fragments, and modulates the already lit surface with a filtered
-procedural tread. The pass updates the depth descriptor against the current target after resize. There is no texture
+procedural tread. The fragment shader models a bed, staggered lug cuts and a low rim in tire-width units.
+Slip smears the lugs. Two scales of periodic noise perturb the walls, wrapping at the existing tread phase.
+As in One Small Step, a short view offset gives the floor parallax. Samples along the projected sun direction
+supply a directional slope and two tests for shadow inside the cut. The shader multiplies the already lit terrain
+by a factor that can brighten or darken it (source factor `DstColor`, destination `OneMinusSrcAlpha`,
+RGB output `coverage * value`). Derivatives fade grain, lugs and directional relief as they become too small.
+The pass leaves the actual terrain mesh, scene depth, contact solver and sidecar format unchanged.
+
+The pass updates the depth descriptor against the current target after resize. There is no texture
 upload, per-mark draw or physics-thread code. The main-thread and GPU work appears in View > Profiler as
 `OutOfOptions.TrackSamples`, `OutOfOptions.TrackPass` and `OutOfOptions Tire Tracks`. The harness's `rover.tireTracks` returns
 counts and timings. Dust puffs remain postponed ([known issues](known-issues.md)).

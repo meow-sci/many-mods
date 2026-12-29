@@ -298,7 +298,10 @@ itself are in the [overview](../known-issues.md).
   height grid, especially at steep or coarse terrain edges. The shallow projection may fade there and dense vegetation
   can obscure it, as in the Earth scene. Buildings and deferred vehicle meshes are masked out. The effect is visible
   in the main flight viewport; secondary inspection cameras do not draw the marks. Older saves without a tire sidecar
-  begin with an empty history.
+  begin with an empty history. Relief is a shading effect. It cannot change the silhouette at grazing angles.
+  Overlapping front and rear strips multiply their shading, so retracing a path can deepen the contrast. Check
+  `tire-tracks-lighting` close-ups and the turn in `tire-tracks` when tuning this. If repeated passes become
+  too pronounced, compare the overlap against a single wheel before changing the global strength.
 * **The final art pass** over all rover parts ([plan](../plans/rovers.md) Task 25, [art](../../../ooo-rovers/docs/rovers/art.md)), on hold at the owner's wish until
   the functions were done. Open in it: judge the wear in the game, which must stay light (B7); the Rover Bucket Seat has no reference
   photograph, which the [constitution](../../AGENTS.md) (article 9) asks for.

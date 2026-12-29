@@ -41,6 +41,35 @@ internal static partial class TireTracks
     public static int Limit => Store.Limit;
     public static int Retained => Store.Count;
 
+    // Harness only. Anchor on a saved strip so lighting comparisons can repeat the same view.
+    internal static void Inspect(int back, double height, double behind, double side, float fov)
+    {
+        if (Program.ControlledVehicle is not { Parent: Celestial body } vehicle)
+            throw new ArgumentException("Control a vehicle on the body to inspect.");
+        if (height < 0.1 || (behind == 0 && side == 0))
+            throw new ArgumentException("Use a positive height of at least 0.1 m and a horizontal offset.");
+        for (int i = Store.Count - 1; i >= 0; --i)
+        {
+            ref readonly var entry = ref Store.At(i);
+            if (entry.Body != body || back-- != 0) continue;
+            ref readonly var strip = ref entry.Strip;
+            doubleQuat rotation = body.GetCcf2Cce();
+            double3 Direction(Vector3 v) => new double3(v.X, v.Y, v.Z).Transform(rotation);
+            double3 up = Direction(strip.Normal);
+            double3 view = Direction(strip.Forward) * behind - Direction(strip.Right) * side - up * height;
+            var c = strip.Centre;
+            var viewport = Program.MainViewport;
+            viewport.SetCameraMode(CameraMode.Free);
+            var camera = viewport.BaseCamera;
+            camera.PositionCce = new double3(c.X, c.Y, c.Z).Transform(rotation) - vehicle.GetPositionCce() - view;
+            camera.LocalRotation = Camera.LookAtRotation(view, up);
+            viewport.FlyController.CacheOffset();
+            camera.SetFieldOfView(Math.Clamp(fov, 2, 90));
+            return;
+        }
+        throw new ArgumentException("No such tire strip on this body.");
+    }
+
     public static void Start(Harmony harmony, Action<string> log)
     {
         _log = log;
@@ -182,7 +211,7 @@ internal static partial class TireTracks
                 Vector3 normal = Vector3.TransformNormal(strip.Normal, rotation);
                 Instances[_visible++] = new TrackRenderer.Instance
                 {
-                    CentreStrength = Vector(position, (0.10f + 0.26f * strip.Strength) * Store.Opacity(i)),
+                    CentreStrength = Vector(position, (0.38f + 0.50f * strip.Strength) * Store.Opacity(i)),
                     RightWidth = Vector(right, strip.Width), ForwardLength = Vector(forward, strip.Length),
                     NormalDepth = Vector(normal, strip.HalfDepth),
                     Tread = new float4(strip.Period, strip.Phase, strip.Overlap, strip.Slip),

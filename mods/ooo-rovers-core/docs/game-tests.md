@@ -195,6 +195,18 @@ For the lighting comparisons, start a fresh high-profile instance and run `tire-
 `tire-tracks-mars-lighting`. Preserve the parked rover and its marks between shots. The scenarios temporarily turn
 off native probe and crew warp-stop alerts while advancing the test simulation's light angle, then restore them.
 The Mars scene uses the tested terrain at 18° N, 77° E. The camera and tire marks are shared across lighting views.
+The detail shots use `rover.inspectTrack` to aim the free camera at a retained strip on the controlled vehicle's body.
+With time paused, try `call rover.inspectTrack back=34 height=1.2 behind=1.5 side=1.2 fov=18`. The newest strip
+is 0. Offsets are metres in its local frame. Restore `camera.mode mode=Orbit` before driving. Check for a lit lip,
+dark inner wall, a change of shading with the sun and tread continuity through turns. To compare builds, save
+each paused scene and load the same save before calling the camera command on each build. Use `window.set` with
+`framebufferWidth=2560 framebufferHeight=1440` and a scale-1 shot for high resolution. Scale 2 gave black Mars
+terrain in the original renderer on build 6121.
+
+On 2026-12-29, the relief shader passed the 60 Luna and 66 Mars lighting scenario steps on KSA 6121.
+The four-rover performance scenario passed 75 steps with 2048 visible strips. The profiler reported
+0.061 ms CPU, 0.0136 ms GPU and zero managed bytes per frame for the track pass on an RTX 5090.
+Those figures describe the 1920 × 1080 wide view. A wheel filling the screen shades many more pixels.
 
 ## KSA 2026.12.16.6121 (2026-12-24)
 

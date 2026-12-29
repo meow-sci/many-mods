@@ -142,7 +142,7 @@ internal sealed unsafe class TrackRenderer : IDisposable
                 { StencilTestEnable = true, Front = stencil, Back = stencil };
             var blend = new VkPipelineColorBlendAttachmentState
             {
-                BlendEnable = true, SrcColorBlendFactor = VkBlendFactor.Zero,
+                BlendEnable = true, SrcColorBlendFactor = VkBlendFactor.DstColor,
                 DstColorBlendFactor = VkBlendFactor.OneMinusSrcAlpha, DstAlphaBlendFactor = VkBlendFactor.One,
                 ColorWriteMask = VkColorComponentFlags.RBit | VkColorComponentFlags.GBit | VkColorComponentFlags.BBit,
             };
