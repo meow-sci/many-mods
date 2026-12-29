@@ -1,12 +1,14 @@
 # Conductor
 
-Control individual engines on your current vehicle in Kitten Space Agency.
+Control engines and lights on your current vehicle in Kitten Space Agency. Press **Alt+C** or choose **Mods → Conductor** to open the wheel. The two panels can stay open together and remember their layouts separately.
 
 ![An engine highlighted on the rocket and on the side and aft diagrams](docs/media/screen1.webp)
 
 Extract the release ZIP into your StarMap instance’s Mods folder so it contains `conductor/mod.toml`. Enable **Conductor** and restart through StarMap.
 
-1. In flight, press **Alt+C** or select **Mods → Conductor**. Click **Engines** at the top of the wheel. The center, right-click and Escape dismiss the wheel.
+## Engines
+
+1. Click **Engines** at the top of the wheel. The center, right-click and Escape dismiss the wheel.
 2. Hover anywhere on an engine row. The white outline links the controls to the side and aft diagrams. A red arrow points to the part on screen, even if another part is in front of it. Rotate the camera for a clear view.
 3. Click the checkbox or name to switch the engine on or off. Teal means active and amber means off. Staging unlocks each row, even if the saved design already has that engine checked. Gray rows show **Not yet staged** until their stage fires. The vehicle needs full control to edit settings.
 4. Drag the vertical **Master** slider left of the diagram, or scroll over it in 1% steps. This changes the same manual throttle as the game controls, from the vehicle’s minimum to 100%. It leaves ignition alone. **Auto** shows planned throttle and locks the master during automatic burns.
@@ -17,4 +19,16 @@ Drag the **six dots in the top-left** or the rest of the header to move the HUD.
 
 Limits stay with the live engines when you close the panel or switch vehicles. Reloading the vehicle links every engine again. KSA saves its own active switches.
 
-![Conductor’s radial menu with Engines selected](docs/media/screen2.webp)
+## Lights
+
+Choose **Lights** on the right side of the wheel. Use **All On** or **All Off** to switch every light. Click a row’s checkbox or name to switch just that group. Lights wired to the same switch share a row. Hover to see their locations on both diagrams and a red arrow to each light in view.
+
+* Drag from **0%** on the left to **100%** at the center and **500%** on the right. Each light uses its own original intensity. Right-click the slider to restore brightness.
+* Click the circular swatch to open the color picker. Changes apply immediately to every light in that row. A split swatch indicates different original colors.
+* **Reset** restores each light’s own brightness and color. **Reset all** does this for the vehicle. Both leave the switches alone.
+
+Brightness and color stay with the live vehicle until you reload it. The game still controls when lights are visible in the cabin.
+
+![Three lights highlighted on a single switch](docs/media/screen3.webp)
+
+![Conductor’s radial menu with Lights selected](docs/media/screen2.webp)

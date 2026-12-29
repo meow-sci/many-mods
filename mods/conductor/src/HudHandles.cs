@@ -5,9 +5,16 @@ namespace MeowSci.Conductor;
 
 internal sealed class HudHandles
 {
-    private static string PathName => Path.Combine(KSA.Constants.DocumentsFolderPath, "conductor", "settings.json");
+    private readonly string _path;
+
+    internal HudHandles(bool lights)
+    {
+        _path = Path.Combine(KSA.Constants.DocumentsFolderPath,"conductor",lights ? "lights.json" : "settings.json");
+        _layout = lights && !File.Exists(_path) ? new HudLayout(.01f,.53f,1) : HudLayout.Load(_path);
+    }
+
     private static readonly ImColor8 Dim = new(186, 200, 212, 155);
-    private HudLayout _layout = HudLayout.Load(PathName);
+    private HudLayout _layout;
     private float2 _grab, _startMouse, _startSize, _startCorner;
     private float _startScale;
     private bool _resizing, _reset, _moved;
@@ -19,7 +26,7 @@ internal sealed class HudHandles
     {
         _layout = layout;
         _resizing = _moved = _reset = false;
-        _layout.Save(PathName);
+        _layout.Save(_path);
     }
 
     internal float2 Position(float2 room)
@@ -51,7 +58,7 @@ internal sealed class HudHandles
         }
         if (_moved && !moving)
         {
-            _layout.Save(PathName);
+            _layout.Save(_path);
             _moved = false;
         }
         bool hot = interactive && ImGui.IsItemHovered();
@@ -60,7 +67,7 @@ internal sealed class HudHandles
         for (int i = 0; i < 6; i++)
         {
             var dot = grip + new float2((i % 2 - .5f) * .23f, (i / 2 - 1) * .22f) * em;
-            draw.AddCircleFilled(dot, .06f * em, hot || moving ? EngineHud.Ink : Dim);
+            draw.AddCircleFilled(dot, .06f * em, hot || moving ? HudStyle.Ink : Dim);
         }
 
         var edge = pos + Size - new float2(.12f * em);
@@ -88,7 +95,7 @@ internal sealed class HudHandles
             _resizing = _reset = false;
             var corner = pos - view.WorkPos;
             _layout = _layout.Move(corner.X, corner.Y, room.X, room.Y);
-            if (Scale != _startScale) _layout.Save(PathName);
+            if (Scale != _startScale) _layout.Save(_path);
         }
         if (hovered && ImGui.IsMouseClicked(ImGuiMouseButton.Right) && Scale != 1)
         {
@@ -104,7 +111,7 @@ internal sealed class HudHandles
             float arm = (.24f + .17f * i) * em;
             var corner = edge - new float2(.14f * em);
             draw.AddLine(corner - new float2(0,arm), corner - new float2(arm,0),
-                hovered || active ? EngineHud.Ink : Dim, MathF.Max(1,.06f * em));
+                hovered || active ? HudStyle.Ink : Dim, MathF.Max(1,.06f * em));
         }
     }
 }

@@ -1,17 +1,25 @@
 ---
 type: Guide
-description: How Conductor ties engine commands, stage gates and HUD geometry together.
+description: How Conductor ties engine commands, light switches, stage gates and HUD geometry together.
 ---
 
 # Controls
 
 Build with `dotnet build mods/conductor/Conductor.slnx -c Release`. Run `dotnet run -c Release --no-build --project mods/conductor/tests/Conductor.Tests.csproj` to check the stage boundaries and the command math.
 
-The StarMap entry owns input patches, the Mods entry, and the wheel and panel. Both activation paths open the same cursor-anchored sector. A six-dot handle at the upper left marks the draggable header. Dragging the lower-right grip projects the pointer delta onto the original window diagonal. Right-click resets scale. The layout stores the clamped scale and the fraction of free space at the left and top in `conductor/settings.json` under the KSA instance directory. Writes happen on release or reset.
+The StarMap entry owns input patches, the Mods entry, and the wheel and both panels. The top sector opens Engines and the right sector opens Lights. A six-dot handle at the upper left marks the draggable header. Dragging the lower-right grip projects the pointer delta onto the original window diagonal. Right-click resets scale. The layout stores the clamped scale and the fraction of free space at the left and top in `conductor/settings.json` for Engines and `conductor/lights.json` for Lights under the KSA instance directory. Writes happen on release or reset.
 
-The direct `Program.OnDrawUiViewports` postfix avoids reflected callback arguments and exits before game access when no UI is open. Profiling is opt-in through the harness. Wheel geometry is precomputed. The scroll child uses one spacer and one ImGui ID scope per visible, editable module. Unstaged rows only draw and test their rectangle for a tooltip. ImString values are frame-local. Opening a panel, first use of a limit, growing geometry buffers, settings I/O and harness JSON can allocate outside steady-state drawing.
+The direct `Program.OnDrawUiViewports` postfix avoids reflected callback arguments and exits before game access when no UI is open. Profiling is opt-in through the harness. Wheel geometry is precomputed. The scroll child uses one spacer and one ImGui ID scope per visible, editable module. Unstaged rows only draw and test their rectangle for a tooltip. ImString values are frame-local. Opening a panel, first use of a limit or light template, growing geometry buffers, settings I/O and harness JSON can allocate outside steady-state drawing.
 
 The library reads the engine’s positive sequence against the vehicle’s active sequence. The stock Rocket starts with seven active switches at sequence one while the vehicle is at zero. A staged switch can also be off. Recheck stage, membership and full control before queuing an activation or changing the percentage.
+
+# Lights
+
+Read the same LightModule list that PartTree uses for rendering. Each distinct PowerConsumer from Parent.FullPart.LightSwitch owns one row. Ignore stale switches on detached trees. A module with DisableInIva bypasses the switch in KSA, so it and lights with no circuit each get their own row. Rebuild the cached membership lists when module order, identities or switches change. Dismiss stale pickers. Lights have no staging gate.
+
+The master synchronizes Vehicle.LightsOn through ToggleLights and sets all represented switches even when previously mixed. A row writes LightIsActive on its own circuit. Switchless emitters are muted by setting their local intensity to zero. The slider retains its value while off. Left through center spans 0–100% and center through right spans 100–500%. Each member scales its own original intensity.
+
+Part definitions share LightModule.TemplateData. On first edit, give that module a private template with its own FloatReference and ColorRgbReference, preserving transform, cone, range and rendering flags. Color edits update both the RGB fields and the resolved Value. Reset reads each original independently. KSA reads the result in LightModule.UpdateRenderData with no Conductor patch or background update.
 
 # Vehicle throttle
 
@@ -25,4 +33,4 @@ A Harmony postfix runs after the flight computer fills the engine commands. It r
 
 # Geometry
 
-Assembly +X is forward. Project vehicle-space part boxes on Z/X, then draw the engine centers on Z/Y looking along the stack. Fit the aft view separately. Cache the local rectangles and markers until size, part count, engine count or the PartTree.States identity changes. KSA replaces States when rebuilding the part tree. The hovered marker draws last in both projections. Project the hovered part center with the vehicle’s assembly-to-ego matrix and current main camera every frame, then scale into the ImGui viewport. Reject targets behind the camera or outside the view.
+Assembly +X is forward. Project vehicle-space part boxes on Z/X, then draw engine centers or light origins on Z/Y looking along the stack. Fit the aft view separately. Cache the local rectangles and markers until size, part count, engine count or the PartTree.States identity changes. KSA replaces States when rebuilding the part tree. Use the light transform position and its parent’s assembly matrix, including subparts. Draw every marker in the hovered group last in both projections. Sort on-screen arrow tips vertically and fan the lines apart for lights close together. Project the hovered part center with the vehicle’s assembly-to-ego matrix and current main camera every frame, then scale into the ImGui viewport. Reject targets behind the camera or outside the view.

@@ -5,6 +5,8 @@ description: Conductor documentation history.
 
 # 2026-12-28
 
+Added the Lights panel, switch grouping, per-emitter mapping, color and brightness controls and the lights scenario.
+
 Removed the duplicate G-load clamp from the master throttle and its display.
 
 Added the native master throttle, absolute engine caps, relinking controls and burn checks across changes of throttle.

@@ -20,8 +20,39 @@ internal static class Commands
     [AgentCommand("conductor.engines", Summary = "Open Engines.")]
     internal static string Engines() { Mod.Engines(); return State(); }
 
+    [AgentCommand("conductor.lights", Summary = "Open the Lights panel.")]
+    internal static string Lights() { Mod.Lights(); return LightState(); }
+
+    [AgentCommand("conductor.lightState", Summary = "Inspect switch grouping, emitter settings and Lights pointer targets.")]
+    internal static string LightState()
+    {
+        var hud = Mod.Lamps;
+        var v = Mod.Craft;
+        List<object> lights = [];
+        if (v != null)
+            foreach (var lamp in v.Parts.Modules.Get<LightModule>())
+            {
+                int group = hud?.GroupOf(lights.Count) ?? -1;
+                var target = hud?.Target(group) ?? default;
+                float width = hud?.SliderWidth ?? 0;
+                Brutal.Numerics.float3 rgb = lamp.Template.ColorRgb;
+                lights.Add(new { name = lamp.TemplateId, part = lamp.Parent.FullPart.DisplayName,
+                    group, circuit = LightControls.Circuit(lamp)?.InstanceId, on = LightControls.On(lamp),
+                    active = lamp.IsActive, intensity = lamp.Template.Intensity.Value, percent = LightControls.Percent(lamp),
+                    r = rgb.X, g = rgb.Y, b = rgb.Z, x = target.Label, y = target.Y, check = target.Check,
+                    swatch = target.Left-(hud?.SwatchOffset ?? 0), left = target.Left,
+                    half = target.Left+width*.5f, right = target.Left+width,
+                    reset = target.Left+width+(hud?.ResetOffset ?? 0) });
+            }
+        return JsonSerializer.Serialize(new { open = hud != null, groups = hud?.Count, lights, master = v?.LightsOn,
+            wheelX = Mod.Ring?.LightsButton.X, wheelY = Mod.Ring?.LightsButton.Y,
+            masterX = hud?.MasterTop.X, onY = hud?.MasterTop.Y, offY = hud?.MasterBottom.Y,
+            hovered = hud?.Hovered, arrows = hud?.ArrowCount, resetX = hud?.ResetAll.X, resetY = hud?.ResetAll.Y,
+            picker = hud?.Picking, pickerX = hud?.PickerTarget.X, pickerY = hud?.PickerTarget.Y });
+    }
+
     [AgentCommand("conductor.close", Summary = "Close the menu and HUD.")]
-    internal static string Close() { Mod.Ring = null; Mod.Hud = null; return State(); }
+    internal static string Close() { Mod.Ring = null; Mod.Hud = null; Mod.Lamps = null; return State(); }
 
     [AgentCommand("conductor.layout", Summary = "Save or restore normalized HUD placement for tests.",
         Params = ["x:number", "y:number", "scale:number"])]

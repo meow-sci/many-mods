@@ -18,6 +18,7 @@ public sealed class Mod(IModMenuService menu)
     private IDisposable? _entry;
     internal static Wheel? Ring;
     internal static EngineHud? Hud;
+    internal static LightHud? Lamps;
     internal static bool Ready;
     public bool ImmediateUnload => false;
 
@@ -65,6 +66,12 @@ public sealed class Mod(IModMenuService menu)
         if (Craft != null) Hud ??= new EngineHud();
     }
 
+    internal static void Lights()
+    {
+        Ring = null;
+        if (Craft != null) Lamps ??= new LightHud();
+    }
+
     private static bool Button(GlfwMouseButton button, GlfwButtonAction action) =>
         Ring == null || action != GlfwButtonAction.Press || button is not (GlfwMouseButton.Left or GlfwMouseButton.Right);
 
@@ -99,11 +106,11 @@ public sealed class Mod(IModMenuService menu)
     {
         if (!DrawProbe.Sampling)
         {
-            if (Hud != null || Ring != null) DrawOpen();
+            if (Hud != null || Lamps != null || Ring != null) DrawOpen();
             return;
         }
         using var sample = new DrawProbe.Sample();
-        if (Hud != null || Ring != null) DrawOpen();
+        if (Hud != null || Lamps != null || Ring != null) DrawOpen();
     }
 
     private static void DrawOpen()
@@ -112,11 +119,12 @@ public sealed class Mod(IModMenuService menu)
         if (v == null || !CanDraw)
         {
             Ring = null;
-            if (v == null) Hud = null;
+            if (v == null) { Hud = null; Lamps = null; }
             return;
         }
         if (Ring != null && Ring.Owner != v) Ring = null;
         if (Hud != null && !Hud.Draw(v, Ring == null)) Hud = null;
+        if (Lamps != null && !Lamps.Draw(v, Ring == null)) Lamps = null;
         Ring?.Draw();
     }
 
@@ -128,6 +136,7 @@ public sealed class Mod(IModMenuService menu)
         Ready = _capturedC = _capturedEscape = false;
         Ring = null;
         Hud = null;
+        Lamps = null;
         EngineControls.Clear();
     }
 }

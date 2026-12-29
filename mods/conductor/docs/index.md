@@ -2,7 +2,7 @@
 okf_version: "0.2"
 type: Index
 title: Conductor
-description: Building and verifying individual engine controls.
+description: Building and verifying engine and lighting controls.
 ---
 
 # Conductor

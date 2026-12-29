@@ -23,6 +23,12 @@ if (EngineRules.Effective(.3f, saved) != .3f || EngineRules.Effective(1, saved) 
     throw new Exception("Lowering the master must preserve the cap.");
 Console.WriteLine("Conductor stage and limiter checks passed.");
 
+if (Brightness.FromPosition(-1) != 0 || Brightness.FromPosition(.5f) != 100 || Brightness.FromPosition(2) != 500)
+    throw new Exception("Bad brightness bounds.");
+for (int i=0; i<=500; ++i)
+    if (Brightness.FromPosition(Brightness.Position(i)) != i) throw new Exception($"Bad brightness {i}");
+Console.WriteLine("Conductor brightness checks passed.");
+
 if (HudLayout.Resize(1, 400, 300, 100, 75) != 1.25f ||
     HudLayout.Resize(1, 400, 300, 30, -40) != 1 ||
     HudLayout.Resize(1, 400, 300, 1000, 0) != 1.8f ||

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../lib/Brightness.cs" Link="Brightness.cs" />
     <Compile Include="../lib/EngineRules.cs" Link="EngineRules.cs" />
     <Compile Include="../src/HudLayout.cs" Link="HudLayout.cs" />
   </ItemGroup>
