@@ -190,6 +190,8 @@ internal static partial class TireTracks
         {
             Camera camera = Program.MainViewport.GetCamera();
             if (camera.GetEffectiveNearbyCelestial() is not { } body) return;
+            double radius = body.MeanRadius;
+            float lift = TrackStrip.LowGravityLift(((IParentBody)body).Mu / (radius * radius));
             doubleQuat ccfToCce = body.GetCcf2Cce();
             double3 bodyEgo = camera.GetPositionEgo(body);
             double3 cameraCcf = (-bodyEgo).Transform(ccfToCce.Inverse());
@@ -211,7 +213,7 @@ internal static partial class TireTracks
                 Vector3 normal = Vector3.TransformNormal(strip.Normal, rotation);
                 Instances[_visible++] = new TrackRenderer.Instance
                 {
-                    CentreStrength = Vector(position, (0.38f + 0.50f * strip.Strength) * Store.Opacity(i)),
+                    CentreStrength = Vector(position, strip.Coverage(lift) * Store.Opacity(i)),
                     RightWidth = Vector(right, strip.Width), ForwardLength = Vector(forward, strip.Length),
                     NormalDepth = Vector(normal, strip.HalfDepth),
                     Tread = new float4(strip.WearTile, strip.Phase, strip.Overlap, strip.Slip),

@@ -198,6 +198,10 @@ The Mars scene uses the tested terrain at 18° N, 77° E. The camera and tire ma
 The lighting runs check that the retained history uses all five variants (`rover.tireTracks.wearVariants`).
 Check for irregular short bars, breaks and softened patches in both close-ups. The adapter test `Wear` verifies
 that a 512-strip straight path uses all five cells and resolves the same cell for each strip after a sidecar round trip.
+The adapter test `Gravity` checks a light wheel under lunar and Martian gravity, the small-body cap, full load
+and invalid inputs. In the paused higher-sun scene, use `call rover.inspectTrack back=34 height=1.27 behind=2.9 side=0.85 fov=45`
+for both wheel paths. Check the depression remains visible between tread bars as the trail recedes, with the
+original wear patches still visible. Repeat on Mars and in the lower sun views.
 The detail shots use `rover.inspectTrack` to aim the free camera at a retained strip on the controlled vehicle's body.
 With time paused, try `call rover.inspectTrack back=34 height=1.2 behind=1.5 side=1.2 fov=18`. The newest strip
 is 0. Offsets are metres in its local frame. Restore `camera.mode mode=Orbit` before driving. Check for a lit lip,
@@ -206,7 +210,7 @@ each paused scene and load the same save before calling the camera command on ea
 `framebufferWidth=2560 framebufferHeight=1440` and a scale-1 shot for high resolution. Scale 2 gave black Mars
 terrain in the original renderer on build 6121.
 
-On 2026-12-29, the worn tread shader passed the 61 Luna and 67 Mars lighting scenario steps on KSA 6121.
+On 2026-12-29, before the low-gravity depth adjustment, the worn tread shader passed the 61 Luna and 67 Mars lighting scenario steps on KSA 6121.
 The four-rover performance scenario passed 75 steps with 2048 visible strips. The profiler reported
 0.0619 ms CPU, 0.0143 ms GPU and zero managed bytes per frame for the track pass on an RTX 5090.
 Those figures describe the 1920 × 1080 wide view. A wheel filling the screen shades many more pixels.

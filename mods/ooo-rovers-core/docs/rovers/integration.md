@@ -306,6 +306,13 @@ precision. Each wheel emits a width-matched strip after a minimum travel distanc
 contact, non-finite samples, rig/body changes and rover recovery or reset. The saved phase advances with distance and offsets the tread texture along each strip.
 Pressure, sinkage and slip change its strength. The physics rut field is independent of the visual effect.
 
+For display, compute mean surface gravity once per viewed body per frame from `IParentBody.Mu / MeanRadius²`.
+Below 5 m/s² the renderer lifts weaker impressions towards full strength. The lift reaches a limit of 66% of
+the remaining gap at 1.6 m/s². The result still increases with load. Invalid gravity falls back to the ordinary
+curve. Full strength always gives 0.88 coverage before age and projection fades. The lift runs after loading
+so old and new strips look alike without rewriting the saved strength. A continuous floor 5.8% of a tire width
+deep in the shader carries the shadow between tread bars and at a distance. The height is visual only.
+
 The `Tire tracks` slider on **World** in Mods > Out of Alignment Rovers applies in both flight and the editor
 and persists in `ooo-rovers-core/tire-tracks.json` in the KSA documents directory. The global cap defaults to 2048 segments,
 from 0 (disabled) to 8192. An existing saved count remains the player's setting. The oldest eighth fades when the

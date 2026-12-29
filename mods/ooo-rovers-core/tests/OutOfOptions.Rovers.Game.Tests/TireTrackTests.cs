@@ -9,6 +9,7 @@ internal static class TireTrackTests
         ("Tire tracks retain the newest segments and fade the oldest", Ring),
         ("Tire tracks use metre-scale travel and continuous tread phase", Travel),
         ("Tire tracks break at gaps, ledges, contact loss and non-finite input", Breaks),
+        ("Low gravity lifts faint tire marks without flattening load differences", Gravity),
         ("Tire tracks cull in double precision at planetary coordinates", Cull),
         ("Tire tracks wrap an 8192-entry ring without allocating", LargeRing),
         ("Tire-track render transforms preserve local precision at 160 m", RenderPrecision),
@@ -81,6 +82,21 @@ internal static class TireTrackTests
         Check.True(strip.WithinRange(-North * 160, 160), "range edge");
         Check.True(!strip.WithinRange(-North * 161, 160), "outside range");
         Check.True(strip.Radius > .5, "includes the segment ends");
+    }
+
+    private static void Gravity()
+    {
+        static TrackStrip Mark(float strength) => new(default, North, Up, .20f, .50f, 0, strength, 0);
+        float luna = TrackStrip.LowGravityLift(1.62), mars = TrackStrip.LowGravityLift(3.71);
+        var light = Mark(.46f);
+        Check.Near("Luna coverage", light.Coverage(luna), .787, .002);
+        Check.True(light.Coverage(luna) > light.Coverage(mars) && light.Coverage(mars) > light.Coverage(0),
+            "more compensation as gravity falls");
+        Check.True(Mark(.8f).Coverage(luna) > light.Coverage(luna), "heavy wheel remains stronger");
+        Check.Near("full load stays bounded", Mark(1).Coverage(luna), .88, 1e-6);
+        Check.Near("small body cap", TrackStrip.LowGravityLift(.01), .66, 1e-6);
+        foreach (double g in new[] { 9.81, double.NaN, double.PositiveInfinity, 0, -1 })
+            Check.Near("no lift at high or invalid gravity", TrackStrip.LowGravityLift(g), 0, 0);
     }
 
     private static void LargeRing()

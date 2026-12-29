@@ -52,6 +52,13 @@ internal readonly struct TrackStrip
         }
     }
 
+    // Lightly loaded wheels still leave a visible rut in low gravity. Close at most
+    // two thirds of the gap to full compaction, preserving the order of wheel loads.
+    internal static float LowGravityLift(double gravity) =>
+        double.IsFinite(gravity) && gravity > 0 ? .66f * (float)Math.Clamp((5.0 - gravity) / 3.4, 0, 1) : 0;
+
+    internal float Coverage(float lift) => .38f + .50f * (Strength + lift * (1 - Strength));
+
     public bool WithinRange(Vec3d cameraOffset, double range)
     {
         double bound = range + Radius;

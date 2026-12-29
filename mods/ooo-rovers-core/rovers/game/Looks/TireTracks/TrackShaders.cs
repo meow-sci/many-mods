@@ -65,10 +65,11 @@ internal static class TrackShaders
         float elevation(vec2 q, vec3 mask, float detail)
         {
             float x = abs(q.x + .033 * (mask.b - .5));
-            float bed = 1.0 - smoothstep(.315, .405, x);
+            float bed = 1.0 - smoothstep(.288, .409, x);
             float lip = 1.0 - smoothstep(.0, .073, abs(x - .410));
             float cut = mix(.23, mask.r, detail * (1.0 - .85 * pattern.w));
-            return (.019 * lip * (.8 + cut) - bed * (.032 + .052 * cut)) * mask.g;
+            // A deeper continuous floor remains visible even between worn tread bars.
+            return .023 * lip * (.8 + cut) * mask.g - bed * (.058 * mix(.35, 1.0, mask.g) + .062 * cut * mask.g);
         }
 
         float sampleHeight(vec2 q, float scale, float lod, float detail)
@@ -104,7 +105,8 @@ internal static class TrackShaders
                 * (1.0 - smoothstep(.35, 1.0, footprint.x));
             vec3 mask = tread(q, scale, lod);
             float h = elevation(q, mask, detail);
-            float value = 1.0 + 4.4 * h;
+            // Retain the cavity shadow as the tread filters down to a few pixels.
+            float value = 1.0 + 5.65 * h;
             float relief = 1.0 - smoothstep(.065, .28, pixel);
             if (relief > 0.0)
             {
@@ -114,7 +116,7 @@ internal static class TrackShaders
                 {
                     vec3 eye = -normalize(p);
                     vec2 ray = vec2(dot(eye,right.xyz), dot(eye,forward.xyz));
-                    q += ray * (.42 * h / max(.65, dot(eye,normal.xyz))) * (1.0 - smoothstep(.01,.05,pixel));
+                    q += ray * (.40 * h / max(.72, dot(eye,normal.xyz))) * (1.0 - smoothstep(.01,.05,pixel));
                     mask = tread(q, scale, lod);
                     h = elevation(q, mask, detail);
                 }
@@ -132,8 +134,8 @@ internal static class TrackShaders
                 float shadow = smoothstep(.0, .045, max(a,b) - h);
                 float facingSun = smoothstep(.0, .22, rise);
                 float roughness = (mask.b - .5) * smoothstep(.0, .026, abs(h));
-                float lit = 1.0 + 4.5 * h + .29 * roughness + (1.06 * slope - .55 * shadow) * facingSun;
-                value = mix(value, clamp(lit, .21, 1.94), relief);
+                float lit = 1.0 + 5.25 * h + .29 * roughness + (.98 * slope - .58 * shadow) * facingSun;
+                value = mix(value, clamp(lit, .17, 1.84), relief);
             }
             coverage *= 1.0 - smoothstep(.45, .50, abs(dot(rel,right.xyz)) / right.w);
             outColor = vec4(vec3(value * coverage), coverage);
