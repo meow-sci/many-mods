@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <Part Id="SaveStateTest_Probe" Parent="CoreCommandC_Prefab_ProbeCoreSmallA"
+        DisplayName="Save State Test Probe">
+    <Components Modify="Extend">
+      <SaveStateTestChannel Key="Channel" channel="0" />
+    </Components>
+  </Part>
+</Assets>

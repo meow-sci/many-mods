@@ -108,6 +108,9 @@
   <Folder Name="/ooo-electrics/">
     <Project Path="mods/ooo-electrics/OutOfPowerSystems.csproj" />
   </Folder>
+  <Folder Name="/save-state-test/">
+    <Project Path="mods/save-state-test/SaveStateTest.csproj" />
+  </Folder>
   <Folder Name="/sky-fawkes/">
     <Project Path="mods/sky-fawkes/SkyFawkes.csproj" />
   </Folder>

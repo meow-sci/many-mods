@@ -328,6 +328,27 @@
       "loader_min": null
     },
     {
+      "id": "save-state-test",
+      "mod_id": "save-state-test",
+      "name": "Save State Test",
+      "abstract": "A test probe with a channel that persists in designs and game saves",
+      "description": [
+        "Place a Save State Test Probe and choose a channel from 0 to 9 in its details. Right-click it in flight to change the channel.",
+        "Each probe remembers its own setting through the game's regular XML save system. The channel is a test value and has no effect on radio communication."
+      ],
+      "tags": ["parts", "utility"],
+      "screenshot_count": 1,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/save-state-test",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "save-state-test-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "sky-fawkes",
       "mod_id": "sky-fawkes",
       "name": "Sky Fawkes",

@@ -16,6 +16,7 @@ Mod authors can find the shared Blender library and assembly workflow in the [pa
 | [Pre Game](mods/ooo-launch-complex/README.md) | An Earth launch complex with a crawler, VAB, proving grounds and drivable golf carts. Requires the rover core and official rover parts. |
 | [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
 | [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
+| [Save State Test](mods/save-state-test/README.md) | A test probe stores its channel in KSA vehicle designs and game saves. |
 | [Sky Fawkes](mods/sky-fawkes/README.md) | Re-entry plasma, shock glow and ionization trails for vessels. |
 | [Spacecat Spiff](mods/spacecat-spiff/README.md) | Turns an EVA kitten into a tiny rocket with a hidden tank and foot rockets, in place or in the editor. |
 | [The Dish](mods/the-dish/README.md) | The 64 m Parkes radio telescope as a vehicle part, full size or 2 m wide: a real antenna that turns to follow its signal. Put engines under the big one and it flies. |
