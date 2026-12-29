@@ -16,10 +16,10 @@ Use the [repository harness](../../../docs/test-harness.md) with `--mod conducto
 
 # Coverage
 
-* **layout** uses the stock startup Rocket and the low profile. It drags both handles, checks anchoring, reloads saved placement, resets scale by right-click, and samples the closed and visible callbacks for allocations.
-* **hud** opens the wheel, selects Engines, clicks a locked label, stages, toggles an engine off by label and on by checkbox, exercises master bounds, capped and linked rows, both single reset paths and reset all, then tries the locked upper stage. Inspect its three screenshots for sector alignment, tooltip text, diagram rings and the arrow. Destroying Relay must restore the initial count of limited controllers.
+* **layout** uses the stock startup Rocket and the low profile. It sets and clears a cap on an active engine at sequence zero, drags both handles, checks anchoring, reloads saved placement, resets scale by right-click, and samples the closed and visible callbacks for allocations.
+* **hud** opens the wheel, selects Engines, clicks a locked label, toggles an already active engine off by label, reopens the panel and turns it back on by checkbox before staging, exercises master bounds, capped and linked rows, both single reset paths and reset all, then tries the locked upper stage. Inspect its three screenshots for sector alignment, tooltip text, diagram rings and the arrow. Destroying Relay must restore the initial count of limited controllers.
 * **lights** opens the right sector and checks five Rocket emitters across three controls. It checks the initial 100% ceiling, right-click and Reset all at 100%, linked lights at 500% alongside a 100% cap, relinking, the master toggle from mixed, on and off states, capping and restoring saved brightness across close and reopen, group labels and boxes, three arrows, the slider extremes and midpoint, color picker edits, resets, reopening and a warmed allocation sample. Verify the selected map rings and the fan of arrows in the screenshot.
-* **burn** checks rejection before staging, reads actual rocket throttles at 80%, 40% and 100% master with a 50% cap, zero cut and linked engine after closing the HUD, and verifies the active limit count after reset.
+* **burn** rejects a cap on the inactive upper engine, sets one on an active engine before staging, then stages and reads actual rocket throttles at 80%, 40% and 100% master with a 50% cap, zero cut and linked engine after closing the HUD, and verifies the active limit count after reset.
 * Manual visual checks cover occlusion, readability and following a part through camera moves. The harness cannot verify a physical keyboard or mouse.
 
 Verified on Windows with KSA 2026.12.16.6121 and StarMap 0.5.4.

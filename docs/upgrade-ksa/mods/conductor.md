@@ -51,7 +51,7 @@ Check engine dispatch, minimum throttle, module update buffers, stage numbering,
 # In-game acceptance
 
 * `lights` checks Rocket switch grouping, the mixed-state toggle, the 100% master brightness default, both reset paths and linked versus capped lights at 500%, independent fill lights, 0/100/500%, color picker, resets, projection and allocation samples.
-* `hud` checks Shift+D, wheel selection, both switch targets, stage gates, master min/max, individual and global resets, row limits and projection. Inspect the locked tooltip and whole-row outline.
+* `hud` checks Shift+D, wheel selection, both switch targets at sequence zero, reactivation after reopening, inactive upper-stage locks, master min/max, individual and global resets, row limits and projection. Inspect the locked tooltip and whole-row outline.
 * `burn` verifies cut, 50% cap and linked engines at 80%, 40% and 100% master against live rocket state with the HUD closed. Reset and disposal must restore the previous limited engine count.
 * `layout` exercises both handles, reopening, right-click reset and steady-state open and closed allocation samples.
 

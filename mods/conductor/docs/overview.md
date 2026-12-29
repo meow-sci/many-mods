@@ -11,7 +11,7 @@ The StarMap entry owns input patches, the Mods entry, and the wheel and both pan
 
 The direct `Program.OnDrawUiViewports` postfix avoids reflected callback arguments and exits before game access when no UI is open. Profiling is opt-in through the harness. Wheel geometry is precomputed. The scroll child uses one spacer and one ImGui ID scope per visible, editable module. Unstaged rows only draw and test their rectangle for a tooltip. ImString values are frame-local. Opening a panel, first use of a limit or light template, growing geometry buffers, settings I/O and harness JSON can allocate outside steady-state drawing.
 
-The library reads the engine’s positive sequence against the vehicle’s active sequence. The stock Rocket starts with seven active switches at sequence one while the vehicle is at zero. A staged switch can also be off. Recheck stage, membership and full control before queuing an activation or changing the percentage.
+An engine is available if its positive sequence has fired or Conductor has seen the controller active. The stock Rocket loads with seven active engines in sequence one while the vehicle is at zero. Remember that early activation on the live controller in the weak settings table so turning it off still allows turning it back on. This flag does not count as a cap or enable the solver pass. Recheck stage, membership and full control before queuing an activation or changing the percentage.
 
 # Lights
 

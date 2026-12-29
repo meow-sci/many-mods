@@ -1,8 +1,8 @@
 using MeowSci.ConductorLib;
 using MeowSci.Conductor;
 
-if (EngineRules.Staged(0, 0) || EngineRules.Staged(1, 0) || EngineRules.Staged(3, 2)
-    || !EngineRules.Staged(1, 2) || !EngineRules.Staged(2, 2))
+if (EngineRules.SequenceReached(0, 0) || EngineRules.SequenceReached(1, 0) || EngineRules.SequenceReached(3, 2)
+    || !EngineRules.SequenceReached(1, 2) || !EngineRules.SequenceReached(2, 2))
     throw new Exception("Stage gate does not match the sequence list.");
 
 foreach (int percent in new[] { 0, 1, 37, 75, 99, 100 })

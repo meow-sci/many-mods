@@ -2,7 +2,7 @@ namespace MeowSci.ConductorLib;
 
 public static class EngineRules
 {
-    public static bool Staged(int sequence, int activeSequence) => sequence > 0 && sequence <= activeSequence;
+    public static bool SequenceReached(int sequence, int activeSequence) => sequence > 0 && sequence <= activeSequence;
 
     // Zero is a real cut. A cap equal to the master is still an explicit override.
     public const float Linked = -1;

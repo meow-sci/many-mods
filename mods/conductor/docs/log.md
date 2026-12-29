@@ -5,6 +5,8 @@ description: Conductor documentation history.
 
 # 2026-12-28
 
+Enabled live engine controls on load, including reactivation after closing the panel at sequence zero. Inactive future engines remain locked.
+
 Changed the wheel shortcut to Shift+D.
 
 Set the Lights master default and both master resets to 100%. Linked lights follow the master up to 500%. Manual row caps persist until relinked.

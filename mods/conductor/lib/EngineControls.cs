@@ -6,17 +6,29 @@ namespace MeowSci.ConductorLib;
 public static class EngineControls
 {
     // A module survives stage splits and reordering. No stale indices or references to unloaded saves.
-    private sealed class Setting { public volatile float Cap = EngineRules.Linked; }
-    private static readonly ConditionalWeakTable<EngineController, Setting> Limits = new();
+    private sealed class Setting
+    {
+        public volatile float Cap = EngineRules.Linked;
+        public bool SeenActive;
+    }
+    private static readonly ConditionalWeakTable<EngineController, Setting> Settings = new();
     // Resetting the last restrictive cap or disposing its craft disables the extra solver pass.
     private static int _limitedCount;
     public static int LimitedCount => Volatile.Read(ref _limitedCount);
 
-    public static bool Staged(Vehicle craft, EngineController engine) =>
-        EngineRules.Staged(engine.Sequence, craft.Parts.SequenceList.ActiveSequence);
+    public static bool Staged(Vehicle craft, EngineController engine)
+    {
+        if (EngineRules.SequenceReached(engine.Sequence, craft.Parts.SequenceList.ActiveSequence)) return true;
+        // KSA can load live engines before their sequence fires. Remember only this controller
+        // so switching it off never locks out its own checkbox, even across HUD reopens.
+        if (Settings.TryGetValue(engine, out var setting) && setting.SeenActive) return true;
+        if (!engine.IsActive) return false;
+        (setting ?? Settings.GetOrCreateValue(engine)).SeenActive = true;
+        return true;
+    }
 
     public static float GetCap(EngineController engine) =>
-        Limits.TryGetValue(engine, out var setting) ? setting.Cap : EngineRules.Linked;
+        Settings.TryGetValue(engine, out var setting) ? setting.Cap : EngineRules.Linked;
 
     // KSA exposes the manual input as a getter only. Change just its throttle field on user input.
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_manualControlInputs")]
@@ -52,7 +64,7 @@ public static class EngineControls
     {
         if (!Editable(craft, engine) || !float.IsFinite(request)) return false;
         float next = EngineRules.Cap(request, engine.MinimumThrottle, Master(craft));
-        var setting = Limits.GetOrCreateValue(engine);
+        var setting = Settings.GetOrCreateValue(engine);
         float previous = setting.Cap;
         if (previous == next) return true;
         setting.Cap = next;
@@ -65,7 +77,7 @@ public static class EngineControls
     {
         if (!Editable(craft, engine)) return false;
         // Keep the slot on a live engine so a second adjustment needs no new allocation.
-        if (Limits.TryGetValue(engine, out var setting))
+        if (Settings.TryGetValue(engine, out var setting))
         {
             float previous = setting.Cap;
             setting.Cap = EngineRules.Linked;
@@ -83,7 +95,8 @@ public static class EngineControls
         while (iter.MoveNext())
         {
             var item = iter.Current;
-            if (item.State.CommandThrottle > 0 && Limits.TryGetValue(item.Module, out var setting))
+            if (item.State.CommandThrottle > 0 && Settings.TryGetValue(item.Module, out var setting)
+                && EngineRules.Limits(setting.Cap))
                 EngineRules.Limit(ref item.State.CommandThrottle, ref item.State.CommandBurnTime, setting.Cap);
         }
     }
@@ -93,13 +106,13 @@ public static class EngineControls
         if (LimitedCount == 0) return;
         // Mirror PartTree.Dispose's ownership check. Transferred parts may still be in the old list.
         foreach (var e in __instance.Modules.Get<EngineController>())
-            if (e.Parent.FullPart.Tree == __instance && Limits.Remove(e, out var setting) && EngineRules.Limits(setting.Cap))
+            if (e.Parent.FullPart.Tree == __instance && Settings.Remove(e, out var setting) && EngineRules.Limits(setting.Cap))
                 Interlocked.Decrement(ref _limitedCount);
     }
 
     public static void Clear()
     {
         _limitedCount = 0;
-        Limits.Clear();
+        Settings.Clear();
     }
 }
