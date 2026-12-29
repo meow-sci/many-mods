@@ -1,0 +1,108 @@
+// node tools/soles.mjs (Node 24). Bake the sole relief once. All units below are texels.
+// The left boot is mirrored in the shader. Row zero faces the toe.
+import { crc32, deflateSync } from 'node:zlib'
+import { writeFileSync } from 'node:fs'
+
+const w = 128, h = 192, width = 5*w, height = 2*h
+const atlas = Buffer.alloc(width*height*4), proof = Buffer.alloc(atlas.length)
+const clamp = x => Math.min(1, Math.max(0,x))
+const mix = (a,b,t) => a+(b-a)*t
+function smooth(x) { x=clamp(x); return x*x*(3-2*x) }
+function grain(x,y,key) {
+  let s = Math.imul(x,73856093)^Math.imul(y,19349663)^Math.imul(key,83492791)
+  s = Math.imul(s^(s>>>16),0x7feb352d)
+  s = Math.imul(s^(s>>>15),0x846ca68b)
+  return ((s^(s>>>16))>>>0)/2147483648-1
+}
+function noise(x,y,k) {
+  const i=Math.floor(x), j=Math.floor(y), u=smooth(x-i), v=smooth(y-j)
+  return mix(mix(grain(i,j,k),grain(i+1,j,k),u),mix(grain(i,j+1,k),grain(i+1,j+1,k),u),v)
+}
+
+for (let k=0;k<10;k++) {
+  // Full tread, sunken, surface dust, toe push-off, broken heel, scuff,
+  // outside edge, deep toe, fading heel strike, powder over a full impression.
+  const depth=[1,1.43,.46,.95,1.15,.65,1,1.28,.86,.8][k]
+  const z=new Float32Array(w*h), mask=new Float32Array(w*h)
+  for (let i=0;i<w*h;i++) {
+    const x=i%w-63.5, y=Math.floor(i/w)-95.5
+    const grit=grain(x+.5,y+.5,k), sand=noise(x/2,y/2,k+24)
+    const clod=noise(x/5,y/5,k+15), patch=noise(x/16,y/15,k+42)
+    const wear=clod*.48+patch*.56+sand*.28+grit*.16
+    const pressure=[1.2,1.4,.56,-y/43+.32,.74+x/68-y/230,
+      .42+Math.sin(y/18)*.19,x/32+.28,.88-y/88,y/38+.12,.74][k]
+    const contact=smooth(pressure+wear*.85+.18)
+    // Broad rounded toe, pinched instep, smaller heel, displaced granular shoulder.
+    const waist=Math.exp(-((y-26)**2)/550)
+    const dx=Math.abs(x+2.5*waist+1.3*Math.sin(y/25))-(41-3*y/78-4*waist)
+    const r=y<0?32:23, dy=Math.abs(y)-78
+    const edge=Math.hypot(Math.max(dx+r,0),Math.max(dy+r,0))+Math.min(0,Math.max(dx+r,dy+r))-r
+    // Broken shoulders of displaced dust and a sloping sidewall. No inked perimeter.
+    const d=edge+.45*grit+.95*sand+1.6*clod+2.4*patch
+    const sole=smooth((2.5-d+1.8*wear)/(7+patch*3))
+    const rim=Math.exp(-((d-2.5)**2)/(19+10*clod))
+    const cross=y-.0016*x*x+.5*clod+.3*sand+1.4
+    const axis=Math.abs(cross-14*Math.round(cross/14))
+    const rib=smooth((axis-1.8)/2.5)*smooth((-d-1)/4)*smooth((73-Math.abs(y))/4)
+    const gritPile=rim*(.52+wear*.77)+smooth((13-d+wear*5)/15)*Math.max(0,wear-.31)
+    const bed=sole*(-7.6+rib*3.55+.6*patch+.3*sand+.2*grit)
+    z[i]=contact*depth*(bed+3.6*gritPile+.2*sole*wear)
+    mask[i]=contact*clamp(sole+gritPile*1.65+rim*.25)*Math.min(1,.52+depth*.45)
+  }
+  for(let i=0;i<w*h;i++){
+    const index=(Math.floor(k/5)*h+Math.floor(i/w))*width+(k%5)*w+i%w
+    const dx=((z[i-1]||0)-(z[i+1]||0))*.5, dy=((z[i-w]||0)-(z[i+w]||0))*.5
+    const n=Math.hypot(dx,dy,1)
+    const a=mask[i], b=clamp((16+z[i])/24)
+    atlas.set([.5+dx/n*.5,.5+dy/n*.5,b,a].map(t=>Math.round(255*t)),index*4)
+    // Side-lit reference for checking the height and normal channels.
+    let shadow=0
+    for (const t of [2,4,7,11]) {
+      const j=i+Math.round(t*.8)-w*Math.round(t*.6)
+      shadow=Math.max(shadow,smooth(((z[j]||0)-z[i]-.76*t+.1)/2.1))
+    }
+    const light=(dx*.8-dy*.6)/n
+    const value=clamp((1.04+.023*z[i]+light*1.2-.62*shadow)/2)*2
+    const regolith=126+grain(i,k,11)*20+noise((i%w)/3,i/w/3,k)*20
+    const grey=Math.round(255*clamp(regolith*mix(1,Math.max(.24,value),a)/255))
+    proof.set([grey,grey,grey,255],index*4)
+  }
+}
+
+function uint(n){const b=Buffer.alloc(4); b.writeUInt32BE(n); return b}
+function chunk(id,data){
+  const block=Buffer.concat([Buffer.from(id), data])
+  return Buffer.concat([uint(data.length),block,uint(crc32(block))])
+}
+function save(name,rgba){
+  const rows=Buffer.alloc(rgba.length+height)
+  for(let row=0;row<height;row++) rgba.copy(rows,row*(width*4+1)+1,row*width*4,(row+1)*width*4)
+  writeFileSync(new URL('../'+name,import.meta.url),Buffer.concat([
+    Buffer.from('89504e470d0a1a0a','hex'),
+    chunk('IHDR',Buffer.concat([uint(width),uint(height),Buffer.from([8,6,0,0,0])])),
+    chunk('IDAT',deflateSync(rows,{level:9})),chunk('IEND',Buffer.alloc(0))]))
+}
+save('assets/Soles.png',atlas)
+save('docs/media/soles.png',proof)
+
+
+// Contact masks for CPU-side wear. One nibble per sample across the central tread.
+// Downsample so the ridges themselves don't punch holes in the worn area.
+let masks = []
+for(let tile=0;tile<10;tile++) {
+  for(let y=0;y<12;y++){
+    let row=0
+    for(let x=0;x<8;x++){
+      let sum=0
+      for(let j=0;j<12;j++) for(let i=0;i<12;i++){
+        const px=(tile%5)*w+16+12*x+i, py=Math.floor(tile/5)*h+24+12*y+j
+        sum+=atlas[4*(px+width*py)+3]
+      }
+      row += Math.round(sum/(144*255)*15)*16**x
+    }
+    masks.push("0x"+row.toString(16).padStart(8,'0'))
+  }
+}
+let source = '// Generated by tools/soles.mjs\nnamespace MeowSci.OneSmallStepLib;\n\ninternal static class SoleMasks\n{\n    public static ReadOnlySpan<uint> Rows =>\n    [\n'
+for(let i=0;i<masks.length;i+=6) source+='        '+masks.slice(i,i+6).join(', ')+',\n'
+writeFileSync(new URL('../lib/SoleMasks.cs',import.meta.url), source+'    ];\n}\n')

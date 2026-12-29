@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../lib/Trail.cs;../lib/Wear.cs;../lib/SoleMasks.cs;../lib/SaveFile.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,46 @@
+name: one-small-step
+
+# Keep this file name: its run number is one-small-step's build counter (one-small-step-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/one-small-step/**'
+      - '!mods/one-small-step/docs/**'
+      - '!mods/one-small-step/CHANGELOG.md'
+      - 'shared/GameProfiler/**'
+      - 'shared/ProjectedDecals/**'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/one-small-step.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: one-small-step
+      title: One Small Step
+      solution: mods/one-small-step/OneSmallStep.slnx
+      project: mods/one-small-step/OneSmallStep.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/one-small-step/tests/OneSmallStep.Tests.csproj
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

@@ -1,0 +1,33 @@
+{
+  "name": "profile",
+  "description": "Profile animated walking and the instanced terrain pass after pipeline warmup.",
+  "steps": [
+    {"call":"bridge.pacing","params":{"fps":60,"idleFps":0}},
+    {"call":"ui.set","params":{"visible":false}},
+    {"call":"time.set","params":{"speed":1}},
+    {"call":"steps.eva"},
+    {"call":"bridge.wait","params":{"frames":45}},
+    {"call":"steps.eva","params":{},"save":"k"},
+    {"call":"vehicle.control","params":{"id":"${k.id}"}},
+    {"call":"vehicle.place","params":{"id":"${k.id}","body":"Luna","latitude":0,"longitude":26.15,"altitude":0.6,"aboveTerrain":true,"speed":0,"attitude":"explicit","forwardEnu":[1,0,0],"upEnu":[0,0,1]}},
+    {"call":"camera.orbit","params":{"target":"${k.id}","frame":"Surface","azimuth":110,"elevation":-28,"distance":3}},
+    {"call":"bridge.wait","params":{"frames":220}},
+    {"call":"steps.settings","params":{"retain":2048,"save":2048,"clear":true},"save":"start"},
+    {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"press"}},
+    {"call":"bridge.wait","params":{"frames":250}},
+    {"call":"bridge.wait","params":{"frames":180}},
+    {"call":"reflect.call","params":{"path":"KSA.ProfilerUi","method":"ToggleWindow"}},
+    {"call":"bridge.wait","params":{"frames":380},"timeoutMs":45000},
+    {"call":"steps.state","save":"sample"},
+    {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"release"}},
+    {"call":"camera.orbit","params":{"target":"${k.id}","frame":"Surface","azimuth":315,"elevation":-24,"distance":4}},
+    {"call":"bridge.wait","params":{"frames":340},"timeoutMs":45000},
+    {"call":"steps.state","save":"draw"},
+    {"call":"reflect.call","params":{"path":"KSA.ProfilerUi","method":"ToggleWindow"}},
+    {"log":"${sample.profiler} ${draw.profiler}"},
+    {"expect":{"path":"sample.profiler.cpu.sample.allocBytesPerFrame","equals":0}},
+    {"expect":{"path":"draw.profiler.cpu.draw.allocBytesPerFrame","equals":0}},
+    {"expect":{"path":"draw.profiler.gpu.draw.average","min":0.0001}},
+    {"expect":{"path":"draw.visible","min":1}}
+  ]
+}

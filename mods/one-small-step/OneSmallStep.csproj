@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.OneSmallStep</AssemblyName>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>one-small-step</ModId>
+    <ModDisplayName>One Small Step</ModDisplayName>
+    <Version>0.1.0</Version>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;BepuUtilities;KSA" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <ProjectReference Include="lib/OneSmallStep.Lib.csproj" />
+    <ModContent Include="assets/Soles.png" ModPath="Soles.png" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+</Project>
