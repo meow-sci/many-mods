@@ -11,6 +11,7 @@ on:
       - '!mods/dance-party/CHANGELOG.md'
       - 'shared/ConsoleUi/**'
       - 'shared/MediaLibrary/**'
+      - 'shared/ModData/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

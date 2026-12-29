@@ -1,5 +1,6 @@
 using MeowSci.DanceParty;
 using MeowSci.DancePartyLib;
+using MeowSci.ModData;
 using static MeowSci.DanceParty.WheelLayout;
 
 static void Check(bool condition)
@@ -118,7 +119,30 @@ try
     loaded.SetLabel(retained.File, "  ");
     Check(retained.Title(loaded) == "Track.ogg");
 
-    var library = new MeowSci.KsaAbstractions.SharedFileLibrary("audio", "Test", [".ogg", ".wav"], temp.FullName);
+    string root = ModDataDirectory.GetPath(temp.FullName, "dance-party");
+    Check(!Directory.Exists(root));
+    var data = ModDataDirectory.Open(temp.FullName, "dance-party");
+    Check(data.DirectoryPath == Path.Combine(temp.FullName, ".mods", "dance-party"));
+    Check(!Directory.Exists(Path.Combine(temp.FullName, "dance-party")));
+    var nested = data.CreateDirectory("presets").CreateDirectory("user");
+    Check(Directory.Exists(nested.DirectoryPath));
+    File.WriteAllText(nested.FilePath("test.json"), "{}");
+    Check(nested.ScanFiles().SequenceEqual([nested.FilePath("test.json")]));
+    Check(data.ScanFiles().Length == 0);
+    foreach (string bad in new[] { "", ".", "..", "../test", @"..\test", "C:other", "/other", "bad." })
+    {
+        try { data.FilePath(bad); Check(false); }
+        catch (ArgumentException) { }
+        try { ModDataDirectory.Open(temp.FullName, bad); Check(false); }
+        catch (ArgumentException) { }
+    }
+
+    settings.Save(data.FilePath("settings.json"));
+    var reopened = ModDataDirectory.Open(temp.FullName, "dance-party");
+    Check(PartySettings.Load(reopened.FilePath("settings.json")).Root.Buttons[0].WithAudio);
+    var library = data.Library("audio", "Test", [".ogg", ".wav"]);
+    Check(library.DirectoryPath == Path.Combine(data.DirectoryPath, "audio"));
+    Check(library.Scan().Length == 0);
     string source = Path.Combine(temp.FullName, "Track.ogg");
     File.WriteAllText(source, "test file");
     Check(library.Import(source, out _) == "Track.ogg");
@@ -128,4 +152,4 @@ try
     Check(library.Scan().Length == 3 && library.Scan().Contains("Drop.WAV"));
 }
 finally { temp.Delete(recursive: true); }
-Console.WriteLine("Passed nested assignment, resize, labels, repeat limits, settings and audio catalog checks.");
+Console.WriteLine("Passed nested assignment, resize, labels, repeat limits, settings, instance directory and audio catalog checks.");

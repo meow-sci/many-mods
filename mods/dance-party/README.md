@@ -46,6 +46,6 @@ Click an empty wedge to edit it directly, or choose **Mods > Dance Party > Wheel
 | Loop | Repeat until stopped. |
 | Repeat delay | 0–5 seconds between plays, default 0. Available for Repeat N and Loop. |
 
-Settings save automatically in `dance-party/settings.json` under the active KSA user data directory. The library lives beside it in `dance-party/audio/`. Files must be directly inside that folder. In-game folders organize buttons independently of disk folders.
+Settings save automatically in `<instance>/.mods/dance-party/settings.json`. The audio library lives in `<instance>/.mods/dance-party/audio/`. Files must be directly inside that folder. In-game folders organize buttons independently of disk folders.
 
 Animation choices are built in. Mod authors can [export new Actions from Blender](../../tools/kitten-eva/README.md) and register them in the mod before building.

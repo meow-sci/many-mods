@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)ModDataDirectory.cs" Link="Shared/ModData/ModDataDirectory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../MediaLibrary/SharedFileLibrary.cs" Link="Shared/MediaLibrary/SharedFileLibrary.cs" />
+  </ItemGroup>
+</Project>

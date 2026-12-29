@@ -7,6 +7,9 @@
   <Folder Name="/blasto/tests/">
     <Project Path="mods/blasto/tests/Blasto.Tests.csproj" />
   </Folder>
+  <Folder Name="/shared/">
+    <Project Path="shared/ModData/ModData.csproj" />
+  </Folder>
   <Folder Name="/dance-party/">
     <Project Path="mods/dance-party/DanceParty.csproj" />
     <Project Path="mods/dance-party/lib/DanceParty.Lib.csproj" />

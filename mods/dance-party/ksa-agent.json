@@ -1,5 +1,5 @@
 {
   "mods": [{ "id": "dance-party", "solution": "DanceParty.slnx" }],
   "vehicles": ["tests/game/vehicles"],
-  "content": [{ "from": "tests/game/audio", "to": "dance-party/audio" }]
+  "content": [{ "from": "tests/game/audio", "to": ".mods/dance-party/audio" }]
 }

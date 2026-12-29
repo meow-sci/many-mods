@@ -172,6 +172,10 @@ draws the shell (`ConsoleStyle.BeginWindow` ... `EndWindow`) itself.
 | `ConsoleUi/ConsoleWindowFit.cs` | The size and `ImGuiCond` passed into `ConsoleStyle.BeginWindow` (which hands them to `SetNextWindowSize` after `ConstrainNextWindowToScreen`); the body child's height from `ImGui.GetWindowHeight` and its content from `GetCursorPosY` (window-local, scroll included) plus `Style.WindowPadding.Y` | imgui | `KSA/ConsoleStyle.cs` (`BeginWindowCore`, `BeginBody`) | wrong-draw (a window too short or too tall for its tab) | low |
 | `ConsoleUi/ConsoleUi.cs:CloseButton` | The shell's close X from `ConsoleStyle.CurrentLayout` (title strip) less `TitlebarHorizontalPaddingPx` and `CloseButtonSizePx` | imgui | `KSA/ConsoleStyle.cs` (`BeginWindowCore`, `DrawCloseButton`) | silent-inert (a harness click misses) | low |
 
+## Instance files (ModData)
+
+`ModDataDirectory` uses only the filesystem and MediaLibrary's `SharedFileLibrary`. The consuming mod supplies the active instance path and owns its game touchpoint.
+
 ## UI (MediaLibrary)
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |

@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="../../shared/ModData/ModData.csproj" />
   <Project Path="DanceParty.csproj" />
   <Project Path="lib/DanceParty.Lib.csproj" />
   <Project Path="tests/DanceParty.Tests.csproj" />

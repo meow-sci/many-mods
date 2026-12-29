@@ -21,6 +21,7 @@ Build DanceParty.slnx and run [dance](../../../mods/dance-party/docs/game-tests.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
+| src/Mod.cs | Constants.DocumentsFolderPath for `.mods/dance-party/` | typed-call | KSA/Constants.cs | silent-inert | medium |
 | src/Mod.cs | StarMapAllModsLoaded, AfterGui, Unload, Program.ControlledVehicle, EditorFlag, DrawUI, MainViewport.Mode, IsModalOpen, ConsoleWindow, KfsTextBoxWidget.IsTyping | lifecycle | StarMap.API, KSA/Program.cs, KSA.Kfs | silent-inert | medium |
 | src/Mod.cs | GameSettings.OnKeyAll(GlfwKeyEvent) consumes Shift+E, Escape and matching releases before Program.DispatchKeyEvent | harmony-postfix | KSA/GameSettings.cs, Program.cs, RenderCore.Input | silent-inert | high |
 | src/Mod.cs | Program.OnMouseButton, OnFrameViewports, AnimatedRenderable.Draw(ViewHandle) | harmony-prefix | KSA/Program.cs, AnimatedRenderable.cs | patch-install | high |
@@ -32,7 +33,7 @@ Build DanceParty.slnx and run [dance](../../../mods/dance-party/docs/game-tests.
 | lib/Dance.cs | KittenRenderable._characterAvatar | reflection-string | KSA/KittenRenderable.cs | silent-inert | high |
 | lib/Dance.cs | KittenEva.Renderable, Vehicle.GetTranslateInput and GetThrusterFlags, FlightComputer.RCSMode, IsDisposed | typed-call | KSA/Vehicle.cs, KittenEva.cs | silent-inert | high |
 | lib/Dance.cs | CharacterAvatar.Core.CharacterModel.AnimProcessors, Attachments.Mmu.MmuMesh, GroundAnimPlaybackRate, IAnimProcessor.UpdateLocalPose order and dt | typed-call | KSA/KittenRenderable.cs, IAnimProcessor.cs, AnimatedRenderable.cs, CatExpressionAnim.cs, CatPostAnim.cs | wrong-draw | high |
-| lib/BlenderClip.cs, Routine.cs | Skeleton.BoneNames, BoneCount, GetBoneInfo, DefaultLocalPose, TransformTRS.FromMatrix and Lerp, Constants.DocumentsFolderPath | typed-call | RenderCore.Animation, RenderCore, KSA/Constants.cs, Core/CharacterAssets.xml | wrong-draw | high |
+| lib/BlenderClip.cs, Routine.cs | Skeleton.BoneNames, BoneCount, GetBoneInfo, DefaultLocalPose, TransformTRS.FromMatrix and Lerp | typed-call | RenderCore.Animation, RenderCore, Core/CharacterAssets.xml | wrong-draw | high |
 | src/Commands.cs | Program.OnKey and GetWindow, KittenRoster.Kittens, Vehicle.SetSeatCrew, Parts.Modules.Get<IVASeat>, EVADoor.PerformEvaForSeat, KittenEva.ProcessInput and LocomotionState, ToggleRCSMode, ClearHeldPlayerInput | typed-call | KSA/Program.cs, Vehicle.cs, EVADoor.cs, KittenEva.cs | validation-error | medium |
 
 # Watch signals

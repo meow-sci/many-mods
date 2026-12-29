@@ -1,5 +1,6 @@
 using KSA;
 using MeowSci.DancePartyLib;
+using MeowSci.ModData;
 using MeowSci.KsaAbstractions;
 
 namespace MeowSci.DanceParty;
@@ -18,10 +19,10 @@ internal sealed class Party
     public string? Error { get; set; }
     public bool Preview => Track != null && _owner == null;
 
-    public Party(string root)
+    public Party(ModDataDirectory root)
     {
-        _path = Path.Combine(root, "settings.json");
-        Library = new("audio", "Dance Party", [".wav", ".mp3", ".ogg", ".flac"], root);
+        _path = root.FilePath("settings.json");
+        Library = root.Library("audio", "Dance Party", [".wav", ".mp3", ".ogg", ".flac"]);
         Scan();
         try { Data = PartySettings.Load(_path); }
         catch (Exception ex)

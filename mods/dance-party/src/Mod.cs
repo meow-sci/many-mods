@@ -4,6 +4,7 @@ using HarmonyLib;
 using KSA;
 using KSA.Kfs;
 using MeowSci.DancePartyLib;
+using MeowSci.ModData;
 using RenderCore.Input;
 using StarMap.API;
 using StarMap.API.Services;
@@ -27,7 +28,7 @@ public sealed class Mod(IModMenuService mods)
     {
         try
         {
-            Party = new Party(Path.Combine(KSA.Constants.DocumentsFolderPath, "dance-party"));
+            Party = new Party(ModDataDirectory.Open(KSA.Constants.DocumentsFolderPath, "dance-party"));
             Settings = new SettingsWindow(Party);
             _entry = mods.AddModMenuItem("Dance Party", ToggleSettings);
             Hooks.Patch(AccessTools.DeclaredMethod(typeof(Program), nameof(Program.Dispose)),
