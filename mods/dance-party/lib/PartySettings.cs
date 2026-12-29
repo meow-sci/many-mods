@@ -32,7 +32,7 @@ public sealed class AudioOptions
 public sealed class Assignment
 {
     public ActionKind Kind;
-    public string Dance = "Windmill Floss";
+    public string Dance = Routine.WindmillFloss;
     public string File = "";
     public string FolderName = "New folder";
     public bool WithAudio;
@@ -89,6 +89,7 @@ public sealed class PartySettings
     {
         Root.Buttons[0].Kind = ActionKind.Dance;
         Root.Buttons[1] = new() { Kind = ActionKind.Folder, FolderName = "Music", Folder = new Ring(8) };
+        Root.Buttons[2] = new() { Kind = ActionKind.Dance, Dance = Routine.YouCantCMe };
     }
 
     public string Label(string file) => Labels.TryGetValue(file, out var label) &&

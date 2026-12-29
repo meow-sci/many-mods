@@ -3,8 +3,15 @@ namespace MeowSci.DancePartyLib;
 /// <summary>Only actions packaged and tested with the mod may drive a kitten.</summary>
 public sealed record Routine(string Name, bool HidePack, Func<Stream> Open)
 {
+    public const string WindmillFloss = "Windmill Floss";
+    public const string YouCantCMe = "You can't C me";
+
     public static readonly Routine[] BuiltIns = [
-        new("Windmill Floss", true, () => typeof(Routine).Assembly.GetManifestResourceStream("Windmill Floss.eva")
-            ?? throw new FileNotFoundException("Missing Windmill Floss.eva"))
+        Embedded(WindmillFloss, hidePack: true),
+        Embedded(YouCantCMe, hidePack: true)
     ];
+
+    private static Routine Embedded(string name, bool hidePack) =>
+        new(name, hidePack, () => typeof(Routine).Assembly.GetManifestResourceStream(name + ".eva")
+            ?? throw new FileNotFoundException($"Missing {name}.eva"));
 }

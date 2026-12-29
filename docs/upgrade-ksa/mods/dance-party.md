@@ -11,7 +11,7 @@ status: stable
 
 # Summary
 
-Dance Party attaches a looping Blender pose processor to the controlled EVA kitten. Avatar identity and the order of pose processors are the most sensitive dependencies.
+Dance Party places a rest pose before the controlled kitten's facial processors and applies keyed Blender tracks afterward. Avatar identity and the order of pose processors are the most sensitive dependencies.
 
 # Fast path
 
@@ -31,17 +31,17 @@ Build DanceParty.slnx and run [dance](../../../mods/dance-party/docs/game-tests.
 | src/Wheel.cs | ImGui main viewport, draw list, mouse state and font metrics | imgui | Brutal.ImGuiApi | wrong-draw | medium |
 | lib/Dance.cs | KittenRenderable._characterAvatar | reflection-string | KSA/KittenRenderable.cs | silent-inert | high |
 | lib/Dance.cs | KittenEva.Renderable, Vehicle.GetTranslateInput and GetThrusterFlags, FlightComputer.RCSMode, IsDisposed | typed-call | KSA/Vehicle.cs, KittenEva.cs | silent-inert | high |
-| lib/Dance.cs | CharacterAvatar.Core.CharacterModel.AnimProcessors, Attachments.Mmu.MmuMesh, GroundAnimPlaybackRate, IAnimProcessor.UpdateLocalPose order and dt | typed-call | KSA/KittenRenderable.cs, IAnimProcessor.cs, AnimatedRenderable.cs | wrong-draw | high |
+| lib/Dance.cs | CharacterAvatar.Core.CharacterModel.AnimProcessors, Attachments.Mmu.MmuMesh, GroundAnimPlaybackRate, IAnimProcessor.UpdateLocalPose order and dt | typed-call | KSA/KittenRenderable.cs, IAnimProcessor.cs, AnimatedRenderable.cs, CatExpressionAnim.cs, CatPostAnim.cs | wrong-draw | high |
 | lib/BlenderClip.cs, Routine.cs | Skeleton.BoneNames, BoneCount, GetBoneInfo, DefaultLocalPose, TransformTRS.FromMatrix and Lerp, Constants.DocumentsFolderPath | typed-call | RenderCore.Animation, RenderCore, KSA/Constants.cs, Core/CharacterAssets.xml | wrong-draw | high |
 | src/Commands.cs | Program.OnKey and GetWindow, KittenRoster.Kittens, Vehicle.SetSeatCrew, Parts.Modules.Get<IVASeat>, EVADoor.PerformEvaForSeat, KittenEva.ProcessInput and LocomotionState, ToggleRCSMode, ClearHeldPlayerInput | typed-call | KSA/Program.cs, Vehicle.cs, EVADoor.cs, KittenEva.cs | validation-error | medium |
 
 # Watch signals
 
-Check the private avatar field and the gait multiplier after every animation refactor. The game should keep updating its own locomotion clock and facial pose. Re-export the sample if bone names, local transforms or parent indices change.
+Check the private avatar field and the gait multiplier after every animation refactor. The game should keep updating its own locomotion clock and facial pose. Check that the Blender tracks still run after CatExpressionAnim mixes the Head_M subtree. The kitten should look toward the glove in the face-sweep capture. Re-export the sample if bone names, local transforms or parent indices change.
 
 # In-game acceptance
 
-Only a controlled EVA gets the wheel. Check the center settings and back controls, two successive hotkey presses, selection, two loops, and the rear glove path. Walk or apply manual RCS, then verify the pack and native animation return. Test Escape with the HUD hidden.
+Only a controlled EVA gets the wheel. Check the center settings and back controls, two successive hotkey presses, selection, two loops, and the rear glove path. Walk or apply manual RCS, then verify the pack and native animation return. Test Escape with the HUD hidden. Select You can't C me and check both hand sweeps, the 7.224-second loop, and pack restoration after stopping.
 
 Run the audio scenario to check the music bus, both delays, repeat limits, nested navigation and cancellation. Check the import browser and label field in the settings window.
 

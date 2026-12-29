@@ -1,6 +1,6 @@
 {
   "name": "dance",
-  "description": "EVA wheel, loop, Escape, walking and vertical RCS thrust.",
+  "description": "EVA wheel, both built-in dances, loop timing, Escape, walking and vertical RCS thrust.",
   "steps": [
     {
       "call": "vehicle.protect",
@@ -288,7 +288,109 @@
     {
       "call": "dance.input",
       "params": {
-        "action": "select"
+        "action": "select",
+        "slot": 2
+      },
+      "save": "wave"
+    },
+    {
+      "expect": {
+        "path": "wave.clip",
+        "equals": "You can't C me"
+      }
+    },
+    {
+      "expect": {
+        "path": "wave.duration",
+        "min": 7.22399,
+        "max": 7.22401
+      }
+    },
+    {
+      "expect": {
+        "path": "wave.menu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "wave.hidden",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "sleep": 1.15
+    },
+    {
+      "shot": "face-sweep"
+    },
+    {
+      "sleep": 1.65
+    },
+    {
+      "shot": "open-palm"
+    },
+    {
+      "sleep": 4.6
+    },
+    {
+      "call": "dance.state",
+      "save": "waveLoop"
+    },
+    {
+      "expect": {
+        "path": "waveLoop.loops",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "waveLoop.active",
+        "equals": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "waveStop"
+    },
+    {
+      "expect": {
+        "path": "waveStop.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "waveStop.hidden",
+        "equals": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 2
       },
       "save": "startwalk"
     },
@@ -370,7 +472,8 @@
     {
       "call": "dance.input",
       "params": {
-        "action": "select"
+        "action": "select",
+        "slot": 2
       },
       "save": "startup"
     },

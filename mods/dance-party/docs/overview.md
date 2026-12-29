@@ -9,9 +9,9 @@ The wheel handles selection before drawing each frame. Starting or switching a d
 
 `src/Mod.cs` consumes Shift+E on a controlled EVA and Escape during menu or dance ownership. It tracks releases to avoid also dispatching stock controls. The foreground ring in `src/Wheel.cs` follows Stargato's AdjustHud geometry. Each slot shares its angular inset with hit testing. The overlay reserves its footprint and suppresses mouse presses that would also pick parts or move the camera.
 
-`lib/Routine.cs` explicitly lists the built-in Actions available in settings. The library embeds `lib/*.eva` by filename. `lib/BlenderClip.cs` validates a selected stream against the current skeleton before swapping players. Only the bundled Windmill Floss suppresses its owner's MMU draw.
+`lib/Routine.cs` explicitly lists the built-in Actions available in settings. The library embeds `lib/*.eva` by filename. `lib/BlenderClip.cs` validates a selected stream against the current skeleton before swapping players. Both Windmill Floss and You can't C me suppress the dancing kitten's MMU draw. A new wheel puts the gesture on the third button after Music. Loading a saved wheel preserves the player's layout.
 
-`lib/Dance.cs` inserts a local pose processor ahead of the kitten's facial processors. KSA still advances locomotion. The player divides out gait speed and wraps simulation time at clip duration. Stopping detaches the processor. No clock, selection or menu state is saved. Movement checks run even with the UI hidden.
+`lib/Dance.cs` resets the kitten to its rest pose before KSA runs its facial processors. KSA expressions also write the head joint. A second processor applies only keyed Blender tracks after expressions, preserving the authored head tilt and the native facial motion. KSA still advances locomotion. The player divides out gait speed and wraps simulation time at clip duration. Stopping detaches both processors. No clock, selection or menu state is saved. Movement checks run even with the UI hidden.
 
 # Wheels and local audio
 

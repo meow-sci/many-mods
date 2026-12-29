@@ -6,8 +6,8 @@ using RenderCore.Animation;
 
 namespace MeowSci.DancePartyLib;
 
-/// <summary>One processor on the controlled body, before KSA's facial processors.
-/// The native locomotion player keeps running, including while the dance loops.</summary>
+/// <summary>Replace locomotion with the rest pose, let KSA animate the face,
+/// then apply only the joints keyed in Blender.</summary>
 public sealed class Dance : IAnimProcessor, IDisposable
 {
     private static readonly FieldInfo? Avatar = typeof(KittenRenderable)
@@ -18,6 +18,19 @@ public sealed class Dance : IAnimProcessor, IDisposable
     private readonly AnimatedRenderable _model;
     private readonly BlenderClip _clip;
     private readonly Playback _clock;
+    private readonly RestPose _restPose;
+
+    private sealed class RestPose(BlenderClip clip) : IAnimProcessor
+    {
+        public float Priority => 1;
+        public bool ShouldUpdate { get; set; } = true;
+        public bool CanCacheAnimation => false;
+
+        public void UpdateLocalPose(float4x4 transform, Skeleton skeleton, Span<TransformTRS> localPose, float dt)
+            => clip.ResetPose(localPose);
+
+        public void UpdateSkeleton(float4x4 transform, Skeleton skeleton, float dt) { }
+    }
 
     public float Priority => 1;
     public bool ShouldUpdate { get; set; } = true;
@@ -47,7 +60,11 @@ public sealed class Dance : IAnimProcessor, IDisposable
         _clock = new Playback(Duration);
         Name = routine.Name;
         if (routine.HidePack) HiddenPack = _avatar.Attachments.Mmu.MmuMesh;
-        _model.AnimProcessors.Insert(0, this);
+        // CatExpressionAnim writes the entire Head_M subtree. Put the authored
+        // head rotation back after that pass without touching unkeyed facial bones.
+        _restPose = new RestPose(_clip);
+        _model.AnimProcessors.Insert(0, _restPose);
+        _model.AnimProcessors.Add(this);
     }
 
     public void UpdateLocalPose(float4x4 transform, Skeleton skeleton, Span<TransformTRS> localPose, float dt)
@@ -60,5 +77,9 @@ public sealed class Dance : IAnimProcessor, IDisposable
 
     public void UpdateSkeleton(float4x4 transform, Skeleton skeleton, float dt) { }
 
-    public void Dispose() => _model.AnimProcessors.Remove(this);
+    public void Dispose()
+    {
+        _model.AnimProcessors.Remove(this);
+        _model.AnimProcessors.Remove(_restPose);
+    }
 }

@@ -28,6 +28,29 @@ for (int i = 0; i < count; i++)
 Console.WriteLine("Passed loop, wedge, gap and dead-zone checks.");
 
 var settings = new PartySettings();
+Check(settings.Root.Buttons[2] is { Kind: ActionKind.Dance, Dance: "You can't C me", WithAudio: false });
+foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance))
+{
+    var routine = Routine.BuiltIns.Single(r => r.Name == button.Dance);
+    using var stream = routine.Open();
+    using var reader = new BinaryReader(stream);
+    Check(reader.ReadBytes(4).AsSpan().SequenceEqual("EVA1"u8));
+    int tracks = reader.ReadInt32(), frames = reader.ReadInt32();
+    float duration = reader.ReadSingle();
+    if (routine.Name == Routine.YouCantCMe)
+        Check(routine.HidePack && frames == 434 && Math.Abs(duration - 7.224f) < .00001f);
+    Check(tracks > 0 && frames > 1 && duration > 0);
+    for (int i = 0; i < tracks; i++)
+    {
+        for (int name = 0; name < 2; name++) stream.Seek(reader.ReadByte(), SeekOrigin.Current);
+        const int sampleBytes = 10 * sizeof(float);
+        var first = reader.ReadBytes(sampleBytes);
+        stream.Seek((frames - 2) * sampleBytes, SeekOrigin.Current);
+        Check(first.Length == sampleBytes && first.SequenceEqual(reader.ReadBytes(sampleBytes)));
+    }
+    Check(stream.Position == stream.Length);
+    Console.WriteLine($"Passed {routine.Name} resource and loop seam checks ({duration:g} s).");
+}
 var music = settings.Root.Buttons[1].Children();
 Check(music.Count == 8 && settings.Root.Buttons[0].Kind == ActionKind.Dance);
 var last = music.Buttons[7];
@@ -56,9 +79,12 @@ var temp = Directory.CreateTempSubdirectory("dance-party-");
 try
 {
     string path = Path.Combine(temp.FullName, "settings.json");
+    settings.Root.Buttons[2].Kind = ActionKind.Audio;
+    settings.Root.Buttons[2].File = "My pick.wav";
     settings.Save(path);
     var loaded = PartySettings.Load(path);
     Check(loaded.Root.Buttons[0] is { Kind: ActionKind.Dance, WithAudio: true, File: "Track.ogg" });
+    Check(loaded.Root.Buttons[2] is { Kind: ActionKind.Audio, File: "My pick.wav" });
     var folder = loaded.Root.Buttons[1].Children();
     Check(folder.Count == 1);
     folder.Resize(8);

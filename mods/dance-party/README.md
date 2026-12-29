@@ -1,10 +1,12 @@
 # Dance Party
 
-Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. Windmill Floss comes with the mod. Music comes from your own files.
+Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. The mod includes Windmill Floss and You can't C me. Music comes from your own files.
 
 ## Play
 
-Take control of an EVA kitten. Press **Shift+E** and click Windmill Floss. The wheel closes and the five-second animation loops. The pack stays equipped but is hidden so the arms can swing behind the kitten.
+Take control of an EVA kitten and press **Shift+E**. On a fresh wheel, button 1 plays **Windmill Floss** (5 seconds), button 2 opens **Music**, and button 3 plays **You can't C me** (7.224 seconds). Selecting a dance closes the wheel and loops the animation. Both dances hide the equipped pack so it clears the kitten's arms.
+
+Your saved wheel stays as you arranged it. To add the new gesture, select an empty button and choose **Dance** → **You can't C me**.
 
 - Walk or use manual RCS to stop a dance and its paired audio. Drifting is fine.
 - Choose an audio-only button to start a track without interrupting your dance. An independent track can keep playing while you walk. A new track replaces the previous one.

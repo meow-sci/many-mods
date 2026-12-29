@@ -25,6 +25,16 @@ and the knee solve keeps the feet planted.
 | Thread | 28 | 66 |
 | Return | 35 | 72 |
 
+## You can't C me
+
+The adjacent **You can't C me.blend** contains just the approved Action. In the character
+project, use **File → Append**, open that library, and select **Action → You can't C me**.
+Select the EVA armature and choose the new Action. Use frames 1–433 for playback. Frame
+434 closes the loop. Set the scene frame rate to Custom with FPS 60 and Base
+`60 * 7.224 / 433` to match the original 7.224 seconds. Switch back to 30 fps and Base 1
+when working on Windmill Floss. Check the right-hand passes at frames 73 and 255 and
+the open hand at 165. Export the active Action to `mods/dance-party/lib/You can't C me.eva`.
+
 ## Export an Action
 
 1. Save a copy of the project. Select **EVA**, then open Dope Sheet → Action Editor and duplicate
@@ -71,7 +81,7 @@ and locomotion blending are runtime effects.
 Build 6121 has 242 body joints, 36 XML-listed body Actions and two more takes in the
 older `KSA_Cat.Anim.Run.glb`. The MMU has three joints and one retract Action. Including
 the dance this gives 40 Actions. The studio opens with **MMU geometry** unchecked in
-the Outliner to match the embedded dance. Check it to preview other Actions with the
+the Outliner to match both embedded dances. Check it to preview other Actions with the
 pack and its labels, initially at the RCS-off end of the retract Action.
 Both legacy runs and the MMU clip retain their original top-level
 joint keys with those curves muted to match KSA's root handling.
@@ -100,12 +110,12 @@ the rear wrist must cross the centerline by at least 4 cm for three consecutive 
 Inspect frames 28 and 66 from the back to see both passes.
 
 `clearance.py` checks the active body Action in a full character project. It tests each frame
-and half frame, including both endpoints (301 poses for the dance). It groups skin triangles
+and half frame, including both endpoints (301 poses for Windmill Floss and 867 for You can't C me). It groups skin triangles
 by dominant bone weight and checks the posed gloves and sleeves against the suit, helmet shell and visor glass.
 It includes the pack for custom Actions or when **MMU geometry** is checked. It excludes
 shared seams and the upper arm's shoulder joint. This sampled check cannot rule out all
-contacts between samples or during game transitions. Only the embedded demo hides the
-pack in KSA. A new routine using the same arm sweep would intersect a visible pack.
+contacts between samples or during game transitions. Both bundled routines hide the
+pack in KSA. Check new routines with the pack visible before registering them.
 
 The robot check uses the Pillow environment above. It compares the demo export to the embedded file,
 separates the robot skin and animation, checks BC1 and BC7 decoding, reimports, saves, reopens
@@ -120,5 +130,5 @@ and float32 duration in seconds. Each track begins with bone and parent names, e
 its UTF-8 byte count in one byte. Each uniformly spaced sample stores ten float32 values in
 parent-local TRS order (translation XYZ, quaternion XYZW, scale XYZ). The exporter evaluates the
 pose including constraints, keeps quaternion signs continuous and omits rest-only tracks.
-The player binds names against the live skeleton and fills omitted tracks from its default pose.
+The player binds names against the live skeleton and starts omitted joints at the default pose. KSA animates the unkeyed facial joints.
 The custom format requires Dance Party. It does not modify Core assets or register global locomotion states.

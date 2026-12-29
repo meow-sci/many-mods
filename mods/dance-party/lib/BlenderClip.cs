@@ -63,9 +63,10 @@ internal sealed class BlenderClip
         return new TransformTRS { Translation = p, Rotation = new floatQuat(x, y, z, w), Scale = s };
     }
 
+    public void ResetPose(Span<TransformTRS> output) => _rest.AsSpan().CopyTo(output);
+
     public void Sample(float time, Span<TransformTRS> output)
     {
-        _rest.AsSpan().CopyTo(output);
         foreach (var (bone, keys) in _tracks)
         {
             float cursor = time / AnimLength * (keys.Length - 1);
