@@ -93,8 +93,6 @@ public sealed class Mod(IModMenuService mods)
     // Runs even with the HUD hidden. Check player input, never inertial velocity or SAS.
     private static void Frame()
     {
-        Party.Update(Controlled);
-        if (Active == null && Menu == null) return;
         var kitten = Controlled;
         if (Active != null && !Active.CanContinue(kitten))
         {
@@ -102,6 +100,7 @@ public sealed class Mod(IModMenuService mods)
             Active = null;
             Party.EndDance();
         }
+        Party.Update(kitten);
         if (Menu != null && (Menu.Owner != kitten || !Program.DrawUI || Program.ConsoleWindow.IsOpen ||
             Program.MainViewport.Mode == CameraMode.Map || Program.IsModalOpen())) Menu = null;
     }
@@ -158,7 +157,7 @@ public sealed class Mod(IModMenuService mods)
             }
             if (Dance.Moving(menu.Owner)) { menu.Message = "Stand still"; return; }
             var routine = Routine.BuiltIns.First(r => r.Name == button.Dance);
-            var next = new Dance(menu.Owner, routine);
+            var next = new Dance(menu.Owner, routine, button.Loop);
             Active?.Dispose();
             Menu = null;
             Active = next;

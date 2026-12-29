@@ -1,6 +1,6 @@
 ---
 type: Mod Overview
-description: How the EVA wheel selects and loops a Blender clip on one kitten.
+description: How the EVA wheel plays a Blender clip once or on a loop for one kitten.
 ---
 
 # Runtime
@@ -11,7 +11,7 @@ The wheel handles selection before drawing each frame. Starting or switching a d
 
 `lib/Routine.cs` explicitly lists the built-in Actions available in settings. The library embeds `lib/*.eva` by filename. `lib/BlenderClip.cs` validates a selected stream against the current skeleton before swapping players. Both Windmill Floss and You can't C me suppress the dancing kitten's MMU draw. A new wheel puts the gesture on the third button after Music. Loading a saved wheel preserves the player's layout.
 
-`lib/Dance.cs` resets the kitten to its rest pose before KSA runs its facial processors. KSA expressions also write the head joint. A second processor applies only keyed Blender tracks after expressions, preserving the authored head tilt and the native facial motion. KSA still advances locomotion. The player divides out gait speed and wraps simulation time at clip duration. Stopping detaches both processors. No clock, selection or menu state is saved. Movement checks run even with the UI hidden.
+`lib/Dance.cs` resets the kitten to its rest pose before KSA runs its facial processors. KSA expressions also write the head joint. A second processor applies only keyed Blender tracks after expressions, preserving the authored head tilt and the native facial motion. KSA still advances locomotion. The player divides out gait speed. Each dance reads its button's `Loop` flag at startup. New buttons and saved assignments without the flag default to true. Looping playback wraps at the clip duration. Single playback holds the last sample until the next frame check detaches both processors, restores pack visibility and stops paired audio before processing any scheduled repeats. No clock, selection or menu state is saved. Movement checks run even with the UI hidden.
 
 # Wheels and local audio
 

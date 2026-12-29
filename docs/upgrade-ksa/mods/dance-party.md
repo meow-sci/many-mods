@@ -43,7 +43,7 @@ Check the private avatar field and the gait multiplier after every animation ref
 
 Only a controlled EVA gets the wheel. Check the center settings and back controls, two successive hotkey presses, selection, two loops, and the rear glove path. Walk or apply manual RCS, then verify the pack and native animation return. Test Escape with the HUD hidden. Select You can't C me and check both hand sweeps, the 7.224-second loop, and pack restoration after stopping.
 
-Run the audio scenario to check the music bus, both delays, repeat limits, nested navigation and cancellation. Check the import browser and label field in the settings window.
+Run the audio scenario to check the music bus, both delays, repeat limits, nested navigation and cancellation. With Loop unchecked and paired audio repeating, verify that the dance ends after one cycle, the pack returns and the track stops. Check the import browser and label field in the settings window.
 
 # Upgrade history
 

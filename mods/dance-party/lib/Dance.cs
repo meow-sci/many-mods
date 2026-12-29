@@ -45,10 +45,10 @@ public sealed class Dance : IAnimProcessor, IDisposable
         (kitten.FlightComputer.RCSMode == FlightComputerRCSMode.Enabled &&
          kitten.GetThrusterFlags() != ThrusterMapFlags.None);
 
-    public bool CanContinue(KittenEva? kitten) => kitten == _owner && !_owner.IsDisposed &&
+    public bool CanContinue(KittenEva? kitten) => !_clock.Finished && kitten == _owner && !_owner.IsDisposed &&
         _owner.Renderable == _renderable && Avatar?.GetValue(_renderable) == _avatar && !Moving(_owner);
 
-    public Dance(KittenEva owner, Routine routine)
+    public Dance(KittenEva owner, Routine routine, bool loop)
     {
         _owner = owner;
         _renderable = owner.Renderable;
@@ -57,7 +57,7 @@ public sealed class Dance : IAnimProcessor, IDisposable
         _model = _avatar.Core.CharacterModel;
         using var stream = routine.Open();
         _clip = new BlenderClip(stream, _model.Skeleton);
-        _clock = new Playback(Duration);
+        _clock = new Playback(Duration, loop);
         Name = routine.Name;
         if (routine.HidePack) HiddenPack = _avatar.Attachments.Mmu.MmuMesh;
         // CatExpressionAnim writes the entire Head_M subtree. Put the authored

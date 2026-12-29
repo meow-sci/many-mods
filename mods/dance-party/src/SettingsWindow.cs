@@ -196,14 +196,18 @@ internal sealed class SettingsWindow(Party party)
                     b.Dance = Dances[dance];
                     party.Changed();
                 }
+                if (CheckboxRow("Loop", "dp-loop", ref b.Loop,
+                    "Repeat the dance until you move or press Escape. Uncheck to play once."))
+                    party.Changed();
                 if (CheckboxRow("Play audio", "dp-with-audio", ref b.WithAudio,
-                    "Start this track with the dance. Moving stops them together."))
+                    "Start this track with the dance. The track stops when the dance ends."))
                 {
                     if (b.WithAudio && b.File.Length == 0) b.File = _file;
                     party.Changed();
                 }
                 if (b.WithAudio) DrawAudio(b);
-                else Hint("Loops until you move or press Escape. Music can play alongside it.");
+                else Hint(b.Loop ? "Loops until you move or press Escape."
+                                 : "Plays once. Move or press Escape to stop early.");
                 break;
             case ActionKind.Audio:
                 DrawAudio(b);

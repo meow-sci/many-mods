@@ -14,7 +14,18 @@ Check(clock.Phase == 0 && clock.Loops == 1);
 clock.Advance(10.125f);
 clock.Advance(float.NaN);
 clock.Advance(-1);
-Check(clock.Phase == .125f && clock.Loops == 3);
+Check(clock.Phase == .125f && clock.Loops == 3 && !clock.Finished);
+
+var once = new Playback(5, loop: false);
+once.Advance(4.75f);
+Check(once.Phase == 4.75f && !once.Finished);
+once.Advance(.25f);
+Check(once.Finished && once.Phase == 5 && once.Loops == 0);
+once.Advance(1);
+Check(once.Finished && once.Phase == 5 && once.Loops == 0);
+var overshoot = new Playback(5, loop: false);
+overshoot.Advance(10.125f);
+Check(overshoot.Finished && overshoot.Phase == 5 && overshoot.Loops == 0);
 
 Check(Hit(0, 0, 6) == -1 && Hit(0, -120, 6) == 0 && Hit(0, -180, 6) == -1);
 for (int count = 1; count <= 12; count++)
@@ -25,12 +36,13 @@ for (int i = 0; i < count; i++)
     a += MathF.PI / count;
     Check(Hit(120 * MathF.Cos(a), 120 * MathF.Sin(a), count) == -1);
 }
-Console.WriteLine("Passed loop, wedge, gap and dead-zone checks.");
+Console.WriteLine("Passed loop, single play, wedge, gap and dead-zone checks.");
 
 var settings = new PartySettings();
 Check(settings.Root.Buttons[2] is { Kind: ActionKind.Dance, Dance: "You can't C me", WithAudio: false });
 foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance))
 {
+    Check(button.Loop);
     var routine = Routine.BuiltIns.Single(r => r.Name == button.Dance);
     using var stream = routine.Open();
     using var reader = new BinaryReader(stream);
@@ -72,18 +84,24 @@ options.Volume = -1;
 options.Speed = 212;
 options.Delay = 9;
 options.InitialDelay = 2.25f;
+settings.Root.Buttons[0].Loop = false;
 settings.Root.Buttons[0].WithAudio = true;
+settings.Root.Buttons[0].Audio.Repeat = RepeatMode.Loop;
+Check(settings.Root.Buttons[2].Loop);
 settings.Root.Buttons[0].File = last.File;
 music.Resize(1);
 var temp = Directory.CreateTempSubdirectory("dance-party-");
 try
 {
     string path = Path.Combine(temp.FullName, "settings.json");
+    File.WriteAllText(path, """{"Root":{"Count":1,"Buttons":[{"Kind":"Dance","Dance":"Windmill Floss"}]}}""");
+    Check(PartySettings.Load(path).Root.Buttons[0].Loop);
     settings.Root.Buttons[2].Kind = ActionKind.Audio;
     settings.Root.Buttons[2].File = "My pick.wav";
     settings.Save(path);
     var loaded = PartySettings.Load(path);
-    Check(loaded.Root.Buttons[0] is { Kind: ActionKind.Dance, WithAudio: true, File: "Track.ogg" });
+    Check(loaded.Root.Buttons[0] is { Kind: ActionKind.Dance, Loop: false,
+        WithAudio: true, File: "Track.ogg", Audio.Repeat: RepeatMode.Loop });
     Check(loaded.Root.Buttons[2] is { Kind: ActionKind.Audio, File: "My pick.wav" });
     var folder = loaded.Root.Buttons[1].Children();
     Check(folder.Count == 1);

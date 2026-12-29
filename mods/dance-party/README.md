@@ -4,7 +4,7 @@ Install the `dance-party` folder from the ZIP in your StarMap mods directory. Da
 
 ## Play
 
-Take control of an EVA kitten and press **Shift+E**. On a fresh wheel, button 1 plays **Windmill Floss** (5 seconds), button 2 opens **Music**, and button 3 plays **You can't C me** (7.224 seconds). Selecting a dance closes the wheel and loops the animation. Both dances hide the equipped pack so it clears the kitten's arms.
+Take control of an EVA kitten and press **Shift+E**. On a fresh wheel, button 1 plays **Windmill Floss** (5 seconds), button 2 opens **Music**, and button 3 plays **You can't C me** (7.224 seconds). Selecting a dance closes the wheel. Dances loop by default. Both dances hide the equipped pack so it clears the kitten's arms.
 
 Your saved wheel stays as you arranged it. To add the new gesture, select an empty button and choose **Dance** → **You can't C me**.
 
@@ -23,7 +23,7 @@ Your saved wheel stays as you arranged it. To add the new gesture, select an emp
 
 Click an empty wedge to edit it directly, or choose **Mods > Dance Party > Wheel**. Each wheel holds 1–12 buttons numbered clockwise from the top. Shrinking a wheel hides extra assignments until you expand it again. Move buttons up or down to reorder them.
 
-- **Dance** selects a built-in animation. Enable **Play audio** and select a file to pair them. The dance starts immediately. The track can start later.
+- **Dance** selects a built-in animation. Uncheck **Loop** to play it once. Each button remembers its own choice, so you can put the same dance on two buttons with different settings. Enable **Play audio** to pair a track with the dance. The track has its own repeat controls and stops when the dance ends.
 - **Audio** plays a file on its own.
 - **Folder** opens another wheel with its own size and choices. The default Music folder holds eight buttons.
 - **Empty** clears the action. The button remembers its previous settings if you switch back.

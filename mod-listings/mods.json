@@ -47,7 +47,7 @@
         "- Organize dances and tracks into nested wheels with up to 12 buttons each",
         "- Import local files, rescan the audio folder and add display labels",
         "- Set volume, speed, start delay, repeats and time between plays per button",
-        "- Includes Windmill Floss and You can't C me. Press Escape to stop."
+        "- Play Windmill Floss or You can't C me once or on a loop. Press Escape to stop."
       ],
       "tags": [
         "eva",

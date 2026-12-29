@@ -66,7 +66,8 @@ internal static class Commands
     [AgentCommand("dance.library", Summary = "Inspect or exercise the settings and audio library in a disposable instance.",
         Params = ["action:string - scan, picker, library, edit, close, assign, stop, state",
             "slot:int - root slot", "child:int - optional folder slot", "file:string - scanned filename",
-            "paired:bool - attach the file to a dance", "label:string - library label", "options:object - audio options", "count:int - folder size"])]
+            "paired:bool - attach the file to a dance", "loop:bool - repeat the paired dance",
+            "label:string - library label", "options:object - audio options", "count:int - folder size"])]
     internal static string Library(string parameters)
     {
         using var doc = JsonDocument.Parse(parameters);
@@ -98,6 +99,7 @@ internal static class Commands
                 }
                 target.WithAudio = args.TryGetProperty("paired", out var paired) && paired.GetBoolean();
                 target.Kind = target.WithAudio ? ActionKind.Dance : ActionKind.Audio;
+                if (target.WithAudio && args.TryGetProperty("loop", out var loop)) target.Loop = loop.GetBoolean();
                 target.File = file;
                 if (args.TryGetProperty("label", out var label)) party.Data.SetLabel(file, label.GetString() ?? "");
                 if (args.TryGetProperty("options", out var options))

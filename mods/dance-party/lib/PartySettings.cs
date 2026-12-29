@@ -33,6 +33,7 @@ public sealed class Assignment
 {
     public ActionKind Kind;
     public string Dance = Routine.WindmillFloss;
+    public bool Loop = true;
     public string File = "";
     public string FolderName = "New folder";
     public bool WithAudio;
