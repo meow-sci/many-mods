@@ -57,7 +57,7 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
     if (routine.Name == Routine.Dab)
         Check(routine.HidePack && frames == 61 && duration == 2);
     if (routine.Name == Routine.Griddy)
-        Check(routine.HidePack && frames == 365 && Math.Abs(duration - 364f / 60) < .00001f);
+        Check(routine.HidePack && frames == 229 && duration == 3.8f);
     Check(tracks > 0 && frames > 1 && duration > 0);
     for (int i = 0; i < tracks; i++)
     {

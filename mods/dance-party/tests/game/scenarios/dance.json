@@ -390,8 +390,8 @@
     {
       "expect": {
         "path": "griddy.duration",
-        "min": 6.06665,
-        "max": 6.06668
+        "min": 3.79999,
+        "max": 3.80001
       }
     },
     {
@@ -431,7 +431,7 @@
       "shot": "griddy"
     },
     {
-      "sleep": 3.5
+      "sleep": 5
     },
     {
       "call": "dance.state",
@@ -440,7 +440,7 @@
     {
       "expect": {
         "path": "griddyLoop.loops",
-        "min": 1
+        "min": 2
       }
     },
     {

@@ -155,7 +155,7 @@
     {"call": "dance.input", "params": {"action": "toggle"}},
     {"call": "dance.input", "params": {"action": "select", "slot": 4}, "save": "griddyOnce"},
     {"expect": {"path": "griddyOnce.clip", "equals": "Griddy"}},
-    {"sleep": 6.45},
+    {"sleep": 4.15},
     {"call": "dance.state", "save": "griddyDone"},
     {"expect": {"path": "griddyDone.active", "equals": false}},
     {"expect": {"path": "griddyDone.audio", "equals": null}},
