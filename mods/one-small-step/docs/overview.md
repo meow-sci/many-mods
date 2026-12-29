@@ -12,7 +12,7 @@ Only a new plant or a landing samples the terrain. The assembly midpoint, centre
 
 ## Retention and wear
 
-The count-limited ring uses one body ID, a double centre, two unit vectors and a signed one-based texture number per mark. Random selection chooses a class before excluding the previous texture. The sign mirrors the left sole. Settings live under `Constants.DocumentsFolderPath/one-small-step/settings.json`.
+Both limits default to 2,048 and can reach 8,196. Raising the save limit in the console grows the in-memory history if necessary. Reducing memory also caps the save limit. The count-limited ring uses one body ID, a double centre, two unit vectors and a signed one-based texture number per mark. Random selection chooses a class before excluding the previous texture. The sign mirrors the left sole. Settings live under `Constants.DocumentsFolderPath/one-small-step/settings.json`.
 
 Overlaps hashes body-fixed positions to find earlier steps within 32 cm. A rotated lookup in the incoming sole's coverage mask reduces the older tread's contrast in an 8 by 8 grid, two bits per sample. The renderer interpolates this grid. No per-pixel search through the trail is needed. Replaying the same insertion order reconstructs wear after loading or shrinking the ring.
 

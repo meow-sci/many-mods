@@ -5,6 +5,7 @@ from pathlib import Path
 import struct
 import subprocess
 
+LIMIT = 8196
 ROOT = Path(__file__).resolve().parents[4]
 FILE = ROOT / ".harness/instances/default/saves/one-small-step-test/one-small-step.bin.gz"
 AGENT = ROOT / "harness/artifacts/bin/ksa-agent.dll"
@@ -22,8 +23,8 @@ def grid(seed):
     mark = struct.Struct("<3d6fb")
     *p, x, y, z, nx, ny, nz, tile = mark.unpack_from(data, 15)
     right = (y*nz-z*ny, z*nx-x*nz, x*ny-y*nx)
-    output = bytearray(data[:6] + struct.pack("<i", 8192))
-    for i in range(8192):
+    output = bytearray(data[:6] + struct.pack("<i", LIMIT))
+    for i in range(LIMIT):
         u, v = (i % 128 - 64)*.23, (i // 128 - 32)*.32
         centre = [a + u*b + v*c for a, b, c in zip(p, right, (x, y, z))]
         output.extend(b"\x04Luna")
@@ -33,8 +34,19 @@ def grid(seed):
 
 
 def measure():
-    call("steps.settings", "retain=8192", "save=8192")
+    call("steps.settings", "retain=2048", "save=2048")
+    limits = call("steps.settings", f"save={LIMIT}")
+    assert limits["limit"] == limits["saveLimit"] == LIMIT
     call("game.load", "name=one-small-step-test")
+    call("bridge.wait", "frames=30")
+    assert call("steps.state")["count"] == LIMIT
+    call("game.save", "name=one-small-step-capacity")
+    assert call("steps.state")["save"] == "saved"
+    call("steps.settings", "clear=true")
+    call("game.load", "name=one-small-step-capacity")
+    call("bridge.wait", "frames=30")
+    restored = call("steps.state")
+    assert restored["load"] == "loaded" and restored["count"] == LIMIT
     call("camera.orbit", "frame=Surface", "elevation=-87", "distance=50", "fieldOfView=50")
     call("bridge.wait", "frames=40")
     warm = call("steps.state")
@@ -46,15 +58,15 @@ def measure():
             call("bridge.frameTimes", "frames=360", "uncapped=true")
             state = call("steps.state")
             print(json.dumps(state))
-            assert state["count"] == 8192 and not state["fault"]
+            assert state["count"] == LIMIT and not state["fault"]
             assert state["uploadedBytes"] == warm["uploadedBytes"]
             assert state["ranges"] == (1 if distance == 50 else 0)
-            assert state["submitted"] == (8192 if distance == 50 else 0)
+            assert state["submitted"] == (LIMIT if distance == 50 else 0)
             assert state["profiler"]["cpu"]["draw"]["allocBytesPerFrame"] == 0
         call("camera.orbit", "distance=50")
         call("bridge.wait", "frames=12")
         back = call("steps.state")
-        assert back["submitted"] == 8192 and back["uploadedBytes"] == warm["uploadedBytes"]
+        assert back["submitted"] == LIMIT and back["uploadedBytes"] == warm["uploadedBytes"]
     finally:
         call(*toggle)
 

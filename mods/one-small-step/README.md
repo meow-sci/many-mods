@@ -10,8 +10,8 @@ Extract the `one-small-step` folder from the release zip into your KSA instance'
 
 [View the settings window](docs/media/settings.webp)
 
-- **In memory** controls how many prints stay in the current world across all kittens and bodies. The default is 2,048. Choose up to 8,192 or set zero to clear the trail and disable new prints.
-- **Per save** keeps the newest prints up to this limit, also 2,048 by default. Set zero for session-only prints. Saving with zero replaces any previously saved trail in that slot.
+- **In memory** controls how many prints stay in the current world across all kittens and bodies. The default is 2,048. Choose up to 8,196 or set zero to clear the trail and disable new prints.
+- **Per save** keeps the newest prints up to this limit, also 2,048 by default. You can raise it directly to 8,196. Raising it above **In memory** raises both limits. Reducing **In memory** also caps **Per save**. Set zero for session-only prints. Saving with zero replaces any previously saved trail in that slot.
 - **Full tread** sets how often new walking prints use the four fullest soles. The default mix is 70% full, 20% lightly worn, 5% three-quarter and 5% two-thirds. Walking avoids consecutive repeats.
 - Choose **Apply** to save the settings. Lowering the memory limit drops older marks immediately. **Defaults** resets the sliders. Choose **Apply** to confirm.
 

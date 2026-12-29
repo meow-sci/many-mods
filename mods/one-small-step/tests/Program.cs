@@ -159,7 +159,7 @@ trail.Resize(0);
 trail.Add(Mark(1));
 Check(trail.Count == 0);
 trail.Resize(int.MaxValue);
-Check(trail.Limit == Trail.Max);
+Check(trail.Limit == Trail.Max && Trail.Max == 8196);
 for (int i = 0; i < Trail.Max; i++) trail.Add(Mark(i));
 using var large = new MemoryStream();
 SaveFile.Write(large, trail, Trail.Max);

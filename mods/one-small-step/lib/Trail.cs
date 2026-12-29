@@ -125,7 +125,7 @@ internal readonly record struct DrawRange(int Start, int Count);
 
 internal sealed class Trail
 {
-    public const int Max = 8192, Default = 2048;
+    public const int Max = 8196, Default = 2048;
     private Print[] _prints = [];
     private Overlaps _overlaps = new(0);
     private Chunk[] _chunks = [];

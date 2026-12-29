@@ -48,10 +48,11 @@ public sealed class Mod(IModMenuService menu)
                 ConsoleUi.Section("Trail history", first: true);
                 if (Slider("In memory"u8, "##oss-memory"u8, ref _retain, Footprints.Max))
                     _save = Math.Min(_save, _retain);
-                Slider("Per save"u8, "##oss-save"u8, ref _save, _retain);
+                if (Slider("Per save"u8, "##oss-save"u8, ref _save, Footprints.Max))
+                    _retain = Math.Max(_retain, _save);
                 if (_retain == 0) ConsoleUi.Warning("Applying zero clears the trail and turns off footprints.");
                 else if (_save == 0) ConsoleUi.Warning("Session only. Saving removes this slot's previous trail.");
-                else ConsoleUi.Hint("Lower limits keep the newest prints. Landing pairs stay together.");
+                else ConsoleUi.Hint("Raising Per save also raises In memory if needed.");
                 ConsoleUi.Section("Walking prints");
                 Slider("Full tread"u8, "##oss-full"u8, ref _full, 100, true);
                 ConsoleUi.Hint("Of the remaining steps, two in three show minor wear. Jump landings use a deeper tread.");
@@ -124,8 +125,9 @@ public sealed class Mod(IModMenuService menu)
     internal static string Settings(string parameters)
     {
         var args = JsonNode.Parse(parameters)!;
-        Footprints.Configure(args["retain"]?.GetValue<int>() ?? Footprints.Limit,
-            args["save"]?.GetValue<int>() ?? Footprints.SaveLimit, args["fullPercent"]?.GetValue<int>() ?? Footprints.FullPercent, false);
+        int save = args["save"]?.GetValue<int>() ?? Footprints.SaveLimit;
+        int retain = args["retain"]?.GetValue<int>() ?? Math.Max(Footprints.Limit, save);
+        Footprints.Configure(retain, save, args["fullPercent"]?.GetValue<int>() ?? Footprints.FullPercent, false);
         if (args["clear"]?.GetValue<bool>() == true) Footprints.Clear();
         Show(args["window"]?.GetValue<bool>() ?? _open);
         return State(parameters);
