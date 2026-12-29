@@ -75,7 +75,9 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
         ArrowCount = 0;
         // Keep the resize target clear of the last slider and the child scrollbar.
         const float chrome = 3.5f;
-        float rows = count == 0 ? 2 : Math.Min(Math.Max(count, 4)*Pitch, Math.Max(Pitch,view.WorkSize.Y/em*.78f - chrome));
+        // Limit only the viewport. The scroll area and master controls still cover every switch.
+        int visibleRows = Lights ? Math.Min(count, 8) : count;
+        float rows = count == 0 ? 2 : Math.Min(Math.Max(visibleRows, 4)*Pitch, Math.Max(Pitch,view.WorkSize.Y/em*.78f - chrome));
         float trim = Handles.Trim;
         float panelWidth = HudLayout.FullWidth - trim;
         var size = new float2(MathF.Round(panelWidth*em), MathF.Round((rows+chrome)*em));
@@ -104,7 +106,7 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
             if (count > 0)
             {
                 Text(d, At(23-trim*.5f,1.15f), .96f*em, Muted,
-                    Lights ? "BRIGHTNESS"u8 : trim > 1.5f ? "LIMIT"u8 : "THRUST LIMIT"u8, (7.8f-trim)*em);
+                    Lights ? (trim > 2.5f ? "LEVEL"u8 : "BRIGHTNESS"u8) : (trim > 1.5f ? "LIMIT"u8 : "THRUST LIMIT"u8), (7.8f-trim)*em);
                 var reset = At(27.35f-trim,.39f);
                 var hit = new float2(6.9f,1.52f)*em;
                 ResetAll = reset + hit*.5f - view.Pos;
@@ -144,6 +146,7 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
             Popup(v,em,view.Pos,interactive);
             ImGui.SetCursorScreenPos(At(10.9f,2.36f));
             ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(0));
+            ImGui.PushStyleVar(ImGuiStyleVar.ScrollbarSize, Math.Min(em, ImGui.GetStyle().ScrollbarSize));
             bool visible = ImGui.BeginChild("rows"u8, new float2(25.6f-trim,rows)*em,
                 ImGuiChildFlags.None, ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoMove);
             try
@@ -171,13 +174,13 @@ internal abstract class VehicleHud<T> where T : Module<T>, IDisposable
                     }
                     // One spacer reserves the entire list. No ImGui calls for clipped rows.
                     ImGui.SetCursorScreenPos(first);
-                    ImGui.Dummy(new float2(width, count*pitch));
+                    ImGui.Dummy(new float2(width, count*pitch - .18f*em));
                 }
             }
             finally
             {
                 ImGui.EndChild();
-                ImGui.PopStyleVar();
+                ImGui.PopStyleVar(2);
             }
 
             _schematic.Draw<T>(d, v, list, At(4.55f,2.36f), new float2(6,rows-.18f)*em, em, Hovered, Groups);

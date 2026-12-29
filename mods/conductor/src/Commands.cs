@@ -47,8 +47,12 @@ internal static class Commands
                     half = target.Left+width*.5f, right = target.Left+width,
                     reset = target.Left+width+(hud?.ResetOffset ?? 0) });
             }
+        var handles = hud?.Handles;
         return JsonSerializer.Serialize(new { open = hud != null, groups = hud?.Count, lights, master = v?.LightsOn,
             wheelX = Mod.Ring?.LightsButton.X, wheelY = Mod.Ring?.LightsButton.Y,
+            scale = handles?.Scale, trim = handles?.Trim, width = hud?.SliderWidth,
+            panelWidth = handles?.Size.X, panelHeight = handles?.Size.Y,
+            resizeX = handles?.ResizeGrip.X, resizeY = handles?.ResizeGrip.Y,
             limit = v == null ? 0 : LightControls.Master(v), masterX = hud?.MasterTop.X, toggleY = hud?.ToggleY,
             top = hud?.MasterTop.Y, bottom = hud?.MasterBottom.Y,
             middle = (hud?.MasterTop.Y + hud?.MasterBottom.Y)*.5f,
@@ -62,12 +66,13 @@ internal static class Commands
     internal static string Close() { Mod.Ring = null; Mod.Hud = null; Mod.Lamps = null; return State(); }
 
     [AgentCommand("conductor.layout", Summary = "Save or restore normalized HUD placement for tests.",
-        Params = ["x:number", "y:number", "scale:number", "trim:number"])]
+        Params = ["x:number", "y:number", "scale:number", "trim:number", "lights:bool"])]
     internal static string Layout(string parameters)
     {
-        var handles = Mod.Hud?.Handles ?? throw new ArgumentException("Open Engines first");
         using var args = JsonDocument.Parse(parameters);
         var root = args.RootElement;
+        var handles = (root.TryGetProperty("lights", out var lights) && lights.GetBoolean()
+            ? Mod.Lamps?.Handles : Mod.Hud?.Handles) ?? throw new ArgumentException("Open the requested panel first");
         var previous = handles.Layout;
         if (root.TryGetProperty("scale", out var scale))
             handles.Restore(new HudLayout(Math.Clamp(root.GetProperty("x").GetSingle(), 0, 1),

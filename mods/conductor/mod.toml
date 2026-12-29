@@ -1,6 +1,6 @@
 name = "Conductor"
 description = "Control engines and lights in flight with vehicle diagrams, throttle caps, brightness and color controls."
-version = "0.3.3"
+version = "0.3.4"
 author = "meow sci"
 
 [StarMap]

@@ -5,7 +5,7 @@ namespace MeowSci.Conductor;
 // Position is a fraction of the space left around the panel, so it survives a resolution change.
 internal readonly record struct HudLayout(float X, float Y, float Scale, float Trim = 0)
 {
-    // Widths in font units. The engine tracks start at 7.7 and can give up 4.
+    // Widths in font units. The slider tracks start at 7.7 and can give up 4.
     internal const float FullWidth = 37, MaxTrim = 4;
     internal float Width => FullWidth - Trim;
     internal static HudLayout Default => new(.99f, .53f, 1);

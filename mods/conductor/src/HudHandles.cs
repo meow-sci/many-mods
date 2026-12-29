@@ -6,11 +6,9 @@ namespace MeowSci.Conductor;
 internal sealed class HudHandles
 {
     private readonly string _path;
-    private readonly bool _lights;
 
     internal HudHandles(bool lights)
     {
-        _lights = lights;
         _path = Path.Combine(KSA.Constants.DocumentsFolderPath,"conductor",lights ? "lights.json" : "settings.json");
         _layout = lights && !File.Exists(_path) ? new HudLayout(.01f,.53f,1) : HudLayout.Load(_path);
     }
@@ -23,7 +21,7 @@ internal sealed class HudHandles
     private bool _resizing, _reset, _moved;
     internal HudLayout Layout => _layout;
     internal float Scale => _layout.Scale;
-    internal float Trim => _lights ? 0 : _layout.Trim;
+    internal float Trim => _layout.Trim;
     internal float2 MoveGrip, ResizeGrip, Corner, Size;
 
     internal void Restore(HudLayout layout)
@@ -87,7 +85,7 @@ internal sealed class HudHandles
             _startSize = Size;
             _startCorner = pos - view.WorkPos;
             _startLayout = _layout;
-            _horizontal = _lights ? false : null;
+            _horizontal = null;
             _resizing = true;
         }
         if (_resizing && active)
@@ -116,8 +114,7 @@ internal sealed class HudHandles
             _reset = true;
         }
         if (hovered || active) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNWSE);
-        if (interactive) ImGui.SetItemTooltip(_lights ? "Drag to resize. Right-click to reset."u8
-            : "Drag sideways to shorten sliders, then scale. Right-click to reset."u8);
+        if (interactive) ImGui.SetItemTooltip("Drag sideways to shorten sliders, then scale. Right-click to reset."u8);
         for (int i = 0; i < 3; i++)
         {
             float arm = (.24f + .17f * i) * em;

@@ -5,13 +5,13 @@ description: Exercising the Conductor wheel, engine controls, lights and live so
 
 # Harness
 
-Use the [repository harness](../../../docs/test-harness.md) with `--mod conductor`. Launch with `launch --build`, then run `run layout`, `run hud`, `run burn` and `run lights`. The last three use a temporary stock Rocket called Relay in the isolated instance, restore the previous controlled vehicle and authority override, and hide the interface on completion.
+Use the [repository harness](../../../docs/test-harness.md) with `--mod conductor`. Launch with `launch --build`, then run `run layout`, `run hud`, `run burn`, `run lights` and `run lightLayout`. The last four use a temporary vehicle called Relay in the isolated instance, restore the previous controlled vehicle and authority override, and hide the interface on completion.
 
 * `conductor.wheel` sends both Shift+D edges through GameSettings. `conductor.engines` selects the engine panel directly. `conductor.close` hides both panels and the wheel.
 * `conductor.lights` opens Lights. `conductor.lightState` reports each emitter’s switch, group, color, link state, saved and effective brightness, intensity, the vehicle limit and the HUD targets.
 * `conductor.state` reports hook readiness, wheel and row pointer targets, stage, actual switch and throttle values, limit, hovered or locked index, and whether an arrow was drawn.
 * `conductor.edit` takes a zero-based index and an optional integer percent. Passing `reset: true` relinks it. Omitting both toggles the switch. All operations use the HUD’s edit checks.
-* `conductor.layout` returns the previous normalized x, y, scale and width reduction (trim), optionally replacing them to set up and restore the test. The state command reports viewport coordinates for both handles and the global count of limited controllers.
+* `conductor.layout` returns the previous normalized x, y, scale and width reduction (trim) for Engines or, with `lights: true`, Lights, optionally replacing them to set up and restore the test. The state command reports viewport coordinates for both handles and the global count of limited controllers.
 * `conductor.profile` with a frame count starts a bounded sample. Call again without arguments to read it. It measures managed allocations on the calling thread and elapsed time in the draw callback only. It excludes harness serialization, solver work, native allocations and GPU time. Warm up each view before measuring.
 
 # Coverage
@@ -19,10 +19,13 @@ Use the [repository harness](../../../docs/test-harness.md) with `--mod conducto
 * **layout** uses the stock startup Rocket and the low profile. It sets and clears a cap on an active engine at sequence zero, drags both handles, checks anchoring, narrows the sliders before scaling, reloads the narrow layout, edits a short slider, resets width and scale by right-click, and samples the closed and visible callbacks for allocations.
 * **hud** opens the wheel, selects Engines, clicks a locked label, toggles an already active engine off by label, reopens the panel and turns it back on by checkbox before staging, exercises master bounds, capped and linked rows, both single reset paths and reset all, then tries the locked upper stage. Inspect its three screenshots for sector alignment, tooltip text, diagram rings and the arrow. Destroying Relay must restore the initial count of limited controllers.
 * **lights** opens the right sector and checks five Rocket emitters across three controls. It checks the initial 100% ceiling, right-click and Reset all at 100%, linked lights at 500% alongside a 100% cap, relinking, the master toggle from mixed, on and off states, capping and restoring saved brightness across close and reopen, group labels and boxes, three arrows, the slider extremes and midpoint, color picker edits, resets, reopening and a warmed allocation sample. Verify the selected map rings and the fan of arrows in the screenshot.
+* **lightLayout** uses the ten-switch conductor-lights test probe at 960×540. Drag the grip through the width and scaling ranges, reopen the narrow layout, scroll to the tenth row, edit and locate it, open its picker, scroll back, reset offscreen limits and restore the starting layout.
 * **burn** rejects a cap on the inactive upper engine, sets one on an active engine before staging, then stages and reads actual rocket throttles at 80%, 40% and 100% master with a 50% cap, zero cut and linked engine after closing the HUD, and verifies the active limit count after reset.
 * Manual visual checks cover occlusion, readability and following a part through camera moves. The harness cannot verify a physical keyboard or mouse.
 
 Verified on Windows with KSA 2026.12.16.6121 and StarMap 0.5.4.
+
+For 0.3.4, all five scenarios passed at 960×540. The ten-switch probe showed eight rows and kept the master fixed when scrolling. The panel narrowed from 455 to 415 pixels at the same 317-pixel height. The row ten hover sample recorded zero managed bytes over 24 frames. A repeat at 1920×1080 also passed.
 
 For 0.3.3, all four scenarios passed at 960×540. The stock Rocket loaded with seven editable controllers and one locked upper engine. Dragging left shortened a 94-pixel track to 54 pixels with the panel still 317 pixels tall. Further movement reduced scale. Closed and open layout samples and the lights hover sample each recorded zero managed bytes over 24 warmed frames. One run missed the light row after dismissing the picker. The repeat and a 1080p check both showed three arrows. The 1080p engine check covered the shortest tracks at 100% scale.
 
