@@ -86,6 +86,11 @@
     <Project Path="mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Complex.Core.Tests/OutOfOptions.LaunchComplex.Complex.Core.Tests.csproj" />
     <Project Path="mods/ooo-launch-complex/tests/game/mods/complex-early-render-probe/ComplexEarlyRenderProbe.csproj" />
   </Folder>
+  <Folder Name="/one-small-step/">
+    <Project Path="mods/one-small-step/OneSmallStep.csproj" />
+    <Project Path="mods/one-small-step/lib/OneSmallStep.Lib.csproj" />
+    <Project Path="mods/one-small-step/tests/OneSmallStep.Tests.csproj" />
+  </Folder>
   <Folder Name="/purr2d2/">
     <Project Path="mods/purr2d2/Purr2D2.csproj" />
   </Folder>

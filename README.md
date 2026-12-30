@@ -15,6 +15,7 @@ Mod authors can find the shared Blender library and assembly workflow in the [pa
 | [Magic Legs](mods/magic-legs/README.md) | Landing legs that survive a soft touchdown but still break on a hard one. |
 | [Out of Power Systems](mods/ooo-electrics/README.md) | LED markers, light bars and spotlights for rovers and other vehicles, using the game's own lighting controls. |
 | [Pre Game](mods/ooo-launch-complex/README.md) | An Earth launch complex with a crawler, VAB, proving grounds and drivable golf carts. Requires the rover core and official rover parts. |
+| [One Small Step](mods/one-small-step/README.md) | EVA kittens leave textured bootprints that persist with each save. |
 | [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
 | [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
 | [Save State Test](mods/save-state-test/README.md) | A test probe stores its channel in KSA vehicle designs and game saves. |

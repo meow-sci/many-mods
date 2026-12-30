@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="OneSmallStep.csproj" />
+  <Project Path="lib/OneSmallStep.Lib.csproj" />
+  <Project Path="tests/OneSmallStep.Tests.csproj" />
+</Solution>

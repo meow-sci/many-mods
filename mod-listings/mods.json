@@ -277,6 +277,37 @@
       ]
     },
     {
+      "id": "one-small-step",
+      "mod_id": "one-small-step",
+      "name": "One Small Step",
+      "abstract": "A mod that gives EVA kittens persistent lunar-style bootprints",
+      "description": [
+        "Look back on a moonwalk and follow the trail to your lander. Each boot leaves a ribbed impression as it plants on terrain.",
+        "",
+        "- Ten walking textures vary in depth and wear. Most leave a complete or nearly complete tread.",
+        "- Feet-first jump landings leave two larger, deeper prints.",
+        "- Faceplants leave two pawprints beside a visor dent. Other tumbles leave separate helmet, torso and limb impressions. Harder impacts dig deeper and slides leave a furrow. Each impact pattern has three randomly selected wear variations.",
+        "- New steps wear away older prints where the paths cross.",
+        "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step."
+      ],
+      "tags": [
+        "eva",
+        "kittens",
+        "visuals",
+        "terrain"
+      ],
+      "screenshot_count": 3,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/one-small-step",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "one-small-step-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "purr2d2",
       "mod_id": "purr2d2",
       "name": "Purr2D2",
