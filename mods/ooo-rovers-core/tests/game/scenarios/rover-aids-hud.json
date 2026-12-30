@@ -597,6 +597,13 @@
       }
     },
     {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "AidOne",
+        "speedChange": 12
+      }
+    },
+    {
       "call": "rover.key",
       "params": {
         "key": "W",
@@ -1016,19 +1023,15 @@
       }
     },
     {
-      "call": "rover.drive",
+      "call": "rover.place",
       "params": {
         "id": "AidOne",
-        "targetSpeed": 10,
-        "seconds": 8
+        "body": "Earth",
+        "latitude": 28.6717179469,
+        "longitude": -80.7229444782,
+        "heading": 90,
+        "speed": 10
       }
-    },
-    {
-      "call": "bridge.wait",
-      "params": {
-        "seconds": 4
-      },
-      "timeoutMs": 90000
     },
     {
       "call": "rover.drive",
@@ -1402,6 +1405,14 @@
         "x": "${beforeSwitch.rovers.0.drive.hudBrake.0}",
         "y": "${beforeSwitch.rovers.0.drive.hudBrake.1}",
         "click": true
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "AidOne",
+        "brake": 1,
+        "seconds": 20
       }
     },
     {

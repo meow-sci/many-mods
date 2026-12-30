@@ -161,9 +161,13 @@ contain the four segment rectangles in level order. `rover.window` sets `tractio
 `rover.drive` defaults to the rover's settings. Course legs keep full assist for historical comparisons.
 Both accept explicit `tractionLevel` and `steeringLevel` values from 0 to 3.
 
-With the level 1 presets, `rover-aids-hud` passed 278 steps on a fresh launch, `rover-steering-rate`
-passed 148 steps and `rover-shift-pullaway` passed 85. In a previous session the pullaway dot was
-inactive at the eight-frame sample. The same check passed unchanged after restarting KSA.
+The assist HUD test sets a 12 m/s² speed ramp before pressing W, starts the steering check
+at 10 m/s, and holds the brakes during the parked vehicle switch. These inputs keep the
+interventions repeatable when traction differs between natural ground and the proving ground.
+A light pullaway can miss TRAC on a single frame, and HOLD can still be slowing the rover
+after a zero-speed request. On KSA 6121 all 279 steps passed both standalone and with Launch
+Complex. The steering-rate and Shift pullaway checks also passed.
+
 The lunar Moon Buggy reached 82% peak slip under W and 95% under Shift+W. With TRAC 2, the front-steering MoonBuggy at 6 m/s on Luna
 turned right for three seconds then drove straight for three. It finished 20.74 m south of its
 starting latitude at 5.97 m/s with STEER 2, compared with 15.14 m at 5.99 m/s with STEER 3.
