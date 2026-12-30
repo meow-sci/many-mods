@@ -11,6 +11,9 @@ public struct WheelReport
     /// <summary>Longitudinal slip of the tread on soil, (tread speed - hub speed) / the larger.</summary>
     public float Slip;
 
+    /// <summary>Signed tread and hub speeds along the tread, and contact slip along the axle, m/s.</summary>
+    public float TreadSpeed, AlongSpeed, SideSlipSpeed;
+
     /// <summary>Sinkage in soil, m.</summary>
     public float Sinkage;
 

@@ -7,6 +7,8 @@ internal static class TireTrackSaveTests
     public static (string, Action)[] All =>
     [
         ("Tire-track sidecar preserves loaded geometry and order on two bodies", RoundTrip),
+        ("Tire-track sidecar keeps signed motion and reads old unsigned wear", Motion),
+        ("Track wear uses all five variants on a straight path and survives reload", Wear),
         ("Tire-track sidecar rejects truncated and corrupt payloads", Invalid),
         ("Tire-track sidecar identifies an unsupported version", Version),
         ("Tire-track sidecar restores the newest known-body strips up to the limit", Restore),
@@ -39,7 +41,10 @@ internal static class TireTrackSaveTests
         Check.Equal(a.Phase, b.Phase, "phase");
         Check.Equal(a.Strength, b.Strength, "strength");
         Check.Equal(a.Slip, b.Slip, "slip");
+        Check.Equal(a.Side, b.Side, "lateral slip");
+        Check.Equal(a.Kind, b.Kind, "contact kind");
         Check.Equal(a.Radius, b.Radius, "cached radius");
+        Check.Equal(a.WearTile, b.WearTile, "stable wear tile");
         Check.Equal(a.Period, b.Period, "cached period");
         Check.Equal(a.Overlap, b.Overlap, "cached overlap");
         Check.Equal(a.HalfDepth, b.HalfDepth, "cached half depth");
@@ -52,6 +57,46 @@ internal static class TireTrackSaveTests
         Check.Equal(TrackReadStatus.Valid, read.Status, "round trip");
         Check.Equal(old.Length, read.Marks.Length, "count");
         for (int i = 0; i < old.Length; i++) EqualMark(old[i], read.Marks[i]);
+    }
+
+    private static void Motion()
+    {
+        static SavedTrack MarkWith(float slip, float side, TrackKind kind) =>
+            new("Luna", new TrackStrip(default, new(0, 0, 1), new(0, 1, 0), .2f, .3f, 0, 1, slip, side, kind));
+        var brake = MarkWith(-.91f, -.63f, TrackKind.Rolling);
+        var pit = MarkWith(1, 0, TrackKind.Pit);
+        var loaded = Read(Write(brake, pit));
+        EqualMark(brake, loaded.Marks[0]);
+        EqualMark(pit, loaded.Marks[1]);
+        byte[] raw = Inflate(Write(Mark("Luna", 1)));
+        raw[^5] = 255;
+        Check.Equal(TrackReadStatus.Invalid, Read(Zip(raw)).Status, "unknown contact kind");
+        BitConverter.GetBytes(float.NaN).CopyTo(raw, raw.Length - 9);
+        raw[^5] = 0;
+        Check.Equal(TrackReadStatus.Invalid, Read(Zip(raw)).Status, "non-finite side");
+        // Single-record V1 stored only the first 70 columns.
+        byte[] old = [.. raw[..^9], .. raw[^4..]];
+        BitConverter.GetBytes((ushort)1).CopyTo(old, 4);
+        var legacy = Read(Zip(old)).Marks.Single();
+        Check.Equal(TrackKind.Legacy, legacy.Strip.Kind, "unknown direction preserved");
+        Check.Near("unsigned smear", legacy.Strip.Slip, .21, 1e-6);
+        EqualMark(legacy, Read(Write(legacy)).Marks.Single());
+    }
+
+    private static void Wear()
+    {
+        var trail = new SavedTrack[512];
+        for (int i = 0; i < trail.Length; i++) trail[i] = Mark("Mars", 1_500_000 + i * .5);
+        var loaded = Read(Write(trail));
+        Check.Equal(TrackReadStatus.Valid, loaded.Status, "wear round trip");
+        int[] counts = new int[5];
+        for (int i = 0; i < trail.Length; i++)
+        {
+            int tile = loaded.Marks[i].Strip.WearTile;
+            Check.Equal(trail[i].Strip.WearTile, tile, "same tile after load");
+            counts[tile]++;
+        }
+        foreach (int n in counts) Check.True(n > 50 && n < 155, "all tiles in rotation");
     }
 
     private static byte[] Inflate(byte[] bytes)

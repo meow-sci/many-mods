@@ -9,6 +9,7 @@ using Core;
 using KSA;
 using KSA.Rendering;
 using RenderCore;
+using MeowSci.ProjectedDecals;
 
 namespace MeowSci.OutOfOptions.Rovers;
 
@@ -18,9 +19,11 @@ internal sealed unsafe class TrackRenderer : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     internal struct Instance
     {
-        public float4 CentreStrength, RightWidth, ForwardLength, NormalDepth, Tread;
+        public float4 CentreStrength, RightWidth, ForwardLength, NormalDepth, Tread, Disturbance;
     }
 
+    private readonly DecalTextureCache _textures = new("ooo-rovers-core");
+    private readonly uint _atlas;
     private readonly Renderer _renderer;
     private readonly VkFormat _colourFormat, _depthFormat;
     private DescriptorSetLayoutEx? _depthLayout;
@@ -61,11 +64,16 @@ internal sealed unsafe class TrackRenderer : IDisposable
                 _instances[i] = Buffer<Instance>("ooo-rovers-core-track-instances", capacity, VkBufferUsageFlags.VertexBufferBit);
                 _mapped[i] = _instances[i].Map();
             }
-            Span<VkDescriptorSetLayout> layouts = stackalloc VkDescriptorSetLayout[2]
-                { GlobalShaderBindings.DescriptorSetLayout, _depthLayout };
-            _layout = device.CreatePipelineLayout(layouts, default, null);
+            Span<VkDescriptorSetLayout> layouts = stackalloc VkDescriptorSetLayout[3]
+                { GlobalShaderBindings.DescriptorSetLayout, _depthLayout, Program.Instance.BindlessTextures.DescriptorSetLayout };
+            var push = new VkPushConstantRange { StageFlags = VkShaderStageFlags.FragmentBit,
+                Offset = ByteSize.Zero, Size = ByteSize.Of<uint>() };
+            _layout = device.CreatePipelineLayout(layouts, [push], null);
             _pipeline = BuildPipeline();
             BuildGeometry();
+            string path = Path.Combine(Path.GetDirectoryName(typeof(TrackRenderer).Assembly.Location)!, "Tread.png");
+            _atlas = (uint)(_textures.Resolve(path, out var state)
+                ?? throw new InvalidDataException($"Cannot load {path}: {state} {_textures.LastError}"));
         }
         catch
         {
@@ -131,7 +139,7 @@ internal sealed unsafe class TrackRenderer : IDisposable
                 .AddBinding(0, ByteSize.Of<float3>(), VkVertexInputRate.Vertex)
                 .AddBinding(1, ByteSize.Of<Instance>(), VkVertexInputRate.Instance)
                 .AddAttribute(0, 0, VkFormat.R32G32B32SFloat, ByteSize.Zero);
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
                 input.AddAttribute(i + 1, 1, VkFormat.R32G32B32A32SFloat, ByteSize.Of<float4>(i));
             input.Check();
 
@@ -142,7 +150,7 @@ internal sealed unsafe class TrackRenderer : IDisposable
                 { StencilTestEnable = true, Front = stencil, Back = stencil };
             var blend = new VkPipelineColorBlendAttachmentState
             {
-                BlendEnable = true, SrcColorBlendFactor = VkBlendFactor.Zero,
+                BlendEnable = true, SrcColorBlendFactor = VkBlendFactor.DstColor,
                 DstColorBlendFactor = VkBlendFactor.OneMinusSrcAlpha, DstAlphaBlendFactor = VkBlendFactor.One,
                 ColorWriteMask = VkColorComponentFlags.RBit | VkColorComponentFlags.GBit | VkColorComponentFlags.BBit,
             };
@@ -221,6 +229,10 @@ internal sealed unsafe class TrackRenderer : IDisposable
                 new ReadOnlySpan<VkDescriptorSet>(ref globalSet), default(Span<ByteSize32>));
             command.BindDescriptorSets(VkPipelineBindPoint.Graphics, _layout, 1,
                 new ReadOnlySpan<VkDescriptorSet>(ref depthSet), default(Span<ByteSize32>));
+            var atlasSet = Program.Instance.BindlessTextures.DescriptorSet;
+            command.BindDescriptorSets(VkPipelineBindPoint.Graphics, _layout, 2,
+                new ReadOnlySpan<VkDescriptorSet>(ref atlasSet), default(Span<ByteSize32>));
+            command.PushConstants(_layout, VkShaderStageFlags.FragmentBit, ByteSize.Zero, _atlas);
             Span<VkBuffer> buffers = stackalloc VkBuffer[2] { _vertices.VkBuffer, _instances[slot].VkBuffer };
             Span<ByteSize64> offsets = stackalloc ByteSize64[2]
                 { (ByteSize64)_vertices.BindOffset, (ByteSize64)_instances[slot].BindOffset };
@@ -249,6 +261,7 @@ internal sealed unsafe class TrackRenderer : IDisposable
             if (!_mapped[i].MapPtr.IsNull()) _mapped[i].Dispose();
             if (!_instances[i].IsNull()) _instances[i].Dispose();
         }
+        _textures.DisposeAll();
         _pool?.Dispose();
         _depthLayout?.Dispose();
     }

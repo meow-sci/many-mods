@@ -364,6 +364,9 @@ public static class TreadContact
         result.ContactLength = contactLength;
         result.MeanPressure = meanPressure;
         result.Sinkage = sinkage;
+        result.TreadSpeed = vTread;
+        result.AlongSpeed = vAlong;
+        result.SideSlipSpeed = slip.Y;
         result.Slip = (vTread - vAlong) / slipScale * (vTread + vAlong >= 0 ? 1 : -1);
         result.Touching = true;
 
