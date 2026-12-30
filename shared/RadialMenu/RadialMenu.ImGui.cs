@@ -7,7 +7,8 @@ namespace MeowSci.RadialMenu;
 public delegate void RadialIcon(ImDrawListPtr draw, float2 center, float scale, ImColor8 color);
 
 public readonly record struct RadialButton(string Label, RadialIcon? Icon = null, string SecondLine = "",
-    string Subtitle = "", string? Tooltip = null, string? EmptyHint = null, bool AutoWrap = true);
+    string Subtitle = "", string? Tooltip = null, string? EmptyHint = null, bool AutoWrap = true,
+    ImColor8? IndicatorColor = null);
 
 public static class RadialMenuImGui
 {
@@ -86,8 +87,15 @@ public static class RadialMenuImGui
                 else draw.AddCircleFilled(at, 2.5f*s, Foreground);
                 continue;
             }
-            button.Icon?.Invoke(draw, at - new float2(0, 19*s), s, Foreground);
-            if (button.Icon == null) at -= new float2(0, 9*s);
+            var icon = at - new float2(0, 19*s);
+            button.Icon?.Invoke(draw, icon, s, Foreground);
+            if (button.IndicatorColor is { } indicator)
+            {
+                var dot = button.Icon == null ? icon : icon + new float2(23*s, 0);
+                draw.AddCircleFilled(dot, 8*s, Background, 20);
+                draw.AddCircleFilled(dot, 6.5f*s, indicator, 20);
+            }
+            else if (button.Icon == null) at -= new float2(0, 9*s);
 
             var name = button.Label;
             var second = button.SecondLine;
