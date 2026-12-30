@@ -2,6 +2,14 @@
 
 Stable releases of `magic-legs`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.30.0 (2026-12-30)
+
+Changes since [`magic-legs-1.27.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.27.0...magic-legs-1.30.0).
+
+### Fixes
+
+- **magic-legs,ooo-rovers-core:** leave landing and hull marks on rovers while keeping tire contacts separate (f2ab9c6)
+
 ## 1.27.0 (2026-12-30)
 
 Changes since [`magic-legs-1.23.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.23.0...magic-legs-1.27.0).
