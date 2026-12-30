@@ -2,6 +2,27 @@
 
 Stable releases of `ooo-launch-complex`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.39.0 (2026-12-30)
+
+Changes since [`ooo-launch-complex-1.36.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.36.0...ooo-launch-complex-1.39.0).
+
+### Breaking changes
+
+- **ooo-rovers-core,ooo-rovers:** save rovers in native XML and set launch defaults on cores (7b6d68c)
+
+### Features
+
+- **ooo-rovers-core,ooo-rovers:** increase grip at speed, shorten reversals and add a HUD settings cog (a409b75)
+- **ooo-rovers-core,ooo-rovers,shared:** launch rovers from the stock vehicle list and default both buggies to front steering (626f061)
+
+### Fixes
+
+- **ooo-rovers-core:** launch at the displayed site after changing celestial bodies (283a145)
+
+### Reverts
+
+- **ooo-rovers-core:** leave launch site selection to the stock game (36b0e05)
+
 ## 1.36.0 (2026-12-25)
 
 Changes since [`ooo-launch-complex-1.33.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.33.0...ooo-launch-complex-1.36.0).
