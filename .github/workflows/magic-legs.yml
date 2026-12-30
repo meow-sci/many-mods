@@ -9,6 +9,8 @@ on:
       - 'mods/magic-legs/**'
       - '!mods/magic-legs/docs/**'
       - '!mods/magic-legs/CHANGELOG.md'
+      - 'shared/ConsoleUi/**'
+      - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'
@@ -37,5 +39,7 @@ jobs:
       title: Magic Legs
       solution: mods/magic-legs/MagicLegs.slnx
       project: mods/magic-legs/MagicLegs.csproj
+      checks: |
+        dotnet run -c Release --project mods/magic-legs/tests/MagicLegs.Tests --no-build
     secrets:
       KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

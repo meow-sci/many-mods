@@ -1,5 +1,8 @@
 name = "magic-legs"
-description = "Landing legs that survive a soft touchdown"
+description = "Hydropneumatic suspension and impact limits for stock landing legs"
 version = "0.1.0"
 author = "meow sci"
 assets = [ "MagicLegs.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.MagicLegs"

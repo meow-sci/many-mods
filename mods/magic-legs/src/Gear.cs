@@ -1,0 +1,346 @@
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using BepuPhysics;
+using BepuPhysics.Collidables;
+using BepuPhysics.Trees;
+using Brutal.Numerics;
+using HarmonyLib;
+using KSA;
+using MeowSci.MagicLegs.Physics;
+using Contact = MeowSci.MagicLegs.Physics.Contact;
+
+namespace MeowSci.MagicLegs;
+
+[HarmonyPatch]
+internal static partial class Gear
+{
+    internal const string Stock = "CoreLandingA_Prefab_MediumLandingLegA";
+    private static readonly ConditionalWeakTable<Part, Leg> Legs = new();
+    private static readonly ConditionalWeakTable<Vehicle, Rig> Rigs = new();
+
+    // KSA owns deployment. Capture its absolute end pose, including the foot socket's
+    // rotation, so repeated physics and render steps never integrate a visual offset.
+    [HarmonyPostfix, HarmonyPatch(typeof(KeyframeAnimationModule), nameof(KeyframeAnimationModule.ApplyAnimationTransforms))]
+    private static void Animation(KeyframeAnimationModule __instance, float time)
+    {
+        try
+        {
+            Part parent = __instance.Parent;
+            if (__instance.TemplateId != "LandingLegAnimation" || parent.Template.Id != Stock) return;
+            Legs.Remove(parent);
+            if (time <= 0 || time < __instance.Shared.Duration - 0.0001f) return;
+            Part? piston = null, foot = null;
+            foreach (Part sub in parent.SubParts)
+            {
+                if (sub.Id == "CoreLandingA_Subpart_MediumFootA1") foot = sub;
+                if (sub.Id == "CoreLandingA_Subpart_MediumPistonA1") piston = sub;
+            }
+            if (piston != null && foot != null) Legs.Add(parent, new Leg(parent, piston, foot));
+        }
+        catch (Exception ex) { Mod.Fault(ex); }
+    }
+
+    private sealed class Leg(Part mount, Part piston, Part foot)
+    {
+        private readonly double3 _piston = piston.PositionParentAsmb;
+        private readonly double3 _foot = foot.PositionParentAsmb;
+        private readonly double3 _axis = double3.UnitX.Transform(piston.Asmb2ParentAsmb);
+        public float Travel, Peak, Load, PeakLoad, Shown, StepLoad, StepPeak;
+        public int Steps;
+        public bool Pending;
+
+        public void Draw(float stroke)
+        {
+            double3 delta = _axis * stroke;
+            piston.PositionParentAsmb = _piston + delta;
+            foot.PositionParentAsmb = _foot + delta;
+            _ = piston.PositionVehicleAsmb;
+            _ = foot.PositionVehicleAsmb;
+            Shown = stroke;
+            Pending = false;
+        }
+
+        public bool Probe(ConstraintSim sim, VehicleUpdateState state, in RigidPose pose, float reach, out Contact contact)
+        {
+            contact = default;
+            float scale = (float)mount.Scale.X;
+            if (!(scale > 0) || !float.IsFinite(scale)) return false;
+            Vector3 axis = Vector3.Transform(_axis.Transform(mount.Asmb2VehicleAsmb).ToBepu(), pose.Orientation);
+            Vector3 inward = Vector3.Transform(double3.UnitX.Transform(foot.Asmb2VehicleAsmb).ToBepu(), pose.Orientation);
+            Vector3 cross = Vector3.Transform(double3.UnitY.Transform(foot.Asmb2VehicleAsmb).ToBepu(), pose.Orientation);
+            Vector3 side = Vector3.Cross(inward, cross);
+            Vector3 rest = _foot.Transform(mount.MatrixAsmb2VehicleAsmb).ToBepu() - state.BepuHandles.CenterOfMassAsmb.ToBepu();
+            Vector3 centre = Vector3.Transform(rest, pose.Orientation);
+            float travel = Mod.Tuning.TravelM * scale;
+            float lift = travel + 0.20f * scale;
+            float deepest = float.NegativeInfinity;
+            // The stock collider has a low central ball and a broad, shallower disc.
+            // Cast the ball and eight rim samples along the actual piston axis.
+            for (int i = -1; i < 8; i++)
+            {
+                Vector3 pad = i < 0 ? centre - inward * (0.1705f * scale)
+                    : centre + scale * (-0.10625f * inward + 0.2611f *
+                        (MathF.Cos(i * MathF.PI / 4) * cross + MathF.Sin(i * MathF.PI / 4) * side));
+                var ray = new Ground(sim, state, axis);
+                sim.Simulation.RayCast(pose.Position + (pad + lift * axis), -axis, lift + reach, sim.BufferPool, ref ray);
+                float depth = lift - ray.Distance;
+                if (!(depth > deepest)) continue;
+                deepest = depth;
+                contact = new Contact { Arm = pad + axis * depth, Normal = ray.Normal, Axis = axis,
+                    Stroke = depth, Scale = scale };
+            }
+            return float.IsFinite(deepest);
+        }
+
+        // Only in the simulation compound. Render poses, templates and editor geometry stay
+        // separate. KSA can rebuild the compound after fuel burn, staging or animation.
+        public bool SetStop(ConstraintSim sim, VehicleUpdateState state, ref BigCompound compound, bool supported)
+        {
+            Span<ColliderModule> colliders = state.ReadOnlyVehicle.Parts.Modules.Get<ColliderModule>();
+            bool changed = false;
+            for (int i = 0; i < colliders.Length; ++i)
+            {
+                ColliderModule c = colliders[i];
+                if (c.Parent != foot && c.Parent != piston) continue;
+                double3 local = (c.Parent == foot ? _foot : _piston) + _axis * (supported ? Mod.Tuning.TravelM : 0);
+                double3 point = local.Transform(mount.MatrixAsmb2VehicleAsmb) + c.PositionPartAsmb.Transform(c.Parent.Asmb2VehicleAsmb);
+                Vector3 position = point.ToBepu() - state.BepuHandles.CenterOfMassAsmb.ToBepu();
+                ref CompoundChild child = ref compound.Children[i];
+                if (child.LocalPosition == position) continue;
+                child.LocalPosition = position;
+                sim.Simulation.Shapes.UpdateBounds(child.AsPose(), child.ShapeIndex, out var bounds);
+                TreeLeafBoundsWriter.Set(ref compound, i, in bounds.Min, in bounds.Max);
+                changed = true;
+            }
+            return changed;
+        }
+    }
+
+    private struct Ground(ConstraintSim sim, VehicleUpdateState state, Vector3 axis) : IRayHitHandler
+    {
+        public float Distance = float.PositiveInfinity;
+        public Vector3 Normal;
+        public bool AllowTest(CollidableReference c) => c.Mobility == CollidableMobility.Static
+            && sim.IsGroundSurfaceFor(state, c.StaticHandle);
+        public bool AllowTest(CollidableReference c, int child) => true;
+        public void OnRayHit(in RayData ray, ref float maximumT, float t, Vector3 normal, CollidableReference c, int child)
+        {
+            if (!(t > 0 && t < Distance && Vector3.Dot(normal, axis) > 0.35f)) return;
+            maximumT = Distance = t;
+            Normal = normal;
+        }
+    }
+
+    [HarmonyPostfix, HarmonyPatch(typeof(ConstraintSim), nameof(ConstraintSim.DetectCollisions))]
+    private static void NearGround(ConstraintSim __instance, double dt)
+    {
+        try
+        {
+            if (__instance.IsAnyConstrained) return;
+            foreach (var (handle, state) in __instance.HandleToState)
+            {
+                if (state.GetReadOnlyProps().Situation.IsOnRails()) continue;
+                var body = __instance.Simulation.Bodies[handle];
+                foreach (var animation in state.ReadOnlyVehicle.Parts.Modules.Get<KeyframeAnimationModule>())
+                {
+                    if (!Legs.TryGetValue(animation.Parent, out Leg? leg)) continue;
+                    float reach = 1 + body.Velocity.Linear.Length() * (float)dt;
+                    if (leg.Travel == 0 && !leg.Probe(__instance, state, body.Pose, reach, out _)) continue;
+                    __instance.IsAnyConstrained = true;
+                    return;
+                }
+            }
+        }
+        catch (Exception ex) { Mod.Fault(ex); }
+    }
+
+    [HarmonyPrefix, HarmonyPatch(typeof(ConstraintSim), nameof(ConstraintSim.Simulate))]
+    private static void Before(ConstraintSim __instance, ref SimStep simStep)
+    {
+        try
+        {
+            foreach (var (handle, state) in __instance.HandleToState)
+            {
+                var vehicle = state.ReadOnlyVehicle;
+                var animations = vehicle.Parts.Modules.Get<KeyframeAnimationModule>();
+                if (animations.IsEmpty) continue;
+                Rig? rig = null;
+                foreach (var animation in animations)
+                {
+                    if (!Legs.TryGetValue(animation.Parent, out var leg)) continue;
+                    rig ??= Rigs.GetValue(vehicle, static _ => new Rig());
+                    rig.Add(leg, animation.Parent);
+                }
+                if (rig != null) rig.Step(__instance, state, __instance.Simulation.Bodies[handle], (float)simStep.DeltaTime);
+            }
+        }
+        catch (Exception ex) { Mod.Fault(ex); }
+    }
+
+    [HarmonyPostfix, HarmonyPatch(typeof(ConstraintSim), nameof(ConstraintSim.Simulate))]
+    private static void After(ConstraintSim __instance)
+    {
+        try
+        {
+            foreach (var state in __instance.HandleToState.Values)
+                if (Rigs.TryGetValue(state.ReadOnlyVehicle, out var rig)) rig.Report(__instance, state);
+        }
+        catch (Exception ex) { Mod.Fault(ex); }
+    }
+
+    [HarmonyPostfix, HarmonyPatch(typeof(Universe), nameof(Universe.ApplyVehicleSolvers))]
+    private static void Frame()
+    {
+        try
+        {
+            Mod.Publish();
+            foreach (var (_, leg) in Legs)
+            {
+                leg.Load = leg.StepLoad;
+                leg.PeakLoad = leg.StepPeak;
+                if (leg.Pending) leg.Draw(leg.Travel);
+            }
+        }
+        catch (Exception ex) { Mod.Fault(ex); }
+    }
+
+    internal static void Reset()
+    {
+        foreach (var (part, leg) in Legs)
+        {
+            leg.Draw(0);
+            foreach (var c in part.SubtreeModules.Get<ColliderModule>()) c.NeedsColliderUpdate = true;
+        }
+        Legs.Clear();
+        Rigs.Clear();
+    }
+
+    internal static void Readouts()
+    {
+        int count = 0;
+        if (KSA.Program.ControlledVehicle is { } vehicle)
+            foreach (Part part in vehicle.Parts.Parts)
+                if (Legs.TryGetValue(part, out var leg))
+                {
+                    float compression = leg.Shown / Mod.Tuning.TravelM;
+                    MeowSci.Ui.ConsoleUi.Progress(Math.Clamp(compression, 0, 1),
+                        $"Leg {++count}    {compression:P0}    {leg.Load / 1000:F1} kN    Peak {leg.PeakLoad / 1000:F1} kN");
+                }
+        if (count == 0) MeowSci.Ui.ConsoleUi.Hint("Deploy a medium landing leg to see its travel and load.");
+    }
+
+    private sealed class Rig
+    {
+        private (Leg leg, Part part)[] _legs = new (Leg, Part)[4];
+        private Contact[] _contacts = new Contact[4];
+        private int _count, _solved;
+
+        public void Add(Leg leg, Part part)
+        {
+            if (_count == _legs.Length)
+            {
+                Array.Resize(ref _legs, _count * 2);
+                Array.Resize(ref _contacts, _count * 2);
+            }
+            _legs[_count++] = (leg, part);
+        }
+
+        public void Step(ConstraintSim sim, VehicleUpdateState state, BodyReference native, float dt)
+        {
+            int count = _count;
+            _count = _solved = 0;
+            var shape = state.BepuHandles.CollisionGeomBody;
+            if (shape.Type != BigCompound.TypeId || !native.Awake || dt <= 0 || dt > 0.1f
+                || state.GetReadOnlyProps().Situation.IsOnRails()) return;
+            ref BigCompound compound = ref sim.Simulation.Shapes.GetShape<BigCompound>(shape.Index);
+            if (compound.ChildCount <= 2 || compound.ChildCount != state.ReadOnlyVehicle.Parts.Modules.Get<ColliderModule>().Length) return;
+            var pose = native.Pose;
+            var inertia = native.LocalInertia;
+            if (!(inertia.InverseMass > 0)) return;
+            PoseIntegration.RotateInverseInertia(in inertia.InverseInertiaTensor, pose.Orientation, out var a);
+            var body = new Body
+            {
+                InverseMass = inertia.InverseMass,
+                WorldInverseInertia = new Matrix4x4(a.XX,a.YX,a.ZX,0, a.YX,a.YY,a.ZY,0, a.ZX,a.ZY,a.ZZ,0, 0,0,0,1),
+                Linear = native.Velocity.Linear,
+                Angular = native.Velocity.Angular
+            };
+            int hits = 0;
+            bool moved = false;
+            for (int i = 0; i < count; ++i)
+            {
+                var item = _legs[i];
+                Leg leg = item.leg;
+                bool near = leg.Probe(sim, state, pose, 0.3f + dt * body.Linear.Length(), out var contact);
+                moved |= leg.SetStop(sim, state, ref compound, near);
+                leg.StepLoad = 0;
+                leg.Travel = near ? Math.Clamp(contact.Stroke / contact.Scale, 0, Mod.Tuning.TravelM) : 0;
+                leg.Pending = leg.Travel != leg.Shown;
+                leg.Peak = MathF.Max(leg.Peak, leg.Travel);
+                if (!near) continue;
+                _legs[hits] = item;
+                _contacts[hits++] = contact;
+            }
+            if (moved) compound.Tree.Refit();
+            if (hits == 0) return;
+
+            // Include KSA's upcoming kick in the predicted point velocities, then return
+            // just our delta. Bepu remains responsible for integrating all disturbances.
+            ref var forces = ref state.Disturbances[0];
+            body.Linear += dt * (forces.AccelPhys.ToBepu() +
+                Vector3.Transform(forces.ForceBody.ToBepu() * body.InverseMass, pose.Orientation));
+            body.Angular += dt * Vector3.TransformNormal(Vector3.Transform(forces.TorqueBody.ToBepu(), pose.Orientation), body.WorldInverseInertia);
+            Body before = body;
+            Contact.Solve(ref body, _contacts.AsSpan(0, hits), Mod.Tuning, dt);
+            Vector3 linear = native.Velocity.Linear + (body.Linear - before.Linear);
+            Vector3 angular = native.Velocity.Angular + (body.Angular - before.Angular);
+            if (!float.IsFinite(linear.LengthSquared() + angular.LengthSquared()))
+                throw new ArithmeticException("Nonfinite landing response");
+            native.Velocity.Linear = linear;
+            native.Velocity.Angular = angular;
+            _solved = hits;
+        }
+
+        public void Report(ConstraintSim sim, VehicleUpdateState state)
+        {
+            int count = _solved;
+            _solved = 0;
+            ref var handles = ref state.BepuHandles;
+            float dt = (float)sim.SimStep.DeltaTime;
+            for (int i = 0; i < count; ++i)
+            {
+                ref var contact = ref _contacts[i];
+                if (contact.Impulse.LengthSquared() <= 0) continue;
+                var (leg, part) = _legs[i];
+                leg.Steps++;
+                leg.StepLoad = contact.Impulse.Length() / dt;
+                leg.StepPeak = MathF.Max(leg.StepPeak, leg.StepLoad);
+                sim.BodyHasFreshTerrainContact.Add(handles.Body.Value, sim.BufferPool);
+                state.TerrainContactNormalSumPhys += Float3Ex.FromBepu(contact.Normal);
+                state.TerrainContactNormalCount++;
+                // Feed peak strut stress to the same part-failure check as native
+                // impacts. Never accumulate static support as repeated crash impulses.
+                double peak = contact.Pressure(Mod.Tuning, dt) * PartStructuralLimits.ReferenceContactSeconds;
+                for (int j = 0; j < handles.NumContactParts; ++j)
+                    if (handles.ContactParts[j] == part)
+                    {
+                        ref double load = ref handles.ContactAccumulators[j];
+                        load = Math.Max(load, peak);
+                        break;
+                    }
+            }
+        }
+    }
+
+    [AgentCommand("legs.state", Summary = "Suspension status and per-leg stroke (m at scale 1) and force (N) on the controlled vehicle.")]
+    internal static string Status(string parameters)
+    {
+        var legs = new List<object>();
+        if (KSA.Program.ControlledVehicle is { } vehicle)
+            foreach (Part part in vehicle.Parts.Parts)
+                if (Legs.TryGetValue(part, out var leg))
+                    legs.Add(new { part.InstanceId, leg.Travel, leg.Shown, leg.Peak, leg.Load, leg.PeakLoad, leg.Steps });
+        return JsonSerializer.Serialize(new { Mod.Ready, Mod.Error, Mod.Tuning, Mod.Open, Mod.Frames, count = legs.Count, legs }, JsonSerializerOptions.Web);
+    }
+}

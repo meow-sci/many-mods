@@ -1,38 +1,20 @@
 # Magic Legs
 
-Landing legs that survive a soft touchdown in Kitten Space Agency, and still snap off when you slam into the ground.
-
-The stock landing legs break at walking pace. Magic Legs makes the stock medium landing leg about five times stronger.
-It works on every craft, including ones you have already built, saved or launched. There is nothing to set up, and
-removing the mod puts the stock strength back.
-
-Mod id `magic-legs`; releases are tagged `magic-legs-1.N.0`. It is game XML only, with no code, and
-does not need StarMap.
+The stock medium landing leg now has a working shock absorber. Each foot responds to the terrain under it. A foot that touches first can pitch the craft, and the heavier side can settle lower. Watch the piston slide into the bore as the load comes on.
 
 ## Install
 
-Put the `magic-legs` folder from the ZIP in `Documents/My Games/Kitten Space Agency/mods/` and start the game. It asks
-about the new mod once: choose **Enable**.
+Replace the old `magic-legs` folder under `Documents/My Games/Kitten Space Agency/mods/` with the folder from the ZIP, enable it and **launch through StarMap 0.5.4**. Your existing craft use the same stock parts. There is no rover dependency. Launching without StarMap loads only the 65 MPa XML patch.
 
-## How hard can I land?
+## Tune a landing
 
-Measured on the Moon with a four-legged lander, coming straight down:
+Open **Mods > Magic Legs**. Changes apply to all vessels for this session. **Restore defaults** resets the controls. Each deployed leg on your controlled vessel shows stroke, current load and peak load since deployment.
 
-| Lander | Legs hold | Legs start to break | Usually break |
-| --- | --- | --- | --- |
-| 5 t (nearly empty) | up to 8 m/s | around 12 m/s | not reached in the tests |
-| 16 t (full tanks) | up to 4 m/s, nearly always at 5 m/s | 5 m/s | from 6 m/s |
-| 31 t (very heavy) | not dependable even at 2 m/s | 2 m/s | 4 m/s |
+* If the craft sits too low, increase **Spring**. For more room to stop, increase **Travel** before touchdown. Shortening loaded legs can put them on the hard stops.
+* Increase **Compression** if you run out of travel. Watch peak force, since stiff damping can overload the first foot down. Increase **Rebound** if the vessel bounces.
+* **Grip** controls sliding. Very high grip can tip a lander that still has sideways speed.
+* **Crash limit** defaults to 65 MPa. At standard scale, the default 40 cm² effective load area gives 260 kN per strut. **Strut details** exposes that area, gas compression, oil drag and the relief valve. Rigid collisions still go through KSA's impact calculation.
 
-Aim for 3 m/s or less, and slower if the craft is heavy. Weight matters as much as speed: the game loads the first foot
-that touches with the whole craft's momentum. Uneven ground and luck matter too, so now and then a bad landing is
-forgiven.
+Aim for a gentle descent with little sideways speed. These are game settings, not a guaranteed safe speed for every mass or slope. A mod that also changes the same stock part can affect the result.
 
-On stock legs, the 16 t lander lost legs at 2 m/s, and even after braking to about 1.5 m/s.
-
-## Good to know
-
-- Only the stock medium landing leg changes. Other parts break as before, and so does a craft that tips over onto them.
-- Another mod that sets the same leg's `CrashTolerance` conflicts with this one: the mod later in the load order wins.
-
-Developer documentation starts at [docs/index.md](docs/index.md).
+See [the physics and sources](docs/suspension.md) and [test coverage](docs/game-tests.md).

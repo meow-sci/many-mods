@@ -1,0 +1,36 @@
+---
+type: Design
+title: How the landing legs absorb energy
+description: Real lander designs, assumptions, independent foot contact, load limits and deployment.
+---
+
+# Choosing an absorber
+
+[NASA's Apollo 11 touchdown reconstruction, figure 5 and table 3](https://ntrs.nasa.gov/api/citations/20260000331/downloads/Apollo%2011%20LM%20Touchdown%20Dynamics%20VnV%20for%20HLS.pdf) describes a telescoping primary strut with 0.812 m of available crush stroke. Stacked aluminum honeycomb sections absorb energy at successive load levels. Crushed material stays crushed. [DLR's CALLISTO design, section 3.3](https://elib.dlr.de/129444/1/EUCASS_FP0262_1906190838.pdf) also places a replaceable honeycomb absorber above the pad. Its pneumatic deployment system serves a different purpose. Single-foot and two-foot leading impacts are critical cases.
+
+For repeat landings and changes of static load we want recoverable travel. [EUCASS 2019-183](https://www.eucass.eu/component/docindexer/?id=5955&task=download) models a launch vehicle strut with gas storage and controlled oil flow. At 3 m/s the authors report a simulated 0.203 m stroke for their 25,000 kg case. [A reusable lander study with drop testing](https://www.sciencedirect.com/science/article/pii/S1000936121002557) also considers the geometry and absorber together. [This review, equations 4–6](https://www.mdpi.com/2071-1050/13/16/9147) describes gas compression and orifice damping. These motivate the law below. The published vehicles have different geometry and loads. Chamber pressure cannot be used as a part failure stress.
+
+# Force and strength
+
+In `src/Physics/Shock.cs`, shortening speed v is positive. For stock scale and stroke x in [0,L],
+
+```text
+gas = G ((1 - f x/L)^(-n) - 1)
+oil = clamp(c v + b v |v|, -relief, relief)
+strut force = max(0, gas + oil)
+```
+
+Subtracting the reference pressure gives zero force at full extension. The linear low-speed coefficient c switches between 12 and 32 kN·s/m on compression and return. The quadratic term is 4.3 kN at 1 m/s. A 95 kN bypass limit caps the oil contribution. Gas force keeps rising. Default L is 0.55 m, G is 26 kN, f is 0.8, n is 1.3. Geometrically similar legs scale stroke by length and forces by area.
+
+A 15.7 t lander descending at 3 m/s has about 71 kJ of translational energy before gravity does further work. Four equally loaded feet would each need about 18 kJ, or 32 kN average over the available stroke before accounting for leg angle. The solver never divides by four. The per-leg reactions follow the current contact geometry, mass and inertia.
+
+The equivalent load section defaults to 40 cm² (roughly the annulus of a 193 mm tube with a 6.8 mm wall). This is an adjustable game assumption, not a measured stock wall thickness or a spacecraft material rating. At 65 MPa this gives 260 kN. The resultant impulse divided by step time and section area gives stress. Report it as a peak through the game's 10 ms reference interval, taking the maximum with native impact load so a stationary vessel does not accumulate repeated damage. KSA retains the failure and debris decisions. Bottoming, tipping or hitting the chassis can still cause a native failure.
+
+# Contact and rendering
+
+1. At full deployment capture the stock animation's absolute foot and piston poses. Retraction unregisters the leg. Use piston local +X as the axis into the bore. The socket already rotates independently in the stock animation.
+2. Request KSA contact steps near the ground. In the simulation frame sample the ball tip and eight points around the 0.2611 m disc along the piston axis. Use the deepest eligible static surface and its normal. Native child colliders stop the piston at full travel while close to support. Refit the compound bounds when they move.
+3. Use point velocity v + ω × r at the contact arm from the current centre of mass. The axial rate is the closing normal speed divided by the projection of the axis onto the normal. Solve the implicit force over the remaining step, including upcoming gravity, thrust and torque. Ten alternating passes couple the legs through the same six-degree-of-freedom body. Friction resists pad slip including piston motion and is limited by the normal reaction.
+4. Return only the velocity increments to Bepu. Record contact and load after KSA clears and fills its own contact pass. On the main thread slide the two existing meshes together by measured stroke from their absolute rest positions. The mount and bore stay fixed.
+
+The rover mod provided examples of step timing, contact reporting and safe rendering. This mod has its own contact model, settings and solver. See [limits](known-issues.md).
