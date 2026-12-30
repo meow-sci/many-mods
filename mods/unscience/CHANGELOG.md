@@ -2,6 +2,29 @@
 
 Stable releases of `unscience`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.70.0 (2026-12-30)
+
+Changes since [`unscience-2.67.0`](https://github.com/meow-sci/many-mods/compare/unscience-2.67.0...unscience-2.70.0).
+
+### Breaking changes
+
+- **dance-party,unscience:** move Blender dances into Dance Party with a Shift+E wheel (39bd6bd)
+
+### Features
+
+- fit Windmill Floss to the EVA suit and verify the full Blender rig (ab7ce05)
+- play Blender actions once on a selected EVA kitten (31f5599)
+- author EVA actions in Blender with a five-second Windmill Floss demo (691fe67)
+
+### Fixes
+
+- swing each glove across the lower back in Windmill Floss (da684ab)
+- rebuild Windmill Floss around a mirrored six-count phrase (47bb323)
+- restore alternating front and rear Windmill Floss sweeps (12172c6)
+- lower the elbows and relax the Windmill Floss sweeps (e04871e)
+- keep Windmill Floss gloves clear of the EVA suit (bd180b7)
+- retain the separate run take alongside the active EVA animations (567d689)
+
 ## 2.67.0 (2026-12-24)
 
 Changes since [`unscience-2.64.0`](https://github.com/meow-sci/many-mods/compare/unscience-2.64.0...unscience-2.67.0).

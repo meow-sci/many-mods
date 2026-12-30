@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.72.0 (2026-12-30)
+
+Changes since [`ooo-rovers-core-1.67.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.67.0...ooo-rovers-core-1.72.0).
+
+### Features
+
+- **magic-legs,one-small-step,ooo-rovers-core:** leave footpad impressions, gouges and continuous scrapes without duplicating rover tracks (bbea250)
+
 ## 1.67.0 (2026-12-30)
 
 Changes since [`ooo-rovers-core-1.63.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.63.0...ooo-rovers-core-1.67.0).
