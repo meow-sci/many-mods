@@ -13,6 +13,8 @@ on:
       - 'shared/GameProfiler/**'
       - 'shared/ProjectedDecals/**'
       - 'harness/sdk/**'
+      - 'libs/SurfaceMarks/**'
+      - 'shared/SurfaceMarks/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

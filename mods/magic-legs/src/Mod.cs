@@ -44,6 +44,7 @@ public sealed class Mod
             _patches.PatchAll(typeof(Mod).Assembly);
             Menu.Install(_patches, "Magic Legs", MenuEntries, Fault);
             Ready = true;
+            VehicleMarks.StartContacts();
         }
         catch (Exception ex)
         {
@@ -143,7 +144,7 @@ public sealed class Mod
     }
 
     [AgentCommand("legs.window", Summary = "Show the Magic Legs console, restore defaults or set slider values.",
-        Params = ["open:bool", "reset:bool", "springKN:number", "crashMPa:number"])]
+        Params = ["open:bool", "reset:bool", "springKN:number", "crashMPa:number", "grip:number"])]
     internal static string Window(string parameters)
     {
         using var input = JsonDocument.Parse(parameters);
@@ -151,6 +152,7 @@ public sealed class Mod
         if (p.TryGetProperty("open", out var open)) Open = open.GetBoolean();
         if (p.TryGetProperty("reset", out var reset) && reset.GetBoolean()) Request(new());
         if (p.TryGetProperty("springKN", out var spring)) Request(_requested with { GasForceN = Math.Clamp(spring.GetSingle(), 5, 100) * 1000 });
+        if (p.TryGetProperty("grip", out var grip)) Request(_requested with { Friction = Math.Clamp(grip.GetSingle(), 0, 1.5f) });
         if (p.TryGetProperty("crashMPa", out var limit)) Request(_requested with { CrashMPa = Math.Clamp(limit.GetSingle(), 10, 150) });
         return Gear.Status(parameters);
     }
@@ -161,6 +163,7 @@ public sealed class Mod
 #if MAGIC_LEGS_PROFILE
         Perf.Stop();
 #endif
+        MeowSci.SurfaceMarks.MarkLayer.Stop();
         Menu.Uninstall();
         Ready = Open = false;
         _patches.UnpatchAll(_patches.Id);

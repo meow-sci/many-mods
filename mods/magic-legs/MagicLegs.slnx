@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="MagicLegs.csproj" />
   <Project Path="tests/MagicLegs.Tests/MagicLegs.Tests.csproj" />
+  <Project Path="../../libs/SurfaceMarks/SurfaceMarks.csproj" />
 </Solution>

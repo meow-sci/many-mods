@@ -32,22 +32,24 @@ Build `mods/one-small-step/OneSmallStep.slnx` in Release. Run the executable pro
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| lib/Footprints.cs, shared/ProjectedDecals/DecalPassHook.cs | RenderTarget.ResolveAttachments(CommandBuffer,bool) postfix on the flight colour resolve. MainViewport, RenderedViewport, OffscreenTarget, DepthImage.HasStencil, ColorImage, GetEffectiveNearbyCelestial, GetPositionEgo, GetCcf2Cce, IsSphereOutsideFrustum | Harmony, typed | KSA/Program.cs RenderGame, KSA/Camera.cs, RenderTarget.cs | wrong-draw | high |
-| lib/PrintRenderer.cs | Program.Dispose prefix, JobSystems.WaitAll, Program.GetRenderer, Device.WaitIdle, MaxFramesInFlight, ResourceFrameIndex, PointClampedSampler, SetViewport. Dynamic rendering with runtime single-sample colour and read-only depth/stencil formats, terrain stencil 0, DstColor blend | Harmony, native | KSA/Program.cs, KSA.Rendering/RenderTarget.cs, planet and mesh prepasses | validation-error | high |
-| lib/PrintRenderer.cs, PrintShaders.cs | GridFrag shader include root, Common/Camera.glsl inverseProjection, inverseView, viewProjection, global.lighting.sunPosition, Common/TextureSet.glsl TEXTURE_SAMPLER. Set 0 GlobalShaderBindings and ShaderSlot, 1 scene depth, 2 BindlessTextures and sampler 0, shared DecalTextureCache RGBA8 UNorm with mips. 80 byte body-fixed instance and 80 byte vertex push constants via CommandBuffer.PushConstants, ResourceFrameIndex mapped updates, DrawIndexed firstInstance for merged ranges. Four float4 attributes including relief and projected dimensions plus R32G32B32A32UInt for Wear | shader, descriptor-layout | Core/Shaders/Common, KSA/Program.cs, BindlessTextureLibrary.cs | wrong-draw, validation-error | high |
+| shared/SurfaceMarks/MarkLayer.cs, shared/ProjectedDecals/DecalPassHook.cs | RenderTarget.ResolveAttachments(CommandBuffer,bool) postfix on the flight colour resolve. MainViewport, RenderedViewport, OffscreenTarget, DepthImage.HasStencil, ColorImage, GetEffectiveNearbyCelestial, GetPositionEgo, GetCcf2Cce, IsSphereOutsideFrustum | Harmony, typed | KSA/Program.cs RenderGame, KSA/Camera.cs, RenderTarget.cs | wrong-draw | high |
+| shared/SurfaceMarks/PrintRenderer.cs | Program.Dispose prefix, JobSystems.WaitAll, Program.GetRenderer, Device.WaitIdle, MaxFramesInFlight, ResourceFrameIndex, PointClampedSampler, SetViewport. Dynamic rendering with runtime single-sample colour and read-only depth/stencil formats, terrain stencil 0, DstColor blend | Harmony, native | KSA/Program.cs, KSA.Rendering/RenderTarget.cs, planet and mesh prepasses | validation-error | high |
+| shared/SurfaceMarks/PrintRenderer.cs, PrintShaders.cs | GridFrag shader include root, Common/Camera.glsl inverseProjection, inverseView, viewProjection, global.lighting.sunPosition, Common/TextureSet.glsl TEXTURE_SAMPLER. Set 0 GlobalShaderBindings and ShaderSlot, 1 scene depth, 2 BindlessTextures and sampler 0, shared DecalTextureCache RGBA8 UNorm with mips. 80 byte body-fixed instance and 80 byte vertex push constants via CommandBuffer.PushConstants, ResourceFrameIndex mapped updates, DrawIndexed firstInstance for merged ranges. Four float4 attributes including relief and projected dimensions plus R32G32B32A32UInt for Wear | shader, descriptor-layout | Core/Shaders/Common, KSA/Program.cs, BindlessTextureLibrary.cs | wrong-draw, validation-error | high |
 
 ### Saves and system swap
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| lib/Footprints.cs | UncompressedSave.Write() prefix and bool success postfix, ApplyLoaded() prefix and postfix, Directory, Universe.CurrentSystem.All, Celestial.Id, Constants.DocumentsFolderPath | Harmony, typed | KSA/UncompressedSave.cs, SaveDirectory.cs, Universe.cs | save-format | high |
+| shared/SurfaceMarks/MarkLayer.cs | UncompressedSave.Write() prefix and bool success postfix, ApplyLoaded() prefix and postfix, Directory, Universe.CurrentSystem.All, Celestial.Id, Constants.DocumentsFolderPath | Harmony, typed | KSA/UncompressedSave.cs, SaveDirectory.cs, Universe.cs | save-format | high |
 
 ### Profiler and lifecycle
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| lib/Footprints.cs, shared/GameProfiler | ProfilerRows.Register, Cpu, Gpu, Report, Unregister | typed | KSA/Profiler.cs, CpuProfiler.cs, GpuProfiler.cs | silent-inert | medium |
+| shared/SurfaceMarks/MarkLayer.cs, shared/GameProfiler | ProfilerRows.Register, Cpu, Gpu, Report, Unregister | typed | KSA/Profiler.cs, CpuProfiler.cs, GpuProfiler.cs | silent-inert | medium |
 | src/Mod.cs | StarMapMod, StarMapAllModsLoaded, StarMapAfterGui, StarMapUnload, IModMenuService.AddModMenuItem, KSA.ConsoleStyle window, body, footer and widget styles, shared/ConsoleUi, ImGui SliderInt and AlwaysClamp | lifecycle, imgui | StarMap.API, KSA/ConsoleStyle.cs, Brutal.ImGuiApi/ImGui.cs | compile | low |
+
+See the [shared layer](shared.md#surfacemarks) for the joint checks with Magic Legs.
 
 ## Watch signals
 

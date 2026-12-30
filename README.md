@@ -14,7 +14,7 @@ Mod authors can find the shared Blender library and assembly workflow in the [pa
 | [HOME2](mods/home2/README.md) | A spinning O'Neill cylinder in orbit: 1 g on the inside wall, kittens that walk on it, an open end to fly in through, and time warp that still works with everyone inside. |
 | [Influenced](mods/influenced/README.md) | Brand logos on your vessels: place them with a live preview, or plaster them on at launch. |
 | [Trek Wars](mods/trek-wars/README.md) | Modular U.S.S. Enterprise NCC-1701 with a prebuilt vehicle save. |
-| [Magic Legs](mods/magic-legs/README.md) | Adjustable shock absorbers and crash limits for stock landing legs. |
+| [Magic Legs](mods/magic-legs/README.md) | Adjustable landing legs, footpad impressions, impact gouges and sliding scrapes. |
 | [Out of Power Systems](mods/ooo-electrics/README.md) | LED markers, light bars and spotlights for rovers and other vehicles, using the game's own lighting controls. |
 | [Pre Game](mods/ooo-launch-complex/README.md) | An Earth launch complex with a crawler, VAB, proving grounds and drivable golf carts. Requires the rover core and official rover parts. |
 | [One Small Step](mods/one-small-step/README.md) | EVA kittens leave textured bootprints that persist with each save. |

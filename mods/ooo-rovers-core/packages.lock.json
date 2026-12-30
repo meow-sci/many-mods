@@ -21,10 +21,14 @@
         "type": "Project",
         "dependencies": {
           "MeowSci.OutOfOptions.Contracts": "[1.0.0, )",
-          "MeowSci.OutOfOptions.Rovers.Physics": "[1.0.0, )"
+          "MeowSci.OutOfOptions.Rovers.Physics": "[1.0.0, )",
+          "MeowSci.SurfaceMarks": "[1.0.0, )"
         }
       },
       "MeowSci.OutOfOptions.Rovers.Physics": {
+        "type": "Project"
+      },
+      "MeowSci.SurfaceMarks": {
         "type": "Project"
       }
     }

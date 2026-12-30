@@ -32,3 +32,7 @@ worker join. Its single Mods menu entry, **Out of Alignment Rovers**, opens a ni
 
 The [feature set](features/rovers.md), [system exit](systems/rovers.md), [contracts](contracts.md) and
 [known issues](known-issues.md) describe what remains open. `ooo-rovers-core.state` exposes readiness and clock state in the harness.
+
+## Track ownership
+
+Rovers Core uses the [private SurfaceMarks project](../../../libs/SurfaceMarks/README.md) for contact ownership and deterministic variation. A vessel with any OutOfOptionsWheel component belongs to the wheel system, including when inverted. Wheel slip, tread rendering and track persistence stay here. No other terrain mod is required.

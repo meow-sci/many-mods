@@ -15,6 +15,12 @@
         "contentHash": "1WJhk6EzPP+RGSmwOeW0IPwQACz4dQ/LBPIq7kcmAq2s22hNtJRSxhQ+A753hYBiLVvI2C2SZRd+hiYci94cxw=="
       },
       "MeowSci.OneSmallStepLib": {
+        "type": "Project",
+        "dependencies": {
+          "MeowSci.SurfaceMarks": "[1.0.0, )"
+        }
+      },
+      "MeowSci.SurfaceMarks": {
         "type": "Project"
       }
     }

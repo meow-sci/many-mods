@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-30
+
+* Added [terrain marks](marks.md), contact and rover exclusion tests, and a repeatable [Luna comparison](game-tests.md#terrain-contacts-with-all-three-mods).
+
 ## 2026-12-29
 * Added [performance measurements](performance.md) and revised the contact, solver and UI notes.
 * Clarified the compression and force readouts in the [HUD guide](../README.md#level-your-vessel).

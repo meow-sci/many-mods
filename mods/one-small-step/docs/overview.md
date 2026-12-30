@@ -18,7 +18,7 @@ Only a new plant or a landing samples the terrain. The assembly midpoint, centre
 
 Both limits default to 2,048 and can reach 8,196. Raising the save limit in the console grows the in-memory history if necessary. Reducing memory also caps the save limit. The count-limited ring uses one body ID, a double centre, two unit vectors and a signed one-based texture number per mark. Random selection chooses a class before excluding the previous texture. The sign mirrors the left sole. Settings live under `Constants.DocumentsFolderPath/one-small-step/settings.json`.
 
-Overlaps hashes body-fixed positions to find earlier marks. Boot pairs use a 32 cm search radius. Larger impacts use their scaled bounds up to 1.30 m. A rotated lookup in the incoming sole's coverage mask reduces the older tread's contrast in an 8 by 8 grid, two bits per sample. The renderer interpolates this grid. No per-pixel search through the trail is needed. Replaying the same insertion order reconstructs wear after loading or shrinking the ring.
+Overlaps hashes body-fixed positions to find earlier marks. Boot pairs use a 32 cm search radius. Larger impacts use their scaled bounds up to a shared search limit of 1.66 m. A rotated lookup in the incoming sole's coverage mask reduces the older tread's contrast in an 8 by 8 grid, two bits per sample. The renderer interpolates this grid. No per-pixel search through the trail is needed. Replaying the same insertion order reconstructs wear after loading or shrinking the ring.
 
 Version 2 reserves signed IDs -11 and +11 for each left/right landing pair. Ring eviction, resize and save selection drop the older pair together if only one would survive. The reader also accepts v1 walking records and rejects incomplete or reversed pairs. Walking IDs remain 1 through 10, so earlier trails use the new textures.
 
@@ -39,3 +39,7 @@ The pass checks the terrain stencil, reconstructs the surface from resolved dept
 ## Known limitations
 
 A plant must be present in a rendered animation pose. Very high warp, very low frame rate or animation distance culling can skip steps. Compare pose timing in KittenRenderable against Foot thresholds after an animation update. The stock terrain height and visual mesh can disagree on extreme slopes or modified terrain. Inspect surface height and stencil if a tread clips. The overlap grid deliberately softens narrow intersections. Depth is simulated and prints do not change collisions.
+
+## Shared terrain code
+
+The EVA detector, sole atlas and settings live here. The [private library](../../../libs/SurfaceMarks/README.md) holds the trail, wear grid and archive codec. The [renderer](../../../shared/SurfaceMarks/README.md) compiles into the mod library and owns the save hooks, profiling and drawing. One Small Step still reads versions 1–4 of one-small-step.bin.gz. Clearing, wearing or evicting a print only affects this layer. Magic Legs skips kittens and keeps its own file.
