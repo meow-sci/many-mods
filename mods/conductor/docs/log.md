@@ -5,7 +5,7 @@ description: Conductor documentation history.
 
 # 2026-12-30
 
-Changed the wheel shortcut to Shift+T. Added direct light and landing leg switches with live color indicators. Lights now opens from the right.
+Changed the wheel shortcut to Shift+T. Added direct light and landing leg switches with live color indicators. Lights now opens from the right. Increased the wheel to 75% of its normal diameter and restored full-size labels.
 
 # 2026-12-29
 

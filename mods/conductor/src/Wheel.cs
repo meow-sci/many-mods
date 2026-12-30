@@ -29,7 +29,7 @@ internal sealed class Wheel
                 "Turn all lights off", "Turn all lights on"),
             new(new("Legs", LegsIcon), () => LegControls.ToggleAll(Owner), () => LegControls.AllDeployed(Owner),
                 "Retract all landing legs", "Deploy all landing legs")
-        ])) { Scale = .5f };
+        ])) { Scale = .75f, TextScale = 1 };
         _menu.AnchorAtPointer();
     }
 

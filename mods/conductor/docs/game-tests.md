@@ -28,6 +28,8 @@ Use the [repository harness](../../../docs/test-harness.md) with `--mod conducto
 
 Verified on Windows with KSA 2026.12.16.6121 and StarMap 0.5.4.
 
+For 0.3.7, the 75% wheel measured 330 pixels across with the 20-pixel game font at 960×540. The four captions use the full 20-pixel font. The warmed 24-frame Legs hover recorded zero managed bytes. The Engines and Lights tests check icon positions at this scale.
+
 For 0.3.6, the four-button wheel accepted Shift+T and ignored Shift+D. The quick switches changed all ten lights and both landing leg targets without opening a panel. Both legs moved and the sampled light mount goals stayed unchanged. The warmed 24-frame hover over Legs recorded zero managed bytes.
 
 For 0.3.5, the wheel at 960×540 measured 220 pixels across with a 20-pixel game font. The first 24-frame sample recorded 288 managed bytes in one frame, followed by zero bytes over the next 24 frames. F2 with the wheel and both panels open dismissed the wheel. While hidden, the draw probe recorded no callbacks, Shift+D did not open the wheel and clicks on both slider positions left their link states unchanged. F2 restored the two panels.
