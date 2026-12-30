@@ -20,7 +20,7 @@ oil = clamp(c v + b v |v|, -relief, relief)
 strut force = max(0, springFactor * gas + valveFactor * oil)
 ```
 
-At 100% both factors equal one. Spring ranges from 10% to 200%. The selected compression or rebound factor ranges from 0% to 200% and includes the relief contribution. Damping caps both valves. The vessel masters cap both leg sliders independently. Changing a spring changes support at rest. A damper only acts while the piston moves.
+At 100% both factors equal one. Spring ranges from 10% to 200%. The selected compression or rebound factor ranges from 0% to 200% and includes the relief contribution. Damping caps both valves. The vessel masters cap all four leg settings independently. The compression factor is the smallest of the leg's effective damping, master compression and any leg compression override. Rebound uses the same rule for its own direction. For example, 90% vessel damping, 70% master compression and 80% leg damping give that leg 70% compression and 80% rebound with the other controls linked. Changing a spring changes support at rest. A damper only acts while the piston moves.
 
 Subtracting the reference pressure gives zero force at full extension. The linear low-speed coefficient c switches between 12 and 32 kN·s/m on compression and return. The quadratic term is 4.3 kN at 1 m/s. A 95 kN bypass limit caps the oil contribution. Gas force keeps rising. Default L is 0.55 m, G is 26 kN, f is 0.8, n is 1.3. Geometrically similar legs scale stroke by length and forces by area.
 

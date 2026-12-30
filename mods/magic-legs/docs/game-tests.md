@@ -30,7 +30,7 @@ The harness layer deploys the 31-part stock `leg-lander` with four deployed legs
 | Scenario | Evidence |
 |---|---|
 | menu | Click through the actual Mods menu, disable and re-enable Suspension HUD and open Settings. |
-| hud | Touch down, toggle a leg from its capsules and map marker, switch between four leg sliders and two master sliders, change the load distribution, check caps and relink. Verify that deselecting hides the sliders. |
+| hud | Drag all four master and leg meters. Check independent direction limits and actual sag. Relink one value and verify both row resets and Reset all. |
 | smoke | The StarMap hooks load, all four stock parts resolve to 65 MPa, and all four are registered. |
 | suspension | An oblique landing settles. All four pistons move, the console draws, increasing the spring scale reduces visible sag, the game's template resolves to 55 MPa, and reset restores defaults. |
 | soft-landing | Initial vertical speeds of 2 and 3 m/s at three lunar sites plus an engine-braked descent. All parts must remain and surface speed must fall below 0.5 m/s. |
@@ -42,4 +42,4 @@ The drop scenarios use accelerated time for the long waits. The timed braking bu
 
 On Windows, KSA 2026.12.16.6121, StarMap 0.5.4, low profile. A 15,687 kg lunar test craft with initial ENU velocity (0.45, -0.12, -2) m/s kept all 31 parts. Peak strokes were 213, 162, 177 and 236 mm. Settled travel ranged from 122 to 134 mm at 26 kN and from 55 to 61 mm after increasing the force scale to 65 kN. These figures are one run, not universal thresholds. All seven soft landings kept all parts and reported zero surface speed to the bridge's precision. All six scenarios passed. Each first hard hit left 25 of 31 parts. A pointer click on the spring slider changed the setting from 26 to 53.86 kN and Restore defaults returned it to 26. Publish display loads after workers join, as reading the accumulator during its per-step reset could show a transient zero.
 
-On the same lunar fixture the HUD test left one leg near 100% and raised the spring master to 200%. After settling the first leg compressed about 114 mm and the opposite one 52 mm. In a separate pointer test with both masters at 100%, softening springs 2 and 3 to 77% and 40% brought tilt from 0.91° to 0.08° after five seconds and about 0.20° later. These values depend on terrain and foot placement.
+On the same lunar fixture the HUD test left one leg near 100% and raised the spring master to 200%. After settling the first leg compressed about 114 mm and the opposite one 52 mm. In a separate pointer test with all masters at 100%, softening springs 2 and 3 to 77% and 40% brought tilt from 0.91° to 0.08° after five seconds and about 0.20° later. These values depend on terrain and foot placement.

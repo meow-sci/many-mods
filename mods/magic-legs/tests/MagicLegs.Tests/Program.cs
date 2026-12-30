@@ -122,3 +122,15 @@ var downhill = Lean.FromUp(Vector3.Normalize(new Vector3(1, -1, 1)));
 Check(Math.Abs(downhill.Angle - 54.73561f) < .001f && downhill.Right > 0 && downhill.Forward > 0 &&
     Math.Abs(new Vector2(downhill.Right, downhill.Forward).Length() - downhill.Angle) < .001f,
     "bubble uses the map axes, points downhill and preserves total inclination");
+
+var limited = new Trim(1, 1.4f, .7f, 1.2f);
+Check(Trim.Follow.Resolve(limited) == new Trim(1, 1.4f, .7f, 1.2f),
+    "per-direction masters independently control linked legs");
+var local = new Trim(.8f, .9f, .85f, 1.1f);
+Check(local.Resolve(limited) == new Trim(.8f, .9f, .7f, .9f),
+    "both master valve and leg damping constrain each direction");
+Check(local.Resolve(limited with { Damping = .3f }) == new Trim(.8f, .3f, .3f, .3f) &&
+      local.Resolve(new Trim(1, 2)) == new Trim(.8f, .9f, .85f, .9f),
+    "lowering and releasing the master restores valve limits");
+Check(Trim.Follow.Resolve(limited with { Compression = 0 }) == new Trim(1, 1.4f, 0, 1.2f),
+    "zero compression master preserves linked rebound");

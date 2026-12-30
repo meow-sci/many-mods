@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-29
+* Documented inline meter editing, independent vessel valve limits and row resets in the [controls](../README.md#level-your-vessel) and [checks](game-tests.md).
 * Updated the [flight controls](../README.md#level-your-vessel) and [HUD test](game-tests.md) for the capsule grid and selectable details.
 * Added the [HUD controls](../README.md#level-your-vessel), vessel and leg limits, tilt convention and live pointer checks.
 * Added [suspension](suspension.md) and [known issues](known-issues.md). Revised the overview and live checks for StarMap.

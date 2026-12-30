@@ -116,7 +116,7 @@ internal sealed class HudHandles
             _reset = true;
         }
         if (hovered || active) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNWSE);
-        ImGui.SetItemTooltip("Drag sideways to shorten sliders, then scale. Right-click to reset."u8);
+        ImGui.SetItemTooltip("Drag sideways to shorten meters, then scale. Right-click to reset."u8);
         for (int i = 0; i < 3; i++)
         {
             float arm = (.24f + .17f * i) * em;

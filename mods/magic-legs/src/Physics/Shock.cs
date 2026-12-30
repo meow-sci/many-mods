@@ -148,12 +148,22 @@ internal readonly record struct Trim(float Spring, float Damping, float Compress
 
     // An explicit limit survives a later change to the vessel master. Only its
     // effective value is capped, so lowering and raising the master is reversible.
+    private static float Limit(float setting, float cap) => setting == Linked ? cap : Math.Min(setting, cap);
+
+    // Each direction follows the lower of the vessel valve setting and this leg's
+    // damping. Passing (2, 2) as the parent resolves the master row itself.
+    internal Trim Limits(Trim master)
+    {
+        float damping = Limit(Damping, master.Damping);
+        return new(master.Spring, master.Damping,
+            Limit(master.Compression, damping), Limit(master.Rebound, damping));
+    }
+
     internal Trim Resolve(Trim master)
     {
-        float damping = Damping < 0 ? master.Damping : Math.Min(Damping, master.Damping);
-        return new(Spring < 0 ? master.Spring : Math.Min(Spring, master.Spring), damping,
-            Compression < 0 ? damping : Math.Min(Compression, damping),
-            Rebound < 0 ? damping : Math.Min(Rebound, damping));
+        var caps = Limits(master);
+        return new(Limit(Spring, caps.Spring), Limit(Damping, caps.Damping),
+            Limit(Compression, caps.Compression), Limit(Rebound, caps.Rebound));
     }
 
     internal Trim Set(bool spring, float value, Trim ceiling)
