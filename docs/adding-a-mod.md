@@ -44,7 +44,7 @@ status: stable
 
 # Lifting a submod out of a mod
 
-As above, plus: remove every reference from the parent mod (projects, payload, menus, settings, saves) so it
-still builds and behaves otherwise unchanged; make sure no assembly name ships in both mods; document in the
-new mod's README what players must do (install the new mod, settings location changes); and mark the change
-breaking in the parent's commit (`feat(<parent>)!: move <submod> into its own mod`).
+Remove references to the extracted feature from the parent mod's projects, payload, menus, settings and saves.
+Check [private load contexts and exported contracts](shared-code.md) for libraries both mods still need.
+Verify the parent builds and runs independently. Document installation and settings migration in the new
+mod's README. Mark the change breaking in the parent's commit (`feat(<parent>)!: move <submod> into its own mod`).

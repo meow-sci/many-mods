@@ -30,6 +30,7 @@ paths: &mod-paths
   - 'mods/<id>/**'
   - '!mods/<id>/docs/**'
   - '!mods/<id>/CHANGELOG.md'
+  - 'libs/<Library>/**'          # every private project it ships, including transitive references
   - 'shared/<Module>/**'          # each shared module it imports
   - 'build/**'
   - 'tools/release/**'

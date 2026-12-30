@@ -22,7 +22,8 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
    `artifacts/stage/<mod>/` and `artifacts/dist/<mod>-<version>.zip` through `build/ModDistribution.targets`.
    No packaging scripts; host assemblies never ship. CI builds Release only. → `docs/distribution-contract.md`
 4. **Mods stay independent.** Keep each mod's workflow trigger paths exact for its own inputs and declared dependencies.
-   Share code as source from `shared/`. A StarMap provider with a declared consumer may export a contract assembly
+   Share private DLLs from `libs/` or source from `shared/`. StarMap gives each mod its own assembly load context.
+   Add each shared project directory to every consumer's workflow. For shared type identity, a provider exports a contract
    that it alone ships; consumers import it and depend on its contract sources for builds. A mod's internals never
    leak into the root docs (except its game touchpoint map in `docs/upgrade-ksa/mods/`, see article 10), and
    repository-wide facts never get copied into a mod. → `docs/shared-code.md`,
