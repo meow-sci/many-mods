@@ -13,11 +13,6 @@ From the repository root use the [pinned game assemblies](../../../build/ksa-gam
 The [ooo-launch-complex workflow](../../../.github/workflows/ooo-launch-complex.yml) checks its own Release package.
 The rover core and official asset pack are required dependencies; the [core test guide](../../ooo-rovers-core/docs/game-tests.md) covers the standalone rover suites.
 The harness supplies carts and test craft. On a fresh instance the core registers all nine official rovers before KSA scans Vehicles.
-Run `rover-native-launch-sites` at the default interface scale with the stock Sol body list. It opens the
-stock launch menu for MoonBuggy, clicks Luna and Mars without reselecting Location, and launches at
-Apollo11 and Viking1. It also checks an explicit Apollo12 selection and the original Earth site.
-The launch check passed 69 steps on KSA 6121.
-
 Check `shared-provider-catalogue` and `ready-made-launch-names` without seeding a second copy of the official designs.
 
 ```sh
