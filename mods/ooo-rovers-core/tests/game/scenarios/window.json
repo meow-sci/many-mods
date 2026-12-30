@@ -40,7 +40,7 @@
    }
   },
   {
-   "log": "editor: each ready-made rover loads from the window and is a rover with driven wheels"
+   "log": "editor: each ready-made rover loads through the design service and is a rover with driven wheels"
   },
   {
    "call": "editor.open"

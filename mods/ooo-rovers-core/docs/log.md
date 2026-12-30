@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-30 - Updated the [prebuilt contract](contracts.md#asset-only-prebuilt-rovers) and [game checks](game-tests.md) for stock vehicle registration and launch.
+
 * 2026-12-27 - Documented [part and vehicle persistence](rovers/integration.md#saving) and [custom rover save tests](game-tests.md#custom-rover-saves) for issue #64.
 
 * 2026-12-24 - Added floors in orbit: [integration](rovers/integration.md#floors-in-orbit), [physics](rovers/physics.md#floors-that-move) and [R24](rovers/known-issues.md#r24-limits-of-driving-on-a-floor-in-orbit).

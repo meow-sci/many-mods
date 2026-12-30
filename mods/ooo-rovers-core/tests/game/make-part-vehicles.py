@@ -146,6 +146,8 @@ class Craft:
             out.append(f'{sp}  </Transform>')
             for index, other in sorted(p['joints']):
                 out.append(f'{sp}  <PartConnectorRef Index="{index}" ConnectedLocalInstanceId="{other}" />')
+            if p.get('steering') is False:
+                out.append(f'{sp}  <OutOfOptionsWheelSettings InstanceOf="OutOfOptionsWheelSettings" Schema="2" Steering="false" />')
             for i, sub in enumerate(PARTS[p['id']]['subparts']):
                 out.append(f'{sp}  <SubPartRef InstanceOf="{sub}" LocalInstanceId="{p["iid"] + 1 + i}" Stage="0" />')
             for c in p['children']:

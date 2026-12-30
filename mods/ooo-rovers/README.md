@@ -8,17 +8,18 @@ batteries, chassis, truck frames, open seats, rally lamps and a camera mast. Exp
 
 ## Build a rover
 
-Open **Mods > Out of Alignment Rovers > Build** and click **Build Ready-made Rover** to choose from Scout, Surveyor,
-Hauler, Plank, Tank Crawler, Moon Buggy, Dune Runner, Earth Baja and Mars Baja. The last four have open seats for two
-kittens. The picker
-opens the design directly in the stock vehicle editor and asks before replacing a populated assembly.
+Choose **File > Launch Existing Vehicle**. Look for Scout, Surveyor, Hauler, Plank, TankCrawler, MoonBuggy,
+DuneRunner, EarthBaja and MarsBaja. The last four have open seats for two kittens.
 
-Or choose **Build from scratch** to open an empty editor. Find the parts in the editor's **Rovers** category and build on
+MoonBuggy and DuneRunner start with four-wheel drive and front-wheel steering. To steer with all four wheels,
+open each rear wheel's part menu and check **Steering**. Save your edited design under a new name to keep it.
+
+To build your own, choose **File > Build New Vehicle**. Find the parts in the editor's **Rovers** category and build on
 one of our chassis, a fuel tank, a panel or a strut. Add a core pointing forward, a battery, optional suspension, hub motors
 and wheels. Resize wheels, motors and suspension independently. Their physical dimensions, masses, wheel inertia, spring
 and tread stiffness, and motor ratings follow the chosen scale.
 
-The Build page reports your assembly as you work, points out missing equipment and shows the rover's forward direction.
+**Mods > Out of Alignment Rovers > Build** reports your assembly as you work, points out missing equipment and shows the rover's forward direction.
 Choose **Frame assembly** to fit it in the orbit view. Use the stock Launch panel to name the vehicle and select its launch
 body and site. Kittens in the open seats sit with their helmets on and add their weight to the rover.
 
@@ -92,8 +93,10 @@ title-strip icon and select sections from the dropdown to make the window narrow
 
 Install **Out of Alignment Rovers** in Borea. It requires [Out of Options Rovers (Core)](../ooo-rovers-core/README.md)
 for the simulation and StarMap 0.5.4 or later. Borea installs the required dependency automatically. For a manual install,
-enable both `ooo-rovers` and `ooo-rovers-core` in KSA with StarMap. The nine registered rover designs stay in the mod's
-own Vehicles directory and are available from the in-game picker.
+enable both `ooo-rovers` and `ooo-rovers-core` in KSA with StarMap. At startup the core installs the nine templates in the active
+instance's Vehicles folder. It refreshes the XML and metadata in its own `ooo-rovers-*` folders on each startup.
+If you already have a save with the same name elsewhere on first install, the game keeps your version.
+Removing the mod leaves its templates in the instance.
 
 For a dedicated driving course, visit [One Way Works Spaceport](../ooo-launch-complex/README.md) and its Jazzy Rover
 Proving Grounds. [Out of Power Systems](../ooo-electrics/README.md) adds optional LED fixtures.

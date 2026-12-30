@@ -393,6 +393,7 @@
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="298" />
+          <OutOfOptionsWheelSettings InstanceOf="OutOfOptionsWheelSettings" Schema="2" Steering="false" />
           <SubPartRef InstanceOf="OutOfOptions_Rover_WheelSpring_Wheel" LocalInstanceId="302" Stage="0" />
           <SubPartRef InstanceOf="OutOfOptions_Rover_WheelSpring_Inner" LocalInstanceId="303" Stage="0" />
         </PartRef>
@@ -431,6 +432,7 @@
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="313" />
+          <OutOfOptionsWheelSettings InstanceOf="OutOfOptionsWheelSettings" Schema="2" Steering="false" />
           <SubPartRef InstanceOf="OutOfOptions_Rover_WheelSpring_Wheel" LocalInstanceId="317" Stage="0" />
           <SubPartRef InstanceOf="OutOfOptions_Rover_WheelSpring_Inner" LocalInstanceId="318" Stage="0" />
         </PartRef>

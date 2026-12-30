@@ -52,7 +52,7 @@ A change to a library rebuilds the mods that ship it. Commit scope: the library'
 
 Each module documents itself in `shared/<Module>/README.md`. Current modules:
 
-* [VehicleRegistrar](../shared/VehicleRegistrar/README.md) - synchronizes bundled vehicle templates before KSA scans the instance. Trek Wars compiles the shared sources into its own private library.
+* [VehicleRegistrar](../shared/VehicleRegistrar/README.md) - synchronizes bundled vehicle templates before KSA scans the instance. Trek Wars compiles the shared sources into its own private library. Out of Options Rovers Core imports the source directly to register vehicles from enabled asset packs.
 * `shared/RuntimeBootstrap` - startup networking assembly preload and its diagnostic report (purr2d2, unscience); regression check `mods/purr2d2/tools/check_runtime_bootstrap.py`.
 * `shared/KsaAbstractions` - submod contracts (`ISubmod`, `SubmodUI`, `HotkeyGuard`) used by unscience's submods, wing-walker and influenced.
 * `shared/ProjectedDecals` - the projected (deferred) decal pass, its PNG texture cache, decal framing and part raycasts (unscience's graffiti, influenced; OutOfOptions compiles just the pass hook for its instanced tire marks).

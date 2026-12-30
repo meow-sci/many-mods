@@ -29,6 +29,11 @@ and call the static method inside that hook instead.
 VehicleRegistrar.Register(typeof(Mod).Assembly, "Scout", "Tug");
 ```
 
+For an enabled asset-only pack, the host mod can call `VehicleRegistrar.RegisterAsset(packRoot, folder)`
+in its own BeforeMain hook. It reads `<packRoot>/Vehicles/<folder>` and owns the destination
+`Vehicles/<pack-directory>-<folder>`. KSA uses the original metadata name. See the
+[rover pack contract](../../mods/ooo-rovers-core/docs/contracts.md#asset-only-prebuilt-rovers).
+
 ## Template ownership
 
 The mod owns `vehicle.xml` and `meta.toml` in each registered instance folder. Choose a unique folder

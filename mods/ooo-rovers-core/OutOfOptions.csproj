@@ -20,13 +20,14 @@
   </PropertyGroup>
   <!-- [AgentCommand] for the in-game test harness (src/AgentCommands.cs); compiled in, nothing shipped. -->
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <Import Project="$(RepoRoot)shared/VehicleRegistrar/VehicleRegistrar.props" />
 
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <!-- Rover runtime and exported contracts ship beside the entry assembly. -->
     <ProjectReference Include="contracts/OutOfOptions.Contracts.csproj" />
     <ProjectReference Include="rovers/game/OutOfOptions.Rovers.csproj" />
-    <HostAssembly Include="KSA;Brutal.Glfw;Brutal.Strings" />
+    <HostAssembly Include="Brutal.Glfw;Brutal.Strings" />
   </ItemGroup>
   <ItemGroup>
     <!-- The editor category is shared by all rover part packs, even when none is installed. -->

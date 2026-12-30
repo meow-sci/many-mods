@@ -86,8 +86,13 @@ def frame_l(name, zs, seats):
     return c
 
 
-def dune_runner():
-    c = pv.chassis_dune('DuneRunner', True)
+def front_steering(c):
+    """Keep the rear actuators fitted. Save the same switch a driver can change in the wheel menu."""
+    for corner in c.root['children']:
+        if corner['id'].startswith(R + 'Corner') and corner['at'][2] < 0:
+            motor, = corner['children']
+            wheel, = motor['children']
+            wheel['steering'] = False
     return c
 
 
@@ -142,8 +147,9 @@ def baja(name, frame, planet, batteries, turned, large, small):
 def build():
     return [baja('EarthBaja', 'BodyEarthBaja', 'Earth', ('BatteryFront', 'BatteryRear'), True, (1, 2, 3, 4), (5, 6)),
             baja('MarsBaja', 'BodyMarsBaja', 'Mars', ('BatteryLeft', 'BatteryRight'), False, (1, 2), (3, 4, 5, 6)),
-            scout(), surveyor(), frame_l('Hauler', (1.2, 0, -1.2), False), frame_l('MoonBuggy', (1.15, -1.15), True),
-            dune_runner(), tank_crawler(), plank()]
+            scout(), surveyor(), frame_l('Hauler', (1.2, 0, -1.2), False),
+            front_steering(frame_l('MoonBuggy', (1.15, -1.15), True)),
+            front_steering(pv.chassis_dune('DuneRunner', True)), tank_crawler(), plank()]
 
 
 if __name__ == '__main__':

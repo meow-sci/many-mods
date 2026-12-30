@@ -6,8 +6,7 @@
     { "id": "ooo-rovers", "solution": "../ooo-rovers/OutOfAlignmentRovers.slnx" },
     { "id": "ooo-rovers-sample-wheel", "stage": "tests/game/mods/ooo-rovers-sample-wheel" }
   ],
-  // The ready-made rovers too (the Moon Buggy and Dune Runner carry our own seats).
-  "vehicles": ["tests/game/vehicles", "../ooo-rovers/assets/Vehicles"],
+  "vehicles": ["tests/game/vehicles"],
   // Boulders are solid (and so obstacles for rover wheels, the probe scenario) only with the game's ground clutter
   // collisions, which are off by default.
   "settings": {

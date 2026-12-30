@@ -675,7 +675,7 @@ cannot drive or there is no assembled rover yet.
 
 * **Drive** identifies the controlled rover and shows its power, blocked reason, current speed, speed target,
   Sticky/Car behavior, speed cap, steering mode and the three driving aids.
-* **Build** offers a ready-made rover or a blank native editor session from flight. In the editor it displays
+* **Build** points to the stock File menu in flight. In the editor it displays
   the current assembly, identifies missing or unpaired running gear, and gives the next assembly or launch
   step. The amber forward arrow appears as soon as a rover core is placed, beneath native part windows.
 * **Motors** edits all motors of the controlled rover or the active editor tree. In the editor, values start
@@ -692,19 +692,14 @@ driving HUD's lightning-bolt power toggle above the set-speed number and the Dri
 
 ## Building rovers
 
-**Build Ready-made Rover** lists the registered designs with wheel/motor counts and open-seat information where
-available, plus an explanation for unavailable designs. The player-facing labels have spaces where appropriate;
-canonical design names and folder ids stay space-free. The picker caches XML-derived missing-part and count
-information per catalogue version. Entries have a gap before the next button and the popup grows to fit its contents, scrolling only when it runs out of viewport height. Choosing a design from flight opens a new stock vehicle-editor session with
-an available vehicle name suggested from the design id. The UI frames the loaded craft in the orbit camera.
-Selecting a design in an occupied editor requires confirmation. The existing editor's name and the stock two-step
-Undo behavior are preserved. The design replaces the current focused tree; any unrelated loose group stays loose.
+Use **File > Launch Existing Vehicle** to launch a registered rover or open it in the stock editor.
+The core [copies the templates at startup](../contracts.md#asset-only-prebuilt-rovers), before KSA scans the instance.
+The game supplies the list, editor and launch naming. Save edited designs under a new name.
+MoonBuggy and DuneRunner start with front steering and four powered wheels. Check **Steering** in each
+rear wheel's part menu to enable four-wheel steering.
 
-**Build from scratch** opens the same empty stock editor. The Build page explains the Rovers category, starting
-with a chassis or existing structure, a forward-pointing core, power storage, optional suspension, hub motors and
-wheels across both sides, and the native launch panel. The initial chassis of a scratch session is framed once.
-The **Frame assembly** action fits any nonempty craft in the editor orbit view on demand. When the player
-launches from a OutOfOptions-started workflow with Build still selected, the settings window closes and the ordinary rover HUD takes over.
+**File > Build New Vehicle** opens the empty stock editor. The Build page explains the Rovers category, chassis,
+core orientation, batteries, suspension, motors and wheels. **Frame assembly** fits any nonempty craft in the orbit view.
 
 The Build page and native wheel/motor menus share `EditorRoverPreview` via a weak tree-keyed cache. Its editor-only
 signature includes tree identity, the part identities, scales, positions, orientations and parent connector ids.

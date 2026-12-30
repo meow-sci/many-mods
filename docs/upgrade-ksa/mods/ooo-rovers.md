@@ -19,6 +19,8 @@ The Baja frames `BodyEarthBaja` and `BodyMarsBaja` carry connectors with `<Flags
 
 `RallyLampL` and `RallyLampS` use the native `LightModule`, `PowerConsumer` with `LightSwitch`, the emissive map and a `KeyframeAnimationModule` on a `KeyframeAnimation` GLB (`Animations/`). The clip moves the still node `Head` through its animated parent `Hinge`. They sit in the stock `Lights` editor tag beside `Rovers`. `baja-lamps` tests switch, power and tilt.
 
+Check that `OutOfOptionsPrebuilts.xml` and `Vehicles/<Id>` reach the enabled pack root. Verify the nine names in File > Launch Existing Vehicle on first boot. Run `native-rover-templates` to check that the native loader restores the rear wheels' `OutOfOptionsWheelSettings` on MoonBuggy and DuneRunner and that both switches can be changed independently.
+
 After a game upgrade, run the part and stage checks, then verify that the Rovers editor category appears, attachment works, each ready-made craft opens and its wheel and motor rig is detected. Check cart gear with the launch complex enabled as well.
 
 # Upgrade history

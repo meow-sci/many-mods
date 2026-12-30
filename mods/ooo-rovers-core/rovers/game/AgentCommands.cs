@@ -734,8 +734,6 @@ internal static partial class AgentCommands
         var notOffered = new JsonObject();
         foreach (var (n, why) in RoverWindow.NotOffered()) notOffered[n] = why;
         ConsoleTrace.Enabled = true;
-        var choices = new JsonObject();
-        foreach (string n in RoverWindow.ReadyMade()) choices[n] = TuningControlRect(RoverWindow.DesignButtonId(n));
         var sections = new JsonObject();
         var sectionChoices = new JsonObject();
         for (int i = 0; i < RoverWindow.Sections.Count; i++)
@@ -753,10 +751,6 @@ internal static partial class AgentCommands
             ["position"] = Point(RoverWindow.Position), ["size"] = Point(RoverWindow.Size), ["bottomRight"] = Point(RoverWindow.Position + RoverWindow.Size),
             ["navButton"] = TuningControlRect(RoverWindow.NavId), ["sectionPicker"] = TuningControlRect(RoverWindow.PickerId),
             ["sections"] = sections, ["sectionChoices"] = sectionChoices,
-            ["buildButton"] = TuningControlRect(RoverWindow.BuildId), ["choices"] = choices,
-            ["pickerScrollMax"] = JsonValue.Create(RoverWindow.PickerScrollMax),
-            ["scratchButton"] = TuningControlRect(RoverWindow.ScratchId), ["confirmButton"] = TuningControlRect(RoverWindow.ConfirmId),
-            ["cancelButton"] = TuningControlRect(RoverWindow.CancelId),
             ["tuningTab"] = TuningControlRect(RoverWindow.TuningId), ["roversTab"] = TuningControlRect(RoverWindow.RoversId),
             ["stopAllButton"] = TuningControlRect(RoverWindow.StopId), ["resetHudButton"] = TuningControlRect(RoverWindow.ResetHudId),
         }.ToJsonString();

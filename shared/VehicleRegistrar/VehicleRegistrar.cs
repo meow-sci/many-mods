@@ -19,7 +19,7 @@ public abstract class VehicleRegistrar(params string[] folders)
         {
             try
             {
-                Install(Path.GetDirectoryName(owner.Location)!, folder);
+                Install(Path.GetDirectoryName(owner.Location)!, folder, folder);
             }
             catch (Exception ex)
             {
@@ -29,7 +29,22 @@ public abstract class VehicleRegistrar(params string[] folders)
         }
     }
 
-    private static void Install(string modRoot, string folder)
+    /// <summary>Register a template on behalf of an enabled asset pack, keeping generic names like
+    /// Scout out of the player's folder namespace. KSA takes the displayed ID from meta.toml.</summary>
+    public static void RegisterAsset(string modRoot, string folder)
+    {
+        var pack = new DirectoryInfo(modRoot).Name;
+        try
+        {
+            Install(modRoot, folder, $"{pack}-{folder}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[VehicleRegistrar] {pack}/{folder} failed: {ex.Message}");
+        }
+    }
+
+    private static void Install(string modRoot, string folder, string destinationName)
     {
         if (string.IsNullOrWhiteSpace(folder) || folder.EndsWith('.') || folder != folder.Trim() ||
             folder.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || folder.Contains('\\'))
@@ -38,7 +53,7 @@ public abstract class VehicleRegistrar(params string[] folders)
         // Same path as VehicleSaves.SaveFolderPath, without initializing KSA's XML serializer before Main.
         var instance = Constants.DocumentsFolderPath;
         var vehicles = Path.Combine(instance, "Vehicles");
-        var destination = Path.Combine(vehicles, folder);
+        var destination = Path.Combine(vehicles, destinationName);
         var source = Path.Combine(modRoot, "Vehicles", folder);
         var meta = Path.Combine(source, "meta.toml");
         var xml = Path.Combine(source, "vehicle.xml");

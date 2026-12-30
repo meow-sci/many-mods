@@ -56,7 +56,25 @@ for name, png in pngs.items():
 
 designs = {"DuneRunner", "EarthBaja", "Hauler", "MarsBaja", "MoonBuggy", "Plank", "Scout", "Surveyor", "TankCrawler"}
 assert {p.name for p in (assets / "Vehicles").iterdir()} == designs
-assert {row.get("Id") for row in ET.parse(assets / "OutOfOptionsPrebuilts.xml").getroot()} == designs
+templates = ET.parse(stage / "OutOfOptionsPrebuilts.xml").getroot().findall("OutOfOptionsPrebuilt")
+assert len(templates) == len(designs) and {row.get("Id") for row in templates} == designs
+for row in templates:
+    name = row.get("Id")
+    assert row.get("Path") == f"Vehicles/{name}"
+    folder = stage / "Vehicles" / name
+    assert tomllib.loads((folder / "meta.toml").read_text())["name"] == name
+    craft = ET.parse(folder / "vehicle.xml")
+    assert craft.getroot().get("Id") == name
+    if name in ("MoonBuggy", "DuneRunner"):
+        wheels = [p for p in craft.iter("PartRef") if p.get("InstanceOf").startswith("OutOfOptions_Rover_Wheel")]
+        rear = [w for w in wheels if float(w.find("Transform/Position").get("Z")) < 0]
+        assert len(wheels) == 4 and len(rear) == 2
+        for wheel in wheels:
+            setting = wheel.find("OutOfOptionsWheelSettings")
+            if wheel in rear:
+                assert setting is not None and setting.get("Steering") == "false"
+            else:
+                assert setting is None or setting.get("Steering") == "true"
 assert not (assets / "Meshes/Complex").exists(), "complex meshes belong to ooo-launch-complex"
 payload = {p.relative_to(assets).as_posix() for p in assets.rglob("*") if p.is_file()}
 expected = {"mod.toml", "LICENSE", *payload}

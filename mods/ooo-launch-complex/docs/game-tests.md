@@ -12,6 +12,8 @@ status: stable
 From the repository root use the [pinned game assemblies](../../../build/ksa-game-assemblies.env).
 The [ooo-launch-complex workflow](../../../.github/workflows/ooo-launch-complex.yml) checks its own Release package.
 The rover core and official asset pack are required dependencies; the [core test guide](../../ooo-rovers-core/docs/game-tests.md) covers the standalone rover suites.
+The harness supplies carts and test craft. On a fresh instance the core registers all nine official rovers before KSA scans Vehicles.
+Check `shared-provider-catalogue` and `ready-made-launch-names` without seeding a second copy of the official designs.
 
 ```sh
 dotnet build mods/ooo-rovers-core/OutOfOptions.slnx -c Release
