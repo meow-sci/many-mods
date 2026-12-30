@@ -222,6 +222,12 @@ chosen intermediate value, and takes UI screenshots. After the last edit, compar
 instance's settings file with `chosen.limit` in the scenario report. Stop and relaunch that same instance,
 then call `rover.tireTracks` to check the exact chosen limit was retained.
 
+Run `tire-tracks-creep` with the rover pack in a high-profile instance. Surveyor drives on Mars at a
+0.7 m/s target. The scenario clears the history in motion and checks the first six short strips and their
+growth before any new entries appear. Compare the first, extended and joined views for a tip following the
+wheel, stable wear and no long gaps. On build 6121 all six strips were visible at 0.23 s (mean 0.15 m)
+and grew to a mean 0.31 m after another 0.20 s. The joined view contained 18 strips.
+
 Run `tire-tracks` for loaded wheel contact, straight and turned strips, global cap reduction, airborne breaks, a second
 terrain body, save-load persistence and count-zero behavior. Run `tire-tracks-perf` with the perf profile. Four real rovers
 fill the global 2048-segment cap. A matched paused-camera off/on/off comparison gates the draw only, then samples

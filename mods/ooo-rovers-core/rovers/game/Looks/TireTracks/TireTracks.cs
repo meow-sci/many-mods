@@ -157,12 +157,13 @@ internal static partial class TireTracks
         _collectMicros += Micros(start);
     }
 
-    public static void Add(Celestial body, TrackStrip strip)
+    public static bool Write(Celestial body, ref TrackChain chain, in TrackStrip strip)
     {
-        Store.Add(new Entry(body, strip));
-        _segments++;
-        _emittedMetres += strip.Length;
+        if (!chain.Write(Store, new Entry(body, strip), strip)) return false;
+        if (chain.ReplacedLength == 0) _segments++;
+        _emittedMetres += strip.Length - chain.ReplacedLength;
         DecalPassHook.Active = !_suppressDraw;
+        return true;
     }
 
     /// <summary>Harness-only render gate for measuring the same parked world with and without the pass.</summary>

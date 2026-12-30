@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-30 - Documented [growing tire strips](rovers/integration.md#looks) and the [six-wheel creep test](game-tests.md#tire-tracks).
+
 * 2026-12-30 - Documented [core launch defaults and native game snapshots](rovers/integration.md#saving) and the [save checks](game-tests.md#custom-rover-saves).
 
 * 2026-12-30 - Updated the [prebuilt contract](contracts.md#asset-only-prebuilt-rovers) and [game checks](game-tests.md) for stock vehicle registration and launch.

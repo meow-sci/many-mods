@@ -306,6 +306,10 @@ With steering assistance off, full lock at 12 m/s can still spin the Moon Buggy 
   can obscure it, as in the Earth scene. Buildings and deferred vehicle meshes are masked out. The effect is visible
   in the main flight viewport; secondary inspection cameras do not draw the marks. Older saves without a tire sidecar
   begin with an empty history. Relief is a shading effect. It cannot change the silhouette at grazing angles.
+  The first 2 to 5 cm of travel after each strip boundary suppress stationary jitter. Check `tire-tracks-creep`
+  for delayed marks or shifting wear on Surveyor. With a limit below the number of active wheels, older
+  tips can be evicted before they finish. Older rolling strips can pick a different wear pattern after
+  this update because the texture now follows the strip start. The saved geometry stays intact.
   Short bars can overlap or soften where wear variants meet. An isolated spin pit projects up to 25 cm from
   its contact plane to tolerate terrain detail changes. It can still fade if the rendered terrain moves farther.
   Older unsigned marks cannot distinguish wheelspin from braking. Overlapping front and rear strips multiply

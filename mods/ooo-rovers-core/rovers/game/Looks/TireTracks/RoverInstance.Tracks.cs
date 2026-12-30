@@ -100,11 +100,11 @@ internal sealed partial class RoverInstance
                 if (!fixedFrame) axle = axle.Transform(toCcf);
                 roll = Vec3d.Cross(up, new Vec3d(axle.X, axle.Y, axle.Z));
             }
-            if (chain.Sample(point, up, width, strength, motion, maxGap, out TrackStrip strip, roll))
+            if (chain.Sample(point, up, width, strength, motion, maxGap, out TrackStrip strip, roll)
+                && TireTracks.Write(body, ref chain, strip))
             {
-                TireTracks.Add(body, strip);
-                TrackSegments++;
-                TrackMetres += strip.Length;
+                if (chain.ReplacedLength == 0) TrackSegments++;
+                TrackMetres += strip.Length - chain.ReplacedLength;
             }
         }
     }

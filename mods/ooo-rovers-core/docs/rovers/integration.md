@@ -323,7 +323,15 @@ the subsequent StarMap unload only clears the remaining managed state.
 Marks are body-fixed and drawn only within 160 m and the main camera's frustum. The current bounded history
 is included in game saves through OutOfOptions' compressed sidecar (see "Saving").
 
-An ordinary rolling strip starts after 2.4 tire widths of travel, clamped to 0.30–0.95 m.
+Each wheel starts painting after 18% of its width in travel (2 to 5 cm) to reject resting jitter.
+Every further 8 mm of progress can extend the same entry up to the pressure-weighted contact.
+The open strip is ordinary saved geometry. Stopping, losing contact or breaking the chain leaves the last
+visible extent in place. Reversing or moving sharply across the strip starts another at its tip.
+The FIFO issues monotonically increasing tickets. A wheel can replace its own retained entry in constant
+time without consuming extra slots, resetting its age or overwriting a reused slot. An evicted tip stays
+evicted. A stationary pit has its own ticket. Counters add only the new distance on extension.
+
+An ordinary rolling strip finishes after 2.4 tire widths of travel, clamped to 0.30 to 0.95 m.
 High slip halves that target to localize changes in grip. Distance-weighted signed slip and lateral scrub
 accumulate between strip endpoints. The solver reports tread, hub and sideways contact speeds along with
 its existing slip ratio. The adapter rejects near-rest ratios by fading the response in above 0.045 m/s of
@@ -366,7 +374,9 @@ The generator warps each edge, breaks its crest where the wall collapses, and sc
 Powered spin deepens the bed and churns the crest. Brake lock stretches the soil along the rut. Lateral slip
 shears the cut and raises the bank on the sliding side. These visual effects can combine on a single strip.
 Regenerate the checked-in PNG from the mod directory with `node tools/tread.mjs` (Node 22.2+). Keep the seed
-fixed for reproducible output. `TrackStrip.WearTile` mixes the saved centre bits to select a cell. No extra save
+fixed for reproducible output. For rolling strips, `TrackStrip.WearTile` hashes the start reconstructed from
+the saved centre, direction and length in rounded millimetres. Pits and legacy strips retain the centre hash.
+The shader reserves the normal rolling crop as the tip grows to keep grains fixed on the soil. No extra save
 field, per-frame random state or per-tile draw is needed. The phase offsets the crop along the track. Adjacent
 strips crossfade through the existing end overlap. Half-texel insets at the coarser mip keep sampling in the cell.
 As in One Small Step, a short view offset gives the floor parallax. Samples along the projected sun direction
