@@ -2,6 +2,12 @@
 
 Stable releases of `dance-party`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.13.0 (2026-12-30)
+
+Changes since [`dance-party-1.9.0`](https://github.com/meow-sci/many-mods/compare/dance-party-1.9.0...dance-party-1.13.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.9.0 (2026-12-30)
 
 Changes since [`dance-party-1.3.0`](https://github.com/meow-sci/many-mods/compare/dance-party-1.3.0...dance-party-1.9.0).
