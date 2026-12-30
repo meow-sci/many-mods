@@ -8,7 +8,7 @@
     <IsKsaMod>true</IsKsaMod>
     <ModId>conductor</ModId>
     <ModDisplayName>Conductor</ModDisplayName>
-    <Version>0.3.5</Version>
+    <Version>0.3.6</Version>
     <EnableDefaultItems>false</EnableDefaultItems>
     <GenerateDependencyFile>true</GenerateDependencyFile>
   </PropertyGroup>

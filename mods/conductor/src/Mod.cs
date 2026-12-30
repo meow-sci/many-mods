@@ -86,7 +86,7 @@ public sealed class Mod(IModMenuService menu)
 
     private static void Key(GlfwKeyEvent keyEvent, ref bool __result)
     {
-        if (keyEvent.Key is not (GlfwKey.D or GlfwKey.Escape)) return;
+        if (keyEvent.Key is not (GlfwKey.T or GlfwKey.Escape)) return;
         bool cancel = keyEvent.Key == GlfwKey.Escape;
         ref bool captured = ref (cancel ? ref _capturedEscape : ref _capturedWheel);
         if (keyEvent.Action != GlfwKeyAction.Press)

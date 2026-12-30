@@ -8,12 +8,15 @@ namespace MeowSci.Conductor;
 
 internal static class Commands
 {
-    [AgentCommand("conductor.wheel", Summary = "Send both Shift+D edges through the game key handler.")]
-    internal static string Wheel()
+    [AgentCommand("conductor.wheel", Summary = "Send Shift+T or test the previous binding.", Params = ["previous:bool"])]
+    internal static string Wheel(string parameters)
     {
+        using var args = JsonDocument.Parse(parameters);
+        var key = args.RootElement.TryGetProperty("previous", out var previous) && previous.GetBoolean()
+            ? GlfwKey.D : GlfwKey.T;
         var window = Program.GetWindow();
-        GameSettings.OnKeyAll(new GlfwKeyEvent(window, GlfwKeyAction.Press, GlfwKey.D, GlfwModifier.Shift));
-        GameSettings.OnKeyAll(new GlfwKeyEvent(window, GlfwKeyAction.Release, GlfwKey.D, GlfwModifier.Shift));
+        GameSettings.OnKeyAll(new GlfwKeyEvent(window, GlfwKeyAction.Press, key, GlfwModifier.Shift));
+        GameSettings.OnKeyAll(new GlfwKeyEvent(window, GlfwKeyAction.Release, key, GlfwModifier.Shift));
         return State();
     }
 

@@ -7,6 +7,8 @@
     {"call":"bridge.wait","params":{"frames":5}},
     {"call":"ui.pointer","params":{"x":480,"y":270}},
     {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"conductor.wheel","params":{"previous":true},"save":"previous"},
+    {"expect":{"path":"previous.wheel","equals":false}},
     {"call":"conductor.wheel","save":"hubStart"},
     {"expect":{"path":"hubStart.wheel","equals":true}},
     {"call":"bridge.wait","params":{"frames":5}},

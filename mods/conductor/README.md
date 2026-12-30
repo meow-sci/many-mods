@@ -1,6 +1,6 @@
 # Conductor
 
-Control engines and lights on your current vehicle in Kitten Space Agency. Press **Shift+D** or choose **Mods → Conductor** to open the wheel. The two panels can stay open together and remember their layouts separately. F2 hides both panels and dismisses the wheel. Shift+D is inactive until you show the game HUD again.
+Control engines and lights on your current vehicle in Kitten Space Agency. Press **Shift+T** or choose **Mods → Conductor** to open the wheel. The two panels can stay open together and remember their layouts separately. F2 hides both panels and dismisses the wheel. Shift+T is inactive until you show the game HUD again.
 
 ![An engine highlighted on the rocket and on the side and aft diagrams](docs/media/screen1.webp)
 
