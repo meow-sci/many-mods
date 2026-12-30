@@ -19,7 +19,7 @@ internal sealed unsafe class TrackRenderer : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     internal struct Instance
     {
-        public float4 CentreStrength, RightWidth, ForwardLength, NormalDepth, Tread;
+        public float4 CentreStrength, RightWidth, ForwardLength, NormalDepth, Tread, Disturbance;
     }
 
     private readonly DecalTextureCache _textures = new("ooo-rovers-core");
@@ -139,7 +139,7 @@ internal sealed unsafe class TrackRenderer : IDisposable
                 .AddBinding(0, ByteSize.Of<float3>(), VkVertexInputRate.Vertex)
                 .AddBinding(1, ByteSize.Of<Instance>(), VkVertexInputRate.Instance)
                 .AddAttribute(0, 0, VkFormat.R32G32B32SFloat, ByteSize.Zero);
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
                 input.AddAttribute(i + 1, 1, VkFormat.R32G32B32A32SFloat, ByteSize.Of<float4>(i));
             input.Check();
 

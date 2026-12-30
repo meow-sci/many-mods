@@ -20,13 +20,14 @@ internal readonly record struct TrackReadResult(TrackReadStatus Status, SavedTra
 internal static class TrackSaveCodec
 {
     public const string FileName = "ooo-rovers-core-tracks.bin.gz";
-    public const ushort Version = 1;
+    public const ushort Version = 2;
     public const int MaxTracks = 8192;
     public const int MaxCompressedBytes = 4 * 1024 * 1024;
     private const int MaxBodyIdBytes = 256;
     private const uint Magic = 0x4B52545A; // ZTRK
     private const uint EndMagic = 0x444E455A; // ZEND
-    private const int StripBytes = 70; // body index, double centre, float directions, float appearance
+    private const int LegacyBytes = 70; // body index, double centre, float directions, float appearance
+    private const int StripBytes = LegacyBytes + 5; // signed lateral slip and contact kind
     private const int HeaderBytes = 12;
     private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
 
@@ -77,6 +78,8 @@ internal static class TrackSaveCodec
         writer.Write(strip.Phase);
         writer.Write(strip.Strength);
         writer.Write(strip.Slip);
+        writer.Write(strip.Side);
+        writer.Write((byte)strip.Kind);
     }
 
     // Transpose the fixed-width records without changing a single floating-point bit. One scratch plane
@@ -93,15 +96,15 @@ internal static class TrackSaveCodec
         }
     }
 
-    private static byte[] ReadPlanes(Stream input, int count)
+    private static byte[] ReadPlanes(Stream input, int count, int bytes)
     {
-        var records = new byte[count * StripBytes];
+        var records = new byte[count * bytes];
         var plane = new byte[count];
-        for (int column = 0; column < StripBytes; column++)
+        for (int column = 0; column < bytes; column++)
         {
             input.ReadExactly(plane);
             int offset = column;
-            for (int row = 0; row < count; row++, offset += StripBytes)
+            for (int row = 0; row < count; row++, offset += bytes)
                 records[offset] = plane[row];
         }
         return records;
@@ -148,13 +151,14 @@ internal static class TrackSaveCodec
             using var reader = new BinaryReader(zip, Utf8, leaveOpen: true);
             if (reader.ReadUInt32() != Magic) return Invalid("not a tire mark sidecar");
             ushort version = reader.ReadUInt16();
-            if (version != Version)
+            if (version is not (1 or Version))
                 return new TrackReadResult(TrackReadStatus.UnsupportedVersion, [], $"unsupported tire mark schema {version}");
             int bodyCount = reader.ReadUInt16();
             int count = reader.ReadInt32();
             if (count < 0 || count > MaxTracks || bodyCount > count || (count > 0 && bodyCount == 0))
                 return Invalid("invalid tire mark counts");
-            int expectedBytes = HeaderBytes + count * StripBytes + sizeof(uint);
+            int recordSize = version == 1 ? LegacyBytes : StripBytes;
+            int expectedBytes = HeaderBytes + count * recordSize + sizeof(uint);
             var bodies = new string[bodyCount];
             var seen = new HashSet<string>(StringComparer.Ordinal);
             for (int i = 0; i < bodyCount; i++)
@@ -170,7 +174,7 @@ internal static class TrackSaveCodec
             }
             // Bound and check the entire current-schema payload before publishing even one segment.
             if (rawLength != expectedBytes) return Invalid("wrong uncompressed tire mark length");
-            using var recordReader = new BinaryReader(new MemoryStream(ReadPlanes(zip, count), writable: false));
+            using var recordReader = new BinaryReader(new MemoryStream(ReadPlanes(zip, count, recordSize), writable: false));
             if (reader.ReadUInt32() != EndMagic || zip.ReadByte() != -1)
                 return Invalid("unexpected tire mark payload ending");
             var marks = new SavedTrack[count];
@@ -178,7 +182,7 @@ internal static class TrackSaveCodec
             {
                 int index = recordReader.ReadUInt16();
                 if ((uint)index >= (uint)bodies.Length) return Invalid("invalid tire mark body index");
-                if (!TryReadStrip(recordReader, out TrackStrip strip)) return Invalid("invalid tire mark geometry");
+                if (!TryReadStrip(recordReader, version, out TrackStrip strip)) return Invalid("invalid tire mark geometry");
                 marks[i] = new SavedTrack(bodies[index], strip);
             }
             return new TrackReadResult(TrackReadStatus.Valid, marks);
@@ -194,7 +198,7 @@ internal static class TrackSaveCodec
 
     private static TrackReadResult Invalid(string problem) => new(TrackReadStatus.Invalid, [], problem);
 
-    private static bool TryReadStrip(BinaryReader reader, out TrackStrip strip)
+    private static bool TryReadStrip(BinaryReader reader, ushort version, out TrackStrip strip)
     {
         strip = default;
         var centre = new Vec3d(reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble());
@@ -202,13 +206,19 @@ internal static class TrackSaveCodec
         var normal = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
         float width = reader.ReadSingle(), length = reader.ReadSingle(), phase = reader.ReadSingle();
         float strength = reader.ReadSingle(), slip = reader.ReadSingle();
+        // V1 stored only an absolute ratio. Preserve its original softening
+        // without inferring drive or braking from an unknown sign.
+        float side = version == 1 ? 0 : reader.ReadSingle();
+        TrackKind kind = version == 1 ? TrackKind.Legacy : (TrackKind)reader.ReadByte();
         if (!centre.IsFinite || !Unit(forward) || !Unit(normal) || !(Math.Abs(Vector3.Dot(forward, normal)) < .001f)
             || !(width > 0) || !float.IsFinite(width) || !(length > 0) || !float.IsFinite(length)
-            || !(phase >= 0 && phase < 1) || !(strength >= 0 && strength <= 1) || !(slip >= 0 && slip <= 1))
+            || !(phase >= 0 && phase < 1) || !(strength >= 0 && strength <= 1)
+            || !(slip >= -1 && slip <= 1 && side >= -1 && side <= 1) || kind > TrackKind.Legacy
+            || (kind == TrackKind.Legacy && (slip < 0 || side != 0)))
             return false;
         // Preserve the serialized float directions exactly; the constructor rebuilds the derived basis and bounds.
         strip = new TrackStrip(centre, new Vec3d(forward.X, forward.Y, forward.Z), new Vec3d(normal.X, normal.Y, normal.Z),
-            width, length, phase, strength, slip);
+            width, length, phase, strength, slip, side, kind);
         return float.IsFinite(strip.Radius);
     }
 

@@ -50,8 +50,7 @@ internal sealed partial class RoverInstance
         long steps = snapshot.Step - _trackStep;
         _trackStep = snapshot.Step;
         if (steps < 1 || steps > 24 || !float.IsFinite(snapshot.Velocity.LengthSquared())
-            || !float.IsFinite(snapshot.AngularSpeed)
-            || (snapshot.Velocity.LengthSquared() < 0.000625f && snapshot.AngularSpeed < 0.025f))
+            || !float.IsFinite(snapshot.AngularSpeed))
         {
             BreakTracks();
             return;
@@ -73,6 +72,8 @@ internal sealed partial class RoverInstance
                 continue;
             }
             float width = rig.Wheels[i].Wheel.Width, radius = rig.Wheels[i].Wheel.Radius;
+            var motion = TrackMotion.FromContact(report.Slip, report.TreadSpeed, report.AlongSpeed,
+                report.SideSlipSpeed, Math.Clamp(steps * _stepDt, 0, .25f));
             // The pressure-weighted contact is inside deformable soil. Move it to the undisturbed
             // terrain height so even a deeply buried tread marks the visible surface above it.
             float height = Patch.Sample(report.ContactPoint, out var n);
@@ -90,8 +91,14 @@ internal sealed partial class RoverInstance
             float pressure = report.Load / Math.Max(0.001f, width * radius * 2);
             float strength = Math.Clamp(0.25f + 0.25f * MathF.Log10(1 + pressure / 200)
                 + Math.Abs(report.Slip) * 0.25f + report.Sinkage / Math.Max(radius, 0.01f), 0.25f, 1);
-            if (chain.Sample(point, new Vec3d(normal.X, normal.Y, normal.Z), width, strength, report.Slip,
-                    maxGap, out TrackStrip strip))
+            Vec3d up = new(normal.X, normal.Y, normal.Z), roll = default;
+            if (motion.DigMetres > 0)
+            {
+                double3 axle = new(report.Axle.X, report.Axle.Y, report.Axle.Z);
+                if (!fixedFrame) axle = axle.Transform(toCcf);
+                roll = Vec3d.Cross(up, new Vec3d(axle.X, axle.Y, axle.Z));
+            }
+            if (chain.Sample(point, up, width, strength, motion, maxGap, out TrackStrip strip, roll))
             {
                 TireTracks.Add(body, strip);
                 TrackSegments++;

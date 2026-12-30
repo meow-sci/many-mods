@@ -216,7 +216,10 @@ internal static partial class TireTracks
                     CentreStrength = Vector(position, strip.Coverage(lift) * Store.Opacity(i)),
                     RightWidth = Vector(right, strip.Width), ForwardLength = Vector(forward, strip.Length),
                     NormalDepth = Vector(normal, strip.HalfDepth),
-                    Tread = new float4(strip.WearTile, strip.Phase, strip.Overlap, strip.Slip),
+                    Tread = new float4(strip.WearTile, strip.Phase, strip.Overlap,
+                        strip.Kind == TrackKind.Legacy ? strip.Slip : 0),
+                    Disturbance = strip.Kind == TrackKind.Legacy ? default : new float4(
+                        Math.Max(0, strip.Slip), Math.Max(0, -strip.Slip), strip.Side, strip.Kind == TrackKind.Pit ? 1 : 0),
                 };
             }
             _frames++;
@@ -271,12 +274,23 @@ internal static partial class TireTracks
     public static JsonObject State()
     {
         double retainedMetres = 0;
-        int tiles = 0;
+        int tiles = 0, pits = 0, back = 0, spinBack = -1, skidBack = -1, slideBack = -1, pitBack = -1;
+        float spin = 0, skid = 0, slide = 0;
+        var body = Program.ControlledVehicle?.Parent;
         for (int i = 0; i < Store.Count; i++)
         {
             ref readonly var strip = ref Store.At(i).Strip;
             retainedMetres += strip.Length;
             tiles |= 1 << strip.WearTile;
+            if (Store.At(i).Body != body) continue;
+            if (strip.Kind == TrackKind.Pit) { pits++; pitBack = back; }
+            if (strip.Kind == TrackKind.Rolling)
+            {
+                if (strip.Slip > spin) { spin = strip.Slip; spinBack = back; }
+                if (-strip.Slip > skid) { skid = -strip.Slip; skidBack = back; }
+                if (Math.Abs(strip.Side) > slide) { slide = Math.Abs(strip.Side); slideBack = back; }
+            }
+            back++;
         }
         int frameSlots = _renderer?.FrameSlots ?? 0;
         int instanceBytes = Unsafe.SizeOf<TrackRenderer.Instance>();
@@ -291,6 +305,11 @@ internal static partial class TireTracks
         return new JsonObject
         {
             ["limit"] = Limit, ["enabled"] = Enabled, ["retained"] = Retained, ["visible"] = _visible,
+            ["spin"] = spin, ["skid"] = skid, ["slide"] = slide, ["pits"] = pits,
+            ["spinBack"] = spinBack < 0 ? -1 : back - 1 - spinBack,
+            ["skidBack"] = skidBack < 0 ? -1 : back - 1 - skidBack,
+            ["slideBack"] = slideBack < 0 ? -1 : back - 1 - slideBack,
+            ["pitBack"] = pitBack < 0 ? -1 : back - 1 - pitBack,
             ["wearVariants"] = BitOperations.PopCount((uint)tiles), ["drawSuppressed"] = _suppressDraw,
             ["segments"] = _segments, ["rejected"] = _rejected, ["frames"] = _frames, ["draws"] = _draws,
             ["emittedMetres"] = _emittedMetres, ["retainedMetres"] = retainedMetres,

@@ -9,6 +9,8 @@ internal static class TireTrackTests
         ("Tire tracks retain the newest segments and fade the oldest", Ring),
         ("Tire tracks use metre-scale travel and continuous tread phase", Travel),
         ("Tire tracks break at gaps, ledges, contact loss and non-finite input", Breaks),
+        ("Wheel motion separates spin, braking, lateral scrub and resting jitter", Motion),
+        ("Wheelspin makes one pit at a loaded site and resets after moving", Dig),
         ("Low gravity lifts faint tire marks without flattening load differences", Gravity),
         ("Tire tracks cull in double precision at planetary coordinates", Cull),
         ("Tire tracks wrap an 8192-entry ring without allocating", LargeRing),
@@ -40,7 +42,7 @@ internal static class TireTrackTests
 
     private static readonly Vec3d North = new(0, 0, 1), Up = new(0, 1, 0);
     private static bool Sample(ref TrackChain chain, Vec3d point, out TrackStrip strip) =>
-        chain.Sample(point, Up, .2f, .8f, .4f, 1.2, out strip);
+        chain.Sample(point, Up, .2f, .8f, new TrackMotion(.04f, 0, 0), 1.2, out strip);
 
     private static void Travel()
     {
@@ -71,7 +73,49 @@ internal static class TireTrackTests
         Check.True(!Sample(ref chain, North * 6.5 + Up, out _), "starts at ledge");
         Check.True(!Sample(ref chain, new Vec3d(double.NaN, 0, 0), out _), "bad point");
         Check.True(!Sample(ref chain, North * 7, out _), "bad sample broke chain");
-        Check.True(!chain.Sample(North * 7.5, new Vec3d(1, 0, 0), .2f, 1, 0, 1.2, out _), "wall contact normal");
+        Check.True(!chain.Sample(North * 7.5, new Vec3d(1, 0, 0), .2f, 1, default, 1.2, out _), "wall contact normal");
+    }
+
+    private static void Motion()
+    {
+        var rest = TrackMotion.FromContact(1, .01f, 0, .01f, .1f);
+        Check.Equal(default(TrackMotion), rest, "resting jitter");
+        var spin = TrackMotion.FromContact(.75f, 4, 1, .3f, .1f);
+        Check.Equal(spin, TrackMotion.FromContact(.75f, -4, -1, -.3f, .1f), "mirrored axle");
+        Check.True(spin.Side > 0 && spin.DigMetres == 0, "moving slide");
+        var brake = TrackMotion.FromContact(-1, 0, 3, 0, .1f);
+        Check.True(brake.Slip == -1 && brake.DigMetres == 0, "locked tire");
+        var chain = new TrackChain();
+        bool At(double distance, TrackMotion motion, out TrackStrip mark) =>
+            chain.Sample(North * distance, Up, .2f, .8f, motion, 1.2, out mark);
+        At(0, default, out _);
+        At(.20, spin, out _);
+        Check.True(At(.25, default, out var strip), "localized high slip");
+        Check.Near("spin weighted by path", strip.Slip, .60, 1e-5);
+        Check.Near("side weighted by path", strip.Side, .24, 1e-5);
+        Check.True(At(.50, brake, out strip), "lockup follows");
+        Check.Near("brake retains sign", strip.Slip, -1, 0);
+        Check.Near("no lateral carry", strip.Side, 0, 0);
+        At(.6, spin, out _);
+        chain.Break();
+        At(.7, default, out _);
+        Check.True(At(1.2, default, out strip) && strip.Slip == 0, "break clears accumulated spin");
+    }
+
+    private static void Dig()
+    {
+        var chain = new TrackChain();
+        var spin = TrackMotion.FromContact(1, 1, 0, 0, .1f);
+        bool At(double z, TrackMotion motion, out TrackStrip strip) =>
+            chain.Sample(North * z, Up, .2f, .8f, motion, 1.2, out strip, North);
+        At(0, default, out _);
+        Check.True(!At(0, spin, out _), "brief spin");
+        Check.True(At(0, spin, out var pit) && pit.Kind == TrackKind.Pit, "stationary spin");
+        for (int i = 0; i < 200; i++)
+            Check.True(!At(0, i % 5 == 0 ? default : spin, out _), "one pit even after throttle pulses");
+        Check.True(At(.5, default, out var strip) && strip.Phase == 0, "digging does not advance phase");
+        At(.5, spin, out _);
+        Check.True(At(.5, spin, out pit) && pit.Kind == TrackKind.Pit, "new site");
     }
 
     private static void Cull()

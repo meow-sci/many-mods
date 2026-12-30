@@ -191,17 +191,31 @@ a native overwrite to prove the bounded original sidecar survives byte for byte.
 The hand-off to a fresh process is checked by launching that instance with `--load ooo-rovers-core-tracks-8192` and
 reading `rover.tireTracks` after game startup. The active user limit determines the restored count.
 
+Run `tire-tracks-slip` in a high-profile instance. A Moon Buggy launches, slides and brakes with assists off.
+The three detail views use the strongest retained spin, sideways slip and skid on the controlled body.
+Check that acceleration roughens the rut, sliding shifts the bank and braking draws long streaks. With three
+wheels locked, the fourth digs a single pit. After reload the harness moves the buggy away to expose it.
+`rover.tireTracks` reports `spinBack`, `slideBack`, `skidBack` and `pitBack` for `rover.inspectTrack` (−1 if absent).
+Headless tests cover stationary jitter, mirrored axles, distance weighting, pit rearming, old unsigned saves
+and signed motion after reload. The `aids` flag on a scripted leg defaults to all assists as before.
+
 For the lighting comparisons, start a fresh high-profile instance and run `tire-tracks-lighting` followed by
 `tire-tracks-mars-lighting`. Preserve the parked rover and its marks between shots. The scenarios temporarily turn
 off native probe and crew warp-stop alerts while advancing the test simulation's light angle, then restore them.
 The Mars scene uses the tested terrain at 18° N, 77° E. The camera and tire marks are shared across lighting views.
 The lighting runs check that the retained history uses all five variants (`rover.tireTracks.wearVariants`).
-Check for irregular short bars, breaks and softened patches in both close-ups. The adapter test `Wear` verifies
+In the 9° macro and 18° detail shots, check for crumbled edges, uneven crests, gaps, scattered grains and
+a quieter pressed floor. The small shadows should turn with the light. The adapter test `Wear` verifies
 that a 512-strip straight path uses all five cells and resolves the same cell for each strip after a sidecar round trip.
 The adapter test `Gravity` checks a light wheel under lunar and Martian gravity, the small-body cap, full load
 and invalid inputs. In the paused higher-sun scene, use `call rover.inspectTrack back=34 height=1.27 behind=2.9 side=0.85 fov=45`
 for both wheel paths. Check the depression remains visible between tread bars as the trail recedes, with the
 original wear patches still visible. Repeat on Mars and in the lower sun views.
+With the granular atlas and slip enabled, the 1920 × 1080 wide perf trial had 2048 visible marks.
+The paused pass averaged 0.0668 ms CPU and 0.0152 ms GPU, with zero managed allocations in the two
+track profiler rows. Close-ups sample extra slopes and cover more pixels, so profile them separately
+when investigating fill cost.
+
 The detail shots use `rover.inspectTrack` to aim the free camera at a retained strip on the controlled vehicle's body.
 With time paused, try `call rover.inspectTrack back=34 height=1.2 behind=1.5 side=1.2 fov=18`. The newest strip
 is 0. Offsets are metres in its local frame. Restore `camera.mode mode=Orbit` before driving. Check for a lit lip,
