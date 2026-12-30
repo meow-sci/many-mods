@@ -35,6 +35,27 @@ internal static class Commands
     [AgentCommand("conductor.lights", Summary = "Open the Lights panel.")]
     internal static string Lights() { Mod.Lights(); return LightState(); }
 
+    [AgentCommand("conductor.switches", Summary = "Inspect wheel toggles and live animation endpoints.")]
+    internal static string Switches()
+    {
+        var v = Mod.Craft;
+        var ring = Mod.Ring;
+        List<object> legs = [];
+        List<float> otherGoals = [];
+        if (v != null)
+        {
+            KeyframeAnimationModule.TryGetFrom(v.Parts.States, out var states);
+            foreach (var a in v.Parts.Modules.Get<KeyframeAnimationModule>())
+                if (LegControls.IsLeg(a))
+                    legs.Add(new { goal = a.TimeGoal, current = states?.GetState(a).TimeCurrent });
+                else otherGoals.Add(a.TimeGoal);
+        }
+        return JsonSerializer.Serialize(new { wheel = ring != null, engines = Mod.Hud != null, lights = Mod.Lamps != null,
+            switchX = ring?.SwitchButton.X, switchY = ring?.SwitchButton.Y, legsX = ring?.LegsButton.X, legsY = ring?.LegsButton.Y,
+            on = v == null ? null : LightControls.AnyOn(v), down = v == null ? null : LegControls.AllDeployed(v),
+            legs, otherGoals });
+    }
+
     [AgentCommand("conductor.lightState", Summary = "Inspect switch grouping, emitter settings and Lights pointer targets.")]
     internal static string LightState()
     {

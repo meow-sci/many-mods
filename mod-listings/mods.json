@@ -40,9 +40,9 @@
       "id": "conductor",
       "mod_id": "conductor",
       "name": "Conductor",
-      "abstract": "A pair of flight panels for engine throttle, light switches, brightness and color",
+      "abstract": "A radial menu for controlling engines, lights and landing legs in flight",
       "description": [
-        "Press Shift+T to open Engines or Lights. Both panels can stay open together.",
+        "Press Shift+T to toggle all lights or landing legs directly, or open the Engines and Lights panels. Both panels can stay open together.",
         "",
         "- Hover over a row to find the engine on the diagram and follow a red arrow to its position on the vehicle.",
         "- Drag the vertical master slider to set the vehicle throttle. Click an engine name or checkbox to switch it on or off.",

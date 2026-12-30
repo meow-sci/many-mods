@@ -1,5 +1,5 @@
 name = "Conductor"
-description = "Control engines and lights in flight with vehicle diagrams, throttle caps, brightness and color controls."
+description = "Control engines, lights and landing legs in flight with a radial menu and two vehicle panels."
 version = "0.3.6"
 author = "meow sci"
 

@@ -5,7 +5,7 @@ description: Conductor documentation history.
 
 # 2026-12-30
 
-Changed the wheel shortcut to Shift+T.
+Changed the wheel shortcut to Shift+T. Added direct light and landing leg switches with live color indicators. Lights now opens from the right.
 
 # 2026-12-29
 
