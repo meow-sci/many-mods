@@ -232,6 +232,31 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "trek-wars",
+      "mod_id": "trek-wars",
+      "name": "Trek Wars",
+      "abstract": "A modular U.S.S. Enterprise NCC-1701 for Kitten Space Agency",
+      "description": [
+        "The original U.S.S. Enterprise is split into nine sections, with separate nacelles, pylons and a gold-foil navigation deflector.",
+        "",
+        "Seat up to four kittens inside the saucer. Fly from Earth with seven VTOL jets and keep the bridge helm selected through orbital flight. StarMap keeps USS_Enterprise_NCC_1701 up to date in Launch Existing Vehicle. Save custom variants under a different name. The ship has a concealed forward drive, six-axis RCS and red-orange collectors that stay lit in eclipse."
+      ],
+      "tags": [
+        "parts",
+        "vehicles"
+      ],
+      "screenshot_count": 0,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/trek-wars",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "trek-wars-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "magic-legs",
       "mod_id": "magic-legs",
       "name": "Magic Legs",

@@ -22,7 +22,7 @@ internals. Start with the concept for the task at hand; each one links onward.
 * [Dance Party](../mods/dance-party/docs/index.md) - Standalone player for EVA Actions.
 * [Blender EVA Actions](../tools/kitten-eva/README.md) - Load a supplied rig, author clips, export named joint tracks and run the robot round trip.
 * [Shared Blender part authoring](part-modeling.md) - Reusable model libraries, linked part assemblies, native XML, deterministic KSA asset export and showcase renders.
-* [Shared code](shared-code.md) - Source-shared modules under shared/ and why no common DLL is shipped; standalone libraries under libs/ (TerminalKit), shipped as DLLs by exactly one mod.
+* [Shared code](shared-code.md) - Source-shared modules including VehicleRegistrar under shared/ and why no common DLL is shipped; standalone libraries under libs/ (TerminalKit), shipped as DLLs by exactly one mod.
 
 ## Changing the repository
 

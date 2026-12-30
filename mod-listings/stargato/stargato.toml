@@ -1,0 +1,61 @@
+spec_version = 1
+id = "stargato"
+type = "mod"
+name = "Stargato"
+authors = ["Alex", "aka tomservo"]
+abstract = "A handheld projector that links two walk-through gates for EVA kittens"
+description = """
+Press **P** on EVA, then click two visible surfaces, including terrain, rocks and vehicle hulls. Choose a color from four channels on the HUD. Each pair has one solid rim and one dashed rim. Guns on the same channel share their gates.
+
+- Walk, jump or drive into the front of either gate and carry your momentum through the other. A wide rover transfers when its center crosses.
+- Use **V** or the HUD to start parallel or perpendicular to a surface. Hold and drag to pivot. Press **G** to switch ends or use the vehicle editor’s Translate, Rotate and Scale gizmos on a gate.
+- Set the reveal time and menu transparency in **Mods > Stargato**. Right-click to choose a solid or dashed rim for the next shot. Gates can follow moving hulls or link two planets.
+- Move or resize the HUD and select a live channel with one click. Set the default size from 50% to 500% and use Apply to resize existing gates. **P** stows the projector and leaves gates open.
+- Fire again to move the indicated end. Press **O** to clear your own gates on the selected channel.
+
+## Media
+
+![screen1](ksa-image:screen1)
+
+![screen2](ksa-image:screen2)"""
+license = "MIT"
+tags = ["eva", "kittens", "gameplay"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "stargato-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/stargato"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/stargato"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.16.6121"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"
+
+[images.icon]
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0711b860a3c7fe8ff1b8e697af9c2eded27e6609a8270bff0a9a37f67905e4a3/mods/stargato/docs/media/borea_thumbnail.webp"
+sha256 = "06b3292537af547420bae31dbabf08a5d226ef7439ff957df16eb3d936dfc64f"
+width = 1280
+height = 720
+size = 151842
+
+[[images.description]]
+id = "screen1"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0711b860a3c7fe8ff1b8e697af9c2eded27e6609a8270bff0a9a37f67905e4a3/mods/stargato/docs/media/screen1.webp"
+sha256 = "0551c84fa1eed5515cdfda123d02c93db9f5e2d2f281db8f81d47252b5ba6e43"
+width = 1280
+height = 720
+size = 251530
+
+[[images.description]]
+id = "screen2"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/0711b860a3c7fe8ff1b8e697af9c2eded27e6609a8270bff0a9a37f67905e4a3/mods/stargato/docs/media/screen2.webp"
+sha256 = "81fa4c4720a4c8de6fc6d99334e7fe2c8625c8b0991eba0d865c7562cb1465ce"
+width = 1280
+height = 720
+size = 279070

@@ -61,6 +61,10 @@
   <Folder Name="/influenced/tests/">
     <Project Path="mods/influenced/tests/Influenced.Tests/Influenced.Tests.csproj" />
   </Folder>
+  <Folder Name="/trek-wars/">
+    <Project Path="mods/trek-wars/TrekWars.csproj" />
+    <Project Path="mods/trek-wars/VehicleRegistrar/VehicleRegistrar.csproj" />
+  </Folder>
   <Folder Name="/magic-legs/">
     <Project Path="mods/magic-legs/MagicLegs.csproj" />
   </Folder>
