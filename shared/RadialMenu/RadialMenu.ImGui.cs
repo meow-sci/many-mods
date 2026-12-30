@@ -32,7 +32,7 @@ public static class RadialMenuImGui
         var mousePos = ImGui.GetMousePos();
         var anchor = menu.Anchor ??= (mousePos.X, mousePos.Y);
         var view = ImGui.GetMainViewport();
-        float s = FitScale(ImGui.GetFontSize(), view.Size.X, view.Size.Y, menu.Scale);
+        var (s, textScale) = menu.Fit(ImGui.GetFontSize(), view.Size.X, view.Size.Y);
         if (s <= 0) return RadialResult.KeepOpen;
         float margin = (Outer + 8) * s;
         var center = new float2(Math.Clamp(anchor.X, view.Pos.X + margin, view.Pos.X + view.Size.X - margin),
@@ -57,10 +57,14 @@ public static class RadialMenuImGui
         void Text(float2 at, float size, ImString label, float width = 104)
         {
             var font = ImGui.GetFont();
-            float px = size * s;
-            float w = font.CalcTextSizeA(px, float.MaxValue, 0, label).X;
-            if (w > width*s) px *= width*s / w;
-            draw.AddText(font, px, at - font.CalcTextSizeA(px, float.MaxValue, 0, label) * .5f, Foreground, label);
+            float px = size * textScale;
+            var bounds = font.CalcTextSizeA(px, float.MaxValue, 0, label);
+            if (bounds.X > width*s)
+            {
+                px *= width*s / bounds.X;
+                bounds = font.CalcTextSizeA(px, float.MaxValue, 0, label);
+            }
+            draw.AddText(font, px, at - bounds * .5f, Foreground, label);
         }
 
         string? tooltip = null;
@@ -105,11 +109,11 @@ public static class RadialMenuImGui
             {
                 // Fit both lines at the same size, then center each on the icon axis.
                 var font = ImGui.GetFont();
-                float longest = Math.Max(font.CalcTextSizeA(16*s, float.MaxValue, 0, name).X,
-                    font.CalcTextSizeA(16*s, float.MaxValue, 0, second).X);
+                float longest = Math.Max(font.CalcTextSizeA(16*textScale, float.MaxValue, 0, name).X,
+                    font.CalcTextSizeA(16*textScale, float.MaxValue, 0, second).X);
                 float size = 16 * Math.Min(1, width*s / longest);
                 var mid = at + new float2(0, 9*s);
-                var offset = new float2(0, (size + 1)*s*.5f);
+                var offset = new float2(0, (size + 1)*textScale*.5f);
                 Text(mid - offset, size, name, width);
                 Text(mid + offset, size, second, width);
             }
@@ -117,7 +121,7 @@ public static class RadialMenuImGui
             {
                 string label = button.Subtitle;
                 Text(at, 16, name, width);
-                Text(at + new float2(0,17*s), 14,
+                Text(at + new float2(0,17*textScale), 14,
                     label.Length > limit ? label[..(limit-2)] + ".." : label, width);
             }
             else if (name.Length > limit && button.AutoWrap)
@@ -126,22 +130,22 @@ public static class RadialMenuImGui
                 if (split < limit / 2) split = limit;
                 string tail = name[split..].TrimStart();
                 Text(at, 16, name[..split], width);
-                Text(at + new float2(0,17*s), 16,
+                Text(at + new float2(0,17*textScale), 16,
                     tail.Length > limit ? tail[..(limit-2)] + ".." : tail, width);
             }
             else Text(at + new float2(0,9*s), 16, name, width);
         }
         draw.AddCircleFilled(center, HubRadius*s, hover == Hub ? Hover : Background);
         draw.AddCircle(center, HubRadius*s, Rim, 64, 1.2f*s);
-        Text(center - new float2(0,10*s), 17, menu.Title);
-        Text(center + new float2(0,12*s), 14,
+        Text(center - new float2(0,10*textScale), 17, menu.Title);
+        Text(center + new float2(0,12*textScale), 14,
             menu.Message ?? (menu.Depth > 0 ? menu.BackLabel : menu.HubLabel));
 
         // ImGui tooltips sit underneath the foreground list. Draw the hint last on that same list.
         void Tooltip(ImString label)
         {
             var font = ImGui.GetFont();
-            float px = ImGui.GetFontSize();
+            float px = 16 * textScale;
             var pad = new float2(8, 5) * s;
             float wrap = Math.Min(360*s, view.Size.X - 2*pad.X);
             var size = font.CalcTextSizeA(px, float.MaxValue, wrap, label) + pad*2;

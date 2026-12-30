@@ -55,7 +55,7 @@ internal sealed class ToolsWheel
 ```
 
 - The first draw anchors at the pointer. Call `AnchorAtPointer()` when opening to capture an earlier position. Keep each page's visible item list stable while it is open.
-- Set `Scale` on a menu to multiply its fitted size. The default is `1`. Conductor uses `0.5f` to halve the diameter, including icons, captions, and pointer targets. Larger scales still fit the viewport.
+- Set `Scale` for the wheel diameter, icons and hit areas. Set `TextScale` independently for labels, the hub and tooltips. Both default to `1` and use the game font and viewport to determine their normal size. Conductor uses `Scale = .75f, TextScale = 1` for a smaller wheel with full-size text. Long captions still fit within their slots.
 - The description callback returns a `RadialButton`. Use `SecondLine` for equal-size centered lines, `Subtitle` for a smaller secondary caption, or `EmptyHint` for a dot with a hover prompt. An optional icon delegate gets the foreground draw list, center, scale and foreground color. Compute expensive tooltip text only when hovered.
 - Set `RadialButton.IndicatorColor` to any `ImColor8` for a status circle beside the icon, or above the label when there is no icon. Return `null` for no circle. The indicator uses the wheel scale and shares the slot’s hit area. The host supplies the current color each draw.
 - Clicking a folder opens the page returned by `Submenu`. The center and right click go back one page. At the root, right click returns `Close`, and the center returns `RootHub` for an optional host action. Set `HubLabel` to name that action. Clicking outside or in a gap returns `Close`.

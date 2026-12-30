@@ -16,6 +16,8 @@ public sealed class RadialMenu<T>
     private RadialPage<T> _page;
     /// <summary>Multiplier on the fitted wheel size. Values above one still respect the viewport.</summary>
     public float Scale { get; init; } = 1;
+    /// <summary>Multiplier on the normal fitted font sizes, independent of the wheel geometry.</summary>
+    public float TextScale { get; init; } = 1;
     public string HubLabel { get; init; } = "Close";
     public string BackLabel { get; init; } = "< Back";
     public Func<T, RadialPage<T>?>? Submenu { get; init; }
@@ -32,6 +34,9 @@ public sealed class RadialMenu<T>
         WindowId = "##RadialMenu-" + id;
         _page = Validate(root);
     }
+
+    public (float Wheel, float Text) Fit(float fontSize, float width, float height) =>
+        (FitScale(fontSize, width, height, Scale), FitScale(fontSize, width, height, TextScale));
 
     private static RadialPage<T> Validate(RadialPage<T> page)
     {
