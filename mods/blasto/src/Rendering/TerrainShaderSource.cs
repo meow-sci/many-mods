@@ -99,7 +99,8 @@ float BlastoMaterial(inout vec3 albedo, inout float roughness, inout vec3 normal
     float pixel = max(length(dFdx(blastoSurfacePosition)),length(dFdy(blastoSurfacePosition)));
     vec3 slope = vec3(0);
     float crests = 0.0, disturbance = 0.0, strongest = 0.0;
-    float fines = 0.0, roughTarget = 0.0;
+    float roughTarget = 0.0;
+    float lunarHalo = 0.0, strippedDust = 0.0;
     vec3 extinction = vec3(0);
     for (uint i = 0u; i < min(blasto.header.x, 64u); ++i) {
         BlastoMark mark = blasto.marks[i];
@@ -191,7 +192,20 @@ float BlastoMaterial(inout vec3 albedo, inout float roughness, inout vec3 normal
             float opticalLog = log(coverage)+log(shapeScale)+log(dose)+log(darkness);
             float grain = .32*clods.x+.40*grit.x+.44*dust.x;
             extinction += (1.0-mark.tintRoughness.rgb) * exp(min(opticalLog,12.0)-grain);
-            if (lunar) fines += halo*dose*(1.0-exp(-darkness*.6))*(.10+.045*mottling.x);
+        }
+
+        // Dust redistribution covers more ground than the individual cuts.
+        // Keep its shape in site space, even where the camera resolves no rills.
+        if ((lunar || mars) && dose > 0.0 && darkness > 0.0) {
+            float drift = BlastoDetail(p*2.7+seed.yx,footprint*2.7).x;
+            float fringe = r+.36*drift+.16*mottling.x-.21*fan.x;
+            float spread = 1.0-smoothstep(lunar ? .46 : .28, lunar ? .99 : .82, fringe);
+            float clearing = spread*dose*(1.0-exp(-darkness*.6))
+                * (.95+.32*mottling.x+.19*fan.x+.12*breakup.x);
+            // Multiple nozzles can only clear the same surface layer once.
+            float exposed = min(1.0,clearing*smoothstep(.075,.21,edge.x));
+            if (lunar) lunarHalo += (1.0-lunarHalo)*exposed;
+            else strippedDust += (1.0-strippedDust)*exposed;
         }
         float weight = churn + dose*halo*.08;
         disturbance += weight;
@@ -219,7 +233,8 @@ float BlastoMaterial(inout vec3 albedo, inout float roughness, inout vec3 normal
         direct += .48*tanh(reliefLight/.48);
         normal = normalize(normal - tilt);
     }
-    albedo *= (1.0 + .16*(1.0-exp(-fines/.16))) * (.31+.69*exp(-extinction));
+    // Retreat of the red dust veneer leaves slightly less saturated soil.
+    albedo *= (1.0 + .25*lunarHalo - vec3(.41,.38,.34)*strippedDust) * (.31+.69*exp(-extinction));
     return direct;
 }
 """;

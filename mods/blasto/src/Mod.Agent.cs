@@ -88,7 +88,7 @@ public sealed partial class Mod
         var rotation = body.GetCcf2Cce();
         var forward = SurfaceProbe.ToNative(mark.TangentU).Transform(rotation);
         var up = SurfaceProbe.ToNative(Double3.Cross(mark.TangentU, mark.TangentV)).Transform(rotation);
-        var offset = up * Read("height", 5, .25) - forward * Read("behind", 3);
+        var offset = up * Read("height", 5, .25, BlastVisualMath.ViewRangeMeters) - forward * Read("behind", 3);
         float fov = (float)Read("fov", 45, 2, 80);
         var viewport = KSA.Program.MainViewport;
         viewport.SetCameraMode(CameraMode.Free);

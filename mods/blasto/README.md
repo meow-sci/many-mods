@@ -6,7 +6,7 @@ Built for **KSA 2026.12.16.6121** and StarMap API **0.5.4**. Existing saved mark
 
 ## Effects
 
-- Low sunlight picks out gritty ridges and shallow radial grooves. On Luna a diffuse light halo surrounds the scoured patch. On Mars, dust removal exposes darker, broken soil. Terrain texture, shadows and rocks remain visible.
+- Low sunlight picks out gritty ridges and shallow radial grooves. From higher up, look for a broad, uneven bright halo around the darker center on Luna. On Mars the engines sweep away red dust, exposing a darker patch that stays visible as individual grooves blend together. Terrain texture, shadows and rocks remain visible.
 - Every simulated rocket nozzle contributes actual thrust over its burn interval. Hovering and launches work as well as landings. Gimbal direction, ground slope and incidence shape placement.
 - Double-precision positions keep marks fixed to a rotating body. Stable pattern seeds survive saving and loading.
 - Lunar regolith, Martian dust and dry-soil profiles; conservative response on unknown atmospheric surfaces. Water is excluded. Earth soil classification uses the dominant terrain biome's name and is intentionally approximate.
@@ -23,7 +23,7 @@ All eleven controls use DragFloat with suggested mouse-drag ranges. Double-click
 | --- | ---: | --- | --- |
 | Size multiplier | 3 | 0.1–10 | Scales the radius of existing and future marks, preserving the stored footprint. |
 | Visibility | 8 | 0–30 | Makes weak saved exposure visible; zero hides normal mark appearance. |
-| Darkness | 3 | 0–10 | Adjusts soil color contrast, including the lunar halo. At zero, only relief and roughness remain. |
+| Darkness | 3 | 0–10 | Adjusts soil color contrast, including the lunar halo and Martian dust clearing. At zero, only relief and roughness remain. |
 | Streak strength | 2 | 0–8 | Adjusts the depth and contrast of the radial grooves. |
 | Center strength | 1 | 0–4 | Adjusts the depth and contrast of the scoured center. |
 | Edge softness | 1 | 0.05–3 | Larger values soften the footprint boundary. |
