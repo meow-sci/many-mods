@@ -1,0 +1,8 @@
+name = "Save State Test"
+description = "A probe core with a per-part channel stored in vehicle designs and game saves."
+version = "0.1.0"
+author = "meow sci"
+assets = [ "SaveStateTest.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.SaveStateTest"
