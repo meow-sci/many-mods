@@ -26,4 +26,4 @@ Run `node tools/vehicles.mjs` here from the Magic Legs mod directory. Commit Con
 | 48-59 | Joined scrapes in three widths with four surfaces each |
 | 60-65 | Six further medium-width variations with fractured cuts and soil filling individual grooves |
 
-A continuous pass fixes the groove cross-section and alternates compatible textures. Body-fixed coordinates vary the abrasion. Neighbouring segments extend 84 mm beyond each sampled end. Complementary fades cover the 168 mm overlap even on unequal segments. Wear skips only a matching adjoining end. A later crossing still scuffs the older mark.
+A continuous pass fixes the groove cross-section and alternates compatible textures. Body-fixed coordinates vary the abrasion. The medium profile keeps a common groove alignment across all ten tiles. Loose grains break up individual cuts, which vary in depth and taper independently. These details are baked into the atlas and require no extra draw calls. Neighbouring segments extend 84 mm beyond each sampled end. Complementary fades cover the 168 mm overlap even on unequal segments. Wear skips only a matching adjoining end. A later crossing still scuffs the older mark.

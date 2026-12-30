@@ -88,6 +88,18 @@ function vehicleTiles({atlas, width, top, masks, grain, noise, smooth, clamp, sa
           crest*=1-.89*loss
           fade*=1-.68*loss
           d+=loss*7+2.4*scab
+          // A stone catches, scores the bed, then breaks loose. Align the
+          // furrows across joins but vary each cut's edge, depth and run.
+          const torn=noise(x/7,y/22,seed+42)
+          const shear=x+1.6*torn+.85*gravel+.52*sand
+          const furrow=noise(shear/5.4,0,key+3)
+          const bite=smooth((.45+noise(x/8,y/54,seed+43)+.35*chip)/.94)
+          const scratch=smooth((.35-furrow)/.91)*bite*(1-loss)
+          const heap=smooth((.6*torn+.75*gravel+.45*scab+.23*sand-.22)/.5)
+          const debris=heap*clamp(.26+bank+crumble+.7*scratch)
+          bed+=debris*(5+1.5*grit)-scratch*(4.6+1.5*chip)
+          // Loose ridges also catch light inside a partly refilled cut.
+          fade=mix(fade,1,Math.max(.83*debris,.75*scratch))
           crumble=Math.max(crumble,bank)
         }
       } else if (pad) {
