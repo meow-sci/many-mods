@@ -52,6 +52,7 @@ A change to a library rebuilds the mods that ship it. Commit scope: the library'
 
 Each module documents itself in `shared/<Module>/README.md`. Current modules:
 
+* [VehicleRegistrar](../shared/VehicleRegistrar/README.md) - synchronizes bundled vehicle templates before KSA scans the instance. Trek Wars compiles the shared sources into its own private library.
 * `shared/RuntimeBootstrap` - startup networking assembly preload and its diagnostic report (purr2d2, unscience); regression check `mods/purr2d2/tools/check_runtime_bootstrap.py`.
 * `shared/KsaAbstractions` - submod contracts (`ISubmod`, `SubmodUI`, `HotkeyGuard`) used by unscience's submods, wing-walker and influenced.
 * `shared/ProjectedDecals` - the projected (deferred) decal pass, its PNG texture cache, decal framing and part raycasts (unscience's graffiti, influenced; OutOfOptions compiles just the pass hook for its instanced tire marks).
@@ -62,7 +63,7 @@ Each module documents itself in `shared/<Module>/README.md`. Current modules:
 * `shared/ThugLife` - the Thug Life sunglasses: pattern texture, quad renderer, render manager and its `RenderMainPass` postfix, the ease-out slide, the kitten pose and an on/off toggle that slides a pair in from and out to off-screen; lifted out of unscience's Thug Life submod (which keeps its panel and save participant); Spacecat Spiff uses the toggle for its Thug Life button. Internal types, one manager and Harmony id per consumer.
 * `shared/ConsoleUi` - helpers for windows in the game's console style (`KSA.ConsoleStyle` shell, `KSA.ConsoleWidgets` rows): sections with generous gaps, ON/OFF, slider, drag-well, combo, colour and wide text/picker rows, buttons, filterable dropdowns, folding sections and modal dialogs (blasto, dance-party, home2, purrtty, sky-fawkes, the-dish, unscience; older windows keep local copies of the same helpers).
 * `shared/ExternalCrew` - helmeted native crew in seats open to space: drawn on craft the player does not control and in the editor, the head hidden in the own view, released when the seat is picked up or copied in the editor; lifted out of Wing Walker (which keeps its standing posture and stats through the hooks) for OutOfOptions' rover seats (parts with `OutOfOptionsSeat`). Internal types, one copy and Harmony id per consumer; each consumer passes which seats are its own.
-* [`shared/RadialMenu`](../shared/RadialMenu/README.md) - generic BRUTAL ImGui wheel, hit testing, nested pages and pointer interactions (Dance Party). The standalone project supports direct references in tools and tests. Mods import its sources.
+* [`shared/RadialMenu`](../shared/RadialMenu/README.md) - generic BRUTAL ImGui wheel, hit testing, nested pages and pointer interactions (Conductor and Dance Party). The standalone project supports direct references in tools and tests. Mods import its sources.
 * `shared/ModData` - instance directories under `.mods/<mod-id>/`, file paths, scans and media libraries (Dance Party). The standalone project supports tools and tests. Mods import its sources as described in the [module README](../shared/ModData/README.md).
 * `shared/MediaLibrary` - the copy-on-import file catalog and ImGui file browser (unscience's PNG/GLB/sound libraries, influenced's brand folders, dance-party's audio library). Public types: unscience uses them across its own assemblies.
 

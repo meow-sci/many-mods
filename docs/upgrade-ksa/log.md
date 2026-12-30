@@ -4,6 +4,10 @@
 * Mapped Magic Legs deployment, suspension, console, HUD projection, contact pressure, Bepu pad queries and optional profiling.
 * Mapped [One Small Step](mods/one-small-step.md) and its game subsystems.
 
+## 2026-12-28
+* Added the [Conductor](mods/conductor.md) input, projection and engine command map.
+* Mapped [VehicleRegistrar](mods/shared.md#vehicle-saves-vehicleregistrar) and the [Trek Wars](mods/trek-wars.md) startup check.
+
 ## 2026-12-26
 * Mapped [Stargato](mods/stargato.md) asset IDs, save data, projection, animation, cameras and physics dependencies.
 

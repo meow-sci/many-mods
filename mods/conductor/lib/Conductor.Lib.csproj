@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MeowSci.ConductorLib</AssemblyName>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Collections;Brutal.Numerics;Brutal.Strings;Planet.Render.Core;Planet.Core" />
+  </ItemGroup>
+</Project>

@@ -4,6 +4,7 @@ using Blasto.Core;
 using Blasto.Persistence;
 using Blasto.Rendering;
 using Blasto.Simulation;
+using Brutal.Numerics;
 using KSA;
 
 namespace Blasto;
@@ -66,6 +67,37 @@ public sealed partial class Mod
             ["status"] = self._simulation?.DebugPlacementStatus,
             ["note"] = "The mark is placed at the next simulation apply; read blasto.state after a short wait.",
         }.ToJsonString();
+    }
+
+    internal static string AgentInspect(string? parameters)
+    {
+        var p = Parameters(parameters, "height", "behind", "along", "side", "fov");
+        var vehicle = KSA.Program.ControlledVehicle;
+        if (vehicle?.Parent is not Celestial body) throw new InvalidOperationException("No controlled vehicle on a body.");
+        var mark = Running()._store.Snapshot().LastOrDefault(m => m.BodyId == body.Id)
+            ?? throw new InvalidOperationException("No marks on this body.");
+
+        double Read(string key, double fallback, double min = -500, double max = 500)
+        {
+            double value = Number(p, key) ?? fallback;
+            return double.IsFinite(value) && value >= min && value <= max ? value
+                : throw new ArgumentOutOfRangeException(key);
+        }
+
+        var aim = mark.CenterCcf + mark.TangentU * Read("along", 0) + mark.TangentV * Read("side", 0);
+        var rotation = body.GetCcf2Cce();
+        var forward = SurfaceProbe.ToNative(mark.TangentU).Transform(rotation);
+        var up = SurfaceProbe.ToNative(Double3.Cross(mark.TangentU, mark.TangentV)).Transform(rotation);
+        var offset = up * Read("height", 5, .25, BlastVisualMath.ViewRangeMeters) - forward * Read("behind", 3);
+        float fov = (float)Read("fov", 45, 2, 80);
+        var viewport = KSA.Program.MainViewport;
+        viewport.SetCameraMode(CameraMode.Free);
+        var camera = viewport.BaseCamera;
+        camera.PositionCce = SurfaceProbe.ToNative(aim).Transform(rotation) - vehicle.GetPositionCce() + offset;
+        camera.LocalRotation = Camera.LookAtRotation(-offset, forward);
+        viewport.FlyController.CacheOffset();
+        camera.SetFieldOfView(fov);
+        return new JsonObject { ["id"] = mark.Id.ToString(), ["profile"] = mark.Profile.ToString() }.ToJsonString();
     }
 
     internal static string AgentClear()

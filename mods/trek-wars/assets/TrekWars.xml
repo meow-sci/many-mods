@@ -1,0 +1,1550 @@
+<Assets>
+  <MeshAtlas Id="TW1701_CollisionAtlas" Path="Meshes/TW1701_Collision.glb" HostOnly="true" />
+  <MeshAtlas Id="TW1701_Atlas" Path="Meshes/TW1701.glb" />
+  <Texture Id="TW1701_Diffuse" Category="Vessel" Path="Textures/TW1701_Diffuse.ktx2" />
+  <Texture Id="TW1701_Normal" Category="Vessel" Path="Textures/TW1701_Normal.ktx2" />
+  <Texture Id="TW1701_ORM" Category="Vessel" Path="Textures/TW1701_ORM.ktx2" />
+  <Texture Id="TW1701_Emissive" Category="Vessel" Path="Textures/TW1701_Emissive.ktx2" />
+  <PbrMaterial Id="TW1701_Finish">
+    <Diffuse Ref="TW1701_Diffuse" />
+    <Normal Ref="TW1701_Normal" />
+    <AoRoughMetal Ref="TW1701_ORM" />
+    <Emissive Ref="TW1701_Emissive" />
+  </PbrMaterial>
+  <SubPart Id="TW1701_Visual_Secondary">
+    <Components>
+      <PartModel Key="TW1701_Secondary_Model">
+        <Mesh Ref="TW1701_Secondary" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_Secondary_VM" />
+      </MeshView>
+      <Collider Key="TW1701_Secondary_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_Secondary_Collision">
+            <Mesh Ref="TW1701_Secondary_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Shuttlebay">
+    <Components>
+      <PartModel Key="TW1701_Shuttlebay_Model">
+        <Mesh Ref="TW1701_Shuttlebay" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Neck">
+    <Components>
+      <PartModel Key="TW1701_Neck_Model">
+        <Mesh Ref="TW1701_Neck" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_Neck_VM" />
+      </MeshView>
+      <Collider Key="TW1701_Neck_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_Neck_Collision">
+            <Mesh Ref="TW1701_Neck_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Primary">
+    <Components>
+      <PartModel Key="TW1701_Primary_Model">
+        <Mesh Ref="TW1701_Primary" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_Primary_VM" />
+      </MeshView>
+      <Collider Key="TW1701_Primary_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_Primary_Collision">
+            <Mesh Ref="TW1701_Primary_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Bridge">
+    <Components>
+      <PartModel Key="TW1701_Bridge_Model">
+        <Mesh Ref="TW1701_Bridge" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Sensor">
+    <Components>
+      <PartModel Key="TW1701_Sensor_Model">
+        <Mesh Ref="TW1701_Sensor" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_ImpulseDeck">
+    <Components>
+      <PartModel Key="TW1701_ImpulseDeck_Model">
+        <Mesh Ref="TW1701_ImpulseDeck" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_ImpulseDeck_VM" />
+      </MeshView>
+      <Collider Key="TW1701_ImpulseDeck_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_ImpulseDeck_Collision">
+            <Mesh Ref="TW1701_ImpulseDeck_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_DeflectorWell">
+    <Components>
+      <PartModel Key="TW1701_DeflectorWell_Model">
+        <Mesh Ref="TW1701_DeflectorWell" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_DeflectorWell_VM" />
+      </MeshView>
+      <Collider Key="TW1701_DeflectorWell_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_DeflectorWell_Collision">
+            <Mesh Ref="TW1701_DeflectorWell_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Reflector">
+    <Components>
+      <PartModel Key="TW1701_Reflector_Model">
+        <Mesh Ref="TW1701_Reflector" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_PortPylon">
+    <Components>
+      <PartModel Key="TW1701_PortPylon_Model">
+        <Mesh Ref="TW1701_PortPylon" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_PortPylon_VM" />
+      </MeshView>
+      <Collider Key="TW1701_PortPylon_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_PortPylon_Collision">
+            <Mesh Ref="TW1701_PortPylon_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_PortEngine">
+    <Components>
+      <PartModel Key="TW1701_PortEngine_Model">
+        <Mesh Ref="TW1701_PortEngine" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_PortEngine_VM" />
+      </MeshView>
+      <Collider Key="TW1701_PortEngine_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_PortEngine_Collision">
+            <Mesh Ref="TW1701_PortEngine_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Bussard">
+    <Components>
+      <PartModel Key="TW1701_Bussard_Model">
+        <Mesh Ref="TW1701_Bussard" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Light Key="TW1701_CollectorGlow0">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="0.000000" Y="-0.000000" Z="15.7" />
+        </Transform>
+        <Range Value="14.5" />
+        <Intensity Value="341.25" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow1">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="10.650000" Y="0.000000" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow2">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="3.291031" Y="10.128752" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow3">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="-8.616031" Y="6.259913" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow4">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="-8.616031" Y="-6.259913" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+      <Light Key="TW1701_CollectorGlow5">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="3.291031" Y="-10.128752" Z="10.6" />
+        </Transform>
+        <Range Value="13.5" />
+        <Intensity Value="286" />
+        <Color R="1" G="0.37" B="0.025" />
+      </Light>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_Tail">
+    <Components>
+      <PartModel Key="TW1701_Tail_Model">
+        <Mesh Ref="TW1701_Tail" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_StarboardPylon">
+    <Components>
+      <PartModel Key="TW1701_StarboardPylon_Model">
+        <Mesh Ref="TW1701_StarboardPylon" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_StarboardPylon_VM" />
+      </MeshView>
+      <Collider Key="TW1701_StarboardPylon_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_StarboardPylon_Collision">
+            <Mesh Ref="TW1701_StarboardPylon_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="TW1701_Visual_StarboardEngine">
+    <Components>
+      <PartModel Key="TW1701_StarboardEngine_Model">
+        <Mesh Ref="TW1701_StarboardEngine" />
+        <Material Ref="TW1701_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="TW1701_StarboardEngine_VM" />
+      </MeshView>
+      <Collider Key="TW1701_StarboardEngine_Hull">
+        <Colliders>
+          <ConvexHull Key="TW1701_StarboardEngine_Collision">
+            <Mesh Ref="TW1701_StarboardEngine_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="TW1701_Engineering" DisplayName="NCC-1701 / Engineering hull">
+    <SubParts>
+      <SubPart Key="Secondary" Ref="TW1701_Visual_Secondary">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Shuttlebay" Ref="TW1701_Visual_Shuttlebay">
+        <Transform>
+          <Position X="0" Y="0" Z="-49" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Dorsal">
+        <Transform>
+          <Position X="14.5" Y="0" Z="22" />
+          <Rotation X="0" Y="0.58460122" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="Deflector">
+        <Transform>
+          <Position X="0" Y="0" Z="48" />
+          <Rotation X="0" Y="-0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="PortArm">
+        <Transform>
+          <Position X="8.3" Y="-8.6" Z="-21.5" />
+          <Rotation X="2.2617395" Y="0.65658373" Z="1.2528512" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="StarboardArm">
+        <Transform>
+          <Position X="8.3" Y="8.6" Z="-21.5" />
+          <Rotation X="-2.2617395" Y="0.65658373" Z="-1.2528512" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="Lift">
+        <Transform>
+          <Position X="0" Y="0" Z="26.65" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="Warp">
+        <Transform>
+          <Position X="0" Y="0" Z="27.65" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+      <Connector Key="RCS">
+        <Transform>
+          <Position X="0" Y="0" Z="25.65" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="41000000" />
+        <MassSpecificInertia Ixx="990.1029" Iyy="991.9407" Izz="157.9937" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Dorsal" DisplayName="NCC-1701 / Interconnecting dorsal">
+    <SubParts>
+      <SubPart Key="Neck" Ref="TW1701_Visual_Neck">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-8" Y="0" Z="-12" />
+          <Rotation X="0" Y="-2.5569916" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Saucer">
+        <Transform>
+          <Position X="9" Y="0" Z="13" />
+          <Rotation X="0" Y="0.21109335" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="7000000" />
+        <MassSpecificInertia Ixx="313.4634" Iyy="353.0031" Izz="44.5284" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Saucer" DisplayName="NCC-1701 / Primary hull">
+    <SubParts>
+      <SubPart Key="Bridge" Ref="TW1701_Visual_Bridge">
+        <Transform>
+          <Position X="8" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Primary" Ref="TW1701_Visual_Primary">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Sensor" Ref="TW1701_Visual_Sensor">
+        <Transform>
+          <Position X="-12" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-3" Y="0" Z="-43" />
+          <Rotation X="0" Y="-2.9304993" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Impulse">
+        <Transform>
+          <Position X="1" Y="0" Z="-57" />
+          <Rotation X="-0" Y="3.1249275" Z="-0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="82000000" />
+        <MassSpecificInertia Ixx="2692.4863" Iyy="1445.2582" Izz="1445.2582" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <IVASeat Key="FrontPort">
+        <Position X="3" Y="-1" Z="1.2" />
+        <ForwardAxis X="0" Y="0" Z="1" />
+        <UpAxis X="1" Y="0" Z="0" />
+      </IVASeat>
+      <IVASeat Key="FrontStarboard">
+        <Position X="3" Y="1" Z="1.2" />
+        <ForwardAxis X="0" Y="0" Z="1" />
+        <UpAxis X="1" Y="0" Z="0" />
+      </IVASeat>
+      <IVASeat Key="RearPort">
+        <Position X="3" Y="-1" Z="-1.2" />
+        <ForwardAxis X="0" Y="0" Z="1" />
+        <UpAxis X="1" Y="0" Z="0" />
+      </IVASeat>
+      <IVASeat Key="RearStarboard">
+        <Position X="3" Y="1" Z="-1.2" />
+        <ForwardAxis X="0" Y="0" Z="1" />
+        <UpAxis X="1" Y="0" Z="0" />
+      </IVASeat>
+      <Control />
+      <Habitat Key="Cabin" MaxMeals="36">
+        <HabitableVolume M3="24" />
+        <StorageVolume M3="0.084" />
+        <LocationAsmb X="3" Y="0" Z="0" />
+      </Habitat>
+      <RadiationShield Key="CabinLiner" HullGPerCm2="5" />
+      <Tank Key="PortAir">
+        <SphericalTank>
+          <LocationAsmb X="2" Y="-2" Z="1" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.175" />
+          <WallThickness Mm="8.3" />
+          <RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="PortWater">
+        <SphericalTank>
+          <LocationAsmb X="2" Y="-2" Z="-1" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.1672" />
+          <WallThickness Mm="1" />
+          <RoleAffinity>Water</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="StarboardAir">
+        <SphericalTank>
+          <LocationAsmb X="2" Y="2" Z="1" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.175" />
+          <WallThickness Mm="8.3" />
+          <RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="StarboardWater">
+        <SphericalTank>
+          <LocationAsmb X="2" Y="2" Z="-1" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.1672" />
+          <WallThickness Mm="1" />
+          <RoleAffinity>Water</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+    </Components>
+  </Part>
+  <Part Id="TW1701_Impulse" DisplayName="NCC-1701 / Impulse drive">
+    <SubParts>
+      <SubPart Key="ImpulseDeck" Ref="TW1701_Visual_ImpulseDeck">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="3" />
+          <Rotation X="0" Y="-0.016665125" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3000000" />
+        <MassSpecificInertia Ixx="318.5271" Iyy="233.7337" Izz="103.3665" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_Deflector" DisplayName="NCC-1701 / Navigational deflector">
+    <SubParts>
+      <SubPart Key="DeflectorWell" Ref="TW1701_Visual_DeflectorWell">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Reflector" Ref="TW1701_Visual_Reflector">
+        <Transform>
+          <Position X="0" Y="0" Z="3" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="-3" />
+          <Rotation X="-3.1415925" Y="-6.1817239e-08" Z="1.5707965" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="1800000" />
+        <MassSpecificInertia Ixx="50.0381" Iyy="50.0381" Izz="72.3843" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Antenna>
+        <RangePower Km="100000" />
+        <TransmitPower W="20" />
+        <Bands>
+          <Band Ref="S" Gain="6" />
+          <Band Ref="X" Gain="19" />
+        </Bands>
+      </Antenna>
+    </Components>
+  </Part>
+  <Part Id="TW1701_PortArm" DisplayName="NCC-1701 / Port warp pylon">
+    <SubParts>
+      <SubPart Key="PortPylon" Ref="TW1701_Visual_PortPylon">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-17.7" Y="17.4" Z="0" />
+          <Rotation X="-0.87985319" Y="-0.65658367" Z="0.31794527" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="PortWarp">
+        <Transform>
+          <Position X="16.6" Y="-15.25" Z="0" />
+          <Rotation X="2.6232054" Y="0.49797973" Z="1.5288633" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3100000" />
+        <MassSpecificInertia Ixx="138.2425" Iyy="138.2425" Izz="256.9369" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_PortWarp" DisplayName="NCC-1701 / Port warp nacelle">
+    <SubParts>
+      <SubPart Key="Bussard" Ref="TW1701_Visual_Bussard">
+        <Transform>
+          <Position X="0" Y="0" Z="67" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PortEngine" Ref="TW1701_Visual_PortEngine">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Tail" Ref="TW1701_Visual_Tail">
+        <Transform>
+          <Position X="0" Y="0" Z="-69" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-5.62" Y="5" Z="35.5" />
+          <Rotation X="-0.5183875" Y="-0.49797991" Z="0.13463791" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="24500000" />
+        <MassSpecificInertia Ixx="1993.6797" Iyy="1993.9152" Izz="52.6185" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_StarboardArm" DisplayName="NCC-1701 / Starboard warp pylon">
+    <SubParts>
+      <SubPart Key="StarboardPylon" Ref="TW1701_Visual_StarboardPylon">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-17.7" Y="-17.4" Z="0" />
+          <Rotation X="0.87985319" Y="-0.65658367" Z="-0.31794527" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="StarboardWarp">
+        <Transform>
+          <Position X="16.6" Y="15.25" Z="0" />
+          <Rotation X="-2.6232054" Y="0.49797973" Z="-1.5288633" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="3100000" />
+        <MassSpecificInertia Ixx="138.2425" Iyy="138.2425" Izz="256.9369" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <Part Id="TW1701_StarboardWarp" DisplayName="NCC-1701 / Starboard warp nacelle">
+    <SubParts>
+      <SubPart Key="Bussard" Ref="TW1701_Visual_Bussard">
+        <Transform>
+          <Position X="0" Y="0" Z="67" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="StarboardEngine" Ref="TW1701_Visual_StarboardEngine">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Tail" Ref="TW1701_Visual_Tail">
+        <Transform>
+          <Position X="0" Y="0" Z="-69" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Structural" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-5.62" Y="-5" Z="35.5" />
+          <Rotation X="0.5183875" Y="-0.49797991" Z="-0.13463791" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="24500000" />
+        <MassSpecificInertia Ixx="1993.6797" Iyy="1993.9152" Izz="52.6185" />
+      </CustomMass>
+    </InertMasses>
+  </Part>
+  <SubPart Id="TW1701_HelmPick">
+    <Components>
+      <MeshView>
+        <Mesh Ref="TW1701_Primary_VM" />
+      </MeshView>
+    </Components>
+  </SubPart>
+  <VolumetricExhaustTemplate Id="TW1701_LiftJet">
+    <LengthWeights>
+      <RadiusWeight Value="1" />
+      <NozzlePressureWeight Value="0" />
+      <JetExpansionWeight Value="0" />
+      <ExitMachNumberWeight Value="3.5" />
+    </LengthWeights>
+    <Absorption>
+      <Density Value="0" />
+      <FakeCleanBurnInAtmosphere Value="false" />
+    </Absorption>
+    <Emission>
+      <Brightness Value="480000" />
+      <ColorGradient>
+        <Color0 R="1" G="1" B="1" />
+        <Color1 R="0.79" G="0.93" B="1" />
+        <Color2 R="0.38" G="0.65" B="1" />
+        <Color3 R="0.29" G="0.38" B="0.92" />
+      </ColorGradient>
+      <Flow>
+        <MachDiamonds>
+          <Brightness Value="10" />
+        </MachDiamonds>
+      </Flow>
+    </Emission>
+    <Noise />
+    <Quality>
+      <SampleCount Value="24" />
+    </Quality>
+  </VolumetricExhaustTemplate>
+  <ThermalReaction Id="TW1701_Field" Category="Thermal">
+    <Name Value="Field-accelerated hydrogen" />
+    <Description Value="Enterprise propulsion reaction mass" />
+    <Reactants>
+      <Reactant Ref="H2" Phase="Liquid" MassShare="1" />
+    </Reactants>
+    <TemperatureConditions>
+      <TemperatureCondition K="1000000000">
+        <PressureConditions>
+          <PressureCondition>
+            <LnPressure Value="11.512925464970229" />
+            <Gamma Value="1.66667" />
+            <MolarMass GPerMol="0.504" />
+          </PressureCondition>
+          <PressureCondition>
+            <LnPressure Value="23.025850929940457" />
+            <Gamma Value="1.66667" />
+            <MolarMass GPerMol="0.504" />
+          </PressureCondition>
+        </PressureConditions>
+      </TemperatureCondition>
+      <TemperatureCondition K="3000000000">
+        <PressureConditions>
+          <PressureCondition>
+            <LnPressure Value="11.512925464970229" />
+            <Gamma Value="1.66667" />
+            <MolarMass GPerMol="0.504" />
+          </PressureCondition>
+          <PressureCondition>
+            <LnPressure Value="23.025850929940457" />
+            <Gamma Value="1.66667" />
+            <MolarMass GPerMol="0.504" />
+          </PressureCondition>
+        </PressureConditions>
+      </TemperatureCondition>
+    </TemperatureConditions>
+  </ThermalReaction>
+  <Part Id="TW1701_Lift" DisplayName="NCC-1701 / VTOL lift bank" CrashTolerance="400000000">
+    <EditorTags>
+      <EditorTag Ref="Interstellar" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-29.56305263" Y="0" Z="1" />
+          <Rotation X="0" Y="3.141592654" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="10000" />
+        <MassSpecificInertia Ixx="10" Iyy="10" Izz="10" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="LandingField">
+        <Colliders>
+          <Box Key="Keel">
+            <LocationAsmb X="-44.96305263" Y="0" Z="0" />
+            <Collider2Asmb X="0" Y="0" Z="0" />
+            <LengthX M="1" />
+            <LengthY M="24" />
+            <LengthZ M="46" />
+          </Box>
+        </Colliders>
+      </Collider>
+      <Control />
+      <Tank Key="Reservoir">
+        <SphericalTank>
+          <LocationAsmb X="0" Y="0" Z="0" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="7" />
+          <WallThickness Mm="4" />
+          <RoleAffinity>Engine</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+    </Components>
+    <SubParts>
+      <SubPart Key="Helm" Ref="TW1701_HelmPick">
+        <Transform>
+          <Position X="-8.663052632" Y="0" Z="64.35" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="0.13" Y="0.13" Z="0.13" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <RocketEngineControllers>
+      <RocketEngineController Key="VTOL">
+        <Rockets>
+          <Rocket KeyRef="VTOLMotor" />
+        </Rockets>
+      </RocketEngineController>
+    </RocketEngineControllers>
+    <Rockets>
+      <Rocket Key="VTOLMotor">
+        <Core KeyRef="VTOLCore" />
+        <Nozzles>
+          <Nozzle KeyRef="VTOLExit0" />
+          <Nozzle KeyRef="VTOLExit1" />
+          <Nozzle KeyRef="VTOLExit2" />
+          <Nozzle KeyRef="VTOLExit3" />
+          <Nozzle KeyRef="VTOLExit4" />
+          <Nozzle KeyRef="VTOLExit5" />
+          <Nozzle KeyRef="VTOLExit6" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+    </Rockets>
+    <RocketCores>
+      <ThermalCore Key="VTOLCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+    </RocketCores>
+    <RocketNozzles>
+      <DeLavalNozzle Key="VTOLExit0">
+        <ExitDiameter M="1.035357496" />
+        <FxExitDiameter M="1.85" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="-39.46305263" Y="-6" Z="-47.65" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+        <ReactionPlumes>
+          <ReactionPlume Default="true">
+            <VolumetricExhaust Ref="TW1701_LiftJet" />
+          </ReactionPlume>
+        </ReactionPlumes>
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="VTOLExit1">
+        <ExitDiameter M="1.035357496" />
+        <FxExitDiameter M="1.85" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="-42.92305263" Y="-6" Z="-17.65" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+        <ReactionPlumes>
+          <ReactionPlume Default="true">
+            <VolumetricExhaust Ref="TW1701_LiftJet" />
+          </ReactionPlume>
+        </ReactionPlumes>
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="VTOLExit2">
+        <ExitDiameter M="1.035357496" />
+        <FxExitDiameter M="1.85" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="-39.46305263" Y="6" Z="-47.65" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+        <ReactionPlumes>
+          <ReactionPlume Default="true">
+            <VolumetricExhaust Ref="TW1701_LiftJet" />
+          </ReactionPlume>
+        </ReactionPlumes>
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="VTOLExit3">
+        <ExitDiameter M="1.035357496" />
+        <FxExitDiameter M="1.85" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="-42.92305263" Y="6" Z="-17.65" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+        <ReactionPlumes>
+          <ReactionPlume Default="true">
+            <VolumetricExhaust Ref="TW1701_LiftJet" />
+          </ReactionPlume>
+        </ReactionPlumes>
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="VTOLExit4">
+        <ExitDiameter M="0.8087313982" />
+        <FxExitDiameter M="1.6" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="1.816947368" Y="-44" Z="54.35" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+        <ReactionPlumes>
+          <ReactionPlume Default="true">
+            <VolumetricExhaust Ref="TW1701_LiftJet" />
+          </ReactionPlume>
+        </ReactionPlumes>
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="VTOLExit5">
+        <ExitDiameter M="0.8087313982" />
+        <FxExitDiameter M="1.6" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="1.816947368" Y="44" Z="54.35" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+        <ReactionPlumes>
+          <ReactionPlume Default="true">
+            <VolumetricExhaust Ref="TW1701_LiftJet" />
+          </ReactionPlume>
+        </ReactionPlumes>
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="VTOLExit6">
+        <ExitDiameter M="0.8087313982" />
+        <FxExitDiameter M="1.6" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="1.816947368" Y="0" Z="105.35" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+        <ReactionPlumes>
+          <ReactionPlume Default="true">
+            <VolumetricExhaust Ref="TW1701_LiftJet" />
+          </ReactionPlume>
+        </ReactionPlumes>
+      </DeLavalNozzle>
+    </RocketNozzles>
+  </Part>
+  <Part Id="TW1701_Warp" DisplayName="NCC-1701 / Nacelle drive">
+    <EditorTags>
+      <EditorTag Ref="Interstellar" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="2" Y="0" Z="29.56305263" />
+          <Rotation X="0" Y="4.71238898" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="10000" />
+        <MassSpecificInertia Ixx="10" Iyy="10" Izz="10" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Control />
+      <Tank Key="Reservoir">
+        <SphericalTank>
+          <LocationAsmb X="0" Y="0" Z="0" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="13" />
+          <WallThickness Mm="4" />
+          <RoleAffinity>Engine</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+    </Components>
+    <SubParts>
+      <SubPart Key="Helm" Ref="TW1701_HelmPick">
+        <Transform>
+          <Position X="64.35" Y="0" Z="-16.93694737" />
+          <Rotation X="0" Y="1.570796327" Z="0" />
+          <Scale X="0.2" Y="0.2" Z="0.2" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <RocketEngineControllers>
+      <RocketEngineController Key="Nacelles">
+        <Rockets>
+          <Rocket KeyRef="NacellesMotor" />
+        </Rockets>
+      </RocketEngineController>
+    </RocketEngineControllers>
+    <Rockets>
+      <Rocket Key="NacellesMotor">
+        <Core KeyRef="NacellesCore" />
+        <Nozzles>
+          <Nozzle KeyRef="NacellesExit0" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+    </Rockets>
+    <RocketCores>
+      <ThermalCore Key="NacellesCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+    </RocketCores>
+    <RocketNozzles>
+      <DeLavalNozzle Key="NacellesExit0">
+        <ExitDiameter M="2.71" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="0" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+      </DeLavalNozzle>
+    </RocketNozzles>
+  </Part>
+  <Part Id="TW1701_RCS" DisplayName="NCC-1701 / Attitude control">
+    <EditorTags>
+      <EditorTag Ref="RCS" />
+    </EditorTags>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="-29.56305263" Y="0" Z="0" />
+          <Rotation X="0" Y="3.141592654" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="10000" />
+        <MassSpecificInertia Ixx="10" Iyy="10" Izz="10" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Tank Key="Reservoir">
+        <SphericalTank>
+          <LocationAsmb X="0" Y="0" Z="0" />
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="6" />
+          <WallThickness Mm="4" />
+          <RoleAffinity>Thruster</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+    </Components>
+    <RocketThrusterControllers>
+      <RocketThrusterController Key="TurnXNeg">
+        <Rockets>
+          <Rocket KeyRef="TurnXNegMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="MoveXNeg">
+        <Rockets>
+          <Rocket KeyRef="MoveXNegMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="TurnXPos">
+        <Rockets>
+          <Rocket KeyRef="TurnXPosMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="MoveXPos">
+        <Rockets>
+          <Rocket KeyRef="MoveXPosMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="TurnYNeg">
+        <Rockets>
+          <Rocket KeyRef="TurnYNegMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="MoveYNeg">
+        <Rockets>
+          <Rocket KeyRef="MoveYNegMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="TurnYPos">
+        <Rockets>
+          <Rocket KeyRef="TurnYPosMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="MoveYPos">
+        <Rockets>
+          <Rocket KeyRef="MoveYPosMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="TurnZNeg">
+        <Rockets>
+          <Rocket KeyRef="TurnZNegMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="MoveZNeg">
+        <Rockets>
+          <Rocket KeyRef="MoveZNegMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="TurnZPos">
+        <Rockets>
+          <Rocket KeyRef="TurnZPosMotor" />
+        </Rockets>
+      </RocketThrusterController>
+      <RocketThrusterController Key="MoveZPos">
+        <Rockets>
+          <Rocket KeyRef="MoveZPosMotor" />
+        </Rockets>
+      </RocketThrusterController>
+    </RocketThrusterControllers>
+    <Rockets>
+      <Rocket Key="TurnXNegMotor">
+        <Core KeyRef="TurnXNegCore" />
+        <Nozzles>
+          <Nozzle KeyRef="TurnXNegExit0" />
+          <Nozzle KeyRef="TurnXNegExit1" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="MoveXNegMotor">
+        <Core KeyRef="MoveXNegCore" />
+        <Nozzles>
+          <Nozzle KeyRef="MoveXNegExit0" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="TurnXPosMotor">
+        <Core KeyRef="TurnXPosCore" />
+        <Nozzles>
+          <Nozzle KeyRef="TurnXPosExit0" />
+          <Nozzle KeyRef="TurnXPosExit1" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="MoveXPosMotor">
+        <Core KeyRef="MoveXPosCore" />
+        <Nozzles>
+          <Nozzle KeyRef="MoveXPosExit0" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="TurnYNegMotor">
+        <Core KeyRef="TurnYNegCore" />
+        <Nozzles>
+          <Nozzle KeyRef="TurnYNegExit0" />
+          <Nozzle KeyRef="TurnYNegExit1" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="MoveYNegMotor">
+        <Core KeyRef="MoveYNegCore" />
+        <Nozzles>
+          <Nozzle KeyRef="MoveYNegExit0" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="TurnYPosMotor">
+        <Core KeyRef="TurnYPosCore" />
+        <Nozzles>
+          <Nozzle KeyRef="TurnYPosExit0" />
+          <Nozzle KeyRef="TurnYPosExit1" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="MoveYPosMotor">
+        <Core KeyRef="MoveYPosCore" />
+        <Nozzles>
+          <Nozzle KeyRef="MoveYPosExit0" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="TurnZNegMotor">
+        <Core KeyRef="TurnZNegCore" />
+        <Nozzles>
+          <Nozzle KeyRef="TurnZNegExit0" />
+          <Nozzle KeyRef="TurnZNegExit1" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="MoveZNegMotor">
+        <Core KeyRef="MoveZNegCore" />
+        <Nozzles>
+          <Nozzle KeyRef="MoveZNegExit0" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="TurnZPosMotor">
+        <Core KeyRef="TurnZPosCore" />
+        <Nozzles>
+          <Nozzle KeyRef="TurnZPosExit0" />
+          <Nozzle KeyRef="TurnZPosExit1" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+      <Rocket Key="MoveZPosMotor">
+        <Core KeyRef="MoveZPosCore" />
+        <Nozzles>
+          <Nozzle KeyRef="MoveZPosExit0" />
+        </Nozzles>
+        <MinimumThrottle Value="0.01" />
+      </Rocket>
+    </Rockets>
+    <RocketCores>
+      <ThermalCore Key="TurnXNegCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="MoveXNegCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="TurnXPosCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="MoveXPosCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="TurnYNegCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="MoveYNegCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="TurnYPosCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="MoveYPosCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="TurnZNegCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="MoveZNegCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="TurnZPosCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+      <ThermalCore Key="MoveZPosCore">
+        <FeedsFroms>
+          <FeedsFrom>
+            <Container KeyRef="Reservoir" />
+          </FeedsFrom>
+        </FeedsFroms>
+        <Reaction Ref="TW1701_Field" />
+        <CoreTemperature K="3000000000" />
+        <MaxPressure Bar="100000" />
+        <ThermalEfficiency Value="0.95" />
+      </ThermalCore>
+    </RocketCores>
+    <RocketNozzles>
+      <DeLavalNozzle Key="TurnXNegExit0">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="-45" Z="0" />
+        <ExhaustDirection X="0" Y="0" Z="1" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnXNegExit1">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="45" Z="0" />
+        <ExhaustDirection X="0" Y="0" Z="-1" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="MoveXNegExit0">
+        <ExitDiameter M="0.25" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="0" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnXPosExit0">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="-45" Z="0" />
+        <ExhaustDirection X="0" Y="0" Z="-1" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnXPosExit1">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="45" Z="0" />
+        <ExhaustDirection X="0" Y="0" Z="1" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="MoveXPosExit0">
+        <ExitDiameter M="0.25" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="0" />
+        <ExhaustDirection X="1" Y="0" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnYNegExit0">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="-45" />
+        <ExhaustDirection X="1" Y="0" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnYNegExit1">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="45" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="MoveYNegExit0">
+        <ExitDiameter M="0.25" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="0" />
+        <ExhaustDirection X="0" Y="-1" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnYPosExit0">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="-45" />
+        <ExhaustDirection X="-1" Y="0" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnYPosExit1">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="45" />
+        <ExhaustDirection X="1" Y="0" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="MoveYPosExit0">
+        <ExitDiameter M="0.25" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="0" />
+        <ExhaustDirection X="0" Y="1" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnZNegExit0">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="-45" Y="0" Z="0" />
+        <ExhaustDirection X="0" Y="1" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnZNegExit1">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="45" Y="0" Z="0" />
+        <ExhaustDirection X="0" Y="-1" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="MoveZNegExit0">
+        <ExitDiameter M="0.25" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="0" />
+        <ExhaustDirection X="0" Y="0" Z="-1" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnZPosExit0">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="-45" Y="0" Z="0" />
+        <ExhaustDirection X="0" Y="-1" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="TurnZPosExit1">
+        <ExitDiameter M="1.05" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="45" Y="0" Z="0" />
+        <ExhaustDirection X="0" Y="1" Z="0" />
+      </DeLavalNozzle>
+      <DeLavalNozzle Key="MoveZPosExit0">
+        <ExitDiameter M="0.25" />
+        <AreaRatio Value="10" />
+        <FlowEfficiency Value="1" />
+        <ExpansionEfficiency Value="1" />
+        <ExhaustLocation X="0" Y="0" Z="0" />
+        <ExhaustDirection X="0" Y="0" Z="1" />
+      </DeLavalNozzle>
+    </RocketNozzles>
+  </Part>
+</Assets>

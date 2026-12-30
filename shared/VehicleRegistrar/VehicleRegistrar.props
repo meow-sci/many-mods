@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <UseStarMapApi>true</UseStarMapApi>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="KSA" />
+    <Compile Include="$(MSBuildThisFileDirectory)VehicleRegistrar.cs" Link="VehicleRegistrar.cs" />
+  </ItemGroup>
+</Project>

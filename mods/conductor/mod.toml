@@ -1,0 +1,7 @@
+name = "Conductor"
+description = "Control engines and lights in flight with vehicle diagrams, throttle caps, brightness and color controls."
+version = "0.3.5"
+author = "meow sci"
+
+[StarMap]
+EntryAssembly = "MeowSci.Conductor"

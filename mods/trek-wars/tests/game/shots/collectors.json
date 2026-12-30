@@ -1,0 +1,180 @@
+{
+  "name": "collectors",
+  "defaults": {
+    "warmFrames": 24
+  },
+  "stopOnError": true,
+  "shots": [
+    {
+      "name": "sun7-cam0",
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 0
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "tw-1701-check",
+            "body": "Luna",
+            "latitude": 0,
+            "localSolarTime": 7,
+            "altitude": 105000,
+            "speed": 1630,
+            "heading": 90,
+            "flightPathAngle": 0,
+            "attitude": "prograde",
+            "hold": "state"
+          }
+        },
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 180,
+            "elevation": 76,
+            "distance": 296,
+            "fieldOfView": 29
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun7-cam1",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 176,
+            "elevation": 70,
+            "distance": 335,
+            "fieldOfView": 28
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun9-cam0",
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 0
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "tw-1701-check",
+            "body": "Luna",
+            "latitude": 0,
+            "localSolarTime": 9,
+            "altitude": 105000,
+            "speed": 1630,
+            "heading": 90,
+            "flightPathAngle": 0,
+            "attitude": "prograde",
+            "hold": "state"
+          }
+        },
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 180,
+            "elevation": 76,
+            "distance": 296,
+            "fieldOfView": 29
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun9-cam1",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 176,
+            "elevation": 70,
+            "distance": 335,
+            "fieldOfView": 28
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun0-cam0",
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 0
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "tw-1701-check",
+            "body": "Luna",
+            "latitude": 0,
+            "localSolarTime": 0,
+            "altitude": 105000,
+            "speed": 1630,
+            "heading": 90,
+            "flightPathAngle": 0,
+            "attitude": "prograde",
+            "hold": "state"
+          }
+        },
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 180,
+            "elevation": 76,
+            "distance": 296,
+            "fieldOfView": 29
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun0-cam1",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 176,
+            "elevation": 70,
+            "distance": 335,
+            "fieldOfView": 28
+          }
+        }
+      ]
+    }
+  ]
+}

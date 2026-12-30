@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'AgentBridge'">
+    <Compile Include="$(MSBuildThisFileDirectory)FlightProbe.cs" />
+  </ItemGroup>
+</Project>

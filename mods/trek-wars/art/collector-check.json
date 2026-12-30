@@ -1,0 +1,468 @@
+{
+  "name": "collector-check",
+  "fps": 0,
+  "stopOnError": true,
+  "defaults": {
+    "settle": {
+      "call": "studio.state",
+      "until": [
+        {
+          "path": "frames",
+          "min": 28
+        }
+      ],
+      "holdFrames": 1,
+      "timeoutSeconds": 30
+    },
+    "record": {
+      "studio": {
+        "call": "studio.state"
+      }
+    }
+  },
+  "shots": [
+    {
+      "name": "e01",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "earth-orbit",
+            "azimuth": 49,
+            "elevation": 22,
+            "distance": 336.892,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              -7.79,
+              -0.794,
+              9.451
+            ],
+            "sunAzimuth": 4,
+            "sunElevation": 37,
+            "site": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "b01",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "isolated",
+            "azimuth": 11,
+            "elevation": -2,
+            "distance": 55,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              46.25,
+              27.72,
+              -1
+            ],
+            "sunAzimuth": -23,
+            "sunElevation": 39,
+            "irradiance": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "b02",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "isolated",
+            "azimuth": 11,
+            "elevation": -2,
+            "distance": 55,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              46.25,
+              27.72,
+              -1
+            ],
+            "sunAzimuth": -23,
+            "sunElevation": 39,
+            "irradiance": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "b08",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "isolated",
+            "azimuth": -43,
+            "elevation": -9,
+            "distance": 335,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              0,
+              0,
+              0
+            ],
+            "sunAzimuth": -65,
+            "sunElevation": -24,
+            "irradiance": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "d01",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "transit",
+            "azimuth": 37,
+            "elevation": 11,
+            "distance": 61,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              46.25,
+              27.55,
+              -4.799999999999997
+            ],
+            "sunAzimuth": 15,
+            "sunElevation": 32
+          }
+        }
+      ]
+    },
+    {
+      "name": "d02",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "earth-orbit",
+            "azimuth": 31,
+            "elevation": 17,
+            "distance": 62,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              46.25,
+              27.55,
+              -5
+            ],
+            "sunAzimuth": -30,
+            "sunElevation": 20,
+            "site": 108,
+            "altitude": 166000
+          }
+        }
+      ]
+    },
+    {
+      "name": "n01",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "earth-shadow",
+            "azimuth": 39,
+            "elevation": 17,
+            "distance": 301.893,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              -15.36,
+              -3.861,
+              13.957
+            ],
+            "sunAzimuth": -48,
+            "sunElevation": -90,
+            "site": 88
+          }
+        }
+      ]
+    },
+    {
+      "name": "n07",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "mars-shadow",
+            "azimuth": 16,
+            "elevation": 9,
+            "distance": 55,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              46.25,
+              27.7,
+              0
+            ],
+            "sunAzimuth": 0,
+            "sunElevation": -90
+          }
+        }
+      ]
+    },
+    {
+      "name": "n08",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "earth-shadow",
+            "azimuth": -24,
+            "elevation": 20,
+            "distance": 160,
+            "fov": 30,
+            "roll": 0,
+            "target": [
+              0,
+              18,
+              93
+            ],
+            "sunAzimuth": 0,
+            "sunElevation": -90
+          }
+        }
+      ]
+    },
+    {
+      "name": "a05",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "earth-orbit",
+            "azimuth": -51,
+            "elevation": 14,
+            "distance": 424.363,
+            "fov": 24,
+            "roll": 0,
+            "target": [
+              4.799,
+              0.82,
+              5.602
+            ],
+            "sunAzimuth": -11,
+            "sunElevation": -12,
+            "altitude": 321000,
+            "site": 94
+          }
+        }
+      ]
+    },
+    {
+      "name": "a07",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "earth-orbit",
+            "azimuth": -65,
+            "elevation": 11,
+            "distance": 360.798,
+            "fov": 31,
+            "roll": 6,
+            "target": [
+              1.392,
+              2.863,
+              1.669
+            ],
+            "sunAzimuth": 132,
+            "sunElevation": -9,
+            "altitude": 243000,
+            "site": 278
+          }
+        }
+      ]
+    },
+    {
+      "name": "a08",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "earth-orbit",
+            "azimuth": 42,
+            "elevation": 19,
+            "distance": 282.705,
+            "fov": 34,
+            "roll": -7,
+            "target": [
+              -12.54,
+              -7.034,
+              14.55
+            ],
+            "sunAzimuth": -119,
+            "sunElevation": -16,
+            "altitude": 394000,
+            "site": 94
+          }
+        }
+      ]
+    },
+    {
+      "name": "t06",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "transit",
+            "azimuth": 14,
+            "elevation": 6,
+            "distance": 347.359,
+            "fov": 18,
+            "roll": 0,
+            "target": [
+              -18.713,
+              -2.271,
+              4.912
+            ],
+            "sunAzimuth": -34,
+            "sunElevation": 23
+          }
+        }
+      ]
+    },
+    {
+      "name": "t07",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "transit",
+            "azimuth": -68,
+            "elevation": 26,
+            "distance": 462.4,
+            "fov": 24,
+            "roll": -6,
+            "target": [
+              3.005,
+              8.141,
+              -3.162
+            ],
+            "sunAzimuth": -104,
+            "sunElevation": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "s08",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "isolated",
+            "azimuth": 48,
+            "elevation": 22,
+            "distance": 384.815,
+            "fov": 26,
+            "roll": 0,
+            "target": [
+              -7.092,
+              2.272,
+              6.505
+            ],
+            "sunAzimuth": 0,
+            "sunElevation": 0,
+            "irradiance": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "forward",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "transit",
+            "target": [
+              46.25,
+              27.72,
+              -1
+            ],
+            "distance": 39,
+            "azimuth": 0,
+            "elevation": 3,
+            "fov": 30,
+            "irradiance": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "quarter",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "transit",
+            "target": [
+              46.25,
+              27.72,
+              -1
+            ],
+            "distance": 46,
+            "azimuth": 46,
+            "elevation": 9,
+            "fov": 30,
+            "irradiance": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "profile",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "transit",
+            "target": [
+              46.25,
+              27.72,
+              -1
+            ],
+            "distance": 62,
+            "azimuth": 72,
+            "elevation": 5,
+            "fov": 30,
+            "irradiance": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "pair",
+      "calls": [
+        {
+          "call": "studio.view",
+          "params": {
+            "preset": "transit",
+            "target": [
+              0,
+              27.72,
+              -1
+            ],
+            "distance": 193,
+            "azimuth": 7,
+            "elevation": 8,
+            "fov": 30,
+            "irradiance": 0
+          }
+        }
+      ]
+    }
+  ]
+}

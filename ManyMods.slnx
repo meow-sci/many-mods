@@ -7,6 +7,13 @@
   <Folder Name="/blasto/tests/">
     <Project Path="mods/blasto/tests/Blasto.Tests.csproj" />
   </Folder>
+  <Folder Name="/conductor/">
+    <Project Path="mods/conductor/Conductor.csproj" />
+    <Project Path="mods/conductor/lib/Conductor.Lib.csproj" />
+  </Folder>
+  <Folder Name="/conductor/tests/">
+    <Project Path="mods/conductor/tests/Conductor.Tests.csproj" />
+  </Folder>
   <Folder Name="/shared/">
     <Project Path="shared/ModData/ModData.csproj" />
     <Project Path="shared/RadialMenu/RadialMenu.csproj" />
@@ -53,6 +60,10 @@
   </Folder>
   <Folder Name="/influenced/tests/">
     <Project Path="mods/influenced/tests/Influenced.Tests/Influenced.Tests.csproj" />
+  </Folder>
+  <Folder Name="/trek-wars/">
+    <Project Path="mods/trek-wars/TrekWars.csproj" />
+    <Project Path="mods/trek-wars/VehicleRegistrar/VehicleRegistrar.csproj" />
   </Folder>
   <Folder Name="/magic-legs/">
     <Project Path="mods/magic-legs/MagicLegs.csproj" />

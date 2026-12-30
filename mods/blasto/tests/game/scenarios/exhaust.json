@@ -1,6 +1,6 @@
 {
   "name": "exhaust",
-  "description": "Marks and dust from a real burn: the startup Rocket is held upright 40 m above Luna (5 N 101 E) with its main engines at 25 % throttle for 5 s. The nozzle capture on the physics workers queues samples, the surface probe hits the terrain, exposure builds at least one mark under the vehicle and native dust bursts start; no capture, surface or tick errors. After shutdown the vehicle is stood down again and the mark keeps its exposure. Pictures: during the burn, after. About 25 s.",
+  "description": "Marks and dust from a real burn: the startup Rocket is held upright 40 m above Luna (5 N 101 E) with its main engines at 25 % throttle for 5 s. The nozzle capture on the physics workers queues samples, the surface probe hits the terrain, exposure builds at least one mark under the vehicle and native dust bursts start; no capture, surface or tick errors. After shutdown the vehicle is stood down again and the mark keeps its exposure. Pictures: during the burn, after, then the exposed site with the ship moved clear. About 25 s.",
   "steps": [
     {"call": "ui.pointer", "params": {"down": false}},
     {"call": "vehicle.release", "optional": true},
@@ -59,6 +59,22 @@
     {"call": "camera.orbit", "params": {"frame": "Surface", "azimuth": 200, "elevation": -45, "distance": 150}},
     {"sleep": 1},
     {"shot": "after"},
-    {"call": "blasto.clear"}
+    {"call": "vehicle.land", "params": {"body": "Luna", "latitude": 5.0026, "longitude": 101}},
+    {"sleep": 2},
+    {"call": "blasto.inspect", "params": {"height": 35, "behind": 24, "fov": 50}},
+    {"call": "bridge.wait", "params": {"frames": 20}},
+    {"shot": "burn-wide"},
+    {"call": "blasto.inspect", "params": {"height": 250, "behind": 10, "fov": 60}},
+    {"call": "bridge.wait", "params": {"frames": 20}},
+    {"shot": "burn-250m"},
+    {"call": "blasto.inspect", "params": {"height": 3, "behind": 7, "fov": 54}},
+    {"call": "bridge.wait", "params": {"frames": 20}},
+    {"shot": "burn-scour"},
+    {"call": "blasto.inspect", "params": {"height": 1.4, "behind": 2, "fov": 26}},
+    {"call": "bridge.wait", "params": {"frames": 20}},
+    {"shot": "burn-detail"},
+    {"call": "camera.mode", "params": {"mode": "Orbit"}},
+    {"call": "blasto.clear"},
+    {"sleep": 1}
   ]
 }

@@ -2,18 +2,18 @@
 
 Persistent rocket-exhaust blast marks and dust for Kitten Space Agency. One StarMap mod, one shipping DLL, with no dependency on Unscience, gatOS or purrTTY.
 
-The implementation targets **KSA 2026.12.16.6121** (the build pinned in `build/ksa-game-assemblies.env`) and compiles against StarMap API **0.5.4**. User diagnostics and screenshots confirmed working Lunar marks in 0.1.2 on KSA 2026.10.10.5554. **Version 0.1.3 makes those marks substantially larger and darker and adds eleven live tuning controls.** The upgrade to 5949 rebuilt the terrain integration for the game's new depth pre-pass and pipeline set; the upgrade to 6067 follows the game's new terrain shadow pre-pass and moved terrain sampling; 6121 needed no change. The current build passes offline validation and every in-game scenario on Windows. See [docs/VALIDATION.md](docs/VALIDATION.md), [docs/ksa-6067-compatibility.md](docs/ksa-6067-compatibility.md) and [docs/ksa-5949-compatibility.md](docs/ksa-5949-compatibility.md).
+Built for **KSA 2026.12.16.6121** and StarMap API **0.5.4**. Existing saved marks pick up the new shading automatically. The [soil model and references](docs/INTEGRATION.md#soil-relief) describe the effect and [validation notes](docs/VALIDATION.md) cover the tested game builds.
 
 ## Effects
 
-- Persistent, irregular radial streaks blended into the terrain material before native lighting. Existing terrain texture, shadows and rocks remain visible.
+- Low sunlight picks out gritty ridges and shallow radial grooves. From higher up, look for a broad, uneven bright halo around the darker center on Luna. On Mars the engines sweep away red dust, exposing a darker patch that stays visible as individual grooves blend together. Terrain texture, shadows and rocks remain visible.
 - Every simulated rocket nozzle contributes actual thrust over its burn interval. Hovering and launches work as well as landings. Gimbal direction, ground slope and incidence shape placement.
 - Double-precision positions keep marks fixed to a rotating body. Stable pattern seeds survive saving and loading.
 - Lunar regolith, Martian dust and dry-soil profiles; conservative response on unknown atmospheric surfaces. Water is excluded. Earth soil classification uses the dominant terrain biome's name and is intentionally approximate.
 - Short outward dust bursts use KSA's native volumetric particle renderer. Dust requires the game's particle setting; ground marks do not.
 - **Mods → Blasto** (StarMap's Mods menu) opens and closes the Blasto window, drawn in the game's own console style. **EFFECTS** has the two switches, the saved-site count and clearing the scene (with confirmation); **TUNING** has surface appearance, exposure buildup and dust; **DIAGNOSTICS** offers a test mark beneath the controlled vehicle and a copyable report.
 
-The visual model is artistic rather than a fluid or erosion simulation. It does not excavate terrain, remove clutter, shelter streaks behind individual rocks, weather old marks or emit water spray. When another mod replaces a terrain shader (EarthStream does), Blasto adds its marks to that mod's version. If that fails, the marks stay off and the other mod's terrain stays as it is.
+Blasto estimates erosion from engine exposure and generates a height field for shading. The apparent depth changes with the lighting. Collision geometry stays intact. It does not excavate terrain, remove clutter, shelter streaks behind individual rocks, weather old marks or emit water spray. When another mod replaces a terrain shader (EarthStream does), Blasto adds its marks to that mod's version. If that fails, the marks stay off and the other mod's terrain stays as it is.
 
 ## Tuning and liftoff
 
@@ -23,9 +23,9 @@ All eleven controls use DragFloat with suggested mouse-drag ranges. Double-click
 | --- | ---: | --- | --- |
 | Size multiplier | 3 | 0.1–10 | Scales the radius of existing and future marks, preserving the stored footprint. |
 | Visibility | 8 | 0–30 | Makes weak saved exposure visible; zero hides normal mark appearance. |
-| Darkness | 3 | 0–10 | Deepens the terrain color while retaining texture and native lighting. |
-| Streak strength | 2 | 0–8 | Strengthens radial rays. |
-| Center strength | 1 | 0–4 | Adjusts the concentrated central burn. |
+| Darkness | 3 | 0–10 | Adjusts soil color contrast, including the lunar halo and Martian dust clearing. At zero, only relief and roughness remain. |
+| Streak strength | 2 | 0–8 | Adjusts the depth and contrast of the radial grooves. |
+| Center strength | 1 | 0–4 | Adjusts the depth and contrast of the scoured center. |
 | Edge softness | 1 | 0.05–3 | Larger values soften the footprint boundary. |
 | Buildup rate | 3 | 0–20 | Multiplies exposure accumulated during future burns; zero stops mark buildup. |
 | Erosion threshold (Pa) | 0 | 0–100 | Pressure subtracted before future erosion; lower values admit weaker burns. |

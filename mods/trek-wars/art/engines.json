@@ -1,0 +1,74 @@
+{
+  "title": "Trek Wars  /  Warp drive",
+  "size": [
+    1550,
+    910
+  ],
+  "samples": 24,
+  "margin": 1.07,
+  "profiles": [
+    "ksa"
+  ],
+  "views": [
+    "forward",
+    "oblique"
+  ],
+  "view_directions": {
+    "forward": [
+      0,
+      1,
+      0
+    ],
+    "oblique": [
+      0.84,
+      1,
+      0.29
+    ]
+  },
+  "parts": [
+    {
+      "id": "Collector",
+      "source": "Library.blend",
+      "collection": "TW1701_Bussard",
+      "label": "Bussard collector",
+      "detail": "Axial lamp and five outer lamps"
+    },
+    {
+      "id": "Port",
+      "source": "PortWarp.blend",
+      "label": "Port nacelle",
+      "detail": "Outboard and inboard",
+      "view_directions": {
+        "forward": [
+          -1,
+          1,
+          0.175
+        ],
+        "oblique": [
+          1,
+          -0.89,
+          0.25
+        ]
+      }
+    },
+    {
+      "id": "Cowl",
+      "source": "Library.blend",
+      "collection": "TW1701_Tail",
+      "label": "Aft cowl",
+      "detail": "Fluting and end cap",
+      "view_directions": {
+        "forward": [
+          0.66,
+          -1,
+          0.26
+        ],
+        "oblique": [
+          -0.66,
+          -1,
+          -1.02
+        ]
+      }
+    }
+  ]
+}

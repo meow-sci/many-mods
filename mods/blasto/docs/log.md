@@ -1,5 +1,12 @@
 # Update log
 
+## 2026-12-30
+* Documented broad lunar brightening and Martian dust clearing in INTEGRATION.md. Extended the relief and exhaust camera checks in game-tests.md and recorded the distance comparisons in VALIDATION.md.
+
+## 2026-12-29
+* Documented seeded soil relief, landing observations and the direct sunlight hook in INTEGRATION.md. Updated tuning, validation and the game touchpoint map.
+* Added a matched-camera relief scenario for Luna and Mars, documented in game-tests.md and the upgrade map.
+
 ## 2026-12-24
 * **Update**: Blasto targets KSA 2026.12.16.6121, which needed no code fix. INTEGRATION.md, VALIDATION.md, game-tests.md, overview.md, README.md and AGENTS.md follow; from this build on the review is the entry in the root touchpoint map's upgrade history.
 

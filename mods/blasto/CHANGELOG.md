@@ -2,6 +2,15 @@
 
 Stable releases of `blasto`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.61.0 (2026-12-30)
+
+Changes since [`blasto-1.58.0`](https://github.com/meow-sci/many-mods/compare/blasto-1.58.0...blasto-1.61.0).
+
+### Features
+
+- landing sites stay visible from higher above Luna and Mars (08384b8)
+- sunlight picks out gritty grooves in soil disturbed by engines (0301eb4)
+
 ## 1.58.0 (2026-12-24)
 
 Changes since [`blasto-1.55.0`](https://github.com/meow-sci/many-mods/compare/blasto-1.55.0...blasto-1.58.0).

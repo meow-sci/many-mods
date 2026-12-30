@@ -783,7 +783,7 @@ internal static class Program
     // build on the module the game will draw with, not on the file on disk, or that mod's work disappears.
     private static void BuildsOnAnotherModsShader()
     {
-        const string stock = "void main()\n{\n    vec3 surfaceColor = blendedDiffuse.xyz;\n    // Lighting calculations\n    outColor = finalColor;\n}";
+        const string stock = "void main()\n{\n    vec3 surfaceColor = blendedDiffuse.xyz;\n    // Lighting calculations\n    lightColor *= global.camera.pbrExposure;\n    outColor = finalColor;\n}";
         string spliced = stock.Replace("void main()", "vec3 OtherModImagery() { return vec3(1.0); }\nvoid main()", StringComparison.Ordinal)
             .Replace("    outColor = finalColor;", "    finalColor.rgb += OtherModImagery();\n    outColor = finalColor;", StringComparison.Ordinal);
         var sources = new TerrainShaderSources();
@@ -805,7 +805,7 @@ internal static class Program
 
     private static void TransformRejectsAnchorDrift()
     {
-        string fragment = "void main()\n{\n    // Lighting calculations\n    outColor = finalColor;\n}";
+        string fragment = "void main()\n{\n    // Lighting calculations\n    lightColor *= global.camera.pbrExposure;\n    outColor = finalColor;\n}";
         string transformedFragment = TerrainShaderSource.Transform(fragment, "PlanetFrag");
         True(transformedFragment.Contains("BlastoMaterial(blendedDiffuse, roughness, worldNormal);", StringComparison.Ordinal),
             "fragment material hook inserted");
@@ -814,18 +814,32 @@ internal static class Program
         True(transformedFragment.Contains("vec4 tuning0;", StringComparison.Ordinal) &&
              transformedFragment.Contains("vec4 tuning1;", StringComparison.Ordinal),
             "std430 header exposes both visual-tuning vectors before the mark array");
-        True(transformedFragment.Contains("center*(blasto.tuning1.x/shapeScale)", StringComparison.Ordinal),
-            "center strength tuning reaches the normalized shader coverage");
-        True(transformedFragment.Contains("fans*0.65*(blasto.tuning0.w/shapeScale)", StringComparison.Ordinal),
-            "streak strength tuning reaches the normalized shader coverage");
-        True(transformedFragment.Contains("/blasto.tuning1.y", StringComparison.Ordinal),
-            "edge softness tuning reaches the footprint feather");
-        True(transformedFragment.Contains("float opticalLog = log(coverage)+log(shapeScale)+log(strength);", StringComparison.Ordinal),
-            "shader keeps the uncapped optical product in log space");
-        True(transformedFragment.Contains("albedo *= exp(-exp(vec3(opticalLog+log(darkness))+log(profileResponse)));", StringComparison.Ordinal),
-            "darkness uses the uncapped optical response");
-        True(!transformedFragment.Contains("clamp((center + fans*0.65 + broad)*feather*mark.tangentUStrength.w,0.0,0.8)", StringComparison.Ordinal),
-            "visual response has no legacy hard ceiling");
+        True(transformedFragment.Contains("float central = blasto.tuning1.x;", StringComparison.Ordinal) &&
+             transformedFragment.Contains("float streaks = blasto.tuning0.w;", StringComparison.Ordinal) &&
+             transformedFragment.Contains("/blasto.tuning1.y", StringComparison.Ordinal),
+            "the stored controls reach the soil profile");
+        True(transformedFragment.Contains("log(shapeScale)+log(dose)+log(darkness)", StringComparison.Ordinal),
+            "extreme typed weights stay in log space until the material response");
+        int loop = transformedFragment.IndexOf("for (uint i = 0u;", StringComparison.Ordinal);
+        int footprint = transformedFragment.IndexOf("dFdx(blastoSurfacePosition)", StringComparison.Ordinal);
+        int gradient = transformedFragment.IndexOf("slope += U*relief.x + V*relief.y", StringComparison.Ordinal);
+        int normalUpdate = transformedFragment.IndexOf("normal = normalize(normal - tilt", StringComparison.Ordinal);
+        True(footprint >= 0 && loop > footprint && gradient > loop && normalUpdate > gradient &&
+             !transformedFragment[loop..normalUpdate].Contains("dFdx", StringComparison.Ordinal) &&
+             !transformedFragment[loop..normalUpdate].Contains("dFdy", StringComparison.Ordinal),
+            "filter before divergent projection, then accumulate analytic slopes in the saved frame");
+        True((int)SurfaceKind.Lunar == 0 && (int)SurfaceKind.Martian == 1 &&
+             (int)SurfaceKind.Soil == 2 && (int)SurfaceKind.Rock == 3,
+            "GPU profile indices follow the persisted surface enum");
+        const string exposure = "    lightColor *= global.camera.pbrExposure;";
+        True(transformedFragment.Contains("lightColor *= blastoDirect;\n" + exposure, StringComparison.Ordinal),
+            "the sun-dependent ridge response only modulates direct light");
+        Throws<InvalidOperationException>(
+            () => TerrainShaderSource.Transform(fragment.Replace(exposure, "", StringComparison.Ordinal), "PlanetFrag"),
+            "missing direct light anchor");
+        Throws<InvalidOperationException>(
+            () => TerrainShaderSource.Transform(fragment + "\n" + exposure, "PlanetFrag"),
+            "duplicate direct light anchor");
         int projectionBranch = transformedFragment.IndexOf("if ((blasto.header.y & 1u) != 0u)", StringComparison.Ordinal);
         int normalSlab = transformedFragment.IndexOf("if (abs(dot(delta,N)) > max(6.0, radius*0.2))", StringComparison.Ordinal);
         True(projectionBranch >= 0 && normalSlab > projectionBranch,

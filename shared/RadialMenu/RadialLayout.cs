@@ -8,6 +8,13 @@ public static class RadialLayout
     public static float Angle(int slot, int count) => slot * MathF.Tau / count - MathF.PI / 2;
     public static float HalfArc(float radius, int count) => MathF.PI / count - MathF.Asin(Gap / radius);
 
+    public static float FitScale(float fontSize, float width, float height, float scale = 1)
+    {
+        float maximum = Math.Min(width, height) / 390;
+        float normal = Math.Min(Math.Clamp(fontSize / 16, .85f, 2.5f), maximum);
+        return float.IsFinite(scale) && scale > 0 ? Math.Min(normal * scale, maximum) : normal;
+    }
+
     public static int Hit(float x, float y, int count)
     {
         float r = MathF.Sqrt(x*x + y*y);

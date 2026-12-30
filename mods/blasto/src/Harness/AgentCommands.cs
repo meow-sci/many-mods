@@ -31,6 +31,12 @@ internal static class AgentCommands
         Params = ["highlight:bool - false turns the highlight back off at once (default: on, as the button leaves it)"])]
     internal static string TestMark(string parameters) => Mod.AgentTestMark(parameters);
 
+    [AgentCommand("blasto.inspect", Summary = "Frame the newest local blast mark with the free camera.",
+        Params = ["height:number - metres above the site", "behind:number - metres back along U",
+            "along:number - aim offset along U in metres", "side:number - aim offset along V in metres",
+            "fov:number - vertical degrees"])]
+    internal static string Inspect(string parameters) => Mod.AgentInspect(parameters);
+
     [AgentCommand("blasto.clear",
         Summary = "Confirms Clear this scene's marks: every mark and pending sample goes at the next simulation apply. Saves on disk change only when saved again.")]
     internal static string Clear() => Mod.AgentClear();

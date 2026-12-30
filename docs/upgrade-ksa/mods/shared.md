@@ -28,7 +28,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 
 | Module | Compiled into (`.props` importers) | Also linked by tests |
 |---|---|---|
-| RadialMenu | `mods/dance-party` | `mods/dance-party/tests` (standalone project) |
+| RadialMenu | `mods/conductor`, `mods/dance-party` | `mods/conductor/tests`, `mods/dance-party/tests` (standalone project) |
 | ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib`, `mods/ooo-rovers-core/rovers/game` (`DecalPassHook.cs` only) | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
 | ExternalCrew | `mods/wing-walker/lib`, `mods/ooo-rovers-core/rovers/game` | `mods/wing-walker/tests/WingWalker.Tests` (all of it, against KSA stubs) |
 | ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it), `mods/spacecat-spiff` | - |
@@ -36,6 +36,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
 | KsaAbstractions | `mods/influenced`, `mods/unscience/ksa-abstractions.lib`, `mods/wing-walker/lib` | - |
 | GameProfiler | `mods/influenced`, `mods/purr2d2`, `mods/the-dish`, `mods/ooo-rovers-core/rovers/game` | - |
+| VehicleRegistrar | `mods/trek-wars/VehicleRegistrar` | [Fresh instance](../../../mods/trek-wars/docs/game-tests.md#registration) |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
 | ConsoleUi | `mods/blasto`, `mods/home2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/the-dish`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
@@ -45,6 +46,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 
 ```sh
 # from the repository root: every consumer of shared/ (never ManyMods.slnx in a parallel upgrade)
+dotnet build mods/trek-wars/TrekWars.slnx -c Release                # VehicleRegistrar
 dotnet build mods/influenced/Influenced.slnx -c Release
 dotnet build mods/unscience/Unscience.slnx -c Release          # graffiti.lib, ksa-abstractions.lib, kitchen-sink.lib, thug-life.lib, ModsMenu, ConsoleUi, tests
 dotnet build mods/floaty-mcfloatface/FloatyMcFloatface.slnx -c Release
@@ -82,6 +84,16 @@ SPIR-V 1.6, with and without `RAY_QUERIES_SUPPORTED`). Point it at the new and o
 It is not in the repository yet.
 
 # Touchpoints
+
+## Vehicle saves (VehicleRegistrar)
+
+Check that StarMap discovers public inherited BeforeMain hooks on entry classes and applies the
+instance override to `Constants.DocumentsFolderPath` before invoking them. Verify that
+`VehicleSaves.SaveFolderPath` still uses the `Vehicles` child and `Program` calls
+`VehicleSaves.OnApplicationStart` afterward. Confirm `SaveMetaData.FromDirectory` and the name
+used by `UncompressedVehicleSave` for first-install conflict checks. Verify that `VehicleLaunchMenu`
+still lists the resulting design. Updates compare raw file bytes. Run the [registration test](../../../mods/trek-wars/docs/game-tests.md#registration).
+Check first install, replacement of stale files at the registered path, unchanged timestamps on matching files, and isolation of designs in other folders.
 
 ## Renderer (ProjectedDecals: pass seam, targets, formats)
 
@@ -179,7 +191,7 @@ draws the shell (`ConsoleStyle.BeginWindow` ... `EndWindow`) itself.
 |---|---|---|---|---|---|
 | `RadialMenu/RadialMenu.ImGui.cs` | Main viewport, mouse position and clicks, window bounds, foreground draw list, concave polygons, text measurement and wrapping | imgui | Brutal.ImGuiApi | wrong-draw, missed clicks | medium |
 
-Run Dance Party's `hud` scenario at 960 by 540 to verify pointer navigation, icons and captions across F2. Each consumer supplies its own draw hook and game input interception.
+Run Dance Party's `hud` scenario at 960 by 540 to verify pointer navigation, icons and captions across F2. Conductor's `wheel` scenario verifies half-size targets and suspension with F2. Each consumer supplies its own draw hook and game input interception.
 
 ## Instance files (ModData)
 

@@ -7,6 +7,7 @@
 
 ## 2026-12-28
 
+* Added [VehicleRegistrar](shared-code.md#modules) and its first consumer, [Trek Wars](../mods/trek-wars/docs/index.md).
 * Added [Dance Party](../mods/dance-party/docs/index.md) and its [KSA touchpoints](upgrade-ksa/mods/dance-party.md). The Blender workflow now targets this standalone mod.
 
 ## 2026-12-26
