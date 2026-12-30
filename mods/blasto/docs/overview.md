@@ -29,8 +29,8 @@ Persistent rocket-exhaust blast marks on terrain and landing dust for KSA. One S
   bash mods/blasto/tools/validate-shaders.sh   # needs glslc, spirv-val; glslangValidator optional
   ```
 - In-game harness: `ksa-agent.json` registers the mod (`id` `blasto`) and the `blasto-reflections` profile;
-  `blasto.*` bridge commands (`src/Harness/AgentCommands.cs`, logic in `src/Mod.Agent.cs`) and eight scenarios in
-  `tests/game/scenarios/` cover the test mark, exhaust and dust, rebuilds, tuning, saves, reflection probes and the
+  `blasto.*` bridge commands (`src/Harness/AgentCommands.cs`, logic in `src/Mod.Agent.cs`) and nine scenarios in
+  `tests/game/scenarios/` cover the test mark, soil relief, exhaust and dust, rebuilds, tuning, saves, reflection probes and the
   window: [Testing Blasto in the game](game-tests.md). The wider acceptance list is in [Validation](VALIDATION.md).
   Repository-wide build, release and harness rules: [../../../docs/index.md](../../../docs/index.md).
 - Upgrading KSA: follow the touchpoint map [docs/upgrade-ksa/mods/blasto.md](../../../docs/upgrade-ksa/mods/blasto.md)
