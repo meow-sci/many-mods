@@ -202,7 +202,7 @@ draws the shell (`ConsoleStyle.BeginWindow` ... `EndWindow`) itself.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `RadialMenu/RadialMenu.ImGui.cs` | Main viewport, mouse position and clicks, window bounds, foreground draw list, concave polygons, text measurement and wrapping | imgui | Brutal.ImGuiApi | wrong-draw, missed clicks | medium |
+| `RadialMenu/RadialMenu.ImGui.cs` | Main viewport, mouse position and clicks, window bounds, foreground draw list, concave polygons, optional ImColor8 indicator circles, text measurement and wrapping | imgui | Brutal.ImGuiApi | wrong-draw, missed clicks | medium |
 
 Run Dance Party's `hud` scenario at 960 by 540 to verify pointer navigation, icons and captions across F2. Conductor's `wheel` scenario verifies half-size targets and suspension with F2. Each consumer supplies its own draw hook and game input interception.
 
