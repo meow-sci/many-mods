@@ -28,7 +28,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 
 | Module | Compiled into (`.props` importers) | Also linked by tests |
 |---|---|---|
-| RadialMenu | `mods/dance-party` | `mods/dance-party/tests` (standalone project) |
+| RadialMenu | `mods/conductor`, `mods/dance-party` | `mods/conductor/tests`, `mods/dance-party/tests` (standalone project) |
 | ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib`, `mods/ooo-rovers-core/rovers/game` (`DecalPassHook.cs` only) | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
 | ExternalCrew | `mods/wing-walker/lib`, `mods/ooo-rovers-core/rovers/game` | `mods/wing-walker/tests/WingWalker.Tests` (all of it, against KSA stubs) |
 | ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it), `mods/spacecat-spiff` | - |
@@ -179,7 +179,7 @@ draws the shell (`ConsoleStyle.BeginWindow` ... `EndWindow`) itself.
 |---|---|---|---|---|---|
 | `RadialMenu/RadialMenu.ImGui.cs` | Main viewport, mouse position and clicks, window bounds, foreground draw list, concave polygons, text measurement and wrapping | imgui | Brutal.ImGuiApi | wrong-draw, missed clicks | medium |
 
-Run Dance Party's `hud` scenario at 960 by 540 to verify pointer navigation, icons and captions across F2. Each consumer supplies its own draw hook and game input interception.
+Run Dance Party's `hud` scenario at 960 by 540 to verify pointer navigation, icons and captions across F2. Conductor's `wheel` scenario verifies half-size targets and suspension with F2. Each consumer supplies its own draw hook and game input interception.
 
 ## Instance files (ModData)
 

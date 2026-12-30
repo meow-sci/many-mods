@@ -17,6 +17,15 @@ internal static class Commands
         return State();
     }
 
+    [AgentCommand("conductor.toggleHud", Summary = "Send F2 through the game input handler.")]
+    internal static string ToggleHud()
+    {
+        var window = Program.GetWindow();
+        Program.Instance.OnKey(window, GlfwKey.F2, 0, GlfwKeyAction.Press, default);
+        Program.Instance.OnKey(window, GlfwKey.F2, 0, GlfwKeyAction.Release, default);
+        return State();
+    }
+
     [AgentCommand("conductor.engines", Summary = "Open Engines.")]
     internal static string Engines() { Mod.Engines(); return State(); }
 
@@ -119,7 +128,7 @@ internal static class Commands
             }
         }
         var handles = hud?.Handles;
-        return JsonSerializer.Serialize(new { ready = Mod.Ready, wheel = Mod.Ring != null,
+        return JsonSerializer.Serialize(new { ready = Mod.Ready, ui = Program.DrawUI, wheel = Mod.Ring != null,
             master = v == null ? 0 : EngineControls.Master(v), manual = v?.GetManualThrottle(), min = v?.GetMinThrottle(),
             masterX = hud?.MasterTop.X, top = hud?.MasterTop.Y, bottom = hud?.MasterBottom.Y,
             master80 = hud?.MasterTop.Y*.8f + hud?.MasterBottom.Y*.2f,
@@ -128,7 +137,7 @@ internal static class Commands
             panelWidth = handles?.Size.X, panelHeight = handles?.Size.Y,
             moveX = handles?.MoveGrip.X, moveY = handles?.MoveGrip.Y,
             resizeX = handles?.ResizeGrip.X, resizeY = handles?.ResizeGrip.Y,
-            x = Mod.Ring?.Button.X, y = Mod.Ring?.Button.Y, open = hud != null,
+            x = Mod.Ring?.EnginesButton.X, y = Mod.Ring?.EnginesButton.Y, open = hud != null,
             craft = v?.Id, control = v?.IsControllable, stage = v?.Parts.SequenceList.ActiveSequence,
             hovered = hud?.Hovered, locked = hud?.Locked, arrow = hud?.Arrow, width = hud?.SliderWidth,
             limited = EngineControls.LimitedCount, count = engines.Count, engines });

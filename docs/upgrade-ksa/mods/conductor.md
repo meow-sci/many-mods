@@ -37,12 +37,14 @@ Run `dotnet build mods/conductor/Conductor.slnx -c Release`, `dotnet run -c Rele
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | src/Mod.cs | StarMapMod, StarMapAllModsLoaded, StarMapUnload, IModMenuService.AddModMenuItem | lifecycle | StarMap.API, KSA/Program.cs | silent-inert | low |
+| src/Wheel.cs, shared/RadialMenu | AnchorAtPointer, RadialMenuImGui.Draw, foreground icon callbacks | imgui | [Shared radial menu](shared.md#ui-radialmenu), Brutal.ImGuiApi | wrong-draw, missed clicks | medium |
+| src/Mod.cs, src/Commands.cs | Program.DrawUI setter, Program.OnKey with F2, visibility of the viewport draw pass | harmony-postfix, typed-call | KSA/Program.cs | patch-install, missed clicks | medium |
 | src/Mod.cs, src/DrawProbe.cs | Program.OnDrawUiViewports, direct no-argument postfix with idle return | harmony-postfix | KSA/Program.cs | patch-install, silent-inert | high |
 | src/HudHandles.cs, src/VehicleHud.cs | Constants.DocumentsFolderPath, ImGui viewport work area, IsItemActivated, IsItemActive, ResizeAll, ResizeNWSE, GetScrollY | typed-call, imgui | KSA/Constants.cs, Brutal.ImGuiApi | compile, wrong-draw | medium |
 | src/Mod.cs, src/Commands.cs | GameSettings.OnKeyAll, GlfwKeyEvent, Program.GetWindow, KfsTextBoxWidget.IsTyping, ImGui.GetIO | harmony-postfix | KSA/GameSettings.cs, Program.OnKey, RenderCore.Input/GlfwKeyEvent.cs | patch-install, silent-inert | high |
 | src/Mod.cs | Program.OnMouseButton, GlfwMouseButton, GlfwButtonAction | harmony-prefix | KSA/Program.cs | patch-install | high |
 | src/Mod.cs | Program.ControlledVehicle, IsDisposed, KittenEva, EditorFlag, DrawUI, ConsoleWindow.IsOpen, IsModalOpen, MainViewport.Mode, CameraMode.Map | typed-call | KSA/Program.cs, Vehicle.cs | compile, silent-inert | medium |
-| src/VehicleHud.cs, src/EngineHud.cs, src/LightHud.cs, src/Wheel.cs, src/Schematic.cs | ImGui main viewport, draw lists, child clip, item hit testing, Program.MainViewport.GetCamera, Camera.EgoToScreen, ScreenSize | imgui, typed-call | Brutal.ImGuiApi, KSA/Camera.cs | compile, wrong-draw | medium |
+| src/VehicleHud.cs, src/EngineHud.cs, src/LightHud.cs, src/Schematic.cs | ImGui main viewport, draw lists, child clip, item hit testing, Program.MainViewport.GetCamera, Camera.EgoToScreen, ScreenSize | imgui, typed-call | Brutal.ImGuiApi, KSA/Camera.cs | compile, wrong-draw | medium |
 
 # Watch signals
 
@@ -51,6 +53,7 @@ Check engine dispatch, minimum throttle, module update buffers, stage numbering,
 # In-game acceptance
 
 * `lights` checks Rocket switch grouping, the mixed-state toggle, the 100% master brightness default, both reset paths and linked versus capped lights at 500%, independent fill lights, 0/100/500%, color picker, resets, projection and allocation samples.
+* `wheel` checks dismissal, clamped positions, allocations, F2 with both panels open and blocking Shift+D while hidden.
 * `hud` checks Shift+D, wheel selection, both switch targets at sequence zero, reactivation after reopening, inactive upper-stage locks, master min/max, individual and global resets, row limits and projection. Inspect the locked tooltip and whole-row outline.
 * `burn` verifies cut, 50% cap and linked engines at 80%, 40% and 100% master against live rocket state with the HUD closed. Reset and disposal must restore the previous limited engine count.
 * `lightLayout` checks the eight-row viewport, wheel input, compact slider and color targets, and reset across ten switches.

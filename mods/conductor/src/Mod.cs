@@ -37,6 +37,10 @@ public sealed class Mod(IModMenuService menu)
             // through reflection and creates argument arrays before even an idle callback can return.
             Hooks.Patch(AccessTools.DeclaredMethod(typeof(Program), "OnDrawUiViewports"),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(Draw)));
+            // KSA skips OnDrawUiViewports while hidden. Release the wheel's mouse capture
+            // on the visibility change itself, without polling on hidden frames.
+            Hooks.Patch(AccessTools.PropertySetter(typeof(Program), nameof(Program.DrawUI)),
+                postfix: new HarmonyMethod(typeof(Mod), nameof(VisibilityChanged)));
             Hooks.Patch(AccessTools.Method(typeof(FlightComputer), "CommandEngineThrottles"),
                 postfix: new HarmonyMethod(typeof(EngineControls), nameof(EngineControls.ApplyLimits)));
             Hooks.Patch(AccessTools.DeclaredMethod(typeof(PartTree), nameof(PartTree.Dispose)),
@@ -55,6 +59,11 @@ public sealed class Mod(IModMenuService menu)
         }
     }
 
+    private static void VisibilityChanged()
+    {
+        if (!Program.DrawUI) Ring = null;
+    }
+
     internal static void ToggleWheel()
     {
         Ring = Ring == null && CanDraw && Craft is { } v ? new Wheel(v) : null;
@@ -63,13 +72,13 @@ public sealed class Mod(IModMenuService menu)
     internal static void Engines()
     {
         Ring = null;
-        if (Craft != null) Hud ??= new EngineHud();
+        if (CanDraw && Craft != null) Hud ??= new EngineHud();
     }
 
     internal static void Lights()
     {
         Ring = null;
-        if (Craft != null) Lamps ??= new LightHud();
+        if (CanDraw && Craft != null) Lamps ??= new LightHud();
     }
 
     private static bool Button(GlfwMouseButton button, GlfwButtonAction action) =>

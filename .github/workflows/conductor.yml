@@ -10,6 +10,7 @@ on:
       - '!mods/conductor/docs/**'
       - '!mods/conductor/CHANGELOG.md'
       - 'harness/sdk/**'
+      - 'shared/RadialMenu/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

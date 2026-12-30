@@ -8,7 +8,7 @@
     <IsKsaMod>true</IsKsaMod>
     <ModId>conductor</ModId>
     <ModDisplayName>Conductor</ModDisplayName>
-    <Version>0.3.4</Version>
+    <Version>0.3.5</Version>
     <EnableDefaultItems>false</EnableDefaultItems>
     <GenerateDependencyFile>true</GenerateDependencyFile>
   </PropertyGroup>
@@ -18,4 +18,5 @@
     <ProjectReference Include="lib/Conductor.Lib.csproj" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Collections;Brutal.Numerics;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Planet.Render.Core;Planet.Core;BepuUtilities" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/RadialMenu/RadialMenu.props" />
 </Project>

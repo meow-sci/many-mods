@@ -3,6 +3,10 @@ type: Log
 description: Conductor documentation history.
 ---
 
+# 2026-12-29
+
+Switched to the shared RadialMenu controls and styling at half size. Engines stays at the top and Lights moves to the bottom. F2 dismisses the open wheel and releases its mouse capture while both panels are hidden.
+
 # 2026-12-28
 
 Capped the Lights list at eight switch rows and added the same horizontal resizing as Engines.

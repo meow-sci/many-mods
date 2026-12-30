@@ -1,5 +1,17 @@
 using MeowSci.ConductorLib;
 using MeowSci.Conductor;
+using MeowSci.RadialMenu;
+
+var wheel = new RadialMenu<int>("test", new("Panels", [0, 1])) { Scale = .5f };
+var normal = new RadialMenu<int>("default", new("Tools", [0]));
+float scale = RadialLayout.FitScale(20, 960, 540, wheel.Scale);
+if (scale != .625f || RadialLayout.FitScale(20, 960, 540, normal.Scale) != 1.25f
+    || RadialLayout.FitScale(20, 960, 390, wheel.Scale) != .5f
+    || RadialLayout.FitScale(20, 960, 390, 2) != 1
+    || RadialLayout.Hit(0, -75 / scale, 2) != 0 || RadialLayout.Hit(0, 75 / scale, 2) != 1
+    || RadialLayout.Hit(0, 120 / scale, 2) != RadialLayout.Outside)
+    throw new Exception("Wheel scaling or hit targets changed.");
+Console.WriteLine("Conductor radial menu scale checks passed.");
 
 if (EngineRules.SequenceReached(0, 0) || EngineRules.SequenceReached(1, 0) || EngineRules.SequenceReached(3, 2)
     || !EngineRules.SequenceReached(1, 2) || !EngineRules.SequenceReached(2, 2))

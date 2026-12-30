@@ -1,6 +1,6 @@
 # Conductor
 
-Control engines and lights on your current vehicle in Kitten Space Agency. Press **Shift+D** or choose **Mods → Conductor** to open the wheel. The two panels can stay open together and remember their layouts separately.
+Control engines and lights on your current vehicle in Kitten Space Agency. Press **Shift+D** or choose **Mods → Conductor** to open the wheel. The two panels can stay open together and remember their layouts separately. F2 hides both panels and dismisses the wheel. Shift+D is inactive until you show the game HUD again.
 
 ![An engine highlighted on the rocket and on the side and aft diagrams](docs/media/screen1.webp)
 
@@ -8,7 +8,7 @@ Extract the release ZIP into your StarMap instance’s Mods folder so it contain
 
 ## Engines
 
-1. Click **Engines** at the top of the wheel. The center, right-click and Escape dismiss the wheel.
+1. Click **Engines** at the top of the wheel. Click the center or outside the wheel, right-click, or press Escape to dismiss it.
 2. Hover anywhere on an engine row. The white outline links the controls to the side and aft diagrams. A red arrow points to the part on screen, even if another part is in front of it. Rotate the camera for a clear view.
 3. Click the checkbox or name to switch the engine on or off. Teal means active and amber means off. Engines that are already active when you load a vehicle are immediately editable. You can switch them off and back on before staging. Gray rows show **Not yet staged** until the engine becomes active or its stage fires. The vehicle needs full control to edit settings.
 4. Drag the vertical **Master** slider left of the diagram, or scroll over it in 1% steps. This changes the same manual throttle as the game controls, from the vehicle’s minimum to 100%. It leaves ignition alone. **Auto** shows planned throttle and locks the master during automatic burns.
@@ -21,7 +21,7 @@ Limits stay with the live engines when you close the panel or switch vehicles. R
 
 ## Lights
 
-Choose **Lights** on the right side of the wheel. Click the single button under **ALL** to toggle every light. **MIX** means only some are on. Click once to switch them all off, then again to switch them all on. Click a row’s checkbox or name to switch just that group. Lights wired to the same switch share a row. Lights shows up to **eight rows** at once. Scroll over the list to see more while the master and diagram stay in place. Hover to see their locations on both diagrams and a red arrow to each light in view.
+Choose **Lights** at the bottom of the wheel. Click the single button under **ALL** to toggle every light. **MIX** means only some are on. Click once to switch them all off, then again to switch them all on. Click a row’s checkbox or name to switch just that group. Lights wired to the same switch share a row. Lights shows up to **eight rows** at once. Scroll over the list to see more while the master and diagram stay in place. Hover to see their locations on both diagrams and a red arrow to each light in view.
 
 * The vertical master starts at **100%** in the center. Teal rows follow it from 0% to 500% of each light’s original intensity. Scroll for 1% steps or right-click to return to 100%.
 * Drag a row to set a gold cap up to the current master. At 300% master, a linked light runs at 300% and a light capped at 100% stays at 100%. Lowering the master preserves the cap. Hover over a row slider to see its link state or saved cap.
@@ -33,4 +33,4 @@ Brightness and color stay with the live vehicle until you reload it. The game st
 
 ![Three lights highlighted on a single switch](docs/media/screen3.webp)
 
-![Conductor’s radial menu with Lights selected](docs/media/screen2.webp)
+![Conductor’s half-size wheel with Engines above Lights](docs/media/screen2.webp)
