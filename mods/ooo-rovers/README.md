@@ -37,6 +37,11 @@ Exporting a driven rover keeps its original launch defaults and starts the next 
 
 ## Driving
 
+On a craft with both a rover core and a command pod or probe, right-click the rover core and choose
+**Control From Here** to show the rover HUD and drive. Choose the capsule to hand the keys back to KSA,
+clear the drive target and hide the rover HUD. Clearing the selection returns a mixed craft to flight
+controls. Ordinary rovers use their core automatically.
+
 - **W / S** increase or decrease speed, with a 250 ms pause at zero before reversing. Release to coast in the default
   Car mode, or hold the target speed in Sticky mode. **Shift** changes speed three times as fast and **X** brakes to zero.
 - **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** lower or raise the ride height, **Space** brakes and

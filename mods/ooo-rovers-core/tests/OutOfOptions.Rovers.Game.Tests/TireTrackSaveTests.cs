@@ -8,6 +8,7 @@ internal static class TireTrackSaveTests
     [
         ("Tire-track sidecar preserves loaded geometry and order on two bodies", RoundTrip),
         ("Tire-track sidecar keeps signed motion and reads old unsigned wear", Motion),
+        ("A save during slow travel preserves the visible tip independently of later growth", GrowingTip),
         ("Track wear uses all five variants on a straight path and survives reload", Wear),
         ("Tire-track sidecar rejects truncated and corrupt payloads", Invalid),
         ("Tire-track sidecar identifies an unsupported version", Version),
@@ -81,6 +82,25 @@ internal static class TireTrackSaveTests
         Check.Equal(TrackKind.Legacy, legacy.Strip.Kind, "unknown direction preserved");
         Check.Near("unsigned smear", legacy.Strip.Slip, .21, 1e-6);
         EqualMark(legacy, Read(Write(legacy)).Marks.Single());
+    }
+
+    private static void GrowingTip()
+    {
+        var chain = new TrackChain();
+        var ring = new TrackRing<SavedTrack>(2);
+        var start = new Vec3d(1_500_000.132, 2_500_000.024, -1_004_202.582);
+        var up = new Vec3d(0, 1, 0);
+        bool Move(double distance) =>
+            chain.Sample(start + new Vec3d(.6, .08, .8) * distance, up, .32f, .75f, default, 1.2, out var strip)
+            && chain.Write(ring, new SavedTrack("Mars", strip), strip);
+        Check.True(!Move(0) && Move(.12), "partial strip on grade");
+        SavedTrack tip = ring.At(0);
+        var bytes = Write(tip);
+        Check.True(Move(.5) && ring.Count == 1, "same strip continues");
+        var restored = Read(bytes).Marks.Single();
+        EqualMark(tip, restored);
+        Check.True(ring.At(0).Strip.Length > restored.Strip.Length, "only saved length restored");
+        Check.Equal(restored.Strip.WearTile, ring.At(0).Strip.WearTile, "same pattern on grade");
     }
 
     private static void Wear()

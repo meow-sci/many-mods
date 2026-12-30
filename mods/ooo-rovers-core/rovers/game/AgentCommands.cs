@@ -1296,6 +1296,8 @@ internal static partial class AgentCommands
             ["powerOn"] = rover.PowerOn,
             ["driven"] = rover.Driven,
             ["controlled"] = current?.Rover == rover,
+            ["controlPart"] = rover.Vehicle.ControlPart?.Template.Id,
+            ["thrusterFlags"] = KeyHooks.ThrusterFlags(rover.Vehicle),
             ["inAir"] = current?.Rover == rover && current.InAir,
             ["setSpeed"] = Round(rover.Keys.SetSpeed, 3),
             ["topSpeed"] = Round(rover.TopSpeed, 3),

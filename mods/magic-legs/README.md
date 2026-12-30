@@ -5,8 +5,8 @@ The stock medium landing leg now has a working shock absorber. Each foot respond
 ## Marks on the ground
 
 Lift off to see where each foot pressed into the soil. A hull strike digs a rough gouge and a skid leaves
-a furrow along the path of travel. A vessel can leave marks without any landing legs. Wheeled rovers and
-EVA kittens keep their own effects. Magic Legs saves its latest 2,048 marks per world.
+a furrow along the path of travel. A vessel can leave marks without any landing legs. On a rover, the legs and hull
+still leave marks. Rovers Core handles the tires and One Small Step handles EVA footprints. Magic Legs saves its latest 2,048 marks per world.
 
 [View the texture sheet](docs/media/vehicle-marks.png) or read [how the marks work](docs/marks.md).
 

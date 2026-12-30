@@ -136,7 +136,7 @@ internal static class VehicleMarks
         Vector3 centre, Vector3 normal, Vector3 velocity, float load)
     {
         if (Passes.TryGetValue(sim.PartContactLoad,out var pass) && pass.Simulation == sim)
-            pass.Offer(part,new(state,centre,normal,velocity,true,load,float.PositiveInfinity));
+            pass.Offer(part.FullPart,new(state,centre,normal,velocity,true,load,float.PositiveInfinity));
     }
 
     private static void NativeContact(PartContactLoad __instance, CollidablePair pair, BodyHandle body,
@@ -170,12 +170,12 @@ internal static class VehicleMarks
         catch (Exception ex) { ContactFault(ex); }
     }
 
-    private static bool IsRover(Vehicle vehicle)
+    private static bool IsWheel(Part part)
     {
-        // Same criterion as PartScan.Scan, including third-party wheel packs.
-        foreach (var part in vehicle.Parts.Parts)
-            foreach (var component in part.Template.Components)
-                if (ContactPolicy.IsWheel(component.GetType().Name)) return true;
+        // Both contact paths supply the full part owning the collider. A wheel
+        // on another branch of the same craft says nothing about this hit.
+        foreach (var component in part.Template.Components)
+            if (ContactPolicy.IsWheel(component.GetType().Name)) return true;
         return false;
     }
 
@@ -187,24 +187,17 @@ internal static class VehicleMarks
         try
         {
             double time = __instance.SimStep.NextTime.Seconds();
-            Vehicle? last = null;
-            bool rover = false;
             foreach (var (part,hit) in pass.Hits)
             {
                 var state = hit.State;
                 if (!state.Origin.BubFrame.IsCcf() || state.GetReadOnlyProps().Situation.IsOnRails()
                     || state.GetReadOnlyEnvironment().ClosestParent is not Celestial body) continue;
+                if (ContactPolicy.Owner(state.IsKitten, IsWheel(part)) != MarkOwner.Vehicle) continue;
                 var pos = state.Origin.PositionBub + Double3Ex.FromBepu(hit.Position);
                 Point point = new(pos.X,pos.Y,pos.Z);
                 var follower = Followers.GetValue(part,static _ => new Follower());
                 if (!follower.Trace.Sample(body.Id,point,hit.Normal,hit.Velocity,hit.Pad,
                     (float)part.Scale.X,hit.Load,time,out Print mark)) continue;
-                if (last != state.ReadOnlyVehicle)
-                {
-                    last = state.ReadOnlyVehicle;
-                    rover = IsRover(last);
-                }
-                if (ContactPolicy.Owner(state.IsKitten,rover) != MarkOwner.Vehicle) continue;
                 lock (Pending)
                 {
                     if (_waiting == Pending.Length) _dropped++;

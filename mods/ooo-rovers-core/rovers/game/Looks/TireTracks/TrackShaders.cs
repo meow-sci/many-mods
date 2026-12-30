@@ -109,8 +109,11 @@ internal static class TrackShaders
             float along = dot(rel, forward.xyz) + .5 * forward.w;
             float height = abs(dot(rel, normal.xyz)) / normal.w;
             float facing = dot(n, normal.xyz);
-            vec2 q = vec2(dot(rel, right.xyz), along - .5 * forward.w) / right.w;
-            float scale = min(.25, .75 * right.w / forward.w);
+            // Reserve the full rolling crop from the first centimetres. Moving
+            // the leading edge must not slide the grains under a stationary eye.
+            float span = motion.w > .0 ? forward.w : max(forward.w, clamp(right.w * 2.4, .30, .95));
+            vec2 q = vec2(dot(rel, right.xyz), along - .5 * span) / right.w;
+            float scale = min(.25, .75 * right.w / span);
             vec2 footprint = fwidth(q);
             float pixel = max(footprint.x, footprint.y);
             float texels = max(256.0 * footprint.x, 1024.0 * scale * footprint.y);

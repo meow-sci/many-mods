@@ -26,7 +26,7 @@ internal sealed partial class RoverInstance
     internal void SampleTireTracks()
     {
         if (Rig is not { } rig || UpdateState is not { } state || state.Origin.Parent is not Celestial body
-            || ContactPolicy.Owner(state.IsKitten, rig.WheelCount > 0) != MarkOwner.Wheels
+            || rig.WheelCount == 0 || ContactPolicy.Owner(state.IsKitten, isWheelContact: true) != MarkOwner.Wheels
             || !ReferenceEquals(_body, body) || !CanSolve || !NearGround || Aloft || Vehicle.Situation.IsOnRails()
             || ProbeOffsetCcf != default || ProbeVelocityCcf != null || Recovery.AwaitingPlayer
             || Latest is not { Solved: true } snapshot || snapshot.Step != Steps)
@@ -100,11 +100,11 @@ internal sealed partial class RoverInstance
                 if (!fixedFrame) axle = axle.Transform(toCcf);
                 roll = Vec3d.Cross(up, new Vec3d(axle.X, axle.Y, axle.Z));
             }
-            if (chain.Sample(point, up, width, strength, motion, maxGap, out TrackStrip strip, roll))
+            if (chain.Sample(point, up, width, strength, motion, maxGap, out TrackStrip strip, roll)
+                && TireTracks.Write(body, ref chain, strip))
             {
-                TireTracks.Add(body, strip);
-                TrackSegments++;
-                TrackMetres += strip.Length;
+                if (chain.ReplacedLength == 0) TrackSegments++;
+                TrackMetres += strip.Length - chain.ReplacedLength;
             }
         }
     }

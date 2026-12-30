@@ -264,7 +264,7 @@
       "description": [
         "Each foot compresses independently on touchdown. Watch the piston slide into its bore as the lander settles, even on uneven ground.",
         "",
-        "Land on soil to press a circular footprint under each foot. Hull strikes leave gouges, and skidding across the surface cuts continuous grooves. Wheeled rovers keep their own tire tracks.",
+        "Land on soil to press a circular footprint under each foot. Hull strikes leave gouges, and skidding across the surface cuts continuous grooves. Rovers leave leg and hull marks too. Rovers Core handles the tires.",
         "",
         "Open Mods > Magic Legs > Settings to tune the shocks, grip and crash limit. Use the Suspension HUD to watch loads and tilt, then trim spring and damping per leg under vessel-wide limits.",
         "",
@@ -689,7 +689,8 @@
         "- Fit the switchable, tiltable Rally Lamps to any rover, alone or in a row",
         "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
         "- Drive round the inside wall of a spinning space station such as HOME2",
-        "- Moving wheels leave soil tire tracks saved with the game, with an adjustable global budget of 0-8,192 marks",
+        "- On a combined lander and rover, choose Control From Here on the rover core to drive. Select the capsule for flight controls and the rover HUD disappears",
+        "- Tire tracks grow under moving wheels, even at a crawl. The game saves them with an adjustable budget of 0-8,192 marks",
         "- Enable experimental wheel dust in Visual effects to see slipping tires kick up grit and fine dust. Adjust the amount or turn off fine dust to reduce the rendering cost",
         "- Hear a deeper electric hum that rises with motor speed and load, wheels thumping down and the chassis crunching and scraping in 3D. Adjust volumes on the Sound page",
         "- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves",

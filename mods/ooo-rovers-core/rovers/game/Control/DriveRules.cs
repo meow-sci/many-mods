@@ -42,13 +42,10 @@ internal static class DriveRules
     public static bool TakesKeys(bool mine, bool hasCore, bool rigged, bool controllable, bool on, bool onWheels) =>
         mine && hasCore && rigged && controllable && on && onWheels;
 
-    /// <summary>
-    /// Whether the controlled craft shows the driving HUD: it has a rover core and a rig, and it is a rover. That is a craft
-    /// only rover parts control, or one that has <paramref name="stood"/> on its own wheels, and it stays one however long and
-    /// high it flies. A craft with a command pod or probe core that carries a rover shows it near the ground only.
-    /// </summary>
-    public static bool ShowsHud(bool mine, bool hasCore, bool rigged, bool otherControl, bool stood, bool nearGround) =>
-        mine && hasCore && rigged && (!otherControl || stood || nearGround);
+    /// <summary>Control From Here overrides automatic routing. With no explicit selection,
+    /// a rover core owns a rover by default, but a craft with a flight controller starts in flight mode.</summary>
+    public static bool RoverControlActive(bool hasCore, bool otherControl, bool? selectedCore) =>
+        hasCore && (selectedCore ?? !otherControl);
 
     /// <summary>
     /// Whether a rover on rails in a bubble is taken off rails this frame: keys driving, a kept set speed, or a test command.

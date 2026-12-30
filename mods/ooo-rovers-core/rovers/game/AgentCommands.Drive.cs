@@ -12,6 +12,32 @@ internal static partial class AgentCommands
 {
     private static JsonObject? _lastTrace;
 
+    [AgentCommand("rover.controlFrom",
+        Summary = "Queue KSA's Control From Here event on the controlled craft. Omit template to reset.",
+        Params = ["template:string - full part template id"])]
+    internal static string ControlFrom(string parameters)
+    {
+        using var p = Parse(parameters);
+        Vehicle vehicle = Program.ControlledVehicle ?? throw new ArgumentException("No controlled vehicle.");
+        Part? target = null;
+        if (p.RootElement.TryGetProperty("template", out var template))
+        {
+            string? id = template.GetString();
+            foreach (var part in vehicle.Parts.Parts)
+                if (part.Template.Id == id && part.SubtreeModules.Get<Control>().Length > 0)
+                {
+                    target = part;
+                    break;
+                }
+            if (target == null) throw new ArgumentException("No matching control part.");
+        }
+        InputEvents.ChangeControlPartBuffer.Add(new InputEvents.ChangeControlPartData
+        {
+            Vehicle = vehicle, ControlPart = target
+        });
+        return new JsonObject { ["requested"] = target?.Template.Id }.ToJsonString();
+    }
+
     [AgentCommand("rover.drive",
         Summary = "Drives a rover with a fixed command for some seconds of game time, then it parks (brakes on). Takes it off rails "
             + "first. Returns at once with the rover's state.",

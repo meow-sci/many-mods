@@ -213,6 +213,17 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 
 # Keys (while a rover is controlled, switched on, controllable, and the map is not open)
 
+KSA's **Control From Here** selects the controller within a vessel. `RoverControl.UsesRoverControls`
+checks the selected `Vehicle.ControlPart` for a rover core module. A docking connector, capsule, probe
+or explicitly selected seat uses native controls. When KSA clears the selection, a rover with only
+cores and open seats uses the core automatically. A mixed craft with another controller defaults to flight.
+Input hooks recheck the live selection before intercepting a key or filtering thruster flags, even between
+a control point change and the next joined frame.
+
+Giving the same craft to a flight controller clears held keys, queued clicks, spin, crab, steering and
+the drive target. Ordinary switching between vessels still preserves sticky cruise. Wheel physics and
+tire marks continue on either controller.
+
 The motors run at a **set speed** that stays where the driver leaves it, as with the wheels of earlier space games: W and S
 ramp it up and down, and with no key held the rover keeps driving at it.
 
@@ -323,7 +334,15 @@ the subsequent StarMap unload only clears the remaining managed state.
 Marks are body-fixed and drawn only within 160 m and the main camera's frustum. The current bounded history
 is included in game saves through OutOfOptions' compressed sidecar (see "Saving").
 
-An ordinary rolling strip starts after 2.4 tire widths of travel, clamped to 0.30–0.95 m.
+Each wheel starts painting after 18% of its width in travel (2 to 5 cm) to reject resting jitter.
+Every further 8 mm of progress can extend the same entry up to the pressure-weighted contact.
+The open strip is ordinary saved geometry. Stopping, losing contact or breaking the chain leaves the last
+visible extent in place. Reversing or moving sharply across the strip starts another at its tip.
+The FIFO issues monotonically increasing tickets. A wheel can replace its own retained entry in constant
+time without consuming extra slots, resetting its age or overwriting a reused slot. An evicted tip stays
+evicted. A stationary pit has its own ticket. Counters add only the new distance on extension.
+
+An ordinary rolling strip finishes after 2.4 tire widths of travel, clamped to 0.30 to 0.95 m.
 High slip halves that target to localize changes in grip. Distance-weighted signed slip and lateral scrub
 accumulate between strip endpoints. The solver reports tread, hub and sideways contact speeds along with
 its existing slip ratio. The adapter rejects near-rest ratios by fading the response in above 0.045 m/s of
@@ -366,7 +385,9 @@ The generator warps each edge, breaks its crest where the wall collapses, and sc
 Powered spin deepens the bed and churns the crest. Brake lock stretches the soil along the rut. Lateral slip
 shears the cut and raises the bank on the sliding side. These visual effects can combine on a single strip.
 Regenerate the checked-in PNG from the mod directory with `node tools/tread.mjs` (Node 22.2+). Keep the seed
-fixed for reproducible output. `TrackStrip.WearTile` mixes the saved centre bits to select a cell. No extra save
+fixed for reproducible output. For rolling strips, `TrackStrip.WearTile` hashes the start reconstructed from
+the saved centre, direction and length in rounded millimetres. Pits and legacy strips retain the centre hash.
+The shader reserves the normal rolling crop as the tip grows to keep grains fixed on the soil. No extra save
 field, per-frame random state or per-tile draw is needed. The phase offsets the crop along the track. Adjacent
 strips crossfade through the existing end overlap. Half-texel insets at the coarser mip keep sampling in the cell.
 As in One Small Step, a short view offset gives the floor parallax. Samples along the projected sun direction
@@ -383,9 +404,9 @@ counts and timings. Dust puffs remain postponed ([known issues](known-issues.md)
 
 # HUD (while a rover is controlled, on the ground and in flight)
 
-The HUD stays on however long and high a rover flies (`DriveRules.ShowsHud`). A craft counts as a rover when only rover parts
-(cores and open seats) can control it, or once it has stood on its own wheels, whatever its body is made of. A craft with
-its own command pod or probe core that carries a rover shows the HUD near the ground only. The HUD does not follow the
+The driving HUD, guide, telemetry and inspection views follow the active rover controller.
+Selecting the capsule hides them even while parked on all wheels. Selecting the core shows the HUD
+as soon as the rig exists, including in flight. The HUD does not follow the
 rule for the keys: after 5 s without a touching wheel the keys go back to the craft and the set speed ends
 (`DriveRules.OnWheels`), and the HUD says "WHEELS OFF THE GROUND". More than about 5 m up no wheel step is solved, so the speed shown is the
 game's own velocity along the rover's nose (`RoverInstance.ShownSpeed`). A rover thrown off a floor in orbit keeps showing its last

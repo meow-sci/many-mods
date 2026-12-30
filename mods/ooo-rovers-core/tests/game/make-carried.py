@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes tests/game/vehicles/pg-carried: a small rocket (engine, one 1 m tank) carrying a complete Scout on its top,
+"""Writes pg-dual-control (lander can on a Hauler) and tests/game/vehicles/pg-carried: a small rocket (engine, one 1 m tank) carrying a complete Scout on its top,
 for the review scenario `carried` (a craft that carries a rover keeps its own keys; the rover drives once it stands on
 the ground by itself). Part axes +X up, as in make-part-vehicles.py.
 
@@ -39,6 +39,15 @@ def carried():
     return c
 
 
+def dual_control():
+    lander = 'CoreCommandB_Prefab_SmallLanderA'
+    pv.PARTS[lander] = pv.stock_part(lander)
+    c = rm.frame_l('pg-dual-control', (1.2, 0, -1.2), False)
+    c.stack(c.root, 'Top', lander, '_connector1', [0.08 + 0.8341, 0, -0.0042])
+    return c
+
+
 if __name__ == '__main__':
+    dual_control().write(MOD / 'tests/game/vehicles')
     craft = carried().write(MOD / 'tests/game/vehicles')
     print(f'{craft.name}: {craft.next - 1} ids')

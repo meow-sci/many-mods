@@ -8,6 +8,8 @@ internal static class TireTrackTests
     [
         ("Tire tracks retain the newest segments and fade the oldest", Ring),
         ("Tire tracks use metre-scale travel and continuous tread phase", Travel),
+        ("Six creeping wheels extend stable strips without spending the history budget", Creep),
+        ("A reversal, spin pit or eviction cannot rewrite a different strip", Tips),
         ("Tire tracks break at gaps, ledges, contact loss and non-finite input", Breaks),
         ("Wheel motion separates spin, braking, lateral scrub and resting jitter", Motion),
         ("Wheelspin makes one pit at a loaded site and resets after moving", Dig),
@@ -49,7 +51,8 @@ internal static class TireTrackTests
         var chain = new TrackChain();
         Vec3d start = new(0, 6_000_000, 0);
         Check.True(!Sample(ref chain, start, out _), "first contact does not draw");
-        for (int i = 1; i < 5; i++) Check.True(!Sample(ref chain, start + North * (.1 * i), out _), "accumulates little steps");
+        Check.True(!Sample(ref chain, start + North * .01, out _), "ignore initial jitter");
+        for (int i = 1; i < 5; i++) Check.True(Sample(ref chain, start + North * (.1 * i), out _), "early tread");
         Check.True(Sample(ref chain, start + North * .5, out var one), "first strip");
         Check.Near("actual length", one.Length, .5, 1e-6);
         Check.Near("actual width", one.Width, .2, 1e-6);
@@ -59,6 +62,63 @@ internal static class TireTrackTests
         Check.True(two.Forward.X > 0, "turn");
         Check.Near("tangent", Vector3.Dot(two.Forward, two.Normal), 0, 1e-6);
         for (int i = 0; i < 10; i++) Check.True(!Sample(ref chain, start + North + new Vec3d(.1, 0, 0), out _), "no stationary marks");
+    }
+
+    private static void Creep()
+    {
+        var ring = new TrackRing<TrackStrip>(12);
+        var wheels = new TrackChain[6];
+        var tiles = new int[6];
+        for (int step = 0; step <= 49; step++)
+        {
+            for (int i = 0; i < wheels.Length; i++)
+            {
+                ref var chain = ref wheels[i];
+                var start = new Vec3d(i, 6_000_000, 3);
+                bool changed = Sample(ref chain, start + North * (.01 * step), out var strip);
+                Check.True(changed == (step >= 4), "visible from four centimetres");
+                if (!changed) continue;
+                Check.True(chain.Write(ring, strip, strip), "tip retained");
+                if (step == 4) tiles[i] = strip.WearTile;
+                Check.Equal(tiles[i], (int)strip.WearTile, "wear stays put");
+                Check.Near("stationary start", ring.At(i).Centre.Z - strip.Length * .5, 3, 1e-6);
+                Check.Near("leading edge", ring.At(i).Centre.Z + strip.Length * .5, 3 + .01 * step, 1e-6);
+                Check.Near("phase fixed until complete", strip.Phase, 0, 0);
+            }
+        }
+        Check.Equal(6, ring.Count, "one entry per wheel");
+        Check.True(!Sample(ref wheels[0], new Vec3d(0, 6_000_000, 3.49), out _), "parked");
+        Check.True(Sample(ref wheels[0], new Vec3d(0, 6_000_000, 3.55), out var next), "next strip");
+        Check.True(wheels[0].Write(ring, next, next), "next retained");
+        Check.Equal(7, ring.Count, "one more entry");
+        Check.Near("phase at join", next.Phase, (.49f / next.Period) % 1, 1e-5);
+    }
+
+    private static void Tips()
+    {
+        var ring = new TrackRing<TrackStrip>(3);
+        var chain = new TrackChain();
+        bool At(double z, float dig = 0) =>
+            chain.Sample(North * z, Up, .2f, .8f, new TrackMotion(0, 0, dig), 1.2, out var mark, North)
+            && chain.Write(ring, mark, mark);
+        At(0);
+        Check.True(At(.2) && !At(.2) && !At(.199), "park retains last tip");
+        Check.True(At(.2, .2f) && At(.3), "dig and resume");
+        Check.Equal(2, ring.Count, "pit separate");
+        Check.True(ring.At(1).Kind == TrackKind.Pit, "pit untouched");
+        Check.True(At(.21), "reverse");
+        Check.Near("outbound mark survives", ring.At(0).Length, .30, 1e-6);
+        Check.True(ring.At(2).Forward.Z < 0, "fresh return mark");
+        ring.Add(default);
+        ring.Add(default);
+        Check.True(At(.15), "wrapped tip retained");
+        ring.Limit = 1;
+        Check.True(!At(.1) && ring.At(0).Width == 0, "evicted ticket ignored");
+        ring.Clear();
+        ring.Add(default);
+        Check.True(!At(.05) && ring.At(0).Width == 0, "cleared ticket ignored");
+        chain.Break();
+        Check.True(!At(.1) && At(.2) && ring.At(0).Width > 0, "fresh contact");
     }
 
     private static void Breaks()
@@ -150,10 +210,12 @@ internal static class TireTrackTests
         var chain = new TrackChain();
         Vec3d start = new(0, 6_000_000, 0);
         Sample(ref chain, start, out _);
-        if (Sample(ref chain, start + North * .6, out var warm)) ring.Add(warm);
+        // Each completed strip starts as an in-place growing tip. Warm both writes.
+        for (int i = 1; i <= 2; i++)
+            if (Sample(ref chain, start + North * (.3 * i), out var warm)) chain.Write(ring, warm, warm);
         long begin = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 2; i <= cap * 2; i++)
-            if (Sample(ref chain, start + North * (.6 * i), out var strip)) ring.Add(strip);
+        for (int i = 3; i <= cap * 4; i++)
+            if (Sample(ref chain, start + North * (.3 * i), out var strip)) chain.Write(ring, strip, strip);
         long bytes = GC.GetAllocatedBytesForCurrentThread() - begin;
         Check.Equal(0L, bytes, "allocation-free warmed samples and ring");
         Check.Equal(cap, ring.Count, "large cap after two wraps");

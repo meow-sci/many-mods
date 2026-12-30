@@ -38,6 +38,9 @@ internal static class KeyHooks
         | ThrusterMapFlags.TranslateBackward | ThrusterMapFlags.TranslateDown | ThrusterMapFlags.TranslateUp
         | ThrusterMapFlags.TranslateLeft | ThrusterMapFlags.TranslateRight;
 
+    internal static string? ThrusterFlags(Vehicle vehicle) =>
+        _inputs == null ? null : _inputs(vehicle).ThrusterCommandFlags.ToString();
+
     public static void Resolve() => _inputs = AccessTools.FieldRefAccess<Vehicle, ManualControlInputs>("_manualControlInputs");
 
     /// <summary>Forgets every held key (control lost, another vehicle, keyboard taken by a text field).</summary>
@@ -51,8 +54,7 @@ internal static class KeyHooks
 
     /// <summary>The spin shortcuts take the same movement keys as J/L, but only while the HUD is available.</summary>
     public static bool CanHudSpin(RoverInstance rover) => Program.DrawUI && Universe.SimulationSpeed > 0 && CanDrive
-        && RoverControl.Current is { On: true, InAir: false } taking && ReferenceEquals(taking.Rover, rover)
-        && rover.Vehicle == Program.ControlledVehicle;
+        && RoverControl.Taking(rover.Vehicle) is { On: true, InAir: false } taking && ReferenceEquals(taking.Rover, rover);
 
     public static bool HoldHudSpin(RoverInstance rover, DriveKey direction, bool pressed)
     {
@@ -106,8 +108,8 @@ internal static class KeyHooks
                 Keys.Release((int)key);
                 return;
             }
-            if (action != GlfwKeyAction.Press || RoverControl.Current is not { On: true, InAir: false } taking
-                || taking.Rover.Vehicle != Program.ControlledVehicle || !CanDrive) return;
+            if (action != GlfwKeyAction.Press || Program.ControlledVehicle is not { } vehicle
+                || RoverControl.Taking(vehicle) is not { On: true, InAir: false } || !CanDrive) return;
             if (key == GlfwKey.LeftShift)
             {
                 Keys.Press((int)key, DriveKey.Fast);
