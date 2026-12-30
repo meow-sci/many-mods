@@ -278,6 +278,11 @@ itself are in the [overview](../known-issues.md).
 
 # Not proven yet
 
+The 3x default for **Grip at speed** is provisional. The [cornering checks](testing.md#checking-cornering)
+measure slip and course change. Compare 1x, 3x and 5x on the same lunar route with the same rover and
+driver aids before settling on a default. Record speed, steering feel and recovery after releasing the wheel.
+With steering assistance off, full lock at 12 m/s can still spin the Moon Buggy around.
+
 | No. | What | Next |
 |---|---|---|
 | R7 | Frame cost: five driving rovers cost 0.53 ms in the last `perf` run, 0.41 to 0.44 before; the run without rovers was slower too | run `perf` three times with `--profile perf` on a quiet PC; compare before and after 4d18905, which makes the game rebuild the rover's collision shape while wheels move |

@@ -3,6 +3,9 @@
   "description": "Operate the single OutOfOptions window with a hideable section rail, select a ready-made rover from flight, launch in the stock editor, toggle HUD power and use the Misc actions. Uses only OutOfOptions.",
   "steps": [
     {"call":"bridge.rescan"},
+    {"call":"window.get","save":"original"},
+    {"call":"window.set","params":{"framebufferWidth":1920,"framebufferHeight":1080}},
+    {"call":"bridge.wait","params":{"frames":10}},
     {"call":"time.set","params":{"speed":1}},
     {"call":"ui.set","params":{"visible":true}},
     {"call":"rover.debugViews","params":{"on":false}},
@@ -47,6 +50,11 @@
     {"call":"rover.physicsTuning","save":"tuning"},
     {"expect":{"path":"tuning.visible","equals":true}},
     {"expect":{"path":"tuning.profile","equals":"Earth"}},
+    {"expect":{"path":"tuning.values.speedGrip","equals":3}},
+    {"call":"ui.pointer","params":{"x":"${tuning.speedGrip.3}","y":"${tuning.speedGrip.1}"}},
+    {"call":"bridge.wait","params":{"frames":2}},
+    {"call":"ui.pointer","params":{"click":true}},
+    {"call":"bridge.wait","params":{"frames":8}},
     {"expect":{"path":"tuning.grip","exists":true}},
     {"call":"ui.pointer","params":{"x":"${tuning.grip.3}","y":"${tuning.grip.1}"}},
     {"call":"bridge.wait","params":{"frames":2}},
@@ -60,6 +68,13 @@
     {"call":"bridge.wait","params":{"frames":8}},
     {"call":"rover.physicsTuning","save":"resetTuning"},
     {"expect":{"path":"resetTuning.values.grip","equals":1}},
+    {"expect":{"path":"resetTuning.values.speedGrip","min":3.5}},
+    {"call":"ui.pointer","params":{"x":"${tuning.resetSpeedGrip.0}","y":"${tuning.resetSpeedGrip.1}"}},
+    {"call":"bridge.wait","params":{"frames":2}},
+    {"call":"ui.pointer","params":{"click":true}},
+    {"call":"bridge.wait","params":{"frames":8}},
+    {"call":"rover.physicsTuning","save":"globalReset"},
+    {"expect":{"path":"globalReset.values.speedGrip","equals":3}},
     {"shot":"consolidated-physics-tuning","ui":true},
     {"call":"rover.window","save":"tuningWindow"},
     {"call":"ui.pointer","params":{"x":"${tuningWindow.roversTab.0}","y":"${tuningWindow.roversTab.1}"}},
@@ -157,6 +172,7 @@
     {"expect":{"path":"repeatEditor.open","equals":true}},
     {"expect":{"path":"repeatEditor.craftId","equals":"DuneRunner_1"}},
     {"call":"rover.window","params":{"open":false}},
-    {"call":"editor.exit"}
+    {"call":"editor.exit"},
+    {"call":"window.set","params":{"width":"${original.width}","height":"${original.height}"}}
   ]
 }

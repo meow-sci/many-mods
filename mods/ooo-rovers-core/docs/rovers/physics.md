@@ -305,6 +305,19 @@ rigid contact the solver still uses the wheel's `RockGrip` and the collider's gr
 
 ## Live terrain tuning
 
+**Grip at speed** is shared by all terrain profiles. Once per solver step, take the magnitude of the chassis
+forward and sideways velocity in m/s. Wheel spin, suspension travel and vertical velocity do not enter this speed.
+Divide that speed by `sqrt(max(1, gravity / 1.62))` to compare turns at equal speed squared over gravity.
+For this scaled speed `v`, set `t = clamp((v - 1) / 5, 0, 1)` and `boost = 1 + (setting - 1) × t² × (3 - 2t)`.
+On the Moon the default setting of 3 gives the original handling through 1 m/s, twice the lateral stiffness
+target at 3.5 m/s and three times at 6 m/s and above. Full boost arrives around 9 m/s on Mars and 15 m/s
+on Earth. The slider spans 1 to 5. Selecting 1 disables the boost.
+
+The strength multiplier is `min(1.5, 1 + (boost - 1) / 4)`. Multiply the response by `boost / strength multiplier`
+so the combined stiffness target scales by exactly `boost`. This makes grip build early in a slide. Scaling
+peak force by the full boost tipped the Moon Buggy over in the unassisted 12 m/s turn. The cap applies only
+to the speed contribution. Terrain settings still multiply it. Steering limits, motor torque and braking are unchanged.
+
 The **Physics Tuning** tab in the OutOfOptions window edits the Earth, Moon or Mars terrain preset while the game runs.
 **Lateral grip** scales the strength across the tread from 0.50 to 1.50 times the shipped value. Lateral and longitudinal shear
 still share the same elliptical limit. **Grip response** scales the stiffness target across the tread from 0.50 to 2.00.

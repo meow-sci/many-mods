@@ -570,14 +570,20 @@ The selected throttle mode is kept in the game save.
 
 # Rover Physics Tuning
 
-Open **Mods > Out of Alignment Rovers** and choose **Physics tuning**. Choose Earth, Moon or Mars to adjust
+Open **Mods > Out of Alignment Rovers > Physics tuning**. Under **All rovers**, **Grip at speed** adds sideways
+grip on soil as speed increases. Full boost arrives at 6 m/s on the Moon, around 9 m/s on Mars and 15 m/s
+on Earth. Try 1x for the original handling, 3x for the default or up to 5x for a quicker
+response. Releasing the slider saves the setting in `ooo-rovers-core/physics.json` under the game's documents
+folder. **Reset grip at speed** restores the default on every terrain.
+
+Under **Terrain profile**, choose Earth, Moon or Mars to adjust
 all rovers currently using that terrain preset. The sliders change lateral grip, how quickly sideways force builds and the
 fraction of the regular steering cap allowed at speed. Each slider is relative to that preset's
 [cornering values](physics.md#cornering-on-soil). Steering at speed requires the rover's **Steering limit** aid.
 It limits the requested turn using both forward and sideways speed, including on hard surfaces.
 
-The steering and grip values start at the shipped defaults. Closing the window keeps the current settings in effect
-until the game closes or you click **Reset profile** for the selected terrain. The readout shows the controlled rover's
+The terrain adjustments last until the game closes or you click **Reset profile** for the selected terrain.
+Resetting a profile leaves the global slider alone. The readout shows the controlled rover's
 sideslip angle and speed while its wheels are down and it is moving at least 0.5 m/s.
 
 The joined `Universe.ApplyVehicleSolvers` hook copies the preset values into each rover solver between steps. Edits
@@ -677,7 +683,7 @@ cannot drive or there is no assembled rover yet.
   and a per-wheel table (load, slip, sinkage, torque).
 * **World** sets the global tire-track budget, estimates the distance it retains for one typical four- or six-wheel rover, and displays whether the game's experimental boulder collisions are
   enabled. Its collision button turns the setting on and saves it only when clicked.
-* **Physics tuning** changes the Earth, Moon or Mars physics profile for all rovers for this session.
+* **Physics tuning** saves grip at speed for all rovers and adjusts individual terrain profiles for the session.
 
 * **Misc** holds the global **Stop All Rovers** and **Reset HUD Position** actions. Reset HUD Position restores both the driving and telemetry HUDs' default locations. The
 driving HUD's lightning-bolt power toggle above the set-speed number and the Drive checkbox use the same service.

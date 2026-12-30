@@ -697,6 +697,7 @@
         "- Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings",
         "- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving",
         "- Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting",
+        "- Reduce sideways sliding on soil as you speed up. Adjust Grip at speed in Physics tuning for all rovers, or set it to 1x for the original handling",
         "- Open the rover console (Mods > Out of Alignment Rovers) with sections for Build, Drive, Motors, Status, World, Physics tuning, Visual effects, Sound and Misc. Pick a ready-made design or start a guided scratch build in the stock editor",
         "- Other mods can add their own rover parts, with their own motor and impact sounds, and ready-made craft through ordinary KSA asset XML, with no code needed",
         "- Time compression always works at the speed you choose",

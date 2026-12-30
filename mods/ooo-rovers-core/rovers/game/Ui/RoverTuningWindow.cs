@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.OutOfOptions.Rovers.Physics;
@@ -7,6 +8,8 @@ namespace MeowSci.OutOfOptions.Rovers;
 
 internal static class RoverTuningWindow
 {
+    internal const string SpeedGripId = "rover-physics-speed-grip";
+    internal const string ResetSpeedGripId = "rover-physics-speed-grip-reset";
     internal const string ProfileId = "rover-physics-profile";
     internal const string GripId = "rover-physics-grip";
     internal const string ResponseId = "rover-physics-response";
@@ -19,9 +22,34 @@ internal static class RoverTuningWindow
     internal static bool Visible => RoverWindow.Visible && RoverWindow.ShowTuning;
     internal static int FrameDrawn { get; private set; } = -1;
     internal static string Selected => ProfileNames[_profile];
-    internal static RoverTuning Values => Profiles[_profile];
+    private static float _speedGrip = RoverTuning.DefaultSpeedGrip;
+    private static string SettingsPath => Path.Combine(KSA.Constants.DocumentsFolderPath, "ooo-rovers-core", "physics.json");
+    private sealed record Settings(float SpeedGrip = RoverTuning.DefaultSpeedGrip);
+    internal static RoverTuning Values => Profiles[_profile] with { SpeedGrip = _speedGrip };
 
-    internal static RoverTuning For(SoilDef soil) => Profiles[soil.Id switch { "luna" => 1, "mars" => 2, _ => 0 }];
+    internal static RoverTuning For(SoilDef soil) =>
+        Profiles[soil.Id switch { "luna" => 1, "mars" => 2, _ => 0 }] with { SpeedGrip = _speedGrip };
+
+    internal static void LoadSettings(Action<string> log)
+    {
+        _speedGrip = RoverTuning.DefaultSpeedGrip;
+        try
+        {
+            if (File.Exists(SettingsPath) && JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath)) is { } settings)
+                _speedGrip = Math.Clamp(settings.SpeedGrip, RoverTuning.MinSpeedGrip, RoverTuning.MaxSpeedGrip);
+        }
+        catch (Exception ex) { log("rover physics settings: " + ex.Message); }
+    }
+
+    private static void SaveSettings()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new Settings(_speedGrip)));
+        }
+        catch (Exception ex) { RoverControl.Fault(ex); }
+    }
 
     internal static void Reset()
     {
@@ -34,8 +62,20 @@ internal static class RoverTuningWindow
     internal static void DrawBody()
     {
         FrameDrawn = ImGui.GetFrameCount();
-        ConsoleUi.Section("Physics tuning", first: true);
-        ConsoleUi.Hint("These settings affect all rovers on the chosen terrain profile for this game session.");
+        ConsoleUi.Section("All rovers", first: true);
+        ConsoleUi.SliderRow("Grip at speed", SpeedGripId, ref _speedGrip, RoverTuning.MinSpeedGrip, RoverTuning.MaxSpeedGrip,
+            unit: "x", tip: "Extra sideways grip on soil. Set to 1x for the original handling.");
+        bool save = ConsoleUi.LastReleased;
+        ConsoleUi.Hint("Saved for all rovers. Sideways grip builds from 1 to 6 m/s on the Moon and later in stronger gravity. 1x turns it off.");
+        if (ConsoleUi.Button("Reset grip at speed", ConsoleUi.FullWidth, id: ResetSpeedGripId))
+        {
+            _speedGrip = RoverTuning.DefaultSpeedGrip;
+            save = true;
+        }
+        if (save) SaveSettings();
+
+        ConsoleUi.Section("Session adjustments");
+        ConsoleUi.Hint("Applies to this terrain for the current session.");
         ConsoleUi.ChoiceRow("Terrain profile", ProfileId, ProfileNames, ref _profile);
         ConsoleUi.Gap();
 
@@ -57,6 +97,5 @@ internal static class RoverTuningWindow
             ConsoleUi.Readout("Sideslip", speed >= 0.5f && snapshot.WheelsTouching > 0
                 ? $"{ConsoleUi.Number(angle, 1)} deg at {ConsoleUi.Number(speed, 1)} m/s" : "—");
         }
-        ConsoleUi.Hint("Grip applies to terrain.");
     }
 }

@@ -92,6 +92,7 @@ public sealed class RoverSystem(IClockPace clock, CameraLayout cameras, Action<s
             throw;
         }
         SimulateHook.Reset();
+        RoverTuningWindow.LoadSettings(log);
         Registry = registry;
         Service = new RoverService(registry);
         foreach (string problem in problems) log("rovers: " + problem);

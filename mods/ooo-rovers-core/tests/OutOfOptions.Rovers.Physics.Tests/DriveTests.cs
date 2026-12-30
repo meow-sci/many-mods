@@ -12,6 +12,8 @@ internal static class DriveTests
         ("Motor_overdrive_preserves_the_power_curve_and_brake", Motor_overdrive_preserves_the_power_curve_and_brake),
         ("Steering_angles_follow_Ackermann", Steering_angles_follow_Ackermann),
         ("Live_steering_tuning_scales_the_speed_cap", Live_steering_tuning_scales_the_speed_cap),
+        ("Speed_grip_ramps_from_crawl_and_clamps_live_settings", Speed_grip_ramps_from_crawl_and_clamps_live_settings),
+        ("Speed_grip_reduces_slide_without_widening_turns", Speed_grip_reduces_slide_without_widening_turns),
         ("Steering_limit_uses_planar_speed_and_local_grip", Steering_limit_uses_planar_speed_and_local_grip),
         ("Soil_turns_change_course_and_recover_after_release", Soil_turns_change_course_and_recover_after_release),
         ("Driver_aid_indicators_report_actual_interventions", Driver_aid_indicators_report_actual_interventions),
@@ -66,6 +68,51 @@ internal static class DriveTests
         Check.Near("default curvature restored", solver.Drive.Curvature / normal, 1, 0.03);
     }
 
+    private static void Speed_grip_ramps_from_crawl_and_clamps_live_settings()
+    {
+        var (solver, _) = Make(ReadyMade.MoonBuggy(), "luna");
+        var tuning = RoverTuning.Default;
+        Check.Near("crawl in low gravity", tuning.GripAtSpeed(1, 0.1f), 1, 0);
+        Check.Near("halfway", tuning.GripAtSpeed(3.5f, 1.62f), (1 + tuning.SpeedGrip) / 2, 1e-6);
+        Check.Near("full", tuning.GripAtSpeed(6, 1.62f), tuning.SpeedGrip, 1e-6);
+        Check.Below("later on Earth", tuning.GripAtSpeed(6, 9.81f), tuning.GripAtSpeed(6, 3.71f));
+        solver.SetTuning(tuning with { SpeedGrip = 100 });
+        Check.Near("bounded well above full speed", solver.Tuning.GripAtSpeed(40, 9.81f), RoverTuning.MaxSpeedGrip, 0);
+        solver.SetTuning(tuning with { SpeedGrip = float.NaN });
+        Check.Near("invalid input leaves base grip", solver.Tuning.GripAtSpeed(40, 1.62f), 1, 0);
+    }
+
+    private static void Speed_grip_reduces_slide_without_widening_turns()
+    {
+        foreach (string body in new[] { "luna", "mars", "earth" })
+        {
+            var original = Turn(body, 1);
+            var boosted = Turn(body, RoverTuning.DefaultSpeedGrip);
+            Console.WriteLine($"     {body} at 10 m/s, 1x vs default: peak sideslip {original.Slip:F2} -> {boosted.Slip:F2} deg, " +
+                $"course change {original.Turn:F1} -> {boosted.Turn:F1} deg");
+            Check.Below($"{body} peak sideslip", boosted.Slip, original.Slip * 0.75f);
+            Check.Above($"{body} course change", boosted.Turn, original.Turn * 0.95f);
+        }
+
+        static (float Slip, float Turn) Turn(string body, float multiplier)
+        {
+            var (solver, host) = Make(ReadyMade.MoonBuggy(), body);
+            host.Place(0, 0, 10);
+            for (int i = 0; i < 60; i++) host.Step(Command() with { TargetSpeed = 10 });
+            solver.SetTuning(RoverTuning.Default with { SpeedGrip = multiplier });
+            float peak = 0;
+            for (int i = 0; i < 120; i++)
+            {
+                host.Step(Command(steer: 1) with { TargetSpeed = 10 });
+                var v = host.RoverVelocity;
+                peak = MathF.Max(peak, MathF.Atan2(MathF.Abs(v.Y), v.Z) / Deg);
+            }
+            Check.True(host.Failures == 0 && host.AllFinite, body);
+            Check.Above($"{body} forward speed", host.Speed, 9);
+            return (peak, MathF.Atan2(host.Velocity.Y, host.Velocity.Z) / Deg);
+        }
+    }
+
     private static void Steering_limit_uses_planar_speed_and_local_grip()
     {
         var (solver, host) = Make(ReadyMade.MoonBuggy(), "mars");
@@ -110,7 +157,7 @@ internal static class DriveTests
             host.Place(0, 0, 0);
             for (int i = 0; i < 120; i++) host.Step(Command(brake: 1));
             float rate = SetSpeed.Rate(solver.Rig);
-            float steer = 0, peak = 0, slip = 0, turn = 0, slowest = speed;
+            float steer = 0, peak = 0, slip = 0, turn = 0, slowest = speed, lastCourse = 0;
             for (int i = -runUp * 60; i < (3 + recovery) * 60; i++)
             {
                 float target = MathF.Min(speed, (runUp * 60 + i + 1) * host.Dt * rate);
@@ -121,7 +168,13 @@ internal static class DriveTests
                 slip = MathF.Atan2(MathF.Abs(v.Y), v.Z) / Deg;
                 peak = MathF.Max(peak, slip);
                 slowest = MathF.Min(slowest, v.Z);
-                if (i == 179) turn = MathF.Atan2(host.Velocity.Y, host.Velocity.Z) / Deg;
+                // A grippy rover can turn past 180 degrees on Earth. Count signed changes across the wrap.
+                if (i < 180)
+                {
+                    float course = MathF.Atan2(host.Velocity.Y, host.Velocity.Z);
+                    turn += MathF.IEEERemainder(course - lastCourse, MathF.Tau) / Deg;
+                    lastCourse = course;
+                }
             }
             string name = $"{design.Name} on {body} at {speed} m/s";
             Console.WriteLine($"     {name}: turned {turn:F1} deg, sideslip peak {peak:F1} deg, after release {slip:F1} deg, minimum forward {slowest:F2} m/s");
@@ -531,8 +584,10 @@ internal static class DriveTests
         // Thrown into a full turn at 12 m/s with every aid off, the Moon Buggy spins out on the Moon's loose soil;
         // with the steering limit on it turns without losing the rear.
         foreach (var aids in new[] { DriveAids.None, DriveAids.All })
+        foreach (var multiplier in new[] { 1f, RoverTuning.DefaultSpeedGrip, RoverTuning.MaxSpeedGrip })
         {
-            var (_, host) = Make(ReadyMade.MoonBuggy(), "luna");
+            var (solver, host) = Make(ReadyMade.MoonBuggy(), "luna");
+            solver.SetTuning(RoverTuning.Default with { SpeedGrip = multiplier });
             host.Place(0, 0, 12);
             float worst = 0;
             for (int s = 0; s < 4 * 60; s++)
@@ -540,8 +595,9 @@ internal static class DriveTests
                 host.Step(Command(throttle: 1, steer: host.Time > 0.3f ? 1 : 0, speed: 12, aids: aids));
                 worst = MathF.Max(worst, host.Tilt);
             }
-            Console.WriteLine($"     Moon Buggy at 12 m/s, full steer for 4 s, aids {aids}: heading {host.Heading / Deg:F0} deg, speed along " +
+            Console.WriteLine($"     Moon Buggy at 12 m/s, {multiplier}x grip, full steer for 4 s, aids {aids}: heading {host.Heading / Deg:F0} deg, speed along " +
                 $"its nose {host.Speed:F1} m/s, worst tilt {worst / Deg:F0} deg");
+            Check.Below("no rollover on level soil (deg)", worst / Deg, 45);
             if (aids == DriveAids.None) Check.Above("spun out without aids (deg of heading)", MathF.Abs(host.Heading) / Deg, 90);
             else
             {

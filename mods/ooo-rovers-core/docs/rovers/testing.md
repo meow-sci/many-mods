@@ -18,6 +18,20 @@ status: stable
 
 ## Checking cornering
 
+Run the `Speed_grip` checks to compare the Moon Buggy entering a two-second assisted turn at 10 m/s
+on all three soils with the original 1x setting and the default. The default must cut peak sideslip by
+at least 25% while preserving forward speed and at least 95% of the change in course. The 12 m/s
+`Driven_stupidly` check also exercises full steering with the aids enabled and disabled at 1x, 3x and 5x.
+Measure signed changes in velocity direction each step because a three-second turn can pass 180° on Earth.
+
+Release lab results for the Moon Buggy at 10 m/s on 2026-12-30, with steering assistance enabled:
+
+| Soil | Peak sideslip, 1x → 3x | Course change, 1x → 3x |
+|---|---:|---:|
+| Luna | 2.01° → 0.93° | 2.9° → 5.5° |
+| Mars | 3.69° → 1.27° | 18.3° → 23.3° |
+| Earth | 2.87° → 1.94° | 70.7° → 79.0° |
+
 Run the physics tests with the filters `Steering_limit` and `Soil_turns`. The first group checks that changing the
 velocity direction at a fixed speed cannot open assisted steering, including in reverse. The second uses a 60 Hz
 speed ramp and a quarter-second steering ramp, holds right for three seconds and releases. The lab reports the
@@ -26,7 +40,7 @@ while barely changing course, or show very little slip because it barely turned.
 Luna, allow a 21-second approach and six seconds for recovery. All other lab cases check recovery at three seconds.
 
 Run `rover-soil-turns` in the standalone game. This uses direct drive commands, with no key ramp. Each trace holds
-three points at the start, nine seconds and completion. Inspect the final northward offset, forward speed and
+three points at the start, nine seconds (ten for the 6 m/s Moon run) and completion. Inspect the final northward offset, forward speed and
 angular speed together. Unexpected stops with chassis contacts are a reason to check the route for boulders.
 `slipMax` in the native trace reports longitudinal wheel slip. Use the tuning window for the live sideslip angle.
 

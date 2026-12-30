@@ -282,6 +282,8 @@ internal static partial class AgentCommands
             ["visible"] = RoverTuningWindow.Visible,
             ["profile"] = RoverTuningWindow.Selected,
             ["values"] = TuningValues(values),
+            ["speedGrip"] = TuningControl(RoverTuningWindow.SpeedGripId),
+            ["resetSpeedGrip"] = TuningControl(RoverTuningWindow.ResetSpeedGripId),
             ["earth"] = TuningControl(RoverTuningWindow.ProfileId + "-0"),
             ["moon"] = TuningControl(RoverTuningWindow.ProfileId + "-1"),
             ["mars"] = TuningControl(RoverTuningWindow.ProfileId + "-2"),
@@ -295,6 +297,7 @@ internal static partial class AgentCommands
     private static JsonObject TuningValues(RoverTuning values) => new()
     {
         ["grip"] = Round(values.LateralGrip, 3),
+        ["speedGrip"] = Round(values.SpeedGrip, 3),
         ["response"] = Round(values.LateralResponse, 3),
         ["steering"] = Round(values.SteeringAtSpeed, 3),
     };

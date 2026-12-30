@@ -71,8 +71,10 @@ title-strip icon and select sections from the dropdown to make the window narrow
 - **Drive** shows the controlled rover, driving mode, steering and aids. **Motors** adjusts all motors in flight or the editor.
 - **Status** displays power, range, distance, tipping angles and wheel readings. Settings and power state are kept in
   designs and saves as appropriate.
-- **Physics tuning** adjusts lateral terrain grip, grip response and steering at speed for the Earth, Moon or Mars profile.
-  Changes apply live for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
+- **Physics tuning > Grip at speed** reduces sideways sliding on soil as you speed up. Try 1x for the original handling,
+  3x for the default or up to 5x for a quicker response. It applies live to all rovers and stays saved. On the Moon it
+  builds from 1 to 6 m/s. It kicks in later in stronger gravity. The separate Earth, Moon and Mars profile adjustments
+  apply for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
 
 ## Media
 

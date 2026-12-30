@@ -554,7 +554,7 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
 | `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
 | `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
-| `rover-soil-turns` | Drive east on Mars, Luna and Earth at 5, 2 and 6 m/s. Steer right for three seconds then release for three. Check southward travel, forward speed and residual rotation at the end, tilt and solver health. The first two runs use the Moon Buggy and the last uses the Dune Runner. |
+| `rover-soil-turns` | Drive the Moon Buggy east on Mars at 5 m/s and Luna at 2 and 6 m/s, then the Dune Runner on Earth at 6 m/s. Steer right for three seconds then release for three. Check southward travel, forward speed and residual rotation at the end, tilt and solver health. |
 | `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
 | `soft-wheels-perf` | Task 9c: the `perf` scenario plus frame times with `rover.softWheels` off, on and off again (2026-12-16, `--profile perf`: 2.569, 2.568, 2.560 ms mean) |
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
@@ -653,6 +653,16 @@ The combined [editor scenarios](../../ooo-launch-complex/docs/game-tests.md#in-t
 ## Standalone OutOfOptions window
 
 Run `consolidated-rover-window` and `standalone-build-workflow` from fresh standalone sessions at default interface scale. Both exercise the actual picker and navigation controls via `rover.window` click targets. The second checks the native editor's window placement at 1920 x 1080 and 1280 x 720. Use `stock-rover-build` for the complete native scratch assembly, save, launch and drive checks.
+
+Start `consolidated-rover-window` with the default 3x global grip. It increases **Grip at speed**, changes
+Earth's lateral grip, checks that **Reset profile** preserves the global adjustment, then restores 3x with
+**Reset grip at speed**. Run `rover-soil-turns` for the driving checks and compare the headless
+[`Speed_grip` results](rovers/testing.md#checking-cornering) for the effect on sideslip.
+
+On KSA 6121 on 2026-12-30, the window scenario passed 172/172 steps and the four soil turns passed
+97/97. The Moon Buggy targeting 6 m/s on Luna finished 9.28 m south of its initial line at 5.99 m/s
+with zero solver failures. The window scenario sets a 1920 × 1080 framebuffer for the expanded section
+rail and restores the starting window dimensions at the end.
 
 On 2026-12-19, the standalone `consolidated-rover-window` scenario passed 109/109 steps. It opened the
 ready-made design picker while controlling the stock rocket, used the tuning controls, loaded and launched
