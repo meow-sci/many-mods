@@ -11,6 +11,7 @@ internal static class MarkChecks
 
     public static void Run()
     {
+        Check(ContactPolicy.Owner(true,false) == MarkOwner.Eva);
         Check(ContactPolicy.Owner(true,true) == MarkOwner.Eva);
         Check(ContactPolicy.Owner(false,true) == MarkOwner.Wheels);
         Check(ContactPolicy.Owner(false,false) == MarkOwner.Vehicle);

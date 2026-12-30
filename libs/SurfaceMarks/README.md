@@ -5,7 +5,8 @@ This .NET 10 project has no KSA, StarMap or mod references. Each consumer ships 
 the consumer solution and `libs/SurfaceMarks/**` in its release workflow.
 
 * ContactPolicy assigns one owner to a contact and computes stable spatial variation. Kitten EVA takes
-  precedence, then any wheel, then the remaining vehicle contacts. The game adapter reads component names.
+  precedence. A wheel contact belongs to Rovers Core. The game adapter checks the contacting full part's
+  component names so other parts of the same vessel can still leave vehicle marks.
 * One Small Step and Magic Legs use the precision split, mark geometry, fixed-capacity trail, overlap
   grid and versioned MarkArchive. Each supplies its own generated coverage lookup and save identity.
 * Rovers Core uses the eligibility and variation logic. Wheel slip, terrain chains, the tread shader and

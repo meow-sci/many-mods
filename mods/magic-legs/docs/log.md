@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+* Changed [terrain marks](marks.md) to exclude only wheel contacts and checked upright and overturned rovers.
 * Added [terrain marks](marks.md), contact and rover exclusion tests, and a repeatable [Luna comparison](game-tests.md#terrain-contacts-with-all-three-mods).
 
 ## 2026-12-29

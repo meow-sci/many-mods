@@ -2,11 +2,11 @@ namespace MeowSci.SurfaceMarks;
 
 public enum MarkOwner { Eva, Wheels, Vehicle }
 
-/// <summary>Whole-vessel ownership. A wheel anywhere reserves even belly contacts for the rover.</summary>
+/// <summary>Ownership of a single ground contact, independent of other parts on the vessel.</summary>
 public static class ContactPolicy
 {
-    public static MarkOwner Owner(bool isEva, bool hasWheel) =>
-        isEva ? MarkOwner.Eva : hasWheel ? MarkOwner.Wheels : MarkOwner.Vehicle;
+    public static MarkOwner Owner(bool isEva, bool isWheelContact) =>
+        isEva ? MarkOwner.Eva : isWheelContact ? MarkOwner.Wheels : MarkOwner.Vehicle;
 
     // XML component identity, including third-party packs. No rover assembly reference.
     public static bool IsWheel(string component) => component == "OutOfOptionsWheel";

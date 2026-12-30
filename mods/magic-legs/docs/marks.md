@@ -4,7 +4,7 @@ description: Contact selection, continuous scrapes, material baking and independ
 ---
 # Terrain contact marks
 
-Magic Legs works alone. The [headless library](../../../libs/SurfaceMarks/README.md) assigns EVA contacts to kittens and a vessel with any OutOfOptionsWheel component to wheel tracks. Check the loaded template components, including parts from third-party packs. A rover landing on its chassis still belongs to the wheel system. No registration order, runtime assembly lookup or vehicle name participates.
+Magic Legs works alone. The [headless library](../../../libs/SurfaceMarks/README.md) assigns EVA contacts to kittens. For other contacts, check the full part that owns the collider for an `OutOfOptionsWheel` template component, including third-party wheel packs. Only that part belongs to the tire system. A leg, hull or payload can still mark soil on the same craft, regardless of which control point is active. Both loaded shoes and rigid subparts use `Part.FullPart` before reduction and filtering. No assembly lookup, vehicle scan or registration order participates.
 
 ## Sampling
 
