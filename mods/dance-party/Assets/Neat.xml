@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <Texture Id="DanceParty_Neat_Diffuse" Path="Assets/Neat_Diffuse.png" Category="Default" />
+  <Texture Id="DanceParty_Neat_ORM" Path="Assets/Neat_ORM.png" Category="Default" />
+  <Texture Id="DanceParty_Neat_Normal" Path="Assets/Neat_Normal.png" Category="Default" />
+  <PbrMaterial Id="DanceParty_Neat">
+    <Diffuse Ref="DanceParty_Neat_Diffuse" />
+    <Normal Ref="DanceParty_Neat_Normal" />
+    <AoRoughMetal Ref="DanceParty_Neat_ORM" />
+  </PbrMaterial>
+  <File Id="DanceParty_Camera_Source" Path="Assets/Neat.glb" />
+  <GltfFile Id="DanceParty_Camera">
+    <Source Ref="DanceParty_Camera_Source" />
+    <Materials><Material Index="0" AssetId="DanceParty_Neat" /></Materials>
+  </GltfFile>
+  <File Id="DanceParty_Shutter_Source" Path="Assets/Shutter.glb" />
+  <GltfFile Id="DanceParty_Shutter">
+    <Source Ref="DanceParty_Shutter_Source" />
+    <Materials><Material Index="0" AssetId="DanceParty_Neat" /></Materials>
+  </GltfFile>
+</Assets>

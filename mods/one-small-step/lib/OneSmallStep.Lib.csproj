@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.OneSmallStepLib</AssemblyName>
+    <RootNamespace>MeowSci.OneSmallStepLib</RootNamespace>
+    <Description>One Small Step terrain footprints</Description>
+    <PackageId>MeowSci.OneSmallStepLib</PackageId>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ProjectedDecals/ProjectedDecals.props" />
+  <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
+  <!-- The footprint batch uses the shared hook and texture cache only. -->
+  <ItemGroup>
+    <Compile Remove="$(RepoRoot)shared/ProjectedDecals/DecalDraw.cs;$(RepoRoot)shared/ProjectedDecals/DecalFrame.cs;$(RepoRoot)shared/ProjectedDecals/DecalRenderer.cs;$(RepoRoot)shared/ProjectedDecals/DecalShaders.cs;$(RepoRoot)shared/ProjectedDecals/PartRaycast.cs" />
+  </ItemGroup>
+</Project>

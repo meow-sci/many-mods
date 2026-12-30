@@ -37,6 +37,38 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "dance-party",
+      "mod_id": "dance-party",
+      "name": "Dance Party",
+      "abstract": "A customizable radial menu for EVA dances and local audio",
+      "description": [
+        "Press Shift+E on EVA to dance, play your own audio or start both with one button, even with the HUD hidden.",
+        "",
+        "- Organize dances and tracks into nested wheels with up to 12 buttons each and customize each button’s two-line label",
+        "- Watch the backpack drop behind the kitten and slide back on when the dance ends",
+        "- Switch between kittens to build a group dance. Each kitten keeps dancing and plays its own audio in 3D.",
+        "- Import local files, rescan the audio folder and add display labels",
+        "- Set volume, speed, start delay, repeats and time between plays per button",
+        "- Play Windmill Floss, You can't C me, Dab, Griddy, Neat or Moon Shot once or on a loop. Moon Shot chips a physical golf ball. Neat adds a camera with a working shutter and flash. Press Escape to stop with a short audio fade."
+      ],
+      "tags": [
+        "eva",
+        "animation",
+        "audio",
+        "visual"
+      ],
+      "screenshot_count": 2,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/dance-party",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "dance-party-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "floaty-mcfloatface",
       "mod_id": "floaty-mcfloatface",
       "name": "Floaty McFloatface",
@@ -270,6 +302,37 @@
       ]
     },
     {
+      "id": "one-small-step",
+      "mod_id": "one-small-step",
+      "name": "One Small Step",
+      "abstract": "A mod that gives EVA kittens persistent lunar-style bootprints",
+      "description": [
+        "Look back on a moonwalk and follow the trail to your lander. Each boot leaves a ribbed impression as it plants on terrain.",
+        "",
+        "- Ten walking textures vary in depth and wear. Most leave a complete or nearly complete tread.",
+        "- Feet-first jump landings leave two larger, deeper prints.",
+        "- Faceplants leave two pawprints beside a visor dent. Other tumbles leave separate helmet, torso and limb impressions. Harder impacts dig deeper and slides leave a furrow. Each impact pattern has three randomly selected wear variations.",
+        "- New steps wear away older prints where the paths cross.",
+        "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step."
+      ],
+      "tags": [
+        "eva",
+        "kittens",
+        "visuals",
+        "terrain"
+      ],
+      "screenshot_count": 3,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/one-small-step",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "one-small-step-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "purr2d2",
       "mod_id": "purr2d2",
       "name": "Purr2D2",
@@ -351,6 +414,27 @@
       "spacedock_url": null,
       "loader_id": null,
       "loader_min": null
+    },
+    {
+      "id": "save-state-test",
+      "mod_id": "save-state-test",
+      "name": "Save State Test",
+      "abstract": "A test probe with a channel that persists in designs and game saves",
+      "description": [
+        "Place a Save State Test Probe and choose a channel from 0 to 9 in its details. Right-click it in flight to change the channel.",
+        "Each probe remembers its own setting through the game's regular XML save system. The channel is a test value and has no effect on radio communication."
+      ],
+      "tags": ["parts", "utility"],
+      "screenshot_count": 1,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/save-state-test",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "save-state-test-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
     },
     {
       "id": "sky-fawkes",

@@ -38,29 +38,39 @@ internal static class RoverSaves
             postfix is null ? null : new HarmonyMethod(typeof(RoverSaves), postfix));
     }
 
-    // KSA replaces the save directory in Write, so preserve any bounded newer sidecar before replacement.
-    private static void Writing(UncompressedSave __instance, out byte[]? __state) =>
-        __state = TireTracks.PreserveNewerSidecar(__instance.Directory.FullName);
+    private readonly record struct NewerFiles(byte[]? Tracks, byte[]? Rovers);
 
-    private static void Written(UncompressedSave __instance, bool __result, byte[]? __state)
+    private static void Writing(UncompressedSave __instance, out NewerFiles __state)
+    {
+        string directory = __instance.Directory.FullName;
+        byte[]? rovers = null;
+        try { rovers = RoverSaveFile.PreserveNewer(directory); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log?.Invoke("rovers: newer-file check failed: " + ex.Message);
+        }
+        __state = new(TireTracks.PreserveNewerSidecar(directory), rovers);
+    }
+
+    private static void Written(UncompressedSave __instance, bool __result, NewerFiles __state)
     {
         if (!__result || RoverSystem.Registry is not { } registry) return;
-        TireTracks.SaveSidecar(__instance.Directory.FullName, __state);
+        TireTracks.SaveSidecar(__instance.Directory.FullName, __state.Tracks);
         try
         {
+            string path = Path.Combine(__instance.Directory.FullName, RoverSaveFile.FileName);
+            if (__state.Rovers is { } newer)
+            {
+                File.WriteAllBytes(path, newer);
+                Status = "ooo-rovers-core.json of a newer version kept, not overwritten";
+                return;
+            }
             var live = new List<RoverSaved>();
             foreach (RoverInstance r in registry.Rovers)
                 if (!r.Vehicle.IsDisposed)
                     live.Add(new RoverSaved(r.Vehicle.Id, r.PowerOn, r.Keys.Limit, r.Keys.SetSpeed, r.Keys.RideHeight, r.Distance, r.OnWheels,
                         (int)r.SteerKeys, (int)r.Aids, r.SavedJoints(), r.DriveMode, r.Solver?.Drive.RideOffset.ToArray()));
             List<RoverSaved> list = RoverSaveFile.Merge(live, _pending);
-            string path = Path.Combine(__instance.Directory.FullName, RoverSaveFile.FileName);
-            // A newer schema someone else wrote stays untouched.
-            if (File.Exists(path))
-            {
-                RoverSaveFile.Read(File.ReadAllText(path), out bool newer, out _);
-                if (newer) { Status = "ooo-rovers-core.json of a newer version kept, not overwritten"; return; }
-            }
             File.WriteAllText(path, RoverSaveFile.Write(list));
             Status = $"saved {list.Count} rovers";
         }

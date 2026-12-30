@@ -80,6 +80,35 @@ The [ooo-launch-complex guide](../../ooo-launch-complex/docs/game-tests.md) list
 rover editor assembly and shared camera layout). Use `--mod ooo-rovers-core,ooo-launch-complex` for those.
 Out of Power Systems is an optional, independent asset package with [its own checks](../../ooo-electrics/docs/game-tests.md).
 
+## Custom rover saves
+
+Run `custom-rover-saves` in flight with the core and official parts, both normally and after preloading
+KSA's serializers. For the latter, start a fresh process with the bridge first in the manifest.
+
+```powershell
+$env:KSA_AGENT_PRELOAD_SAVE_SERIALIZERS = "1"
+harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves launch --build
+Remove-Item Env:KSA_AGENT_PRELOAD_SAVE_SERIALIZERS
+harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves run custom-rover-saves
+python mods/ooo-rovers-core/tests/game/custom-rover-schemas.py --instance rover-saves
+harness\ksa-agent.cmd --instance rover-saves stop
+```
+
+Check for `preloaded KSA` in `.harness/runs/rover-saves.stdout.log`. The provider reports eight part XML
+hooks in this configuration and six on a clean launch. Before the fix, preloading reproduced #64 at the first
+`editor.save` with just the 3,750 N·m edit. A wheel-only change also broke `game.save`.
+
+The Python check needs the scenario's `pg-custom-rovers` save. It creates a separate game, mixes schema 1
+and future motor and wheel data, adds an inline sub-part record and replaces the vehicle sidecar with a
+future schema. It checks applied defaults, retained extension XML and byte-for-byte JSON after overwrite.
+
+On KSA 6121 (2026-12-27), all 82 steps and the schema check passed on normal startup and with both
+serializers preloaded. The two Earth Bajas retained 3,750 and 5,000 N·m on their first motors, different
+wheel settings and separate Sticky and Car modes. `save`, `saves`, `saves-brake`, `motor-settings` and
+`motor-overdrive` passed with preloading. The headless runs passed 122 adapter and 160 physics checks.
+With Spacecat Spiff also installed and both caches preloaded, the 82 rover steps and Spiff's 39-step
+`saves` scenario passed in the same process. Both mods extend the same XML serializer getters.
+
 ## Motor overdrive
 
 Run `motor-settings` for the existing cruise governor and speed-change ramp, `motor-overdrive-ui` for the stock motor
@@ -162,10 +191,43 @@ a native overwrite to prove the bounded original sidecar survives byte for byte.
 The hand-off to a fresh process is checked by launching that instance with `--load ooo-rovers-core-tracks-8192` and
 reading `rover.tireTracks` after game startup. The active user limit determines the restored count.
 
+Run `tire-tracks-slip` in a high-profile instance. A Moon Buggy launches, slides and brakes with assists off.
+The three detail views use the strongest retained spin, sideways slip and skid on the controlled body.
+Check that acceleration roughens the rut, sliding shifts the bank and braking draws long streaks. With three
+wheels locked, the fourth digs a single pit. After reload the harness moves the buggy away to expose it.
+`rover.tireTracks` reports `spinBack`, `slideBack`, `skidBack` and `pitBack` for `rover.inspectTrack` (−1 if absent).
+Headless tests cover stationary jitter, mirrored axles, distance weighting, pit rearming, old unsigned saves
+and signed motion after reload. The `aids` flag on a scripted leg defaults to all assists as before.
+
 For the lighting comparisons, start a fresh high-profile instance and run `tire-tracks-lighting` followed by
 `tire-tracks-mars-lighting`. Preserve the parked rover and its marks between shots. The scenarios temporarily turn
 off native probe and crew warp-stop alerts while advancing the test simulation's light angle, then restore them.
 The Mars scene uses the tested terrain at 18° N, 77° E. The camera and tire marks are shared across lighting views.
+The lighting runs check that the retained history uses all five variants (`rover.tireTracks.wearVariants`).
+In the 9° macro and 18° detail shots, check for crumbled edges, uneven crests, gaps, scattered grains and
+a quieter pressed floor. The small shadows should turn with the light. The adapter test `Wear` verifies
+that a 512-strip straight path uses all five cells and resolves the same cell for each strip after a sidecar round trip.
+The adapter test `Gravity` checks a light wheel under lunar and Martian gravity, the small-body cap, full load
+and invalid inputs. In the paused higher-sun scene, use `call rover.inspectTrack back=34 height=1.27 behind=2.9 side=0.85 fov=45`
+for both wheel paths. Check the depression remains visible between tread bars as the trail recedes, with the
+original wear patches still visible. Repeat on Mars and in the lower sun views.
+With the granular atlas and slip enabled, the 1920 × 1080 wide perf trial had 2048 visible marks.
+The paused pass averaged 0.0668 ms CPU and 0.0152 ms GPU, with zero managed allocations in the two
+track profiler rows. Close-ups sample extra slopes and cover more pixels, so profile them separately
+when investigating fill cost.
+
+The detail shots use `rover.inspectTrack` to aim the free camera at a retained strip on the controlled vehicle's body.
+With time paused, try `call rover.inspectTrack back=34 height=1.2 behind=1.5 side=1.2 fov=18`. The newest strip
+is 0. Offsets are metres in its local frame. Restore `camera.mode mode=Orbit` before driving. Check for a lit lip,
+dark inner wall, a change of shading with the sun and tread continuity through turns. To compare builds, save
+each paused scene and load the same save before calling the camera command on each build. Use `window.set` with
+`framebufferWidth=2560 framebufferHeight=1440` and a scale-1 shot for high resolution. Scale 2 gave black Mars
+terrain in the original renderer on build 6121.
+
+On 2026-12-29, before the low-gravity depth adjustment, the worn tread shader passed the 61 Luna and 67 Mars lighting scenario steps on KSA 6121.
+The four-rover performance scenario passed 75 steps with 2048 visible strips. The profiler reported
+0.0619 ms CPU, 0.0143 ms GPU and zero managed bytes per frame for the track pass on an RTX 5090.
+Those figures describe the 1920 × 1080 wide view. A wheel filling the screen shades many more pixels.
 
 ## KSA 2026.12.16.6121 (2026-12-24)
 
@@ -476,6 +538,7 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `sample-wheel` | The part data line: `tests/game/mods/ooo-rovers-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed with the explicit fixture config), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
 | `sample-sounds` | Parts of the sample mod with sounds of their own (`pg-sample-sounds`, the Scout rover with `Sample_HumMotor`, `Sample_ClankWheel` and `Sample_DrumChassis`): the motor's low loop from the mod's own file beside the default high loop, the wheel's borrowed hit, the chassis' own crunch and silent scrape, then a Moon Buggy with the defaults; every filter given back |
 | `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `OutOfOptionsSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by OutOfOptions (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067, before the split): every required step passed (56), alone and with Wing Walker; Wing Walker's `riders` and `editor` passed in the same game |
+| `custom-rover-saves` | D11, D19, D21. Earth Baja stall torque, two independently customized vehicles in one game, a design overwrite and a fresh copy with its own driving mode. See [custom rover saves](#custom-rover-saves). |
 | `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
 | `rover-steering-rate` | Feature D19: both TELEM limit sliders, linked and independent editing, 50% and zero steering rates with STEER off, and native save/load |
 | `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |

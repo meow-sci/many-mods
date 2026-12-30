@@ -1,0 +1,16 @@
+# Changelog
+
+Stable releases of `one-small-step`, generated from Conventional Commits (see AGENTS.md).
+
+## 1.3.0 (2026-12-30)
+
+First release of this mod from the many-mods repository.
+
+### Features
+
+- randomize three wear patterns for every tumble imprint (5289326)
+- add pawprints to faceplants and separate scuffs to body impacts (f57113b)
+- leave dents and scrapes when EVA kittens tumble on landing (dc48dba)
+- let players save up to 8,196 bootprints (fa1ce18)
+- add paired landings and vary tread wear while reducing draw time (e67de78)
+- leave persistent bootprints on EVA walks (b7aa6fd)

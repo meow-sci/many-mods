@@ -150,8 +150,17 @@ public static partial class MotorSettings
 
     private static void Write(Part __instance, PartInstance __result)
     {
-        WheelSettings.Write(__instance, __result);
-        if (Table.TryGetValue(__instance, out var entry)) __result.Components.Add(entry.Saved);
+        WriteSettings(__instance, __result);
+        // KSA recurses into children but builds sub-part records inline, in SubParts order.
+        var subParts = __instance.SubParts;
+        for (int i = 0; i < subParts.Length; i++)
+            WriteSettings(subParts[i], __result.SubPartInstances![i]);
+    }
+
+    private static void WriteSettings(Part part, PartInstance instance)
+    {
+        WheelSettings.Write(part, instance);
+        if (Table.TryGetValue(part, out var entry)) instance.Components.Add(entry.Saved);
     }
 
     // Takes ours out of the list, so the game does not warn that no module took it.

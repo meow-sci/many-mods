@@ -7,6 +7,17 @@
   <Folder Name="/blasto/tests/">
     <Project Path="mods/blasto/tests/Blasto.Tests.csproj" />
   </Folder>
+  <Folder Name="/shared/">
+    <Project Path="shared/ModData/ModData.csproj" />
+    <Project Path="shared/RadialMenu/RadialMenu.csproj" />
+  </Folder>
+  <Folder Name="/dance-party/">
+    <Project Path="mods/dance-party/DanceParty.csproj" />
+    <Project Path="mods/dance-party/lib/DanceParty.Lib.csproj" />
+  </Folder>
+  <Folder Name="/dance-party/tests/">
+    <Project Path="mods/dance-party/tests/DanceParty.Tests.csproj" />
+  </Folder>
   <Folder Name="/floaty-mcfloatface/">
     <Project Path="mods/floaty-mcfloatface/FloatyMcFloatface.csproj" />
   </Folder>
@@ -79,6 +90,11 @@
     <Project Path="mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Complex.Core.Tests/OutOfOptions.LaunchComplex.Complex.Core.Tests.csproj" />
     <Project Path="mods/ooo-launch-complex/tests/game/mods/complex-early-render-probe/ComplexEarlyRenderProbe.csproj" />
   </Folder>
+  <Folder Name="/one-small-step/">
+    <Project Path="mods/one-small-step/OneSmallStep.csproj" />
+    <Project Path="mods/one-small-step/lib/OneSmallStep.Lib.csproj" />
+    <Project Path="mods/one-small-step/tests/OneSmallStep.Tests.csproj" />
+  </Folder>
   <Folder Name="/purr2d2/">
     <Project Path="mods/purr2d2/Purr2D2.csproj" />
   </Folder>
@@ -111,6 +127,9 @@
   </Folder>
   <Folder Name="/ooo-electrics/">
     <Project Path="mods/ooo-electrics/OutOfPowerSystems.csproj" />
+  </Folder>
+  <Folder Name="/save-state-test/">
+    <Project Path="mods/save-state-test/SaveStateTest.csproj" />
   </Folder>
   <Folder Name="/sky-fawkes/">
     <Project Path="mods/sky-fawkes/SkyFawkes.csproj" />

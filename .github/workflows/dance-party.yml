@@ -1,0 +1,48 @@
+name: dance-party
+
+# Keep this file name: its run number is dance-party's build counter (dance-party-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/dance-party/**'
+      - '!mods/dance-party/docs/**'
+      - '!mods/dance-party/CHANGELOG.md'
+      - 'shared/ConsoleUi/**'
+      - 'shared/MediaLibrary/**'
+      - 'shared/ModData/**'
+      - 'shared/RadialMenu/**'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/dance-party.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: dance-party
+      title: Dance Party
+      solution: mods/dance-party/DanceParty.slnx
+      project: mods/dance-party/DanceParty.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/dance-party/tests/DanceParty.Tests.csproj
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

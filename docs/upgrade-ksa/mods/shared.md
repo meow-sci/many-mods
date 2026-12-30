@@ -14,20 +14,21 @@ status: stable
 
 `shared/` holds code compiled into several mods as source (`<Module>.props` imports, never a shared DLL). A
 shared module has no release of its own: a break here is a break in every consumer, and a fix here must be
-rebuilt and released by every consumer. Eleven modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
+rebuilt and released by every consumer. Modules include **ProjectedDecals** (a Vulkan
 pass after the scene resolve, runtime-compiled GLSL against `Content/Core/Shaders/Common/*`, g-buffer normals,
 scene depth; fails loudly at shader compile, silently when the frame order, a target or a layout moves),
 **ExternalCrew** (helmeted crew in open seats: Harmony on `ClearBuckets`, `IVASeat.UpdateSeatedRenderable`, `KittenRenderable.UpdateRenderData` with five private fields, the editor's mouse handler and private `PartCloner.Gather`; fails loudly at install, silently when the draw order or the kitten's animation fields move), **ThugLife** (its own pipeline in `RenderMainPass`, baked sample count and depth format, stock `UnlitMesh`
 shaders), **IvaRendering** (clears `PartModelModule.Template.Internal`; goes inert or over-reveals silently),
 **IvaCamera** (replaces the IVA controller through a protected setter and patches a private seat test),
 **KsaAbstractions** (`HotkeyGuard` on `GameSettings.OnKeyAll`), **ModsMenu** (every multi-entry mod menu, a
-postfix on `Program.DrawProgramMenusHook()` merging into StarMap's Mods menu), **GameProfiler**, **ConsoleUi** and **MediaLibrary** (console
+postfix on `Program.DrawProgramMenusHook()` merging into StarMap's Mods menu), **GameProfiler**, **RadialMenu** (foreground ImGui wheel), **ConsoleUi** and **MediaLibrary** (console
 style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies in StarMap's load contexts).
 
 ## Consumers
 
 | Module | Compiled into (`.props` importers) | Also linked by tests |
 |---|---|---|
+| RadialMenu | `mods/dance-party` | `mods/dance-party/tests` (standalone project) |
 | ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib`, `mods/ooo-rovers-core/rovers/game` (`DecalPassHook.cs` only) | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
 | ExternalCrew | `mods/wing-walker/lib`, `mods/ooo-rovers-core/rovers/game` | `mods/wing-walker/tests/WingWalker.Tests` (all of it, against KSA stubs) |
 | ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it), `mods/spacecat-spiff` | - |
@@ -183,6 +184,18 @@ draws the shell (`ConsoleStyle.BeginWindow` ... `EndWindow`) itself.
 | `ConsoleUi/ConsoleModal.cs` | `ConsoleStyle.BeginModal(id, title, signature, size)`/`EndModal`, `BeginBody/EndBody`, `BeginFooter/EndFooter`, `FooterRightAlign`, `TitlebarHeight`, `FooterHeight` | typed-call | `KSA/ConsoleStyle.cs` (`BeginModal`) | compile | low |
 | `ConsoleUi/ConsoleWindowFit.cs` | The size and `ImGuiCond` passed into `ConsoleStyle.BeginWindow` (which hands them to `SetNextWindowSize` after `ConstrainNextWindowToScreen`); the body child's height from `ImGui.GetWindowHeight` and its content from `GetCursorPosY` (window-local, scroll included) plus `Style.WindowPadding.Y` | imgui | `KSA/ConsoleStyle.cs` (`BeginWindowCore`, `BeginBody`) | wrong-draw (a window too short or too tall for its tab) | low |
 | `ConsoleUi/ConsoleUi.cs:CloseButton` | The shell's close X from `ConsoleStyle.CurrentLayout` (title strip) less `TitlebarHorizontalPaddingPx` and `CloseButtonSizePx` | imgui | `KSA/ConsoleStyle.cs` (`BeginWindowCore`, `DrawCloseButton`) | silent-inert (a harness click misses) | low |
+
+## UI (RadialMenu)
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `RadialMenu/RadialMenu.ImGui.cs` | Main viewport, mouse position and clicks, window bounds, foreground draw list, concave polygons, text measurement and wrapping | imgui | Brutal.ImGuiApi | wrong-draw, missed clicks | medium |
+
+Run Dance Party's `hud` scenario at 960 by 540 to verify pointer navigation, icons and captions across F2. Each consumer supplies its own draw hook and game input interception.
+
+## Instance files (ModData)
+
+`ModDataDirectory` uses only the filesystem and MediaLibrary's `SharedFileLibrary`. The consuming mod supplies the active instance path and owns its game touchpoint.
 
 ## UI (MediaLibrary)
 

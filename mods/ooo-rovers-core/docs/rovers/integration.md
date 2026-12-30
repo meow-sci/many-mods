@@ -303,8 +303,15 @@ Tire tracks are temporary, visual soil imprints. At the worker join after `ShowL
 solved wheel report with a finite positive soil load and neither a rock contact nor an on-rails or airborne vehicle.
 The contact position relative to the sensed physics pose is converted into the parent body's fixed frame in double
 precision. Each wheel emits a width-matched strip after a minimum travel distance. The chain stops on gaps, lost
-contact, non-finite samples, rig/body changes and rover recovery or reset. The repeated tread phase advances in metres;
-pressure, sinkage and slip change its strength. The physics rut field is independent of the visual effect.
+contact, non-finite samples, rig/body changes and rover recovery or reset. The saved phase advances with distance and offsets the tread texture along each strip.
+Pressure, sinkage and slip change its strength. The physics rut field is independent of the visual effect.
+
+For display, compute mean surface gravity once per viewed body per frame from `IParentBody.Mu / MeanRadius²`.
+Below 5 m/s² the renderer lifts weaker impressions towards full strength. The lift reaches a limit of 66% of
+the remaining gap at 1.6 m/s². The result still increases with load. Invalid gravity falls back to the ordinary
+curve. Full strength always gives 0.88 coverage before age and projection fades. The lift runs after loading
+so old and new strips look alike without rewriting the saved strength. A continuous floor 5.8% of a tire width
+deep in the shader carries the shadow between tread bars and at a distance. The height is visual only.
 
 The `Tire tracks` slider on **World** in Mods > Out of Alignment Rovers applies in both flight and the editor
 and persists in `ooo-rovers-core/tire-tracks.json` in the KSA documents directory. The global cap defaults to 2048 segments,
@@ -316,8 +323,16 @@ the subsequent StarMap unload only clears the remaining managed state.
 Marks are body-fixed and drawn only within 160 m and the main camera's frustum. The current bounded history
 is included in game saves through OutOfOptions' compressed sidecar (see "Saving").
 
-Each wheel's strip starts after 2.4 tire widths of travel, clamped to 0.30–0.95 m. At real time in the native
-capacity trial, two four-wheel Moon Buggies generated 261 strips totalling 153.43 m (mean 0.588 m), and two
+An ordinary rolling strip starts after 2.4 tire widths of travel, clamped to 0.30–0.95 m.
+High slip halves that target to localize changes in grip. Distance-weighted signed slip and lateral scrub
+accumulate between strip endpoints. The solver reports tread, hub and sideways contact speeds along with
+its existing slip ratio. The adapter rejects near-rest ratios by fading the response in above 0.045 m/s of
+relative motion. It orients lateral motion relative to travel so mirrored axles agree. A powered tread moving
+at least 0.8 tire widths past a nearly fixed contact can leave one rounded pit. The same contact must move
+0.85 widths to rearm. Contact loss or a reset clears the chain. Digging does not advance the tread phase.
+Hard launches and slides can therefore consume the mark budget faster than the ordinary rolling estimates below.
+
+At real time in the native capacity trial, two four-wheel Moon Buggies generated 261 strips totalling 153.43 m (mean 0.588 m), and two
 six-wheel Surveyors generated 227 totalling 189.56 m (mean 0.835 m). Their estimated single-rover continuous
 soil route lengths based on those measurements are:
 
@@ -332,20 +347,37 @@ length. Only the nearby visible portion draws, even when a kilometre of history 
 reports retained and emitted strip metres, mean length by rover and the allocated payload sizes in bytes.
 
 `Looks/TireTracks/TrackRenderer.cs` draws one indexed cube mesh with a contiguous instance vertex stream for all
-visible strips. Each frame-in-flight has its own persistently mapped host-coherent buffer (80 bytes per strip).
-The ring and CPU instance array reserve the hard maximum, 851,968 B and 655,360 B respectively; the two frame
-slots on build 6067 reserve 1,310,720 B of GPU buffer payload, plus 168 B of static cube geometry. This memory stays bounded
+visible strips. Each frame-in-flight has its own persistently mapped host-coherent buffer (96 bytes per strip).
+The ring and CPU instance array reserve the hard maximum, 917,504 B and 786,432 B respectively. The two frame
+slots on build 6067 reserve 1,572,864 B of GPU buffer payload, plus 168 B of static cube geometry. This memory stays bounded
 throughout continuous driving and is independent of planet radius. Smaller player limits reduce drawing and
 distance culling work without reallocating those buffers.
 The strip precomputes its compact float body-fixed basis, tread dimensions and conservative cull radius at creation.
 One rotation matrix per frame takes the double-precision camera-relative centre and float directions into ego space.
 This eliminates the repeated cross product, radius square roots and double-quaternion transforms during drawing,
-while preserving the exact 104 B ring entry and the depth projection.
+with a 112 B ring entry.
 The pass reuses the projected-decal flight resolve hook before the blooms, samples the resolved reverse-Z depth and
 tests the game's read-only stencil (terrain is 0, opaque deferred objects write 1 or 2). It projects narrow shallow
 volumes, rejects wrong-facing and out-of-volume fragments, and modulates the already lit surface with a filtered
-procedural tread. The pass updates the depth descriptor against the current target after resize. There is no texture
-upload, per-mark draw or physics-thread code. The main-thread and GPU work appears in View > Profiler as
+tread. The fragment shader models a compressed bed, short irregular bars and a low rim in tire-width units.
+Five 256 × 1024 cells in `assets/Tread.png` share the same strokes with different gaps, worn patches and grain.
+Red holds the remaining cut, green the local compaction, blue the grain and alpha the displaced material.
+The generator warps each edge, breaks its crest where the wall collapses, and scatters clusters of fragments.
+Powered spin deepens the bed and churns the crest. Brake lock stretches the soil along the rut. Lateral slip
+shears the cut and raises the bank on the sliding side. These visual effects can combine on a single strip.
+Regenerate the checked-in PNG from the mod directory with `node tools/tread.mjs` (Node 22.2+). Keep the seed
+fixed for reproducible output. `TrackStrip.WearTile` mixes the saved centre bits to select a cell. No extra save
+field, per-frame random state or per-tile draw is needed. The phase offsets the crop along the track. Adjacent
+strips crossfade through the existing end overlap. Half-texel insets at the coarser mip keep sampling in the cell.
+As in One Small Step, a short view offset gives the floor parallax. Samples along the projected sun direction
+supply a broad slope, a close-range grain slope and two tests for shadow inside the cut. The shader multiplies the already lit terrain
+by a factor that can brighten or darken it (source factor `DstColor`, destination `OneMinusSrcAlpha`,
+RGB output `coverage * value`). Derivatives fade grain, lugs and directional relief as they become too small.
+The pass leaves the actual terrain mesh, scene depth and contact forces unchanged.
+
+The pass updates the depth descriptor against the current target after resize. The shared `DecalTextureCache` uploads
+one linear atlas with mipmaps per renderer (about 6.67 MiB of RGBA8 texels). Its bindless handle is a fragment
+push constant. Renderer disposal releases the texture after the device goes idle. The main-thread and GPU work appears in View > Profiler as
 `OutOfOptions.TrackSamples`, `OutOfOptions.TrackPass` and `OutOfOptions Tire Tracks`. The harness's `rover.tireTracks` returns
 counts and timings. Dust puffs remain postponed ([known issues](known-issues.md)).
 
@@ -734,6 +766,28 @@ Motor, impact and scrape sounds read the same solved steps. `RoverInstance.HearW
 
 # Saving
 
+## Parts in a design or game
+
+KSA stores an edited part's settings in `PartInstance.Components` in both `vehicle.xml` and `universe.xml`.
+Each motor owns its governor, ramp, stall torque and no-load speed. Each wheel owns its mode, torque cap,
+steering switch and steering rate. A new vehicle from the same design gets its own instances. Unedited parts
+use their templates. KSA still handles scale, transforms, connections, batteries and other stock module data.
+The rover template elements describe the hardware and never become saved components.
+
+The capture hook handles each part's own settings and the sub-parts that KSA emits inline in `SubParts`
+order. KSA recurses into ordinary children itself. On restore the prefix passes a filtered list to KSA,
+leaving the saved tree available for another load. Unknown newer motor and wheel records keep their extra
+attributes and child elements and use default controls until edited.
+
+In build 6121, `GameContentTags.Build` requests fresh XML overrides. Both save serializers instead use
+the static `XmlHelper.AttributeOverrides`. If that map was built before the rover hook, the parts still
+load but the first edit can break saving ([#64](https://github.com/meow-sci/many-mods/issues/64)).
+`RoverPartXml` checks the cached map after patching the builder. When either settings type is missing,
+two early getter postfixes supply one lazy serializer per root from fresh overrides on both read and write.
+Other getter postfixes can still extend the mappings. Normal startup keeps KSA's serializers.
+
+## Per-vehicle state in a game
+
 `Saving/RoverSaves.cs` writes `ooo-rovers-core.json` beside a successful `UncompressedSave.Write` and reads it in a prefix on
 `UncompressedSave.ApplyLoaded`. Schema 1 stores each vehicle's power, speed limit and target, ride height, distance,
 drive mode, steering mode, aids, wheel contact and suspension state by vehicle id. A rover that loads on rails gets
@@ -751,19 +805,25 @@ KSA takes its universe snapshot in `GameSave.Populate` before the write. OutOfOp
 and spring settings in the successful write postfix. The lab verifies the saved spring settings even during a
 height change. Whether a moving vehicle's native pose and those values always refer to the same frame is unproven.
 
-The reader skips newer schemas and uses defaults if the file is damaged. Motor settings travel in part saves
-as described under [Motor settings](#motor-settings).
+Settings wait for the matching vehicle's rig. Saving again before that rig is ready keeps its pending entry.
+The reader skips newer schemas and uses defaults if the file is damaged. KSA replaces the directory during
+an overwrite. The write prefix therefore copies a newer JSON file before replacement and the success
+postfix writes those exact bytes back. A standalone design carries only the part settings.
+
+## Tire marks
 
 `ooo-rovers-core-tracks.bin.gz` in the same save directory holds only the current bounded tire-mark history. It is a
-versioned, gzip-compressed binary payload with a table of celestial IDs, oldest-to-newest entries, and 70
+versioned, gzip-compressed binary payload with a table of celestial IDs, oldest-to-newest entries, and 75
 uncompressed bytes per strip (body index, three doubles for the body-fixed centre, compact float directions and
-appearance). The stored directions, width, length, phase, strength and slip preserve the rendered strip; its right
-vector, cull radius and tread dimensions are rebuilt on restore. The 70-byte records are arranged in byte columns
+appearance). Schema 2 stores signed longitudinal and lateral slip and a contact kind. Schema 1 records
+(70 bytes) keep their unsigned tread softening without guessing which wheels spun or braked. Stored directions,
+width, length, phase and strength survive reload. The right vector, cull radius and tread dimensions are rebuilt
+on restore. The records are arranged in byte columns
 before gzip, grouping the same byte positions from neighboring strips to improve compression without losing any
-position or appearance bits. The temporary save/load scratch space for this is at most 573,440 record bytes plus 8,192 column
+position or appearance bits. The temporary save/load scratch space for this is at most 614,400 record bytes plus 8,192 column
 bytes. Neither the GPU buffers nor per-wheel strip chains are serialized.
 
-The native two-body trial saved 512 / 2048 / 8192 real strips in 21,785 / 87,239 / 342,326 bytes, respectively,
+The original schema 1 two-body trial saved 512 / 2048 / 8192 real strips in 21,785 / 87,239 / 342,326 bytes, respectively,
 plus the rest of the game's own save. The largest tire file is 59.7% of its raw 573,468-byte payload. These are
 measured sizes rather than a fixed bytes-per-mark estimate. The compression ratio varies with track geometry.
 The full native save added 19.7 ms for this sidecar and the in-session load 10.6 ms (24.6 ms on cold startup).

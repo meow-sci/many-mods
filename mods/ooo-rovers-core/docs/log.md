@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-27 - Documented [part and vehicle persistence](rovers/integration.md#saving) and [custom rover save tests](game-tests.md#custom-rover-saves) for issue #64.
+
 * 2026-12-24 - Added floors in orbit: [integration](rovers/integration.md#floors-in-orbit), [physics](rovers/physics.md#floors-that-move) and [R24](rovers/known-issues.md#r24-limits-of-driving-on-a-floor-in-orbit).
 * 2026-12-22 - Added driving, mount and lamp scenarios for the Earth and Mars Baja and raised the official catalogue to nine designs. See [game tests](game-tests.md) and the asset pack's [Baja trucks](../../ooo-rovers/docs/rovers/baja-trucks.md).
 

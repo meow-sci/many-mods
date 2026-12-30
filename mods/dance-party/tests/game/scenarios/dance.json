@@ -1,0 +1,949 @@
+{
+  "name": "dance",
+  "description": "EVA wheel, five non-golf dances, camera and flash, loop timing, Escape, walking and vertical RCS thrust.",
+  "steps": [
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "Capsule",
+        "replace": true,
+        "clearSite": true,
+        "save": "dance-capsule"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "Capsule"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      },
+      "save": "craft"
+    },
+    {
+      "expect": {
+        "path": "craft.menu",
+        "equals": false
+      }
+    },
+    {
+      "call": "dance.eva",
+      "save": "eva"
+    },
+    {
+      "expect": {
+        "path": "eva.request",
+        "equals": "Queued"
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "rcs",
+        "enabled": false
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "up"
+      }
+    },
+    {
+      "sleep": 0.15
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "release"
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "dance.state",
+      "save": "target"
+    },
+    {
+      "expect": {
+        "path": "target.mode",
+        "equals": "Grounded"
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "Capsule"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${target.kitten}",
+        "frame": "Surface",
+        "azimuth": 265,
+        "elevation": 5,
+        "distance": 2.1
+      }
+    },
+    {
+      "sleep": 0.6
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      },
+      "save": "opened"
+    },
+    {
+      "expect": {
+        "path": "opened.menu",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "dance.state",
+      "save": "wheel"
+    },
+    {
+      "expect": {
+        "path": "wheel.frames",
+        "min": 1
+      }
+    },
+    {
+      "shot": "wheel",
+      "ui": true
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      },
+      "save": "closed"
+    },
+    {
+      "expect": {
+        "path": "closed.menu",
+        "equals": false
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select"
+      },
+      "save": "playing"
+    },
+    {
+      "expect": {
+        "path": "playing.clip",
+        "equals": "Windmill Floss"
+      }
+    },
+    {
+      "expect": {
+        "path": "playing.detached",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "playing.menu",
+        "equals": false
+      }
+    },
+    {
+      "shot": "dance-start",
+      "ui": true
+    },
+    {
+      "call": "dance.state",
+      "save": "afterSelection"
+    },
+    {
+      "expect": {
+        "path": "afterSelection.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "afterSelection.menu",
+        "equals": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "shot": "windmill"
+    },
+    {
+      "sleep": 0.55
+    },
+    {
+      "shot": "floss"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "dance.state",
+      "save": "loop"
+    },
+    {
+      "expect": {
+        "path": "loop.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loop.loops",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "loop.phase",
+        "min": 0,
+        "max": 5
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "stopped"
+    },
+    {
+      "expect": {
+        "path": "stopped.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.detached",
+        "equals": false
+      }
+    },
+    {
+      "sleep": 0.4
+    },
+    {
+      "shot": "rest"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 3
+      },
+      "save": "dab"
+    },
+    {
+      "expect": {
+        "path": "dab.clip",
+        "equals": "Dab"
+      }
+    },
+    {
+      "expect": {
+        "path": "dab.duration",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "dab.menu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dab.detached",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "sleep": 0.77
+    },
+    {
+      "shot": "dab"
+    },
+    {
+      "sleep": 1.53
+    },
+    {
+      "call": "dance.state",
+      "save": "dabLoop"
+    },
+    {
+      "expect": {
+        "path": "dabLoop.loops",
+        "min": 1
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "dabStop"
+    },
+    {
+      "expect": {
+        "path": "dabStop.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dabStop.detached",
+        "equals": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 4
+      },
+      "save": "griddy"
+    },
+    {
+      "expect": {
+        "path": "griddy.clip",
+        "equals": "Griddy"
+      }
+    },
+    {
+      "expect": {
+        "path": "griddy.duration",
+        "min": 3.79999,
+        "max": 3.80001
+      }
+    },
+    {
+      "expect": {
+        "path": "griddy.menu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "griddy.detached",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "sleep": 0.43
+    },
+    {
+      "shot": "heel"
+    },
+    {
+      "sleep": 1.82
+    },
+    {
+      "shot": "elbows"
+    },
+    {
+      "sleep": 0.55
+    },
+    {
+      "shot": "griddy"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "dance.state",
+      "save": "griddyLoop"
+    },
+    {
+      "expect": {
+        "path": "griddyLoop.loops",
+        "min": 2
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "griddyStop"
+    },
+    {
+      "expect": {
+        "path": "griddyStop.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "griddyStop.detached",
+        "equals": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 5
+      },
+      "save": "neat"
+    },
+    {
+      "expect": {
+        "path": "neat.clip",
+        "equals": "Neat"
+      }
+    },
+    {
+      "expect": {
+        "path": "neat.menu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "neat.duration",
+        "min": 2.06665,
+        "max": 2.06668
+      }
+    },
+    {
+      "expect": {
+        "path": "neat.detached",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.88,
+        "speed": 0.25
+      }
+    },
+    {
+      "call": "dance.state",
+      "save": "aim"
+    },
+    {
+      "expect": {
+        "path": "aim.camera",
+        "equals": true
+      }
+    },
+    {
+      "shot": "neat"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.24,
+        "speed": 0.25
+      }
+    },
+    {
+      "call": "dance.state",
+      "save": "click"
+    },
+    {
+      "expect": {
+        "path": "click.flashes",
+        "equals": 1
+      }
+    },
+    {
+      "shot": "neat-flash"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "sleep": 2.7
+    },
+    {
+      "call": "dance.state",
+      "save": "repeatNeat"
+    },
+    {
+      "expect": {
+        "path": "repeatNeat.loops",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "repeatNeat.flashes",
+        "min": 2
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "neatStopped"
+    },
+    {
+      "expect": {
+        "path": "neatStopped.camera",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "neatStopped.detached",
+        "equals": false
+      }
+    },
+    {
+      "shot": "neat-stopped"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 2
+      },
+      "save": "wave"
+    },
+    {
+      "expect": {
+        "path": "wave.clip",
+        "equals": "You can't C me"
+      }
+    },
+    {
+      "expect": {
+        "path": "wave.duration",
+        "min": 7.22399,
+        "max": 7.22401
+      }
+    },
+    {
+      "expect": {
+        "path": "wave.menu",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "wave.detached",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1.19,
+        "speed": 0.5
+      }
+    },
+    {
+      "shot": "face-sweep"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.095,
+        "speed": 0.25
+      }
+    },
+    {
+      "shot": "sweep-out"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1.44,
+        "speed": 1
+      }
+    },
+    {
+      "shot": "open-palm"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1.49,
+        "speed": 0.5
+      }
+    },
+    {
+      "shot": "sweep-return"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "sleep": 3.14
+    },
+    {
+      "call": "dance.state",
+      "save": "waveLoop"
+    },
+    {
+      "expect": {
+        "path": "waveLoop.loops",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "waveLoop.active",
+        "equals": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "escape"
+      },
+      "save": "waveStop"
+    },
+    {
+      "expect": {
+        "path": "waveStop.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "waveStop.detached",
+        "equals": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 2
+      },
+      "save": "startwalk"
+    },
+    {
+      "expect": {
+        "path": "startwalk.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "startwalk.mode",
+        "equals": "Grounded"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "walk"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "dance.state",
+      "save": "walk"
+    },
+    {
+      "expect": {
+        "path": "walk.flags",
+        "equals": "TranslateForward"
+      }
+    },
+    {
+      "expect": {
+        "path": "walk.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "walk.detached",
+        "equals": false
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "release"
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "argumentOfPeriapsis": 180,
+        "id": "${target.kitten}",
+        "body": "Earth",
+        "periapsisAltitude": 300000
+      },
+      "save": "orbit"
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "rcs",
+        "enabled": true
+      }
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "toggle"
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "select",
+        "slot": 2
+      },
+      "save": "startup"
+    },
+    {
+      "expect": {
+        "path": "startup.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "startup.rcs",
+        "equals": "Enabled"
+      }
+    },
+    {
+      "expect": {
+        "path": "orbit.altitude",
+        "min": 299000
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "dance.state",
+      "save": "drift"
+    },
+    {
+      "expect": {
+        "path": "drift.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "drift.phase",
+        "min": 0.1
+      }
+    },
+    {
+      "shot": "orbit"
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "up"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "dance.state",
+      "save": "up"
+    },
+    {
+      "expect": {
+        "path": "up.flags",
+        "equals": "TranslateUp"
+      }
+    },
+    {
+      "expect": {
+        "path": "up.mode",
+        "equals": "Mmu"
+      }
+    },
+    {
+      "expect": {
+        "path": "up.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "up.detached",
+        "equals": false
+      }
+    },
+    {
+      "call": "dance.input",
+      "params": {
+        "action": "release"
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "Rocket"
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${target.kitten}"
+      }
+    }
+  ]
+}

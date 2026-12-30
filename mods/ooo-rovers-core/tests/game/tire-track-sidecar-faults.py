@@ -80,7 +80,7 @@ def main():
         name, path = fixture("future")
         uncompressed = bytearray(gzip.decompress(path.read_bytes()))
         magic, version = struct.unpack_from("<IH", uncompressed)
-        assert magic == 0x4B52545A and version == 1
+        assert magic == 0x4B52545A and version == 2
         struct.pack_into("<H", uncompressed, 4, version + 1)
         future = gzip.compress(uncompressed, compresslevel=1, mtime=0)
         path.write_bytes(future)

@@ -133,6 +133,10 @@ itself are in the [overview](../known-issues.md).
 
 ## R18. Wake velocity after a loaded save exceeds 0.3 m/s
 
+* **2026-12-27 retest on 6121.** With both native serializers preloaded, `saves` restored the raised
+  Hauler with zero measured drift and 0.015 m/s at `w3`. `saves-brake` also passed. The separate
+  [custom rover checks](../game-tests.md#custom-rover-saves) cover #64 without depending on wake timing.
+  The single powered run leaves the frame-dependent variation below open.
 * **Reproduction:** run `saves` in a standalone OutOfOptions game on the pinned build. It loads a saved rover, checks restored
   steering, driving aids, ride height, joints and stationary drift, then wakes it. Step 52 checks
   `w3.rovers.0.drive.velocity` against 0.3 m/s.
@@ -294,7 +298,13 @@ itself are in the [overview](../known-issues.md).
   height grid, especially at steep or coarse terrain edges. The shallow projection may fade there and dense vegetation
   can obscure it, as in the Earth scene. Buildings and deferred vehicle meshes are masked out. The effect is visible
   in the main flight viewport; secondary inspection cameras do not draw the marks. Older saves without a tire sidecar
-  begin with an empty history.
+  begin with an empty history. Relief is a shading effect. It cannot change the silhouette at grazing angles.
+  Short bars can overlap or soften where wear variants meet. An isolated spin pit projects up to 25 cm from
+  its contact plane to tolerate terrain detail changes. It can still fade if the rendered terrain moves farther.
+  Older unsigned marks cannot distinguish wheelspin from braking. Overlapping front and rear strips multiply
+  their shading, so retracing a path can deepen the contrast. Check
+  `tire-tracks-lighting` close-ups and the turn in `tire-tracks` when tuning this. If repeated passes become
+  too pronounced, compare the overlap against a single wheel before changing the global strength.
 * **The final art pass** over all rover parts ([plan](../plans/rovers.md) Task 25, [art](../../../ooo-rovers/docs/rovers/art.md)), on hold at the owner's wish until
   the functions were done. Open in it: judge the wear in the game, which must stay light (B7); the Rover Bucket Seat has no reference
   photograph, which the [constitution](../../AGENTS.md) (article 9) asks for.

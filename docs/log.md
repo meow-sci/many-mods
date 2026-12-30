@@ -1,12 +1,21 @@
 # Update log
 
+## 2026-12-29
+
+* Added [RadialMenu](../shared/RadialMenu/README.md) to the [shared modules](shared-code.md).
+
 ## 2026-12-28
+
 * Added [VehicleRegistrar](shared-code.md#modules) and its first consumer, [Trek Wars](../mods/trek-wars/docs/index.md).
+* Added [Dance Party](../mods/dance-party/docs/index.md) and its [KSA touchpoints](upgrade-ksa/mods/dance-party.md). The Blender workflow now targets this standalone mod.
 
 ## 2026-12-26
+
+* Added the [EVA Action workflow](../tools/kitten-eva/README.md) and its Blender round-trip check.
 * Added [Stargato](../mods/stargato/docs/index.md) with package ID `stargato` and its [KSA touchpoint map](upgrade-ksa/mods/stargato.md).
 
 ## 2026-12-24
+* Added [Foldpaw](../mods/foldpaw/docs/index.md) and its [KSA touchpoint map](upgrade-ksa/mods/foldpaw.md).
 * **Add**: the mod [home2](../mods/home2/docs/index.md), with its [touchpoint map](upgrade-ksa/mods/home2.md); [Shared code](shared-code.md) lists it as a consumer of `shared/ConsoleUi`.
 
 ## 2026-12-20

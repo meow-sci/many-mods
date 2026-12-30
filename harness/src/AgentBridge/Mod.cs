@@ -11,7 +11,17 @@ namespace AgentBridge;
 public sealed class Mod
 {
     [StarMapBeforeMain]
-    public void BeforeMain() => Bridge.Start();
+    public void BeforeMain()
+    {
+        // Simulate a mod accessing KSA saves before later mods register their part XML.
+        if (System.Environment.GetEnvironmentVariable("KSA_AGENT_PRELOAD_SAVE_SERIALIZERS") == "1")
+        {
+            _ = KSA.VehicleSaves.VehicleSerializer;
+            _ = KSA.GameSaves.UniverseSerializer;
+            System.Console.WriteLine("agent-bridge: preloaded KSA vehicle and universe serializers");
+        }
+        Bridge.Start();
+    }
 
     [StarMapAllModsLoaded]
     public void AllModsLoaded() => Bridge.AllModsLoaded();
