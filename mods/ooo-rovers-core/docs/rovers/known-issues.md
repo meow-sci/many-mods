@@ -319,7 +319,7 @@ With steering assistance off, full lock at 12 m/s can still spin the Moon Buggy 
 * **Coil springs and tie rods** are aimed but do not stretch (D6): a part's matrix cannot stretch along a tilted axis. It would need
   coils made of several sub-parts.
 
-* **Rover sounds** ([sounds](sounds.md)) were checked by measurement and by their running channels. Only their loudness has been tuned by ear so far.
+* **Rover sounds** ([sounds](sounds.md)) were checked by measurement and by their running channels. The deeper motor mix was also reviewed with a rendered drive. Check its balance from the driving camera on Earth and Luna.
   Listen to `tools/make-sounds.py --demo`, then drive; loudness and thresholds are the constants of `SoundMix`. A hit that breaks off a rover's last wheel is not heard.
 
 # Looks like a fault, is none

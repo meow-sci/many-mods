@@ -146,8 +146,8 @@ The defaults come with `ooo-rovers-core` (`assets/RoverSounds.xml`). Their ids a
 
 | Element | Default `Ref` | Kind |
 |---|---|---|
-| `LowSound` | `OutOfOptionsRoverMotorLow` | loop at 120 Hz, heard alone below 200 Hz |
-| `HighSound` | `OutOfOptionsRoverMotorHigh` | loop at 480 Hz, heard alone above 400 Hz; in between both are heard |
+| `LowSound` | `OutOfOptionsRoverMotorLow` | loop at 120 Hz, heard alone below 100 Hz |
+| `HighSound` | `OutOfOptionsRoverMotorHigh` | loop at 480 Hz, heard alone above 200 Hz. Both loops play in between |
 | `HitSound` | `OutOfOptionsRoverThud` | one of three thuds |
 | `LightCrunchSound` | `OutOfOptionsRoverCrunchLight` | one of three crunches |
 | `HeavyCrunchSound` | `OutOfOptionsRoverCrunchHeavy` | one of three crunches |

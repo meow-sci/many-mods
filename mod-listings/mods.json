@@ -689,7 +689,7 @@
         "- Drive round the inside wall of a spinning space station such as HOME2",
         "- Moving wheels leave soil tire tracks saved with the game, with an adjustable global budget of 0-8,192 marks",
         "- Enable experimental wheel dust in Visual effects to see slipping tires kick up grit and fine dust. Adjust the amount or turn off fine dust to reduce the rendering cost",
-        "- Hear them in 3D: electric motors that follow speed and load, wheels thumping down and the chassis crunching and scraping, with volumes on the Sound page",
+        "- Hear a deeper electric hum that rises with motor speed and load, wheels thumping down and the chassis crunching and scraping in 3D. Adjust volumes on the Sound page",
         "- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves",
         "- Tune each motor's stall torque and no-load RPM up to 5x and 3x its rated values, or reset to the rated defaults; wheel torque caps stay independent",
         "- See signed wheel push and gravity on the driving gauge. TELEM adds per-wheel torque, contact count, stall warnings and a SETTINGS panel with linked or individual torque and steering-rate limits",

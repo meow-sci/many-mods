@@ -37,11 +37,18 @@ internal static class SoundTests
             Check.Near("backward note", SoundMix.Hz(Buggy, -spin), hz, 1e-3);
             last = hz;
         }
-        Check.Near("Moon Buggy top note", last, SoundMix.TopHz, 1);
-        Check.Above("small motor's top note", SoundMix.Hz(Small, 12), 800);
+        Check.Near("Moon Buggy top note", last, 310, .01);
+        Check.Near("Moon Buggy cruise", SoundMix.Hz(Buggy, 22.5f), 155, .01);
+        Check.InRange("small motor's top note", SoundMix.Hz(Small, 12), 440, 450);
+        Check.Near("loaded stall hum", SoundMix.LowPitch(0) * SoundMix.LowLoopHz, 36, .01);
+        Check.Near("high loop at rated speed", SoundMix.HighPitch(last) * SoundMix.HighLoopHz, 310, .01);
+        Check.Near("overdrive playback ceiling", SoundMix.HighPitch(1000) * SoundMix.HighLoopHz, 576, .01);
+        Check.Near("low loop alone", SoundMix.Blend(100).Low, 1, 1e-5);
+        Check.Near("equal shares at cruise", SoundMix.Blend(150).Low, SoundMix.Blend(150).High, 1e-5);
+        Check.Near("high loop alone", SoundMix.Blend(200).High, 1, 1e-5);
         Check.Below("overdriven note", SoundMix.Hz(Buggy, 1000), 1.71 * SoundMix.TopHz);
         // Both loops give the same note where they share it, at any motor size.
-        for (float hz = 200; hz <= 400; hz += 10)
+        for (float hz = 100; hz <= 200; hz += 10)
         {
             Check.Near("low loop's note", SoundMix.LowPitch(hz) * SoundMix.LowLoopHz, hz, .01);
             Check.Near("high loop's note", SoundMix.HighPitch(hz) * SoundMix.HighLoopHz, hz, .01);

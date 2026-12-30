@@ -1,6 +1,6 @@
 {
   "name": "rover-sounds",
-  "description": "Rover sounds on Earth and Luna: silence at rest, a motor note that rises with speed, channels that end on stop, pause and removal, hits from drops and a crash, the settings page. Reads the running channels, no listening.",
+  "description": "Rover sounds on Earth and Luna: silence at rest, a deeper motor note that rises with speed, channels that end on stop, pause and removal, hits from drops and a crash, the settings page. Reads the running channels, no listening.",
   "steps": [
     {"call": "bridge.rescan"},
     {"call": "editor.exit", "optional": true},
@@ -34,7 +34,8 @@
     {"call": "bridge.wait", "params": {"seconds": 4}},
     {"call": "rover.sound", "save": "fast"},
     {"expect": {"path": "fast.fault", "equals": null}},
-    {"expect": {"path": "fast.voices.0.leftHz", "min": "${slow.voices.0.leftHz}"}},
+    {"expect": {"path": "fast.voices.0.leftHz", "min": "${slow.voices.0.leftHz}", "max": 310}},
+    {"expect": {"path": "fast.voices.0.rightHz", "min": "${slow.voices.0.rightHz}", "max": 310}},
     {"expect": {"path": "fast.voices.0.motorGain", "min": "${slow.voices.0.motorGain}"}},
     {"call": "time.set", "params": {"speed": 0}},
     {"call": "bridge.wait", "params": {"seconds": 1}},

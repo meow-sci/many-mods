@@ -27,7 +27,7 @@ XML = CORE / "assets" / "RoverSounds.xml"
 AIRLESS_HZ = 1200
 PEAK_DB = -1.0
 MAX_SECONDS, MAX_BYTES = 16.0, 250_000
-MOTOR_LOW_HZ, MOTOR_HIGH_HZ, FULL_SPEED_HZ = 120, 480, 620
+MOTOR_LOW_HZ, MOTOR_HIGH_HZ, FULL_SPEED_HZ = 120, 480, 310
 
 
 # ---------------------------------------------------------------- building blocks
@@ -193,15 +193,22 @@ def shaft_ripple(rng, phase, depths):
     return 1 + sum(d * np.cos((k + 1) * phase / 8 + rng.random() * TAU) for k, d in enumerate(depths))
 
 
-def motor_low():
-    """Hub motor and gearbox at low speed: magnetic hum, tooth mesh growl, grinding noise gated by the teeth."""
-    rng, n = seeded("motor-low"), 2 * SR
-    t = np.arange(n) / SR
-    phase = TAU * MOTOR_LOW_HZ * t + 0.10 * drift(rng, n, 0.5, 5)
+def motor_field(rng, hz, harmonics, flutter):
+    """Magnetic hum shared by both speeds. Keep shaft modulation periodic over the two-second loop."""
+    n = 2 * SR
+    phase = TAU * hz * np.arange(n) / SR + flutter * drift(rng, n, 0.5, 5)
     hum = np.zeros(n)
-    for k, amp in {1: 1.0, 2: 0.42, 3: 0.32, 4: 0.36, 5: 0.12, 6: 0.26, 7: 0.07, 8: 0.14, 12: 0.09}.items():
-        wander = 1 + 0.16 * drift(rng, n, 0.5, 4)
-        hum += amp * wander * shaft_ripple(rng, phase, (0.10 * k ** 0.5, 0.07 * k ** 0.5)) * np.cos(k * phase + rng.random() * TAU)
+    for k, amp in enumerate(harmonics, 1):
+        wander = 1 + 0.12 * drift(rng, n, 0.5, 5)
+        ripple = shaft_ripple(rng, phase, (0.14, 0.09, 0.05))
+        hum += amp * wander * ripple * np.cos(k * phase + rng.random() * TAU)
+    return phase, hum
+
+
+def motor_low():
+    """Low-speed hub motor with a soft gear pulse under the magnetic hum."""
+    rng, n = seeded("motor-low"), 2 * SR
+    phase, hum = motor_field(rng, MOTOR_LOW_HZ, (1, 0.46, 0.25, 0.14, 0.07, 0.04), 0.10)
     # Tooth contact: a narrow pulse per tooth, unequal teeth, rung through the housing.
     teeth = np.exp(4.0 * (np.cos(phase) - 1)) * shaft_ripple(rng, phase, (0.35, 0.22, 0.15, 0.1))
     teeth *= 1 + 0.18 * drift(rng, n, 1, 9)
@@ -211,21 +218,18 @@ def motor_low():
     mesh /= np.sqrt(np.mean(mesh ** 2))
     grind = shape(grind, lambda f: band(f, 150, 2600), circular=True)
     grind /= np.sqrt(np.mean(grind ** 2))
-    return shape(hum + 0.36 * mesh + 0.20 * grind, lambda f: band(f, 60, 4500, order=3), circular=True)
+    return shape(hum + 0.20 * mesh + 0.13 * grind, lambda f: band(f, 60, 2400, order=3), circular=True)
 
 
 def motor_high():
-    """The whine at speed: torque-ripple harmonics of 480 Hz, shaft sidebands, slow beating, bearing and air noise."""
+    """At speed the rotor contributes a half-frequency pulse beneath the electric tone."""
     rng, n = seeded("motor-high"), 2 * SR
-    t = np.arange(n) / SR
-    phase = TAU * MOTOR_HIGH_HZ * t + 0.22 * drift(rng, n, 0.5, 5)
-    whine = np.zeros(n)
-    for k, amp in {1: 1.0, 2: 0.50, 3: 0.40, 4: 0.15, 5: 0.09, 6: 0.17, 7: 0.04, 8: 0.05}.items():
-        wander = 1 + (0.10 + 0.03 * k) * drift(rng, n, 0.5, 7)
-        whine += amp * wander * shaft_ripple(rng, phase, (0.20, 0.13, 0.07)) * np.cos(k * phase + rng.random() * TAU)
-    air = noise(rng, n, 900, 3800, order=1, tilt=-2) * (1 + 0.5 * np.cos(phase)) * (1 + 0.25 * drift(rng, n, 2, 15))
-    rumble = noise(rng, n, 180, 700, order=1) * shaft_ripple(rng, phase, (0.4, 0.3))
-    return shape(whine + 0.13 * air + 0.07 * rumble, lambda f: band(f, 90, 5000, order=3), circular=True)
+    phase, hum = motor_field(rng, MOTOR_HIGH_HZ, (1, 0.29, 0.13, 0.06, 0.03), 0.18)
+    rotor = np.cos(phase / 2) * shaft_ripple(rng, phase, (0.15, 0.09))
+    air = noise(rng, n, 800, 3100, order=2, tilt=-2) * (1 + 0.35 * np.cos(phase))
+    rumble = noise(rng, n, 140, 580) * shaft_ripple(rng, phase, (0.35, 0.2))
+    return shape(hum + 0.56 * rotor + 0.07 * air + 0.16 * rumble,
+                 lambda f: band(f, 100, 3000, order=3), circular=True)
 
 
 def scrape():
@@ -512,7 +516,12 @@ def check():
             want = MOTOR_LOW_HZ if name == "motor-low" else MOTOR_HIGH_HZ
             found = strongest(part)
             assert abs(found - want) < 0.1, f"{name}: fundamental {found:.2f} Hz"
-            notes += f", fundamental {found:.2f} Hz"
+            # Keep the body of the motor stronger than the upper whine, even after encoding.
+            power = np.abs(np.fft.rfft(part)) ** 2
+            freq = np.fft.rfftfreq(len(part), 1 / SR)
+            body_share = power[freq < 1.5 * want].sum() / power.sum()
+            assert body_share > (0.65 if name == "motor-low" else 0.85), f"{name}: only {body_share:.1%} in the motor body"
+            notes += f", strongest {found:.2f} Hz, body {body_share:.1%}"
         loud = loudness(part, bool(body))
         dull = loudness(shape(part, lambda f: band(f, 1e-3, AIRLESS_HZ)), bool(body))
         assert abs(loud - target) < 0.8, f"{name}: loudness {loud:.1f}"
@@ -543,13 +552,20 @@ def demo(path):
         i = at.astype(int)
         return clips[name][i] + (at - i) * (clips[name][i + 1] - clips[name][i])
 
+    def smooth(x):
+        u = np.clip(x, 0, 1)
+        return u * u * (3 - 2 * u)
+
     out = np.zeros((n, 2))
     for side, detune in enumerate((0.9925, 1.0075)):
         f0 = FULL_SPEED_HZ * speed * detune
-        blend = np.clip((f0 - 200) / 200, 0, 1) * np.pi / 2
-        gain = (0.25 + 0.55 * load) * np.clip(speed / 0.04, 0, 1)
-        out[:, side] = gain * (np.cos(blend) * loop("motor-low", f0 / MOTOR_LOW_HZ, 9000 + 31000 * side)
-                               + np.sin(blend) * loop("motor-high", f0 / MOTOR_HIGH_HZ, 5000 + 47000 * side))
+        blend = smooth((f0 - 100) / 100) * np.pi / 2
+        fast = np.minimum(f0 / FULL_SPEED_HZ, 1)
+        turning = smooth((fast - 0.01) / 0.063)
+        gain = turning * (0.3 + 0.7 * np.sqrt(load)) * (0.45 + 0.55 * fast) + (1 - turning) * 0.22 * load
+        low = loop("motor-low", np.clip(f0, 36, 204) / MOTOR_LOW_HZ, 9000 + 31000 * side)
+        high = loop("motor-high", np.clip(f0, 84, 576) / MOTOR_HIGH_HZ, 5000 + 47000 * side)
+        out[:, side] = gain * (np.cos(blend) * low + np.sin(blend) * high)
     out = out @ np.array([[0.85, 0.35], [0.35, 0.85]])
     drag = 0.8 * np.interp(t, [12.6, 12.75, 14.9, 15.3], [0, 1, 0.8, 0])
     out += (drag * loop("scrape", 0.85 + 0.4 * speed, 0))[:, None]

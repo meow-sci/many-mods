@@ -190,6 +190,16 @@ mixes a drive, and a normal game does the rest.
 
 `sample-sounds` covers parts that name their own sounds. It needs the [fixture config](../ksa-agent.fixture.json), which deploys the sample mod.
 
+On KSA 2026.12.16.6121, `rover-sounds` passed with the deeper motor mix. Moon Buggy's left motor
+rose from 96 to 279 Hz on Earth and reached 304 Hz on Luna. The 126 adapter tests passed.
+`tools/make-sounds.py --check` verifies the strongest partial and low-frequency energy of both
+decoded loops along with the seams, loudness and peaks of the full set.
+
+The sample Scout registered wheel hits but zero chassis impulse in two runs of the 5 m drop at
+20 m/s. At 8 m and 25 m/s, `sample-sounds` registered a 2.91 m/s chassis hit and played
+`SampleDrum`. Check `peakChassisHit` before `lastCrunch` so a missed impact can be distinguished
+from a sound lookup failure.
+
 Verified 2026-12-22 on KSA 2026.12.7.6067: `rover-sounds` and `rover-sounds-perf` pass. `sample-sounds` passes too. A part with an unknown
 `Ref` was refused at load, and one with `Volume="7"` kept the default sound with one log line (tried by hand, not in the sample mod). `consolidated-rover-window` passes with the added
 section except its `hidden.pageWidth` check, in a 964 x 660 game window where the rover window opened narrower than its page's
