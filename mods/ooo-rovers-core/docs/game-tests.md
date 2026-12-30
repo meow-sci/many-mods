@@ -99,7 +99,7 @@ Check for `preloaded KSA` in `.harness/runs/rover-saves.stdout.log`. The provide
 hooks in this configuration and seven on a clean launch. Before the fix, preloading reproduced #64 at the first
 `editor.save` with just the 3,750 N·m edit. A wheel-only change also broke `game.save`.
 
-`native-rover-defaults` checks the stock settings, edits every field, exercises undo, redo and reset,
+`native-rover-defaults` checks TRAC and STEER on all nine designs, edits every Moon Buggy field, exercises undo, redo and reset,
 then reloads and launches a saved Moon Buggy. It changes the flight controls, saves and loads the game,
 then opens the flown vehicle in the editor and exports its original launch defaults.
 
@@ -108,6 +108,10 @@ resave, then checks both restored poses and their separate drive modes. In the 2
 stock panel root had four steering angles and no suspension coordinates. The Scout had six steering
 angles and three coordinates, including the shared rocker differential. With the launch complex loaded,
 `shared-provider-catalogue` (38), `rover-aids-hud` (267) and `tire-tracks` (67) also passed.
+
+With the level 1 buggy presets, all 157 steps of `native-rover-defaults` passed. Open each design in a
+fresh editor to check its core. A second load in the same editor adds a loose group and leaves the
+first vehicle's core selected.
 
 The Python check needs the scenario's `pg-custom-rovers` save. It creates a separate game, mixes schema 1
 and future motor and wheel data, and adds newer sub-part, core and game records. It checks applied defaults,
@@ -149,16 +153,18 @@ all 153 physics checks and all 109 adapter checks. The live A/D test recorded ze
 
 ## Driver-aid HUD
 
-Run `rover-aids-hud` with the launch complex and official pack. It cycles both HUD levels, checks the initial
-2/2, selects levels on Drive, toggles HOLD and checks the gold intervention dots. It also covers Shift bypass,
+Run `rover-aids-hud` with the launch complex and official pack. It cycles both HUD levels, checks the Moon Buggy starts
+at 1/1 and advances to 2/2, selects levels on Drive, toggles HOLD and checks the gold intervention dots. It also covers Shift bypass,
 HUD resizing, 720p, switching vehicles and reloading different levels per rover. The three bars on the right show
 saved strength even during bypass. `rover.aidsHud` returns `buttons[i].level` and the first two `menu` entries
 contain the four segment rectangles in level order. `rover.window` sets `tractionLevel` and `steeringLevel`.
 `rover.drive` defaults to the rover's settings. Course legs keep full assist for historical comparisons.
 Both accept explicit `tractionLevel` and `steeringLevel` values from 0 to 3.
 
-On 2026-12-30, `rover-aids-hud` passed 267 steps, `rover-steering-rate` passed 143 and
-`rover-shift-pullaway` passed 84. With TRAC 2, the front-steering MoonBuggy at 6 m/s on Luna
+With the level 1 presets, `rover-aids-hud` passed 278 steps on a fresh launch, `rover-steering-rate`
+passed 148 steps and `rover-shift-pullaway` passed 85. In a previous session the pullaway dot was
+inactive at the eight-frame sample. The same check passed unchanged after restarting KSA.
+The lunar Moon Buggy reached 82% peak slip under W and 95% under Shift+W. With TRAC 2, the front-steering MoonBuggy at 6 m/s on Luna
 turned right for three seconds then drove straight for three. It finished 20.74 m south of its
 starting latitude at 5.97 m/s with STEER 2, compared with 15.14 m at 5.99 m/s with STEER 3.
 STEER 1 gave more slip and finished at 4.56 m/s. Off finished at 2.79 m/s. All four runs kept

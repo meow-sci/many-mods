@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the nine ready-made rovers of docs/rovers/parts.md, "Ready-made rovers", into assets/Vehicles/ (shipped with
-the mod, offered by the rover window in the editor, and the test vehicles of the scenarios).
+the mod and registered in the stock vehicle catalogue).
 
     python3 mods/ooo-rovers/tools/make-ready-made.py
 
@@ -86,8 +86,10 @@ def frame_l(name, zs, seats):
     return c
 
 
-def front_steering(c):
-    """Keep the rear actuators fitted. Save the same switch a driver can change in the wheel menu."""
+def buggy_defaults(c):
+    """Use the same editable launch defaults and rear steering switches as the part menus."""
+    core, = [part for part in c.root['children'] if part['id'] == R + 'CoreM']
+    core['assists'] = (1, 1)
     for corner in c.root['children']:
         if corner['id'].startswith(R + 'Corner') and corner['at'][2] < 0:
             motor, = corner['children']
@@ -148,8 +150,8 @@ def build():
     return [baja('EarthBaja', 'BodyEarthBaja', 'Earth', ('BatteryFront', 'BatteryRear'), True, (1, 2, 3, 4), (5, 6)),
             baja('MarsBaja', 'BodyMarsBaja', 'Mars', ('BatteryLeft', 'BatteryRight'), False, (1, 2), (3, 4, 5, 6)),
             scout(), surveyor(), frame_l('Hauler', (1.2, 0, -1.2), False),
-            front_steering(frame_l('MoonBuggy', (1.15, -1.15), True)),
-            front_steering(pv.chassis_dune('DuneRunner', True)), tank_crawler(), plank()]
+            buggy_defaults(frame_l('MoonBuggy', (1.15, -1.15), True)),
+            buggy_defaults(pv.chassis_dune('DuneRunner', True)), tank_crawler(), plank()]
 
 
 if __name__ == '__main__':

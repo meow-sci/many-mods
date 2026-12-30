@@ -209,6 +209,9 @@
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <OutOfOptionsRoverDefaults InstanceOf="OutOfOptionsRoverDefaults" LocalInstanceId="353" Schema="1">
+        <Controls TractionLevel="1" SteeringLevel="1" />
+      </OutOfOptionsRoverDefaults>
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="192" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="193" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="194" Stage="0" />

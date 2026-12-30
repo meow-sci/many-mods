@@ -422,7 +422,8 @@ keep their places when the numbers change.
   and motor controls and respects the per-wheel settings. Ordinary driving input resumes on release. Hiding the HUD,
   losing control or losing support cancels the hold. Hover a disabled claw for its specific readiness reason and how to clear it.
 * Click **TRAC** or **STEER** to cycle Off, 1, 2, 3, Off. The Drive page has a direct selector for each.
-  Both start at 2. **HOLD** toggles the downhill brake. The three bars to the right of TRAC and STEER
+  Both start at 1 on the Moon Buggy and Dune Runner and at 2 on the other official rovers.
+  **HOLD** toggles the downhill brake. The three bars to the right of TRAC and STEER
   show the saved level in green, with unused bars gray. The dot to the left turns gold only during an
   intervention. A gray dot means idle. Disabled aids have a red background. Holding Left Shift temporarily
   bypasses TRAC and leaves the bars at the saved level. The three buttons and RESET share the existing column.

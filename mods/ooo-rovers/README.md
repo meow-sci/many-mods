@@ -60,8 +60,9 @@ Exporting a driven rover keeps its original launch defaults and starts the next 
 - Adjust each motor's top speed and acceleration in flight or the editor. Tune stall torque and no-load RPM up to 5× and 3×
   their rated values, respectively. Wheel torque caps are independent of those settings.
 - Set each wheel to drive, freespin or locked and choose which wheels steer. Click **TRAC** or **STEER** on
-  the HUD to cycle **Off → 1 → 2 → 3 → Off**, or select a level directly on the **Drive** page. Both start at 2
-  and save separately for each rover. **TRAC** reduces wheelspin. **STEER** limits tight turns at speed.
+  the HUD to cycle **Off → 1 → 2 → 3 → Off**, or select a level directly on the **Drive** page. Both start at 1
+  on the Moon Buggy and Dune Runner and at 2 on the other seven rovers. Each rover saves its own settings.
+  **TRAC** reduces wheelspin. **STEER** limits tight turns at speed.
   Try STEER 1 if you want more turn and can accept some sliding. Level 3 gives the full correction.
 - Green bars show the selected level. The dot on the left turns gold when the aid intervenes. Holding Left Shift
   temporarily bypasses TRAC. **HOLD** switches the automatic downhill brake on or off.

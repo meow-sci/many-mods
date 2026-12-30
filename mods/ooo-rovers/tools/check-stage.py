@@ -65,7 +65,12 @@ for row in templates:
     assert tomllib.loads((folder / "meta.toml").read_text())["name"] == name
     craft = ET.parse(folder / "vehicle.xml")
     assert craft.getroot().get("Id") == name
-    if name in ("MoonBuggy", "DuneRunner"):
+    buggy = name in ("MoonBuggy", "DuneRunner")
+    core, = [part for part in craft.iter("PartRef") if part.get("InstanceOf").startswith("OutOfOptions_Rover_Core")]
+    defaults = core.find("OutOfOptionsRoverDefaults/Controls")
+    levels = tuple(defaults.get(key, "2") if defaults is not None else "2" for key in ("TractionLevel", "SteeringLevel"))
+    assert levels == (("1", "1") if buggy else ("2", "2")), f"{name} TRAC and STEER levels: {levels}"
+    if buggy:
         wheels = [p for p in craft.iter("PartRef") if p.get("InstanceOf").startswith("OutOfOptions_Rover_Wheel")]
         rear = [w for w in wheels if float(w.find("Transform/Position").get("Z")) < 0]
         assert len(wheels) == 4 and len(rear) == 2
