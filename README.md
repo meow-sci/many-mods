@@ -7,6 +7,7 @@ Mod authors can find the shared Blender library and assembly workflow in the [pa
 | Mod | What it does |
 | --- | --- |
 | [Blasto](mods/blasto/README.md) | Persistent rocket-exhaust blast marks and dust on planetary surfaces. |
+| [Conductor](mods/conductor/README.md) | Locate engines and lights in flight, cap individual engines and adjust light switches, brightness and color. |
 | [Dance Party](mods/dance-party/README.md) | Build Shift+E wheels of EVA dances, local audio and folders. |
 | [Floaty McFloatface](mods/floaty-mcfloatface/README.md) | A Mk1 pod you can see into, with sardine tins, yarn balls and plushies floating and bouncing around its cabin. |
 | [Stargato](mods/stargato/README.md) | Equip a paired-gate projector on EVA. Walk or jump through a solid rim and emerge through its dashed partner with your speed intact. |

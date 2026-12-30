@@ -17,6 +17,7 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [shared modules](mods/shared.md) - Game touchpoints of every source-shared module under shared/ and which mods consume each.
 * [AgentBridge native asset previews](mods/agent-bridge-studio.md) - Opt-in mesh upload, camera, lighting, shadow and render hooks in the test harness.
 * [blasto](mods/blasto.md) - Game touchpoints of Blasto (terrain blast marks and landing dust).
+* [conductor](mods/conductor.md) - Engine staging, throttle caps, light switches and templates, radial input and projection.
 * [dance-party](mods/dance-party.md) - EVA input, radial menus, audio, console settings, pose processor and pack rendering.
 * [floaty-mcfloatface](mods/floaty-mcfloatface.md) - Game touchpoints of Floaty McFloatface (custom capsule, cabin, colliders, pod swap).
 * [stargato](mods/stargato.md) - EVA traversal, paw animation, paired camera views and native gate rendering.

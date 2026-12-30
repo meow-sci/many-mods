@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="conductor-lights" ActiveSequence="0">
+  <RootPartRef InstanceOf="CoreCommandC_Prefab_ProbeCoreLargeA" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="10" Stage="0">
+      <Transform>
+        <Position X="0.0000" Y="0" Z="1.3000" />
+        <Rotation X="0" Y="0.0000" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="13" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="14" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="11" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="12" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="15" Stage="0">
+      <Transform>
+        <Position X="0.7641" Y="0" Z="1.0517" />
+        <Rotation X="0" Y="0.6283" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="18" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="19" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="16" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="17" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="20" Stage="0">
+      <Transform>
+        <Position X="1.2364" Y="0" Z="0.4017" />
+        <Rotation X="0" Y="1.2566" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="23" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="24" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="21" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="22" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="25" Stage="0">
+      <Transform>
+        <Position X="1.2364" Y="0" Z="-0.4017" />
+        <Rotation X="0" Y="1.8850" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="28" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="29" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="26" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="27" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="30" Stage="0">
+      <Transform>
+        <Position X="0.7641" Y="0" Z="-1.0517" />
+        <Rotation X="0" Y="2.5133" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="33" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="34" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="31" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="32" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="35" Stage="0">
+      <Transform>
+        <Position X="0.0000" Y="0" Z="-1.3000" />
+        <Rotation X="0" Y="3.1416" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="38" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="39" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="36" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="37" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="40" Stage="0">
+      <Transform>
+        <Position X="-0.7641" Y="0" Z="-1.0517" />
+        <Rotation X="0" Y="3.7699" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="43" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="44" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="41" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="42" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="45" Stage="0">
+      <Transform>
+        <Position X="-1.2364" Y="0" Z="-0.4017" />
+        <Rotation X="0" Y="4.3982" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="48" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="49" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="46" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="47" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="50" Stage="0">
+      <Transform>
+        <Position X="-1.2364" Y="0" Z="0.4017" />
+        <Rotation X="0" Y="5.0265" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="53" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="54" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="51" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="52" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_LightSmallC" LocalInstanceId="55" Stage="0">
+      <Transform>
+        <Position X="-0.7641" Y="0" Z="1.0517" />
+        <Rotation X="0" Y="5.6549" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_FloodlightA" LocalInstanceId="58" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_LightMountB" LocalInstanceId="59" Stage="0" />
+      <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="56" Active="false" />
+      <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="57" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
+    </PartRef>
+    <SubPartRef InstanceOf="CoreSurfacesB_Subpart_TrussEFoilA" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="6" Stage="0" />
+    <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="7" Stage="0" />
+    <BatteryData InstanceOf="Battery" LocalInstanceId="2"><Charge J="10000" /></BatteryData>
+    <PowerConsumerData InstanceOf="AntennaRelay" LocalInstanceId="3" Active="false" />
+    <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="4" Active="true" />
+  </RootPartRef>
+  <LaunchGameTime />
+</VehicleSaveData>

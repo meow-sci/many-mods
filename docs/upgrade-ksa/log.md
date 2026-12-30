@@ -4,6 +4,7 @@
 * Mapped [One Small Step](mods/one-small-step.md) and its game subsystems.
 
 ## 2026-12-28
+* Added the [Conductor](mods/conductor.md) input, projection and engine command map.
 * Mapped [VehicleRegistrar](mods/shared.md#vehicle-saves-vehicleregistrar) and the [Trek Wars](mods/trek-wars.md) startup check.
 
 ## 2026-12-26
