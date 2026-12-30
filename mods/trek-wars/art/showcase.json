@@ -1,0 +1,64 @@
+{
+  "title": "Trek Wars  /  U.S.S. Enterprise",
+  "size": [
+    1400,
+    845
+  ],
+  "samples": 8,
+  "margin": 1.035,
+  "profiles": [
+    "ksa"
+  ],
+  "views": [
+    "bow",
+    "dorsal",
+    "aft"
+  ],
+  "view_directions": {
+    "bow": [
+      5.4,
+      4,
+      -1.44
+    ],
+    "dorsal": [
+      -0.75,
+      1,
+      0.71
+    ],
+    "aft": [
+      -0.92,
+      -1,
+      0.37
+    ],
+    "profile": [
+      -1,
+      0,
+      0
+    ],
+    "bowhigh": [
+      0.82,
+      1,
+      0.48
+    ],
+    "keel": [
+      -1.34,
+      2,
+      -1.36
+    ],
+    "sweep": [2.65,2.85,-1.16],
+    "fore": [
+      0,
+      1,
+      0.39
+    ]
+  },
+  "parts": [
+    {
+      "id": "Enterprise",
+      "source": "Enterprise.blend",
+      "scene": "Trek Wars | NCC-1701",
+      "label": "NCC-1701",
+      "detail": "Constitution class"
+    }
+  ]
+}

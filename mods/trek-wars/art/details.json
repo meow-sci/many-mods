@@ -1,0 +1,103 @@
+{
+  "title": "Trek Wars  /  Component study",
+  "size": [
+    1300,
+    760
+  ],
+  "samples": 24,
+  "margin": 1.08,
+  "profiles": [
+    "ksa"
+  ],
+  "views": [
+    "forward",
+    "reverse"
+  ],
+  "view_directions": {
+    "forward": [
+      0.6,
+      1,
+      0.38
+    ],
+    "reverse": [
+      1,
+      -1,
+      0.35
+    ]
+  },
+  "parts": [
+    {
+      "id": "Saucer",
+      "source": "Saucer.blend",
+      "label": "Primary hull",
+      "detail": "Bridge and sensor dome",
+      "view_directions": {
+        "forward": [
+          0.15,
+          1,
+          0.7
+        ],
+        "reverse": [
+          -0.3,
+          1,
+          -1.08
+        ]
+      }
+    },
+    {
+      "id": "Deflector",
+      "source": "Deflector.blend",
+      "label": "Navigation deflector",
+      "detail": "Reflector and well",
+      "view_directions": {
+        "forward": [
+          0.64,
+          1,
+          0.3
+        ],
+        "reverse": [
+          -1.4,
+          1,
+          -1.1
+        ]
+      }
+    },
+    {
+      "id": "Engineering",
+      "source": "Engineering.blend",
+      "label": "Secondary hull",
+      "detail": "Hangar and engineering decks",
+      "view_directions": {
+        "forward": [
+          1,
+          0.64,
+          -1.05
+        ],
+        "reverse": [
+          -0.65,
+          -1,
+          0.29
+        ]
+      }
+    },
+    {
+      "id": "Collector",
+      "source": "Library.blend",
+      "collection": "TW1701_Bussard",
+      "label": "Bussard collector",
+      "detail": "Shared across the two nacelles",
+      "view_directions": {
+        "forward": [
+          0.36,
+          1,
+          0.27
+        ],
+        "reverse": [
+          -0.94,
+          0.75,
+          0.23
+        ]
+      }
+    }
+  ]
+}

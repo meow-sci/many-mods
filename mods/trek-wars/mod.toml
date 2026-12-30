@@ -1,0 +1,8 @@
+name = "Trek Wars"
+description = "U.S.S. Enterprise NCC-1701, a modular Constitution-class starship."
+author = "meow sci"
+version = "0.1.0"
+assets = ["TrekWars.xml"]
+
+[StarMap]
+EntryAssembly = "TrekWars"
