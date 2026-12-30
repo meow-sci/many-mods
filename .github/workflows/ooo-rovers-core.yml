@@ -19,6 +19,7 @@ on:
       - 'shared/ProjectedDecals/DecalImageBuilder.cs'
       - 'shared/GameProfiler/**'
       - 'harness/sdk/**'
+      - 'libs/SurfaceMarks/**'
       - 'build/**'
       - 'tools/release/**'
       - 'Directory.Build.props'

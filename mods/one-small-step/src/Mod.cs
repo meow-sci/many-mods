@@ -4,6 +4,7 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.Ui;
 using MeowSci.OneSmallStepLib;
+using MeowSci.SurfaceMarks;
 using StarMap.API;
 using StarMap.API.Services;
 
@@ -168,18 +169,18 @@ public sealed class Mod(IModMenuService menu)
         int back = args["oldest"]?.GetValue<bool>() == true ? Footprints.Count-1 : args["back"]?.GetValue<int>() ?? 0;
         double tilt = 1.2;
         while (pair && back < Footprints.Count &&
-            (!Footprints.TryGetPose(back, body.Id, out _, out _, out _, out int id) || id != 11)) back++;
-        if (!Footprints.TryGetPose(back,body.Id,out var point,out var normal,out var forward,out int tile))
+            (!MarkLayer.TryGetPose(back, body.Id, out _, out _, out _, out int id) || id != 11)) back++;
+        if (!MarkLayer.TryGetPose(back,body.Id,out var point,out var normal,out var forward,out int tile))
             throw new ArgumentException("No such print on this kitten's body");
         if (pair)
         {
-            if (!Footprints.TryGetPose(back+1,body.Id,out var left,out _,out _,out int idLeft) || idLeft != -11)
+            if (!MarkLayer.TryGetPose(back+1,body.Id,out var left,out _,out _,out int idLeft) || idLeft != -11)
                 throw new ArgumentException("Missing left boot");
             point = (point+left)*.5;
         }
         else if (args["through"] is JsonNode through)
         {
-            if (!Footprints.TryGetPose(through.GetValue<int>(),body.Id,out var other,out _,out _,out _))
+            if (!MarkLayer.TryGetPose(through.GetValue<int>(),body.Id,out var other,out _,out _,out _))
                 throw new ArgumentException("Missing second mark");
             point = (point+other)*.5;
             tilt = 0;

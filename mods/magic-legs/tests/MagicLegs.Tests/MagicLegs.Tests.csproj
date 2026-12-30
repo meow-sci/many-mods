@@ -4,6 +4,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/Marks/Style.cs;../../src/Marks/VehicleMasks.cs" />
     <Compile Include="../../src/Physics/*.cs" Link="Physics/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RepoRoot)libs/SurfaceMarks/SurfaceMarks.csproj" />
   </ItemGroup>
 </Project>

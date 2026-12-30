@@ -1,5 +1,5 @@
 name = "magic-legs"
-description = "Hydropneumatic suspension and impact limits for stock landing legs"
+description = "Stock landing leg suspension, crash limits and persistent vehicle marks on terrain"
 version = "0.1.0"
 author = "meow sci"
 assets = [ "MagicLegs.xml" ]

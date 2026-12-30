@@ -43,3 +43,23 @@ The drop scenarios use accelerated time for the long waits. The timed braking bu
 On Windows, KSA 2026.12.16.6121, StarMap 0.5.4, low profile. A 15,687 kg lunar test craft with initial ENU velocity (0.45, -0.12, -2) m/s kept all 31 parts. Peak strokes were 213, 162, 177 and 236 mm. Settled travel ranged from 122 to 134 mm at 26 kN and from 55 to 61 mm after increasing the force scale to 65 kN. These figures are one run, not universal thresholds. All seven soft landings kept all parts and reported zero surface speed to the bridge's precision. All six scenarios passed. Each first hard hit left 25 of 31 parts. A pointer click on the spring slider changed the setting from 26 to 53.86 kN and Restore defaults returned it to 26. Publish display loads after workers join, as reading the accumulator during its per-step reset could show a transient zero.
 
 On the same lunar fixture the HUD test left one leg near 100% and raised the spring master to 200%. After settling the first leg compressed about 114 mm and the opposite one 52 mm. In a separate pointer test with all masters at 100%, softening springs 2 and 3 to 77% and 40% brought tilt from 0.91° to 0.08° after five seconds and about 0.20° later. These values depend on terrain and foot placement.
+
+## Terrain contacts with all three mods
+
+Run in the default isolated harness from the repository root. The rover pack pulls in Rovers Core.
+
+```sh
+harness/ksa-agent --mod magic-legs,one-small-step,ooo-rovers launch --build --profile high
+harness/ksa-agent --mod magic-legs run vehicle-marks
+harness/ksa-agent --mod magic-legs run rover-exclusion
+harness/ksa-agent --mod ooo-rovers-core run tire-tracks
+harness/ksa-agent --mod one-small-step run save
+python -B mods/magic-legs/tests/game/vehicle-gallery.py
+harness/ksa-agent --mod magic-legs stop
+```
+
+The live vehicle scenario also works with Magic Legs alone. Check that four loaded pads settle without stamping again, a tipped hull gouges the ground and a low-grip slide produces linked marks with zero drops. An inverted MoonBuggy should produce no Magic Legs marks. With all three active, compare `marks.state`, `steps.state` and `rover.tireTracks`. Each should report `privateCore=true` and a different mod directory for `core`.
+
+The gallery uses the disposable one-small-step-test slot created by the save scenario. It temporarily replaces only the Magic Legs sidecar, then restores it and reloads the slot. Inspect `.harness/vehicle-gallery.png` for the 18 impact patterns and `.harness/joined-scrapes.png` for three runs of 14 unequal segments. The middle run should stay straight with individual lines cut by irregular patches of crumbled soil. Check for visible joints or uniformly spaced breaks. These are controlled in-game comparisons. Use the scenario screenshots to assess actual contacts.
+
+Check `.harness/lunar-impacts.png` and `.harness/lunar-scrapes.png` at the same 50° field of view, 7 m above the marks and 6 m back. These use about 54% and 59% of full force. Verify a dark recessed bed, a raised lip that catches light on one side and continuous scrapes with no rectangular seams. Two pads flank the wide scrape view for scale. Compare with the live slide-wide shot from vehicle-marks at 8 m up and 7 m back. Use `marks.inspect` with `height` and `offset` in metres for other angles.

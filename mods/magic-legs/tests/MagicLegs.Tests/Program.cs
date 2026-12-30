@@ -192,3 +192,5 @@ long allocated = GC.GetAllocatedBytesForCurrentThread();
 float response = ExerciseSolver(pads, settings);
 allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
 Check(response > 0 && float.IsFinite(response) && allocated == 0, "16 moving legs with live limit changes allocate zero managed bytes");
+
+MarkChecks.Run();

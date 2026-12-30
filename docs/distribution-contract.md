@@ -68,6 +68,10 @@ add stricter checks of its own (exact inventory, shader validation) in its workf
 
 ## Imported provider assemblies
 
+Multiple mods can ship the same privately referenced library. StarMap resolves each copy in its
+own mod context after host assemblies and explicit imports. See [resolution order](shared-code.md).
+Add the library directory to every consuming release workflow and verify the DLL in each stage.
+
 A StarMap service provider ships its exported contract assembly with its own payload. A consumer declares the provider
 and imports its exported assembly in `mod.toml`. Its contract ProjectReference has `Private="false"`, so the consumer's
 Release stage excludes the provider DLL. Validate both payloads separately and test their combined installation.

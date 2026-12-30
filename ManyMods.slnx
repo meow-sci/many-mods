@@ -267,4 +267,5 @@
   <Folder Name="/wobbly-windows/tests/">
     <Project Path="mods/wobbly-windows/tests/WobblyWindows.Checks.csproj" />
   </Folder>
+  <Project Path="libs/SurfaceMarks/SurfaceMarks.csproj" />
 </Solution>

@@ -12,4 +12,5 @@
     <Project Path="tests/OutOfOptions.Rovers.Physics.Tests/OutOfOptions.Rovers.Physics.Tests.csproj" />
   </Folder>
   <Project Path="OutOfOptions.csproj" />
+  <Project Path="../../libs/SurfaceMarks/SurfaceMarks.csproj" />
 </Solution>

@@ -12,7 +12,7 @@ status: stable
 
 # Summary
 
-`shared/` holds code compiled into several mods as source (`<Module>.props` imports, never a shared DLL). A
+`shared/` holds code compiled into several mods as source (`<Module>.props` imports). Separate projects under `libs/` may ship private DLLs per mod ([loader guidance](../../shared-code.md)). A
 shared module has no release of its own: a break here is a break in every consumer, and a fix here must be
 rebuilt and released by every consumer. Modules include **ProjectedDecals** (a Vulkan
 pass after the scene resolve, runtime-compiled GLSL against `Content/Core/Shaders/Common/*`, g-buffer normals,
@@ -29,7 +29,8 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | Module | Compiled into (`.props` importers) | Also linked by tests |
 |---|---|---|
 | RadialMenu | `mods/conductor`, `mods/dance-party` | `mods/conductor/tests`, `mods/dance-party/tests` (standalone project) |
-| ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib`, `mods/ooo-rovers-core/rovers/game` (`DecalPassHook.cs` only) | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
+| SurfaceMarks | `mods/one-small-step/lib`, `mods/magic-legs` | Both test the private game-free library. |
+| ProjectedDecals | `mods/one-small-step/lib` and `mods/magic-legs` (hook and texture cache), `mods/influenced`, `mods/unscience/graffiti.lib`, `mods/ooo-rovers-core/rovers/game` (`DecalPassHook.cs` only) | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
 | ExternalCrew | `mods/wing-walker/lib`, `mods/ooo-rovers-core/rovers/game` | `mods/wing-walker/tests/WingWalker.Tests` (all of it, against KSA stubs) |
 | ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it), `mods/spacecat-spiff` | - |
 | IvaRendering | `mods/floaty-mcfloatface`, `mods/unscience/ksa-abstractions.lib` | `mods/unscience/ksa-upgrade.tests` (`IvaForceRender.cs`) |
@@ -84,6 +85,18 @@ SPIR-V 1.6, with and without `RAY_QUERIES_SUPPORTED`). Point it at the new and o
 It is not in the repository yet.
 
 # Touchpoints
+
+## SurfaceMarks
+
+Magic Legs and One Small Step each compile the same renderer. See the [detailed targets](one-small-step.md#frame-pass-order) and [joint tests](../../../mods/magic-legs/docs/game-tests.md#terrain-contacts-with-all-three-mods).
+
+| Source | KSA target | Failure signal |
+|---|---|---|
+| MarkLayer, PrintRenderer | RenderTarget.ResolveAttachments, MainViewport, depth/stencil and colour formats, ResourceFrameIndex, Program.Dispose | missing marks, double draw or stale GPU resources |
+| PrintShaders | Common/Camera.glsl, sun position, depth reconstruction, terrain stencil, bindless texture and instance layout, EyeLow.w selects vehicle relief for Celestial.Id `Luna` | marks on craft, faint lunar marks, shifted relief or validation errors |
+| MarkLayer | UncompressedSave.Write and ApplyLoaded, save directory and Celestial.Id, CPU and GPU profiler rows | lost history or mixed layers |
+
+The private libs/SurfaceMarks project has no game references. Rovers Core uses its contact policy and variation functions with its own renderer.
 
 ## Vehicle saves (VehicleRegistrar)
 

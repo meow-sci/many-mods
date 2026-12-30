@@ -1,0 +1,8 @@
+<Project>
+  <Import Project="$(RepoRoot)shared/ProjectedDecals/ProjectedDecals.props" />
+  <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Shared/SurfaceMarks/%(Filename)%(Extension)" />
+    <Compile Remove="$(RepoRoot)shared/ProjectedDecals/DecalDraw.cs;$(RepoRoot)shared/ProjectedDecals/DecalFrame.cs;$(RepoRoot)shared/ProjectedDecals/DecalRenderer.cs;$(RepoRoot)shared/ProjectedDecals/DecalShaders.cs;$(RepoRoot)shared/ProjectedDecals/PartRaycast.cs" />
+  </ItemGroup>
+</Project>

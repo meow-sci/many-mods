@@ -1,0 +1,19 @@
+{
+  "name": "rover-exclusion",
+  "description": "Drop MoonBuggy onto its roof so its body contacts terrain. Magic Legs must ignore every part.",
+  "steps": [
+    {"call":"bridge.pacing","params":{"fps":60,"idleFps":0}},
+    {"call":"time.set","params":{"speed":0}},
+    {"call":"ui.set","params":{"visible":false}},
+    {"call":"vehicle.protect","params":{"enabled":true}},
+    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"soil-buggy","replace":true,"clearSite":true,"body":"Luna","latitude":0,"longitude":26.15}},
+    {"call":"vehicle.place","params":{"id":"soil-buggy","body":"Luna","latitude":0,"longitude":26.15,"aboveTerrain":true,"altitude":3,"velocityEnu":[0,4,-3],"attitude":"explicit","forwardEnu":[1,0,0],"upEnu":[0,0,-1]}},
+    {"call":"marks.state","params":{"clear":true},"save":"start"},
+    {"call":"time.advance","params":{"seconds":4,"speed":4},"timeoutMs":90000},
+    {"call":"marks.state","save":"touch"},
+    {"expect":{"path":"touch.vehicleFault","equals":null}},
+    {"expect":{"path":"touch.count","equals":0}},
+    {"shot":"buggy"},
+    {"call":"vehicle.protect","params":{"enabled":false,"clear":true}}
+  ]
+}

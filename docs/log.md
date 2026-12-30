@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-30
+* Corrected [private assembly resolution](shared-code.md) and documented release triggers for shared projects.
+
 ## 2026-12-29
 * Updated the asset-only example after Magic Legs gained a StarMap entry.
 

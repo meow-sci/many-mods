@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-30
+
+* Mapped vehicle terrain sampling, wheel exclusion and the shared terrain rendering and save hooks.
+
 ## 2026-12-29
 * Mapped Magic Legs deployment, suspension, console, HUD projection, contact pressure, Bepu pad queries and optional profiling.
 * Mapped [One Small Step](mods/one-small-step.md) and its game subsystems.

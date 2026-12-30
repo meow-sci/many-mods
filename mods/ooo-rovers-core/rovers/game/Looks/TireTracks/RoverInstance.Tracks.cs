@@ -1,6 +1,7 @@
 using Brutal.Numerics;
 using KSA;
 using MeowSci.OutOfOptions.Rovers.Physics;
+using MeowSci.SurfaceMarks;
 
 namespace MeowSci.OutOfOptions.Rovers;
 
@@ -25,6 +26,7 @@ internal sealed partial class RoverInstance
     internal void SampleTireTracks()
     {
         if (Rig is not { } rig || UpdateState is not { } state || state.Origin.Parent is not Celestial body
+            || ContactPolicy.Owner(state.IsKitten, rig.WheelCount > 0) != MarkOwner.Wheels
             || !ReferenceEquals(_body, body) || !CanSolve || !NearGround || Aloft || Vehicle.Situation.IsOnRails()
             || ProbeOffsetCcf != default || ProbeVelocityCcf != null || Recovery.AwaitingPlayer
             || Latest is not { Solved: true } snapshot || snapshot.Step != Steps)

@@ -1,18 +1,37 @@
 ---
 type: Architecture Decision
 title: Shared code
-description: Source-shared modules, single-owner runtime libraries and intentionally exported StarMap provider contracts.
+description: Source-shared modules, private libraries per load context and intentionally exported StarMap provider contracts.
 tags: [shared, libs, architecture, assemblies]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:00:00Z }
 status: stable
 ---
 
-# Rule
+# Choosing a sharing model
 
-Every mod is installed and updated independently. If two mods shipped the same assembly name, the game
-process would bind one copy for both, and a mod built against a different version would break. So shared code
-is **source-shared**: each module under `shared/<Module>/` provides a `.props` file that adds its sources to
-the importing project, and the code ends up inside each consumer's own assembly.
+StarMap 0.5.4 creates a separate `ModAssemblyLoadContext` for each entry assembly. Two independently
+installed mods can each ship a private copy of a library with the same assembly name. They may even run
+different versions. The copies have separate static state and type identities.
+
+Check [RuntimeMod.TryCreateMod](https://github.com/StarMapLoader/StarMap/blob/0.5.4/StarMap.Core/ModRepository/RuntimeMod.cs)
+and [ModAssemblyLoadContext.Load](https://github.com/StarMapLoader/StarMap/blob/0.5.4/StarMap.Core/ModRepository/ModAssemblyLoadContext.cs)
+on a loader upgrade. The resolution order matters.
+
+1. A matching simple name already loaded in the default context wins, followed by the game context.
+2. StarMap asks the game context to load the assembly.
+3. An explicit import from a declared mod dependency resolves through the provider.
+4. The mod's own `AssemblyDependencyResolver` uses the entry assembly and its dependency manifest to
+   resolve a private path. The mod context loads that file.
+
+Use a distinctive private name and keep host, loader and exported contract assemblies out of that payload.
+To verify isolation, compare `Assembly.Location` and `AssemblyLoadContext.GetLoadContext(assembly)`
+for each loaded copy with all consumers active. Matching versions alone cannot give private types a common identity.
+For shared objects or a mod service, use the provider contract below.
+
+## Source modules
+
+Use a `shared/<Module>/*.props` import for code that compiles directly into the consuming assembly,
+for example a renderer using host references and per-mod Harmony hooks.
 
 ```xml
 <Import Project="$(RepoRoot)shared/RuntimeBootstrap/RuntimeBootstrap.props" />
@@ -35,12 +54,13 @@ private to that mod's folder.
 
 # Standalone libraries (`libs/`)
 
-`libs/<Library>/` holds libraries meant to be reusable outside this repository's mods and outside KSA, with
-their own solution, tests and README. A mod ships them as DLLs in its own folder, so the rule above applies:
-**only one mod may ship a given library**, or two copies with the same assembly name would meet in the game
-process. A second consumer means either source-sharing it (a `.props` like `shared/`) or giving each
-consumer's copy a distinct assembly name. Current libraries:
+Each consumer references the project locally, includes it in its solution and ships the private DLL
+with its own dependency manifest. Include `libs/<Library>/**` in every consuming workflow, including
+transitive consumers. A shared change then triggers their builds together. Versions and installation
+times remain independent. Check each ZIP and test both standalone and joint loading.
 
+* `libs/SurfaceMarks` supplies game-free ownership, placement variation and mark storage. Magic Legs,
+  One Small Step and Out of Options Rovers Core each ship `MeowSci.SurfaceMarks.dll` privately.
 * `libs/TerminalKit` - terminal grid renderer for BRUTAL apps: frame model, text engine (FreeType and
   HarfBuzz through `natives/fontstack`, sprite glyphs, atlases, hb-gpu) and the Vulkan renderer. Shipped by
   purrtty, whose workflow lists `libs/TerminalKit/**` in its trigger paths.
@@ -55,6 +75,7 @@ Each module documents itself in `shared/<Module>/README.md`. Current modules:
 * [VehicleRegistrar](../shared/VehicleRegistrar/README.md) - synchronizes bundled vehicle templates before KSA scans the instance. Trek Wars compiles the shared sources into its own private library.
 * `shared/RuntimeBootstrap` - startup networking assembly preload and its diagnostic report (purr2d2, unscience); regression check `mods/purr2d2/tools/check_runtime_bootstrap.py`.
 * `shared/KsaAbstractions` - submod contracts (`ISubmod`, `SubmodUI`, `HotkeyGuard`) used by unscience's submods, wing-walker and influenced.
+* `shared/SurfaceMarks` supplies the projected imprint renderer and lifecycle for Magic Legs and One Small Step.
 * `shared/ProjectedDecals` - the projected (deferred) decal pass, its PNG texture cache, decal framing and part raycasts (unscience's graffiti, influenced; OutOfOptions compiles just the pass hook for its instanced tire marks).
 * `shared/GameProfiler` - a mod's own rows in KSA's in-game profiler, main thread and GPU (influenced, purr2d2, stargato, the-dish and OutOfOptions; purrtty and sky-fawkes still carry older copies).
 * `shared/IvaRendering` - drawing IVA interiors from outside: `IvaForceRender` for every vehicle (unscience's Kitchen Sink switch, public in `MeowSci.KsaAbstractions.dll`), `VehicleInteriorRender` for chosen vehicles only (floaty-mcfloatface, which also offers the every-vehicle switch).

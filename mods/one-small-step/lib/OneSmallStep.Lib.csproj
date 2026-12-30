@@ -12,10 +12,8 @@
   <ItemGroup>
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Strings;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw" />
   </ItemGroup>
-  <Import Project="$(RepoRoot)shared/ProjectedDecals/ProjectedDecals.props" />
-  <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
-  <!-- The footprint batch uses the shared hook and texture cache only. -->
+  <Import Project="$(RepoRoot)shared/SurfaceMarks/SurfaceMarks.props" />
   <ItemGroup>
-    <Compile Remove="$(RepoRoot)shared/ProjectedDecals/DecalDraw.cs;$(RepoRoot)shared/ProjectedDecals/DecalFrame.cs;$(RepoRoot)shared/ProjectedDecals/DecalRenderer.cs;$(RepoRoot)shared/ProjectedDecals/DecalShaders.cs;$(RepoRoot)shared/ProjectedDecals/PartRaycast.cs" />
+    <ProjectReference Include="$(RepoRoot)libs/SurfaceMarks/SurfaceMarks.csproj" />
   </ItemGroup>
 </Project>

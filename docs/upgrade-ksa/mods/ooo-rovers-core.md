@@ -117,6 +117,8 @@ stays Unavailable; the markers postfix, a test aid, goes in apart and may fail a
 
 ## Rovers: driving, power, looks, HUD
 
+Keep PartScan wheel identification in sync with the OutOfOptionsWheel component name in libs/SurfaceMarks. Test a wheel-equipped hull upside down with Magic Legs. See [track ownership](../../../mods/ooo-rovers-core/docs/game-tests.md#track-ownership).
+
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `Control/KeyHooks.cs`, `RoverPatches.cs`, `AgentCommands.cs` | Observe `Program.OnKey(GlfwWindow, GlfwKey, int, GlfwKeyAction, GlfwModifier)` before UI capture, excluding `Program.MainViewport.Mode` and `Program.InputViewport.Mode` when `CameraMode.Free` and `Program.OnFocus` on `GlfwFocusEvent.LostFocus`. Match movement via `Input.Matches(in GlfwKeyEvent, InputAction)`. The `rover.key` test sends events to `Program.Instance` with `Program.GetWindow()` and reads `ImGui.GetIO().WantCaptureKeyboard`. | harmony-prefix, typed-call | `decomp/KSA/Program.cs`, `Input.cs`, `Binding.cs` | events bypass the record or releases stick after a click. Run `drive`. | high |

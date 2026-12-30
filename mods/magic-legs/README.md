@@ -2,6 +2,14 @@
 
 The stock medium landing leg now has a working shock absorber. Each foot responds to the terrain under it. A foot that touches first can pitch the craft, and the heavier side can settle lower. Watch the piston slide into the bore as the load comes on.
 
+## Marks on the ground
+
+Lift off to see where each foot pressed into the soil. A hull strike digs a rough gouge and a skid leaves
+a furrow along the path of travel. A vessel can leave marks without any landing legs. Wheeled rovers and
+EVA kittens keep their own effects. Magic Legs saves its latest 2,048 marks per world.
+
+[View the texture sheet](docs/media/vehicle-marks.png) or read [how the marks work](docs/marks.md).
+
 ## Install
 
 Replace the old `magic-legs` folder under `Documents/My Games/Kitten Space Agency/mods/` with the folder from the ZIP, enable it and **launch through StarMap 0.5.4**. Your existing craft use the same stock parts. There is no rover dependency. Launching without StarMap loads only the 65 MPa XML patch.

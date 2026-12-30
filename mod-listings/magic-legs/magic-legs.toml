@@ -3,9 +3,11 @@ id = "magic-legs"
 type = "mod"
 name = "Magic Legs"
 authors = ["Alex", "aka tomservo"]
-abstract = "A tunable suspension system for stock medium landing legs"
+abstract = "A mod for adjustable landing legs and persistent vehicle marks on terrain"
 description = """
 Each foot compresses independently on touchdown. Watch the piston slide into its bore as the lander settles, even on uneven ground.
+
+Land on soil to press a circular footprint under each foot. Hull strikes leave gouges, and skidding across the surface cuts continuous grooves. Wheeled rovers keep their own tire tracks.
 
 Open Mods > Magic Legs > Settings to tune the shocks, grip and crash limit. Use the Suspension HUD to watch loads and tilt, then trim spring and damping per leg under vessel-wide limits.
 

@@ -93,6 +93,8 @@ internal static partial class Gear
         public float Travel, Peak, Load, PeakLoad, Shown, StepLoad, StepPeak;
         public int Steps;
         public bool Pending;
+        public Vector3 SupportCentre;
+        public bool OnTerrain;
 
         public void Draw(float stroke)
         {
@@ -133,6 +135,15 @@ internal static partial class Gear
                 Vector3.Max(start, end) + margin, sim.BufferPool, ref pad);
             if (!float.IsFinite(pad.Best.Distance)) return false;
             float depth = lift - pad.Best.Distance;
+            if (VehicleMarks.Active)
+            {
+                OnTerrain = sim.IsTerrainStatic(pad.Surface);
+                // Project the disc centre onto the winning sample's tangent plane.
+                // A rim hit on a slope should not displace the shoe by its radius.
+                Vector3 disc = centre - inward * (.10625f * scale);
+                SupportCentre = pose.Position + disc + axis * depth
+                    + pad.Best.Normal * Vector3.Dot(pad.Arm - disc, pad.Best.Normal);
+            }
             contact = new Contact { Arm = pad.Arm + axis * depth, Normal = pad.Best.Normal, Axis = axis,
                 Stroke = depth, Scale = scale, PerLeg = Control.Effective };
             return true;
@@ -173,6 +184,7 @@ internal static partial class Gear
     {
         public Ground Best = new(axis);
         public Vector3 Arm;
+        public StaticHandle Surface;
 
         public bool LoopBody(CollidableReference c)
         {
@@ -194,7 +206,7 @@ internal static partial class Gear
                 float previous = Best.Distance;
                 float maximum = Math.Min(length, previous);
                 batch.RayTest(shape.Index, in surface.Pose, in ray, ref maximum, sim.BufferPool, ref Best);
-                if (Best.Distance < previous) Arm = point;
+                if (Best.Distance < previous) { Arm = point; Surface = c.StaticHandle; }
             }
             return true;
         }
@@ -420,6 +432,24 @@ internal static partial class Gear
             Vector3 angular = native.Velocity.Angular + (body.Angular - before.Angular);
             if (!float.IsFinite(linear.LengthSquared() + angular.LengthSquared()))
                 throw new ArithmeticException("Nonfinite landing response");
+            if (VehicleMarks.Active)
+            {
+                try
+                {
+                    for (int i = 0; i < hits; i++)
+                    {
+                        var (leg, part) = _legs[i];
+                        ref var c = ref _contacts[i];
+                        if (!leg.OnTerrain || c.Impulse.LengthSquared() <= 0) continue;
+                        Vector3 velocity = native.Velocity.Linear + Vector3.Cross(native.Velocity.Angular, c.Arm);
+                        VehicleMarks.Supported(sim, state, part, leg.SupportCentre, c.Normal, velocity, c.Impulse.Length() / dt);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    VehicleMarks.ContactFault(ex);
+                }
+            }
             native.Velocity.Linear = linear;
             native.Velocity.Angular = angular;
             _solved = hits;

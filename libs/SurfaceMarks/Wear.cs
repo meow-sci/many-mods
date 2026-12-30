@@ -1,18 +1,30 @@
 using System.Numerics;
 
-namespace MeowSci.OneSmallStepLib;
+namespace MeowSci.SurfaceMarks;
 
 // Four packed words, 8 x 8 samples at two bits each. The GPU interpolates the surviving
 // contrast. Each new plant changes the older soles it touches, never the surrounding ground.
-internal struct Wear
+public delegate ReadOnlySpan<uint> MaskLookup(int tile);
+
+public struct Wear
 {
     public uint A, B, C, D;
 
-    public void Press(in Print older, in Print fresh, Vector3 offset)
+    public void Press(in Print older, in Print fresh, Vector3 offset, MaskLookup masks)
     {
+        // Consecutive furrows already crossfade. Do not wear a notch into
+        // the outgoing piece. Crossings and later passes still erode normally.
+        if (older.Chain && fresh.Chain && ContactTrail.Profile(older.Tile) == ContactTrail.Profile(fresh.Tile)
+            && ((older.Tile ^ fresh.Tile) & 1) != 0
+            && Vector3.Dot(older.Forward,fresh.Forward) > .86f)
+        {
+            Vector3 join = older.Forward*((older.Size.Y-ContactTrail.Overlap)*.5f)
+                         + fresh.Forward*((fresh.Size.Y-ContactTrail.Overlap)*.5f);
+            if ((offset-join).LengthSquared() < .04f*.04f) return;
+        }
         Vector3 right = Vector3.Cross(older.Forward, older.Normal) * Math.Sign(older.AtlasTile);
         Vector3 newRight = Vector3.Cross(fresh.Forward, fresh.Normal) * Math.Sign(fresh.AtlasTile);
-        ReadOnlySpan<uint> mask = SoleMasks.Rows.Slice((Math.Abs(fresh.Tile)-1)*12, 12);
+        ReadOnlySpan<uint> mask = masks(Math.Abs(fresh.Tile));
         Vector2 span = older.Size * .75f, contact = fresh.Size * .75f;
         float invX = 8/contact.X, invY = 12/contact.Y;
         Span<uint> words = [A,B,C,D];
@@ -41,7 +53,7 @@ internal struct Wear
 // A cell is twice the search radius, so eight buckets suffice even on a cell corner.
 // Newest-first chains use insertion numbers. An expired link terminates the whole chain,
 // including when a ring slot is reused. All storage is allocated with the trail.
-internal sealed class Overlaps(int capacity)
+internal sealed class Overlaps(int capacity, MaskLookup masks)
 {
     private readonly long[] _heads = new long[capacity], _links = new long[capacity];
     private readonly Wear[] _wear = new Wear[capacity];
@@ -55,9 +67,9 @@ internal sealed class Overlaps(int capacity)
 
     public void Add(Print[] prints, int slot, in Print fresh)
     {
-        // Largest skid spans about 1.2 m of the atlas. Retain the tight boot-only
+        // Vehicle marks reach 1.53 m per side. Retain the tight boot-only
         // rejection before doing the 64 mask samples for an actual overlap.
-        const double radius = 1.30, width = 2*radius;
+        const double radius = 1.66, width = 2*radius;
         Point p = fresh.Centre;
         int x = (int)Math.Floor((p.X-radius)/width);
         int y = (int)Math.Floor((p.Y-radius)/width);
@@ -79,7 +91,7 @@ internal sealed class Overlaps(int capacity)
                     && MathF.Abs(Vector3.Dot(delta,old.Normal)) < .08f)
                 {
                     Wear before = _wear[index];
-                    _wear[index].Press(old, fresh, delta);
+                    _wear[index].Press(old, fresh, delta, masks);
                     ref readonly Wear after = ref _wear[index];
                     if (before.A != after.A || before.B != after.B || before.C != after.C || before.D != after.D)
                         Changes.Mark(index);
