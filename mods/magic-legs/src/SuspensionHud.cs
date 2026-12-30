@@ -187,9 +187,11 @@ internal static partial class Gear
         {
             float em = _em;
             float width = _width - 1.2f - (visible < Items.Count ? 1 : 0);
-            float column = (width - 8.9f) * .5f;
-            Text(d, At(4.31f, 8.98f), .83f * em, Muted, "LEG   STROKE    kN"u8, 7.25f * em);
-            Text(d, At(8.14f + column, 8.98f), .8f * em, Muted, "SETTINGS"u8, 2 * column * em);
+            float column = (width - 9.55f) * .5f;
+            Text(d, At(1.27f, 8.98f), .75f * em, Muted, "LEG"u8, 1.19f * em);
+            Text(d, At(4.02f, 8.98f), .75f * em, Muted, "COMPRESSION"u8, 4.02f * em);
+            Text(d, At(7.33f, 8.98f), .75f * em, Muted, "FORCE"u8, 2.25f * em);
+            Text(d, At(8.79f + column, 8.98f), .8f * em, Muted, "SETTINGS"u8, 2 * column * em);
             Row(d, v, -1, At(.6f, 9.55f), width, column);
             ImGui.SetCursorScreenPos(At(.6f, 11.62f));
             ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(0));
@@ -236,11 +238,11 @@ internal static partial class Gear
                 float rating = Mod.Tuning.CrashMPa * 1e6f * Mod.Tuning.LoadAreaM2 * MathF.Pow((float)Items[i].Part.Scale.X, 2);
                 float force = Math.Clamp(leg.Load / rating, 0, 1);
                 Text(d, mid + new float2(.67f * em, 0), em, selected ? Gold : Ink, $"{i + 1}", 1.15f * em);
-                Text(d, mid + new float2(2.83f, -.18f) * em, .92f * em, Ink, $"{stroke * 100:F0}%", 2.84f * em);
-                Text(d, mid + new float2(5.86f, -.18f) * em, .92f * em, Ink, $"{leg.Load / 1000:F1}", 2.95f * em);
-                Bar(d, mid + new float2(1.47f, .51f) * em, em * 2.7f, stroke);
-                Bar(d, mid + new float2(4.46f, .51f) * em, em * 2.8f, force);
-                if (hot && ImGui.GetMousePos().X < pos.X + 7.5f * em)
+                Text(d, mid + new float2(3.24f, -.18f) * em, .92f * em, Ink, $"{stroke * 100:F0}%", 2.84f * em);
+                Text(d, mid + new float2(6.53f, -.18f) * em, .92f * em, Ink, $"{leg.Load / 1000:F1} kN", 3.38f * em);
+                Bar(d, mid + new float2(1.79f, .51f) * em, em * 2.9f, stroke);
+                Bar(d, mid + new float2(4.98f, .51f) * em, em * 3.1f, force);
+                if (hot && ImGui.GetMousePos().X < pos.X + 8.15f * em)
                 {
                     ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
                     if (ImGui.IsMouseClicked(ImGuiMouseButton.Left)) Select(i);
@@ -248,7 +250,7 @@ internal static partial class Gear
                 }
             }
 
-            var grid = mid + new float2(7.54f * em, 0);
+            var grid = mid + new float2(8.19f * em, 0);
             float cell = column * em;
             var top = grid - new float2(0, .46f * em);
             var bottom = grid + new float2(0, .46f * em);

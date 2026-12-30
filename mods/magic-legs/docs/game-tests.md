@@ -36,7 +36,7 @@ The harness layer deploys the 31-part stock `leg-lander` with four deployed legs
 | soft-landing | Initial vertical speeds of 2 and 3 m/s at three lunar sites plus an engine-braked descent. All parts must remain and surface speed must fall below 0.5 m/s. |
 | hard-landing | Two drops per site from 15 m at an initial 8 m/s downward. Each site must show part loss. |
 
-The drop scenarios use accelerated time for the long waits. The timed braking burn uses normal speed. Check the screenshots and log for stale transforms and worker exceptions. For a new KSA build also check a retract/deploy cycle and a save reloaded on sloping ground.
+The drop scenarios use accelerated time for the long waits. The timed braking burn uses normal speed. In the HUD screenshot, check that **COMPRESSION** sits above the travel percentages and every force reading includes **kN**. Check the screenshots and log for stale transforms and worker exceptions. For a new KSA build also check a retract/deploy cycle and a save reloaded on sloping ground.
 
 # Live measurements
 
