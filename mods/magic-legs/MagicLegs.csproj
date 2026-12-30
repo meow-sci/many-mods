@@ -13,6 +13,12 @@
     <UseStarMapApi>true</UseStarMapApi>
     <UseHarmony>true</UseHarmony>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(MagicLegsProfile)' == 'true'">
+    <DefineConstants>$(DefineConstants);MAGIC_LEGS_PROFILE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MagicLegsProfile)' == 'true'">
+    <Compile Include="tests/Perf.cs" />
+  </ItemGroup>
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <Compile Include="src/**/*.cs" />

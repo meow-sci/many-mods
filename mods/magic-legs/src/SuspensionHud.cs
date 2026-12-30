@@ -14,6 +14,9 @@ internal static partial class Gear
     [HarmonyPostfix, HarmonyPatch(typeof(KSA.Program), "OnDrawUiViewports")]
     private static void DrawHud()
     {
+#if MAGIC_LEGS_PROFILE
+        using var measurement = new Perf.Scope(Perf.Phase.Hud);
+#endif
         try { Hud.Draw(); }
         catch (Exception ex) { Mod.Fault(ex); }
     }
@@ -28,6 +31,8 @@ internal static partial class Gear
         private static readonly HudHandles Handles = new();
         private static readonly List<(Part Part, Leg Leg)> Items = [];
         private static readonly List<float2> Points = [];
+        private static readonly List<(float2 Lo, float2 Hi)> Boxes = [];
+        private static bool _controllable;
         private static Vehicle? _previous;
         private static Lean _lean;
         private static bool _vertical;
@@ -69,19 +74,20 @@ internal static partial class Gear
             var v = KSA.Program.ControlledVehicle;
             var view = ImGui.GetMainViewport();
             _viewport = view.Pos;
-            if (!Mod.HudEnabled || KSA.Program.EditorFlag || !KSA.Program.DrawUI || v == null || v.IsDisposed ||
-                KSA.Program.MainViewport.Mode == CameraMode.Map || KSA.Program.IsModalOpen() || KSA.Program.ConsoleWindow.IsOpen)
+            if (!_hasLegs || !Mod.HudEnabled || KSA.Program.EditorFlag || !KSA.Program.DrawUI || v == null || v.IsDisposed ||
+                v.Parts.Modules.Get<KeyframeAnimationModule>().IsEmpty || KSA.Program.MainViewport.Mode == CameraMode.Map || KSA.Program.IsModalOpen() || KSA.Program.ConsoleWindow.IsOpen)
             {
                 _selected = null;
                 _previous = null;
                 return;
             }
             foreach (Part part in v.Parts.Parts)
-                if (Legs.TryGetValue(part, out var leg)) Items.Add((part, leg));
+                if (part.Template.Id == Stock && Legs.TryGetValue(part, out var leg)) Items.Add((part, leg));
             if (Items.Count == 0) { _selected = null; _previous = null; return; }
 
             if (_previous != v || (_selected.HasValue && !Items.Exists(item => item.Part.InstanceId == _selected)))
                 _selected = null;
+            _controllable = v.IsControllable;
             const float chrome = 13.18f;
             _width = Handles.Layout.Width;
             _em = Math.Min(Math.Min(ImGui.GetFontSize(), view.WorkSize.X / 78) * Handles.Scale,
@@ -114,6 +120,9 @@ internal static partial class Gear
                 Rows(draw, v, visible);
                 Map(draw, v);
                 if (_hover >= 0) PointAtFoot(v, Items[_hover].Leg.Pad, size);
+#if MAGIC_LEGS_PROFILE
+                Perf.DrawList(draw);
+#endif
                 _previous = v;
             }
             finally { ImGui.End(); }
@@ -129,7 +138,7 @@ internal static partial class Gear
             float2 reset = At(_width - 6.6f, .4f), hit = new float2(4.2f, 1.45f) * em;
             _reset = reset + hit * .5f - _viewport;
             ImGui.SetCursorScreenPos(reset);
-            if (ImGui.InvisibleButton("reset-all"u8, hit) && v.IsControllable)
+            if (ImGui.InvisibleButton("reset-all"u8, hit) && _controllable)
             {
                 _selected = null;
                 Masters.GetValue(v, static _ => new Master()).Values = Trim.Nominal;
@@ -138,7 +147,7 @@ internal static partial class Gear
                 _wake = v;
             }
             d.AddRectFilled(reset, reset + hit, ImGui.IsItemHovered() ? Track : Tile, .2f * em);
-            Text(d, reset + hit * .5f, .9f * em, v.IsControllable ? Ink : Dim, "Reset all"u8, 3.85f * em);
+            Text(d, reset + hit * .5f, .9f * em, _controllable ? Ink : Dim, "Reset all"u8, 3.85f * em);
             ImGui.SetItemTooltip("Restore vessel defaults and clear all leg overrides."u8);
             ImGui.SetCursorScreenPos(At(_width - 2.2f, .36f));
             if (ImGui.InvisibleButton("close"u8, new float2(1.55f * em))) Mod.HudEnabled = false;
@@ -175,9 +184,14 @@ internal static partial class Gear
             }
             float center = (12.02f + _width) * .5f, w = (_width - 12.4f) * em;
             Text(d, At(center, 2.83f), .9f * em, Muted, "TILT"u8, w);
-            Text(d, At(center, 4.05f), 1.25f * em, Ink, _vertical ? $"{_lean.Angle:F2}°" : "--", w);
-            Text(d, At(center, 5.38f), .94f * em, Teal, _vertical ? $"F {_lean.Forward:+0.00;-0.00;0.00}°" : "--", w);
-            Text(d, At(center, 6.51f), .94f * em, Teal, _vertical ? $"R {_lean.Right:+0.00;-0.00;0.00}°" : "--", w);
+            // Pass interpolations directly to ImString. A string-valued conditional allocates.
+            if (_vertical)
+            {
+                Text(d, At(center, 4.05f), 1.25f * em, Ink, $"{_lean.Angle:F2}°", w);
+                Text(d, At(center, 5.38f), .94f * em, Teal, $"F {_lean.Forward:+0.00;-0.00;0.00}°", w);
+                Text(d, At(center, 6.51f), .94f * em, Teal, $"R {_lean.Right:+0.00;-0.00;0.00}°", w);
+            }
+            else Text(d, At(center, 4.05f), 1.25f * em, Ink, "--"u8, w);
             Text(d, At(center, 7.69f), .8f * em, Muted, $"Ring {range:F0}°", w);
             if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(At(7, 2.3f), At(_width - .5f, 8.14f)))
                 ImGui.SetTooltip("Lean from local vertical. Dot points toward the low side.\nF = up on the map, R = right. Increase spring there to level."u8);
@@ -185,6 +199,9 @@ internal static partial class Gear
 
         private static void Rows(ImDrawListPtr d, Vehicle v, float visible)
         {
+#if MAGIC_LEGS_PROFILE
+            using var measurement = new Perf.Scope(Perf.Phase.Rows);
+#endif
             float em = _em;
             float width = _width - 1.2f - (visible < Items.Count ? 1 : 0);
             float column = (width - 9.55f) * .5f;
@@ -208,12 +225,15 @@ internal static partial class Gear
                 int top = Math.Max(0, (int)(ImGui.GetScrollY() / pitch));
                 for (int i = top; i < Math.Min(Items.Count, top + (int)visible + 1); i++)
                     Row(draw, v, i, first + new float2(0, i * pitch), width, column);
+#if MAGIC_LEGS_PROFILE
+                Perf.DrawList(draw);
+#endif
                 ImGui.SetCursorScreenPos(first);
                 ImGui.Dummy(new float2(width * em, Items.Count * pitch - .1f * em));
             }
             finally { ImGui.EndChild(); ImGui.PopStyleVar(2); }
             Text(d, At(_width * .48f, 12.08f + visible * RowHeight), .7f * em, Muted,
-                !v.IsControllable ? "Full vehicle control required"u8 :
+                !_controllable ? "Full vehicle control required"u8 :
                 "Drag to tune  /  Right-click to link"u8, (_width - 3) * em);
         }
 
@@ -261,12 +281,12 @@ internal static partial class Gear
             ImGui.PushID(master ? -1 : unchecked((int)Items[i].Part.InstanceId));
             try
             {
-                Capsule(d, v, i, top, cell, Channel.Spring, ceiling, ref target);
-                Capsule(d, v, i, top + across, cell, Channel.Damping, ceiling, ref target);
-                Capsule(d, v, i, bottom, cell, Channel.Compression, ceiling, ref target);
-                Capsule(d, v, i, bottom + across, cell, Channel.Rebound, ceiling, ref target);
+                Capsule(d, i, top, cell, Channel.Spring, ceiling, ref target);
+                Capsule(d, i, top + across, cell, Channel.Damping, ceiling, ref target);
+                Capsule(d, i, bottom, cell, Channel.Compression, ceiling, ref target);
+                Capsule(d, i, bottom + across, cell, Channel.Rebound, ceiling, ref target);
                 var defaults = master ? Trim.Nominal : Trim.Follow;
-                if (target != defaults && ResetRow(d, v, i, mid + new float2((width - .71f) * em, 0)))
+                if (target != defaults && ResetRow(d, i, mid + new float2((width - .71f) * em, 0)))
                     target = defaults;
             }
             finally { ImGui.PopID(); }
@@ -277,7 +297,7 @@ internal static partial class Gear
             _wake = v;
         }
 
-        private static bool ResetRow(ImDrawListPtr d, Vehicle v, int i, float2 at)
+        private static bool ResetRow(ImDrawListPtr d, int i, float2 at)
         {
             float em = _em;
             if (i == 0) _resetLeg = at - _viewport;
@@ -286,17 +306,17 @@ internal static partial class Gear
             ImGui.SetCursorScreenPos(at - half);
             bool pressed = ImGui.InvisibleButton("clear-row"u8, half * 2);
             bool hot = ImGui.IsItemHovered();
-            if (hot && v.IsControllable) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            if (hot && _controllable) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
             ImGui.SetItemTooltip(i < 0 ? "Reset vessel limits. Keep individual leg overrides."u8
                 : "Clear all overrides for this leg."u8);
             d.AddCircleFilled(at, .5f * em, hot ? Track : Tile, 16);
-            var color = !v.IsControllable ? Dim : hot ? Ink : Gold;
+            var color = !_controllable ? Dim : hot ? Ink : Gold;
             for (int sign = -1; sign <= 1; sign += 2)
             {
                 var off = new float2(.21f, sign * .21f) * em;
                 d.AddLine(at - off, at + off, color, Math.Max(1, .12f * em));
             }
-            return pressed && v.IsControllable;
+            return pressed && _controllable;
         }
 
         private static ImColor8 Color(Channel channel) => channel switch
@@ -307,7 +327,7 @@ internal static partial class Gear
             _ => ReboundColor
         };
 
-        private static void Capsule(ImDrawListPtr d, Vehicle v, int i, float2 mid, float width,
+        private static void Capsule(ImDrawListPtr d, int i, float2 mid, float width,
             Channel channel, Trim ceiling, ref Trim values)
         {
             bool master = i < 0;
@@ -353,14 +373,14 @@ internal static partial class Gear
             ImGui.PushID((int)channel);
             ImGui.InvisibleButton("meter"u8, new float2(width - .76f * em, .92f * em));
             ImGui.PopID();
-            bool held = v.IsControllable && ImGui.IsItemActive() && ImGui.IsMouseDown(ImGuiMouseButton.Left);
+            bool held = _controllable && ImGui.IsItemActive() && ImGui.IsMouseDown(ImGuiMouseButton.Left);
             bool over = ImGui.IsItemHovered();
             if (held || over)
             {
-                if (v.IsControllable) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeEW);
+                if (_controllable) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeEW);
                 float wheel = ImGui.GetIO().MouseWheel;
                 bool reset = over && ImGui.IsMouseClicked(ImGuiMouseButton.Right);
-                if (v.IsControllable && (reset || held || over && wheel != 0 && ImGui.GetIO().KeyCtrl))
+                if (_controllable && (reset || held || over && wheel != 0 && ImGui.GetIO().KeyCtrl))
                 {
                     float request = held ? 2 * (ImGui.GetMousePos().X - lo.X) / (hi.X - lo.X) : value + .01f * MathF.Sign(wheel);
                     request = reset ? (master && !valve ? 1 : Trim.Linked) : Math.Clamp(MathF.Round(request * 100) / 100, 0, cap);
@@ -383,11 +403,12 @@ internal static partial class Gear
                     Channel.Compression => "Compression resists shortening on touchdown.",
                     _ => "Rebound resists extension afterward."
                 };
-                string hint = !v.IsControllable ? "Full vehicle control required." :
+                string hint = !_controllable ? "Full vehicle control required." :
                     master && !valve ? "Right-click for 100%%." :
                     master ? "Right-click to follow damping." : "Right-click to follow vessel limits.";
-                string status = desired > cap ? $"   Saved {desired * 100:F0}%%" : "";
-                ImGui.SetTooltip($"{effect}\nLimit {cap * 100:F0}%%{status}   Full bar 200%%\n{hint}");
+                if (desired > cap)
+                    ImGui.SetTooltip($"{effect}\nLimit {cap * 100:F0}%%   Saved {desired * 100:F0}%%   Full bar 200%%\n{hint}");
+                else ImGui.SetTooltip($"{effect}\nLimit {cap * 100:F0}%%   Full bar 200%%\n{hint}");
             }
 
             bool overridden = (!master || valve) && desired != Trim.Linked;
@@ -399,11 +420,22 @@ internal static partial class Gear
                 Channel.Compression => "C"u8,
                 _ => "R"u8
             }, .72f * em);
-            d.AddRectFilled(lo, hi, Empty, radius);
-            if (value > 0)
+            // Round only the outside end of each segment. This shares a draw command across
+            // meters. Use a scissor only if the cutoff crosses one of the circular end caps.
+            var ink = overridden ? Gold : color;
+            float filled = (hi.X - lo.X) * value * .5f;
+            if (value <= 0 || value >= 2)
+                d.AddRectFilled(lo, hi, value <= 0 ? Empty : ink, radius);
+            else if (filled >= radius && hi.X - lo.X - filled >= radius)
             {
-                d.PushClipRect(lo, new float2(lo.X + (hi.X - lo.X) * value * .5f, hi.Y), true);
-                d.AddRectFilled(lo, hi, overridden ? Gold : color, radius);
+                d.AddRectFilled(lo, hi, Empty, radius);
+                d.AddRectFilled(lo, new float2(lo.X + filled, hi.Y), ink, radius, ImDrawFlags.RoundCornersLeft);
+            }
+            else
+            {
+                d.AddRectFilled(lo, hi, Empty, radius);
+                d.PushClipRect(lo, new float2(lo.X + filled, hi.Y), true);
+                d.AddRectFilled(lo, hi, ink, radius);
                 d.PopClipRect();
             }
             if (overridden || over || held) d.AddRect(lo, hi, overridden ? Gold : Ink, radius);
@@ -427,49 +459,60 @@ internal static partial class Gear
 
         private static void Map(ImDrawListPtr d, Vehicle v)
         {
+#if MAGIC_LEGS_PROFILE
+            using var measurement = new Perf.Scope(Perf.Phase.Map);
+#endif
             float em = _em;
             var center = At(3.59f, 5.36f);
             float r = 3.04f * em;
             var origin = v.CenterOfMassAsmb;
-            float span = .1f;
+            Boxes.Clear();
+            float spanSquared = .01f;
             foreach (var item in Items)
             {
                 var p = Project(item.Leg.Pad - origin);
                 Points.Add(p);
-                span = Math.Max(span, p.Length());
+                spanSquared = Math.Max(spanSquared, p.X * p.X + p.Y * p.Y);
             }
+            // Snapshot each projected box once. Assemblies and animated subparts can move
+            // without changing the part count, so reuse storage, not geometry across frames.
             foreach (var part in v.Parts.Parts)
             {
-                var (a,b) = part.BoundingBoxVehicleAsmb;
+                var (a, b) = part.BoundingBoxVehicleAsmb;
                 if (a.Y > b.Y || a.Z > b.Z) continue;
-                var lo = Project(a - origin);
-                var hi = Project(b - origin);
-                float extent = new float2(Math.Max(Math.Abs(lo.X), Math.Abs(hi.X)), Math.Max(Math.Abs(lo.Y), Math.Abs(hi.Y))).Length();
-                if (float.IsFinite(extent)) span = Math.Max(span, extent);
+                var lo = Project(b - origin);
+                var hi = Project(a - origin);
+                float x = Math.Max(Math.Abs(lo.X), Math.Abs(hi.X));
+                float y = Math.Max(Math.Abs(lo.Y), Math.Abs(hi.Y));
+                float extent = x * x + y * y;
+                if (!float.IsFinite(extent)) continue;
+                spanSquared = Math.Max(spanSquared, extent);
+                if (part.Template.Id != Stock || !Legs.TryGetValue(part, out _)) Boxes.Add((lo, hi));
             }
-            float scale = (r - .5f * em) / span;
-            d.AddCircleFilled(center, r, Tile, 64);
-            d.AddCircle(center, r, Track, 64);
+            float scale = (r - .5f * em) / MathF.Sqrt(spanSquared);
+            d.AddCircleFilled(center, r, Tile, 40);
+            d.AddCircle(center, r, Track, 40);
             d.AddLine(center - new float2(r, 0), center + new float2(r, 0), Track);
             d.AddLine(center - new float2(0, r), center + new float2(0, r), Track);
-            foreach (var part in v.Parts.Parts)
+            foreach (var box in Boxes)
             {
-                if (Legs.TryGetValue(part, out _)) continue;
-                var (a,b) = part.BoundingBoxVehicleAsmb;
-                var lo = center + Project(b - origin) * scale;
-                var hi = center + Project(a - origin) * scale;
-                if (!(lo.X < hi.X && lo.Y < hi.Y && float.IsFinite((hi - lo).Length()))) continue;
-                d.AddRectFilled(lo, hi, new ImColor8(155, 190, 215, 32), .1f * em);
-                d.AddRect(lo, hi, Track, .1f * em);
+                var lo = center + box.Lo * scale;
+                var hi = center + box.Hi * scale;
+                if (hi.X - lo.X < .5f || hi.Y - lo.Y < .5f) continue;
+                d.AddRectFilled(lo, hi, new ImColor8(155, 190, 215, 32));
+                if (hi.X - lo.X >= 3 && hi.Y - lo.Y >= 3) d.AddRect(lo, hi, Track);
             }
             float best = .77f * em;
+            bool overMap = ImGui.IsWindowHovered();
+            var mouse = ImGui.GetMousePos();
             for (int i = 0; i < Items.Count; ++i)
             {
                 var at = Points[i] = center + Points[i] * scale;
                 var mount = Items[i].Part;
                 d.AddLine(center + Project(mount.PositionVehicleAsmb - origin) * scale, at, Muted, .14f * em);
-                float distance = (ImGui.GetMousePos() - at).Length();
-                if (distance < best && ImGui.IsWindowHovered()) { best = distance; _hover = i; }
+                if (!overMap) continue;
+                float distance = (mouse - at).Length();
+                if (distance < best) { best = distance; _hover = i; }
             }
             _firstMarker = Points[0] - _viewport;
             if (_hover >= 0 && ImGui.IsWindowHovered() && ImGui.IsMouseClicked(ImGuiMouseButton.Left)

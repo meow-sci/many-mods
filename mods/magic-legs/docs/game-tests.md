@@ -21,7 +21,7 @@ On Windows use `harness\ksa-agent.cmd`. Each scenario also accepts `--check` wit
 
 # Solver checks
 
-The game-free project compiles the shipped physics source. It exercises damping direction, relief, scale, contact loss, oblique impulse and friction, rotational velocity, different gravity, step convergence and overload. It also checks independent limits, relinking, valve force selection and signed tilt. Its two-support pitch fixture places the centre 1 m from one foot and 3 m from the other. It verifies a 3:1 static reaction ratio, balanced weight and more stroke on the heavy side.
+The game-free project compiles the shipped physics source. It compares 12,000 cold and repeated impulse roots to a 32-iteration reference and checks zero managed allocations for 256 warm steps with 16 legs and live trim changes. See the [profiling guide](performance.md) for the instrumented build. It exercises damping direction, relief, scale, contact loss, oblique impulse and friction, rotational velocity, different gravity, step convergence and overload. It also checks independent limits, relinking, valve force selection and signed tilt. Its two-support pitch fixture places the centre 1 m from one foot and 3 m from the other. It verifies a 3:1 static reaction ratio, balanced weight and more stroke on the heavy side.
 
 # Bridge and live scenarios
 

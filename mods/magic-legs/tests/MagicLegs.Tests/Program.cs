@@ -110,11 +110,11 @@ Check(trim.Resolve(new Trim(2, 2)) == new Trim(.8f, .7f, .25f, .7f),
     "raising a master restores earlier individual limits");
 var resetSpring = trim with { Spring = Trim.Linked };
 Check(resetSpring.Resolve(new Trim(2, 1)) == new Trim(2, .7f, .25f, .7f), "relink just the spring");
-Check(Trim.Follow.Resolve(Trim.Nominal).Apply(settings) == settings, "neutral HUD leaves base settings intact");
-var valves = new Trim(1, 1, 0, .5f).Resolve(Trim.Nominal).Apply(settings);
+Check(Trim.Follow.Resolve(Trim.Nominal) == Trim.Unity, "neutral HUD leaves base settings intact");
+var valves = new Trim(1, 1, 0, .5f).Resolve(Trim.Nominal);
 float staticLoad = settings.Force(.35f, 0, 1);
-Check(valves.Force(.35f, 1, 1) == staticLoad &&
-    Math.Abs(valves.Force(.35f, -.5f, 1) - .5f * (staticLoad + settings.Force(.35f, -.5f, 1))) < .01f,
+Check(settings.Force(.35f, 1, 1, valves) == staticLoad &&
+    Math.Abs(settings.Force(.35f, -.5f, 1, valves) - .5f * (staticLoad + settings.Force(.35f, -.5f, 1))) < .01f,
     "compression and rebound control different force branches");
 Check(Lean.FromUp(Vector3.UnitX) == default && Lean.FromUp(-Vector3.UnitX).Angle == 180,
     "level and inverted readings");
@@ -134,3 +134,61 @@ Check(local.Resolve(limited with { Damping = .3f }) == new Trim(.8f, .3f, .3f, .
     "lowering and releasing the master restores valve limits");
 Check(Trim.Follow.Resolve(limited with { Compression = 0 }) == new Trim(1, 1.4f, 0, 1.2f),
     "zero compression master preserves linked rebound");
+
+// Compare the fast implicit root against a tightly converged reference including gaps,
+// oblique effective masses, valve knees, tiny rates and hard travel limits.
+var random = new Random(2381);
+float worst = 0;
+for (int sample = 0; sample < 12000; ++sample)
+{
+    float scale = .2f + random.NextSingle() * 4;
+    float time = .001f + random.NextSingle() * .099f;
+    float closing = (random.NextSingle() - .4f) * 40;
+    float compliance = MathF.Pow(10, -6 + 5 * random.NextSingle());
+    float depth = scale * (random.NextSingle() - .2f);
+    var curve = new Trim(.1f + 1.9f * random.NextSingle(), 2, 2 * random.NextSingle(), 2 * random.NextSingle());
+    var foot = new Contact { Stroke = depth, Scale = scale, PerLeg = curve };
+    float actual = foot.Axial(settings, time, closing, compliance);
+    float interval = depth < 0 && closing > 0 ? time + depth / closing : time;
+    float start = Math.Max(depth, 0);
+    float low = 0, high = depth + closing * time <= 0 ? 0 :
+        interval * settings.Force(start + interval * closing, closing, scale, curve);
+    float tolerance = MathF.Max(.0005f, high / 32768);
+    for (int j = 0; j < 32; j++)
+    {
+        float midpoint = (low + high) * .5f;
+        float rate = closing - compliance * midpoint;
+        if (midpoint > interval * settings.Force(start + interval * rate, rate, scale, curve))
+            high = midpoint;
+        else low = midpoint;
+    }
+    float reference = (low + high) * .5f;
+    float repeated = foot.Axial(settings, time, closing, compliance, actual);
+    worst = MathF.Max(worst, MathF.Max(MathF.Abs(actual - reference), MathF.Abs(repeated - reference)) / tolerance);
+}
+Check(worst <= 1.02f, "12000 roots within bisection accuracy and float roundoff");
+
+// Include changing the vessel and valve settings in an allocation-sensitive hot loop.
+static float ExerciseSolver(Contact[] pads, Settings tuning)
+{
+    float total = 0;
+    for (int j = 0; j < 256; ++j)
+    {
+        var craft = Lander(2);
+        var limits = new Trim(1, (j % 101) / 100f, .75f, .5f);
+        for (int i = 0; i < pads.Length; ++i)
+        {
+            pads[i] = Foot(i % 4 - 1.5f, i / 4 - 1.5f, .12f, .05f);
+            pads[i].PerLeg = Trim.Follow.Resolve(limits);
+        }
+        Contact.Solve(ref craft, pads, tuning, dt);
+        total += pads[0].Impulse.Y;
+    }
+    return total;
+}
+var pads = new Contact[16];
+ExerciseSolver(pads, settings);
+long allocated = GC.GetAllocatedBytesForCurrentThread();
+float response = ExerciseSolver(pads, settings);
+allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
+Check(response > 0 && float.IsFinite(response) && allocated == 0, "16 moving legs with live limit changes allocate zero managed bytes");

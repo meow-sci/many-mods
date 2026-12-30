@@ -71,6 +71,9 @@ public sealed class Mod
     [StarMapAfterGui]
     public void Draw(double dt)
     {
+#if MAGIC_LEGS_PROFILE
+        using var measurement = new Perf.Scope(Perf.Phase.Settings);
+#endif
         Menu.EndFrame();
         if (!Open) return;
         ConsoleUi.PlaceFirstUse(.99f, .5f, new float2(1f, .5f));
@@ -96,32 +99,41 @@ public sealed class Mod
         finally { ConsoleStyle.EndWindow(); }
     }
 
+    private static float _rating;
+    private static string _ratingLabel = "";
+
     private static void Controls()
     {
         Settings s = _requested;
         ConsoleUi.Section("Suspension", first: true);
         float travel = s.TravelM, gas = s.GasForceN / 1000, bump = s.CompressionNsPerM / 1000,
             rebound = s.ReboundNsPerM / 1000, grip = s.Friction, strength = s.CrashMPa;
-        bool changed = ConsoleUi.SliderRow("Travel", "ml-travel", ref travel, .1f, .85f, 2, "m", "Maximum piston stroke. Shortening a loaded leg can cause a hard stop.");
-        changed |= ConsoleUi.SliderRow("Spring", "ml-spring", ref gas, 5, 100, 1, "kN", "Gas spring force scale. Increase to reduce sag on heavier craft.");
-        changed |= ConsoleUi.SliderRow("Compression", "ml-bump", ref bump, 0, 60, 1, "kNs/m", "Resistance while shortening. Too much can overload the first leg down.");
-        changed |= ConsoleUi.SliderRow("Rebound", "ml-return", ref rebound, 0, 80, 1, "kNs/m", "Resistance while extending. Increase to reduce bounce.");
-        changed |= ConsoleUi.SliderRow("Grip", "ml-grip", ref grip, 0, 1.5f, 2, "", "Foot friction coefficient. Lower values allow more sliding.");
-        changed |= ConsoleUi.SliderRow("Crash limit", "ml-limit", ref strength, 10, 150, 1, "MPa", "The stock part's pressure limit. Applies to strut stress and rigid collisions.");
+        bool changed = ConsoleUi.LegSlider("Travel", "ml-travel", ref travel, .1f, .85f, 2, "m", "Maximum piston stroke. Shortening a loaded leg can cause a hard stop.");
+        changed |= ConsoleUi.LegSlider("Spring", "ml-spring", ref gas, 5, 100, 1, "kN", "Gas spring force scale. Increase to reduce sag on heavier craft.");
+        changed |= ConsoleUi.LegSlider("Compression", "ml-bump", ref bump, 0, 60, 1, "kNs/m", "Resistance while shortening. Too much can overload the first leg down.");
+        changed |= ConsoleUi.LegSlider("Rebound", "ml-return", ref rebound, 0, 80, 1, "kNs/m", "Resistance while extending. Increase to reduce bounce.");
+        changed |= ConsoleUi.LegSlider("Grip", "ml-grip", ref grip, 0, 1.5f, 2, "", "Foot friction coefficient. Lower values allow more sliding.");
+        changed |= ConsoleUi.LegSlider("Crash limit", "ml-limit", ref strength, 10, 150, 1, "MPa", "The stock part's pressure limit. Applies to strut stress and rigid collisions.");
         float fraction = s.SweptFraction, exponent = s.GasExponent, oil = s.OrificeNs2PerM2 / 1000,
             relief = s.ReliefN / 1000, area = s.LoadAreaM2 * 1e4f;
-        if (ConsoleUi.Fold("Strut details", "ml-advanced"))
+        if (ConsoleUi.StrutDetails())
         {
-            changed |= ConsoleUi.SliderRow("Gas volume used", "ml-sweep", ref fraction, .1f, .9f, 2, "", "Fraction displaced at full stroke. Higher values stiffen the end of travel.");
-            changed |= ConsoleUi.SliderRow("Gas exponent", "ml-power", ref exponent, 1, 1.67f);
-            changed |= ConsoleUi.SliderRow("Oil drag", "ml-oil", ref oil, 0, 20, 1, "kN", "Quadratic damping force at 1 m/s.");
-            changed |= ConsoleUi.SliderRow("Relief valve", "ml-relief", ref relief, 10, 250, 0, "kN", "Maximum force from the hydraulic damper alone.");
-            changed |= ConsoleUi.SliderRow("Load area", "ml-area", ref area, 5, 100, 1, "cm2", "Effective structural section carrying the load at standard scale.");
+            changed |= ConsoleUi.LegSlider("Gas volume used", "ml-sweep", ref fraction, .1f, .9f, 2, "", "Fraction displaced at full stroke. Higher values stiffen the end of travel.");
+            changed |= ConsoleUi.LegSlider("Gas exponent", "ml-power", ref exponent, 1, 1.67f);
+            changed |= ConsoleUi.LegSlider("Oil drag", "ml-oil", ref oil, 0, 20, 1, "kN", "Quadratic damping force at 1 m/s.");
+            changed |= ConsoleUi.LegSlider("Relief valve", "ml-relief", ref relief, 10, 250, 0, "kN", "Maximum force from the hydraulic damper alone.");
+            changed |= ConsoleUi.LegSlider("Load area", "ml-area", ref area, 5, 100, 1, "cm2", "Effective structural section carrying the load at standard scale.");
         }
         if (changed) Request(s with { TravelM = travel, GasForceN = gas * 1000, CompressionNsPerM = bump * 1000,
             ReboundNsPerM = rebound * 1000, Friction = grip, CrashMPa = strength, SweptFraction = fraction,
             GasExponent = exponent, OrificeNs2PerM2 = oil * 1000, ReliefN = relief * 1000, LoadAreaM2 = area / 1e4f });
-        ConsoleUi.Readout("Rated load", $"{_requested.CrashMPa * _requested.LoadAreaM2 * 1000:F1} kN per leg", "At standard scale. A rigid impact can still break a leg.");
+        float rating = _requested.CrashMPa * _requested.LoadAreaM2 * 1000;
+        if (_rating != rating)
+        {
+            _rating = rating;
+            _ratingLabel = $"{rating:F1} kN per leg";
+        }
+        ConsoleUi.Readout("Rated load", _ratingLabel, "At standard scale. A rigid impact can still break a leg.");
         if (ConsoleUi.Button("Restore defaults", ConsoleUi.FullWidth, id: "ml-reset")) Request(new());
     }
 
@@ -146,6 +158,9 @@ public sealed class Mod
     [StarMapUnload]
     public void Unload()
     {
+#if MAGIC_LEGS_PROFILE
+        Perf.Stop();
+#endif
         Menu.Uninstall();
         Ready = Open = false;
         _patches.UnpatchAll(_patches.Id);

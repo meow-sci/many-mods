@@ -18,6 +18,10 @@ internal static partial class Gear
     internal const string Stock = "CoreLandingA_Prefab_MediumLandingLegA";
     private static readonly ConditionalWeakTable<Part, Leg> Legs = new();
     private static readonly ConditionalWeakTable<Vehicle, Rig> Rigs = new();
+    // ConditionalWeakTable's enumerator allocates. Track deployment changes instead and
+    // compact dead entries on the joined thread without keeping old saves or stages alive.
+    private static readonly List<WeakReference<Leg>> Deployed = [];
+    private static volatile bool _hasLegs;
 
     // KSA owns deployment. Capture its absolute end pose, including the foot socket's
     // rotation, so repeated physics and render steps never integrate a visual offset.
@@ -28,7 +32,11 @@ internal static partial class Gear
         {
             Part parent = __instance.Parent;
             if (__instance.TemplateId != "LandingLegAnimation" || parent.Template.Id != Stock) return;
-            Legs.Remove(parent);
+            if (Legs.TryGetValue(parent, out var prior))
+            {
+                prior.Retired = true;
+                Legs.Remove(parent);
+            }
             if (time <= 0 || time < __instance.Shared.Duration - 0.0001f) return;
             Part? piston = null, foot = null;
             foreach (Part sub in parent.SubParts)
@@ -36,7 +44,14 @@ internal static partial class Gear
                 if (sub.Id == "CoreLandingA_Subpart_MediumFootA1") foot = sub;
                 if (sub.Id == "CoreLandingA_Subpart_MediumPistonA1") piston = sub;
             }
-            if (piston != null && foot != null) Legs.Add(parent, new Leg(parent, piston, foot));
+            if (piston == null || foot == null) return;
+            var leg = new Leg(parent, piston, foot);
+            Legs.Add(parent, leg);
+            lock (Deployed)
+            {
+                Deployed.Add(new(leg));
+                _hasLegs = true;
+            }
         }
         catch (Exception ex) { Mod.Fault(ex); }
     }
@@ -52,17 +67,8 @@ internal static partial class Gear
     private sealed class Adjustment
     {
         public Trim Requested = Trim.Follow;
-        private Trim _active;
-        private Settings? _basis;
-        public Settings? Effective;
-        public void Publish(Vehicle? owner)
-        {
-            Trim resolved = Requested.Resolve(VesselValues(owner));
-            if (_active == resolved && _basis == Mod.Tuning) return;
-            _active = resolved;
-            _basis = Mod.Tuning;
-            Effective = resolved.Apply(_basis);
-        }
+        public Trim Effective = Trim.Unity;
+        public void Publish(Vehicle? owner) => Effective = Requested.Resolve(VesselValues(owner));
     }
 
     private static readonly ConditionalWeakTable<Part, Adjustment> Adjustments = new();
@@ -78,6 +84,8 @@ internal static partial class Gear
     private sealed class Leg(Part mount, Part piston, Part foot)
     {
         public readonly Adjustment Control = Adjustments.GetValue(mount, static _ => new Adjustment());
+        public bool Retired;
+        public Vehicle? Owner => mount.Tree?.OwningVehicle;
         public double3 Pad => foot.PositionVehicleAsmb;
         private readonly double3 _piston = piston.PositionParentAsmb;
         private readonly double3 _foot = foot.PositionParentAsmb;
@@ -99,6 +107,9 @@ internal static partial class Gear
 
         public bool Probe(ConstraintSim sim, VehicleUpdateState state, in RigidPose pose, float reach, out Contact contact)
         {
+#if MAGIC_LEGS_PROFILE
+            using var measurement = new Perf.Scope(Perf.Phase.Probe);
+#endif
             contact = default;
             float scale = (float)mount.Scale.X;
             if (!(scale > 0) || !float.IsFinite(scale)) return false;
@@ -110,29 +121,30 @@ internal static partial class Gear
             Vector3 centre = Vector3.Transform(rest, pose.Orientation);
             float travel = Mod.Tuning.TravelM * scale;
             float lift = travel + 0.20f * scale;
-            float deepest = float.NegativeInfinity;
-            // The stock collider has a low central ball and a broad, shallower disc.
-            // Cast the ball and eight rim samples along the actual piston axis.
-            for (int i = -1; i < 8; i++)
-            {
-                Vector3 pad = i < 0 ? centre - inward * (0.1705f * scale)
-                    : centre + scale * (-0.10625f * inward + 0.2611f *
-                        (MathF.Cos(i * MathF.PI / 4) * cross + MathF.Sin(i * MathF.PI / 4) * side));
-                var ray = new Ground(sim, state, axis);
-                sim.Simulation.RayCast(pose.Position + (pad + lift * axis), -axis, lift + reach, sim.BufferPool, ref ray);
-                float depth = lift - ray.Distance;
-                if (!(depth > deepest)) continue;
-                deepest = depth;
-                contact = new Contact { Arm = pad + axis * depth, Normal = ray.Normal, Axis = axis,
-                    Stroke = depth, Scale = scale, PerLeg = Control.Effective };
-            }
-            return float.IsFinite(deepest);
+            // One swept box finds candidate statics for the entire pad. The narrow phase
+            // still tests the centre and eight rim points against the actual KSA shapes.
+            Vector3 start = pose.Position + centre + lift * axis;
+            Vector3 end = pose.Position + centre - reach * axis;
+            var margin = new Vector3(.29f * scale + .001f); // encloses sqrt(.10625² + .2611²)
+            var pad = new PadQuery(sim, state, axis, pose.Position, lift + reach,
+                centre - inward * (.1705f * scale), centre - inward * (.10625f * scale),
+                cross * (.2611f * scale), side * (.2611f * scale), lift);
+            sim.Simulation.BroadPhase.GetOverlaps(Vector3.Min(start, end) - margin,
+                Vector3.Max(start, end) + margin, sim.BufferPool, ref pad);
+            if (!float.IsFinite(pad.Best.Distance)) return false;
+            float depth = lift - pad.Best.Distance;
+            contact = new Contact { Arm = pad.Arm + axis * depth, Normal = pad.Best.Normal, Axis = axis,
+                Stroke = depth, Scale = scale, PerLeg = Control.Effective };
+            return true;
         }
 
         // Only in the simulation compound. Render poses, templates and editor geometry stay
         // separate. KSA can rebuild the compound after fuel burn, staging or animation.
         public bool SetStop(ConstraintSim sim, VehicleUpdateState state, ref BigCompound compound, bool supported)
         {
+#if MAGIC_LEGS_PROFILE
+            using var measurement = new Perf.Scope(Perf.Phase.Stop);
+#endif
             Span<ColliderModule> colliders = state.ReadOnlyVehicle.Parts.Modules.Get<ColliderModule>();
             bool changed = false;
             for (int i = 0; i < colliders.Length; ++i)
@@ -153,16 +165,49 @@ internal static partial class Gear
         }
     }
 
-    private struct Ground(ConstraintSim sim, VehicleUpdateState state, Vector3 axis) : IRayHitHandler
+    // Bepu's usual Simulation.RayCast performs a broad-phase traversal for EACH ray.
+    // Dispatch the same shape tests directly after filtering the shared overlap query.
+    private struct PadQuery(ConstraintSim sim, VehicleUpdateState state, Vector3 axis, Vector3 origin,
+        float length, Vector3 tip, Vector3 rim, Vector3 x, Vector3 y, float lift)
+        : BepuUtilities.IBreakableForEach<CollidableReference>
+    {
+        public Ground Best = new(axis);
+        public Vector3 Arm;
+
+        public bool LoopBody(CollidableReference c)
+        {
+            if (c.Mobility != CollidableMobility.Static || !sim.IsGroundSurfaceFor(state, c.StaticHandle)) return true;
+            var surface = sim.Simulation.Statics[c.StaticHandle];
+            var shape = surface.Shape;
+            var batch = sim.Simulation.Shapes[shape.Type];
+            var ray = new RayData { Direction = -axis };
+            var dx = (x + y) * .70710678f;
+            var dy = (y - x) * .70710678f;
+            for (int i = 0; i < 9; i++)
+            {
+                Vector3 point = i switch
+                {
+                    0 => tip, 1 => rim + x, 2 => rim + dx, 3 => rim + y, 4 => rim + dy,
+                    5 => rim - x, 6 => rim - dx, 7 => rim - y, _ => rim - dy
+                };
+                ray.Origin = origin + (point + lift * axis);
+                float previous = Best.Distance;
+                float maximum = Math.Min(length, previous);
+                batch.RayTest(shape.Index, in surface.Pose, in ray, ref maximum, sim.BufferPool, ref Best);
+                if (Best.Distance < previous) Arm = point;
+            }
+            return true;
+        }
+    }
+
+    private struct Ground(Vector3 axis) : IShapeRayHitHandler
     {
         public float Distance = float.PositiveInfinity;
         public Vector3 Normal;
-        public bool AllowTest(CollidableReference c) => c.Mobility == CollidableMobility.Static
-            && sim.IsGroundSurfaceFor(state, c.StaticHandle);
-        public bool AllowTest(CollidableReference c, int child) => true;
-        public void OnRayHit(in RayData ray, ref float maximumT, float t, Vector3 normal, CollidableReference c, int child)
+        public bool AllowTest(int child) => true;
+        public void OnRayHit(in RayData ray, ref float maximumT, float t, Vector3 normal, int child)
         {
-            if (!(t > 0 && t < Distance && Vector3.Dot(normal, axis) > 0.35f)) return;
+            if (!(t > 0 && t < Distance && Vector3.Dot(normal, axis) > .35f)) return;
             maximumT = Distance = t;
             Normal = normal;
         }
@@ -171,9 +216,12 @@ internal static partial class Gear
     [HarmonyPostfix, HarmonyPatch(typeof(ConstraintSim), nameof(ConstraintSim.DetectCollisions))]
     private static void NearGround(ConstraintSim __instance, double dt)
     {
+#if MAGIC_LEGS_PROFILE
+        using var measurement = new Perf.Scope(Perf.Phase.Detect);
+#endif
         try
         {
-            if (__instance.IsAnyConstrained) return;
+            if (!_hasLegs || __instance.IsAnyConstrained) return;
             foreach (var (handle, state) in __instance.HandleToState)
             {
                 if (state.GetReadOnlyProps().Situation.IsOnRails()) continue;
@@ -194,6 +242,10 @@ internal static partial class Gear
     [HarmonyPrefix, HarmonyPatch(typeof(ConstraintSim), nameof(ConstraintSim.Simulate))]
     private static void Before(ConstraintSim __instance, ref SimStep simStep)
     {
+#if MAGIC_LEGS_PROFILE
+        using var measurement = new Perf.Scope(Perf.Phase.Before);
+#endif
+        if (!_hasLegs) return;
         try
         {
             foreach (var (handle, state) in __instance.HandleToState)
@@ -217,6 +269,10 @@ internal static partial class Gear
     [HarmonyPostfix, HarmonyPatch(typeof(ConstraintSim), nameof(ConstraintSim.Simulate))]
     private static void After(ConstraintSim __instance)
     {
+#if MAGIC_LEGS_PROFILE
+        using var measurement = new Perf.Scope(Perf.Phase.Report);
+#endif
+        if (!_hasLegs) return;
         try
         {
             foreach (var state in __instance.HandleToState.Values)
@@ -228,17 +284,31 @@ internal static partial class Gear
     [HarmonyPostfix, HarmonyPatch(typeof(Universe), nameof(Universe.ApplyVehicleSolvers))]
     private static void Frame()
     {
+#if MAGIC_LEGS_PROFILE
+        using var measurement = new Perf.Scope(Perf.Phase.Publish);
+#endif
         try
         {
             Mod.Publish();
             if (_wake != null && _wake == KSA.Program.ControlledVehicle) WakeLander();
             _wake = null;
-            foreach (var (part, leg) in Legs)
+            if (!_hasLegs) return;
+            lock (Deployed)
             {
-                leg.Control.Publish(part.Tree?.OwningVehicle);
-                leg.Load = leg.StepLoad;
-                leg.PeakLoad = leg.StepPeak;
-                if (leg.Pending) leg.Draw(leg.Travel);
+                for (int i = Deployed.Count - 1; i >= 0; --i)
+                {
+                    if (!Deployed[i].TryGetTarget(out var leg) || leg.Retired)
+                    {
+                        Deployed[i] = Deployed[^1];
+                        Deployed.RemoveAt(Deployed.Count - 1);
+                        continue;
+                    }
+                    leg.Control.Publish(leg.Owner);
+                    leg.Load = leg.StepLoad;
+                    leg.PeakLoad = leg.StepPeak;
+                    if (leg.Pending) leg.Draw(leg.Travel);
+                }
+                _hasLegs = Deployed.Count != 0;
             }
         }
         catch (Exception ex) { Mod.Fault(ex); }
@@ -251,6 +321,8 @@ internal static partial class Gear
             leg.Draw(0);
             foreach (var c in part.SubtreeModules.Get<ColliderModule>()) c.NeedsColliderUpdate = true;
         }
+        _hasLegs = false;
+        Deployed.Clear();
         Legs.Clear();
         Rigs.Clear();
         Adjustments.Clear();
@@ -266,7 +338,7 @@ internal static partial class Gear
                 if (Legs.TryGetValue(part, out var leg))
                 {
                     float compression = leg.Shown / Mod.Tuning.TravelM;
-                    MeowSci.Ui.ConsoleUi.Progress(Math.Clamp(compression, 0, 1),
+                    MeowSci.Ui.ConsoleUi.LegTravel(Math.Clamp(compression, 0, 1),
                         $"Leg {++count}    {compression:P0}    {leg.Load / 1000:F1} kN    Peak {leg.PeakLoad / 1000:F1} kN");
                 }
         if (count == 0) MeowSci.Ui.ConsoleUi.Hint("Deploy a medium landing leg to see its travel and load.");
@@ -294,12 +366,16 @@ internal static partial class Gear
             _count = _solved = 0;
             var shape = state.BepuHandles.CollisionGeomBody;
             if (shape.Type != BigCompound.TypeId || !native.Awake || dt <= 0 || dt > 0.1f
-                || state.GetReadOnlyProps().Situation.IsOnRails()) return;
+                || state.GetReadOnlyProps().Situation.IsOnRails()) { Array.Clear(_legs, 0, count); return; }
             ref BigCompound compound = ref sim.Simulation.Shapes.GetShape<BigCompound>(shape.Index);
-            if (compound.ChildCount <= 2 || compound.ChildCount != state.ReadOnlyVehicle.Parts.Modules.Get<ColliderModule>().Length) return;
+            if (compound.ChildCount <= 2 || compound.ChildCount != state.ReadOnlyVehicle.Parts.Modules.Get<ColliderModule>().Length)
+            {
+                Array.Clear(_legs, 0, count);
+                return;
+            }
             var pose = native.Pose;
             var inertia = native.LocalInertia;
-            if (!(inertia.InverseMass > 0)) return;
+            if (!(inertia.InverseMass > 0)) { Array.Clear(_legs, 0, count); return; }
             PoseIntegration.RotateInverseInertia(in inertia.InverseInertiaTensor, pose.Orientation, out var a);
             var body = new Body
             {
@@ -309,12 +385,14 @@ internal static partial class Gear
                 Angular = native.Velocity.Angular
             };
             int hits = 0;
+            float reach = .3f + dt * body.Linear.Length();
             bool moved = false;
             for (int i = 0; i < count; ++i)
             {
                 var item = _legs[i];
+                _legs[i] = default;
                 Leg leg = item.leg;
-                bool near = leg.Probe(sim, state, pose, 0.3f + dt * body.Linear.Length(), out var contact);
+                bool near = leg.Probe(sim, state, pose, reach, out var contact);
                 moved |= leg.SetStop(sim, state, ref compound, near);
                 leg.StepLoad = 0;
                 leg.Travel = near ? Math.Clamp(contact.Stroke / contact.Scale, 0, Mod.Tuning.TravelM) : 0;
@@ -334,7 +412,10 @@ internal static partial class Gear
                 Vector3.Transform(forces.ForceBody.ToBepu() * body.InverseMass, pose.Orientation));
             body.Angular += dt * Vector3.TransformNormal(Vector3.Transform(forces.TorqueBody.ToBepu(), pose.Orientation), body.WorldInverseInertia);
             Body before = body;
-            Contact.Solve(ref body, _contacts.AsSpan(0, hits), Mod.Tuning, dt);
+#if MAGIC_LEGS_PROFILE
+            using (new Perf.Scope(Perf.Phase.Solve))
+#endif
+                Contact.Solve(ref body, _contacts.AsSpan(0, hits), Mod.Tuning, dt);
             Vector3 linear = native.Velocity.Linear + (body.Linear - before.Linear);
             Vector3 angular = native.Velocity.Angular + (body.Angular - before.Angular);
             if (!float.IsFinite(linear.LengthSquared() + angular.LengthSquared()))
@@ -353,17 +434,19 @@ internal static partial class Gear
             for (int i = 0; i < count; ++i)
             {
                 ref var contact = ref _contacts[i];
-                if (contact.Impulse.LengthSquared() <= 0) continue;
                 var (leg, part) = _legs[i];
+                _legs[i] = default;
+                float impulseSquared = contact.Impulse.LengthSquared();
+                if (impulseSquared <= 0) continue;
                 leg.Steps++;
-                leg.StepLoad = contact.Impulse.Length() / dt;
+                leg.StepLoad = MathF.Sqrt(impulseSquared) / dt;
                 leg.StepPeak = MathF.Max(leg.StepPeak, leg.StepLoad);
                 sim.BodyHasFreshTerrainContact.Add(handles.Body.Value, sim.BufferPool);
                 state.TerrainContactNormalSumPhys += Float3Ex.FromBepu(contact.Normal);
                 state.TerrainContactNormalCount++;
                 // Feed peak strut stress to the same part-failure check as native
                 // impacts. Never accumulate static support as repeated crash impulses.
-                double peak = contact.Pressure(Mod.Tuning, dt) * PartStructuralLimits.ReferenceContactSeconds;
+                double peak = contact.Stress(Mod.Tuning, leg.StepLoad) * PartStructuralLimits.ReferenceContactSeconds;
                 for (int j = 0; j < handles.NumContactParts; ++j)
                     if (handles.ContactParts[j] == part)
                     {
