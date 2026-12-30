@@ -7,7 +7,10 @@ public readonly record struct RoverTuning(float LateralGrip, float LateralRespon
     public const float MinGrip = 0.5f, MaxGrip = 1.5f;
     public const float MinResponse = 0.5f, MaxResponse = 2f;
     public const float MinSteering = 0.25f, MaxSteering = 1.5f;
-    public const float MinSpeedGrip = 1f, DefaultSpeedGrip = 3f, MaxSpeedGrip = 5f;
+    // Physical multiplier at the top of the ramp. The tuning window displays it relative to 5x.
+    public const float DefaultSpeedGrip = 5f, MaxSpeedGrip = 2f * DefaultSpeedGrip;
+    // The lab retains a 1x reference to compare the new handling against unassisted soil.
+    public const float MinSpeedGrip = 1f, MinPlayerSpeedGrip = .5f * DefaultSpeedGrip;
     public const float GripStartSpeed = 1f, GripFullSpeed = 6f;
     public static readonly RoverTuning Default = new(1, 1, 1);
 
@@ -25,8 +28,8 @@ public readonly record struct RoverTuning(float LateralGrip, float LateralRespon
         Clamp(LateralGrip, MinGrip, MaxGrip),
         Clamp(LateralResponse, MinResponse, MaxResponse),
         Clamp(SteeringAtSpeed, MinSteering, MaxSteering),
-        Clamp(SpeedGrip, MinSpeedGrip, MaxSpeedGrip));
+        Clamp(SpeedGrip, MinSpeedGrip, MaxSpeedGrip, DefaultSpeedGrip));
 
-    private static float Clamp(float value, float min, float max) =>
-        float.IsFinite(value) ? Math.Clamp(value, min, max) : 1;
+    private static float Clamp(float value, float min, float max, float fallback = 1) =>
+        float.IsFinite(value) ? Math.Clamp(value, min, max) : fallback;
 }

@@ -26,7 +26,7 @@ internal static class RoverHud
     public static float2 ResetCentre;
     public static float2 TelemetryCentre;
     public static float2 ClutterCentre;
-    public static float2 InfoCentre;
+    public static float2 InfoCentre, SettingsCentre;
     public static float2 DriveModeCentre;
     public static float2 PowerCentre;
     public static float2 CrabLeftCentre, CrabRightCentre, SpinLeftCentre, SpinRightCentre;
@@ -175,7 +175,8 @@ internal static class RoverHud
                 rover.DriveMode = car ? DriveMode.Sticky : DriveMode.Car;
                 set = assist == 0 ? rover.Keys.SetSpeed : CrabAssist.Speed(rover);
             }
-            ClutterButton(draw, body + new float2(layout.ClutterLeft, layout.PowerTop), viewport.Pos, layout.PowerButtonSide);
+            ClutterButton(draw, body + new float2(layout.InfoLeft, layout.LowerIconTop), viewport.Pos, layout.PowerButtonSide);
+            SettingsButton(draw, body + new float2(layout.PowerLeft, layout.LowerIconTop), viewport.Pos, layout.PowerButtonSide);
             ImGui.SetCursorScreenPos(body + new float2(layout.InfoLeft, layout.PowerTop));
             if (ActionButton(draw, viewport.Pos, new float2(layout.PowerButtonSide), .7f * em, RoverHotkeys.Open,
                     "##ooo-rovers-core_rover_hotkeys"u8, "i"u8, "Show rover controls and status guide"u8, out InfoCentre))
@@ -328,7 +329,7 @@ internal static class RoverHud
     {
         float em = layout.Em;
         var font = ImGui.GetFont();
-        var second = at + new float2(layout.Column + layout.Gap, 0);
+        var second = at + new float2(layout.SpeedColumn + layout.Gap, 0);
         var offset = new float2(0, layout.Small);
         draw.AddText(font, layout.Small, at, Muted, HudText.SpeedLabel);
         if (assist != 0) draw.AddText(font, layout.Small, second, accent, "CRAB"u8);
@@ -338,10 +339,11 @@ internal static class RoverHud
         draw.AddText(font, layout.Large, at + offset, Ink, text.Speed(speed));
         if (assist == 0 && rover.Coasting) draw.AddText(font, layout.Large, second + offset, Muted, "—"u8);
         else draw.AddText(font, layout.Large, second + offset, accent, text.Speed(set));
-        ReadoutHelp(at, new float2(layout.Column, 2.4f * em), "Actual forward speed in metres per second (negative is reverse)."u8);
-        ReadoutHelp(second + offset, new float2(layout.Column, 1.55f * em), rover.Coasting
+        ReadoutHelp(at, new float2(layout.SpeedColumn, 2.4f * em), "Actual forward speed in metres per second (negative is reverse)."u8);
+        ReadoutHelp(second + offset, new float2(layout.SpeedColumn, 1.55f * em), rover.Coasting
             ? "Coasting: there is no set speed. Use the drive keys or speed bar to apply power."u8
             : "Set speed in metres per second. Use the drive keys or speed bar to adjust it; BRAKE stops."u8);
+        second = at + new float2(layout.Column + layout.Gap, 0);
         offset.Y = 2.55f * em;
         if (why != HudText.Blocked.None)
         {
@@ -726,6 +728,25 @@ internal static class RoverHud
         draw.AddLine(P(-.09f, .35f), P(.25f, -.07f), ink, stroke);
         draw.AddLine(P(.25f, -.07f), P(.03f, -.07f), ink, stroke);
         draw.AddLine(P(.03f, -.07f), P(.05f, -.35f), ink, stroke);
+    }
+
+    private static void SettingsButton(ImDrawListPtr draw, float2 at, float2 viewportPos, float side)
+    {
+        ImGui.SetCursorScreenPos(at);
+        if (ActionButton(draw, viewportPos, new float2(side), 0, RoverWindow.Visible,
+                "##ooo-rovers-core_settings"u8, ImString.Empty, "Toggle rover settings"u8, out SettingsCentre))
+            RoverSystem.ToggleWindow();
+
+        var centre = at + new float2(.5f * side);
+        var ink = RoverWindow.Visible ? Lit : Muted;
+        // Keep the bore clear against the normal, hovered and active button backgrounds.
+        draw.AddCircle(centre, .21f * side, ink, 24, .15f * side);
+        for (int i = 0; i < 8; i++)
+        {
+            var (sin, cos) = MathF.SinCos(i * (MathF.PI / 4));
+            var axis = new float2(cos, sin) * side;
+            draw.AddLine(centre + axis * .24f, centre + axis * .36f, ink, .14f * side);
+        }
     }
 
     private static void ClutterButton(ImDrawListPtr draw, float2 at, float2 viewportPos, float side)

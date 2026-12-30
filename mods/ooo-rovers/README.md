@@ -37,13 +37,14 @@ Exporting a driven rover keeps its original launch defaults and starts the next 
 
 ## Driving
 
-- **W / S** increase or decrease speed, with a half-second pause at zero before reversing. Release to coast in the default
+- **W / S** increase or decrease speed, with a 250 ms pause at zero before reversing. Release to coast in the default
   Car mode, or hold the target speed in Sticky mode. **Shift** changes speed three times as fast and **X** brakes to zero.
 - **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** lower or raise the ride height, **Space** brakes and
   **T** toggles rover power. A rover carried by a rocket leaves the rocket its keys until it stands on its own wheels.
 - Click or drag the HUD's speed bar to set a target, adjust the driving aids, toggle power, or use the brake and spin controls
   directly. Switch between Sticky and Car at the right end of the status-light row.
-- The HUD's **(i)** button opens the controls and status guide. **TELEM** reveals per-wheel torque, contact count and stall
+- The HUD's 2×2 grid has **(i)** and power above the collider view and settings cog. The cog toggles the same window
+  as **Mods > Out of Alignment Rovers**. **(i)** opens the controls and status guide. **TELEM** reveals per-wheel torque, contact count and stall
   warnings, with a **SETTINGS** panel for each wheel. Its **TRQ** and **STR** sliders limit torque and steering rate,
   with one lock to link the wheels. Use the camera button beside **RESET** to watch individual wheels
   and suspension in movable camera windows.
@@ -83,8 +84,8 @@ title-strip icon and select sections from the dropdown to make the window narrow
 - **Drive** shows the controlled rover, driving mode, steering and aids. **Motors** adjusts all motors in flight or the editor.
 - **Status** displays power, range, distance, tipping angles and wheel readings. Settings and power state are kept in
   designs and saves as appropriate.
-- **Physics tuning > Grip at speed** reduces sideways sliding on soil as you speed up. Try 1x for the original handling,
-  3x for the default or up to 5x for a quicker response. It applies live to all rovers and stays saved. On the Moon it
+- **Physics tuning > Grip at speed** reduces sideways sliding on soil as you speed up. The 100% default matches
+  the previous maximum of 5×. Choose 50% to 200% to adjust the response. It applies live to all rovers and stays saved. On the Moon it
   builds from 1 to 6 m/s. It kicks in later in stronger gravity.
 - With **STEER** on, the extra grip lets you take tighter turns at medium speeds in low gravity. In **Physics tuning**,
   select the terrain profile and raise **Steering at speed** above 100% for tighter turns, up to 150%. STEER 3 applies

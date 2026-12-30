@@ -732,6 +732,9 @@ checks it at an enlarged scale and changes the same mode in the Rover window. Th
 same 397 × 151 pixel default HUD as before, and the button worked at 128.8% scale.
 `rover-car-controls` uses the in-game Sticky/Car selector, holds and releases W and S, steers while coasting, stops
 with the brake, and reloads the throttle setting and individual wheel modes.
+On KSA 6121, `rover-hotkeys` passed 71 steps including the new HUD settings cog and `rover-hud-drive-mode`
+passed 102 including resized and coasting readouts.
+
 `rover-hotkeys` opens the guide from the driving HUD, takes a screenshot, drives with it open, checks the shortcut
 to the Rover settings window, and closes the guide through its own button and the HUD toggle.
 `rover-crab-assist` holds the left and right claw buttons, verifies alignment and creep, and measures forward and

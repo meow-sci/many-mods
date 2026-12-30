@@ -88,7 +88,7 @@ internal static class HudTests
             float[] speeds = [0, -0f, 0.004f, -0.004f, 1.7f, -1.7f, 12.345f, -888.88f, 888.88f, 5000, -5000, float.NaN, float.PositiveInfinity];
             foreach (float v in speeds)
             {
-                Check.True(Width(text.Speed(v), layout.Large) <= layout.Column, $"speed {v} fits");
+                Check.True(Width(text.Speed(v), layout.Large) <= layout.SpeedColumn, $"speed {v} fits");
                 Check.True(Small(text.Rpm(v * 100)) <= layout.Column, $"rpm {v * 100} fits");
             }
             Check.True(text.Speed(-.004f).SequenceEqual("0.00"u8), "no flickering minus at rest");
@@ -116,9 +116,11 @@ internal static class HudTests
                 Check.True(Small(HudText.Reason(why)) <= layout.BodyWidth, $"reason {why} fits");
             Check.True(Small("TELEM"u8) + layout.Gap <= layout.ForceWidth, "telemetry button fits the force column");
             Check.True(Width("STICKY"u8, layout.ModeFont) + .5f * em <= layout.ModeWidth, "both drive-mode labels fit");
-            Check.True(Small("COAST"u8) + 3 * layout.PowerButtonSide + 3 * layout.ActionGap <= layout.Column, "status header and the three square buttons fit");
-            Check.Near("info button has the standard gap to the power button", layout.PowerLeft - layout.InfoLeft - layout.PowerButtonSide, layout.ActionGap, .001);
-            Check.Near("clutter button has the standard gap to the info button", layout.InfoLeft - layout.ClutterLeft - layout.PowerButtonSide, layout.ActionGap, .001);
+            Check.True(Small("COAST"u8) <= layout.SpeedColumn && Small(HudText.SpeedLabel) <= layout.SpeedColumn, "both headers fit");
+            Check.Near("grid clears set speed", layout.InfoLeft - (2 * layout.SpeedColumn + layout.Gap), layout.ActionGap, .001);
+            Check.Near("grid column gap", layout.PowerLeft - layout.InfoLeft - layout.PowerButtonSide, layout.ActionGap, .001);
+            Check.Near("grid row gap", layout.LowerIconTop - layout.PowerTop - layout.PowerButtonSide, layout.ActionGap, .001);
+            Check.True(layout.LowerIconTop + layout.PowerButtonSide < 2.55f * em, "lower icons clear steering readout");
             Check.True(layout.Width <= 26 * em && layout.Height <= 8 * em, "compact fixed overlay with forces");
             var again = HudText.Measure(Width, em);
             Check.True(again.Width == layout.Width && again.Height == layout.Height, "the layout depends on the font only");

@@ -581,7 +581,7 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `window` | Every ready-made rover loads through the design service into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
 | `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from `universe.xml` and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use 25 of the 27 rover parts (the two seat templates have separate crew checks), on our chassis and on a stock tank, panel and strut |
-| `functions` | Batch C checks J/L, I/K and the 500 ms W/S pause at zero in both directions through the game's input actions. It also covers HUD dragging, part loss, loss of power, parking on rails and the boulder notice. |
+| `functions` | Batch C checks J/L, I/K and the 250 ms W/S pause at zero in both directions through the game's input actions. It also covers HUD dragging, part loss, loss of power, parking on rails and the boulder notice. |
 | `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched, and shows the driving HUD, since only the rover core controls it; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |
 | `crew` | The Moon Buggy and Dune Runner drive with two kittens at 50 kg each. After a kitten leaves and boards the Moon Buggy, every wheel hub must stay within 5 cm in three dimensions once the suspension settles. The centre of mass and fixed assembly origin are logged for comparison. Uses `rover.seatEva` and `rover.seatBoard` with `--mod ooo-rovers-core,ooo-rovers`. |
 | `saves` | Steering mode, aids, ride height and joints kept over a game save and load; the loaded rover takes the keys and stands within 5 cm |
@@ -690,8 +690,13 @@ The combined [editor scenarios](../../ooo-launch-complex/docs/game-tests.md#in-t
 
 Run `consolidated-rover-window` and `standalone-build-workflow` from fresh standalone sessions at default interface scale. The first exercises navigation via `rover.window` click targets and loads DuneRunner with `editor.load`. The second checks the native editor's window placement at 1920 x 1080 and 1280 x 720. Use `stock-rover-build` for the complete native scratch assembly, save, launch and drive checks.
 
-Start `consolidated-rover-window` with the default 3x global grip. It increases **Grip at speed**, changes
-Earth's lateral grip and steering above 100%, checks that **Reset profile** restores both while preserving the global adjustment, then restores 3x with
+On KSA 6121 the 154-step `consolidated-rover-window` check raised the physical multiplier from 5×
+to 8.913× and restored 5× with the global reset. All 121 steps of `rover-soil-turns` passed. The 265-step `functions` run measured 0.266 s and
+0.265 s at zero including frame scheduling. Its drag check uses a 1920×1080 framebuffer so there
+is room to move the HUD left, then restores the previous dimensions.
+
+Start `consolidated-rover-window` with the default 100% global grip (5×). It increases **Grip at speed**, changes
+Earth's lateral grip and steering above 100%, checks that **Reset profile** restores both while preserving the global adjustment, then restores 100% with
 **Reset grip at speed**. Run `rover-soil-turns` for the driving checks and compare the headless
 [`Speed_grip` results](rovers/testing.md#checking-cornering) for the effect on sideslip.
 

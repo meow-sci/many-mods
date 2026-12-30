@@ -36,7 +36,7 @@ internal static class RoverTuningWindow
         try
         {
             if (File.Exists(SettingsPath) && JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath)) is { } settings)
-                _speedGrip = Math.Clamp(settings.SpeedGrip, RoverTuning.MinSpeedGrip, RoverTuning.MaxSpeedGrip);
+                _speedGrip = Math.Clamp(settings.SpeedGrip, RoverTuning.MinPlayerSpeedGrip, RoverTuning.MaxSpeedGrip);
         }
         catch (Exception ex) { log("rover physics settings: " + ex.Message); }
     }
@@ -63,10 +63,14 @@ internal static class RoverTuningWindow
     {
         FrameDrawn = ImGui.GetFrameCount();
         ConsoleUi.Section("All rovers", first: true);
-        ConsoleUi.SliderRow("Grip at speed", SpeedGripId, ref _speedGrip, RoverTuning.MinSpeedGrip, RoverTuning.MaxSpeedGrip,
-            unit: "x", tip: "Extra sideways grip on soil. Set to 1x for the original handling.");
+        const float percent = 100f / RoverTuning.DefaultSpeedGrip;
+        float speedGrip = _speedGrip * percent;
+        if (ConsoleUi.SliderRow("Grip at speed", SpeedGripId, ref speedGrip,
+                RoverTuning.MinPlayerSpeedGrip * percent, RoverTuning.MaxSpeedGrip * percent,
+                decimals: 0, unit: "%", tip: "Sideways grip on soil at driving speed. 100% gives five times the low-speed stiffness."))
+            _speedGrip = speedGrip / percent;
         bool save = ConsoleUi.LastReleased;
-        ConsoleUi.Hint("Saved for all rovers. Sideways grip builds from 1 to 6 m/s on the Moon and later in stronger gravity. 1x turns it off.");
+        ConsoleUi.Hint("Saved for all rovers. Sideways grip builds from 1 to 6 m/s on the Moon and later in stronger gravity.");
         if (ConsoleUi.Button("Reset grip at speed", ConsoleUi.FullWidth, id: ResetSpeedGripId))
         {
             _speedGrip = RoverTuning.DefaultSpeedGrip;

@@ -218,7 +218,7 @@ ramp it up and down, and with no key held the rover keeps driving at it.
 
 | Key | Does |
 |---|---|
-| W / S | Raise or lower the set speed while held. Release to keep that speed. Holding through zero pauses there for 500 ms before reversing. |
+| W / S | Raise or lower the set speed while held. Release to keep that speed. Holding through zero pauses there for 250 ms before reversing. |
 | H / N | set speed up / down in steps of 0.5 m/s |
 | X | set speed to zero: the motors bring the rover to a stop and hold it |
 | Space | brakes on all wheels while held, and the set speed goes to zero (does not stage) |
@@ -431,8 +431,9 @@ keep their places when the numbers change.
   around the window). Drag by the dots at the top right or anywhere outside the controls. The **Reset HUD Position** button on the Misc page restores its default placement.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
   to 100%. The driving and telemetry HUDs each keep their own size in `ooo-rovers-core/settings.json`.
-* **Ground clutter** is the wireframe cube in the top button row. It toggles the native **View > Debug > Show Terrain Debug > Ground Clutter > Draw Colliders** flag, which starts disabled and is shown in gold when enabled. It only affects the collider visualization.
-* **(i)** is the square icon immediately to the left of the equally sized power toggle, above the set-speed readout. It opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
+* The **settings cog** at the bottom right of the 2×2 grid toggles the same window as **Mods > Out of Alignment Rovers**.
+* **Ground clutter** is the wireframe cube at the bottom left. It toggles the native **View > Debug > Show Terrain Debug > Ground Clutter > Draw Colliders** flag, which starts disabled and is shown in gold when enabled. It only affects the collider visualization.
+* **(i)** is the square icon immediately to the left of the equally sized power toggle, beside the set-speed readout. It opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
   throttle bar controls and meanings of the status readouts. Its A/D description follows the rover's steering mode.
   **Rover settings** opens the Drive page of the OutOfOptions window. The guide stays open while driving and closes
   with its **×** button or another click on **(i)**.
@@ -568,8 +569,9 @@ The selected throttle mode is kept in the game save.
 
 Open **Mods > Out of Alignment Rovers > Physics tuning**. Under **All rovers**, **Grip at speed** adds sideways
 grip on soil as speed increases. Full boost arrives at 6 m/s on the Moon, around 9 m/s on Mars and 15 m/s
-on Earth. Try 1x for the original handling, 3x for the default or up to 5x for a quicker
-response. Releasing the slider saves the setting in `ooo-rovers-core/physics.json` under the game's documents
+on Earth. The 100% default gives the previous maximum of 5×. The 50% to 200% range corresponds
+to 2.5× to 10× lateral stiffness at full speed. The stored setting remains the physical multiplier.
+Releasing the slider saves the setting in `ooo-rovers-core/physics.json` under the game's documents
 folder. **Reset grip at speed** restores the default on every terrain.
 
 Under **Terrain profile**, choose Earth, Moon or Mars to adjust
@@ -684,7 +686,7 @@ cannot drive or there is no assembled rover yet.
 * **Physics tuning** saves grip at speed for all rovers and adjusts individual terrain profiles for the session.
 
 * **Misc** holds the global **Stop All Rovers** and **Reset HUD Position** actions. Reset HUD Position restores both the driving and telemetry HUDs' default locations. The
-driving HUD's lightning-bolt power toggle above the set-speed number and the Drive checkbox use the same service.
+driving HUD's lightning-bolt power toggle beside the set-speed number and the Drive checkbox use the same service.
 
 ## Building rovers
 

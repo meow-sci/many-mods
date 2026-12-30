@@ -1,6 +1,6 @@
 {
  "name": "functions",
- "description": "Batch C functions on the Moon with the ready-made Hauler (features T1, K2-K5, H3, P8, W5, D3, B6): how long parking takes, J/L turn on the spot, I/K ride height, the 500 ms wait at zero both ways, dragging the HUD, a switched-off rover stays off when it loses a motor, losing a motor and a suspension, out of power and charged again, the boulder notice with clutter collisions off. Debug views off.",
+ "description": "Batch C functions on the Moon with the ready-made Hauler (features T1, K2-K5, H3, P8, W5, D3, B6): how long parking takes, J/L turn on the spot, I/K ride height, the 250 ms wait at zero both ways, dragging the HUD, a switched-off rover stays off when it loses a motor, losing a motor and a suspension, out of power and charged again, the boulder notice with clutter collisions off. Debug views off.",
  "steps": [
   {
    "call": "editor.exit",
@@ -812,7 +812,13 @@
   {
    "log": "wait at zero, forward to back and back to forward"
   },
-  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"FnHauler"}},
+  {
+   "call": "rover.throttleMode",
+   "params": {
+    "mode": "Sticky",
+    "id": "FnHauler"
+   }
+  },
   {
    "call": "vehicle.input",
    "params": {
@@ -927,8 +933,8 @@
   {
    "expect": {
     "path": "z1.rovers.0.drive.lastZeroWait",
-    "min": 0.45,
-    "max": 0.6
+    "min": 0.24,
+    "max": 0.35
    }
   },
   {
@@ -940,8 +946,8 @@
   {
    "expect": {
     "path": "z2.rovers.0.drive.lastZeroWait",
-    "min": 0.45,
-    "max": 0.6
+    "min": 0.24,
+    "max": 0.35
    }
   },
   {
@@ -959,6 +965,24 @@
   },
   {
    "log": "HUD drag"
+  },
+  {
+   "call": "window.get",
+   "save": "originalWindow"
+  },
+  {
+   "call": "window.set",
+   "params": {
+    "framebufferWidth": 1920,
+    "framebufferHeight": 1080
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
   },
   {
    "call": "rover.hudReset",
@@ -1078,6 +1102,13 @@
   {
    "call": "rover.hudReset",
    "optional": true
+  },
+  {
+   "call": "window.set",
+   "params": {
+    "width": "${originalWindow.width}",
+    "height": "${originalWindow.height}"
+   }
   },
   {
    "log": "T off, lose wheel 0's motor: stays off; T on, drives on five motors"

@@ -78,21 +78,24 @@ internal static class DriveTests
     {
         var (solver, _) = Make(ReadyMade.MoonBuggy(), "luna");
         var tuning = RoverTuning.Default;
+        Check.Near("100% is the previous 5x maximum", tuning.SpeedGrip, 5, 0);
+        solver.SetTuning(tuning with { SpeedGrip = RoverTuning.MinPlayerSpeedGrip });
+        Check.Near("50% at full speed", solver.Tuning.GripAtSpeed(6, 1.62f), 2.5, 0);
         Check.Near("crawl in low gravity", tuning.GripAtSpeed(1, 0.1f), 1, 0);
         Check.Near("halfway", tuning.GripAtSpeed(3.5f, 1.62f), (1 + tuning.SpeedGrip) / 2, 1e-6);
         Check.Near("full", tuning.GripAtSpeed(6, 1.62f), tuning.SpeedGrip, 1e-6);
         Check.Below("later on Earth", tuning.GripAtSpeed(6, 9.81f), tuning.GripAtSpeed(6, 3.71f));
         solver.SetTuning(tuning with { SpeedGrip = 100 });
-        Check.Near("bounded well above full speed", solver.Tuning.GripAtSpeed(40, 9.81f), RoverTuning.MaxSpeedGrip, 0);
+        Check.Near("bounded well above full speed", solver.Tuning.GripAtSpeed(40, 9.81f), 10, 0);
         solver.SetTuning(tuning with { SpeedGrip = float.NaN });
-        Check.Near("invalid input leaves base grip", solver.Tuning.GripAtSpeed(40, 1.62f), 1, 0);
+        Check.Near("invalid input restores default grip", solver.Tuning.GripAtSpeed(40, 1.62f), 5, 0);
     }
 
     private static void Speed_grip_reduces_slide_without_widening_turns()
     {
         foreach (string body in new[] { "luna", "mars", "earth" })
         {
-            var original = Turn(body, 1);
+            var original = Turn(body, RoverTuning.MinSpeedGrip);
             var boosted = Turn(body, RoverTuning.DefaultSpeedGrip);
             Console.WriteLine($"     {body} at 10 m/s, 1x vs default: peak sideslip {original.Slip:F2} -> {boosted.Slip:F2} deg, " +
                 $"course change {original.Turn:F1} -> {boosted.Turn:F1} deg");
@@ -654,7 +657,7 @@ internal static class DriveTests
         // Thrown into a full turn at 12 m/s with every aid off, the Moon Buggy spins out on the Moon's loose soil;
         // with the steering limit on it turns without losing the rear.
         foreach (var aids in new[] { DriveAids.None, DriveAids.All })
-        foreach (var multiplier in new[] { 1f, RoverTuning.DefaultSpeedGrip, RoverTuning.MaxSpeedGrip })
+        foreach (var multiplier in new[] { RoverTuning.MinSpeedGrip, RoverTuning.MinPlayerSpeedGrip, RoverTuning.DefaultSpeedGrip, RoverTuning.MaxSpeedGrip })
         {
             var (solver, host) = Make(ReadyMade.MoonBuggy(), "luna");
             solver.SetTuning(RoverTuning.Default with { SpeedGrip = multiplier });
@@ -1037,7 +1040,7 @@ internal static class DriveTests
         Check.True(solver.Drive.Brake[0] == 1, "parked by the hold");
     }
 
-    /// <summary>The ramp of the keys: at the motors' speed change, three times with Shift, 0.5 s at zero either way, stays when released.</summary>
+    /// <summary>The ramp of the keys: at the motors' speed change, three times with Shift, 0.25 s at zero either way, stays when released.</summary>
     private static void Set_speed_ramp_follows_the_keys()
     {
         float pause = 0, v = 0, dt = 1 / 60f;
@@ -1055,7 +1058,7 @@ internal static class DriveTests
         int waited = 0;
         while (v == 0 && waited < 200) { v = SetSpeed.Step(v, false, true, false, 1, 0.5f, dt, ref pause); waited++; }
         Console.WriteLine($"     waited {waited} steps at zero, then {v:F4} m/s");
-        Check.Near("waits 0.5 s at zero", waited * dt, 0.5 + dt, dt);
+        Check.Near("waits 0.25 s at zero", waited * dt, 0.25 + dt, dt);
         Check.True(v < 0, "then reverse");
         float p2 = 0, w = 0;
         w = SetSpeed.Step(w, true, false, false, 8, 0.5f, dt, ref p2);

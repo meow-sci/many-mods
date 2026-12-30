@@ -106,7 +106,7 @@ internal readonly ref struct HudText(Span<byte> buffer)
     /// <summary>Two speed columns, force and driver-aid columns, status row and a full-height throttle target. All sizes in pixels.</summary>
     public readonly record struct Layout(float Em, float Small, float Large, float StatusFont, float Column, Lamps LampWidths, float ModeWidth, float AidPadding, float AidWidth)
     {
-        public float Gap => .45f * Em;
+        public float Gap => ColumnGap * Em;
         public float BarWidth => 1.5f * Em;
         public float BodyWidth => 2 * Column + Gap;
         public float ForceOffset => BodyWidth + Gap;
@@ -121,11 +121,12 @@ internal readonly ref struct HudText(Span<byte> buffer)
         public float AidBarStride => .75f * AidPadding;
         public float AidButtonHeight => (BodyHeight - 3 * AidGap) / 4;
         // The fourth row holds RESET. The outer gutter keeps drag and resize clear of the controls.
-        public float GripGutter => .65f * Em;
+        public float GripGutter => .75f * Em;
         public float BodyHeight => 6.65f * Em;
         public float ButtonHeight => 1.45f * Em;
         public float ActionGap => .25f * Em;
-        public float PowerButtonSide => 1.05f * Em;
+        public float PowerButtonSide => IconSide * Em;
+        public float SpeedColumn => Column - PowerButtonSide - ActionGap;
         public float BrakeWidth => BodyWidth - 5 * (ButtonHeight + ActionGap);
         public float ModeFont => .75f * Em;
         public float ModeHeight => .95f * Em;
@@ -136,10 +137,12 @@ internal readonly ref struct HudText(Span<byte> buffer)
         public float PowerLeft => BodyWidth - PowerButtonSide;
         public float PowerTop => -.20f * Em;
         public float InfoLeft => PowerLeft - ActionGap - PowerButtonSide;
-        public float ClutterLeft => InfoLeft - ActionGap - PowerButtonSide;
+        public float LowerIconTop => PowerTop + PowerButtonSide + ActionGap;
         public float Width => MathF.Ceiling(BarWidth + AidOffset + AidWidth + GripGutter + 3 * Gap);
         public float Height => MathF.Ceiling(BodyHeight + 2 * Gap);
     }
+
+    private const float IconSide = 1.05f, ColumnGap = .35f;
 
     public static Layout Measure(Func<ReadOnlySpan<byte>, float, float> width, float em)
     {
@@ -150,9 +153,9 @@ internal readonly ref struct HudText(Span<byte> buffer)
         var lamps = LampsAt(small);
         float mode = MathF.Ceiling(width("STICKY"u8, .75f * em) + .5f * em);
         float header = MathF.Max(W("COAST"u8), MathF.Max(W("CRAB"u8), W(SetLabel)));
-        float column = MathF.Max(width("-888.88"u8, large), MathF.Max(W(SpeedLabel), W("SET m/s"u8) + em));
-        column = MathF.Max(column, header + mode + .25f * em);
-        column = MathF.Max(column, header + 3 * (1.05f * em + .25f * em));
+        // Two readouts share the top row with a 2x2 icon grid. RPM and turn radius below use the full width.
+        float speedColumn = MathF.Max(width("-888.88"u8, large), MathF.Max(W(SpeedLabel), header));
+        float column = speedColumn + (IconSide + .25f) * em;
         column = MathF.Max(column, MathF.Max(W("-88888 rpm"u8), MathF.Max(W("R 888.8 m"u8), W("Straight"u8)) + 1.6f * em));
         foreach (var reason in AllBlocked) column = MathF.Max(column, W(Reason(reason)) / 2);
         column = MathF.Max(column, (lamps.Width + 1.05f * em + .35f * em) / 2);
@@ -160,7 +163,7 @@ internal readonly ref struct HudText(Span<byte> buffer)
 
         // Fit the four lamp labels beside the mode button, allowing a fifth of an em between neighbours.
         float statusFont = small;
-        float lampRoom = 2 * column + .45f * em - mode - .8f * em;
+        float lampRoom = 2 * column + ColumnGap * em - mode - .8f * em;
         if (lamps.Width > lampRoom)
         {
             statusFont *= MathF.Max(.1f, (lampRoom - 1.05f * em) / (lamps.Width - em));

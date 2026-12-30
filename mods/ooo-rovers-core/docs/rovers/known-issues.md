@@ -279,9 +279,9 @@ itself are in the [overview](../known-issues.md).
 
 # Not proven yet
 
-The 3x default for **Grip at speed** is provisional. The [cornering checks](testing.md#checking-cornering)
-measure slip and course change. Compare 1x, 3x and 5x on the same lunar route with the same rover and
-driver aids before settling on a default. Keep **Steering at speed** at 100% when comparing grip settings,
+The 100% default for **Grip at speed** matches the previous 5× maximum. The [cornering checks](testing.md#checking-cornering)
+measure slip and course change. Compare 50%, 100% and 200% on the same lunar route with the same rover and
+driver aids. Keep **Steering at speed** at 100% when comparing grip settings,
 then try 125% with grip fixed to compare tighter assisted turns. Record speed, steering feel and recovery after releasing the wheel.
 With steering assistance off, full lock at 12 m/s can still spin the Moon Buggy around.
 

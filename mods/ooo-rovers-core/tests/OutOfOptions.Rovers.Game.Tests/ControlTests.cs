@@ -18,7 +18,7 @@ internal static class ControlTests
         ("Car: releasing W or S coasts and steering works, pressing again ramps from the measured speed", Car_coasting),
         ("Car: brake, spin, speed bar, steps and stop still work, reset and load hold at zero", Car_commands),
         ("Car starts braked and stationary Space release holds the brake", Car_brake_latch),
-        ("Through zero the set speed waits 500 ms both ways, then changes direction", Waits_at_zero_both_ways),
+        ("Through zero the set speed waits 250 ms both ways, then changes direction", Waits_at_zero_both_ways),
         ("Shift ramps three times as fast and gives full power", Shift_fast_and_full_power),
         ("X, Space, turning on the spot and Reset set the speed to zero", Zero_on_keys),
         ("H and N step 0.5 m/s and stop at zero on the way through", Steps),
@@ -111,7 +111,7 @@ internal static class ControlTests
             var keys = new DriveKeys();
             for (int i = 0; i < 30; i++) keys.Command(DriveKey.Up, Dt, 10, change: rate);
             Check.Near(name + " W after 500 ms", keys.SetSpeed, expected / 2, 1e-4);
-            for (int i = 0; i < 55; i++) keys.Command(DriveKey.Down, Dt, 10, change: rate);
+            for (int i = 0; i < 40; i++) keys.Command(DriveKey.Down, Dt, 10, change: rate);
             Check.Near(name + " S stays at neutral", keys.SetSpeed, 0, 0);
             for (int i = 0; i < 35; i++) keys.Command(DriveKey.Down, Dt, 10, change: rate);
             Check.Near(name + " reaches reverse after dwell", keys.SetSpeed, -expected / 2, expected * Dt + 1e-4);
@@ -217,7 +217,7 @@ internal static class ControlTests
                 if (float.IsNaN(otherAt) && MathF.Sign(keys.SetSpeed) == -sign) otherAt = i * Dt;
             }
             Check.True(!float.IsNaN(otherAt), $"{key} reaches the other direction");
-            Check.InRange($"{key}: wait at zero, s", otherAt - zeroAt, 0.5 - 1e-3, 0.5 + Dt + 1e-3);
+            Check.InRange($"{key}: wait at zero, s", otherAt - zeroAt, 0.25 - 1e-3, 0.25 + Dt + 1e-3);
         }
     }
 
