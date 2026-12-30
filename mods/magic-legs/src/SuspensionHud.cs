@@ -22,7 +22,9 @@ internal static partial class Gear
     {
         private static readonly ImColor8 Panel = new(3, 7, 11, 206), Red = new(255, 148, 124, 255);
         private static readonly ImColor8 SpringColor = new(124, 235, 108, 255), DamperColor = new(94, 163, 255, 255);
-        private static readonly ImColor8 SpringDim = new(124, 235, 108, 130), DamperDim = new(94, 163, 255, 130);
+        private static readonly ImColor8 CompressionColor = new(255, 145, 110, 255), ReboundColor = new(199, 156, 255, 255);
+        private static readonly ImColor8 Empty = new(201, 209, 215, 255), Caption = new(10, 17, 24, 255);
+        private enum Channel { Spring, Damping, Compression, Rebound }
         private static readonly HudHandles Handles = new();
         private static readonly List<(Part Part, Leg Leg)> Items = [];
         private static readonly List<float2> Points = [];
@@ -31,8 +33,9 @@ internal static partial class Gear
         private static bool _vertical;
         private static int _hover;
         private static uint? _selected;
+        private static bool _masterSelected;
         private static float2 _select, _firstMarker, _resetLeg, _compression, _rebound;
-        private static float2 _spring, _damping, _firstSpring, _firstDamping, _reset;
+        private static float2 _spring, _damping, _masterRow, _grid, _reset;
         private static long _frames;
         private static float _em, _width;
         private static float2 _pos, _viewport;
@@ -50,7 +53,7 @@ internal static partial class Gear
             tilt = _lean, validTilt = _vertical, layout = Handles.Layout,
             move = Point(Handles.MoveGrip), resize = Point(Handles.ResizeGrip), corner = Point(Handles.Corner),
             size = Point(Handles.Size), spring = Point(_spring), damping = Point(_damping),
-            firstSpring = Point(_firstSpring), firstDamping = Point(_firstDamping), reset = Point(_reset),
+            masterRow = Point(_masterRow), masterSelected = _masterSelected, grid = Point(_grid), reset = Point(_reset),
             mods = Center(Menu.ModsHeader), menu = Center(Menu.ModHeader),
             settingsItem = Point(Mod.SettingsPoint), hudItem = Point(Mod.HudPoint), menuOpen = Menu.LastFrameOpen
         };
@@ -60,26 +63,29 @@ internal static partial class Gear
             Items.Clear();
             Points.Clear();
             _hover = -1;
-            _resetLeg = _compression = _rebound = default;
+            _resetLeg = _spring = _damping = _compression = _rebound = _grid = _select = default;
             var v = KSA.Program.ControlledVehicle;
             var view = ImGui.GetMainViewport();
             _viewport = view.Pos;
             if (!Mod.HudEnabled || KSA.Program.EditorFlag || !KSA.Program.DrawUI || v == null || v.IsDisposed ||
                 KSA.Program.MainViewport.Mode == CameraMode.Map || KSA.Program.IsModalOpen() || KSA.Program.ConsoleWindow.IsOpen)
             {
+                ClearSelection();
                 _previous = null;
                 return;
             }
             foreach (Part part in v.Parts.Parts)
                 if (Legs.TryGetValue(part, out var leg)) Items.Add((part, leg));
-            if (Items.Count == 0) { _previous = null; return; }
+            if (Items.Count == 0) { ClearSelection(); _previous = null; return; }
 
-            if (_previous != v) _selected = null;
+            if (_previous != v) ClearSelection();
             int chosen = -1;
             for (int i = 0; i < Items.Count; ++i)
                 if (_selected == Items[i].Part.InstanceId) chosen = i;
             if (chosen == -1) _selected = null;
-            float chrome = chosen >= 0 ? 17.18f : 13.18f;
+            const float compact = 13.18f;
+            bool showMaster = _masterSelected;
+            float chrome = compact + (chosen >= 0 ? 6.68f : showMaster ? 4.28f : 0);
             _width = Handles.Layout.Width;
             _em = Math.Min(Math.Min(ImGui.GetFontSize(), view.WorkSize.X / 78) * Handles.Scale,
                 Math.Min(view.WorkSize.X / _width, view.WorkSize.Y / (chrome + 2)));
@@ -88,7 +94,12 @@ internal static partial class Gear
             float visible = Math.Min(Items.Count, rows);
             float height = chrome + visible * RowHeight;
             float2 size = new(MathF.Floor(_width * _em), MathF.Floor(height * _em));
-            ImGui.SetNextWindowPos(view.WorkPos + Handles.Position(view.WorkSize - size));
+            // Opening details grows the bottom edge without shifting the map or rows under the pointer.
+            float compactHeight = MathF.Floor((compact + visible * RowHeight) * _em);
+            var room = view.WorkSize - new float2(size.X, compactHeight);
+            var corner = Handles.Position(room);
+            corner.Y = Math.Min(corner.Y, view.WorkSize.Y - size.Y);
+            ImGui.SetNextWindowPos(view.WorkPos + corner);
             ImGui.SetNextWindowSize(size);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, .35f * _em);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(.5f * _em));
@@ -104,11 +115,11 @@ internal static partial class Gear
                 _pos = ImGui.GetWindowPos();
                 var draw = ImGui.GetWindowDrawList();
                 _frames++;
-                Handles.Draw(draw, view, _em, true);
+                Handles.Draw(draw, view, _em, room);
                 Header(draw, v);
                 Level(draw, v);
                 Rows(draw, v, visible);
-                if (chosen >= 0) Details(draw, v, chosen, 13.06f + visible * RowHeight);
+                if (chosen >= 0 || showMaster) Details(draw, v, chosen, 13.06f + visible * RowHeight);
                 Map(draw, v);
                 if (_hover >= 0) PointAtFoot(v, Items[_hover].Leg.Pad, size);
                 _previous = v;
@@ -128,7 +139,7 @@ internal static partial class Gear
             ImGui.SetCursorScreenPos(reset);
             if (ImGui.InvisibleButton("reset-all"u8, hit) && v.IsControllable)
             {
-                _selected = null;
+                ClearSelection();
                 Masters.GetValue(v, static _ => new Master()).Values = Trim.Nominal;
                 foreach (var part in v.Parts.Parts)
                     if (Adjustments.TryGetValue(part, out var control)) control.Requested = Trim.Follow;
@@ -184,9 +195,9 @@ internal static partial class Gear
         {
             float em = _em;
             float width = _width - 1.2f - (visible < Items.Count ? 1 : 0);
-            float column = width - 9;
+            float column = (width - 8.3f) * .5f;
             Text(d, At(4.66f, 8.98f), .83f * em, Muted, "LEG   STROKE    kN"u8, 7.88f * em);
-            Text(d, At(9.1f + column * .5f, 8.98f), .8f * em, Muted, "SPRING / DAMPING"u8, (column + .5f) * em);
+            Text(d, At(8.8f + column, 8.98f), .8f * em, Muted, "SETTINGS"u8, 2 * column * em);
             Row(d, v, -1, At(.6f, 9.55f), width, column);
             ImGui.SetCursorScreenPos(At(.6f, 11.62f));
             ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(0));
@@ -208,7 +219,8 @@ internal static partial class Gear
             }
             finally { ImGui.EndChild(); ImGui.PopStyleVar(2); }
             Text(d, At(_width * .48f, 12.08f + visible * RowHeight), .7f * em, Muted,
-                v.IsControllable ? "Select leg  /  Right-click to link"u8 : "Full vehicle control required"u8, (_width - 3) * em);
+                !v.IsControllable ? "Full vehicle control required"u8 :
+                _selected != null || _masterSelected ? "Click again to close"u8 : "Select a leg or master to tune"u8, (_width - 3) * em);
         }
 
         private static void Row(ImDrawListPtr d, Vehicle v, int i, float2 pos, float width, float column)
@@ -216,35 +228,88 @@ internal static partial class Gear
             float em = _em;
             var size = new float2(width, RowHeight - .15f) * em;
             bool hot = ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(pos, pos + size);
-            if (hot) _hover = i;
-            d.AddRectFilled(pos, pos + size, hot || (i >= 0 && _selected == Items[i].Part.InstanceId) ? Track : Tile, .2f * em);
+            if (hot)
+            {
+                _hover = i;
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                if (ImGui.IsMouseClicked(ImGuiMouseButton.Left)) Select(i);
+            }
+            bool selected = i < 0 ? _masterSelected : _selected == Items[i].Part.InstanceId;
+            d.AddRectFilled(pos, pos + size, hot || selected ? Track : Tile, .2f * em);
+            if (selected) d.AddRectFilled(pos, pos + new float2(.13f * em, size.Y), Gold, .06f * em);
             var mid = pos + new float2(0, size.Y / 2);
-            if (i < 0) Text(d, mid + new float2(4 * em, 0), 1.04f * em, Ink, "MASTER"u8, 8 * em);
-            else
+            var master = VesselValues(v);
+            var grid = mid + new float2(8.12f * em, 0);
+            float cell = column * em;
+            if (i < 0)
+            {
+                _masterRow = mid + new float2(4 * em, 0) - _viewport;
+                Text(d, mid + new float2(4 * em, 0), 1.04f * em, selected ? Gold : Ink, "MASTER"u8, 8 * em);
+                Capsule(d, grid, cell, Channel.Spring, master.Spring, false);
+                Capsule(d, grid + new float2(cell, 0), cell, Channel.Damping, master.Damping, false);
+                if (hot) ImGui.SetTooltip("Vessel limits for spring and damping. Click to edit."u8);
+                return;
+            }
             {
                 if (i == 0) _select = mid + new float2(4 * em, 0) - _viewport;
-                if (hot && ImGui.GetMousePos().X < pos.X + 8 * em && ImGui.IsMouseClicked(ImGuiMouseButton.Left)) Select(i);
+                if (i == 0) _grid = grid + new float2(cell * .5f, -.46f * em) - _viewport;
                 var leg = Items[i].Leg;
                 float stroke = Math.Clamp(leg.Shown / Mod.Tuning.TravelM, 0, 1);
                 float rating = Mod.Tuning.CrashMPa * 1e6f * Mod.Tuning.LoadAreaM2 * MathF.Pow((float)Items[i].Part.Scale.X, 2);
                 float force = Math.Clamp(leg.Load / rating, 0, 1);
-                Text(d, mid + new float2(.76f * em, 0), em, Ink, $"{i + 1}", 1.3f * em);
+                Text(d, mid + new float2(.76f * em, 0), em, selected ? Gold : Ink, $"{i + 1}", 1.3f * em);
                 Text(d, mid + new float2(3.04f, -.18f) * em, .92f * em, Ink, $"{stroke * 100:F0}%", 3.2f * em);
                 Text(d, mid + new float2(6.26f, -.18f) * em, .92f * em, Ink, $"{leg.Load / 1000:F1}", 3.25f * em);
                 Bar(d, mid + new float2(1.62f, .51f) * em, em * 2.9f, stroke);
                 Bar(d, mid + new float2(4.69f, .51f) * em, em * 3.12f, force);
                 if (hot && ImGui.GetMousePos().X < pos.X + 8 * em)
                     ImGui.SetTooltip($"Leg {i+1}    Peak {leg.PeakLoad/1000:F1} kN\nTravel {leg.Shown * Items[i].Part.Scale.X * 1000:F0} mm    Rating {rating / 1000:F1} kN");
+                var trim = leg.Control.Requested;
+                var value = trim.Resolve(master);
+                var top = grid - new float2(0, .46f * em);
+                var bottom = grid + new float2(0, .46f * em);
+                var across = new float2(cell, 0);
+                Capsule(d, top, cell, Channel.Spring, value.Spring, trim.Spring != Trim.Linked);
+                Capsule(d, top + across, cell, Channel.Damping, value.Damping, trim.Damping != Trim.Linked);
+                Capsule(d, bottom, cell, Channel.Compression, value.Compression, trim.Compression != Trim.Linked);
+                Capsule(d, bottom + across, cell, Channel.Rebound, value.Rebound, trim.Rebound != Trim.Linked);
+                if (hot && ImGui.GetMousePos().X >= pos.X + 8 * em)
+                    ImGui.SetTooltip("S  Spring      D  Damping\nC  Compression R  Rebound\nGold = override. Full bar = 200%%. Click to edit."u8);
             }
-            ImGui.PushID(i + 1);
-            try
+        }
+
+        private static ImColor8 Color(Channel channel) => channel switch
+        {
+            Channel.Spring => SpringColor,
+            Channel.Damping => DamperColor,
+            Channel.Compression => CompressionColor,
+            _ => ReboundColor
+        };
+
+        private static void Capsule(ImDrawListPtr d, float2 mid, float width, Channel channel, float value, bool overridden)
+        {
+            var color = Color(channel);
+            float em = _em;
+            Text(d, mid + new float2(.42f * em, 0), .83f * em, color, channel switch
             {
-                Text(d, mid + new float2(8.38f, -.46f) * em, .82f * em, SpringColor, "S"u8, .72f * em);
-                Text(d, mid + new float2(8.38f, .46f) * em, .82f * em, DamperColor, "D"u8, .72f * em);
-                Slider(d, v, i, true, mid + new float2(9, -.46f) * em, column * em);
-                Slider(d, v, i, false, mid + new float2(9, .46f) * em, column * em);
+                Channel.Spring => "S"u8,
+                Channel.Damping => "D"u8,
+                Channel.Compression => "C"u8,
+                _ => "R"u8
+            }, .72f * em);
+            float radius = .39f * em;
+            var lo = mid + new float2(.86f * em, -radius);
+            var hi = mid + new float2(width - .1f * em, radius);
+            d.AddRectFilled(lo, hi, Empty, radius);
+            if (value > 0)
+            {
+                // The capsule and slider share a fixed 0–200% scale, even under a lower master.
+                d.PushClipRect(lo, new float2(lo.X + (hi.X - lo.X) * value * .5f, hi.Y), true);
+                d.AddRectFilled(lo, hi, overridden ? Gold : color, radius);
+                d.PopClipRect();
             }
-            finally { ImGui.PopID(); }
+            if (overridden) d.AddRect(lo, hi, Gold, radius);
+            Text(d, (lo + hi) * .5f, .78f * em, Caption, $"{value * 100:F0}%", hi.X - lo.X - .15f * em);
         }
 
         private static void Bar(ImDrawListPtr d, float2 at, float width, float fill)
@@ -254,66 +319,90 @@ internal static partial class Gear
             if (fill > 0) d.AddRectFilled(at, at + new float2(fill * width, h), fill > .9f ? Red : Teal);
         }
 
-        private static void Slider(ImDrawListPtr d, Vehicle v, int i, bool spring, float2 mid, float width, bool valve = false)
+        private static void Slider(ImDrawListPtr d, Vehicle v, int i, Channel channel, float y)
         {
             float em = _em;
             bool master = i < 0;
-            Trim ceiling = master ? new Trim(2, 2) : VesselValues(v);
-            Trim values = master ? VesselValues(v) : Items[i].Leg.Control.Requested;
-            float cap = spring ? ceiling.Spring : ceiling.Damping;
-            float desired = spring ? values.Spring : values.Damping;
-            if (valve)
+            var ceiling = master ? new Trim(2, 2) : VesselValues(v);
+            var values = master ? VesselValues(v) : Items[i].Leg.Control.Requested;
+            var (desired, cap) = channel switch
             {
-                cap = values.Resolve(ceiling).Damping;
-                desired = spring ? values.Compression : values.Rebound;
-            }
+                Channel.Spring => (values.Spring, ceiling.Spring),
+                Channel.Damping => (values.Damping, ceiling.Damping),
+                Channel.Compression => (values.Compression, values.Resolve(ceiling).Damping),
+                _ => (values.Rebound, values.Resolve(ceiling).Damping)
+            };
             bool linked = desired == Trim.Linked;
             float value = linked ? cap : Math.Min(desired, cap);
+            var color = Color(channel);
+            Text(d, At(3.64f, y), .91f * em, color, channel switch
+            {
+                Channel.Spring => "SPRING"u8,
+                Channel.Damping => "DAMPING"u8,
+                Channel.Compression => "COMPRESSION"u8,
+                _ => "REBOUND"u8
+            }, 5.9f * em);
+            var mid = At(6.85f, y);
+            float width = (_width - 7.91f) * em;
             float2 start = mid + new float2(.38f * em, 0);
             float length = width - 3.65f * em;
             var center = start + new float2(.5f * length, 0) - _viewport;
-            if (valve) { if (spring) _compression = center; else _rebound = center; }
-            else if (i == -1) { if (spring) _spring = center; else _damping = center; }
-            else if (i == 0) { if (spring) _firstSpring = center; else _firstDamping = center; }
+            switch (channel)
+            {
+                case Channel.Spring: _spring = center; break;
+                case Channel.Damping: _damping = center; break;
+                case Channel.Compression: _compression = center; break;
+                case Channel.Rebound: _rebound = center; break;
+            }
+
             bool held = false, over = false;
             if (v.IsControllable)
             {
-                ImGui.SetCursorScreenPos(mid - new float2(0, .46f * em));
-                ImGui.InvisibleButton(spring ? "spring"u8 : "damping"u8, new float2(width, .92f * em));
+                ImGui.SetCursorScreenPos(mid - new float2(0, .56f * em));
+                ImGui.PushID((int)channel);
+                ImGui.InvisibleButton("value"u8, new float2(width, 1.12f * em));
+                ImGui.PopID();
                 held = ImGui.IsItemActive() && ImGui.IsMouseDown(ImGuiMouseButton.Left);
                 over = ImGui.IsItemHovered();
                 float wheel = ImGui.GetIO().MouseWheel;
-                Trim next = values;
-                if (over && ImGui.IsMouseClicked(ImGuiMouseButton.Right))
-                {
-                    float reset = master ? 1 : Trim.Linked;
-                    if (valve) next = spring ? values with { Compression = reset } : values with { Rebound = reset };
-                    else next = spring ? values with { Spring = reset } : values with { Damping = reset };
-                }
-                else if (held || over && wheel != 0 && ImGui.GetIO().KeyCtrl)
+                bool reset = over && ImGui.IsMouseClicked(ImGuiMouseButton.Right);
+                if (reset || held || over && wheel != 0 && ImGui.GetIO().KeyCtrl)
                 {
                     float request = held ? 2 * (ImGui.GetMousePos().X - start.X) / length : value + .01f * MathF.Sign(wheel);
-                    request = Math.Clamp(MathF.Round(request * 100) / 100, 0, cap);
-                    if (valve) next = spring ? values with { Compression = request } : values with { Rebound = request };
-                    else next = values.Set(spring, request, ceiling);
-                }
-                if (next != values)
-                {
-                    if (master) Masters.GetValue(v, static _ => new Master()).Values = next;
-                    else Items[i].Leg.Control.Requested = next;
-                    _wake = v;
+                    request = reset ? (master ? 1 : Trim.Linked) : Math.Clamp(MathF.Round(request * 100) / 100, 0, cap);
+                    var next = channel switch
+                    {
+                        Channel.Spring when reset => values with { Spring = request },
+                        Channel.Damping when reset => values with { Damping = request },
+                        Channel.Spring => values.Set(true, request, ceiling),
+                        Channel.Damping => values.Set(false, request, ceiling),
+                        Channel.Compression => values with { Compression = request },
+                        _ => values with { Rebound = request }
+                    };
+                    if (next != values)
+                    {
+                        if (master) Masters.GetValue(v, static _ => new Master()).Values = next;
+                        else Items[i].Leg.Control.Requested = next;
+                        _wake = v;
+                    }
                 }
                 if (over || held)
                 {
                     ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                    if (master) ImGui.SetTooltip("Vessel ceiling, relative to Settings. Right-click for 100%%."u8);
-                    else if (valve) ImGui.SetTooltip($"Valve ceiling {cap*100:F0}%%. Right-click to follow leg damping.");
-                    else if (linked) ImGui.SetTooltip("Following master. Drag to override. Ctrl+wheel for 1%%."u8);
-                    else ImGui.SetTooltip($"Limit {desired * 100:F0}%%   Master {cap * 100:F0}%%\nRight-click to follow master.");
+                    string effect = channel switch
+                    {
+                        Channel.Spring => "Spring sets resting height.",
+                        Channel.Damping => "Damping limits compression and rebound.",
+                        Channel.Compression => "Resists shortening on touchdown.",
+                        _ => "Resists extension after compression."
+                    };
+                    string parent = channel is Channel.Compression or Channel.Rebound ? "leg damping" : "master";
+                    string hint = master ? "Vessel limit. Right-click for 100%%." :
+                        linked ? $"Following {parent}. Drag to override." :
+                        $"Override {desired * 100:F0}%%. Right-click to follow {parent}.";
+                    ImGui.SetTooltip($"{effect}\n{hint}\nLimit {cap * 100:F0}%%. Ctrl+wheel for 1%%.");
                 }
             }
-            bool gas = spring && !valve;
-            var color = gas ? (v.IsControllable ? SpringColor : SpringDim) : (v.IsControllable ? DamperColor : DamperDim);
             var end = start + new float2(length, 0);
             var knob = start + new float2(value * .5f * length, 0);
             d.AddLine(start, end, Track, .19f * em);
@@ -325,42 +414,66 @@ internal static partial class Gear
             }
             if (!master && !linked) d.AddCircle(knob, .37f * em, Gold, 16, Math.Max(1, .09f * em));
             d.AddCircleFilled(knob, (over || held ? .32f : .24f) * em, color, 16);
-            Text(d, end + new float2(1.7f * em, 0), .86f * em, color, $"{value * 100:F0}%", 2.7f * em);
+            Text(d, end + new float2(1.7f * em, 0), .9f * em, v.IsControllable ? color : Dim, $"{value * 100:F0}%", 2.7f * em);
         }
 
         private static float2 Project(double3 p) => new((float)-p.Z, (float)-p.Y);
 
+        private static void ClearSelection()
+        {
+            _masterSelected = false;
+            _selected = null;
+        }
+
         private static void Select(int i)
         {
+            if (i < 0)
+            {
+                _masterSelected = !_masterSelected;
+                _selected = null;
+                return;
+            }
+            _masterSelected = false;
             uint id = Items[i].Part.InstanceId;
             _selected = _selected == id ? null : id;
         }
 
         private static void Details(ImDrawListPtr d, Vehicle v, int i, float y)
         {
-            var control = Items[i].Leg.Control;
             float em = _em;
-            float middle = (_width - 1.4f) * .5f;
-            var at = At(.6f, y);
-            d.AddLine(at, At(_width - .6f, y), Track);
-            Text(d, At(2.33f, y + .98f), em, Gold, $"LEG {i+1}", 3.4f * em);
-            Text(d, At(middle, y + .98f), .9f * em, Ink, $"Peak {Items[i].Leg.PeakLoad / 1000:F1} kN", 5.8f * em);
-            var reset = At(_width - 6.5f, y + .3f);
-            var hit = new float2(5.9f, 1.33f) * em;
-            _resetLeg = reset + hit * .5f - _viewport;
-            ImGui.SetCursorScreenPos(reset);
-            if (ImGui.InvisibleButton("reset-leg"u8, hit) && v.IsControllable)
+            d.AddLine(At(.6f, y), At(_width - .6f, y), Track);
+            if (i < 0)
             {
-                control.Requested = Trim.Follow;
-                _wake = v;
+                Text(d, At(3.64f, y + .96f), em, Gold, "MASTER"u8, 5.9f * em);
+                Text(d, At((_width + 6) * .5f, y + .96f), .84f * em, Muted, "Vessel limits"u8, 9 * em);
             }
-            d.AddRectFilled(reset, reset + hit, ImGui.IsItemHovered() ? Track : Tile, .2f * em);
-            Text(d, reset + hit * .5f, .86f * em, Ink, "Reset leg"u8, 5.4f * em);
-            ImGui.SetItemTooltip("Link this leg to both masters and clear valve overrides."u8);
-            Text(d, At(4.6f, y + 2.18f), .86f * em, Muted, "COMPRESSION"u8, 7 * em);
-            Text(d, At(4.6f, y + 3.1f), .86f * em, Muted, "REBOUND"u8, 7 * em);
-            Slider(d, v, i, true, At(9.6f, y + 2.18f), (_width - 10.8f) * em, true);
-            Slider(d, v, i, false, At(9.6f, y + 3.1f), (_width - 10.8f) * em, true);
+            else
+            {
+                Text(d, At(2.33f, y + .98f), em, Gold, $"LEG {i+1}", 3.4f * em);
+                Text(d, At((_width - 1.4f) * .5f, y + .98f), .9f * em, Ink, $"Peak {Items[i].Leg.PeakLoad / 1000:F1} kN", 5.8f * em);
+                var reset = At(_width - 6.5f, y + .3f);
+                var hit = new float2(5.9f, 1.33f) * em;
+                _resetLeg = reset + hit * .5f - _viewport;
+                ImGui.SetCursorScreenPos(reset);
+                if (ImGui.InvisibleButton("reset-leg"u8, hit) && v.IsControllable)
+                {
+                    Items[i].Leg.Control.Requested = Trim.Follow;
+                    _wake = v;
+                }
+                d.AddRectFilled(reset, reset + hit, ImGui.IsItemHovered() ? Track : Tile, .2f * em);
+                Text(d, reset + hit * .5f, .86f * em, v.IsControllable ? Ink : Dim, "Reset leg"u8, 5.4f * em);
+                ImGui.SetItemTooltip("Link this leg to both masters and clear valve overrides."u8);
+            }
+            ImGui.PushID(i + 1);
+            try
+            {
+                Slider(d, v, i, Channel.Spring, y + 2.31f);
+                Slider(d, v, i, Channel.Damping, y + 3.51f);
+                if (i < 0) return;
+                Slider(d, v, i, Channel.Compression, y + 4.71f);
+                Slider(d, v, i, Channel.Rebound, y + 5.91f);
+            }
+            finally { ImGui.PopID(); }
         }
 
         private static void Map(ImDrawListPtr d, Vehicle v)

@@ -30,7 +30,7 @@ The harness layer deploys the 31-part stock `leg-lander` with four deployed legs
 | Scenario | Evidence |
 |---|---|
 | menu | Click through the actual Mods menu, disable and re-enable Suspension HUD and open Settings. |
-| hud | Touch down, select from both map and list, move the stacked sliders, change the load distribution, check master caps and valve limits and restore links. |
+| hud | Touch down, toggle a leg from its capsules and map marker, switch between four leg sliders and two master sliders, change the load distribution, check caps and relink. Verify that deselecting hides the sliders. |
 | smoke | The StarMap hooks load, all four stock parts resolve to 65 MPa, and all four are registered. |
 | suspension | An oblique landing settles. All four pistons move, the console draws, increasing the spring scale reduces visible sag, the game's template resolves to 55 MPa, and reset restores defaults. |
 | soft-landing | Initial vertical speeds of 2 and 3 m/s at three lunar sites plus an engine-braked descent. All parts must remain and surface speed must fall below 0.5 m/s. |

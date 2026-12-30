@@ -39,22 +39,23 @@ internal sealed class HudHandles
         return new(Math.Clamp(_startCorner.X, 0, room.X), Math.Clamp(_startCorner.Y, 0, room.Y));
     }
 
-    internal void Draw(ImDrawListPtr draw, ImGuiViewportPtr view, float em, bool interactive)
+    internal void Draw(ImDrawListPtr draw, ImGuiViewportPtr view, float em, float2 room)
     {
         var pos = ImGui.GetWindowPos();
         Corner = pos - view.Pos;
         Size = ImGui.GetWindowSize();
-        var room = view.WorkSize - Size;
+        var bounds = view.WorkSize - Size;
         var mouse = ImGui.GetMousePos();
         var grip = pos + new float2(.86f, 1.15f) * em;
         MoveGrip = grip - view.Pos;
         ImGui.SetCursorScreenPos(pos + new float2(.35f,.15f) * em);
         ImGui.InvisibleButton("move"u8, new float2(_layout.Width - 7.1f,1.8f) * em);
-        bool moving = interactive && ImGui.IsItemActive();
-        if (interactive && ImGui.IsItemActivated()) _grab = mouse - pos;
+        bool moving = ImGui.IsItemActive();
+        if (ImGui.IsItemActivated()) _grab = mouse - pos;
         if (moving)
         {
             var corner = mouse - _grab - view.WorkPos;
+            corner.Y = Math.Clamp(corner.Y, 0, bounds.Y);
             var next = _layout.Move(corner.X, corner.Y, room.X, room.Y);
             _moved |= next != _layout;
             _layout = next;
@@ -64,7 +65,7 @@ internal sealed class HudHandles
             _layout.Save(_path);
             _moved = false;
         }
-        bool hot = interactive && ImGui.IsItemHovered();
+        bool hot = ImGui.IsItemHovered();
         if (hot || moving) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeAll);
         if (hot && Math.Abs(mouse.X - grip.X) < .7f * em) ImGui.SetTooltip("Drag to move"u8);
         for (int i = 0; i < 6; i++)
@@ -78,9 +79,9 @@ internal sealed class HudHandles
         ResizeGrip = edge - hit * .5f - view.Pos;
         ImGui.SetCursorScreenPos(edge - hit);
         ImGui.InvisibleButton("resize"u8, hit);
-        bool active = interactive && ImGui.IsItemActive();
-        bool hovered = interactive && ImGui.IsItemHovered();
-        if (interactive && ImGui.IsItemActivated())
+        bool active = ImGui.IsItemActive();
+        bool hovered = ImGui.IsItemHovered();
+        if (ImGui.IsItemActivated())
         {
             _startMouse = mouse;
             _startSize = Size;
@@ -115,7 +116,7 @@ internal sealed class HudHandles
             _reset = true;
         }
         if (hovered || active) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNWSE);
-        if (interactive) ImGui.SetItemTooltip("Drag sideways to shorten sliders, then scale. Right-click to reset."u8);
+        ImGui.SetItemTooltip("Drag sideways to shorten sliders, then scale. Right-click to reset."u8);
         for (int i = 0; i < 3; i++)
         {
             float arm = (.24f + .17f * i) * em;

@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-29
+* Updated the [flight controls](../README.md#level-your-vessel) and [HUD test](game-tests.md) for the capsule grid and selectable details.
 * Added the [HUD controls](../README.md#level-your-vessel), vessel and leg limits, tilt convention and live pointer checks.
 * Added [suspension](suspension.md) and [known issues](known-issues.md). Revised the overview and live checks for StarMap.
 
