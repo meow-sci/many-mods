@@ -16,6 +16,8 @@ internal static class Program
         ("zero, invalid, and non-finite deposits are rejected", InvalidDeposits),
         ("malformed surface hits are rejected without changing stored marks", MalformedSurfaceHitsAreAtomic),
         ("merge keeps anchor, orientation, and deterministic seed", MergeKeepsStableIdentity),
+        ("new sites reproduce version 1 patterns on each body", OriginalSitePatterns),
+        ("reloaded sites merge across all eight grid corners", MergeAcrossCells),
         ("wide and narrow impacts at the same point remain separate sites", DifferentScaleSitesStaySeparate),
         ("exposure saturates at the configured bound", ExposureSaturates),
         ("capacity rejects new sites without evicting old sites", CapacityPreservesExistingSites),
@@ -208,6 +210,37 @@ internal static class Program
         Equal(2_000d, updated.CenterCcf.X, "original anchor remains stationary");
         if (updated.Exposure <= first.Exposure)
             throw new InvalidOperationException("merged impact did not accumulate exposure");
+    }
+
+    private static void OriginalSitePatterns()
+    {
+        // Golden values from the original Blasto seed function, including decimetre rounding.
+        foreach (var (body, expected) in new[] { ("Luna", 1953173869), ("Mars", 653231246) })
+        {
+            var hit = Hit(body, new Double3(2000.12, -42.78, .31));
+            var mark = new BlastSiteStore().DepositDiagnostic(hit, 10)
+                ?? throw new InvalidOperationException("site was not created");
+            Equal(expected, mark.Seed, body);
+        }
+    }
+
+    private static void MergeAcrossCells()
+    {
+        var corner = new Double3(1024, -64, 0);
+        foreach (int x in new[] { -1, 1 })
+        foreach (int y in new[] { -1, 1 })
+        foreach (int z in new[] { -1, 1 })
+        {
+            var offset = new Double3(x, y, z);
+            var saved = ValidMark() with { CenterCcf = corner + offset, Radius = 20 };
+            var store = new BlastSiteStore(capacity: 1);
+            store.Replace([saved]);
+            var merged = store.DepositDiagnostic(Hit(center: corner - offset), 15)
+                ?? throw new InvalidOperationException($"missed site across {offset}");
+            Equal(saved.Id, merged.Id, "merged site");
+            Equal(saved.Seed, merged.Seed, "stored seed survives reindexing and merge");
+            Equal(0L, store.CapacityRejected, "no new site needed");
+        }
     }
 
     private static void DifferentScaleSitesStaySeparate()

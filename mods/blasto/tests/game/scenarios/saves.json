@@ -49,6 +49,7 @@
     {"expect": {"path": "restored.persistence.status", "equals": "Restored 1 blast marks."}},
     {"expect": {"path": "restored.store.count", "equals": 1}},
     {"expect": {"path": "restored.marks.0.id", "equals": "${marked.marks.0.id}"}},
+    {"expect": {"path": "restored.marks.0.seed", "equals": "${marked.marks.0.seed}"}},
     {"expect": {"path": "restored.marks.0.centerCcf.0", "equals": "${marked.marks.0.centerCcf.0}"}},
     {"expect": {"path": "restored.marks.0.centerCcf.1", "equals": "${marked.marks.0.centerCcf.1}"}},
     {"expect": {"path": "restored.marks.0.centerCcf.2", "equals": "${marked.marks.0.centerCcf.2}"}},

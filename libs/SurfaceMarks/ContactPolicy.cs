@@ -11,6 +11,25 @@ public static class ContactPolicy
     // XML component identity, including third-party packs. No rover assembly reference.
     public static bool IsWheel(string component) => component == "OutOfOptionsWheel";
 
+    // Persistent sites use Blasto's version 1 body-specific, decimetre-quantised pattern.
+    public static int SiteSeed(string body, Point centre)
+    {
+        static uint Mix(uint hash, double coordinate)
+        {
+            ulong bits = BitConverter.DoubleToUInt64Bits(Math.Round(coordinate, 1));
+            unchecked
+            {
+                hash = (hash ^ (uint)bits) * 16777619;
+                return (hash ^ (uint)(bits >> 32)) * 16777619;
+            }
+        }
+
+        uint hash = 2166136261;
+        foreach (char c in body) hash = unchecked((hash ^ c) * 16777619);
+        hash = Mix(Mix(Mix(hash, centre.X), centre.Y), centre.Z);
+        return (int)(hash & 0x7fffffff);
+    }
+
     // Body-fixed variation survives saves and ring eviction. Preserve the original tread hash.
     public static uint Variation(double x, double y, double z)
     {

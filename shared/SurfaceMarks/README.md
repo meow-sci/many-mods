@@ -11,4 +11,5 @@ lost to mip filtering. Check the [Luna gallery](../../mods/magic-legs/docs/game-
 and the One Small Step walk scenario together when changing this path.
 
 Only One Small Step and Magic Legs need this renderer. The rover shader instead samples continuous tire
-phase and wheel-specific slip. Keep all three consumers in the private library build triggers.
+phase and wheel-specific slip. Blasto applies exhaust directly in the terrain material. All four
+consumers track `libs/SurfaceMarks/**` in their workflows.

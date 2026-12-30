@@ -61,7 +61,9 @@ Pipeline creation, upload and source-anchor failures retain or restore stock ter
 
 ## State and particle ownership
 
-The spatial index merges compatible nearby footprints without changing their seed or tangent frame. Sites with substantially different radii remain separate so a concentrated low-altitude burn does not darken an earlier broad footprint. Exposure saturates; saved sites never silently evict at capacity. Actual engine thrust, incidence, footprint area and burn time determine deposition; ascent/descent velocity is not tested. Buildup scales dose after the configurable pressure threshold, rather than scaling engine thrust. Dust emission remains independent of whether a persistent mark is deposited.
+Blasto ships [SurfaceMarks](../../../libs/SurfaceMarks/README.md) privately. Its `MarkCell` lookup checks eight 64 m cells per deposit, covering the full 12 m maximum merge distance. For new sites, `ContactPolicy.SiteSeed` preserves the version 1 pattern based on the body ID and coordinates rounded to tenths of a metre. Loading a site restores its saved seed verbatim.
+
+Blasto merges compatible nearby footprints without changing their seed or tangent frame. Sites with substantially different radii remain separate so a concentrated low-altitude burn does not darken an earlier broad footprint. Exposure saturates; saved sites never silently evict at capacity. Actual engine thrust, incidence, footprint area and burn time determine deposition; ascent/descent velocity is not tested. Buildup scales dose after the configurable pressure threshold, rather than scaling engine thrust. Dust emission remains independent of whether a persistent mark is deposited.
 
 Dust uses a private native emitter reference and only reuses the stock sphere mesh. Its CCF bubble origin anchors it independently of the vehicle. Owned native handles are registered with the body and retained until fenced pool cleanup invalidates them. Physical density and optical opacity are separate: mineral density preserves gravity; native opacity controls visible thickness. Flying particles are not persisted.
 

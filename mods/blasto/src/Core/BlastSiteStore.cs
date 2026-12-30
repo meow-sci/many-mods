@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MeowSci.SurfaceMarks;
 
 namespace Blasto.Core;
 
@@ -11,7 +12,7 @@ public sealed class BlastSiteStore
     public const double DiagnosticExposure = 3;
     private const double CellSize = 64;
     private readonly Dictionary<Guid, BlastMark> _marks = new();
-    private readonly Dictionary<(string, long, long, long), List<Guid>> _index = new();
+    private readonly Dictionary<(string Body, MarkCell Cell), List<Guid>> _index = new();
     public int Capacity { get; }
     public int Count => _marks.Count;
     public long Version { get; private set; }
@@ -60,9 +61,11 @@ public sealed class BlastSiteStore
     {
         BlastMark? nearest = null;
         double best = Math.Pow(Math.Clamp(hit.Radius * .25, 1, 12), 2);
-        var cell = Cell(hit.BodyId, hit.CenterCcf);
-        for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++)
-            if (_index.TryGetValue((cell.Item1, cell.Item2 + x, cell.Item3 + y, cell.Item4 + z), out var ids))
+        // The maximum merge distance (12 m) fits within half a cell.
+        var centre = PointOf(hit.CenterCcf);
+        var start = MarkCell.SearchStart(centre, CellSize);
+        for (int corner = 0; corner < 8; corner++)
+            if (_index.TryGetValue((hit.BodyId, start.Corner(corner)), out var ids))
                 foreach (var id in ids)
                 {
                     var mark = _marks[id];
@@ -79,28 +82,16 @@ public sealed class BlastSiteStore
         }
         if (Count >= Capacity) { CapacityRejected++; return null; }
         var created = new BlastMark(Guid.NewGuid(), hit.BodyId, hit.CenterCcf, hit.TangentU, hit.TangentV,
-            hit.Radius, Math.Min(100, dose), Math.Clamp(hit.Anisotropy, 1, 3), StableSeed(hit.BodyId, hit.CenterCcf), hit.Profile, epoch, epoch);
+            hit.Radius, Math.Min(100, dose), Math.Clamp(hit.Anisotropy, 1, 3), ContactPolicy.SiteSeed(hit.BodyId, centre), hit.Profile, epoch, epoch);
         if (!created.IsValid()) return null;
         Add(created); Version++; return created;
     }
     private void Add(BlastMark mark)
     {
         _marks.Add(mark.Id, mark);
-        var cell = Cell(mark.BodyId, mark.CenterCcf);
+        var cell = (mark.BodyId, MarkCell.At(PointOf(mark.CenterCcf), CellSize));
         if (!_index.TryGetValue(cell, out var ids)) _index[cell] = ids = new List<Guid>();
         ids.Add(mark.Id);
     }
-    private static (string, long, long, long) Cell(string body, Double3 p) =>
-        (body, (long)Math.Floor(p.X / CellSize), (long)Math.Floor(p.Y / CellSize), (long)Math.Floor(p.Z / CellSize));
-    private static int StableSeed(string body, Double3 p)
-    {
-        unchecked
-        {
-            uint hash = 2166136261;
-            foreach (char c in body) hash = (hash ^ c) * 16777619;
-            foreach (double v in new[] { p.X, p.Y, p.Z })
-            { long bits = BitConverter.DoubleToInt64Bits(Math.Round(v, 1)); hash = (hash ^ (uint)bits) * 16777619; hash = (hash ^ (uint)(bits >> 32)) * 16777619; }
-            return (int)(hash & 0x7fffffff);
-        }
-    }
+    private static Point PointOf(Double3 p) => new(p.X, p.Y, p.Z);
 }
