@@ -183,7 +183,7 @@ Run `wheel-dust` with the official rover asset pack and a fresh isolated high-pr
 
 Run `rover-sounds` with the official rover asset pack. It reads the running channels, not the speakers, so it works with the volume at 0:
 silence at rest, a note and loudness that rise with speed on Earth, channels that end on stop, pause and removal, wheel hits from a
-drop, crunches and scraping from a crash at 25 m/s, and the same on Luna through the airless filter. Run `rover-sounds-perf`
+drop, crunches and scraping from a chassis-first slide at 12 m/s, and driving and drops on Luna through the airless filter. Run `rover-sounds-perf`
 in the uncapped perf profile for the cost with five rovers in earshot. `peakWheelHit`, `peakChassisHit` and `peakScrape` of
 `rover.sound` are the raw values behind the thresholds in `SoundMix`. How the sounds are liked needs ears: `tools/make-sounds.py --demo`
 mixes a drive, and a normal game does the rest.
@@ -194,6 +194,11 @@ On KSA 2026.12.16.6121, `rover-sounds` passed with the deeper motor mix. Moon Bu
 rose from 96 to 279 Hz on Earth and reached 304 Hz on Luna. The 126 adapter tests passed.
 `tools/make-sounds.py --check` verifies the strongest partial and low-frequency energy of both
 decoded loops along with the seams, loudness and peaks of the full set.
+
+The Moon Buggy crash uses an explicit inverted placement 3 m above terrain, moving north at 12 m/s
+and down at 3 m/s. Wheel-first drops can trigger only the light crunch. The direct impact registered
+6.88 m/s standalone and 7.30 m/s with Launch Complex, with four heavy crunches and zero fallbacks
+in each run on KSA 6121.
 
 The sample Scout registered wheel hits but zero chassis impulse in two runs of the 5 m drop at
 20 m/s. At 8 m and 25 m/s, `sample-sounds` registered a 2.91 m/s chassis hit and played
@@ -739,4 +744,17 @@ The three visible shared cart gear parts also passed all 35 required `cart-gear-
 
 ## Track ownership
 
-Run tire-tracks and the [joint terrain checks](../../magic-legs/docs/game-tests.md#terrain-contacts-with-all-three-mods). The inverted MoonBuggy must leave no hull marks. Verify rover.tireTracks reports privateCore and a library path inside Rovers Core.
+Run `tire-tracks` and the [joint terrain checks](../../magic-legs/docs/game-tests.md#terrain-contacts-with-all-three-mods).
+The inverted MoonBuggy must leave no hull marks. The scenario checks `privateCore` and verifies the same
+SurfaceMarks path before and after the reload. Compare the paths in `rover.tireTracks`, `marks.state` and
+`steps.state`. Each must point inside its own mod folder.
+
+On KSA 6121 with all three mods active, the inverted MoonBuggy left zero hull marks. The rolling
+test recorded 152 strips on the lunar straight and 261 after turning. With Earth tracks added
+after trimming the history, all 184 retained strips reloaded at the same total length (127.66 m).
+The lander kept four pad marks at rest and dropped no segments while sliding. The EVA reload
+restored the three newest prints under the reduced limit. All three libraries loaded privately.
+
+All eight tire track scenarios passed. The full save held 8192 marks in 348184 compressed bytes,
+and a fresh process loaded the newest 2048 at the default limit. Missing, malformed and future-version
+sidecar checks passed on disposable copies.

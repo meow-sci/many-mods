@@ -3,6 +3,9 @@
   "description": "Use real ImGui controls to tune a moving rover, change profiles, close and reopen the window, and reset to the original solver settings.",
   "steps": [
     {"call": "bridge.rescan"},
+    {"call": "window.get", "save": "original"},
+    {"call": "window.set", "params": {"framebufferWidth": 1920, "framebufferHeight": 1080}},
+    {"call": "bridge.wait", "params": {"frames": 10}},
     {"call": "time.set", "params": {"speed": 0}},
     {"call": "ui.set", "params": {"visible": true}},
     {"call": "rover.debugViews", "params": {"on": false}},
@@ -81,6 +84,8 @@
     {"expect": {"path": "resetBuggy.rovers.0.tuning.steering", "equals": 1}},
     {"expect": {"path": "resetBuggy.rovers.0.drive.nativeRecoveries", "equals": 0}},
     {"expect": {"path": "resetBuggy.rovers.0.drive.nativeRecoveryPaused", "equals": false}},
-    {"call": "vehicle.destroy", "params": {"id": "EarthTuningBuggy"}}
+    {"call": "vehicle.destroy", "params": {"id": "EarthTuningBuggy"}},
+    {"call": "rover.physicsTuning", "params": {"toggle": true}},
+    {"call": "window.set", "params": {"width": "${original.width}", "height": "${original.height}"}}
   ]
 }
