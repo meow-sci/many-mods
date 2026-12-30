@@ -31,7 +31,7 @@ public static class RadialMenuImGui
         var mousePos = ImGui.GetMousePos();
         var anchor = menu.Anchor ??= (mousePos.X, mousePos.Y);
         var view = ImGui.GetMainViewport();
-        float s = Math.Min(Math.Clamp(ImGui.GetFontSize() / 16, .85f, 2.5f), Math.Min(view.Size.X, view.Size.Y) / 390);
+        float s = FitScale(ImGui.GetFontSize(), view.Size.X, view.Size.Y, menu.Scale);
         if (s <= 0) return RadialResult.KeepOpen;
         float margin = (Outer + 8) * s;
         var center = new float2(Math.Clamp(anchor.X, view.Pos.X + margin, view.Pos.X + view.Size.X - margin),

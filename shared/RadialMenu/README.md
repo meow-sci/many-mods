@@ -55,6 +55,7 @@ internal sealed class ToolsWheel
 ```
 
 - The first draw anchors at the pointer. Call `AnchorAtPointer()` when opening to capture an earlier position. Keep each page's visible item list stable while it is open.
+- Set `Scale` on a menu to multiply its fitted size. The default is `1`. Conductor uses `0.5f` to halve the diameter, including icons, captions, and pointer targets. Larger scales still fit the viewport.
 - The description callback returns a `RadialButton`. Use `SecondLine` for equal-size centered lines, `Subtitle` for a smaller secondary caption, or `EmptyHint` for a dot with a hover prompt. An optional icon delegate gets the foreground draw list, center, scale and foreground color. Compute expensive tooltip text only when hovered.
 - Clicking a folder opens the page returned by `Submenu`. The center and right click go back one page. At the root, right click returns `Close`, and the center returns `RootHub` for an optional host action. Set `HubLabel` to name that action. Clicking outside or in a gap returns `Close`.
 - An item callback receives its zero-based slot and value. Return `Close` to dismiss immediately. Return `KeepOpen` to stay on the page, optionally setting `Message` for feedback. `Path` lists parent items from the root. `Select` supports non-pointer activation with the same behavior.
