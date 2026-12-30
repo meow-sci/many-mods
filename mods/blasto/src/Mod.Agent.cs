@@ -162,6 +162,7 @@ public sealed partial class Mod
 
     private JsonObject BuildAgentState()
     {
+        var core = typeof(MeowSci.SurfaceMarks.ContactPolicy).Assembly;
         var marks = _store.Snapshot();
         var vehicle = KSA.Program.ControlledVehicle;
         Celestial? vehicleBody = vehicle?.Parent as Celestial;
@@ -177,6 +178,9 @@ public sealed partial class Mod
         return new JsonObject
         {
             ["running"] = _initialized && !_disposed,
+            ["core"] = core.Location,
+            ["privateCore"] = System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(core)
+                == System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(typeof(Mod).Assembly),
             ["initialized"] = _initialized,
             ["disposed"] = _disposed,
             ["message"] = _message,
@@ -244,6 +248,7 @@ public sealed partial class Mod
         ["profile"] = m.Profile.ToString(),
         ["radius"] = Math.Round(m.Radius, 3),
         ["exposure"] = Math.Round(m.Exposure, 4),
+        ["seed"] = m.Seed,
         ["strength"] = Math.Round(m.Strength, 4),
         ["centerCcf"] = new JsonArray(Math.Round(m.CenterCcf.X, 3), Math.Round(m.CenterCcf.Y, 3), Math.Round(m.CenterCcf.Z, 3)),
         ["createdSeconds"] = Math.Round(m.CreatedSeconds, 3),

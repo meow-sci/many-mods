@@ -76,7 +76,11 @@ What `blasto.state` reports:
 
 - **Mod:** `running`, the message, the version, the settings, and `menu` (StarMap's Mods > Blasto entry:
   `registered`, `label`, and `clicks`, the times it toggled the window).
-- **Store and marks:** the store's counts; `marksByBody`; up to 32 marks with body, profile, radius, exposure,
+- **SurfaceMarks** reports its assembly path in `core`. The smoke test checks `privateCore` to confirm it
+  loaded in Blasto's own context. For a joint check, launch with
+  `--mod blasto,one-small-step,magic-legs,ooo-rovers-core` and compare `blasto.state`, `steps.state`,
+  `marks.state` and `rover.tireTracks`. Each should report a different mod folder and `privateCore=true`.
+- **Store and marks:** the store's counts; `marksByBody`; up to 32 marks with body, profile, radius, exposure, seed,
   strength, rounded `centerCcf` (compared exactly to prove a mark did not move) and `distanceToVehicle`.
 - **Renderer:**
   - status, `ready`, `pipelines`, `builds`, `failures`;
@@ -104,7 +108,7 @@ All are in `tests/game/scenarios/`. Times are from the run of 2026-12-11 (Window
 | `exhaust` | A real burn: the Rocket is held upright 40 m above Luna with its main engines at 25 % throttle for 5 s. Nozzle samples are captured, the probe hits the terrain, exposure builds at least one Luna mark under the vehicle, dust bursts start, and there are no errors. After shutdown and landing, the mark keeps its id and exposure. | burn, after, then wide, 250 m, scour and detail views with the ship clear for overlapping plume inspection | varies |
 | `rebuild` | Two renderer rebuilds each raise `builds` with no failures and keep the mark bound. Terrain tessellation off and on (`GameSettings.Current.Graphics.TerrainTessellation`) and the wireframe view (`PlanetRenderer.Wireframe`) keep every swapped render on the patched bind. | after each rebuild, tessellation off/on, wireframe | 21 s |
 | `tuning` | Size 1 draws the mark at 20 m without changing the stored 20 m; visibility 0 is applied. Effects off leaves the main view stock ("Effects disabled"); on binds the mark again. An invalid size is refused with its `tuningError` and the settings kept; that call fails on purpose and is `optional`, so the report counts one failed step while the run passes. Reset restores defaults and keeps the switches. | size 1, size 3, visibility 0, effects off | 13 s |
-| `saves` | Mark plus size 4 / darkness 2: "Saved 1 blast marks." After clearing, a bare save: "Saved 0 blast marks." Loading the first restores the same mark (id and anchor) and settings, bound in the main view. Loading the bare one leaves no marks and default settings. Leaves `blasto-test-marked` and `blasto-test-bare` in the test instance; the next run overwrites them. | restored | 16 s |
+| `saves` | Mark plus size 4 / darkness 2: "Saved 1 blast marks." After clearing, a bare save: "Saved 0 blast marks." Loading the first restores the same mark (id, seed and anchor) and settings, bound in the main view. Loading the bare one leaves no marks and default settings. Leaves `blasto-test-marked` and `blasto-test-bare` in the test instance; the next run overwrites them. | restored | 16 s |
 | `reflections` | Needs `--profile blasto-reflections`; otherwise it fails its first check. Probes are active; all six reflection-probe views (slots 8-13, beyond the eight of KSA 5949) draw and bind the mark; the main view too; a rebuild keeps all six. | probes, after the rebuild | 11 s |
 | `window` | Mods > Blasto in StarMap's Mods menu opens the window (clicked at fixed points read from a 1920x1080 picture, because StarMap draws that menu and Blasto cannot record it). The rest is clicked by the harness pointer at the recorded points. Place Test Mark Below Vehicle (DIAGNOSTICS tab) places the mark and turns the highlight on. The Highlight Marks toggle turns it off. Reset Tuning (TUNING tab) restores a changed size. Clear Marks... then Clear Marks (EFFECTS tab) removes the mark. Mods > Blasto again closes the window. The pictures are the check on the console look. | the Mods menu, the EFFECTS and TUNING tabs, window with highlight, window with mark | 19 s |
 

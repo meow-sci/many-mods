@@ -59,7 +59,7 @@ with its own dependency manifest. Include `libs/<Library>/**` in every consuming
 transitive consumers. A shared change then triggers their builds together. Versions and installation
 times remain independent. Check each ZIP and test both standalone and joint loading.
 
-* `libs/SurfaceMarks` supplies game-free ownership, placement variation and mark storage. Magic Legs,
+* `libs/SurfaceMarks` supplies game-free ownership, placement variation, spatial indexing and mark storage. Blasto, Magic Legs,
   One Small Step and Out of Options Rovers Core each ship `MeowSci.SurfaceMarks.dll` privately.
 * `libs/TerminalKit` - terminal grid renderer for BRUTAL apps: frame model, text engine (FreeType and
   HarfBuzz through `natives/fontstack`, sprite glyphs, atlases, hb-gpu) and the Vulkan renderer. Shipped by

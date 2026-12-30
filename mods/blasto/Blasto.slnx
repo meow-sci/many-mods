@@ -3,4 +3,5 @@
     <Project Path="tests/Blasto.Tests.csproj" />
   </Folder>
   <Project Path="Blasto.csproj" />
+  <Project Path="../../libs/SurfaceMarks/SurfaceMarks.csproj" />
 </Solution>

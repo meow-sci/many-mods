@@ -16,6 +16,8 @@
     {"log": "Blasto ${blasto.version} on KSA ${blasto.gameVersion}: ${blasto.message}"},
     {"log": "renderer: ${blasto.renderer.status}; builds ${blasto.renderer.builds}, render calls ${blasto.renderer.renderCalls}, swapped ${blasto.renderer.swappedRenders}, binds ${blasto.renderer.privateBinds}"},
     {"expect": {"path": "blasto.running", "equals": true}},
+    {"expect": {"path": "blasto.privateCore", "equals": true}},
+    {"log": "SurfaceMarks loaded from ${blasto.core}"},
     {"expect": {"path": "blasto.initialized", "equals": true}},
     {"expect": {"path": "blasto.renderer.ready", "equals": true}},
     {"expect": {"path": "blasto.renderer.failures", "equals": 0}},

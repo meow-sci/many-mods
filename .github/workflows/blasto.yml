@@ -9,6 +9,7 @@ on:
       - 'mods/blasto/**'
       - '!mods/blasto/docs/**'
       - '!mods/blasto/CHANGELOG.md'
+      - 'libs/SurfaceMarks/**'
       - 'shared/ConsoleUi/**'
       - '!shared/ConsoleUi/**/*.md'
       - 'harness/sdk/**'

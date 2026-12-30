@@ -12,6 +12,7 @@ status: stable
 
 ### KSA 2026.12.16.6121 (monorepo, Windows)
 
+- SurfaceMarks (2026-12-30). Release, 36 portable checks, host, stage, ZIP and both shaderc/SPIR-V variants passed. On low, standalone smoke, saves, exhaust and test-mark passed, including exact seed recovery on reload. Smoke and exhaust also passed with Magic Legs, One Small Step and Rovers Core enabled. All four reported private load contexts with distinct SurfaceMarks paths.
 - Release build, `Blasto.Tests`, `tools/inspect_host.cs` against the 6121 `KSA.dll` and stage validation pass.
 - The exported shader transforms (every anchor applied to the 6121 sources) compile with the game's shaderc and pass SPIR-V validation, standard and `RAY_QUERIES_SUPPORTED`. `tools/validate-shaders.sh` (with its four-stage link check) needs glslc and glslang and was not run here; CI runs it.
 - Overhead visibility (2026-12-30). The Release build, 34 portable checks, host and stage checks, shaderc and SPIR-V validation passed with both shader variants. All nine scenarios passed. On high, the expanded relief comparison passed 114 steps at each pair of locations, and exhaust passed 74 with 14 retained sites. The tuning scenario deliberately rejected the negative size. Reflections and window ran on blasto-reflections. Neither the standalone shader linker nor Vulkan validation layers ran locally.

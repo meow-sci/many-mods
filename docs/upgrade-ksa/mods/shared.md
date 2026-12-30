@@ -97,6 +97,7 @@ Magic Legs and One Small Step each compile the same renderer. See the [detailed 
 | MarkLayer | UncompressedSave.Write and ApplyLoaded, save directory and Celestial.Id, CPU and GPU profiler rows | lost history or mixed layers |
 
 The private libs/SurfaceMarks project has no game references. Rovers Core uses its contact policy and variation functions with its own renderer.
+Blasto uses its site seeds and grid cells with the [native terrain pipeline](blasto.md). Check each mod's private library path after a loader upgrade.
 
 ## Vehicle saves (VehicleRegistrar)
 

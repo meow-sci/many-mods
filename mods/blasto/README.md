@@ -1,6 +1,6 @@
 # Blasto
 
-Persistent rocket-exhaust blast marks and dust for Kitten Space Agency. One StarMap mod, one shipping DLL, with no dependency on Unscience, gatOS or purrTTY.
+Persistent rocket-exhaust blast marks and dust for Kitten Space Agency. Blasto runs as a standalone StarMap mod and includes its own copy of SurfaceMarks.
 
 Built for **KSA 2026.12.16.6121** and StarMap API **0.5.4**. Existing saved marks pick up the new shading automatically. The [soil model and references](docs/INTEGRATION.md#soil-relief) describe the effect and [validation notes](docs/VALIDATION.md) cover the tested game builds.
 
@@ -45,7 +45,7 @@ Blasto lives in the [many-mods](../../AGENTS.md) monorepo. It requires .NET SDK 
 dotnet build mods/blasto/Blasto.slnx -c Release
 ```
 
-The Release build alone produces the installable folder `artifacts/stage/blasto/` (`Blasto.dll`, `Blasto.deps.json`, `mod.toml`, `LICENSE`) and `artifacts/dist/blasto-<version>.zip`; game and loader DLLs are never copied. GitHub releases are published by `.github/workflows/blasto.yml` with tags `blasto-1.N.0` (`blasto-1.N.0-beta` from other branches).
+The Release build produces the installable folder `artifacts/stage/blasto/` (`Blasto.dll`, `MeowSci.SurfaceMarks.dll`, `Blasto.deps.json`, `mod.toml`, `LICENSE`) and `artifacts/dist/blasto-<version>.zip`. Game and loader DLLs are never copied. GitHub releases are published by `.github/workflows/blasto.yml` with tags `blasto-1.N.0` (`blasto-1.N.0-beta` from other branches).
 
 1. Close KSA and place the **blasto** folder in the active instance's `My Games/Kitten Space Agency/mods/` directory under Documents. `Content/blasto/` is also supported by the loader.
 2. Enable `blasto` in that instance's mod manifest, then launch through StarMap. Avoid keeping a stale second copy under `Content/`, which takes precedence.
@@ -53,7 +53,7 @@ The Release build alone produces the installable folder `artifacts/stage/blasto/
 
 For a rendering check, expand **Diagnostics** and click **Place test mark below vehicle**. It creates a strong site with a stored radius of 20 m (60 m displayed at the default size multiplier) and enables **Highlight marks (diagnostic)**: a bright magenta terrain projection that ignores darkness and the normal height tolerance. The placement result updates after the next apply. Turn highlight off to inspect the natural streaks. If there is still no visible projection, **Copy diagnostics** captures the active pipelines, actual private descriptor binds, body, uploaded site count, distance, strength and exact GPU limits for troubleshooting. Highlight is temporary and is not saved.
 
-Restart KSA after changing the DLL. Blasto does not check the game version; it attempts to run on any KSA build. Missing patch targets stop initialization, and source anchors and descriptor checks stop an incompatible shader variant from replacing stock rendering. Inspect `[Blasto]` log messages and the status window if marks do not appear.
+Restart KSA after changing either DLL. Blasto does not check the game version; it attempts to run on any KSA build. Missing patch targets stop initialization, and source anchors and descriptor checks stop an incompatible shader variant from replacing stock rendering. Inspect `[Blasto]` log messages and the status window if marks do not appear.
 
 ## Saves and limits
 

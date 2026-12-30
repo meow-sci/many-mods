@@ -38,7 +38,7 @@ there; only the `CreateRenderPipelines` signature change made it loud.
 ```sh
 # from the repository root (Windows: python, not python3)
 dotnet build mods/blasto/Blasto.slnx -c Release
-dotnet run -c Release --no-build --project mods/blasto/tests/Blasto.Tests.csproj          # 34 game-free checks
+dotnet run -c Release --no-build --project mods/blasto/tests/Blasto.Tests.csproj          # 36 game-free checks
 dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/blasto/Blasto.dll
 bash mods/blasto/tools/validate-shaders.sh        # needs glslc + spirv-val (glslangValidator optional for linking)
 python tools/release/validate-stage.py artifacts/stage/blasto --mod-id blasto --project mods/blasto/Blasto.csproj
@@ -72,7 +72,7 @@ storing exactly the ten pipeline fields `TerrainPipelines` owns and reading `_re
 `BuildRenderPipeline` calling `CreateRenderPipelines` twice, `ApplyLoaded` calling `DeserializeSave`, and
 `LoadSystem`/`SwapSystem` calling `CreateSystem`. It does not execute Harmony or Vulkan.
 
-`Blasto.Tests` links only portable sources (`Core/`, save codec, `TerrainShaderSource`,
+`Blasto.Tests` references the game-free SurfaceMarks project and links portable sources (`Core/`, save codec, `TerrainShaderSource`,
 `TerrainGpuCapabilities`, `BlastVisualMath`); `--export-shaders <Shaders> <out>` writes Blasto's exact shader
 transforms, which is what `validate-shaders.sh` compiles. A green build and green tests say nothing about the
 game coupling.

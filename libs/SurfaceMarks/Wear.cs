@@ -62,8 +62,8 @@ internal sealed class Overlaps(int capacity, MaskLookup masks)
 
     public ref readonly Wear At(int slot) => ref _wear[slot];
 
-    private int Hash(int x, int y, int z) =>
-        (int)((uint)((x*73856093) ^ (y*19349663) ^ (z*83492791)) % (uint)capacity);
+    private int Hash(MarkCell cell) =>
+        (int)((uint)((cell.X*73856093) ^ (cell.Y*19349663) ^ (cell.Z*83492791)) % (uint)capacity);
 
     public void Add(Print[] prints, int slot, in Print fresh)
     {
@@ -71,14 +71,12 @@ internal sealed class Overlaps(int capacity, MaskLookup masks)
         // rejection before doing the 64 mask samples for an actual overlap.
         const double radius = 1.66, width = 2*radius;
         Point p = fresh.Centre;
-        int x = (int)Math.Floor((p.X-radius)/width);
-        int y = (int)Math.Floor((p.Y-radius)/width);
-        int z = (int)Math.Floor((p.Z-radius)/width);
+        var start = MarkCell.SearchStart(p, width);
         Span<int> visited = stackalloc int[8];
         int count = 0;
         for (int corner = 0; corner < 8; corner++)
         {
-            int hash = Hash(x+(corner&1), y+((corner>>1)&1), z+(corner>>2));
+            int hash = Hash(start.Corner(corner));
             if (visited[..count].Contains(hash)) continue;
             visited[count++] = hash;
             for (long n = _heads[hash]; n > 0 && n > _serial+1-capacity;)
@@ -99,7 +97,7 @@ internal sealed class Overlaps(int capacity, MaskLookup masks)
                 n = _links[index];
             }
         }
-        int bucket = Hash((int)Math.Floor(p.X/width), (int)Math.Floor(p.Y/width), (int)Math.Floor(p.Z/width));
+        int bucket = Hash(MarkCell.At(p, width));
         _links[slot] = _heads[bucket];
         _heads[bucket] = ++_serial;
         _wear[slot] = default;
