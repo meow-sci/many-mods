@@ -18,6 +18,8 @@ Workers stage at most 512 new impressions per joined update. Universe.ApplyVehic
 
 Run `node tools/vehicles.mjs` here from the Magic Legs mod directory. Commit Contacts.png, VehicleMasks.cs and the [side-lit proof](media/vehicle-marks.png) together. The 768 by 3072 linear atlas contains 36 square 256-pixel cells. Red and green store slope, blue holds signed height and alpha stores coverage. Ground colour comes from the scene. Sun-facing slopes, horizon samples and parallax change with the lighting and camera.
 
+On Luna, Magic Legs scales the rendered relief by `1.48 * sqrt(force / 255)` so a gentle touchdown still displaces visible soil. At close range this affects parallax, slope and self-shadow. As the smaller grooves filter away, the shader compares the sunward and opposite sides of the depression and darkens the recessed bed. The renderer selects this response from the visible body and mark owner. Existing marks pick it up when loaded. The contact solver, archive and terrain mesh are unchanged.
+
 | IDs | Use |
 | --- | --- |
 | 30-35 | Circular shoe beds with a central impression and displaced rim |

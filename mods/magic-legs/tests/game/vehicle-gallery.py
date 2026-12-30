@@ -17,7 +17,7 @@ def call(*args):
     return json.loads(subprocess.check_output(cmd,cwd=ROOT,text=True))["result"]
 
 
-def fixture(original, chains):
+def fixture(original, chains, force):
     data = gzip.decompress(original)
     assert struct.unpack_from("<4sHiB4s", data) == (b"OSS1", 2, 3, 4, b"Luna")
     record = struct.Struct("<3d6fb")
@@ -28,7 +28,7 @@ def fixture(original, chains):
 
     def add(u, v, direction, tile, length):
         p = [a+(u+4)*b+v*c for a,b,c in zip(centre,right,ahead)]
-        marks.append(b"\x04Luna" + record.pack(*p,*direction,nx,ny,nz,tile) + bytes([235,length]))
+        marks.append(b"\x04Luna" + record.pack(*p,*direction,nx,ny,nz,tile) + bytes([force,length]))
 
     if chains:
         for row in range(3):
@@ -44,7 +44,7 @@ def fixture(original, chains):
                     tile = [60,57,64,61,56,65,62,51,50,63,64,57,60,65][j]
                 add(u+a*travel/2, v+b*travel/2, direction, tile, length)
                 u, v = u+a*travel, v+b*travel
-        # Outside the camera view, two guide marks control its orientation.
+        # Two pads outside the close crop set orientation and show scale in the wide view.
         add(-3,0,ahead,30,128)
         add(3,0,ahead,30,128)
     else:
@@ -57,14 +57,22 @@ if __name__ == "__main__":
     original = FILE.read_bytes() if FILE.exists() else None
     seed = (SLOT / "one-small-step.bin.gz").read_bytes()
     try:
-        for chains, name, count, back, fov in ((False,"vehicle-gallery",18,8,64),(True,"joined-scrapes",44,0,55)):
-            FILE.write_bytes(fixture(seed, chains))
+        # Close-up proof at near-full force, plus modest contacts at flight camera distance.
+        for chains, name, fov, force, height, offset in (
+            (False,"vehicle-gallery",64,235,2.5,0),
+            (True,"joined-scrapes",55,235,2.5,0),
+            (False,"lunar-impacts",50,138,7,6),
+            (True,"lunar-scrapes",50,150,7,6),
+        ):
+            count, back = (44,0) if chains else (18,8)
+            FILE.write_bytes(fixture(seed, chains, force))
             call("game.load", "name=one-small-step-test")
             call("bridge.wait", "frames=30")
             call("ui.set", "visible=false")
             call("steps.settings", "clear=true")  # hide EVA layer only in the disposable preview
             assert call("marks.state")["count"] == count
-            call("marks.inspect", f"back={back}", f"through={back+1}", f"fov={fov}")
+            call("marks.inspect", f"back={back}", f"through={back+1}", f"fov={fov}",
+                 f"height={height}", f"offset={offset}")
             call("bridge.wait", "frames=15")
             assert call("marks.state")["submitted"] == count
             subprocess.run(["dotnet",str(AGENT),"--mod","magic-legs","shot","--out",f".harness/{name}.png"],

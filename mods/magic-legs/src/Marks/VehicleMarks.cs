@@ -66,7 +66,7 @@ internal static class VehicleMarks
     }
 
     [AgentCommand("marks.inspect", Summary = "Frame a vehicle contact on the current celestial body.",
-        Params = ["back:int", "fov:float", "through:int"])]
+        Params = ["back:int", "fov:float", "through:int", "height:float", "offset:float"])]
     internal static string Inspect(string parameters)
     {
         var args = JsonNode.Parse(parameters)!;
@@ -83,14 +83,16 @@ internal static class VehicleMarks
             point = (point+other)*.5;
             tilt = 0;
         }
+        double height = Math.Clamp(args["height"]?.GetValue<float>() ?? 2.5f, .5f, 60f);
+        tilt = Math.Clamp(args["offset"]?.GetValue<float>() ?? (float)tilt, 0, 60);
         var viewport = Program.MainViewport;
         viewport.SetCameraMode(CameraMode.Free);
         var camera = viewport.BaseCamera;
         doubleQuat q = body.GetCcf2Cce();
         double3 up = normal.Transform(q);
         double3 along = forward.Transform(q);
-        camera.PositionCce = point.Transform(q) - craft.GetPositionCce() + up*2.5 - along*tilt;
-        camera.LocalRotation = Camera.LookAtRotation(along*tilt-up*2.5,along);
+        camera.PositionCce = point.Transform(q) - craft.GetPositionCce() + up*height - along*tilt;
+        camera.LocalRotation = Camera.LookAtRotation(along*tilt-up*height,along);
         viewport.FlyController.CacheOffset();
         camera.SetFieldOfView(Math.Clamp(args["fov"]?.GetValue<float>() ?? 24, 2, 80));
         return new JsonObject { ["tile"] = tile }.ToJsonString();

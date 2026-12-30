@@ -45,6 +45,9 @@
     {"call":"marks.inspect","params":{"back":12,"fov":48}},
     {"call":"bridge.wait","params":{"frames":12}},
     {"shot":"slide"},
+    {"call":"marks.inspect","params":{"back":12,"fov":50,"height":8,"offset":7}},
+    {"call":"bridge.wait","params":{"frames":12}},
+    {"shot":"slide-wide"},
     {"call":"legs.window","params":{"reset":true}},
     {"call":"vehicle.protect","params":{"enabled":false,"clear":true}}
   ]
