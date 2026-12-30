@@ -80,6 +80,17 @@ internal static class RoverPatches
             Remove(harmony);
             throw;
         }
+        // Optional stock menu compatibility. A change to KSA's menu must not disable rover physics.
+        try
+        {
+            var sites = AccessTools.Method(typeof(VehicleLaunchMenu), "SetLocations", Type.EmptyTypes)
+                ?? throw new MissingMethodException(typeof(VehicleLaunchMenu).FullName, "SetLocations");
+            Patch(harmony, sites, nameof(AfterSetLocations), typeof(RoverPatches), prefix: false);
+        }
+        catch (Exception ex)
+        {
+            log("rovers: launch site selection fix unavailable: " + ex.Message);
+        }
         ApplyMarkers(harmony);
         ApplyViews(harmony);
         ApplyRecovery(harmony);
@@ -237,6 +248,21 @@ internal static class RoverPatches
         _registry = null;
         ProbeMarkers.Clear();
         RoverRecovery.ClearSharedFault();
+    }
+
+    // KSA 6121 draws the first landmark when the old key is absent, but LaunchVehicle still
+    // looks up the old key and silently closes. Synchronize the selection at the body change,
+    // before the combo is drawn. The constructor chooses StartingLocation itself.
+    private static void AfterSetLocations(List<LocationObject> ____locationObjects, ref LocationObject ____selectedLocation)
+    {
+        if (!____selectedLocation.IsEnabled || ____locationObjects.Count == 0) return;
+        foreach (var site in ____locationObjects)
+            if (site.GetKey().Equals(____selectedLocation.GetKey(), StringComparison.OrdinalIgnoreCase))
+            {
+                ____selectedLocation = site;
+                return;
+            }
+        ____selectedLocation = ____locationObjects[0];
     }
 
     private static void Patch(Harmony harmony, MethodBase target, string name, Type owner, bool prefix, int priority = Priority.Normal)
