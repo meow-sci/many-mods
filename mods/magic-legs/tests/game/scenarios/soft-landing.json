@@ -3,6 +3,13 @@
   "description": "A proper landing keeps the legs. A fully fuelled 15.7 t lander comes down on Luna at 2 and 3 m/s at three sites, and once braked by its engine, with breakage on: all 31 parts stay on and it stands still. On stock legs the same drops lose a leg. About 40 s.",
   "steps": [
     {
+      "call": "legs.window",
+      "params": {
+        "reset": true,
+        "open": false
+      }
+    },
+    {
       "call": "time.set",
       "params": {
         "speed": 1
@@ -52,8 +59,10 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 4
-      }
+        "seconds": 4,
+        "speed": 4
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "vehicle.info",
@@ -107,8 +116,10 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 4
-      }
+        "seconds": 4,
+        "speed": 4
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "vehicle.info",
@@ -162,8 +173,10 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 4
-      }
+        "seconds": 4,
+        "speed": 4
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "vehicle.info",
@@ -217,8 +230,10 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 4
-      }
+        "seconds": 4,
+        "speed": 4
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "vehicle.info",
@@ -272,8 +287,10 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 4
-      }
+        "seconds": 4,
+        "speed": 4
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "vehicle.info",
@@ -327,8 +344,10 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 4
-      }
+        "seconds": 4,
+        "speed": 4
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "vehicle.info",
@@ -415,7 +434,8 @@
       "call": "time.advance",
       "params": {
         "seconds": 0.25
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "vehicle.engine",
@@ -428,8 +448,10 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 4
-      }
+        "seconds": 4,
+        "speed": 4
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "vehicle.info",

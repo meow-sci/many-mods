@@ -1,38 +1,31 @@
 # Magic Legs
 
-Landing legs that survive a soft touchdown in Kitten Space Agency, and still snap off when you slam into the ground.
-
-The stock landing legs break at walking pace. Magic Legs makes the stock medium landing leg about five times stronger.
-It works on every craft, including ones you have already built, saved or launched. There is nothing to set up, and
-removing the mod puts the stock strength back.
-
-Mod id `magic-legs`; releases are tagged `magic-legs-1.N.0`. It is game XML only, with no code, and
-does not need StarMap.
+The stock medium landing leg now has a working shock absorber. Each foot responds to the terrain under it. A foot that touches first can pitch the craft, and the heavier side can settle lower. Watch the piston slide into the bore as the load comes on.
 
 ## Install
 
-Put the `magic-legs` folder from the ZIP in `Documents/My Games/Kitten Space Agency/mods/` and start the game. It asks
-about the new mod once: choose **Enable**.
+Replace the old `magic-legs` folder under `Documents/My Games/Kitten Space Agency/mods/` with the folder from the ZIP, enable it and **launch through StarMap 0.5.4**. Your existing craft use the same stock parts. There is no rover dependency. Launching without StarMap loads only the 65 MPa XML patch.
 
-## How hard can I land?
+## Tune a landing
 
-Measured on the Moon with a four-legged lander, coming straight down:
+Open **Mods > Magic Legs > Settings** for the base values used by all vessels this session. **Restore defaults** resets those values. Use **Mods > Magic Legs > Suspension HUD** to show or hide the flight controls. The HUD starts enabled and appears with deployed medium legs.
 
-| Lander | Legs hold | Legs start to break | Usually break |
-| --- | --- | --- | --- |
-| 5 t (nearly empty) | up to 8 m/s | around 12 m/s | not reached in the tests |
-| 16 t (full tanks) | up to 4 m/s, nearly always at 5 m/s | 5 m/s | from 6 m/s |
-| 31 t (very heavy) | not dependable even at 2 m/s | 2 m/s | 4 m/s |
+* If the craft sits too low, increase **Spring**. For more room to stop, increase **Travel** before touchdown. Shortening loaded legs can put them on the hard stops.
+* Increase **Compression** if you run out of travel. Watch peak force, since stiff damping can overload the first foot down. Increase **Rebound** if the vessel bounces.
+* **Grip** controls sliding. Very high grip can tip a lander that still has sideways speed.
+* **Crash limit** defaults to 65 MPa. At standard scale, the default 40 cm² effective load area gives 260 kN per strut. **Strut details** exposes that area, gas compression, oil drag and the relief valve. Rigid collisions still go through KSA's impact calculation.
 
-Aim for 3 m/s or less, and slower if the craft is heavy. Weight matters as much as speed: the game loads the first foot
-that touches with the whole craft's momentum. Uneven ground and luck matter too, so now and then a bad landing is
-forgiven.
+Aim for a gentle descent with little sideways speed. These are game settings, not a guaranteed safe speed for every mass or slope. A mod that also changes the same stock part can affect the result.
 
-On stock legs, the 16 t lander lost legs at 2 m/s, and even after braking to about 1.5 m/s.
+## Level your vessel
 
-## Good to know
+The left map looks down on the craft, centred on its mass. Hover over a number or row to locate the foot. The right dot points to the low side in the same view. F is positive toward the top of the map and R toward the right. The ring changes scale as you get closer to level.
 
-- Only the stock medium landing leg changes. Other parts break as before, and so does a craft that tips over onto them.
-- Another mod that sets the same leg's `CrashTolerance` conflicts with this one: the mod later in the load order wins.
+* **Compression** shows the percentage of available travel used. **Force** shows the current load on that leg in kilonewtons (kN). The four interactive capsules control the suspension settings. The top pair is green **S** for spring and blue **D** for damping. The bottom pair is orange **C** for compression and purple **R** for rebound. The number is the effective setting. The fill runs from 0% to 200%, so 100% is halfway. Light grey shows the unused range. Gold marks an override, even when capped.
+* Click or drag a meter to set it directly. **Master** sets the vessel limits. Each leg follows them independently until you adjust it. Click the leg number, readings or map marker to highlight that foot. Hover over the readings for travel, rated load and peak force.
+* Spring sets resting height. Damping limits resistance in both directions. Compression resists shortening on touchdown and rebound resists extension afterward. Master C and R follow master D by default. A leg's C and R cannot exceed either its damping or the corresponding vessel limit. Lowering a limit caps existing overrides. Raising it restores them.
+* Right-click one meter to relink it. Master S and D reset to 100%. Click the **×** on a modified row to clear just that row. The master × restores vessel defaults and preserves individual adjustments. **Reset all** clears every override on the vessel.
+* To level a stationary craft, increase spring on the low side if the master allows it, or soften the high side. Give the shocks time to settle. Damping changes how quickly they move. Use Ctrl+wheel for one percentage point at a time.
+* Drag the upper-left grip to move the HUD. Drag the lower-right grip sideways for shorter meters or diagonally to scale. Right-click the resize grip to restore the default size. Only layout is saved. Adjustments require vessel control and last for the lifetime of the live parts and vessel.
 
-Developer documentation starts at [docs/index.md](docs/index.md).
+See [the physics and sources](docs/suspension.md) and [test coverage](docs/game-tests.md).

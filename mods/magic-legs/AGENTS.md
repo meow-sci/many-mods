@@ -1,14 +1,8 @@
-# Magic Legs: agent notes
+# Magic Legs
 
-Read the root [AGENTS.md](../../AGENTS.md) first. Mod knowledge: [docs/index.md](docs/index.md), starting with
-[docs/overview.md](docs/overview.md).
+Read [the repository instructions](../../AGENTS.md), [overview](docs/overview.md) and [physics](docs/suspension.md). Scope commits to `magic-legs`.
 
-- Commit scope: `magic-legs`.
-- Asset-only: no C#, no `[StarMap]` table, no DLL in the payload ([distribution contract](../../docs/distribution-contract.md#asset-only-mods)).
-  `MagicLegs.csproj` only stages and zips. Keep it that way; a feature that needs code belongs in another mod.
-- The whole mod is one attribute in `assets/MagicLegs.xml`. Patch only what changes: never `Replace` the part, so other
-  mods and KSA updates to the leg keep working.
-- The owner wants legs that still break on a bad landing. Do not raise `CrashTolerance` without new drop tests
-  ([docs/tuning.md](docs/tuning.md)), and update the numbers in `README.md` and the scenarios with it.
-- On a new KSA build follow [docs/upgrade-ksa/mods/magic-legs.md](../../docs/upgrade-ksa/mods/magic-legs.md). If the game gives
-  the leg its own `CrashTolerance`, or models suspension, this mod may no longer be needed: ask the owner.
+* Keep the stock part ID and narrow XML patch. The owner wants the default 65 MPa even when Core starts authoring its own value. Repeat soft and hard drops before changing defaults.
+* StarMap supplies the console and physics. Keep tuning in Mods > Magic Legs > Settings and the Suspension HUD. Only HUD geometry persists. Do not require a separate settings file. Keep the solver game-free and independent of rovers.
+* Keep the stock deploy animation in charge of rest poses. Check foot and piston keys, cylinder and sphere dimensions, contact pressure units and the physics hooks against each game pin. See [touchpoints](../../docs/upgrade-ksa/mods/magic-legs.md).
+* Run the [game-free and live checks](docs/game-tests.md). Record unresolved behaviour in [known issues](docs/known-issues.md).

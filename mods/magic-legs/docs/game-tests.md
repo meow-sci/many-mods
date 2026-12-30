@@ -1,64 +1,45 @@
 ---
 type: Validation Guide
-title: Testing Magic Legs in the game
-description: The harness layer, the test lander and what each scenario checks (patch applied, soft landings, hard landings).
-tags: [testing, harness, scenarios, ksa-agent, validation, magic-legs]
-resource: ../tests/game/
-generated: { by: claude-code/opus-5.5, at: 2026-12-12T04:20:00Z }
-status: stable
+title: Testing Magic Legs
+description: Independent solver checks, the bridge commands, the 15.7 t test vehicle and acceptance scenarios.
 ---
 
-# Harness layer
+# Checks
 
-`mods/magic-legs/ksa-agent.json` builds `MagicLegs.slnx`, deploys `artifacts/stage/magic-legs` and installs
-`tests/game/vehicles/leg-lander`: a 15.7 t lander of stock parts with full tanks (13.1 t of propellant) and four medium legs, already deployed, 31 parts.
+Run from the worktree root with the pinned assemblies beside the repository.
 
 ```sh
+dotnet build mods/magic-legs/MagicLegs.slnx -c Release
+dotnet run -c Release --project mods/magic-legs/tests/MagicLegs.Tests --no-build
+python tools/release/validate-stage.py artifacts/stage/magic-legs --mod-id magic-legs --project mods/magic-legs/MagicLegs.csproj
 harness/ksa-agent --mod magic-legs launch --build
-for s in smoke soft-landing hard-landing; do harness/ksa-agent --mod magic-legs run $s; done
+for s in menu smoke suspension hud soft-landing hard-landing; do harness/ksa-agent --mod magic-legs run $s; done
 harness/ksa-agent --mod magic-legs stop
 ```
 
-(On Windows: `cmd /c "harness\ksa-agent.cmd --mod magic-legs ..."`.)
+On Windows use `harness\ksa-agent.cmd`. Each scenario also accepts `--check` without the game. Use the harness's isolated instance. Leave PartContactLoadDebug off around debris, as described in [the original drop notes](tuning.md).
 
-The mod has no code, so it has no bridge commands; the scenarios use the bridge's own.
+# Solver checks
 
-# Scenarios
+The game-free project compiles the shipped physics source. It compares 12,000 cold and repeated impulse roots to a 32-iteration reference and checks zero managed allocations for 256 warm steps with 16 legs and live trim changes. See the [profiling guide](performance.md) for the instrumented build. It exercises damping direction, relief, scale, contact loss, oblique impulse and friction, rotational velocity, different gravity, step convergence and overload. It also checks independent limits, relinking, valve force selection and signed tilt. Its two-support pitch fixture places the centre 1 m from one foot and 3 m from the other. It verifies a 3:1 static reaction ratio, balanced weight and more stroke on the heavy side.
 
-| Scenario | Proves | Time |
-| --- | --- | --- |
-| `smoke` | The shared smoke checks, then that each of the lander's four legs is the stock part and resolves to 65,000,000 Pa in the game. | 1 s |
-| `soft-landing` | With breakage on, drops at 2 and 3 m/s at three Luna sites, and one landing braked by the engine, keep all 31 parts and end standing still. | 31 s |
-| `hard-landing` | The legs can still break: after two hits at about 10 m/s a lander has lost parts, at each of three sites. Two hits, because about one in twelve leaves every part on by chance. | 34 s |
+# Bridge and live scenarios
 
-Landings are not repeatable to the last digit, so a single failure of `hard-landing` deserves a second run before a
-diagnosis.
+The harness layer deploys the 31-part stock `leg-lander` with four deployed legs. `legs.state` returns readiness, first error, tuning, window state, drawn frames and the controlled vessel's deployed legs. The HUD reports viewport-local hit points, layout, tilt and selection. A trim of -1 means linked. Effective values include all parent limits. Travel, shown travel and peak are in unscaled metres. Loads are in newtons. Steps count only load-bearing steps. `legs.window` takes optional `open`, `reset`, `springKN` and `crashMPa`. Wait for a joined frame after a change. The bridge uses the same settings request as the console.
 
-# Not scripted
+| Scenario | Evidence |
+|---|---|
+| menu | Click through the actual Mods menu, disable and re-enable Suspension HUD and open Settings. |
+| hud | Drag all four master and leg meters. Check independent direction limits and actual sag. Relink one value and verify both row resets and Reset all. |
+| smoke | The StarMap hooks load, all four stock parts resolve to 65 MPa, and all four are registered. |
+| suspension | An oblique landing settles. All four pistons move, the console draws, increasing the spring scale reduces visible sag, the game's template resolves to 55 MPa, and reset restores defaults. |
+| soft-landing | Initial vertical speeds of 2 and 3 m/s at three lunar sites plus an engine-braked descent. All parts must remain and surface speed must fall below 0.5 m/s. |
+| hard-landing | Two drops per site from 15 m at an initial 8 m/s downward. Each site must show part loss. |
 
-* Other masses, sideways or tilted touchdowns at 65 MPa, and bodies other than Luna ([tuning](tuning.md) has the mass
-  runs done by hand).
-* The game without StarMap, below. The harness always starts the game through StarMap, because its bridge is a StarMap mod.
+The drop scenarios use accelerated time for the long waits. The timed braking burn uses normal speed. In the HUD screenshot, check that **COMPRESSION** sits above the travel percentages and every force reading includes **kN**. Check the screenshots and log for stale transforms and worker exceptions. For a new KSA build also check a retract/deploy cycle and a save reloaded on sloping ground.
 
-# Without StarMap
+# Live measurements
 
-The mod needs only the game. To check that, start `KSA.exe` itself on a throwaway user folder: the game finds its
-Documents folder through `USERPROFILE`, so pointing that variable elsewhere for the one process keeps the player's
-saves out of it (Windows).
+On Windows, KSA 2026.12.16.6121, StarMap 0.5.4, low profile. A 15,687 kg lunar test craft with initial ENU velocity (0.45, -0.12, -2) m/s kept all 31 parts. Peak strokes were 213, 162, 177 and 236 mm. Settled travel ranged from 122 to 134 mm at 26 kN and from 55 to 61 mm after increasing the force scale to 65 kN. These figures are one run, not universal thresholds. All seven soft landings kept all parts and reported zero surface speed to the bridge's precision. All six scenarios passed. Each first hard hit left 25 of 31 parts. A pointer click on the spring slider changed the setting from 26 to 53.86 kN and Restore defaults returned it to 26. Publish display loads after workers join, as reading the accumulator during its per-step reset could show a transient zero.
 
-1. Make `<temp>/Documents/My Games/Kitten Space Agency/` with the release ZIP unpacked into `mods/` and a
-   `manifest.toml` that enables `Core`, then `magic-legs`. For a mod the manifest does not
-   list, the game stops at a "MOD FOUND" popup and leaves it disabled until someone chooses Enable.
-2. Start the game with `USERPROFILE=<temp>` and its install folder as the working directory.
-3. The game log must say `found mod 'magic-legs'` and no content error.
-4. Control: put a wrong part id in the installed `MagicLegs.xml`. The log must then say
-   `missing target: Modify="Patch" has no earlier row`.
-
-Passed on 6067, 2026-12-11, both the real file and the control. Landings were not flown this way.
-
-# Last live run
-
-KSA 2026.12.16.6121, 2026-12-24, Windows: `smoke`, `soft-landing` and `hard-landing` passed on the first run. No change to the mod.
-
-KSA 2026.12.7.6067, 2026-12-11, Windows, `low` profile: `smoke` and `soft-landing` passed 3 of 3, `hard-landing` 4 of 4.
-With the legs set back to stock strength, `soft-landing` failed on all 7 landings, as it should.
+On the same lunar fixture the HUD test left one leg near 100% and raised the spring master to 200%. After settling the first leg compressed about 114 mm and the opposite one 52 mm. In a separate pointer test with all masters at 100%, softening springs 2 and 3 to 77% and 40% brought tilt from 0.91° to 0.08° after five seconds and about 0.20° later. These values depend on terrain and foot placement.

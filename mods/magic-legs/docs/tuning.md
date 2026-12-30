@@ -8,6 +8,10 @@ generated: { by: claude-code/opus-5.5, at: 2026-12-12T04:20:00Z }
 status: stable
 ---
 
+# Historical rigid-leg tests
+
+These measurements predate suspension. They justify the default XML value only. For the new load model see [Suspension](suspension.md).
+
 # Goal
 
 The owner asked for legs that survive a proper, relatively soft touchdown and can still break on a bad one, not for

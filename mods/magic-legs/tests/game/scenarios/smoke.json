@@ -3,6 +3,13 @@
   "description": "The shared smoke test, then the patch itself: on a Luna lander with four stock medium landing legs, each leg's crash tolerance as the game resolves it is the 65 MPa of MagicLegs.xml (stock derives 13.65 MPa from the leg's density). About 5 s.",
   "steps": [
     {
+      "call": "legs.window",
+      "params": {
+        "reset": true,
+        "open": false
+      }
+    },
+    {
       "call": "game.state",
       "save": "game"
     },
@@ -215,6 +222,22 @@
     },
     {
       "shot": "lander"
+    },
+    {
+      "call": "legs.state",
+      "save": "gear"
+    },
+    {
+      "expect": {
+        "path": "gear.ready",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "gear.count",
+        "equals": 4
+      }
     }
   ]
 }

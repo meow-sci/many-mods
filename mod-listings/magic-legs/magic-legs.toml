@@ -3,15 +3,13 @@ id = "magic-legs"
 type = "mod"
 name = "Magic Legs"
 authors = ["Alex", "aka tomservo"]
-abstract = "A mod that makes landing legs survive a soft touchdown"
+abstract = "A tunable suspension system for stock medium landing legs"
 description = """
-The stock medium landing leg break like toothpicks.
+Each foot compresses independently on touchdown. Watch the piston slide into its bore as the lander settles, even on uneven ground.
 
-Magic Legs makes turn them into balsa wood so you have a chance at landing.
+Open Mods > Magic Legs > Settings to tune the shocks, grip and crash limit. Use the Suspension HUD to watch loads and tilt, then trim spring and damping per leg under vessel-wide limits.
 
-It works on every craft, including ones you already built, saved or launched. There is nothing to set up, and it does not need StarMap.
-
-Implemented as an asset-only mod using the built-in XML modification system so it adjusts the crash tolerance of the built-in landing legs.
+Existing stock medium legs work automatically. Launch with StarMap for suspension and the tuning console. The default crash tolerance is 65 MPa.
 
 ## Media
 
@@ -41,6 +39,10 @@ bugtracker = "https://github.com/meow-sci/many-mods/issues"
 
 [compatibility]
 game_min = "2026.12.16.6121"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"
 
 [images.icon]
 url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/magic-legs/docs/media/borea_thumbnail.webp"

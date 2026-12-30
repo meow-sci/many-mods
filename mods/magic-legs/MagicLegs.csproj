@@ -1,18 +1,30 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- An asset-only mod: no code is compiled or shipped. This project exists so magic-legs is built, versioned,
-       staged and zipped like every other mod (docs/distribution-contract.md, "Asset-only mods"). -->
   <PropertyGroup>
+    <AssemblyName>MeowSci.MagicLegs</AssemblyName>
     <Version>0.1.0</Version>
-    <Description>Magic Legs: landing legs that survive a soft touchdown.</Description>
+    <Description>Independent hydropneumatic suspension for the stock medium landing leg.</Description>
     <EnableDefaultItems>false</EnableDefaultItems>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <IsPublishable>false</IsPublishable>
-
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <IsKsaMod>true</IsKsaMod>
     <ModId>magic-legs</ModId>
-    <ModAssetOnly>true</ModAssetOnly>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
   </PropertyGroup>
-  <ItemGroup>
-    <ModContent Include="assets/MagicLegs.xml" />
+  <PropertyGroup Condition="'$(MagicLegsProfile)' == 'true'">
+    <DefineConstants>$(DefineConstants);MAGIC_LEGS_PROFILE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MagicLegsProfile)' == 'true'">
+    <Compile Include="tests/Perf.cs" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <ModContent Include="assets/MagicLegs.xml" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;Planet.Render.Core;Brutal.Strings;Brutal.Collections;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 </Project>
