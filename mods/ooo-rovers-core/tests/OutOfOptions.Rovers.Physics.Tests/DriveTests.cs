@@ -16,6 +16,7 @@ internal static class DriveTests
         ("Speed_grip_reduces_slide_without_widening_turns", Speed_grip_reduces_slide_without_widening_turns),
         ("Steering_limit_uses_planar_speed_and_local_grip", Steering_limit_uses_planar_speed_and_local_grip),
         ("Soil_turns_change_course_and_recover_after_release", Soil_turns_change_course_and_recover_after_release),
+        ("Partial_aids_blend_only_the_correction", Partial_aids_blend_only_the_correction),
         ("Driver_aid_indicators_report_actual_interventions", Driver_aid_indicators_report_actual_interventions),
         ("Turn_on_the_spot_turns_in_place", Turn_on_the_spot_turns_in_place),
         ("Traction_limit_holds_slip_on_luna", Traction_limit_holds_slip_on_luna),
@@ -200,6 +201,57 @@ internal static class DriveTests
             Check.Above($"{name} forward speed", slowest, 0.9f * speed);
             Check.Below($"{name} peak sideslip (deg)", peak, maxSlip);
             Check.Below($"{name} sideslip {recovery} s after release (deg)", slip, 2);
+        }
+    }
+
+    private static void Partial_aids_blend_only_the_correction()
+    {
+        var (solver, _) = Make(ReadyMade.MoonBuggy(), "luna");
+        var drive = solver.Drive;
+        var steer = new float[solver.Rig.WheelCount];
+        for (int i = 0; i < steer.Length; i++) drive.Observe(i, true, 1, 1);
+        void CheckLevels(string what, Func<int, float> measure)
+        {
+            float off = measure(0), full = measure(3);
+            Check.True(MathF.Abs(off - full) > .001f, what + " actually limits");
+            for (int level = 1; level <= 2; level++)
+                Check.Near(what, measure(level), off + (full - off) * level / 3, .00001);
+        }
+
+        foreach (float speed in new[] { 6f, 15f, -10f })
+        foreach (float direction in new[] { -1f, 1f })
+            CheckLevels("turn at speed", level =>
+            {
+                drive.Plan(Command(steer: direction) with { Assists = new(0, level, false) },
+                    Vector3.UnitZ * speed, 1.62f, .02f, steer);
+                Check.True((drive.ActiveAids == DriveAids.SteeringLimit) == (level != 0), "only assisted turns light STEER");
+                return drive.Curvature;
+            });
+        foreach (float direction in new[] { -1f, 1f })
+        {
+            CheckLevels("wheel torque", level =>
+            {
+                drive.Plan(Command(direction) with { Assists = new(level, 0, false) }, default, 1.62f, .02f, steer);
+                return drive.Throttle[0];
+            });
+            CheckLevels("tread speed above motor cap", level =>
+            {
+                drive.Plan(Command() with { TargetSpeed = 100 * direction, Assists = new(level, 0, false) }, default, 1.62f, .02f, steer);
+                Check.True((drive.ActiveAids == DriveAids.TractionLimit) == (level != 0), "only assisted pulls light TRAC");
+                return drive.SpinTarget[0];
+            });
+        }
+        drive.SetWheelControls(Enumerable.Repeat(new WheelControl(Steering: false), steer.Length).ToArray());
+        // The skid path radius changes linearly in curvature, not in individual wheel speed.
+        float limit = DriverAids.CurvatureLimit(4, DriverAids.TipAcceleration(1.62f, drive.HalfTrack, drive.Height));
+        for (int level = 0; level <= 3; level++)
+        {
+            drive.Plan(Command(steer: 1) with { TargetSpeed = 4, Assists = new(0, level, false) },
+                Vector3.UnitZ * 4, 1.62f, .02f, steer);
+            float requested = drive.Geometry.SkidCurvature;
+            float curvature = requested + (MathF.Min(limit, requested) - requested) * level / 3;
+            float target = 4 * drive.Geometry.PathRatio(0, curvature) / solver.Rig.Wheels[0].Wheel.Radius;
+            Check.Near("skid steering", MathF.Abs(drive.SpinTarget[0]), MathF.Min(target, drive.Motors[0]!.CruiseSpeed), .00001);
         }
     }
 

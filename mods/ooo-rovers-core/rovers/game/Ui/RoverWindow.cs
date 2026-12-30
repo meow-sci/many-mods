@@ -11,6 +11,7 @@ internal static partial class RoverWindow
 {
     internal const string DriveModeId = "ooo-rovers-core-rovers-drive-mode";
     internal const string TireTracksControlId = "ooo-rovers-core-tire-tracks";
+    private static readonly string[] AidLevels = ["Off", "1", "2", "3"];
     private static readonly string[] DriveModes = ["Sticky", "Car"];
     private static readonly string TireTracksHint = $"Global mark limit. Default {TireTracks.DefaultLimit}. 0 disables.";
 
@@ -311,8 +312,8 @@ internal static partial class RoverWindow
         if (ConsoleUi.ChoiceRow("Steering mode", "ooo-rovers-core-rovers-steer", SteerNames, ref mode,
                 "Controls what the left and right driving keys do."))
             rover.SteerKeys = (SteerKeys)mode;
-        Aid(rover, "Traction limit", "ooo-rovers-core-rovers-aid-traction", DriveAids.TractionLimit, "Motors back off before the wheels spin (Shift lifts it while held)");
-        Aid(rover, "Steering limit", "ooo-rovers-core-rovers-aid-steer", DriveAids.SteeringLimit, "Less steering at speed, so the rover does not tip in a turn");
+        Aid(rover, "Traction limit", "ooo-rovers-core-rovers-aid-traction", DriveAids.TractionLimit, "Higher levels reduce wheelspin more. Hold Shift to bypass traction control.");
+        Aid(rover, "Steering limit", "ooo-rovers-core-rovers-aid-steer", DriveAids.SteeringLimit, "Higher levels reduce tight turns at speed. Lower levels allow more steering and more sliding.");
         Aid(rover, "Downhill hold", "ooo-rovers-core-rovers-aid-hold", DriveAids.DownhillHold, "Brakes hold the rover standing on a slope");
 
         if (rover.SwitchedOff) ConsoleUi.Warning("The simulation gave up on this rover: switch it off and on (T).");
@@ -416,8 +417,14 @@ internal static partial class RoverWindow
 
     private static void Aid(RoverInstance rover, string label, string id, DriveAids aid, string tip)
     {
-        bool on = (rover.Aids & aid) != 0;
-        if (ConsoleUi.CheckboxRow(label, id, ref on, tip)) rover.Aids = on ? rover.Aids | aid : rover.Aids & ~aid;
+        int level = rover.Assists.Level(aid);
+        if (aid == DriveAids.DownhillHold)
+        {
+            bool on = rover.Assists.Hold;
+            if (ConsoleUi.CheckboxRow(label, id, ref on, tip)) rover.Assists = rover.Assists.WithLevel(aid, on ? 1 : 0);
+        }
+        else if (ConsoleUi.ChoiceRow(label, id, AidLevels, ref level, tip))
+            rover.Assists = rover.Assists.WithLevel(aid, level);
     }
 
     /// <summary>How far the charge left lasts at the present draw and speed.</summary>

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MeowSci.OutOfOptions.Rovers.Physics;
 
 namespace MeowSci.OutOfOptions.Rovers.Game.Tests;
 
@@ -147,5 +148,11 @@ internal static class ReviewTests
         Check.True(read.Steer == 1 && read.Aids == 5 && read.Joints is { Length: 3 } j && MathF.Abs(j[1] + 0.2f) < 1e-6f, "steer, aids, joints back");
         read = RoverSaveFile.Read("{\"schema\":1,\"rovers\":{\"vehicles\":[{\"vehicle\":\"X\"}]}}", out _, out _)["X"];
         Check.True(read.Steer == 0 && read.Aids == 7 && read.Joints == null, "old file: defaults");
+        Check.True(read.Assists == new AidSettings(2, 2, true), "new default strengths");
+        read = RoverSaveFile.Read("""{"schema":1,"rovers":{"vehicles":[{"vehicle":"X","aids":2}]}}""", out _, out _)["X"];
+        Check.True(read.Assists == new AidSettings(0, 2, false), "old file preserves disabled aids");
+        var mixed = a with { Aids = 3, TractionLevel = 1, SteeringLevel = 3 };
+        read = RoverSaveFile.Read(RoverSaveFile.Write([mixed]), out _, out _)["A"];
+        Check.True(read.Assists == new AidSettings(1, 3, false), "independent strengths survive reload");
     }
 }

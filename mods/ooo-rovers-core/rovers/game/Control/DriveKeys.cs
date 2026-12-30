@@ -178,7 +178,7 @@ internal sealed class DriveKeys
     /// Moves the ramps by <paramref name="dt"/> real seconds with <paramref name="held"/> and gives the command for the
     /// next physics steps. <paramref name="motorTop"/> is <see cref="SetSpeed.Top"/> of the rover's rig.
     /// </summary>
-    public DriveCommand Command(DriveKey held, float dt, float motorTop, DriveAids aids = DriveAids.All,
+    public DriveCommand Command(DriveKey held, float dt, float motorTop, AidSettings? assists = null,
         float change = float.NaN, float forwardSpeed = 0, bool stationary = false)
     {
         float top = Top(motorTop);
@@ -219,7 +219,8 @@ internal sealed class DriveKeys
         if (ride != 0) _ride = Math.Clamp(_ride + ride * RideRate * dt, -1, 1);
 
         // Left Shift: full power with the traction limit off, wheelspin allowed (integration.md, "Keys").
-        if (fast) aids &= ~DriveAids.TractionLimit;
+        var aids = assists ?? AidSettings.Default;
+        if (fast) aids = aids.WithLevel(DriveAids.TractionLimit, 0);
         return new DriveCommand(0, brake ? 1 : 0, _steer, _crab, spin, _ride, Limit, fast ? 1 : NormalPower,
             aids, Coasting ? float.NaN : SetSpeed) { Coast = Coasting };
     }

@@ -10,8 +10,11 @@ namespace MeowSci.OutOfOptions.Rovers;
 /// solver's joint angles, then each wheel's steering) and <c>RideOffsets</c> (the current spring adjustments in radians)
 /// are optional. A missing field keeps its default.</remarks>
 internal sealed record RoverSaved(string Vehicle, bool Power, float Limit, float SetSpeed, float RideHeight, double Distance, bool? OnWheels = null,
-    int Steer = 0, int Aids = 7, float[]? Joints = null, DriveMode DriveMode = DriveMode.Car, float[]? RideOffsets = null)
+    int Steer = 0, int Aids = 7, float[]? Joints = null, DriveMode DriveMode = DriveMode.Car, float[]? RideOffsets = null,
+    int TractionLevel = AidSettings.DefaultLevel, int SteeringLevel = AidSettings.DefaultLevel)
 {
+    public AidSettings Assists => AidSettings.FromFlags((DriveAids)Aids, TractionLevel, SteeringLevel);
+
     /// <summary>Restore the saved pose and spring settings together, before the first physics step.</summary>
     public bool RestoreJoints(RoverSolver? solver)
     {
@@ -83,7 +86,8 @@ internal static class RoverSaveFile
             {
                 ["vehicle"] = r.Vehicle, ["power"] = r.Power, ["limit"] = Finite(r.Limit), ["setSpeed"] = Finite(r.SetSpeed),
                 ["rideHeight"] = Finite(r.RideHeight), ["distance"] = double.IsFinite(r.Distance) ? r.Distance : 0,
-                ["onWheels"] = r.OnWheels, ["steer"] = r.Steer, ["aids"] = r.Aids,
+                ["onWheels"] = r.OnWheels, ["steer"] = r.Steer, ["aids"] = (int)r.Assists.Enabled,
+                ["tractionLevel"] = r.Assists.Traction, ["steeringLevel"] = r.Assists.Steering,
                 ["driveMode"] = r.DriveMode.ToString(),
                 ["joints"] = Angles(r.Joints), ["rideOffsets"] = Angles(r.RideOffsets),
             });
@@ -111,7 +115,9 @@ internal static class RoverSaveFile
                     Math.Clamp(n["steer"]?.GetValue<int>() ?? 0, 0, 2), (n["aids"]?.GetValue<int>() ?? 7) & 7,
                     ReadAngles(n["joints"]),
                     n["driveMode"] is JsonValue mode && mode.TryGetValue<string>(out var value) && value == nameof(DriveMode.Sticky)
-                        ? DriveMode.Sticky : DriveMode.Car, ReadAngles(n["rideOffsets"]));
+                        ? DriveMode.Sticky : DriveMode.Car, ReadAngles(n["rideOffsets"]),
+                    n["tractionLevel"]?.GetValue<int>() ?? AidSettings.DefaultLevel,
+                    n["steeringLevel"]?.GetValue<int>() ?? AidSettings.DefaultLevel);
             }
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)

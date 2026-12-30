@@ -78,10 +78,10 @@ internal static class CrabAssist
         if (!aligned || (_speed == 0 && !still))
         {
             _speed = 0;
-            return new DriveCommand(0, 1, 0, _direction, 0, rover.Keys.RideHeight, top, 0, rover.Aids) { Coast = true };
+            return new DriveCommand(0, 1, 0, _direction, 0, rover.Keys.RideHeight, top, 0, rover.Assists) { Coast = true };
         }
         _speed = MathF.Min(top, _speed + Ramp * dt);
-        return new DriveCommand(0, 0, 0, _direction, 0, rover.Keys.RideHeight, top, DriveKeys.NormalPower, rover.Aids, _speed)
+        return new DriveCommand(0, 0, 0, _direction, 0, rover.Keys.RideHeight, top, DriveKeys.NormalPower, rover.Assists, _speed)
             { CrabPathSpeed = true };
     }
 

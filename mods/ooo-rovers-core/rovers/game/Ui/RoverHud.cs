@@ -33,12 +33,13 @@ internal static class RoverHud
     public static bool ResetVisible;
 
     internal readonly record struct AidVisual(float2 Min, float2 Max, float2 Dot, float LabelLeft, float LabelRight,
-        uint Fill, uint DotColor);
+        uint Fill, uint DotColor, int Level);
     internal static readonly AidVisual[] AidButtons = new AidVisual[3];
     internal static DriveAids AidEffective, AidActive;
     internal static float AidPadding, AidDotRadius;
     private static readonly ImColor8 AidDisabledFill = new(255, 128, 128, 58),
-        AidDisabledHover = new(255, 148, 148, 94), AidIdleDot = new(168, 174, 180, 220);
+        AidDisabledHover = new(255, 148, 148, 94), AidIdleDot = new(168, 174, 180, 220),
+        AidBarOn = new(104, 235, 150, 255), AidBarOff = new(139, 147, 155, 210);
 
     /// <summary>Times the HUD was drawn, for tests.</summary>
     public static long Drawn;
@@ -488,7 +489,8 @@ internal static class RoverHud
             ImGui.PopID();
             if (clicked)
             {
-                rover.Aids ^= flag;
+                int count = flag == DriveAids.DownhillHold ? 2 : AidSettings.MaxLevel + 1;
+                rover.Assists = rover.Assists.WithLevel(flag, (rover.Assists.Level(flag) + 1) % count);
                 clickedAids |= flag;
             }
             var effective = HudText.EffectiveAids(rover.Aids, shift);
@@ -497,8 +499,10 @@ internal static class RoverHud
             bool hovered = ImGui.IsItemHovered();
             if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
             ImString state = !saved ? "Disabled"u8 : !enabled ? "Enabled · Shift bypass"u8 : intervening ? "Enabled · Intervening"u8 : "Enabled · Idle"u8;
-            ImGui.SetItemTooltip($"{description}\n{state}. Click to toggle.");
-            // An enabled aid has just its lamp and text until the invisible hit target is hovered.
+            int level = rover.Assists.Level(flag);
+            bool graded = flag != DriveAids.DownhillHold;
+            if (graded) ImGui.SetItemTooltip($"{description}\n{state}. Level {level}/3. Click to cycle Off, 1, 2, 3.");
+            else ImGui.SetItemTooltip($"{description}\n{state}. Click to toggle.");
             ImColor8 fill = enabled ? (hovered ? Track : default) : (hovered ? AidDisabledHover : AidDisabledFill);
             var dot = intervening ? Lit : AidIdleDot;
             if (!enabled || hovered) draw.AddRectFilled(min, max, fill, .22f * layout.Em);
@@ -509,8 +513,20 @@ internal static class RoverHud
             float right = max.X - layout.AidLabelPadding;
             float left = right - textSize.X;
             draw.AddText(font, layout.Small, new float2(left, min.Y + (size.Y - textSize.Y) * .5f), Ink, label);
+            // Bars show the saved strength even while Shift temporarily bypasses traction.
+            if (graded)
+            {
+                for (int bar = 0; bar < AidSettings.MaxLevel; bar++)
+                {
+                    float x = MathF.Round(right + .55f * layout.AidPadding + bar * layout.AidBarStride);
+                    float half = .30f * layout.Em;
+                    draw.AddRectFilled(new float2(x, dotAt.Y - half),
+                        new float2(x + MathF.Max(1, MathF.Round(layout.AidBarWidth)), dotAt.Y + half),
+                        bar < level ? AidBarOn : AidBarOff, .06f * layout.Em);
+                }
+            }
             AidButtons[i] = new AidVisual(min - viewportPos, max - viewportPos, dotAt - viewportPos, left - viewportPos.X, right - viewportPos.X,
-                fill.AsUint(), dot.AsUint());
+                fill.AsUint(), dot.AsUint(), level);
         }
         ResetVisible = rover.Recovery.CanReset(rover);
         if (ResetVisible)

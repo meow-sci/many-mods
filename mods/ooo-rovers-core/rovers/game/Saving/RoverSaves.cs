@@ -69,7 +69,8 @@ internal static class RoverSaves
             foreach (RoverInstance r in registry.Rovers)
                 if (!r.Vehicle.IsDisposed)
                     live.Add(new RoverSaved(r.Vehicle.Id, r.PowerOn, r.Keys.Limit, r.Keys.SetSpeed, r.Keys.RideHeight, r.Distance, r.OnWheels,
-                        (int)r.SteerKeys, (int)r.Aids, r.SavedJoints(), r.DriveMode, r.Solver?.Drive.RideOffset.ToArray()));
+                        (int)r.SteerKeys, (int)r.Aids, r.SavedJoints(), r.DriveMode, r.Solver?.Drive.RideOffset.ToArray(),
+                        r.Assists.Traction, r.Assists.Steering));
             List<RoverSaved> list = RoverSaveFile.Merge(live, _pending);
             File.WriteAllText(path, RoverSaveFile.Write(list));
             Status = $"saved {list.Count} rovers";
@@ -118,7 +119,7 @@ internal static class RoverSaves
         rover.Keys.Restore(s.SetSpeed, s.RideHeight);
         rover.Distance = s.Distance;
         rover.SteerKeys = (SteerKeys)s.Steer;
-        rover.Aids = (MeowSci.OutOfOptions.Rovers.Physics.DriveAids)s.Aids;
+        rover.Assists = s.Assists;
         if (s.RestoreJoints(rover.Solver)) JointsRestored++;
         // Files from before onWheels was saved: a rover resting on the ground (on rails with surface contact) stands on it.
         rover.OnWheels = s.OnWheels ?? (rover.Vehicle.Situation.IsOnRails() && rover.Vehicle.Situation.GetSurfaceContact() != 0);

@@ -135,7 +135,9 @@ internal static class HudTests
             float originalAidWidth = MathF.Ceiling(3 * layout.AidPadding + 2 * layout.AidDotRadius + Width("STEER"u8, layout.Small));
             Check.Near("two extra character widths within the aid column", layout.AidWidth - originalAidWidth, 2 * layout.AidPadding, .0001);
             Check.True(layout.AidWidth >= 5 * layout.AidPadding + 2 * layout.AidDotRadius + Width("STEER"u8, layout.Small), "longest label and dot fit with separate insets and wider gap");
-            Check.Near("one and a half character-width right padding", layout.AidLabelPadding, 1.5f * Width("0"u8, layout.Small), .0001);
+            Check.True(layout.AidLabelPadding > layout.AidPadding + 2 * layout.AidBarStride + layout.AidBarWidth,
+                "three separate level bars fit to the right of the label");
+            Check.True(layout.AidBarStride > layout.AidBarWidth, "space between bars");
             Check.Near("three aid buttons and RESET fit the column", 4 * layout.AidButtonHeight + 3 * layout.AidGap, layout.BodyHeight, .0001);
             Check.True(layout.AidButtonHeight < layout.BodyHeight / 3, "shorter buttons leave an equivalent RESET slot");
             Check.Near("BRAKE and five equally sized square actions fill the body width", layout.BrakeWidth + 5 * (layout.ButtonHeight + layout.ActionGap), layout.BodyWidth, .0001);

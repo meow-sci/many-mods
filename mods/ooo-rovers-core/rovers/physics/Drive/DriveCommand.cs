@@ -11,18 +11,67 @@ public enum DriveAids : byte
     All = TractionLimit | SteeringLimit | DownhillHold,
 }
 
+/// <summary>Per-rover assistance. Flags still describe which aids intervened on a given step.</summary>
+public readonly record struct AidSettings
+{
+    public const int MaxLevel = 3;
+    public const int DefaultLevel = 2;
+    public static readonly AidSettings Default = new(DefaultLevel, DefaultLevel, true);
+
+    public int Traction { get; }
+    public int Steering { get; }
+    public bool Hold { get; }
+    public DriveAids Enabled => (Traction > 0 ? DriveAids.TractionLimit : 0)
+        | (Steering > 0 ? DriveAids.SteeringLimit : 0) | (Hold ? DriveAids.DownhillHold : 0);
+
+    public AidSettings(int traction, int steering, bool hold)
+    {
+        Traction = Math.Clamp(traction, 0, MaxLevel);
+        Steering = Math.Clamp(steering, 0, MaxLevel);
+        Hold = hold;
+    }
+
+    public static AidSettings FromFlags(DriveAids flags, int traction = MaxLevel, int steering = MaxLevel) =>
+        new((flags & DriveAids.TractionLimit) != 0 ? traction : 0,
+            (flags & DriveAids.SteeringLimit) != 0 ? steering : 0, (flags & DriveAids.DownhillHold) != 0);
+
+    public int Level(DriveAids aid) => aid switch
+    {
+        DriveAids.TractionLimit => Traction,
+        DriveAids.SteeringLimit => Steering,
+        _ => Hold ? 1 : 0,
+    };
+
+    public AidSettings WithLevel(DriveAids aid, int level) => aid switch
+    {
+        DriveAids.TractionLimit => new(level, Steering, Hold),
+        DriveAids.SteeringLimit => new(Traction, level, Hold),
+        _ => new(Traction, Steering, level != 0),
+    };
+}
+
 /// <summary>
 /// What the driver asks for in one step. Throttle, Brake, Steer, Crab, Spin, RideHeight and PowerShare lie in [-1, 1]
 /// (Brake and PowerShare in [0, 1]); SpeedLimit is m/s along the tread, 0 for none. <see cref="TargetSpeed"/> is the
 /// set speed, m/s along the rover (negative backward), or NaN for none: then Throttle drives. <c>default</c> has none.
 /// </summary>
 public readonly record struct DriveCommand(float Throttle, float Brake, float Steer, float Crab, float Spin, float RideHeight,
-    float SpeedLimit, float PowerShare, DriveAids Aids)
+    float SpeedLimit, float PowerShare, AidSettings Assists)
 {
-    /// <summary>The same command with a set speed (m/s along the rover, NaN for none), as the last parameter.</summary>
+    // Explicit bit masks in older lab courses request the original full-strength aids.
     public DriveCommand(float Throttle, float Brake, float Steer, float Crab, float Spin, float RideHeight, float SpeedLimit,
-        float PowerShare, DriveAids Aids, float TargetSpeed)
-        : this(Throttle, Brake, Steer, Crab, Spin, RideHeight, SpeedLimit, PowerShare, Aids) => this.TargetSpeed = TargetSpeed;
+        float PowerShare, DriveAids Aids, float TargetSpeed = float.NaN)
+        : this(Throttle, Brake, Steer, Crab, Spin, RideHeight, SpeedLimit, PowerShare, AidSettings.FromFlags(Aids), TargetSpeed) { }
+
+    public DriveCommand(float Throttle, float Brake, float Steer, float Crab, float Spin, float RideHeight, float SpeedLimit,
+        float PowerShare, AidSettings Assists, float TargetSpeed)
+        : this(Throttle, Brake, Steer, Crab, Spin, RideHeight, SpeedLimit, PowerShare, Assists) => this.TargetSpeed = TargetSpeed;
+
+    public DriveAids Aids
+    {
+        get => Assists.Enabled;
+        init => Assists = AidSettings.FromFlags(value);
+    }
 
     // Kept as a flag and a value so that default(DriveCommand) has no set speed.
     private readonly bool _hasTarget;

@@ -399,6 +399,10 @@ internal static class ControlTests
     {
         var keys = new DriveKeys();
         DriveCommand normal = keys.Command(DriveKey.Up, 0.1f, 2);
+        Check.True(normal.Assists == new AidSettings(2, 2, true), "default driving levels");
+        var custom = new AidSettings(1, 3, false);
+        Check.True(keys.Command(DriveKey.Fast, .1f, 2, custom).Assists == new AidSettings(0, 3, false), "Shift only bypasses TRAC");
+        Check.True(keys.Command(DriveKey.Up, .1f, 2, custom).Assists == custom, "Shift release restores TRAC");
         Check.True((normal.Aids & DriveAids.TractionLimit) != 0, "W: traction limit on");
         DriveCommand fast = keys.Command(DriveKey.Up | DriveKey.Fast, 0.1f, 2);
         Check.True((fast.Aids & DriveAids.TractionLimit) == 0 && fast.PowerShare == 1, "Shift+W: traction limit off, full power");

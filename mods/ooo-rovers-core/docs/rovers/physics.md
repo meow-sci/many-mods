@@ -332,7 +332,7 @@ The solver follows that target through the existing shear state. Straight-line t
 and the friction of solid colliders keep their shipped values.
 
 **Steering at speed** scales the curvature cap from 25% to 150% when the steering aid is enabled. The
-independent rollover cap still applies even above 100%. At low speed
+full-assist target respects the rollover cap even above 100%. At low speed
 the aid continues to leave the wheel alone. The defaults are 1.00 times grip, 1.00 times response and 100% steering.
 The headless tuning checks measure the lateral force and curvature with the settings changed and restored.
 
@@ -522,8 +522,12 @@ so overdrive cannot evade the traction aid on a small moon. The friction brake s
 * Steering: angles follow targets at a limited rate. Targets come from one turning centre for all wheels (Ackermann for any
   layout). Modes: front and rear opposite, front only, crab (all the same way), turn on the spot (steering corners
   tangent to the circle, or left against right when nothing steers).
-* The driver can switch off each aid independently. Traction control limits slip, assisted steering limits cornering
-  demand by speed, grip and rollover risk, and downhill hold brakes at rest.
+* TRAC and STEER each apply a fraction of the full correction. Off leaves the driver's request unchanged.
+  For level `n` from 1 to 3 the result is `requested + (limited - requested) × n / 3`. Both start at 2.
+  STEER blends the requested and capped curvature before computing the wheel angles or skid path ratios.
+  TRAC blends the tread speed target and torque limit separately, after accounting for the motor speed
+  and manual wheel caps. Small requests within the limits stay unchanged. HOLD is a separate automatic brake.
+  Levels 1 and 2 allow extra slip and can exceed the full rollover cap. The limits below describe level 3.
   In very low gravity the existing slip controller reacts too late to the first full motor torque, and even its 5%
   minimum can exceed the rover's support. With traction assistance, `DriveControl` starts from a nominal torque budget
   of `0.7 M g b R / (h n)` per wheel, with craft mass `M`, gravity `g`, the nearer longitudinal edge of the support
@@ -575,11 +579,11 @@ centre of mass, to the edge of the wheels' support polygon (convex hull of the h
 for four wheels in a box, half of it for a tricycle with its single wheel on the centre line, 0 when the centre of mass
 is outside the polygon or all wheels are on one line (then the limit allows no turn at speed).
 At speeds of 0.5 m/s and above, let `tip = 0.70 × tipping acceleration` and use the
-[adjusted cornering budget](#live-terrain-tuning). Assisted steering limits absolute curvature to
+[adjusted cornering budget](#live-terrain-tuning). STEER 3 limits absolute curvature to
 `min(tip, steeringAtSpeed × min(tip, budget)) / (forward² + sideways²)`.
 Both components are in the rover frame. A sideways slide therefore cannot open the steering limit as forward speed
 falls. The same limit applies to Ackermann steering and set-speed skid turns. Slow steering, crab and spin retain
-their usual travel. For the Moon Buggy on Luna at the default settings and zero sideslip, the minimum
+their usual travel. For the Moon Buggy on Luna with STEER 3, default terrain tuning and zero sideslip, the minimum
 commanded radius is about 12 m at 4 m/s and 51 m at 8 m/s.
 In the air throttle and brakes still spin the wheels, and the body turns the other way: full throttle pitches the nose
 up, brakes put it back down.

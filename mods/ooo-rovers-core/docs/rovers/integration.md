@@ -421,16 +421,11 @@ keep their places when the numbers change.
   brakes while the steering aligns, then ramps up to at most 0.20 m/s along the wheels. It uses the existing steering
   and motor controls and respects the per-wheel settings. Ordinary driving input resumes on release. Hiding the HUD,
   losing control or losing support cancels the hold. Hover a disabled claw for its specific readiness reason and how to clear it.
-* **TRAC**, **STEER** and **HOLD** in the right-hand column toggle the traction limit, speed-dependent steering limit
-  and automatic downhill brake for this rover. They share the saved settings in Mods > Out of Alignment Rovers. A red button
-  background indicates an effective disabled aid, including traction during Left Shift bypass while driving. The saved
-  traction preference survives Shift. A gold dot shows an actual intervention and a gray dot shows idle or disabled.
-  Enabled aids show only their dot and label until hovered, when a translucent gray background and tooltip appear.
-  The dot has one measured character-width left inset and the right-aligned label has one and a half character widths
-  of right inset, with another two character widths between the dot and label. The three equal aid buttons use the first
-  three of four row positions, with RESET occupying the last row as a distinct action. The two vertical dividers have the same
-  height above the action row. The wider aid column leaves the height and existing columns unchanged, with the outer drag
-  and resize grips clear of the hitboxes.
+* Click **TRAC** or **STEER** to cycle Off, 1, 2, 3, Off. The Drive page has a direct selector for each.
+  Both start at 2. **HOLD** toggles the downhill brake. The three bars to the right of TRAC and STEER
+  show the saved level in green, with unused bars gray. The dot to the left turns gold only during an
+  intervention. A gray dot means idle. Disabled aids have a red background. Holding Left Shift temporarily
+  bypasses TRAC and leaves the bars at the saved level. The three buttons and RESET share the existing column.
 * **Place**: kept in `ooo-rovers-core/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by the dots at the top right or anywhere outside the controls. The **Reset HUD Position** button on the Misc page restores its default placement.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
@@ -581,8 +576,8 @@ all rovers currently using that terrain preset. The sliders change lateral grip,
 steering cap at speed (25%–150%, default 100%). Each slider is relative to that preset's
 [cornering values](physics.md#cornering-on-soil). Steering at speed requires the rover's **Steering limit** aid.
 With extra grip, steering assistance allows tighter turns at medium speeds in low gravity. It backs off
-as the rover slides or speeds up. Increase **Steering at speed** above 100% for a tighter turn within
-the rollover limit. This steering cap also applies on hard surfaces.
+as the rover slides or speeds up. Increase **Steering at speed** above 100% for tighter assisted turns.
+STEER 3 applies the full rollover limit. Levels 1 and 2 let some of the extra steering through, including on hard surfaces.
 
 The terrain adjustments last until the game closes or you click **Reset profile** for the selected terrain.
 Resetting a profile leaves the global slider alone. The readout shows the controlled rover's
@@ -795,6 +790,8 @@ Other getter postfixes can still extend the mappings. Normal startup keeps KSA's
 `UncompressedSave.ApplyLoaded`. Schema 1 stores each vehicle's power, speed limit and target, ride height, distance,
 drive mode, steering mode, aids, wheel contact and suspension state by vehicle id. A rover that loads on rails gets
 its rig from the vehicle's own properties and can take input before its first physics step.
+The `aids` flags still mark enabled aids. Optional `tractionLevel` and `steeringLevel` fields store values from
+0 to 3. Older files restore each enabled aid at 2 and each disabled aid at 0. HOLD keeps its original bit.
 
 `joints` holds the joint angles followed by each wheel's steering angle. The optional `rideOffsets` array holds the
 actual adjustment to each spring's free angle in radians. While ride height is changing these adjustments lag

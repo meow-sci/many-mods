@@ -131,11 +131,22 @@ all 153 physics checks and all 109 adapter checks. The live A/D test recorded ze
 
 ## Driver-aid HUD
 
-Run `rover-aids-hud` to operate the three actual HUD buttons and Rover window checkboxes, observe the traction,
-steering and automatic brake interventions, hold and release Shift, resize the panel, switch vehicles and reload a save.
-The scenario captures the idle, active, disabled, bypassed, enlarged and narrow-screen states. The headless checks verify
-actual motor demand, zero-power and unused-cap behavior, coasting, rejected steps, one-character dot inset, one-and-a-half-character
-label inset, the widened indicator column, matching dividers and fit. Run `rover-spin-shortcuts` for real J/L and mouse-button
+Run `rover-aids-hud` with the launch complex and official pack. It cycles both HUD levels, checks the initial
+2/2, selects levels on Drive, toggles HOLD and checks the gold intervention dots. It also covers Shift bypass,
+HUD resizing, 720p, switching vehicles and reloading different levels per rover. The three bars on the right show
+saved strength even during bypass. `rover.aidsHud` returns `buttons[i].level` and the first two `menu` entries
+contain the four segment rectangles in level order. `rover.window` sets `tractionLevel` and `steeringLevel`.
+`rover.drive` defaults to the rover's settings. Course legs keep full assist for historical comparisons.
+Both accept explicit `tractionLevel` and `steeringLevel` values from 0 to 3.
+
+On 2026-12-30, `rover-aids-hud` passed 267 steps, `rover-steering-rate` passed 143 and
+`rover-shift-pullaway` passed 84. With TRAC 2, the front-steering MoonBuggy at 6 m/s on Luna
+turned right for three seconds then drove straight for three. It finished 20.74 m south of its
+starting latitude at 5.97 m/s with STEER 2, compared with 15.14 m at 5.99 m/s with STEER 3.
+STEER 1 gave more slip and finished at 4.56 m/s. Off finished at 2.79 m/s. All four runs kept
+all 18 parts and recorded zero solver failures or fallbacks.
+
+Run `rover-spin-shortcuts` for real J/L and mouse-button
 equivalence, opposing and overlapping input, release on pause, hiding the HUD or switching vehicles, and the fourth-row RESET.
 `drive`, `rover-hud-scale`, `rover-hotkeys`, `rover-telemetry`, `rover-crab-assist` and `rover-hud-vehicle-reset` cover the surrounding controls and geometry.
 `rover-hotkeys` also checks that the cube, info and power icon centers align in the top row and that the cube toggles native ground-clutter collider drawing in both directions. The 61-step scenario passed with the new layout.
@@ -555,7 +566,7 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
 | `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
 | `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
-| `rover-soil-turns` | Drive the Moon Buggy east on Mars at 5 m/s and Luna at 2 and 6 m/s, then the Dune Runner on Earth at 6 m/s. Steer right for three seconds then release for three. Check southward travel, forward speed and residual rotation at the end, tilt and solver health. |
+| `rover-soil-turns` | Drive the Moon Buggy east on Mars at 5 m/s and Luna at 2 and 6 m/s (both full assist and level 2 at 6 m/s), then the Dune Runner on Earth at 6 m/s. Steer right for three seconds then release for three. Check southward travel, forward speed and residual rotation at the end, tilt and solver health. |
 | `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
 | `soft-wheels-perf` | Task 9c: the `perf` scenario plus frame times with `rover.softWheels` off, on and off again (2026-12-16, `--profile perf`: 2.569, 2.568, 2.560 ms mean) |
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |

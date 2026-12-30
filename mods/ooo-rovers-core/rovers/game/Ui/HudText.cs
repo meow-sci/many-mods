@@ -115,7 +115,10 @@ internal readonly ref struct HudText(Span<byte> buffer)
         public float DividerHeight => 4.7f * Em;
         public float AidGap => .25f * Em;
         public float AidDotRadius => .14f * Em;
-        public float AidLabelPadding => 1.5f * AidPadding;
+        // Reserve the existing right gutter and part of the label gap for three level bars.
+        public float AidLabelPadding => 3 * AidPadding;
+        public float AidBarWidth => .48f * AidPadding;
+        public float AidBarStride => .75f * AidPadding;
         public float AidButtonHeight => (BodyHeight - 3 * AidGap) / 4;
         // The fourth row holds RESET. The outer gutter keeps drag and resize clear of the controls.
         public float GripGutter => .65f * Em;

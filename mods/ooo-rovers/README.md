@@ -36,7 +36,7 @@ with Light Switch and aim them with Actuate.
   Car mode, or hold the target speed in Sticky mode. **Shift** changes speed three times as fast and **X** brakes to zero.
 - **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** lower or raise the ride height, **Space** brakes and
   **T** toggles rover power. A rover carried by a rocket leaves the rocket its keys until it stands on its own wheels.
-- Click or drag the HUD's speed bar to set a target, toggle power and driving aids, or use the brake and spin controls
+- Click or drag the HUD's speed bar to set a target, adjust the driving aids, toggle power, or use the brake and spin controls
   directly. Switch between Sticky and Car at the right end of the status-light row.
 - The HUD's **(i)** button opens the controls and status guide. **TELEM** reveals per-wheel torque, contact count and stall
   warnings, with a **SETTINGS** panel for each wheel. Its **TRQ** and **STR** sliders limit torque and steering rate,
@@ -54,8 +54,13 @@ with Light Switch and aim them with Actuate.
   turn off fine dust to reduce rendering cost.
 - Adjust each motor's top speed and acceleration in flight or the editor. Tune stall torque and no-load RPM up to 5× and 3×
   their rated values, respectively. Wheel torque caps are independent of those settings.
-- Set each wheel to drive, freespin or locked and choose which wheels steer. Traction, steering and downhill hold aids have
-  illuminated HUD indicators when they intervene. The HUD also shows signed wheel push and gravity.
+- Set each wheel to drive, freespin or locked and choose which wheels steer. Click **TRAC** or **STEER** on
+  the HUD to cycle **Off → 1 → 2 → 3 → Off**, or select a level directly on the **Drive** page. Both start at 2
+  and save separately for each rover. **TRAC** reduces wheelspin. **STEER** limits tight turns at speed.
+  Try STEER 1 if you want more turn and can accept some sliding. Level 3 gives the full correction.
+- Green bars show the selected level. The dot on the left turns gold when the aid intervenes. Holding Left Shift
+  temporarily bypasses TRAC. **HOLD** switches the automatic downhill brake on or off.
+  The HUD also shows signed wheel push and gravity.
 - Rovers consume battery power. A rover rolls to a stop when it runs out and can drive again when recharged.
 - Boulders become solid when the game's experimental **Enable Collisions** setting is enabled. The rover console's **World**
   page can turn it on and manage the tire-track budget.
@@ -76,8 +81,8 @@ title-strip icon and select sections from the dropdown to make the window narrow
   3x for the default or up to 5x for a quicker response. It applies live to all rovers and stays saved. On the Moon it
   builds from 1 to 6 m/s. It kicks in later in stronger gravity.
 - With **STEER** on, the extra grip lets you take tighter turns at medium speeds in low gravity. In **Physics tuning**,
-  select the terrain profile and raise **Steering at speed** above 100% for tighter turns, up to 150%. The rollover
-  limit still applies. Terrain adjustments last for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
+  select the terrain profile and raise **Steering at speed** above 100% for tighter turns, up to 150%. STEER 3 applies
+  the full rollover limit. Lower levels let you turn past it. Terrain adjustments last for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
 
 ## Media
 
