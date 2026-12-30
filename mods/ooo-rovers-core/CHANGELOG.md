@@ -2,6 +2,32 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.75.0 (2026-12-30)
+
+Changes since [`ooo-rovers-core-1.72.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.72.0...ooo-rovers-core-1.75.0).
+
+### Breaking changes
+
+- **ooo-rovers-core,ooo-rovers:** save rovers in native XML and set launch defaults on cores (7b6d68c)
+
+### Features
+
+- give electric motors a deeper hum and softer high-speed whine (a397a38)
+- **ooo-rovers-core,ooo-rovers:** increase grip at speed, shorten reversals and add a HUD settings cog (a409b75)
+- **ooo-rovers:** start the Moon Buggy and Dune Runner with TRAC and STEER at level 1 (375b3f4)
+- **ooo-rovers-core,ooo-rovers:** give TRAC and STEER independent assist levels (c4297c4)
+- **ooo-rovers-core,ooo-rovers,shared:** launch rovers from the stock vehicle list and default both buggies to front steering (626f061)
+- reduce sliding at speed with adjustable grip on soil (0106737)
+
+### Fixes
+
+- launch at the displayed site after changing celestial bodies (283a145)
+- let assisted rovers turn tighter at medium speeds in low gravity (b02304a)
+
+### Reverts
+
+- leave launch site selection to the stock game (36b0e05)
+
 ## 1.72.0 (2026-12-30)
 
 Changes since [`ooo-rovers-core-1.67.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.67.0...ooo-rovers-core-1.72.0).
