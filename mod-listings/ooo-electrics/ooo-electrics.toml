@@ -25,4 +25,4 @@ repository = "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-electrics
 bugtracker = "https://github.com/meow-sci/many-mods/issues"
 
 [compatibility]
-game_min = "2026.12.7.6067"
+game_min = "2026.12.16.6121"
