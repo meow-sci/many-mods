@@ -2,15 +2,38 @@ using System.Numerics;
 
 namespace MeowSci.OutOfOptions.Rovers;
 
+internal enum TrackKind : byte { Rolling = 0, Pit = 1, Legacy = 2 }
+
+/// <summary>Contact motion in the strip frame. Positive slip drives, negative slip drags.
+/// Suppress the large ratios produced by millimetres per second of resting jitter.</summary>
+internal readonly record struct TrackMotion(float Slip, float Side, float DigMetres)
+{
+    public static TrackMotion FromContact(float ratio, float tread, float along, float across, float seconds)
+    {
+        float excess = Math.Abs(tread - along);
+        float drive = Math.Clamp(ratio, -1, 1) * Math.Clamp((excess - .045f) / .15f, 0, 1);
+        // Both axle and rolling direction flip on the opposite wheel. Express
+        // sideways motion relative to the path, including while backing up.
+        float direction = along < 0 ? -1 : 1;
+        float side = direction * across / Math.Max(.35f, Math.Abs(along));
+        side = Math.Clamp(side, -1, 1) * Math.Clamp((Math.Abs(across) - .045f) / .16f, 0, 1);
+        float dig = drive > .65f && Math.Abs(along) < .15f && Math.Abs(across) < .15f
+            ? excess * seconds : 0;
+        return new(drive, side, dig);
+    }
+}
+
 /// <summary>Body-fixed strip of compressed soil. The tread repeats along its length, at metre scale.</summary>
 internal readonly struct TrackStrip
 {
     public readonly Vec3d Centre;
     public readonly Vector3 Forward, Normal, Right;
-    public readonly float Width, Length, Phase, Strength, Slip;
+    public readonly float Width, Length, Phase, Strength, Slip, Side;
+    public readonly TrackKind Kind;
     public readonly float Period, Overlap, HalfDepth, Radius;
 
-    public TrackStrip(Vec3d centre, Vec3d forward, Vec3d normal, float width, float length, float phase, float strength, float slip)
+    public TrackStrip(Vec3d centre, Vec3d forward, Vec3d normal, float width, float length, float phase, float strength, float slip,
+        float side = 0, TrackKind kind = TrackKind.Rolling)
     {
         Centre = centre;
         // The body-fixed centre needs double precision. Unit directions need only float precision:
@@ -23,12 +46,45 @@ internal readonly struct TrackStrip
         Phase = phase;
         Strength = strength;
         Slip = slip;
+        Side = side;
+        Kind = kind;
         Period = Math.Clamp(Width * 0.82f, 0.055f, 0.35f);
         Overlap = Math.Clamp(Width * 0.16f, 0.012f, 0.065f);
-        HalfDepth = Math.Clamp(Width * 0.45f, 0.075f, 0.16f);
+        // A dug patch can lie below the visible terrain after the camera changes LOD.
+        // This bounds projection only. Surface relief is independent of the box.
+        HalfDepth = kind == TrackKind.Pit ? Math.Clamp(Width, .15f, .25f) : Math.Clamp(Width * .45f, .075f, .16f);
         double halfLength = Length * 0.5 + Overlap;
         Radius = MathF.BitIncrement((float)Math.Sqrt(Width * Width * 0.25 + halfLength * halfLength + HalfDepth * HalfDepth));
     }
+
+    // Use only the saved centre. Unlike a ring index or runtime RNG, this survives eviction,
+    // camera movement and a fresh-process load without adding bytes to the sidecar or ring.
+    internal int WearTile
+    {
+        get
+        {
+            static uint Bits(double value)
+            {
+                ulong bits = BitConverter.DoubleToUInt64Bits(value);
+                return (uint)(bits ^ (bits >> 32));
+            }
+            unchecked
+            {
+                uint h = Bits(Centre.X) * 73856093u ^ Bits(Centre.Y) * 19349663u ^ Bits(Centre.Z) * 83492791u;
+                h ^= h >> 16;
+                h *= 0x7feb352du;
+                h ^= h >> 15;
+                return (int)(h % 5);
+            }
+        }
+    }
+
+    // Lightly loaded wheels still leave a visible rut in low gravity. Close at most
+    // two thirds of the gap to full compaction, preserving the order of wheel loads.
+    internal static float LowGravityLift(double gravity) =>
+        double.IsFinite(gravity) && gravity > 0 ? .66f * (float)Math.Clamp((5.0 - gravity) / 3.4, 0, 1) : 0;
+
+    internal float Coverage(float lift) => .38f + .50f * (Strength + lift * (1 - Strength));
 
     public bool WithinRange(Vec3d cameraOffset, double range)
     {
@@ -42,29 +98,37 @@ internal struct TrackChain
 {
     private bool _active;
     private Vec3d _anchor, _normal, _previous;
-    private float _phase;
+    private float _phase, _distance, _slip, _side, _dug;
+    private Vec3d _digSite;
+    private bool _pit;
 
     public void Break() => _active = false;
 
     /// <summary>Sample only loaded soil contact. Small motions accumulate until one useful segment can be emitted.</summary>
-    public bool Sample(Vec3d point, Vec3d normal, float width, float strength, float slip, double maxGap, out TrackStrip strip)
+    public bool Sample(Vec3d point, Vec3d normal, float width, float strength, TrackMotion motion, double maxGap,
+        out TrackStrip strip, Vec3d roll = default)
     {
         strip = default;
         normal = normal.Normalized();
         if (!point.IsFinite || normal == default || !(width > 0) || !float.IsFinite(width)
-            || !(strength > 0) || !float.IsFinite(strength) || !float.IsFinite(slip) || !(maxGap > 0))
+            || !(strength > 0) || !float.IsFinite(strength) || !float.IsFinite(motion.Slip) || !float.IsFinite(motion.Side)
+            || !float.IsFinite(motion.DigMetres) || !(maxGap > 0))
         {
             Break();
             return false;
         }
-        if (!_active || (point - _previous).Length() > maxGap || Vec3d.Dot(normal, _normal) < 0.70)
+        double step = (point - _previous).Length();
+        if (!_active || step > maxGap || Vec3d.Dot(normal, _normal) < 0.70)
         {
             _active = true;
             _anchor = _previous = point;
             _normal = normal;
-            _phase = 0;
+            _phase = _distance = _slip = _side = _dug = 0;
+            _pit = false;
+            _digSite = point;
             return false;
         }
+        float travel = (float)step;
         _previous = point;
         Vec3d up = (_normal + normal).Normalized();
         Vec3d delta = point - _anchor;
@@ -77,9 +141,45 @@ internal struct TrackChain
             Break();
             return false;
         }
-        if (length < Math.Clamp(width * 2.4, 0.3, 0.95)) return false;
+        // A wheel can excavate a single patch without advancing the strip.
+        // Keep the latch until the contact has left it, even across throttle pulses.
+        if ((_pit || _dug > 0) && (point - _digSite).Length() > width * (_pit ? .85 : .30))
+        {
+            _pit = false;
+            _dug = 0;
+            _digSite = point;
+        }
+        if (!_pit)
+        {
+            if (_dug == 0) _digSite = point;
+            _dug = motion.DigMetres > 0 ? _dug + motion.DigMetres : 0;
+            if (_dug > width * .8f)
+            {
+                Vec3d axis = (roll - up * Vec3d.Dot(roll, up)).Normalized();
+                if (axis != default)
+                {
+                    _pit = true;
+                    _digSite = point;
+                    strip = new TrackStrip(point, axis, up, width, width * 1.25f, _phase,
+                        Math.Clamp(strength, 0, 1), 1, 0, TrackKind.Pit);
+                    return true;
+                }
+            }
+        }
+
+        // Integrate over the actual path, so the last frame cannot paint an
+        // entire strip. Shorter strips localize brief lockups and loss of grip.
+        _distance += travel;
+        _slip += travel * motion.Slip;
+        _side += travel * motion.Side;
+        double target = Math.Clamp(width * 2.4, .30, .95);
+        if (Math.Abs(motion.Slip) > .45f || Math.Abs(motion.Side) > .25f
+            || Math.Abs(_slip) > .35f * _distance || Math.Abs(_side) > .2f * _distance)
+            target *= .5;
+        if (length < target || !(_distance > 0)) return false;
         strip = new TrackStrip((_anchor + point) * 0.5, tangent * (1 / length), up, width, (float)length, _phase,
-            Math.Clamp(strength, 0, 1), Math.Clamp(Math.Abs(slip), 0, 1));
+            Math.Clamp(strength, 0, 1), Math.Clamp(_slip / _distance, -1, 1), Math.Clamp(_side / _distance, -1, 1));
+        _distance = _slip = _side = 0;
         _phase = (_phase + strip.Length / strip.Period) % 1;
         _anchor = point;
         _normal = normal;

@@ -1,0 +1,44 @@
+name: save-state-test
+
+# Keep this file name: its run number is save-state-test's build counter (save-state-test-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/save-state-test/**'
+      - '!mods/save-state-test/docs/**'
+      - '!mods/save-state-test/CHANGELOG.md'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/save-state-test.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: save-state-test
+      title: Save State Test
+      solution: mods/save-state-test/SaveStateTest.slnx
+      project: mods/save-state-test/SaveStateTest.csproj
+      checks: |
+        python3 mods/save-state-test/tests/check.py artifacts/stage/save-state-test
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

@@ -1228,6 +1228,9 @@ public sealed class RoverSolver
             if (tread.Touching)
             {
                 wheel.Slip = tread.Slip;
+                wheel.TreadSpeed = tread.TreadSpeed;
+                wheel.AlongSpeed = tread.AlongSpeed;
+                wheel.SideSlipSpeed = tread.SideSlipSpeed;
                 wheel.Sinkage = tread.Sinkage;
                 if (tread.NormalForce >= strongest)
                 {

@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Shared/RadialMenu/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

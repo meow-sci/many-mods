@@ -45,5 +45,8 @@ public struct TreadResult
     /// <summary>(tread speed - hub speed) / the larger of them, positive when the tread drives the way it rolls.</summary>
     public float Slip;
 
+    /// <summary>Signed tread and hub speeds along the tread, and contact slip along the axle, m/s.</summary>
+    public float TreadSpeed, AlongSpeed, SideSlipSpeed;
+
     public bool Touching;
 }

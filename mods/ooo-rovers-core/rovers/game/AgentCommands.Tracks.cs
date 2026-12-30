@@ -25,4 +25,15 @@ internal static partial class AgentCommands
         }
         return state.ToJsonString();
     }
+
+    [AgentCommand("rover.inspectTrack", Summary = "Frame a retained wheel strip on the controlled vehicle's body.",
+        Params = ["back:int - index from newest on this body", "height:float - metres above strip",
+            "behind:float - metres behind strip", "side:float - metres to the right", "fov:float - vertical degrees"])]
+    internal static string InspectTrack(string parameters)
+    {
+        using var p = Parse(parameters);
+        TireTracks.Inspect((int)Number(p, "back", 0), Number(p, "height", 1.1), Number(p, "behind", 1.6),
+            Number(p, "side", 0.6), (float)Number(p, "fov", 14));
+        return "{}";
+    }
 }

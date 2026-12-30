@@ -41,6 +41,35 @@ internal static partial class TireTracks
     public static int Limit => Store.Limit;
     public static int Retained => Store.Count;
 
+    // Harness only. Anchor on a saved strip so lighting comparisons can repeat the same view.
+    internal static void Inspect(int back, double height, double behind, double side, float fov)
+    {
+        if (Program.ControlledVehicle is not { Parent: Celestial body } vehicle)
+            throw new ArgumentException("Control a vehicle on the body to inspect.");
+        if (height < 0.1 || (behind == 0 && side == 0))
+            throw new ArgumentException("Use a positive height of at least 0.1 m and a horizontal offset.");
+        for (int i = Store.Count - 1; i >= 0; --i)
+        {
+            ref readonly var entry = ref Store.At(i);
+            if (entry.Body != body || back-- != 0) continue;
+            ref readonly var strip = ref entry.Strip;
+            doubleQuat rotation = body.GetCcf2Cce();
+            double3 Direction(Vector3 v) => new double3(v.X, v.Y, v.Z).Transform(rotation);
+            double3 up = Direction(strip.Normal);
+            double3 view = Direction(strip.Forward) * behind - Direction(strip.Right) * side - up * height;
+            var c = strip.Centre;
+            var viewport = Program.MainViewport;
+            viewport.SetCameraMode(CameraMode.Free);
+            var camera = viewport.BaseCamera;
+            camera.PositionCce = new double3(c.X, c.Y, c.Z).Transform(rotation) - vehicle.GetPositionCce() - view;
+            camera.LocalRotation = Camera.LookAtRotation(view, up);
+            viewport.FlyController.CacheOffset();
+            camera.SetFieldOfView(Math.Clamp(fov, 2, 90));
+            return;
+        }
+        throw new ArgumentException("No such tire strip on this body.");
+    }
+
     public static void Start(Harmony harmony, Action<string> log)
     {
         _log = log;
@@ -161,6 +190,8 @@ internal static partial class TireTracks
         {
             Camera camera = Program.MainViewport.GetCamera();
             if (camera.GetEffectiveNearbyCelestial() is not { } body) return;
+            double radius = body.MeanRadius;
+            float lift = TrackStrip.LowGravityLift(((IParentBody)body).Mu / (radius * radius));
             doubleQuat ccfToCce = body.GetCcf2Cce();
             double3 bodyEgo = camera.GetPositionEgo(body);
             double3 cameraCcf = (-bodyEgo).Transform(ccfToCce.Inverse());
@@ -182,10 +213,13 @@ internal static partial class TireTracks
                 Vector3 normal = Vector3.TransformNormal(strip.Normal, rotation);
                 Instances[_visible++] = new TrackRenderer.Instance
                 {
-                    CentreStrength = Vector(position, (0.10f + 0.26f * strip.Strength) * Store.Opacity(i)),
+                    CentreStrength = Vector(position, strip.Coverage(lift) * Store.Opacity(i)),
                     RightWidth = Vector(right, strip.Width), ForwardLength = Vector(forward, strip.Length),
                     NormalDepth = Vector(normal, strip.HalfDepth),
-                    Tread = new float4(strip.Period, strip.Phase, strip.Overlap, strip.Slip),
+                    Tread = new float4(strip.WearTile, strip.Phase, strip.Overlap,
+                        strip.Kind == TrackKind.Legacy ? strip.Slip : 0),
+                    Disturbance = strip.Kind == TrackKind.Legacy ? default : new float4(
+                        Math.Max(0, strip.Slip), Math.Max(0, -strip.Slip), strip.Side, strip.Kind == TrackKind.Pit ? 1 : 0),
                 };
             }
             _frames++;
@@ -240,7 +274,24 @@ internal static partial class TireTracks
     public static JsonObject State()
     {
         double retainedMetres = 0;
-        for (int i = 0; i < Store.Count; i++) retainedMetres += Store.At(i).Strip.Length;
+        int tiles = 0, pits = 0, back = 0, spinBack = -1, skidBack = -1, slideBack = -1, pitBack = -1;
+        float spin = 0, skid = 0, slide = 0;
+        var body = Program.ControlledVehicle?.Parent;
+        for (int i = 0; i < Store.Count; i++)
+        {
+            ref readonly var strip = ref Store.At(i).Strip;
+            retainedMetres += strip.Length;
+            tiles |= 1 << strip.WearTile;
+            if (Store.At(i).Body != body) continue;
+            if (strip.Kind == TrackKind.Pit) { pits++; pitBack = back; }
+            if (strip.Kind == TrackKind.Rolling)
+            {
+                if (strip.Slip > spin) { spin = strip.Slip; spinBack = back; }
+                if (-strip.Slip > skid) { skid = -strip.Slip; skidBack = back; }
+                if (Math.Abs(strip.Side) > slide) { slide = Math.Abs(strip.Side); slideBack = back; }
+            }
+            back++;
+        }
         int frameSlots = _renderer?.FrameSlots ?? 0;
         int instanceBytes = Unsafe.SizeOf<TrackRenderer.Instance>();
         var rovers = new JsonArray();
@@ -254,7 +305,12 @@ internal static partial class TireTracks
         return new JsonObject
         {
             ["limit"] = Limit, ["enabled"] = Enabled, ["retained"] = Retained, ["visible"] = _visible,
-            ["drawSuppressed"] = _suppressDraw,
+            ["spin"] = spin, ["skid"] = skid, ["slide"] = slide, ["pits"] = pits,
+            ["spinBack"] = spinBack < 0 ? -1 : back - 1 - spinBack,
+            ["skidBack"] = skidBack < 0 ? -1 : back - 1 - skidBack,
+            ["slideBack"] = slideBack < 0 ? -1 : back - 1 - slideBack,
+            ["pitBack"] = pitBack < 0 ? -1 : back - 1 - pitBack,
+            ["wearVariants"] = BitOperations.PopCount((uint)tiles), ["drawSuppressed"] = _suppressDraw,
             ["segments"] = _segments, ["rejected"] = _rejected, ["frames"] = _frames, ["draws"] = _draws,
             ["emittedMetres"] = _emittedMetres, ["retainedMetres"] = retainedMetres,
             ["meanStripMetres"] = _segments > 0 ? _emittedMetres / _segments : 0,

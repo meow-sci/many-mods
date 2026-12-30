@@ -1,0 +1,32 @@
+---
+type: Log
+description: Changes to Dance Party documentation.
+---
+
+# 2026-12-29
+
+Recorded the shared radial menu and in-game pointer navigation checks.
+
+Documented per-button captions and two-line alignment checks.
+
+Added visual checks for the grayscale wheel, hover states and audio hint.
+
+Documented Shift+E with the HUD hidden and the F2 regression scenario.
+
+Added checks for the palm direction and wrist rotation on both You can't C me sweeps.
+
+Documented backpack release, landing, return and the side-view test.
+
+Added the Moon Shot prop workflow, debris transfer and low-gravity checks.
+
+Documented the 150 ms cancellation fade and mixer cleanup checks.
+
+Documented simultaneous dancers and positional wheel audio.
+
+Added Neat camera playback, the shutter timing reference and native flash checks.
+
+# 2026-12-28
+
+Added the standalone mod overview, test scenario and equipment notes.
+
+Added console settings, nested wheels, local audio and paired playback. Animation choices now come from the built-in catalog.

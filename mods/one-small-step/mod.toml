@@ -1,0 +1,7 @@
+name = "One Small Step"
+description = "EVA kittens leave persistent ribbed bootprints on terrain."
+version = "0.1.0"
+author = "meow sci"
+
+[StarMap]
+EntryAssembly = "MeowSci.OneSmallStep"

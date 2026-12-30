@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <Texture Id="DanceParty_Moon_Diffuse" Path="Assets/Moon_Diffuse.png" Category="Default" />
+  <Texture Id="DanceParty_Moon_ORM" Path="Assets/Moon_ORM.png" Category="Default" />
+  <PbrMaterial Id="DanceParty_Moon">
+    <Diffuse Ref="DanceParty_Moon_Diffuse" />
+    <Normal Ref="DanceParty_Neat_Normal" />
+    <AoRoughMetal Ref="DanceParty_Moon_ORM" />
+  </PbrMaterial>
+  <File Id="DanceParty_Wedge_Source" Path="Assets/Wedge.glb" />
+  <GltfFile Id="DanceParty_Wedge">
+    <Source Ref="DanceParty_Wedge_Source" />
+    <Materials><Material Index="0" AssetId="DanceParty_Moon" /></Materials>
+  </GltfFile>
+  <File Id="DanceParty_GolfBall_Source" Path="Assets/GolfBall.glb" />
+  <GltfFile Id="DanceParty_GolfBall">
+    <Source Ref="DanceParty_GolfBall_Source" />
+    <Materials><Material Index="0" AssetId="DanceParty_Moon" /></Materials>
+  </GltfFile>
+  <MeshAtlas Id="DanceParty_BallAtlas" Path="Assets/GolfBall.glb" />
+  <SubPart Id="DanceParty_BallShell">
+    <Components>
+      <PartModel Key="DanceParty_BallModel">
+        <Mesh Ref="DanceParty_GolfBall_Geometry" />
+        <Material Ref="DanceParty_Moon" />
+      </PartModel>
+      <MeshView><Mesh Ref="DanceParty_GolfBall_Geometry" /></MeshView>
+      <Collider Key="DanceParty_BallCollider">
+        <Colliders><Sphere Key="Ball"><Radius M="0.032" /></Sphere></Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="DanceParty_Ball" DisplayName="Moon Shot" CrashTolerance="100000">
+    <SubParts><SubPart Key="Ball" Ref="DanceParty_BallShell"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart></SubParts>
+    <InertMasses><SolidSphereMass><Mass Kg="0.046" /><Radius M="0.032" /></SolidSphereMass></InertMasses>
+  </Part>
+</Assets>

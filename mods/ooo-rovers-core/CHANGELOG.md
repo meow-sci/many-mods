@@ -2,6 +2,17 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.67.0 (2026-12-30)
+
+Changes since [`ooo-rovers-core-1.63.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.63.0...ooo-rovers-core-1.67.0).
+
+### Features
+
+- show crumbling soil, wheelspin pits and skids in tire tracks (d16ee01)
+- deepen visible tire ruts and strengthen faint tracks in low gravity (76545b1)
+- vary the tread and worn patches along each tire track (d545a83)
+- give tire tracks sunlit rims and recessed tread in soil (07252d8)
+
 ## 1.63.0 (2026-12-27)
 
 Changes since [`ooo-rovers-core-1.60.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.60.0...ooo-rovers-core-1.63.0).
