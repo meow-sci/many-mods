@@ -348,12 +348,6 @@ internal sealed partial class RoverInstance
     public bool OnWheels;
 
     /// <summary>
-    /// Has stood on its own wheels since its parts last changed. Unlike <see cref="OnWheels"/> no flight or reset ends it: the
-    /// driving HUD stays on by it (<see cref="DriveRules.ShowsHud"/>).
-    /// </summary>
-    public bool Stood;
-
-    /// <summary>
     /// Speed along the rover's nose over the ground, m/s, for display. The last solved step's while the ground is near or the
     /// rover is parked; above that nothing is solved, so the game's own velocity.
     /// A rover last solved on a floor in orbit keeps that speed: against the planet it would read orbital speed. Main thread, workers idle.

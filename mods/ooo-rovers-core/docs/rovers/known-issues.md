@@ -18,6 +18,10 @@ itself are in the [overview](../known-issues.md).
 
 # Faults
 
+For a missing HUD on a mixed vehicle, first inspect `drive.controlPart` in `rover.state`.
+A null selection means automatic control. A command pod or stock probe takes priority in that case.
+Select the rover core with **Control From Here** and compare with [the control-point test](../game-tests.md).
+
 ## R3. Thin-plate entry can be ambiguous between host physics calls
 
 * **Covered** by the headless plate checks: continuous substeps inside the solver keep the entry side even if the

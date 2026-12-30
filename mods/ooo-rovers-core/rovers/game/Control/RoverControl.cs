@@ -36,7 +36,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             rover.Keys.Zero();
         }
     }
-    private Vehicle? _controlled;
+    private RoverInstance? _controlled;
     private readonly Dictionary<RoverInstance, DrivePower> _power = new(ReferenceEqualityComparer.Instance);
     private readonly List<RoverInstance> _gone = [];
 
@@ -44,7 +44,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     public static Controlled? Current { get; private set; }
 
     /// <summary>
-    /// The controlled rover the HUD and the rover window show, on the ground and in flight (<see cref="DriveRules.ShowsHud"/>),
+    /// The controlled rover the HUD and the rover window show, on the ground and in flight while the rover core is active,
     /// with why it does not drive (<see cref="HudText.Why"/>); null when no rover is controlled.
     /// </summary>
     public static Shown? Showing { get; private set; }
@@ -105,18 +105,32 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     /// <summary>What the controlled rover takes this frame: keys at all (a core, control), the drive keys (on), in the air.</summary>
     public sealed record Controlled(RoverInstance Rover, bool On, bool InAir);
 
+    private static bool UsesRoverControls(RoverInstance rover)
+    {
+        Vehicle vehicle = rover.Vehicle;
+        if (vehicle.IsDisposed || vehicle.ControlConnector != null) return false;
+        // KSA represents a reset control point as null. A selected seat or capsule is explicit.
+        bool? selectedCore = vehicle.ControlPart is { } part ? RoverCoreModule.Find(part) != null : null;
+        return DriveRules.RoverControlActive(rover.Layout.Core >= 0, rover.Layout.OtherControl, selectedCore);
+    }
+
     /// <summary>The controlled rover's take on keys, when <paramref name="vehicle"/> is it and the keys are ours.</summary>
-    public static Controlled? Taking(Vehicle vehicle) => Current is { } c && c.Rover.Vehicle == vehicle ? c : null;
+    public static Controlled? Taking(Vehicle vehicle) =>
+        // A control-point event may have been applied since the last joined frame.
+        Current is { } c && c.Rover.Vehicle == vehicle && vehicle == Program.ControlledVehicle
+            && UsesRoverControls(c.Rover) ? c : null;
 
     /// <summary>One frame: keys and HUD to commands, parking flags, power, and the clock's hold.</summary>
     private double? _lastNow;
 
     public void Frame(RoverRegistry registry)
     {
-        Vehicle? controlled = Program.ControlledVehicle;
+        var vessel = Program.ControlledVehicle is { } vehicle ? registry.Find(vehicle) : null;
+        var controlled = vessel != null && UsesRoverControls(vessel) ? vessel : null;
         if (!ReferenceEquals(controlled, _controlled))
         {
-            // Another vehicle taken: held keys end; the rover left behind keeps its set speed (integration.md, "Keys").
+            // Both a vessel switch and a handoff to flight controls end held inputs.
+            RoverHud.Clicked = null;
             KeyHooks.Clear();
             CrabAssist.Clear();
             _controlled = controlled;
@@ -146,13 +160,15 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             // Saved settings wait for the rig (a loaded rover has none until its bubble is built).
             if (rover.CanSolve) RoverSaves.ApplyPending(rover);
             if (rover.Latest is { } seen && float.IsFinite(seen.ForwardSpeed)) rover.Distance += Math.Abs(seen.ForwardSpeed) * gameDt;
-            bool mine = ReferenceEquals(rover.Vehicle, controlled);
-            bool canDrive = rover.Layout.Core >= 0 && rover.CanSolve && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable;
+            bool mine = ReferenceEquals(rover, controlled);
+            // Switching vessels preserves sticky speed. Handing this vessel to a flight controller ends it.
+            bool hasControl = (mine || !ReferenceEquals(rover, vessel)) && rover.Layout.Core >= 0
+                && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable;
+            bool canDrive = hasControl && rover.CanSolve;
             DrivePower power = PowerOf(rover);
             power.Frame(rover);
             // T works on a rover the solver gave up on, too: off and on again lets it try once more.
-            if (mine && toggle && CrabAssist.Direction(rover) == 0 && rover.Layout.Core >= 0
-                && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable && (canDrive || rover.SwitchedOff))
+            if (mine && toggle && CrabAssist.Direction(rover) == 0 && hasControl && (canDrive || rover.SwitchedOff))
             {
                 rover.PowerOn = !rover.PowerOn;
                 if (rover.PowerOn) rover.ClearFault();
@@ -173,7 +189,6 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             // Off the ground for long (flying, in orbit, carried with its wheels in the air): the craft's keys are its own.
             rover.OnWheels = DriveRules.OnWheels(rover.OnWheels, newStep ? snap!.WheelsTouching : -1, ref rover.AirSince, now, onRails,
                 real - rover.SeenStepReal, rover.NearGround);
-            rover.Stood |= rover.OnWheels;
             bool stepped = real - rover.SeenStepReal < StepRecent && rover.NearGround && !onRails;
             // A deliberate wake can precede the first fresh ground sample by a frame at high time compression.
             bool waking = real < rover.WakeInputUntil;
@@ -182,21 +197,18 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             // The set speed goes to zero when the rover is off, loses power or control, or no longer stands on its wheels.
             // A rover without a rig yet (just loaded) keeps it.
             bool on = rover.PowerOn && !power.Out;
-            bool lostControl = rover.Vehicle.IsDisposed || !rover.Vehicle.IsControllable || rover.Layout.Core < 0;
-            if (DriveRules.ResetSetSpeed(on, lostControl, rover.OnWheels, rover.CanSolve)) rover.Keys.Reset();
+            if (DriveRules.ResetSetSpeed(on, !hasControl, rover.OnWheels, rover.CanSolve)) rover.Keys.Reset();
             bool drives = on && canDrive && rover.OnWheels;
 
             bool scripted = rover.IsScripted(now);
-            bool keysHere = DriveRules.TakesKeys(mine, rover.Layout.Core >= 0, rover.CanSolve,
-                !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable, on, rover.OnWheels);
+            bool keysHere = DriveRules.TakesKeys(mine, rover.Layout.Core >= 0, rover.CanSolve, hasControl, on, rover.OnWheels);
             // Readers can keep these immutable records across a frame. Reuse them while the published state is the same.
             if (mine && canDrive && rover.OnWheels)
                 current = Current is { } previous && ReferenceEquals(previous.Rover, rover)
                     && previous.On == on && previous.InAir == inAir ? previous : new Controlled(rover, on, inAir);
             // The game refuses every command to an uncrewed rover without signal and leaves it only its SAS hold: our keys
             // then do nothing, and the HUD says so. The game's comms rule stands.
-            if (!rover.Vehicle.IsDisposed && DriveRules.ShowsHud(mine, rover.Layout.Core >= 0, rover.Rig != null,
-                    rover.Layout.OtherControl, rover.Stood, rover.Recovery.CanReset(rover)))
+            if (mine && rover.Rig != null)
             {
                 ControlAuthority authority = rover.Vehicle.Authority;
                 bool signalLost = authority == ControlAuthority.NoSignal;

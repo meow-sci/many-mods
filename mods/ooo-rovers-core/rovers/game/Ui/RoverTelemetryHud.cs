@@ -9,7 +9,9 @@ namespace MeowSci.OutOfOptions.Rovers;
 /// <summary>Live measurements and wheel controls for the controlled rover, drawn with the driving HUD palette.</summary>
 internal static partial class RoverTelemetryHud
 {
-    internal static bool Visible;
+    // Keep the player's TELEM preference while another control point owns the HUD.
+    private static bool _enabled;
+    internal static bool Visible => _enabled && Displayed != null;
     internal static RoverInstance? Displayed { get; private set; }
     internal static Reading Forces { get; private set; }
     internal static bool GradeLimit { get; private set; }
@@ -44,13 +46,13 @@ internal static partial class RoverTelemetryHud
 
     internal static void Toggle()
     {
-        Visible = !Visible;
+        _enabled = !_enabled;
         if (!Visible) HoveredWheel = -1;
     }
 
     internal static void Reset()
     {
-        Visible = false;
+        _enabled = false;
         LimitsVisible = false;
         _resize = null;
         ResetReadings();

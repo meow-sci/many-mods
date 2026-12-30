@@ -16,7 +16,7 @@ internal static class ReviewTests
         ("Steering modes: A/D steer, crab or spin; other keys untouched", Steer_modes),
         ("Rover XML: steering mode, assist levels and missing fields", Save_settings),
         ("Keys: an upright, powered, controllable rover on its wheels takes them parked, asleep, on rails or just loaded", Keys_every_state),
-        ("HUD: stays on however long and high a rover flies; a rocket with its own pod shows it near the ground only", Hud_in_flight),
+        ("HUD follows the selected core on mixed craft and stays visible in flight on ordinary rovers", Hud_in_flight),
     ];
 
     private static void Keys_every_state()
@@ -62,16 +62,12 @@ internal static class ReviewTests
         bool w = DriveRules.OnWheels(true, 0, ref air, 0, false, 0, true);
         w = DriveRules.OnWheels(w, -1, ref air, 60, false, 60, false);
         Check.True(!w && !DriveRules.TakesKeys(true, true, true, true, true, w), "a minute in the air: the keys are the craft's");
-        Check.True(DriveRules.ShowsHud(true, true, true, otherControl: false, stood: true, nearGround: false), "and the HUD stays on");
-        Check.True(DriveRules.ShowsHud(true, true, true, otherControl: true, stood: true, nearGround: false), "also with a command pod for a body");
-        Check.True(DriveRules.ShowsHud(true, true, true, otherControl: false, stood: false, nearGround: false), "a rover core alone, dropped from high up: on before it ever stood");
-        // Carried by a rocket with its own pod.
-        Check.True(!DriveRules.ShowsHud(true, true, true, otherControl: true, stood: false, nearGround: false), "a rocket with its own pod: off in flight");
-        Check.True(DriveRules.ShowsHud(true, true, true, otherControl: true, stood: false, nearGround: true), "and on near the ground, as before");
-        // Never without the core, the rig or control.
-        Check.True(!DriveRules.ShowsHud(false, true, true, false, true, true), "not the controlled vehicle: off");
-        Check.True(!DriveRules.ShowsHud(true, false, true, false, true, true), "no rover core: off");
-        Check.True(!DriveRules.ShowsHud(true, true, false, false, true, true), "no rig: off");
+        Check.True(DriveRules.RoverControlActive(true, false, null), "ordinary rover keeps its HUD in flight");
+        Check.True(!DriveRules.RoverControlActive(true, true, null), "mixed craft defaults to flight controls");
+        Check.True(DriveRules.RoverControlActive(true, true, true), "selecting a rover core enables the HUD");
+        Check.True(!DriveRules.RoverControlActive(true, true, false), "capsule returns control to KSA");
+        Check.True(!DriveRules.RoverControlActive(true, false, false), "an explicit seat is not a core");
+        Check.True(!DriveRules.RoverControlActive(false, false, null), "no core");
     }
 
     private static void On_wheels()
