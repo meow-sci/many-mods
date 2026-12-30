@@ -45,6 +45,9 @@ internal sealed class RoverRegistry(RoverPartList parts, PartCatalogue catalogue
     public int ScanFaults { get; private set; }
     public string? LastScanFault { get; private set; }
 
+    /// <summary>Snapshot lookup on the main thread between refreshes, once per native vehicle.</summary>
+    internal RoverInstance? FindForSave(Vehicle vehicle) => _vehicles.GetValueOrDefault(vehicle)?.Rover;
+
     public RoverInstance? Find(Vehicle vehicle)
     {
         foreach (RoverInstance rover in Published)

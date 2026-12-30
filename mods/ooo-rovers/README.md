@@ -30,6 +30,11 @@ with Light Switch and aim them with Actuate.
 
 ![Two-seat rover climbing a ramp at Jazzy Rover Proving Grounds](docs/media/screen2.webp)
 
+In the editor, open the core's part menu and set **Rover launch defaults**. Choose power, Car or Sticky,
+steering mode, TRAC, STEER, downhill hold, speed limit and ride height. A speed limit of zero uses the
+motors' limits. Saving a game keeps your current controls, odometer and suspension position in the game XML.
+Exporting a driven rover keeps its original launch defaults and starts the next trip with a fresh odometer.
+
 ## Driving
 
 - **W / S** increase or decrease speed, with a half-second pause at zero before reversing. Release to coast in the default

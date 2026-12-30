@@ -380,7 +380,10 @@ internal sealed partial class RoverInstance
     /// <summary>Tipping angles at rest, degrees (side, along); NaN without a rig.</summary>
     public (float Side, float Along) TipAngles => _rigged is { } r ? Stability.TipAngles(r.Rig) : (float.NaN, float.NaN);
 
-    /// <summary>The joints' angles and the wheels' steering, for a save; null without a rig. Main thread.</summary>
+    internal string? PoseLayout => !_rigWanted && _rigged is { } r
+        ? RoverPoseXml.LayoutKey(Layout.Parts, r.Layout, r.Rig) : null;
+
+    /// <summary>Parked pose for the harness.</summary>
     public float[]? SavedJoints()
     {
         if (_rigged is not { } r) return null;

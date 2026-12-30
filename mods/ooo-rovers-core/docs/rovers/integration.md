@@ -234,7 +234,7 @@ hold back within their torque, power and traction limits, so uphill a rover may 
 held to it. The set speed belongs to the rover, not to the keys: it stays with the map open, under time compression, and when the
 player takes another vehicle (held keys end there: steering, crab and spin go back to centre). Several rovers can drive at once,
 each at its own set speed. It goes to zero when the rover is switched off, loses power or is not controllable. A loaded save
-restores each recorded rover's set speed and driving mode from the OutOfOptions sidecar. **Stop All Rovers** in the OutOfOptions window sets every set speed to zero. A rover
+restores each recorded rover's set speed and driving mode from the native universe snapshot. **Stop All Rovers** in the OutOfOptions window sets every set speed to zero. A rover
 outside the controlled vehicle's physics bubble is not simulated by the game (it stays on rails where it is); it is not taken
 off rails until it is back in a bubble.
 
@@ -772,7 +772,15 @@ steering switch and steering rate. A new vehicle from the same design gets its o
 use their templates. KSA still handles scale, transforms, connections, batteries and other stock module data.
 The rover template elements describe the hardware and never become saved components.
 
-The capture hook handles each part's own settings and the sub-parts that KSA emits inline in `SubParts`
+A core with edited **Rover launch defaults** stores an `OutOfOptionsRoverDefaults` component (schema 1).
+`RoverCoreModule` is a native stateful module created for any template with `OutOfOptionsCore`. It uses
+KSA's state lists, editor history and part serialization. A new rover reads its first core in tree order once.
+The normal defaults are power on, Car, Steer, TRAC 2, STEER 2, HOLD on, motor speed limit and neutral height.
+A zero speed limit leaves the motors in charge. Multiple cores retain their own settings. Changing the active
+core or rebuilding the rig on an existing vehicle does not reset the driver's choices.
+A newer defaults schema is read-only and retained on save.
+
+The motor and wheel capture hook handles each part's own settings and the sub-parts that KSA emits inline in `SubParts`
 order. KSA recurses into ordinary children itself. On restore the prefix passes a filtered list to KSA,
 leaving the saved tree available for another load. Unknown newer motor and wheel records keep their extra
 attributes and child elements and use default controls until edited.
@@ -780,35 +788,34 @@ attributes and child elements and use default controls until edited.
 In build 6121, `GameContentTags.Build` requests fresh XML overrides. Both save serializers instead use
 the static `XmlHelper.AttributeOverrides`. If that map was built before the rover hook, the parts still
 load but the first edit can break saving ([#64](https://github.com/meow-sci/many-mods/issues/64)).
-`RoverPartXml` checks the cached map after patching the builder. When either settings type is missing,
+`RoverPartXml` checks the cached map after patching the builder. When any rover save type is missing,
 two early getter postfixes supply one lazy serializer per root from fresh overrides on both read and write.
 Other getter postfixes can still extend the mappings. Normal startup keeps KSA's serializers.
 
 ## Per-vehicle state in a game
 
-`Saving/RoverSaves.cs` writes `ooo-rovers-core.json` beside a successful `UncompressedSave.Write` and reads it in a prefix on
-`UncompressedSave.ApplyLoaded`. Schema 1 stores each vehicle's power, speed limit and target, ride height, distance,
-drive mode, steering mode, aids, wheel contact and suspension state by vehicle id. A rover that loads on rails gets
-its rig from the vehicle's own properties and can take input before its first physics step.
-The `aids` flags still mark enabled aids. Optional `tractionLevel` and `steeringLevel` fields store values from
-0 to 3. Older files restore each enabled aid at 2 and each disabled aid at 0. HOLD keeps its original bit.
+The `GameSave.Populate` postfix adds one `OutOfOptionsRoverState` (schema 1) to the native saved
+`RootPartRef` of each rover in `universe.xml`. The root can be a stock part. This happens once KSA has
+captured its vehicle tree, before the disk write. Design exports, part copies and editor history do not
+go through this hook. Only tire marks use a per-save sidecar. No vehicle JSON is read, converted or written.
 
-`joints` holds the joint angles followed by each wheel's steering angle. The optional `rideOffsets` array holds the
-actual adjustment to each spring's free angle in radians. While ride height is changing these adjustments lag
-the driver's target. Restoring the angles alone can make the chassis drop and rebound when the rover wakes.
-`RoverSaved.RestoreJoints` checks both array lengths before changing the pose and limits each spring adjustment
-to the range reachable by the ride control. Locked and springless joints use zero. Saves without `rideOffsets`
-keep the original zero starting offsets. The save and restore paths do this work once, outside the physics step.
-See `saves-brake` for a wake at zero target speed and `saves` for the separate W-tap check.
+* `Controls` records current power, drive and steering modes, speed cap, TRAC and STEER levels, HOLD
+  and ride height. These override launch defaults on game load.
+* `Flight` records the Sticky speed target, odometer in metres and wheel contact. Car resumes coasting.
+* `Flight/Pose` keeps joint angles, steering angles and actual spring offsets in solver order. This preserves
+  a shared rocker differential and a height change still in progress. A stable layout key checks part order,
+  connections and joint mapping before restore. The entire pose must match the rig and all three array sizes.
+  Values are bounded by the rig. Locked or springless coordinates receive no spring adjustment.
 
-KSA takes its universe snapshot in `GameSave.Populate` before the write. OutOfOptions reads the solver's joint angles
-and spring settings in the successful write postfix. The lab verifies the saved spring settings even during a
-height change. Whether a moving vehicle's native pose and those values always refer to the same frame is unproven.
+KSA rounds numeric attributes to four decimal places. The serializer uses invariant text elements for
+floating-point values so the driver's exact target and spring adjustments survive. Bad scalar fields
+fall back independently. Unsupported schema versions remain opaque on the loaded vehicle and pass through on save.
 
-Settings wait for the matching vehicle's rig. Saving again before that rig is ready keeps its pending entry.
-The reader skips newer schemas and uses defaults if the file is damaged. KSA replaces the directory during
-an overwrite. The write prefix therefore copies a newer JSON file before replacement and the success
-postfix writes those exact bytes back. A standalone design carries only the part settings.
+The part loader filters out the game record before KSA tries to bind modules. After `UncompressedSave.ApplyLoaded`,
+the record waits on the actual loaded vehicle until it has a usable rig, including on rails. Saving earlier
+reuses the pending snapshot. Replacing the world clears pending data and another vehicle with the same name
+cannot claim it. All capture and restore work happens outside the physics step. See `native-rover-defaults`,
+`native-rover-layouts`, `custom-rover-saves`, `save`, `saves-brake` and `saves`.
 
 ## Tire marks
 

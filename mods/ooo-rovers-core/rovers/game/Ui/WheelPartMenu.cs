@@ -30,8 +30,11 @@ internal static class WheelPartMenu
     {
         try
         {
-            if (RoverSystem.Registry is not { } registry || part.Tree is not { } tree
-                || registry.Parts.FamilyOf(part.Template.Id) is not (RoverPartList.Family.Wheel or RoverPartList.Family.Motor)) return;
+            if (RoverSystem.Registry is not { } registry || part.Tree is not { } tree) return;
+            var family = registry.Parts.FamilyOf(part.Template.Id);
+            if (vehicle == null && family == RoverPartList.Family.Core && RoverCoreModule.Find(part) is { } core)
+                CoreDefaultsMenu.Draw(core);
+            if (family is not (RoverPartList.Family.Wheel or RoverPartList.Family.Motor)) return;
             var rover = vehicle == null ? null : registry.Find(vehicle);
             RoverRig? rig = rover?.Rig;
             RigLayout? layout = rover?.RigLayout;

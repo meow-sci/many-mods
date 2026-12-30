@@ -12,9 +12,9 @@ internal static class ReviewTests
         ("Review 4: a rover without a rig keeps its set speed; off, lost control or off its wheels ends it", Reset_rule),
         ("Review 9: a number that is not finite refuses that part only", Part_json),
         ("Review 11: the contact reach grows with the length of the step to come", Contact_reach),
-        ("Review 14: a save right after a load keeps settings not taken yet; onWheels round trip, missing reads as null", Save_merge),
+        ("Rover XML: distance and contact status round trip", Flight_xml),
         ("Steering modes: A/D steer, crab or spin; other keys untouched", Steer_modes),
-        ("Saves: steering mode, aids and joint positions round trip; an old file reads as Steer, all aids, no joints", Save_settings),
+        ("Rover XML: steering mode, assist levels and missing fields", Save_settings),
         ("Keys: an upright, powered, controllable rover on its wheels takes them parked, asleep, on rails or just loaded", Keys_every_state),
         ("HUD: stays on however long and high a rover flies; a rocket with its own pod shows it near the ground only", Hud_in_flight),
     ];
@@ -120,17 +120,13 @@ internal static class ReviewTests
         Check.Near("a 2 s step at 30 m/s", DriveRules.ContactReach(30, 2), 125, 1e-3);
     }
 
-    private static void Save_merge()
+    private static void Flight_xml()
     {
-        RoverSaved live = new("A", true, 0, 0, 0, 10, true), loaded = new("A", true, 0, 2.5f, 0, 50, true), other = new("B", false, 1, 1, 0, 3, false);
-        var merged = RoverSaveFile.Merge([live], new Dictionary<string, RoverSaved> { ["A"] = loaded, ["B"] = other });
-        Check.True(merged.Count == 2 && merged.Contains(loaded) && merged.Contains(other), "pending settings written back, none lost");
-        merged = RoverSaveFile.Merge([live], new Dictionary<string, RoverSaved>());
-        Check.True(merged.Count == 1 && merged[0] == live, "nothing pending: the rovers as they are");
-        var read = RoverSaveFile.Read(RoverSaveFile.Write([live, other]), out _, out _);
-        Check.True(read["A"].OnWheels == true && read["B"].OnWheels == false, "onWheels round trip");
-        read = RoverSaveFile.Read("{\"schema\":1,\"rovers\":{\"vehicles\":[{\"vehicle\":\"X\"}]}}", out _, out _);
-        Check.True(read["X"].OnWheels == null, "a file from before: null, decided from the situation");
+        var read = SaveFileTests.RoundTrip(new RoverFlightXml { Distance = "123.125", OnWheels = "false", SetSpeed = "-1.5" });
+        Check.True(read.ReadDistance() == 123.125 && !RoverControlsXml.Flag(read.OnWheels, true)
+            && RoverControlsXml.Number(read.SetSpeed) == -1.5f && read.Pose == null, "flight fields");
+        foreach (string? bad in new string?[] { null, "-1", "NaN", "Infinity", "bad" })
+            Check.True(new RoverFlightXml { Distance = bad }.ReadDistance() == 0, "invalid distance ignored");
     }
 
     private static void Steer_modes()
@@ -143,16 +139,8 @@ internal static class ReviewTests
 
     private static void Save_settings()
     {
-        RoverSaved a = new("A", true, 0, 1, 0, 0, true, 1, 5, [0.1f, -0.2f, 0.3f]);
-        var read = RoverSaveFile.Read(RoverSaveFile.Write([a]), out _, out _)["A"];
-        Check.True(read.Steer == 1 && read.Aids == 5 && read.Joints is { Length: 3 } j && MathF.Abs(j[1] + 0.2f) < 1e-6f, "steer, aids, joints back");
-        read = RoverSaveFile.Read("{\"schema\":1,\"rovers\":{\"vehicles\":[{\"vehicle\":\"X\"}]}}", out _, out _)["X"];
-        Check.True(read.Steer == 0 && read.Aids == 7 && read.Joints == null, "old file: defaults");
-        Check.True(read.Assists == new AidSettings(2, 2, true), "new default strengths");
-        read = RoverSaveFile.Read("""{"schema":1,"rovers":{"vehicles":[{"vehicle":"X","aids":2}]}}""", out _, out _)["X"];
-        Check.True(read.Assists == new AidSettings(0, 2, false), "old file preserves disabled aids");
-        var mixed = a with { Aids = 3, TractionLevel = 1, SteeringLevel = 3 };
-        read = RoverSaveFile.Read(RoverSaveFile.Write([mixed]), out _, out _)["A"];
-        Check.True(read.Assists == new AidSettings(1, 3, false), "independent strengths survive reload");
+        var controls = RoverControls.Default with { Steering = SteerKeys.Crab, Assists = new(1, 3, false) };
+        Check.True(SaveFileTests.RoundTrip(RoverControlsXml.From(controls)).Read() == controls, "independent strengths");
+        Check.True(new RoverControlsXml().Read() == RoverControls.Default, "missing fields use normal defaults");
     }
 }

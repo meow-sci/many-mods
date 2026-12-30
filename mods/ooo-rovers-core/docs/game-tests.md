@@ -82,25 +82,43 @@ Out of Power Systems is an optional, independent asset package with [its own che
 
 ## Custom rover saves
 
-Run `custom-rover-saves` in flight with the core and official parts, both normally and after preloading
+Run `native-rover-defaults` and `custom-rover-saves` in flight with the core and official parts, both normally and after preloading
 KSA's serializers. For the latter, start a fresh process with the bridge first in the manifest.
 
 ```powershell
 $env:KSA_AGENT_PRELOAD_SAVE_SERIALIZERS = "1"
 harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves launch --build
 Remove-Item Env:KSA_AGENT_PRELOAD_SAVE_SERIALIZERS
+harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves run native-rover-defaults
 harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves run custom-rover-saves
 python mods/ooo-rovers-core/tests/game/custom-rover-schemas.py --instance rover-saves
 harness\ksa-agent.cmd --instance rover-saves stop
 ```
 
-Check for `preloaded KSA` in `.harness/runs/rover-saves.stdout.log`. The provider reports eight part XML
-hooks in this configuration and six on a clean launch. Before the fix, preloading reproduced #64 at the first
+Check for `preloaded KSA` in `.harness/runs/rover-saves.stdout.log`. The provider reports nine part XML
+hooks in this configuration and seven on a clean launch. Before the fix, preloading reproduced #64 at the first
 `editor.save` with just the 3,750 N·m edit. A wheel-only change also broke `game.save`.
 
+`native-rover-defaults` checks the stock settings, edits every field, exercises undo, redo and reset,
+then reloads and launches a saved Moon Buggy. It changes the flight controls, saves and loads the game,
+then opens the flown vehicle in the editor and exports its original launch defaults.
+
+Run `native-rover-layouts` for the Plank and Scout. It saves and reloads the pair twice with an immediate
+resave, then checks both restored poses and their separate drive modes. In the 25-step KSA 6121 run the
+stock panel root had four steering angles and no suspension coordinates. The Scout had six steering
+angles and three coordinates, including the shared rocker differential. With the launch complex loaded,
+`shared-provider-catalogue` (38), `rover-aids-hud` (267) and `tire-tracks` (67) also passed.
+
 The Python check needs the scenario's `pg-custom-rovers` save. It creates a separate game, mixes schema 1
-and future motor and wheel data, adds an inline sub-part record and replaces the vehicle sidecar with a
-future schema. It checks applied defaults, retained extension XML and byte-for-byte JSON after overwrite.
+and future motor and wheel data, and adds newer sub-part, core and game records. It checks applied defaults,
+retained extension XML and the absence of a vehicle JSON sidecar after overwrite. A second vehicle
+checks exact speed values, a malformed assist level and a mismatched suspension layout.
+
+On KSA 6121 (2026-12-30), `native-rover-defaults` (109), `custom-rover-saves` (82) and `save` (34)
+passed with both startup orders. A cold process restored Spin, TRAC 3, STEER 1, power off, ride height
+0.25 and one pose. The source and exported designs both contained Sticky and Crab launch defaults,
+a 4.5 m/s limit and no game record. The game save contained both types of record and only one rover
+sidecar, the compressed tire marks.
 
 On KSA 6121 (2026-12-27), all 82 steps and the schema check passed on normal startup and with both
 serializers preloaded. The two Earth Bajas retained 3,750 and 5,000 N·m on their first motors, different
@@ -389,7 +407,7 @@ to −1.1420 m, adding 0.1550 m of clearance. It launched without part protectio
 one expected optional editor cleanup failure when no editor was open.
 
 `stock-moon-launch` passed 22 required steps with the ready-made 18-part Moon Buggy, driving 8.77 m on Luna
-with zero fallbacks and stopping at 0.04 m/s. `save` passed 33 required steps and wrote only `ooo-rovers-core.json`;
+with zero fallbacks and stopping at 0.04 m/s. `save` passed 33 required steps on that build;
 `motor-settings` passed all 57. An earlier split build before the stock launch bounds change passed `smoke` (43),
 `rover-hud-vehicle-reset` (73), `multi` (76) and all 168 required `parking` steps.
 
@@ -555,7 +573,7 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `rover-steering-rate` | Feature D19: both TELEM limit sliders, linked and independent editing, 50% and zero steering rates with STEER off, and native save/load |
 | `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |
 | `window` | Every ready-made rover loads through the design service into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
-| `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from ooo-rovers-core.json and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |
+| `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from `universe.xml` and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use 25 of the 27 rover parts (the two seat templates have separate crew checks), on our chassis and on a stock tank, panel and strut |
 | `functions` | Batch C checks J/L, I/K and the 500 ms W/S pause at zero in both directions through the game's input actions. It also covers HUD dragging, part loss, loss of power, parking on rails and the boulder notice. |
 | `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched, and shows the driving HUD, since only the rover core controls it; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |

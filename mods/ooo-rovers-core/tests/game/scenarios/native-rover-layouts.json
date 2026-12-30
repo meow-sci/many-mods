@@ -1,0 +1,31 @@
+{
+  "name": "native-rover-layouts",
+  "description": "Round-trip a stock panel root and shared rocker-bogie rig through an immediate resave and a second load.",
+  "steps": [
+    {"call":"bridge.rescan"},
+    {"call":"rover.clear","params":{"keep":[]}},
+    {"call":"time.set","params":{"speed":1}},
+    {"call":"vehicle.saves","params":{"refresh":true}},
+    {"call":"vehicle.spawn","params":{"id":"NativePanel","save":"Plank","body":"Luna","latitude":0,"longitude":26.15,"replace":true,"clearSite":true}},
+    {"call":"bridge.wait","params":{"frames":30}},
+    {"call":"rover.throttleMode","params":{"id":"NativePanel","mode":"Sticky"}},
+    {"call":"vehicle.spawn","params":{"id":"NativeRocker","save":"Scout","body":"Luna","latitude":0.01,"longitude":26.15,"replace":true,"clearSite":false}},
+    {"call":"bridge.wait","params":{"frames":30}},
+    {"call":"rover.throttleMode","params":{"id":"NativeRocker","mode":"Car"}},
+    {"call":"game.save","params":{"name":"pg-native-layouts"}},
+    {"call":"game.load","params":{"name":"pg-native-layouts"}},
+    {"call":"game.save","params":{"name":"pg-native-resave"}},
+    {"call":"game.load","params":{"name":"pg-native-resave"}},
+    {"call":"bridge.wait","params":{"frames":30}},
+    {"call":"rover.state","params":{},"save":"world"},
+    {"expect":{"path":"world.jointsRestored","min":2}},
+    {"call":"rover.wheelControls","params":{"id":"NativePanel"},"save":"NativePanel"},
+    {"expect":{"path":"NativePanel.driveMode","equals":"Sticky"}},
+    {"call":"rover.state","params":{"id":"NativePanel"},"save":"after0"},
+    {"expect":{"path":"after0.rovers.0.faults","equals":0}},
+    {"call":"rover.wheelControls","params":{"id":"NativeRocker"},"save":"NativeRocker"},
+    {"expect":{"path":"NativeRocker.driveMode","equals":"Car"}},
+    {"call":"rover.state","params":{"id":"NativeRocker"},"save":"after1"},
+    {"expect":{"path":"after1.rovers.0.faults","equals":0}}
+  ]
+}

@@ -160,7 +160,8 @@ itself are in the [overview](../known-issues.md).
   raised joint angles. The lunar Hauler in the lab dropped 68 mm before settling. Saves now keep the actual
   [spring adjustments](integration.md#saving), including partial adjustments. In the stock lab Hauler's
   brake-only regression the raised chassis moved at most 6.4 mm vertically at 0.0188 m/s peak speed, and
-  the lowered one 1.6 mm at 0.0041 m/s. The physics step is unchanged.
+  the lowered one 1.6 mm at 0.0041 m/s. The physics step is unchanged. The [native XML snapshot](integration.md#saving)
+  keeps the offsets together with the pose and checks their rig layout before restoring them.
 * **Native lunar retest, 2026-12-18.** The same saved universe with only `rideOffsets` omitted reached 0.228 m/s
   at `w1`. Restoring all six adjustments gave a maximum recorded speed of 0.032 m/s across the four samples.
   A separate cold start reached 0.040 m/s. Both runs ended 5.6 mm from the mark. The original `saves` W tap

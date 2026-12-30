@@ -379,8 +379,8 @@ On the pinned game build (Windows, StarMap 0.5.4), the integrated `ooo-launch-co
 `shared-provider-catalogue` (38 required steps), `ready-made-launch-names` (43 required steps), `complex-carts`
 (103/103) and `complex-cart-obstacles` (103/103). The two catalogue tests verified all ten ready-made designs and
 reported only the optional editor-exit cleanup when no editor was open. The carts crossed the rail beds and stairs.
-The `pg-complex-carts` save contains separate provider state in `ooo-rovers-core.json` (11 vehicles) and site state in
-`ooo-launch-complex.json` (the `launchComplex` section). Both include their schema version.
+For `pg-complex-carts`, check the rover provider's `OutOfOptionsRoverState` entries on vehicle roots in
+`universe.xml` and the independent `launchComplex` section in `ooo-launch-complex.json`.
 
 In the same combined installation, `complex-editor` passed 133 required steps, `complex-rollout` 113/113,
 `complex-save` 67 required steps, `rover-wheel-controls` 91/91 and `rover-telemetry` 126/126. The optional

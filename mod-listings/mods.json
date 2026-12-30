@@ -693,6 +693,7 @@
         "- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves",
         "- Tune each motor's stall torque and no-load RPM up to 5x and 3x its rated values, or reset to the rated defaults; wheel torque caps stay independent",
         "- See signed wheel push and gravity on the driving gauge. TELEM adds per-wheel torque, contact count, stall warnings and a SETTINGS panel with linked or individual torque and steering-rate limits",
+        "- Set launch defaults in the rover core's editor menu. Choose power, drive and steering modes, assists, speed limit and ride height. Each saved game remembers your current controls separately",
         "- Choose Off, 1, 2 or 3 for TRAC and STEER on the HUD. Green bars show strength and a gold dot shows when an aid intervenes. Toggle power and downhill hold or use the spin arrows for J/L",
         "- Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings",
         "- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving",
