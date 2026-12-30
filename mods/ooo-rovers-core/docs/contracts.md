@@ -90,7 +90,7 @@ The design service lists missing-part obstacles, replaces the focused editor ass
 
 ## Asset-only prebuilt rovers
 
-A mod that contributes designs needs the core installed and enabled. In its own normal `mod.toml`, declare a content document, for example `assets = ["Parts.xml", "Prebuilts.xml"]`. KSA loads each declared document through its content loader. The core binds `OutOfOptionsPrebuilt` to a native serialized collection in `GameContentTags.Build` before content is read.
+A mod that contributes designs needs the core installed and enabled. In its own normal `mod.toml`, declare a content document, for example `assets = ["Parts.xml", "OutOfOptionsPrebuilts.xml"]`. KSA loads each declared document through its content loader. The core binds `OutOfOptionsPrebuilt` to a native serialized collection in `GameContentTags.Build` before content is read.
 
 ```xml
 <Assets>
@@ -98,7 +98,11 @@ A mod that contributes designs needs the core installed and enabled. In its own 
 </Assets>
 ```
 
-Use a unique, globally scoped ID without spaces, a player-facing name, and a directory path relative to the owning mod. The directory contains an ordinary KSA `vehicle.xml` and `meta.toml`, as saved by the stock editor. KSA registers the asset and its owner. The core resolves the path against that owner, and the picker checks that the referenced parts are loaded. A design with unavailable parts appears unavailable; a valid selection loads through KSA's normal editor save reader. No DLL, NuGet package, manual registration or copy into the instance Vehicles folder is needed. The official pack and launch complex use this identical contract; the core's optional C# registration API remains available for code-based providers.
+Use a unique, globally scoped ID without spaces, a player-facing name, and a directory path relative to the owning mod. The directory contains an ordinary KSA `vehicle.xml` and `meta.toml`, as saved by the stock editor. Use the ID as the `name` in `meta.toml` and the vehicle XML ID.
+
+For **File > Launch Existing Vehicle**, put the declarations in `OutOfOptionsPrebuilts.xml` at the root of the enabled local pack and use `Path="Vehicles/<Id>"`. During StarMap BeforeMain the core reads this file before KSA's first save scan. [VehicleRegistrar](../../../shared/VehicleRegistrar/README.md) installs the two files into the active instance's `Vehicles/<pack>-<Id>`. Future starts refresh these template files. Save edits under another name. A first-install conflict with an existing save of the same name in another folder preserves that save and skips installation.
+
+KSA loads the declared content later. The design service still resolves arbitrary relative paths against the owning mod, checks parts and supports loading into an open editor for clients such as the launch complex. Other declaration filenames and C# providers remain available through this service.
 
 ## Camera window layout
 

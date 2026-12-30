@@ -170,7 +170,9 @@ public static partial class MotorSettings
         bool ours = false;
         foreach (ModuleBase.SaveDataBase e in entries)
         {
-            if (e is SaveData s)
+            // The root's game snapshot is consumed by RoverSaves after KSA constructs the vehicle.
+            if (e is RoverGameData) ours = true;
+            else if (e is SaveData s)
             {
                 ours = true;
                 if (s.Schema > SchemaNow)
@@ -187,7 +189,7 @@ public static partial class MotorSettings
                 WheelSettings.Read(part, wheel);
             }
         }
-        if (ours) entries = entries.Where(x => x is not SaveData and not WheelSettings.SaveData).ToList();
+        if (ours) entries = entries.Where(x => x is not SaveData and not WheelSettings.SaveData and not RoverGameData).ToList();
     }
 
     private static readonly AccessTools.FieldRef<List<Part>> Sources = AccessTools.StaticFieldRefAccess<List<Part>>(AccessTools.Field(typeof(PartCloner), "_sources"));

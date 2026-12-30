@@ -22,11 +22,14 @@ no part id in the code. A part may name its own sounds ([below](#a-parts-own-sou
 
 `SoundMix` holds all of it as pure functions, checked headless.
 
-* Note: `620 Hz x (160 / stall torque)^0.13 x |spin| / rated no-load speed`. Bigger motors run lower. An overdriven motor
-  (downhill, player tuning) goes on up to 1.7 times its rated note.
-* Two loops made at 120 and 480 Hz share the note, crossfaded at equal power between 200 and 400 Hz. One loop over the whole
-  range would sound like a tape played at the wrong speed.
-* Loudness: quiet rolling free, full under load at speed. A stalled motor under torque hums.
+* The motor targets `310 Hz x (160 / stall torque)^0.13 x |spin| / rated no-load speed`. Bigger motors run lower. An overdriven motor
+  (downhill, player tuning) targets up to 1.7 times its rated note, with playback capped at 576 Hz.
+* The recordings stay at 120 and 480 Hz for compatibility with custom parts. Both share a magnetic hum with
+  softer upper harmonics. The low loop adds gear contact. The high loop adds a rotor pulse at half the motor
+  frequency (155 Hz on the Moon Buggy at rated speed).
+* An equal-power crossfade runs from 100 to 200 Hz. Both loops play the same note throughout the overlap.
+  The low loop keeps a 36 Hz floor so a motor stalled under torque still hums.
+* Loudness rises with load and speed relative to the reference motor. A parked rover under no torque is silent.
 
 # Hits, as measured
 
@@ -104,7 +107,7 @@ sounds, to 30 % (motors) and 20 % (hits and scrapes) of the first levels.
 
 `tools/make-sounds.py` synthesizes every file from nothing (numpy, ffmpeg); there are no recordings and no third-party rights.
 Run it to write the files, with `--check` to verify them, with `--demo <file.wav>` to mix a drive to listen to (in air, then airless). The files are mono
-44.1 kHz Vorbis: 12 files, 14 s, 213 KB on disk, 1.2 MB in memory, as the game decodes sounds when it loads.
+44.1 kHz Vorbis: 12 files, 14 s, 192 KB on disk, 1.2 MB in memory, as the game decodes sounds when it loads.
 
 The loops carry 2048 samples of wrapped audio on both sides and name their loop points in PCM samples, so the codec has no edge at
 the seam. `RoverSounds.xml` holds one sound for each kind; hits shuffle three files each.

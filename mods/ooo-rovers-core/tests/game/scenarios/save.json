@@ -1,5 +1,5 @@
 {
- "description": "Saving (Task 10): a Hauler stand-in driving on the Moon is saved and loaded: its set speed comes back from ooo-rovers-core.json and it does not jump in the first second (speed after a second under 5 m/s; position before and after logged).",
+ "description": "Saving (Task 10): a Hauler stand-in driving on the Moon is saved and loaded: its set speed comes back from universe.xml and it does not jump in the first second (speed after a second under 5 m/s; position before and after logged).",
  "steps": [
   {
    "call": "editor.exit",

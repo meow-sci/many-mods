@@ -1,6 +1,8 @@
 using HarmonyLib;
 using MeowSci.OutOfOptions.Contracts;
 using MeowSci.OutOfOptions.Rovers;
+using MeowSci.Vehicles;
+using System.Xml.Linq;
 using StarMap.API;
 using StarMap.API.Registries;
 using StarMap.API.Services;
@@ -35,6 +37,7 @@ public sealed class Mod
     {
         try
         {
+            RegisterVehicleTemplates();
             var content = new Harmony(RoverPartXml.HarmonyId);
             RoverPartXml.Apply(content);
             PrebuiltAssets.Apply(content);
@@ -52,6 +55,30 @@ public sealed class Mod
             System = null;
             Pace = null;
             throw;
+        }
+    }
+
+    // StarMap has prepared the manifest. KSA scans Vehicles before it loads content tags,
+    // so the later PrebuiltAssets catalogue cannot populate the native launch list in time.
+    private static void RegisterVehicleTemplates()
+    {
+        foreach (var pack in KSA.ModLibrary.Manifest.Mods)
+        {
+            if (!pack.Enabled || pack.Core || string.IsNullOrWhiteSpace(pack.Id) ||
+                pack.Id is "." or ".." || Path.GetFileName(pack.Id) != pack.Id) continue;
+            try
+            {
+                string root = Path.Combine(KSA.ModLibrary.LocalModsFolderPath, pack.Id);
+                string file = Path.Combine(root, "OutOfOptionsPrebuilts.xml");
+                if (!File.Exists(file)) continue;
+                foreach (var design in XDocument.Load(file).Root!.Elements("OutOfOptionsPrebuilt"))
+                {
+                    string? id = (string?)design.Attribute("Id");
+                    if (!string.IsNullOrWhiteSpace(id) && (string?)design.Attribute("Path") == $"Vehicles/{id}")
+                        VehicleRegistrar.RegisterAsset(root, id);
+                }
+            }
+            catch (Exception ex) { Log($"Could not register vehicles for {pack.Id}: {ex.Message}"); }
         }
     }
 

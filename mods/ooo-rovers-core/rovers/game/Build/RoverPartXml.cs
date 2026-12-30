@@ -7,7 +7,7 @@ namespace MeowSci.OutOfOptions.Rovers;
 
 /// <summary>
 /// The rover part elements of the part XML (docs/rovers/making-parts.md): one element per family inside
-/// <c>&lt;Part&gt;&lt;Components&gt;</c>, data only (no module is made, nothing goes into saves). The game's XML reader only knows
+/// <c>&lt;Part&gt;&lt;Components&gt;</c>, hardware metadata (the core also creates a launch defaults module). The game's XML reader only knows
 /// module types of KSA.dll, so a postfix on <see cref="XmlHelper.BuildAttributeOverrides"/> teaches it ours; it must be in
 /// place before the game first reads content (StarMap's BeforeMain). A postfix on <see cref="PartTemplate.OnDataLoad"/> collects
 /// every loaded part that carries one, whichever mod brought it, and <see cref="ToJson"/> hands them to the catalogue in the
@@ -38,6 +38,8 @@ public static class RoverPartXml
         harmony.Patch(AccessTools.Method(typeof(PartTemplate), nameof(PartTemplate.OnDataLoad))
                 ?? throw new MissingMethodException("PartTemplate.OnDataLoad"),
             postfix: new HarmonyMethod(typeof(RoverPartXml), nameof(Collect)));
+        harmony.Patch(AccessTools.Method(typeof(ModuleList), nameof(ModuleList.CreateModules)),
+            postfix: new HarmonyMethod(typeof(RoverCoreModule), nameof(RoverCoreModule.Create)));
         MotorSettings.Apply(harmony);
     }
 
@@ -49,7 +51,8 @@ public static class RoverPartXml
     {
         var elements = XmlHelper.AttributeOverrides[typeof(PartInstance), nameof(PartInstance.Components)]!.XmlElements;
         bool Knows(Type type) => elements.Cast<XmlElementAttribute>().Any(e => e.Type == type);
-        if (Knows(typeof(MotorSettings.SaveData)) && Knows(typeof(WheelSettings.SaveData))) return;
+        if (Knows(typeof(MotorSettings.SaveData)) && Knows(typeof(WheelSettings.SaveData))
+            && Knows(typeof(RoverCoreModule.SaveData)) && Knows(typeof(RoverGameData))) return;
 
         // Leave the shared map alone. Supply the corrected base serializer before other
         // postfixes (e.g. Spacecat Spiff) extend it using the patched builder themselves.
@@ -75,6 +78,8 @@ public static class RoverPartXml
         var components = __result[typeof(PartInstance), nameof(PartInstance.Components)]!.XmlElements;
         components.Add(new XmlElementAttribute("OutOfOptionsMotorSettings", typeof(MotorSettings.SaveData)));
         components.Add(new XmlElementAttribute(WheelSettings.Element, typeof(WheelSettings.SaveData)));
+        components.Add(new XmlElementAttribute(RoverCoreModule.Element, typeof(RoverCoreModule.SaveData)));
+        components.Add(new XmlElementAttribute(RoverGameData.Element, typeof(RoverGameData)));
     }
 
     private static void Collect(PartTemplate __instance, Mod mod)

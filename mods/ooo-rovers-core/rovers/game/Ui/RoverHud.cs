@@ -26,19 +26,20 @@ internal static class RoverHud
     public static float2 ResetCentre;
     public static float2 TelemetryCentre;
     public static float2 ClutterCentre;
-    public static float2 InfoCentre;
+    public static float2 InfoCentre, SettingsCentre;
     public static float2 DriveModeCentre;
     public static float2 PowerCentre;
     public static float2 CrabLeftCentre, CrabRightCentre, SpinLeftCentre, SpinRightCentre;
     public static bool ResetVisible;
 
     internal readonly record struct AidVisual(float2 Min, float2 Max, float2 Dot, float LabelLeft, float LabelRight,
-        uint Fill, uint DotColor);
+        uint Fill, uint DotColor, int Level);
     internal static readonly AidVisual[] AidButtons = new AidVisual[3];
     internal static DriveAids AidEffective, AidActive;
     internal static float AidPadding, AidDotRadius;
     private static readonly ImColor8 AidDisabledFill = new(255, 128, 128, 58),
-        AidDisabledHover = new(255, 148, 148, 94), AidIdleDot = new(168, 174, 180, 220);
+        AidDisabledHover = new(255, 148, 148, 94), AidIdleDot = new(168, 174, 180, 220),
+        AidBarOn = new(104, 235, 150, 255), AidBarOff = new(139, 147, 155, 210);
 
     /// <summary>Times the HUD was drawn, for tests.</summary>
     public static long Drawn;
@@ -174,7 +175,8 @@ internal static class RoverHud
                 rover.DriveMode = car ? DriveMode.Sticky : DriveMode.Car;
                 set = assist == 0 ? rover.Keys.SetSpeed : CrabAssist.Speed(rover);
             }
-            ClutterButton(draw, body + new float2(layout.ClutterLeft, layout.PowerTop), viewport.Pos, layout.PowerButtonSide);
+            ClutterButton(draw, body + new float2(layout.InfoLeft, layout.LowerIconTop), viewport.Pos, layout.PowerButtonSide);
+            SettingsButton(draw, body + new float2(layout.PowerLeft, layout.LowerIconTop), viewport.Pos, layout.PowerButtonSide);
             ImGui.SetCursorScreenPos(body + new float2(layout.InfoLeft, layout.PowerTop));
             if (ActionButton(draw, viewport.Pos, new float2(layout.PowerButtonSide), .7f * em, RoverHotkeys.Open,
                     "##ooo-rovers-core_rover_hotkeys"u8, "i"u8, "Show rover controls and status guide"u8, out InfoCentre))
@@ -327,7 +329,7 @@ internal static class RoverHud
     {
         float em = layout.Em;
         var font = ImGui.GetFont();
-        var second = at + new float2(layout.Column + layout.Gap, 0);
+        var second = at + new float2(layout.SpeedColumn + layout.Gap, 0);
         var offset = new float2(0, layout.Small);
         draw.AddText(font, layout.Small, at, Muted, HudText.SpeedLabel);
         if (assist != 0) draw.AddText(font, layout.Small, second, accent, "CRAB"u8);
@@ -337,10 +339,11 @@ internal static class RoverHud
         draw.AddText(font, layout.Large, at + offset, Ink, text.Speed(speed));
         if (assist == 0 && rover.Coasting) draw.AddText(font, layout.Large, second + offset, Muted, "—"u8);
         else draw.AddText(font, layout.Large, second + offset, accent, text.Speed(set));
-        ReadoutHelp(at, new float2(layout.Column, 2.4f * em), "Actual forward speed in metres per second (negative is reverse)."u8);
-        ReadoutHelp(second + offset, new float2(layout.Column, 1.55f * em), rover.Coasting
+        ReadoutHelp(at, new float2(layout.SpeedColumn, 2.4f * em), "Actual forward speed in metres per second (negative is reverse)."u8);
+        ReadoutHelp(second + offset, new float2(layout.SpeedColumn, 1.55f * em), rover.Coasting
             ? "Coasting: there is no set speed. Use the drive keys or speed bar to apply power."u8
             : "Set speed in metres per second. Use the drive keys or speed bar to adjust it; BRAKE stops."u8);
+        second = at + new float2(layout.Column + layout.Gap, 0);
         offset.Y = 2.55f * em;
         if (why != HudText.Blocked.None)
         {
@@ -488,7 +491,8 @@ internal static class RoverHud
             ImGui.PopID();
             if (clicked)
             {
-                rover.Aids ^= flag;
+                int count = flag == DriveAids.DownhillHold ? 2 : AidSettings.MaxLevel + 1;
+                rover.Assists = rover.Assists.WithLevel(flag, (rover.Assists.Level(flag) + 1) % count);
                 clickedAids |= flag;
             }
             var effective = HudText.EffectiveAids(rover.Aids, shift);
@@ -497,8 +501,10 @@ internal static class RoverHud
             bool hovered = ImGui.IsItemHovered();
             if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
             ImString state = !saved ? "Disabled"u8 : !enabled ? "Enabled · Shift bypass"u8 : intervening ? "Enabled · Intervening"u8 : "Enabled · Idle"u8;
-            ImGui.SetItemTooltip($"{description}\n{state}. Click to toggle.");
-            // An enabled aid has just its lamp and text until the invisible hit target is hovered.
+            int level = rover.Assists.Level(flag);
+            bool graded = flag != DriveAids.DownhillHold;
+            if (graded) ImGui.SetItemTooltip($"{description}\n{state}. Level {level}/3. Click to cycle Off, 1, 2, 3.");
+            else ImGui.SetItemTooltip($"{description}\n{state}. Click to toggle.");
             ImColor8 fill = enabled ? (hovered ? Track : default) : (hovered ? AidDisabledHover : AidDisabledFill);
             var dot = intervening ? Lit : AidIdleDot;
             if (!enabled || hovered) draw.AddRectFilled(min, max, fill, .22f * layout.Em);
@@ -509,8 +515,20 @@ internal static class RoverHud
             float right = max.X - layout.AidLabelPadding;
             float left = right - textSize.X;
             draw.AddText(font, layout.Small, new float2(left, min.Y + (size.Y - textSize.Y) * .5f), Ink, label);
+            // Bars show the saved strength even while Shift temporarily bypasses traction.
+            if (graded)
+            {
+                for (int bar = 0; bar < AidSettings.MaxLevel; bar++)
+                {
+                    float x = MathF.Round(right + .55f * layout.AidPadding + bar * layout.AidBarStride);
+                    float half = .30f * layout.Em;
+                    draw.AddRectFilled(new float2(x, dotAt.Y - half),
+                        new float2(x + MathF.Max(1, MathF.Round(layout.AidBarWidth)), dotAt.Y + half),
+                        bar < level ? AidBarOn : AidBarOff, .06f * layout.Em);
+                }
+            }
             AidButtons[i] = new AidVisual(min - viewportPos, max - viewportPos, dotAt - viewportPos, left - viewportPos.X, right - viewportPos.X,
-                fill.AsUint(), dot.AsUint());
+                fill.AsUint(), dot.AsUint(), level);
         }
         ResetVisible = rover.Recovery.CanReset(rover);
         if (ResetVisible)
@@ -710,6 +728,25 @@ internal static class RoverHud
         draw.AddLine(P(-.09f, .35f), P(.25f, -.07f), ink, stroke);
         draw.AddLine(P(.25f, -.07f), P(.03f, -.07f), ink, stroke);
         draw.AddLine(P(.03f, -.07f), P(.05f, -.35f), ink, stroke);
+    }
+
+    private static void SettingsButton(ImDrawListPtr draw, float2 at, float2 viewportPos, float side)
+    {
+        ImGui.SetCursorScreenPos(at);
+        if (ActionButton(draw, viewportPos, new float2(side), 0, RoverWindow.Visible,
+                "##ooo-rovers-core_settings"u8, ImString.Empty, "Toggle rover settings"u8, out SettingsCentre))
+            RoverSystem.ToggleWindow();
+
+        var centre = at + new float2(.5f * side);
+        var ink = RoverWindow.Visible ? Lit : Muted;
+        // Keep the bore clear against the normal, hovered and active button backgrounds.
+        draw.AddCircle(centre, .21f * side, ink, 24, .15f * side);
+        for (int i = 0; i < 8; i++)
+        {
+            var (sin, cos) = MathF.SinCos(i * (MathF.PI / 4));
+            var axis = new float2(cos, sin) * side;
+            draw.AddLine(centre + axis * .24f, centre + axis * .36f, ink, .14f * side);
+        }
     }
 
     private static void ClutterButton(ImDrawListPtr draw, float2 at, float2 viewportPos, float side)

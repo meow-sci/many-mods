@@ -17,15 +17,18 @@ Choose from nine ready-made rover designs or build your own using wheels, hub mo
 - Drive round the inside wall of a spinning space station such as HOME2
 - Moving wheels leave soil tire tracks saved with the game, with an adjustable global budget of 0-8,192 marks
 - Enable experimental wheel dust in Visual effects to see slipping tires kick up grit and fine dust. Adjust the amount or turn off fine dust to reduce the rendering cost
-- Hear them in 3D: electric motors that follow speed and load, wheels thumping down and the chassis crunching and scraping, with volumes on the Sound page
+- Hear a deeper electric hum that rises with motor speed and load, wheels thumping down and the chassis crunching and scraping in 3D. Adjust volumes on the Sound page
 - Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves
 - Tune each motor's stall torque and no-load RPM up to 5x and 3x its rated values, or reset to the rated defaults; wheel torque caps stay independent
 - See signed wheel push and gravity on the driving gauge. TELEM adds per-wheel torque, contact count, stall warnings and a SETTINGS panel with linked or individual torque and steering-rate limits
-- Toggle rover power, traction, steering and downhill hold from the driving HUD. Illuminated indicators show when the aids intervene, and the spin arrows are direct J/L control shortcuts
+- Set launch defaults in the rover core's editor menu. Choose power, drive and steering modes, assists, speed limit and ride height. Each saved game remembers your current controls separately
+- Choose Off, 1, 2 or 3 for TRAC and STEER on the HUD. Green bars show strength and a gold dot shows when an aid intervenes. Toggle power and downhill hold or use the spin arrows for J/L
 - Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings
 - Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving
 - Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting
-- Open the rover console (Mods > Out of Alignment Rovers) with sections for Build, Drive, Motors, Status, World, Physics tuning, Visual effects, Sound and Misc. Pick a ready-made design or start a guided scratch build in the stock editor
+- Reduce sideways sliding on soil as you speed up. Adjust Grip at speed from 50% to 200% in Physics tuning. The 100% default matches the previous maximum. Open settings from the HUD cog or Mods menu
+- Take tighter assisted turns at medium speeds in low gravity. Tune Steering at speed for each terrain profile while keeping the rollover limit
+- Open the rover console (Mods > Out of Alignment Rovers) with sections for Build, Drive, Motors, Status, World, Physics tuning, Visual effects, Sound and Misc. Use File > Launch Existing Vehicle for all nine rovers or File > Build New Vehicle for a guided build. MoonBuggy and DuneRunner start with front steering, four-wheel drive and TRAC and STEER at level 1. The other seven start at level 2. You can enable steering on each rear wheel
 - Other mods can add their own rover parts, with their own motor and impact sounds, and ready-made craft through ordinary KSA asset XML, with no code needed
 - Time compression always works at the speed you choose
 

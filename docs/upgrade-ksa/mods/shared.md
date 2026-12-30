@@ -37,7 +37,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
 | KsaAbstractions | `mods/influenced`, `mods/unscience/ksa-abstractions.lib`, `mods/wing-walker/lib` | - |
 | GameProfiler | `mods/influenced`, `mods/purr2d2`, `mods/the-dish`, `mods/ooo-rovers-core/rovers/game` | - |
-| VehicleRegistrar | `mods/trek-wars/VehicleRegistrar` | [Fresh instance](../../../mods/trek-wars/docs/game-tests.md#registration) |
+| VehicleRegistrar | `mods/trek-wars/VehicleRegistrar`, `mods/ooo-rovers-core` | [Fresh instance](../../../mods/trek-wars/docs/game-tests.md#registration) |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
 | ConsoleUi | `mods/blasto`, `mods/home2`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/the-dish`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
@@ -107,6 +107,8 @@ instance override to `Constants.DocumentsFolderPath` before invoking them. Verif
 used by `UncompressedVehicleSave` for first-install conflict checks. Verify that `VehicleLaunchMenu`
 still lists the resulting design. Updates compare raw file bytes. Run the [registration test](../../../mods/trek-wars/docs/game-tests.md#registration).
 Check first install, replacement of stale files at the registered path, unchanged timestamps on matching files, and isolation of designs in other folders.
+For [rover templates](ooo-rovers-core.md#native-ready-made-design-registration), check that KSA still indexes each
+pack-prefixed folder by its unprefixed metadata name. Run `native-rover-templates` with both rover packages.
 
 ## Renderer (ProjectedDecals: pass seam, targets, formats)
 

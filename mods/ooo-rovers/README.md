@@ -8,17 +8,18 @@ batteries, chassis, truck frames, open seats, rally lamps and a camera mast. Exp
 
 ## Build a rover
 
-Open **Mods > Out of Alignment Rovers > Build** and click **Build Ready-made Rover** to choose from Scout, Surveyor,
-Hauler, Plank, Tank Crawler, Moon Buggy, Dune Runner, Earth Baja and Mars Baja. The last four have open seats for two
-kittens. The picker
-opens the design directly in the stock vehicle editor and asks before replacing a populated assembly.
+Choose **File > Launch Existing Vehicle**. Look for Scout, Surveyor, Hauler, Plank, TankCrawler, MoonBuggy,
+DuneRunner, EarthBaja and MarsBaja. The last four have open seats for two kittens.
 
-Or choose **Build from scratch** to open an empty editor. Find the parts in the editor's **Rovers** category and build on
+MoonBuggy and DuneRunner start with four-wheel drive and front-wheel steering. To steer with all four wheels,
+open each rear wheel's part menu and check **Steering**. Save your edited design under a new name to keep it.
+
+To build your own, choose **File > Build New Vehicle**. Find the parts in the editor's **Rovers** category and build on
 one of our chassis, a fuel tank, a panel or a strut. Add a core pointing forward, a battery, optional suspension, hub motors
 and wheels. Resize wheels, motors and suspension independently. Their physical dimensions, masses, wheel inertia, spring
 and tread stiffness, and motor ratings follow the chosen scale.
 
-The Build page reports your assembly as you work, points out missing equipment and shows the rover's forward direction.
+**Mods > Out of Alignment Rovers > Build** reports your assembly as you work, points out missing equipment and shows the rover's forward direction.
 Choose **Frame assembly** to fit it in the orbit view. Use the stock Launch panel to name the vehicle and select its launch
 body and site. Kittens in the open seats sit with their helmets on and add their weight to the rover.
 
@@ -29,15 +30,21 @@ with Light Switch and aim them with Actuate.
 
 ![Two-seat rover climbing a ramp at Jazzy Rover Proving Grounds](docs/media/screen2.webp)
 
+In the editor, open the core's part menu and set **Rover launch defaults**. Choose power, Car or Sticky,
+steering mode, TRAC, STEER, downhill hold, speed limit and ride height. A speed limit of zero uses the
+motors' limits. Saving a game keeps your current controls, odometer and suspension position in the game XML.
+Exporting a driven rover keeps its original launch defaults and starts the next trip with a fresh odometer.
+
 ## Driving
 
-- **W / S** increase or decrease speed, with a half-second pause at zero before reversing. Release to coast in the default
+- **W / S** increase or decrease speed, with a 250 ms pause at zero before reversing. Release to coast in the default
   Car mode, or hold the target speed in Sticky mode. **Shift** changes speed three times as fast and **X** brakes to zero.
 - **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** lower or raise the ride height, **Space** brakes and
   **T** toggles rover power. A rover carried by a rocket leaves the rocket its keys until it stands on its own wheels.
-- Click or drag the HUD's speed bar to set a target, toggle power and driving aids, or use the brake and spin controls
+- Click or drag the HUD's speed bar to set a target, adjust the driving aids, toggle power, or use the brake and spin controls
   directly. Switch between Sticky and Car at the right end of the status-light row.
-- The HUD's **(i)** button opens the controls and status guide. **TELEM** reveals per-wheel torque, contact count and stall
+- The HUD's 2×2 grid has **(i)** and power above the collider view and settings cog. The cog toggles the same window
+  as **Mods > Out of Alignment Rovers**. **(i)** opens the controls and status guide. **TELEM** reveals per-wheel torque, contact count and stall
   warnings, with a **SETTINGS** panel for each wheel. Its **TRQ** and **STR** sliders limit torque and steering rate,
   with one lock to link the wheels. Use the camera button beside **RESET** to watch individual wheels
   and suspension in movable camera windows.
@@ -53,8 +60,14 @@ with Light Switch and aim them with Actuate.
   turn off fine dust to reduce rendering cost.
 - Adjust each motor's top speed and acceleration in flight or the editor. Tune stall torque and no-load RPM up to 5× and 3×
   their rated values, respectively. Wheel torque caps are independent of those settings.
-- Set each wheel to drive, freespin or locked and choose which wheels steer. Traction, steering and downhill hold aids have
-  illuminated HUD indicators when they intervene. The HUD also shows signed wheel push and gravity.
+- Set each wheel to drive, freespin or locked and choose which wheels steer. Click **TRAC** or **STEER** on
+  the HUD to cycle **Off → 1 → 2 → 3 → Off**, or select a level directly on the **Drive** page. Both start at 1
+  on the Moon Buggy and Dune Runner and at 2 on the other seven rovers. Each rover saves its own settings.
+  **TRAC** reduces wheelspin. **STEER** limits tight turns at speed.
+  Try STEER 1 if you want more turn and can accept some sliding. Level 3 gives the full correction.
+- Green bars show the selected level. The dot on the left turns gold when the aid intervenes. Holding Left Shift
+  temporarily bypasses TRAC. **HOLD** switches the automatic downhill brake on or off.
+  The HUD also shows signed wheel push and gravity.
 - Rovers consume battery power. A rover rolls to a stop when it runs out and can drive again when recharged.
 - Boulders become solid when the game's experimental **Enable Collisions** setting is enabled. The rover console's **World**
   page can turn it on and manage the tire-track budget.
@@ -71,8 +84,12 @@ title-strip icon and select sections from the dropdown to make the window narrow
 - **Drive** shows the controlled rover, driving mode, steering and aids. **Motors** adjusts all motors in flight or the editor.
 - **Status** displays power, range, distance, tipping angles and wheel readings. Settings and power state are kept in
   designs and saves as appropriate.
-- **Physics tuning** adjusts lateral terrain grip, grip response and steering at speed for the Earth, Moon or Mars profile.
-  Changes apply live for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
+- **Physics tuning > Grip at speed** reduces sideways sliding on soil as you speed up. The 100% default matches
+  the previous maximum of 5×. Choose 50% to 200% to adjust the response. It applies live to all rovers and stays saved. On the Moon it
+  builds from 1 to 6 m/s. It kicks in later in stronger gravity.
+- With **STEER** on, the extra grip lets you take tighter turns at medium speeds in low gravity. In **Physics tuning**,
+  select the terrain profile and raise **Steering at speed** above 100% for tighter turns, up to 150%. STEER 3 applies
+  the full rollover limit. Lower levels let you turn past it. Terrain adjustments last for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
 
 ## Media
 
@@ -88,8 +105,10 @@ title-strip icon and select sections from the dropdown to make the window narrow
 
 Install **Out of Alignment Rovers** in Borea. It requires [Out of Options Rovers (Core)](../ooo-rovers-core/README.md)
 for the simulation and StarMap 0.5.4 or later. Borea installs the required dependency automatically. For a manual install,
-enable both `ooo-rovers` and `ooo-rovers-core` in KSA with StarMap. The nine registered rover designs stay in the mod's
-own Vehicles directory and are available from the in-game picker.
+enable both `ooo-rovers` and `ooo-rovers-core` in KSA with StarMap. At startup the core installs the nine templates in the active
+instance's Vehicles folder. It refreshes the XML and metadata in its own `ooo-rovers-*` folders on each startup.
+If you already have a save with the same name elsewhere on first install, the game keeps your version.
+Removing the mod leaves its templates in the instance.
 
 For a dedicated driving course, visit [One Way Works Spaceport](../ooo-launch-complex/README.md) and its Jazzy Rover
 Proving Grounds. [Out of Power Systems](../ooo-electrics/README.md) adds optional LED fixtures.

@@ -18,6 +18,20 @@ status: stable
 
 ## Checking cornering
 
+Run the `Speed_grip` checks to compare the Moon Buggy entering a two-second assisted turn at 10 m/s
+on all three soils with the original 1× reference and the 5× default. The default must cut peak sideslip by
+at least 25% while preserving forward speed and at least 95% of the change in course. The 12 m/s
+`Driven_stupidly` check also exercises full steering with the aids enabled and disabled at 1×, 2.5×, 5× and 10×.
+Measure signed changes in velocity direction each step because a three-second turn can pass 180° on Earth.
+
+Release lab results for the Moon Buggy at 10 m/s on 2026-12-30, with steering assistance enabled:
+
+| Soil | Peak sideslip, 1× → 5× | Course change, 1× → 5× |
+|---|---:|---:|
+| Luna | 2.01° → 1.05° | 3.0° → 8.2° |
+| Mars | 3.71° → 1.47° | 18.5° → 30.9° |
+| Earth | 2.87° → 1.69° | 70.9° → 80.9° |
+
 Run the physics tests with the filters `Steering_limit` and `Soil_turns`. The first group checks that changing the
 velocity direction at a fixed speed cannot open assisted steering, including in reverse. The second uses a 60 Hz
 speed ramp and a quarter-second steering ramp, holds right for three seconds and releases. The lab reports the
@@ -25,8 +39,13 @@ change in the direction of world velocity and the angle between motion and the n
 while barely changing course, or show very little slip because it barely turned. For the 6 m/s Dune Runner on
 Luna, allow a 21-second approach and six seconds for recovery. All other lab cases check recovery at three seconds.
 
+With the 3x grip setting held constant, the revised aid increased the Moon Buggy's three-second course
+change on Luna at 5 m/s from 24.0° to 36.6° and the Dune Runner's at 6 m/s from 15.9° to 22.2°.
+In the six-second full-throttle test with the speed capped at 8 m/s, the Moon Buggy's mean turning
+radius over the last three seconds fell from 100 m to 70 m.
+
 Run `rover-soil-turns` in the standalone game. This uses direct drive commands, with no key ramp. Each trace holds
-three points at the start, nine seconds and completion. Inspect the final northward offset, forward speed and
+three points at the start, nine seconds (ten for the 6 m/s Moon run) and completion. Inspect the final northward offset, forward speed and
 angular speed together. Unexpected stops with chassis contacts are a reason to check the route for boulders.
 `slipMax` in the native trace reports longitudinal wheel slip. Use the tuning window for the live sideslip angle.
 

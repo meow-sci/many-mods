@@ -161,6 +161,7 @@ public sealed class RoverSolver
     public RoverState State => _state;
     public SoilDef Soil => _soil;
     public RoverTuning Tuning { get; private set; } = RoverTuning.Default;
+    private float _lateralGrip, _lateralResponse;
 
     /// <summary>Applies between steps, without rebuilding the wheel rig or changing its motion.</summary>
     public void SetTuning(RoverTuning tuning)
@@ -286,9 +287,17 @@ public sealed class RoverSolver
 
         float dt = input.Dt;
         Quaternion orientation = Quaternion.Normalize(input.Orientation);
-        _drive.Plan(command, Vector3.Transform(input.Velocity, Quaternion.Conjugate(orientation)), input.Gravity, dt, _state.Steer,
+        Vector3 localVelocity = Vector3.Transform(input.Velocity, Quaternion.Conjugate(orientation));
+        // All wheels share the chassis speed, even when one spins freely or locks under braking.
+        float planarSpeed = new Vector2(localVelocity.Y, localVelocity.Z).Length();
+        float boost = Tuning.GripAtSpeed(planarSpeed, input.Gravity);
+        // Too much peak side force trips the rover in a hard skid. Build force earlier instead.
+        float strength = MathF.Min(1.5f, 1 + 0.25f * (boost - 1));
+        _lateralGrip = Tuning.LateralGrip * strength;
+        _lateralResponse = Tuning.LateralResponse * (boost / strength);
+        _drive.Plan(command, localVelocity, input.Gravity, dt, _state.Steer,
             Vector3.Transform(input.AngularVelocity, Quaternion.Conjugate(orientation)).X, Tuning.SteeringAtSpeed,
-            _soil.SteeringLimitG * MathF.Max(0, input.Gravity));
+            DriverAids.CorneringBudget(_soil.SteeringLimitG * MathF.Max(0, input.Gravity), boost, planarSpeed, localVelocity.Y));
 
         // Start: the host's chassis velocity, the state's rates and spins.
         Vector3 origin = default;
@@ -914,7 +923,7 @@ public sealed class RoverSolver
         if (_treadTouching[i] || NearGround(ground, hub, spec, hubVelocity.Length() * h))
         {
             TreadContact.Evaluate(spec, _soil, _tables[i], ground, _state.Ruts, hub, axle, hubVelocity, omega, gravity, h,
-                ref _state.Shear[i], out tread, Tuning.LateralGrip, Tuning.LateralResponse);
+                ref _state.Shear[i], out tread, _lateralGrip, _lateralResponse);
             _treadTouching[i] = tread.Touching;
         }
         else tread = default;

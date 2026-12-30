@@ -333,8 +333,11 @@ See [cart parts](../../../ooo-launch-complex/art/complex/cart_parts.md) for thei
 
 # Ready-made rovers
 
-Examples built from the parts above, loadable from the rover window in the editor, and the test vehicles of the scenarios. Each can be
-taken apart and changed like any craft.
+Choose **File > Launch Existing Vehicle** to launch these examples or open them in the stock editor.
+`MoonBuggy` and `DuneRunner` keep all four motors powered. Only the front wheels steer by default.
+Each rear wheel has a saved `OutOfOptionsWheelSettings` with `Steering="false"`. Its actuator remains available.
+The two buggies start with **TRAC 1** and **STEER 1** through `OutOfOptionsRoverDefaults` on the core.
+The other seven designs use the core defaults of **TRAC 2** and **STEER 2**.
 
 | Design | Build | Mass about |
 |---|---|---|

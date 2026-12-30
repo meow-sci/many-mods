@@ -206,7 +206,7 @@ internal static partial class AgentCommands
                 ["dotInsetChars"] = Round((button.Dot.X - RoverHud.AidDotRadius - button.Min.X) / MathF.Max(.001f, RoverHud.AidPadding), 2),
                 ["labelInsetChars"] = Round((button.Max.X - button.LabelRight) / MathF.Max(.001f, RoverHud.AidPadding), 2),
                 ["gapChars"] = Round((button.LabelLeft - button.Dot.X - RoverHud.AidDotRadius) / MathF.Max(.001f, RoverHud.AidPadding), 2),
-                ["fill"] = button.Fill, ["dotColor"] = button.DotColor, ["enabled"] = (RoverHud.AidEffective & flag) != 0,
+                ["level"] = button.Level, ["fill"] = button.Fill, ["dotColor"] = button.DotColor, ["enabled"] = (RoverHud.AidEffective & flag) != 0,
                 ["active"] = (RoverHud.AidActive & flag) != 0 });
         }
         return new JsonObject
@@ -216,9 +216,17 @@ internal static partial class AgentCommands
             ["stepActive"] = rover?.Latest is { } snap ? (int)snap.ActiveAids : null,
             ["buttons"] = buttons, ["pad"] = Round(RoverHud.AidPadding, 2), ["dotRadius"] = Round(RoverHud.AidDotRadius, 2),
             ["hudSize"] = Point(RoverHud.LastSize), ["resize"] = Point(RoverHud.ResizeGrip),
-            ["menu"] = new JsonArray(TuningControlRect("ooo-rovers-core-rovers-aid-traction"), TuningControlRect("ooo-rovers-core-rovers-aid-steer"),
+            ["menu"] = new JsonArray(LevelButtons("traction"), LevelButtons("steer"),
                 TuningControlRect("ooo-rovers-core-rovers-aid-hold")),
         }.ToJsonString();
+    }
+
+    private static JsonArray LevelButtons(string name)
+    {
+        var buttons = new JsonArray();
+        for (int i = 0; i <= AidSettings.MaxLevel; i++)
+            buttons.Add(TuningControlRect($"ooo-rovers-core-rovers-aid-{name}-{i}"));
+        return buttons;
     }
 
     [AgentCommand("rover.throttleMode", Summary = "Inspect or set the rover's Sticky/Car setting and read its HUD click targets.",
@@ -282,6 +290,8 @@ internal static partial class AgentCommands
             ["visible"] = RoverTuningWindow.Visible,
             ["profile"] = RoverTuningWindow.Selected,
             ["values"] = TuningValues(values),
+            ["speedGrip"] = TuningControl(RoverTuningWindow.SpeedGripId),
+            ["resetSpeedGrip"] = TuningControl(RoverTuningWindow.ResetSpeedGripId),
             ["earth"] = TuningControl(RoverTuningWindow.ProfileId + "-0"),
             ["moon"] = TuningControl(RoverTuningWindow.ProfileId + "-1"),
             ["mars"] = TuningControl(RoverTuningWindow.ProfileId + "-2"),
@@ -295,6 +305,7 @@ internal static partial class AgentCommands
     private static JsonObject TuningValues(RoverTuning values) => new()
     {
         ["grip"] = Round(values.LateralGrip, 3),
+        ["speedGrip"] = Round(values.SpeedGrip, 3),
         ["response"] = Round(values.LateralResponse, 3),
         ["steering"] = Round(values.SteeringAtSpeed, 3),
     };
@@ -703,6 +714,7 @@ internal static partial class AgentCommands
         Params = ["open:bool - show or hide", "page:string - Build, Drive, Motors, Status, World, Physics tuning, Visual effects or Misc", "load:string - a ready-made rover to load in the editor",
             "undo:bool - undo the last native editor edit",
             "steer:string - flight: what A and D do for the controlled rover (Steer, Crab, Spin)", "aids:int - flight: driver aid flags (1 traction, 2 steering, 4 downhill)",
+            "tractionLevel:int - 0 to 3", "steeringLevel:int - 0 to 3",
             "collisionsOn:bool - as the Boulders section's button: boulder collisions on and the game's settings saved", "maxSpeed:number - editor: on all motors, m/s",
             "speedChange:number - editor: on all motors, m/s per second"])]
     internal static string WindowCommand(string parameters)
@@ -719,7 +731,9 @@ internal static partial class AgentCommands
         if (RoverControl.Current?.Rover is { } flying)
         {
             if (root.TryGetProperty("steer", out JsonElement st) && Enum.TryParse(st.GetString(), true, out SteerKeys mode)) flying.SteerKeys = mode;
-            if (root.TryGetProperty("aids", out JsonElement ai)) flying.Aids = (Physics.DriveAids)(ai.GetInt32() & 7);
+            if (root.TryGetProperty("aids", out JsonElement ai)) flying.Assists = AidSettings.FromFlags((DriveAids)ai.GetInt32());
+            if (root.TryGetProperty("tractionLevel", out var trac)) flying.Assists = flying.Assists.WithLevel(DriveAids.TractionLimit, trac.GetInt32());
+            if (root.TryGetProperty("steeringLevel", out var steerLevel)) flying.Assists = flying.Assists.WithLevel(DriveAids.SteeringLimit, steerLevel.GetInt32());
         }
         if (root.TryGetProperty("maxSpeed", out JsonElement m) && Program.Editor?.EditingSpace.Parts is { } tree)
             RoverWindow.SetEditorMotors(tree, m.GetSingle(), root.TryGetProperty("speedChange", out JsonElement c) ? c.GetSingle() : float.NaN);
@@ -731,8 +745,6 @@ internal static partial class AgentCommands
         var notOffered = new JsonObject();
         foreach (var (n, why) in RoverWindow.NotOffered()) notOffered[n] = why;
         ConsoleTrace.Enabled = true;
-        var choices = new JsonObject();
-        foreach (string n in RoverWindow.ReadyMade()) choices[n] = TuningControlRect(RoverWindow.DesignButtonId(n));
         var sections = new JsonObject();
         var sectionChoices = new JsonObject();
         for (int i = 0; i < RoverWindow.Sections.Count; i++)
@@ -750,10 +762,6 @@ internal static partial class AgentCommands
             ["position"] = Point(RoverWindow.Position), ["size"] = Point(RoverWindow.Size), ["bottomRight"] = Point(RoverWindow.Position + RoverWindow.Size),
             ["navButton"] = TuningControlRect(RoverWindow.NavId), ["sectionPicker"] = TuningControlRect(RoverWindow.PickerId),
             ["sections"] = sections, ["sectionChoices"] = sectionChoices,
-            ["buildButton"] = TuningControlRect(RoverWindow.BuildId), ["choices"] = choices,
-            ["pickerScrollMax"] = JsonValue.Create(RoverWindow.PickerScrollMax),
-            ["scratchButton"] = TuningControlRect(RoverWindow.ScratchId), ["confirmButton"] = TuningControlRect(RoverWindow.ConfirmId),
-            ["cancelButton"] = TuningControlRect(RoverWindow.CancelId),
             ["tuningTab"] = TuningControlRect(RoverWindow.TuningId), ["roversTab"] = TuningControlRect(RoverWindow.RoversId),
             ["stopAllButton"] = TuningControlRect(RoverWindow.StopId), ["resetHudButton"] = TuningControlRect(RoverWindow.ResetHudId),
         }.ToJsonString();
@@ -929,6 +937,7 @@ internal static partial class AgentCommands
             ["blocked"] = RoverControl.Showing is { } showing && showing.Rover == rover ? showing.Why.ToString() : null,
             ["steerKeys"] = rover.SteerKeys.ToString(),
             ["aids"] = (int)rover.Aids,
+            ["tractionLevel"] = rover.Assists.Traction, ["steeringLevel"] = rover.Assists.Steering,
             ["tipSide"] = Round(rover.TipAngles.Side, 1),
             ["tipAlong"] = Round(rover.TipAngles.Along, 1),
             ["range"] = RoverWindow.Range(RoverControl.PowerOfRover(rover), rover.Latest),
@@ -1340,6 +1349,7 @@ internal static partial class AgentCommands
             ["hudCorner"] = new JsonArray(Round(RoverHud.Corner.X, 1), Round(RoverHud.Corner.Y, 1)),
             ["hudMeasures"] = new JsonArray(Round(RoverHud.Measures.X, 2), Round(RoverHud.Measures.Y, 3), Round(RoverHud.Measures.Z, 2)),
             ["hudBar"] = float.IsFinite(RoverHud.BarTop) ? new JsonArray(Round(RoverHud.BarX, 1), Round(RoverHud.BarTop, 1), Round(RoverHud.BarBottom, 1)) : null,
+            ["hudSettings"] = showHud ? Point(RoverHud.SettingsCentre) : null,
             ["hudInfo"] = showHud ? Point(RoverHud.InfoCentre) : null,
             ["hudHotkeys"] = showHud && RoverHotkeys.Open && float.IsFinite(RoverHotkeys.CloseCentre.X)
                 ? Point(RoverHotkeys.CloseCentre) : null,

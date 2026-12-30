@@ -677,7 +677,7 @@ events when one arrives, is put on and lifts off. Missions need no more.
 
 As built (`complex/core/ComplexSave.cs`, `complex/game/ComplexSaves.cs`): section `launchComplex` of `ooo-launch-complex.json` beside the save,
 `"schema": 1`: `platform` (`distance`, `target`, `state`, `craft`: the held vehicle's id), `dish` (angles, target angles, `tracking`),
-`options` (the window's switches by name, and `buildHorizontal`). Other sections of the file are kept, and a newer schema is neither read nor overwritten (a log line). OutOfOptions owns its separate `ooo-rovers-core.json`. Hooks as The Dish: postfixes on `UncompressedSave.Write` (writes),
+`options` (the window's switches by name, and `buildHorizontal`). Other sections of the file are kept, and a newer schema is neither read nor overwritten (a log line). The rover provider keeps vehicle state in [native universe XML](../../../ooo-rovers-core/docs/rovers/integration.md#saving). Hooks as The Dish: postfixes on `UncompressedSave.Write` (writes),
 `Universe.CreateSystem(string)` and `Universe.DeserializeSave` (a new world: platform in the VAB, dish stowed) and
 `UncompressedSave.ApplyLoaded` (reads). Loading puts the platform at its distance first (`PlatformCarrier.Place`), where the saved craft
 stands on it, and rolls on if it was rolling. A save without the section loads as a new game. `complex.saved` shows what the last save

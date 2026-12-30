@@ -22,7 +22,6 @@ internal static partial class RoverWindow
     private static float2 _size, _position;
     private static float2 _editorWork, _flightWork, _editorPosition, _editorSize, _flightPosition, _flightSize;
     private static float _editorEm, _flightEm, _editorRight, _flightRight;
-    private static WeakReference<VehicleEditor>? _workflowEditor;
     private static (float Before, float After)? _lastToggle;
     private static int _signatureBlanks = -1;
     private static string _signature = Signature;
@@ -96,22 +95,11 @@ internal static partial class RoverWindow
 
     public static void Draw()
     {
-        PickerScrollMax = null;
         if (!Visible) return;
         bool editor = Program.EditorFlag;
         bool changedScene = _drawn && editor != _wasEditor;
         if (changedScene)
         {
-            if (!editor && !_focusWindow && _page == Page.Build && _workflowEditor != null
-                && _workflowEditor.TryGetTarget(out VehicleEditor? previous) && previous.LaunchNewVehicle)
-            {
-                // The native launch finished a player-started OutOfOptions build. The driving HUD is now the entry point.
-                _workflowEditor = null;
-                _wasEditor = false;
-                Visible = false;
-                return;
-            }
-            if (!editor) _workflowEditor = null;
             if (!_focusWindow)
             {
                 Select(ContextPage());

@@ -4,6 +4,8 @@ description: Changes to the official rover asset knowledge bundle.
 ---
 # Log
 
+* 2026-12-30 - Documented [stock launch and steering defaults](rovers/parts.md#ready-made-rovers) for the official templates.
+
 * 2026-12-22 - Baja trucks: removed the Earth frame's side steps and the Mars frame's ladder; each side is now one straight 2 m lip with edge connectors for the game's panels.
 
 * 2026-12-22 - Added the Earth and Mars Baja trucks: frames with equipment nodes and panel lips, wheels, hub motors, long-travel corners, and two rally lamps with a light switch and tilt for any rover. New concept [Baja trucks](rovers/baja-trucks.md); new part families in [parts](rovers/parts.md).

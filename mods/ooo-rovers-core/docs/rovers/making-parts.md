@@ -104,7 +104,10 @@ The part's mass should be the three masses together; the simulation uses those t
 
 ### OutOfOptionsCore, OutOfOptionsBattery, OutOfOptionsChassis
 
-Nothing is required. A craft with a `OutOfOptionsCore` part and wheels on motors is a rover you can drive. `Size` (child, m, up to 50
+Any part with `OutOfOptionsCore` automatically gets **Rover launch defaults** in the editor. The core mod adds
+the module and writes its [settings](integration.md#saving) when edited. Leave the save components out of templates.
+
+Nothing is required. A craft with an `OutOfOptionsCore` part and wheels on motors is a rover you can drive. `Size` (child, m, up to 50
 a side) is the outer box for the build checks; `OutOfOptionsCore` `Battery` (J) and `Draw` (W) and `OutOfOptionsBattery` `Energy` (J) say
 what the part is for the catalogue, while the energy itself is the part's own game `Battery` module. Mass from the part
 (0.01 to 1e5 kg). `OutOfOptionsChassis` also takes `LightCrunchSound`, `HeavyCrunchSound` and `ScrapeSound` (children, [sounds](#sounds)):
@@ -143,8 +146,8 @@ The defaults come with `ooo-rovers-core` (`assets/RoverSounds.xml`). Their ids a
 
 | Element | Default `Ref` | Kind |
 |---|---|---|
-| `LowSound` | `OutOfOptionsRoverMotorLow` | loop at 120 Hz, heard alone below 200 Hz |
-| `HighSound` | `OutOfOptionsRoverMotorHigh` | loop at 480 Hz, heard alone above 400 Hz; in between both are heard |
+| `LowSound` | `OutOfOptionsRoverMotorLow` | loop at 120 Hz, heard alone below 100 Hz |
+| `HighSound` | `OutOfOptionsRoverMotorHigh` | loop at 480 Hz, heard alone above 200 Hz. Both loops play in between |
 | `HitSound` | `OutOfOptionsRoverThud` | one of three thuds |
 | `LightCrunchSound` | `OutOfOptionsRoverCrunchLight` | one of three crunches |
 | `HeavyCrunchSound` | `OutOfOptionsRoverCrunchHeavy` | one of three crunches |

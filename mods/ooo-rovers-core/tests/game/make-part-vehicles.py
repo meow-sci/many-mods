@@ -12,6 +12,7 @@ and turn in the craft's frame; a stack joint is listed on both parts, a joint to
 on it (its ToSurface connector). Connector indexes come from assets/OutOfOptionsRovers.xml, so a reordered connector shows
 up here as a craft that no longer holds together.
 """
+from itertools import count
 import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -135,6 +136,8 @@ class Craft:
     def xml(self):
         out = ['<?xml version="1.0" encoding="utf-8"?>', f'<VehicleSaveData Id="{self.name}" ActiveSequence="0">']
 
+        module_ids = count(self.next)
+
         def emit(p, depth, tag):
             sp = '  ' * depth
             x, y, z = euler(p['turn'])
@@ -146,6 +149,13 @@ class Craft:
             out.append(f'{sp}  </Transform>')
             for index, other in sorted(p['joints']):
                 out.append(f'{sp}  <PartConnectorRef Index="{index}" ConnectedLocalInstanceId="{other}" />')
+            if 'assists' in p:
+                traction, steering = p['assists']
+                out.append(f'{sp}  <OutOfOptionsRoverDefaults InstanceOf="OutOfOptionsRoverDefaults" LocalInstanceId="{next(module_ids)}" Schema="1">')
+                out.append(f'{sp}    <Controls TractionLevel="{traction}" SteeringLevel="{steering}" />')
+                out.append(f'{sp}  </OutOfOptionsRoverDefaults>')
+            if p.get('steering') is False:
+                out.append(f'{sp}  <OutOfOptionsWheelSettings InstanceOf="OutOfOptionsWheelSettings" Schema="2" Steering="false" />')
             for i, sub in enumerate(PARTS[p['id']]['subparts']):
                 out.append(f'{sp}  <SubPartRef InstanceOf="{sub}" LocalInstanceId="{p["iid"] + 1 + i}" Stage="0" />')
             for c in p['children']:

@@ -12,6 +12,8 @@ status: stable
 From the repository root use the [pinned game assemblies](../../../build/ksa-game-assemblies.env).
 The [ooo-launch-complex workflow](../../../.github/workflows/ooo-launch-complex.yml) checks its own Release package.
 The rover core and official asset pack are required dependencies; the [core test guide](../../ooo-rovers-core/docs/game-tests.md) covers the standalone rover suites.
+The harness supplies carts and test craft. On a fresh instance the core registers all nine official rovers before KSA scans Vehicles.
+Check `shared-provider-catalogue` and `ready-made-launch-names` without seeding a second copy of the official designs.
 
 ```sh
 dotnet build mods/ooo-rovers-core/OutOfOptions.slnx -c Release
@@ -377,8 +379,8 @@ On the pinned game build (Windows, StarMap 0.5.4), the integrated `ooo-launch-co
 `shared-provider-catalogue` (38 required steps), `ready-made-launch-names` (43 required steps), `complex-carts`
 (103/103) and `complex-cart-obstacles` (103/103). The two catalogue tests verified all ten ready-made designs and
 reported only the optional editor-exit cleanup when no editor was open. The carts crossed the rail beds and stairs.
-The `pg-complex-carts` save contains separate provider state in `ooo-rovers-core.json` (11 vehicles) and site state in
-`ooo-launch-complex.json` (the `launchComplex` section). Both include their schema version.
+For `pg-complex-carts`, check the rover provider's `OutOfOptionsRoverState` entries on vehicle roots in
+`universe.xml` and the independent `launchComplex` section in `ooo-launch-complex.json`.
 
 In the same combined installation, `complex-editor` passed 133 required steps, `complex-rollout` 113/113,
 `complex-save` 67 required steps, `rover-wheel-controls` 91/91 and `rover-telemetry` 126/126. The optional
@@ -725,6 +727,9 @@ checks it at an enlarged scale and changes the same mode in the Rover window. Th
 same 397 × 151 pixel default HUD as before, and the button worked at 128.8% scale.
 `rover-car-controls` uses the in-game Sticky/Car selector, holds and releases W and S, steers while coasting, stops
 with the brake, and reloads the throttle setting and individual wheel modes.
+On KSA 6121, `rover-hotkeys` passed 71 steps including the new HUD settings cog and `rover-hud-drive-mode`
+passed 102 including resized and coasting readouts.
+
 `rover-hotkeys` opens the guide from the driving HUD, takes a screenshot, drives with it open, checks the shortcut
 to the Rover settings window, and closes the guide through its own button and the HUD toggle.
 `rover-crab-assist` holds the left and right claw buttons, verifies alignment and creep, and measures forward and
@@ -1118,7 +1123,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `proving-fleet` | One simultaneous Moon Buggy, Hauler and Dune Runner drive on the slab, bumps and climb with all three plaza carts present. See [Proving grounds stress drives](#proving-grounds-stress-drives) for repetitions and contact tests. |
 | `complex-save` | Fixtures `tests/game/mods/complex-testmod` and `-broken` (deployed by `ksa-agent.json`): one file added, two skipped by name; the hut's sign opens by action from outside and is hidden by its wall from inside; saved with the Rocket rolling out and the dish aimed, loaded after moving both: platform rolling from its distance with the rocket held, dish where it was, arrives at the pad |
 | `complex-switch` | The whole complex off and on: no site, no unused carts, then three carts in their plaza bays again. |
-| `rover-physics-tuning` | Click all three live tuning sliders and verify their values reach a Moon Buggy on Earth. Drive a turn, switch to the Moon profile, close and reopen the window, then reset Earth and verify the solver defaults. |
+| `rover-physics-tuning` | Use a temporary 1920×1080 framebuffer so the global grip section and all three terrain sliders are visible. Click the terrain sliders and verify their values reach a Moon Buggy on Earth. Drive a turn, switch to the Moon profile, close and reopen the window, then reset Earth and verify the solver defaults. |
 | `ready-made-launch-names` | Launch the six renamed bundled designs using the default name from each save. |
 | `rover-cameras` | Open rover cameras from the HUD and test the image, footer view cycling, drag, resize, shared capacity and lease cleanup. |
 | `rover-car-controls` | Verify Sticky holds speed, Car coasts when W/S are released and still steers and brakes, and custom modes survive saving. |

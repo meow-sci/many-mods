@@ -16,7 +16,7 @@ Every structural docs change gets a line in [docs/log.md](docs/log.md).
   that XML alone; no part id lists or special cases in code. [Parts](../ooo-rovers/docs/rovers/parts.md) and [making parts](docs/rovers/making-parts.md)
   define the contract, and the sample mod and its scenario prove it.
 - Official part art, pivots, dimensions and XML live in the [asset pack](../ooo-rovers/AGENTS.md). Keep the core part-free: the shared editor tag, XML registration, [tread atlas](docs/rovers/integration.md#looks) and [rover sounds](docs/rovers/sounds.md) are its only content. Ready-made craft are provided through the native `OutOfOptionsPrebuilt` asset element.
-- Version saved data by schema and preserve unknown newer versions. OutOfOptions is the sole writer of `ooo-rovers-core.json` beside saves.
+- Version saved data by schema and preserve unknown newer versions. Keep rover state in native XML. OutOfOptions writes only `ooo-rovers-core-tracks.bin.gz` beside saves.
 - Maintain the [feature list](docs/features/rovers.md), [open issues](docs/rovers/known-issues.md),
   [upgrade map](../../docs/upgrade-ksa/mods/ooo-rovers-core.md), and [tests](docs/game-tests.md) with every change.
 - Tune and debug headless first ([rovers-lab](docs/rovers/testing.md)). In KSA script full scenarios and shot lists. Proving-ground,

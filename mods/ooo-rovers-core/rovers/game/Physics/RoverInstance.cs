@@ -54,6 +54,25 @@ internal sealed partial class RoverInstance
         Vehicle = vehicle;
         Ground = new GroundMaps(spacing);
         Apply(layout, signature);
+        // A rescan, dock or core change on an existing vehicle must not reapply launch defaults.
+        if (layout.Core >= 0 && RoverCoreModule.Find(vehicle.Parts.Parts[layout.Core]) is { } core)
+            ApplyControls(core.Defaults, 0);
+    }
+
+    internal RoverControls Controls => new()
+    {
+        Power = PowerOn, Mode = DriveMode, Steering = SteerKeys, Assists = Assists,
+        SpeedLimit = Keys.Limit, RideHeight = Keys.RideHeight,
+    };
+
+    internal void ApplyControls(RoverControls controls, float target)
+    {
+        PowerOn = controls.Power;
+        DriveMode = controls.Mode;
+        SteerKeys = controls.Steering;
+        Assists = controls.Assists;
+        Keys.Limit = controls.SpeedLimit;
+        Keys.Restore(target, controls.RideHeight);
     }
 
     public Vehicle Vehicle { get; }

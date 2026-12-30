@@ -35,8 +35,7 @@ def main():
     name = "pg-schema-" + uuid.uuid4().hex[:12]
     folder = Path(call("game.save", name=name)["folder"]).resolve()
     xml = (folder / "universe.xml").resolve()
-    sidecar = (folder / "ooo-rovers-core.json").resolve()
-    if folder != instance / "saves" / name or xml.parent != folder or sidecar.parent != folder:
+    if folder != instance / "saves" / name or xml.parent != folder:
         raise RuntimeError(f"refusing to edit unexpected fixture paths under {folder}")
 
     tree = ET.parse(xml)
@@ -49,13 +48,26 @@ def main():
     # Also exercise the sub-parts KSA writes inline instead of recursively.
     stator = copy.find(".//PartRef[OutOfOptionsMotorSettings]/SubPartRef")
     nested = ET.SubElement(stator, motor.tag, InstanceOf=motor.tag)
-    for element, key in [(motor, "motor"), (free, "wheel"), (nested, "nested")]:
+    runtime = copy.find("RootPartRef/OutOfOptionsRoverState")
+    core = copy.find(".//PartRef[@InstanceOf='OutOfOptions_Rover_CoreM']")
+    defaults = ET.SubElement(core, "OutOfOptionsRoverDefaults", InstanceOf="OutOfOptionsRoverDefaults")
+    ET.SubElement(defaults, "Controls", DriveMode="Sticky", NewSetting="set")
+    runtime.find("Controls").set("NewSetting", "set")
+    records = [(motor, "motor"), (free, "wheel"), (nested, "nested"), (runtime, "runtime"), (defaults, "defaults")]
+    for element, key in records:
         element.set("Schema", "99")
         element.set("Future", key)
         ET.SubElement(element, "Extension", Key=key)
+    # The native writer rounds numeric attributes. Exercise full float precision on a supported
+    # vehicle, plus an invalid field and an incompatible pose that must not discard its controls.
+    live = ".//Vehicle[@Id='WeaponRover']/RootPartRef/OutOfOptionsRoverState"
+    controls = tree.find(live + "/Controls")
+    controls.set("DriveMode", "Sticky")
+    controls.set("SteeringLevel", "bad")
+    controls.find("SpeedLimit").text = "4.123456"
+    tree.find(live + "/Flight/SetSpeed").text = "3.98547"
+    tree.find(live + "/Flight/Pose").set("Layout", "different-rig")
     tree.write(xml, encoding="utf-8", xml_declaration=True)
-    future = b'{ "schema": 99, "extra": [1,2,3] }\n'
-    sidecar.write_bytes(future)
 
     call("game.load", name=name)
     call("bridge.wait", frames=30)
@@ -68,14 +80,20 @@ def main():
     assert wheels[2]["mode"] == "Drive" and controls["driveMode"] == "Car", controls
 
     call("game.save", name=name)
-    assert sidecar.read_bytes() == future, "newer vehicle sidecar changed"
+    assert not (folder / "ooo-rovers-core.json").exists()
     saved = ET.parse(xml)
-    for tag, key in [(motor.tag, "motor"), (free.tag, "wheel"), (nested.tag, "nested")]:
-        parent = "SubPartRef" if key == "nested" else "PartRef"
-        records = saved.findall(f".//{parent}/{tag}[@Future='{key}']")
-        assert len(records) == 1 and records[0].get("Schema") == "99", key
-        assert records[0].find("Extension").get("Key") == key, key
-    print(f"PASS: old settings, newer part and sub-part XML, newer vehicle sidecar in {name}")
+    assert saved.findtext(live + "/Controls/SpeedLimit") == "4.123456"
+    assert saved.findtext(live + "/Flight/SetSpeed") == "3.98547"
+    assert saved.find(live + "/Controls").get("SteeringLevel") == "2"
+    assert saved.find(live + "/Flight/Pose").get("Layout") != "different-rig"
+    for element, key in records:
+        parent = {"nested": "SubPartRef", "runtime": "RootPartRef"}.get(key, "PartRef")
+        found = saved.findall(f".//{parent}/{element.tag}[@Future='{key}']")
+        assert len(found) == 1 and found[0].get("Schema") == "99", key
+        assert found[0].find("Extension").get("Key") == key, key
+        if key in ("runtime", "defaults"):
+            assert found[0].find("Controls").get("NewSetting") == "set"
+    print(f"PASS: old settings, future part, sub-part, core and vehicle XML in {name}")
 
 
 if __name__ == "__main__":

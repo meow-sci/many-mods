@@ -12,7 +12,7 @@ internal static class SoundMix
     public const float LowLoopHz = 120, HighLoopHz = 480;
 
     /// <summary>Note of the Moon Buggy's motor at its rated top speed, Hz, and its stall torque, N m.</summary>
-    public const float TopHz = 620, ReferenceTorque = 160;
+    public const float TopHz = 310, ReferenceTorque = 160;
 
     public const float MotorRange = 100, HitRange = 160;
 
@@ -28,22 +28,22 @@ internal static class SoundMix
     public static float Motor(float hz, float load)
     {
         load = Math.Clamp(load, 0, 1);
-        float turning = Smooth(6, 45, hz);
         float fast = Math.Clamp(hz / TopHz, 0, 1);
+        float turning = Smooth(0.01f, 0.073f, fast);
         return turning * (0.3f + 0.7f * MathF.Sqrt(load)) * (0.45f + 0.55f * fast) + (1 - turning) * 0.22f * load;
     }
 
     /// <summary>Equal-power shares of the low and the high loop at a note.</summary>
     public static (float Low, float High) Blend(float hz)
     {
-        float t = Smooth(200, 400, hz) * MathF.PI / 2;
+        float t = Smooth(100, 200, hz) * MathF.PI / 2;
         return (MathF.Cos(t), MathF.Sin(t));
     }
 
     /// <summary>Pitch that brings a loop recorded at <paramref name="note"/> to a note. The limits are on the note heard, so they
     /// are the same for every loop.</summary>
-    public static float LowPitch(float hz, float note = LowLoopHz) => Math.Clamp(hz / LowLoopHz, 0.3f, 3.4f) * LowLoopHz / note;
-    public static float HighPitch(float hz, float note = HighLoopHz) => Math.Clamp(hz / HighLoopHz, 0.35f, 2.4f) * HighLoopHz / note;
+    public static float LowPitch(float hz, float note = LowLoopHz) => Math.Clamp(hz, 36, 204) / note;
+    public static float HighPitch(float hz, float note = HighLoopHz) => Math.Clamp(hz, 84, 576) / note;
 
     /// <summary>Whether the numbers a part gives its sound (making-parts.md, "Sounds") can be played; not a number: not given.</summary>
     public static bool PartVolume(float volume) => volume is >= 0 and <= 2;

@@ -67,7 +67,7 @@ harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instanc
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture stop
 ```
 
-The core-only scenario verifies startup with an empty catalogue using `--mod ooo-rovers-core`. Run `standalone-catalogue` with `--config mods/ooo-rovers-core/ksa-agent.native.json` on a fresh instance to verify all seven official designs through native XML with no instance Vehicles folders. A separate `independent-prebuilt` scenario uses `--config mods/ooo-rovers-core/ksa-agent.independent.json`; build the generated testing pack with `python mods/ooo-rovers-core/tests/game/make-independent-pack.py` before deploying. It declares distinct part IDs, an arbitrary craft directory, a valid design and an unavailable design with no official pack present. The combined `shared-provider-catalogue` scenario
+The core-only scenario verifies startup with an empty catalogue using `--mod ooo-rovers-core`. Run `standalone-catalogue` and `native-rover-templates` with `--config mods/ooo-rovers-core/ksa-agent.native.json` on a fresh instance. Before spawning anything, check `call vehicle.saves` and `call editor.state` without requesting a refresh. Expect all nine IDs exactly once, in `ooo-rovers-<Id>` folders. No harness layer should seed the official rovers. Restart to check that matching files stay current, changed template files refresh and same-named saves in other folders survive first install. A separate `independent-prebuilt` scenario uses `--config mods/ooo-rovers-core/ksa-agent.independent.json`; build the generated testing pack with `python mods/ooo-rovers-core/tests/game/make-independent-pack.py` before deploying. It declares distinct part IDs, an arbitrary craft directory, a valid design and an unavailable design with no official pack present. The combined `shared-provider-catalogue` scenario
 checks their names plus the three cart designs.
 
 2026-12-19 package split validation: all 152 physics checks and 106 adapter checks passed. In KSA 2026.12.7.6067, core-only started with zero designs, the official asset pack offered seven native designs with no instance vehicle folder, and the independent fixture completed all 18 steps with four driven, grounded wheels. The standalone build workflow verified replacement confirmation and undo. The stock six-wheel build reached six contacts on Luna and the driving course completed with zero solver fallbacks when allowed sufficient wall-clock time; the game-time course limits and assertions stayed the same.
@@ -82,25 +82,47 @@ Out of Power Systems is an optional, independent asset package with [its own che
 
 ## Custom rover saves
 
-Run `custom-rover-saves` in flight with the core and official parts, both normally and after preloading
+Run `native-rover-defaults` and `custom-rover-saves` in flight with the core and official parts, both normally and after preloading
 KSA's serializers. For the latter, start a fresh process with the bridge first in the manifest.
 
 ```powershell
 $env:KSA_AGENT_PRELOAD_SAVE_SERIALIZERS = "1"
 harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves launch --build
 Remove-Item Env:KSA_AGENT_PRELOAD_SAVE_SERIALIZERS
+harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves run native-rover-defaults
 harness\ksa-agent.cmd --mod ooo-rovers-core,ooo-rovers --instance rover-saves run custom-rover-saves
 python mods/ooo-rovers-core/tests/game/custom-rover-schemas.py --instance rover-saves
 harness\ksa-agent.cmd --instance rover-saves stop
 ```
 
-Check for `preloaded KSA` in `.harness/runs/rover-saves.stdout.log`. The provider reports eight part XML
-hooks in this configuration and six on a clean launch. Before the fix, preloading reproduced #64 at the first
+Check for `preloaded KSA` in `.harness/runs/rover-saves.stdout.log`. The provider reports nine part XML
+hooks in this configuration and seven on a clean launch. Before the fix, preloading reproduced #64 at the first
 `editor.save` with just the 3,750 N·m edit. A wheel-only change also broke `game.save`.
 
+`native-rover-defaults` checks TRAC and STEER on all nine designs, edits every Moon Buggy field, exercises undo, redo and reset,
+then reloads and launches a saved Moon Buggy. It changes the flight controls, saves and loads the game,
+then opens the flown vehicle in the editor and exports its original launch defaults.
+
+Run `native-rover-layouts` for the Plank and Scout. It saves and reloads the pair twice with an immediate
+resave, then checks both restored poses and their separate drive modes. In the 25-step KSA 6121 run the
+stock panel root had four steering angles and no suspension coordinates. The Scout had six steering
+angles and three coordinates, including the shared rocker differential. With the launch complex loaded,
+`shared-provider-catalogue` (38), `rover-aids-hud` (267) and `tire-tracks` (67) also passed.
+
+With the level 1 buggy presets, all 157 steps of `native-rover-defaults` passed. Open each design in a
+fresh editor to check its core. A second load in the same editor adds a loose group and leaves the
+first vehicle's core selected.
+
 The Python check needs the scenario's `pg-custom-rovers` save. It creates a separate game, mixes schema 1
-and future motor and wheel data, adds an inline sub-part record and replaces the vehicle sidecar with a
-future schema. It checks applied defaults, retained extension XML and byte-for-byte JSON after overwrite.
+and future motor and wheel data, and adds newer sub-part, core and game records. It checks applied defaults,
+retained extension XML and the absence of a vehicle JSON sidecar after overwrite. A second vehicle
+checks exact speed values, a malformed assist level and a mismatched suspension layout.
+
+On KSA 6121 (2026-12-30), `native-rover-defaults` (109), `custom-rover-saves` (82) and `save` (34)
+passed with both startup orders. A cold process restored Spin, TRAC 3, STEER 1, power off, ride height
+0.25 and one pose. The source and exported designs both contained Sticky and Crab launch defaults,
+a 4.5 m/s limit and no game record. The game save contained both types of record and only one rover
+sidecar, the compressed tire marks.
 
 On KSA 6121 (2026-12-27), all 82 steps and the schema check passed on normal startup and with both
 serializers preloaded. The two Earth Bajas retained 3,750 and 5,000 N·m on their first motors, different
@@ -131,11 +153,28 @@ all 153 physics checks and all 109 adapter checks. The live A/D test recorded ze
 
 ## Driver-aid HUD
 
-Run `rover-aids-hud` to operate the three actual HUD buttons and Rover window checkboxes, observe the traction,
-steering and automatic brake interventions, hold and release Shift, resize the panel, switch vehicles and reload a save.
-The scenario captures the idle, active, disabled, bypassed, enlarged and narrow-screen states. The headless checks verify
-actual motor demand, zero-power and unused-cap behavior, coasting, rejected steps, one-character dot inset, one-and-a-half-character
-label inset, the widened indicator column, matching dividers and fit. Run `rover-spin-shortcuts` for real J/L and mouse-button
+Run `rover-aids-hud` with the launch complex and official pack. It cycles both HUD levels, checks the Moon Buggy starts
+at 1/1 and advances to 2/2, selects levels on Drive, toggles HOLD and checks the gold intervention dots. It also covers Shift bypass,
+HUD resizing, 720p, switching vehicles and reloading different levels per rover. The three bars on the right show
+saved strength even during bypass. `rover.aidsHud` returns `buttons[i].level` and the first two `menu` entries
+contain the four segment rectangles in level order. `rover.window` sets `tractionLevel` and `steeringLevel`.
+`rover.drive` defaults to the rover's settings. Course legs keep full assist for historical comparisons.
+Both accept explicit `tractionLevel` and `steeringLevel` values from 0 to 3.
+
+The assist HUD test sets a 12 m/s² speed ramp before pressing W, starts the steering check
+at 10 m/s, and holds the brakes during the parked vehicle switch. These inputs keep the
+interventions repeatable when traction differs between natural ground and the proving ground.
+A light pullaway can miss TRAC on a single frame, and HOLD can still be slowing the rover
+after a zero-speed request. On KSA 6121 all 279 steps passed both standalone and with Launch
+Complex. The steering-rate and Shift pullaway checks also passed.
+
+The lunar Moon Buggy reached 82% peak slip under W and 95% under Shift+W. With TRAC 2, the front-steering MoonBuggy at 6 m/s on Luna
+turned right for three seconds then drove straight for three. It finished 20.74 m south of its
+starting latitude at 5.97 m/s with STEER 2, compared with 15.14 m at 5.99 m/s with STEER 3.
+STEER 1 gave more slip and finished at 4.56 m/s. Off finished at 2.79 m/s. All four runs kept
+all 18 parts and recorded zero solver failures or fallbacks.
+
+Run `rover-spin-shortcuts` for real J/L and mouse-button
 equivalence, opposing and overlapping input, release on pause, hiding the HUD or switching vehicles, and the fourth-row RESET.
 `drive`, `rover-hud-scale`, `rover-hotkeys`, `rover-telemetry`, `rover-crab-assist` and `rover-hud-vehicle-reset` cover the surrounding controls and geometry.
 `rover-hotkeys` also checks that the cube, info and power icon centers align in the top row and that the cube toggles native ground-clutter collider drawing in both directions. The 61-step scenario passed with the new layout.
@@ -148,12 +187,27 @@ Run `wheel-dust` with the official rover asset pack and a fresh isolated high-pr
 
 Run `rover-sounds` with the official rover asset pack. It reads the running channels, not the speakers, so it works with the volume at 0:
 silence at rest, a note and loudness that rise with speed on Earth, channels that end on stop, pause and removal, wheel hits from a
-drop, crunches and scraping from a crash at 25 m/s, and the same on Luna through the airless filter. Run `rover-sounds-perf`
+drop, crunches and scraping from a chassis-first slide at 12 m/s, and driving and drops on Luna through the airless filter. Run `rover-sounds-perf`
 in the uncapped perf profile for the cost with five rovers in earshot. `peakWheelHit`, `peakChassisHit` and `peakScrape` of
 `rover.sound` are the raw values behind the thresholds in `SoundMix`. How the sounds are liked needs ears: `tools/make-sounds.py --demo`
 mixes a drive, and a normal game does the rest.
 
 `sample-sounds` covers parts that name their own sounds. It needs the [fixture config](../ksa-agent.fixture.json), which deploys the sample mod.
+
+On KSA 2026.12.16.6121, `rover-sounds` passed with the deeper motor mix. Moon Buggy's left motor
+rose from 96 to 279 Hz on Earth and reached 304 Hz on Luna. The 126 adapter tests passed.
+`tools/make-sounds.py --check` verifies the strongest partial and low-frequency energy of both
+decoded loops along with the seams, loudness and peaks of the full set.
+
+The Moon Buggy crash uses an explicit inverted placement 3 m above terrain, moving north at 12 m/s
+and down at 3 m/s. Wheel-first drops can trigger only the light crunch. The direct impact registered
+6.88 m/s standalone and 7.30 m/s with Launch Complex, with four heavy crunches and zero fallbacks
+in each run on KSA 6121.
+
+The sample Scout registered wheel hits but zero chassis impulse in two runs of the 5 m drop at
+20 m/s. At 8 m and 25 m/s, `sample-sounds` registered a 2.91 m/s chassis hit and played
+`SampleDrum`. Check `peakChassisHit` before `lastCrunch` so a missed impact can be distinguished
+from a sound lookup failure.
 
 Verified 2026-12-22 on KSA 2026.12.7.6067: `rover-sounds` and `rover-sounds-perf` pass. `sample-sounds` passes too. A part with an unknown
 `Ref` was refused at load, and one with `Volume="7"` kept the default sound with one log line (tried by hand, not in the sample mod). `consolidated-rover-window` passes with the added
@@ -378,7 +432,7 @@ to −1.1420 m, adding 0.1550 m of clearance. It launched without part protectio
 one expected optional editor cleanup failure when no editor was open.
 
 `stock-moon-launch` passed 22 required steps with the ready-made 18-part Moon Buggy, driving 8.77 m on Luna
-with zero fallbacks and stopping at 0.04 m/s. `save` passed 33 required steps and wrote only `ooo-rovers-core.json`;
+with zero fallbacks and stopping at 0.04 m/s. `save` passed 33 required steps on that build;
 `motor-settings` passed all 57. An earlier split build before the stock launch bounds change passed `smoke` (43),
 `rover-hud-vehicle-reset` (73), `multi` (76) and all 168 required `parking` steps.
 
@@ -490,7 +544,7 @@ results are in [rover physics](rovers/physics.md#contact-verification).
 | `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |
 | `rover.key` | Sends a press or release through `Program.OnKey` (`key` W, A, S, D or LeftShift, `down` true or false, optional `shift` modifier). Returns `captured`, `typing` and `held`. Pair each press with a release. Use `vehicle.input` for direct game actions. |
 | `rover.motorSettings` | The player's motor settings of a rover: `maxSpeed` (m/s) and `speedChange` (m/s per second) on all its driven motors, `reset` back to the parts' own; returns top speed, speed change and set speed |
-| `rover.window` | The OutOfOptions window: `open`, `page` (Drive, Build, Motors, Status, World, Physics tuning, Visual effects, Sound or Misc), `load` a ready-made rover into the open editor, `undo` native editor edit, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns page, rail state, geometry, picker/section/action click targets, ready-made designs, setup counts and warnings, collision setting, last message and last save outcome |
+| `rover.window` | The OutOfOptions window: `open`, `page` (Drive, Build, Motors, Status, World, Physics tuning, Visual effects, Sound or Misc), `load` a ready-made rover into the open editor, `undo` native editor edit, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns page, rail state, geometry, section and action click targets, ready-made designs, setup counts and warnings, collision setting, last message and last save outcome |
 | `rover.sound` | Reads or changes the rover sounds: `enabled`, `motors`, `impacts`, `airless`, `persist`, `reset` (the counters). Returns the voices (note, load, gain, pitch), hits by kind, raw peaks, channels, filters given back and the profiler rows |
 | `rover.debugViews` | Collision debug views for wheel tests, on (default) or off: the game's physics terrain mesh (`Program.ShowPhysicsDebug`, `Vehicle._showTerrain`, `BubbleTerrainBlocks.DebugDraw`; only in the controlled vehicle's bubble, and with the interface shown it opens the craft's Physics window), boulder colliders (`ClutterEcotypePhysicalData.DebugDrawColliders`), and our layer over the controlled rover: the height grid its wheels use (cyan), contact points (red, magenta on rock) and normals (yellow). Every OutOfOptions launch turns it on (`ksa-agent.json` `launch.startup`); scenarios that time steps or judge looks turn it off and say so |
 | `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
@@ -523,8 +577,9 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `rover-shift-pullaway` | Two fresh Moon Buggies start on the same lunar ground using W and Shift+W through KSA's `Program.OnKey`. Check target speed, traction intervention and bypass, wheelspin, power draw, braking and restored traction control. After about one second in the live run, W set 4.24 m/s with 38% peak slip and 205 W. Shift+W set 12.72 m/s with 95% peak slip and 4,666 W. |
 | `rover-sounds` | Rover sounds on Earth and Luna: silence at rest, rising motor note, hits, channels given back, the Sound page |
 | `rover-sounds-perf` | Frame time with rover sounds on, off, off, on and five rovers driving, then the profiler rows |
-| `consolidated-rover-window` | Verify Build is first in the rail and compact dropdown, hide and restore the rail, switch sections, adjust and reset Physics tuning, load and launch a ready-made rover, use HUD power and the Misc page actions, then select the same design with its first suggested name in use. |
-| `standalone-build-workflow` | Click Build from scratch, place a stock strut, rover battery and core, inspect partial setup, resize 1080p to 720p and back, verify the 1080p ready-made popup fits without scrolling, cancel then confirm a replacement, and undo both native history steps. |
+| `consolidated-rover-window` | Verify Build in the rail and compact dropdown, switch sections, adjust and reset Physics tuning, load and launch DuneRunner in the stock editor, use HUD power and the Misc actions. |
+| `standalone-build-workflow` | Open the stock editor, place a strut, battery and core, inspect partial setup, resize from 1080p to 720p and back, then open MoonBuggy and check the powered wheels. |
+| `native-rover-templates` | Spawn MoonBuggy and DuneRunner by native save name. Verify all four wheels drive, only the two forward wheels steer and each rear switch works independently. |
 | `surface-attach` | Mount a stock light on the real picking or collider geometry of each supplied rover part using native snap previews. |
 | `standalone-catalogue` | Clean OutOfOptions startup and hook ownership, exactly nine ready-made designs by name, and stock editor loading, launching and driving a Dune Runner. |
 | `earth-baja-handling`, `mars-baja-handling` | Load the truck from the rover window with a kitten and set it on its planet by day. Check mass, wheel radius and four driven wheels, take a picture, then accelerate, turn and brake: every part stays, no fallbacks or faults, tilt stays low. |
@@ -542,10 +597,10 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
 | `rover-steering-rate` | Feature D19: both TELEM limit sliders, linked and independent editing, 50% and zero steering rates with STEER off, and native save/load |
 | `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |
-| `window` | Task 10: every ready-made rover loads from the window into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
-| `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from ooo-rovers-core.json and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |
+| `window` | Every ready-made rover loads through the design service into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
+| `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from `universe.xml` and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use 25 of the 27 rover parts (the two seat templates have separate crew checks), on our chassis and on a stock tank, panel and strut |
-| `functions` | Batch C checks J/L, I/K and the 500 ms W/S pause at zero in both directions through the game's input actions. It also covers HUD dragging, part loss, loss of power, parking on rails and the boulder notice. |
+| `functions` | Batch C checks J/L, I/K and the 250 ms W/S pause at zero in both directions through the game's input actions. It also covers HUD dragging, part loss, loss of power, parking on rails and the boulder notice. |
 | `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched, and shows the driving HUD, since only the rover core controls it; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |
 | `crew` | The Moon Buggy and Dune Runner drive with two kittens at 50 kg each. After a kitten leaves and boards the Moon Buggy, every wheel hub must stay within 5 cm in three dimensions once the suspension settles. The centre of mass and fixed assembly origin are logged for comparison. Uses `rover.seatEva` and `rover.seatBoard` with `--mod ooo-rovers-core,ooo-rovers`. |
 | `saves` | Steering mode, aids, ride height and joints kept over a game save and load; the loaded rover takes the keys and stands within 5 cm |
@@ -554,7 +609,7 @@ its radius a wheel keeps, load over weight), and on a [floor in orbit](rovers/in
 | `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
 | `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
 | `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
-| `rover-soil-turns` | Drive east on Mars, Luna and Earth at 5, 2 and 6 m/s. Steer right for three seconds then release for three. Check southward travel, forward speed and residual rotation at the end, tilt and solver health. The first two runs use the Moon Buggy and the last uses the Dune Runner. |
+| `rover-soil-turns` | Drive the Moon Buggy east on Mars at 5 m/s and Luna at 2 and 6 m/s (both full assist and level 2 at 6 m/s), then the Dune Runner on Earth at 6 m/s. Steer right for three seconds then release for three. Check southward travel, forward speed and residual rotation at the end, tilt and solver health. |
 | `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
 | `soft-wheels-perf` | Task 9c: the `perf` scenario plus frame times with `rover.softWheels` off, on and off again (2026-12-16, `--profile perf`: 2.569, 2.568, 2.560 ms mean) |
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
@@ -652,7 +707,30 @@ The combined [editor scenarios](../../ooo-launch-complex/docs/game-tests.md#in-t
 
 ## Standalone OutOfOptions window
 
-Run `consolidated-rover-window` and `standalone-build-workflow` from fresh standalone sessions at default interface scale. Both exercise the actual picker and navigation controls via `rover.window` click targets. The second checks the native editor's window placement at 1920 x 1080 and 1280 x 720. Use `stock-rover-build` for the complete native scratch assembly, save, launch and drive checks.
+Run `consolidated-rover-window` and `standalone-build-workflow` from fresh standalone sessions at default interface scale. The first exercises navigation via `rover.window` click targets and loads DuneRunner with `editor.load`. The second checks the native editor's window placement at 1920 x 1080 and 1280 x 720. Use `stock-rover-build` for the complete native scratch assembly, save, launch and drive checks.
+
+On KSA 6121 the 154-step `consolidated-rover-window` check raised the physical multiplier from 5×
+to 8.913× and restored 5× with the global reset. All 121 steps of `rover-soil-turns` passed. The 265-step `functions` run measured 0.266 s and
+0.265 s at zero including frame scheduling. Its drag check uses a 1920×1080 framebuffer so there
+is room to move the HUD left, then restores the previous dimensions.
+
+Start `consolidated-rover-window` with the default 100% global grip (5×). It increases **Grip at speed**, changes
+Earth's lateral grip and steering above 100%, checks that **Reset profile** restores both while preserving the global adjustment, then restores 100% with
+**Reset grip at speed**. Run `rover-soil-turns` for the driving checks and compare the headless
+[`Speed_grip` results](rovers/testing.md#checking-cornering) for the effect on sideslip.
+
+On KSA 6121 on 2026-12-30, the window scenario passed 178/178 steps and the four soil turns passed
+97/97. The Moon Buggy targeting 6 m/s on Luna finished 14.87 m south of its initial line at 5.99 m/s
+with zero solver failures. The previous steering limit with the same 3x grip gave 9.28 m at 5.99 m/s.
+The window scenario sets a 1920 × 1080 framebuffer for the expanded section
+rail and restores the starting window dimensions at the end.
+
+On 2026-12-30, a fresh standalone instance listed each of the nine official IDs once in both the initial
+vehicle saves and editor lists. On restart, the registrar refreshed a stale DuneRunner, preserved a
+same-named Scout in another folder and left the seven matching templates unchanged.
+`native-rover-templates` passed 44 steps, `standalone-build-workflow` passed 47 and
+`consolidated-rover-window` passed 154. The front-steering MoonBuggy passed `rover-soil-turns` and
+`stock-moon-launch`.
 
 On 2026-12-19, the standalone `consolidated-rover-window` scenario passed 109/109 steps. It opened the
 ready-made design picker while controlling the stock rocket, used the tuning controls, loaded and launched
@@ -670,4 +748,17 @@ The three visible shared cart gear parts also passed all 35 required `cart-gear-
 
 ## Track ownership
 
-Run tire-tracks and the [joint terrain checks](../../magic-legs/docs/game-tests.md#terrain-contacts-with-all-three-mods). The inverted MoonBuggy must leave no hull marks. Verify rover.tireTracks reports privateCore and a library path inside Rovers Core.
+Run `tire-tracks` and the [joint terrain checks](../../magic-legs/docs/game-tests.md#terrain-contacts-with-all-three-mods).
+The inverted MoonBuggy must leave no hull marks. The scenario checks `privateCore` and verifies the same
+SurfaceMarks path before and after the reload. Compare the paths in `rover.tireTracks`, `marks.state` and
+`steps.state`. Each must point inside its own mod folder.
+
+On KSA 6121 with all three mods active, the inverted MoonBuggy left zero hull marks. The rolling
+test recorded 152 strips on the lunar straight and 261 after turning. With Earth tracks added
+after trimming the history, all 184 retained strips reloaded at the same total length (127.66 m).
+The lander kept four pad marks at rest and dropped no segments while sliding. The EVA reload
+restored the three newest prints under the reduced limit. All three libraries loaded privately.
+
+All eight tire track scenarios passed. The full save held 8192 marks in 348184 compressed bytes,
+and a fresh process loaded the newest 2048 at the default limit. Missing, malformed and future-version
+sidecar checks passed on disposable copies.

@@ -12,6 +12,7 @@ on:
       - 'mods/ooo-rovers/assets/*.xml'
       - 'mods/ooo-rovers/assets/Vehicles/**'
       - 'shared/ConsoleUi/**'
+      - 'shared/VehicleRegistrar/**'
       - 'shared/ExternalCrew/**'
       - 'shared/ProjectedDecals/DecalPassHook.cs'
       - 'shared/ProjectedDecals/DecalTextureCache.cs'

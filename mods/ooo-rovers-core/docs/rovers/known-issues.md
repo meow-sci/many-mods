@@ -160,7 +160,8 @@ itself are in the [overview](../known-issues.md).
   raised joint angles. The lunar Hauler in the lab dropped 68 mm before settling. Saves now keep the actual
   [spring adjustments](integration.md#saving), including partial adjustments. In the stock lab Hauler's
   brake-only regression the raised chassis moved at most 6.4 mm vertically at 0.0188 m/s peak speed, and
-  the lowered one 1.6 mm at 0.0041 m/s. The physics step is unchanged.
+  the lowered one 1.6 mm at 0.0041 m/s. The physics step is unchanged. The [native XML snapshot](integration.md#saving)
+  keeps the offsets together with the pose and checks their rig layout before restoring them.
 * **Native lunar retest, 2026-12-18.** The same saved universe with only `rideOffsets` omitted reached 0.228 m/s
   at `w1`. Restoring all six adjustments gave a maximum recorded speed of 0.032 m/s across the four samples.
   A separate cold start reached 0.040 m/s. Both runs ended 5.6 mm from the mark. The original `saves` W tap
@@ -278,6 +279,12 @@ itself are in the [overview](../known-issues.md).
 
 # Not proven yet
 
+The 100% default for **Grip at speed** matches the previous 5× maximum. The [cornering checks](testing.md#checking-cornering)
+measure slip and course change. Compare 50%, 100% and 200% on the same lunar route with the same rover and
+driver aids. Keep **Steering at speed** at 100% when comparing grip settings,
+then try 125% with grip fixed to compare tighter assisted turns. Record speed, steering feel and recovery after releasing the wheel.
+With steering assistance off, full lock at 12 m/s can still spin the Moon Buggy around.
+
 | No. | What | Next |
 |---|---|---|
 | R7 | Frame cost: five driving rovers cost 0.53 ms in the last `perf` run, 0.41 to 0.44 before; the run without rovers was slower too | run `perf` three times with `--profile perf` on a quiet PC; compare before and after 4d18905, which makes the game rebuild the rover's collision shape while wheels move |
@@ -312,7 +319,7 @@ itself are in the [overview](../known-issues.md).
 * **Coil springs and tie rods** are aimed but do not stretch (D6): a part's matrix cannot stretch along a tilted axis. It would need
   coils made of several sub-parts.
 
-* **Rover sounds** ([sounds](sounds.md)) were checked by measurement and by their running channels. Only their loudness has been tuned by ear so far.
+* **Rover sounds** ([sounds](sounds.md)) were checked by measurement and by their running channels. The deeper motor mix was also reviewed with a rendered drive. Check its balance from the driving camera on Earth and Luna.
   Listen to `tools/make-sounds.py --demo`, then drive; loudness and thresholds are the constants of `SoundMix`. A hit that breaks off a rover's last wheel is not heard.
 
 # Looks like a fault, is none

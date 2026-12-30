@@ -218,7 +218,7 @@ ramp it up and down, and with no key held the rover keeps driving at it.
 
 | Key | Does |
 |---|---|
-| W / S | Raise or lower the set speed while held. Release to keep that speed. Holding through zero pauses there for 500 ms before reversing. |
+| W / S | Raise or lower the set speed while held. Release to keep that speed. Holding through zero pauses there for 250 ms before reversing. |
 | H / N | set speed up / down in steps of 0.5 m/s |
 | X | set speed to zero: the motors bring the rover to a stop and hold it |
 | Space | brakes on all wheels while held, and the set speed goes to zero (does not stage) |
@@ -234,7 +234,7 @@ hold back within their torque, power and traction limits, so uphill a rover may 
 held to it. The set speed belongs to the rover, not to the keys: it stays with the map open, under time compression, and when the
 player takes another vehicle (held keys end there: steering, crab and spin go back to centre). Several rovers can drive at once,
 each at its own set speed. It goes to zero when the rover is switched off, loses power or is not controllable. A loaded save
-restores each recorded rover's set speed and driving mode from the OutOfOptions sidecar. **Stop All Rovers** in the OutOfOptions window sets every set speed to zero. A rover
+restores each recorded rover's set speed and driving mode from the native universe snapshot. **Stop All Rovers** in the OutOfOptions window sets every set speed to zero. A rover
 outside the controlled vehicle's physics bubble is not simulated by the game (it stays on rails where it is); it is not taken
 off rails until it is back in a bubble.
 
@@ -421,22 +421,19 @@ keep their places when the numbers change.
   brakes while the steering aligns, then ramps up to at most 0.20 m/s along the wheels. It uses the existing steering
   and motor controls and respects the per-wheel settings. Ordinary driving input resumes on release. Hiding the HUD,
   losing control or losing support cancels the hold. Hover a disabled claw for its specific readiness reason and how to clear it.
-* **TRAC**, **STEER** and **HOLD** in the right-hand column toggle the traction limit, speed-dependent steering limit
-  and automatic downhill brake for this rover. They share the saved settings in Mods > Out of Alignment Rovers. A red button
-  background indicates an effective disabled aid, including traction during Left Shift bypass while driving. The saved
-  traction preference survives Shift. A gold dot shows an actual intervention and a gray dot shows idle or disabled.
-  Enabled aids show only their dot and label until hovered, when a translucent gray background and tooltip appear.
-  The dot has one measured character-width left inset and the right-aligned label has one and a half character widths
-  of right inset, with another two character widths between the dot and label. The three equal aid buttons use the first
-  three of four row positions, with RESET occupying the last row as a distinct action. The two vertical dividers have the same
-  height above the action row. The wider aid column leaves the height and existing columns unchanged, with the outer drag
-  and resize grips clear of the hitboxes.
+* Click **TRAC** or **STEER** to cycle Off, 1, 2, 3, Off. The Drive page has a direct selector for each.
+  Both start at 1 on the Moon Buggy and Dune Runner and at 2 on the other official rovers.
+  **HOLD** toggles the downhill brake. The three bars to the right of TRAC and STEER
+  show the saved level in green, with unused bars gray. The dot to the left turns gold only during an
+  intervention. A gray dot means idle. Disabled aids have a red background. Holding Left Shift temporarily
+  bypasses TRAC and leaves the bars at the saved level. The three buttons and RESET share the existing column.
 * **Place**: kept in `ooo-rovers-core/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by the dots at the top right or anywhere outside the controls. The **Reset HUD Position** button on the Misc page restores its default placement.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
   to 100%. The driving and telemetry HUDs each keep their own size in `ooo-rovers-core/settings.json`.
-* **Ground clutter** is the wireframe cube in the top button row. It toggles the native **View > Debug > Show Terrain Debug > Ground Clutter > Draw Colliders** flag, which starts disabled and is shown in gold when enabled. It only affects the collider visualization.
-* **(i)** is the square icon immediately to the left of the equally sized power toggle, above the set-speed readout. It opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
+* The **settings cog** at the bottom right of the 2×2 grid toggles the same window as **Mods > Out of Alignment Rovers**.
+* **Ground clutter** is the wireframe cube at the bottom left. It toggles the native **View > Debug > Show Terrain Debug > Ground Clutter > Draw Colliders** flag, which starts disabled and is shown in gold when enabled. It only affects the collider visualization.
+* **(i)** is the square icon immediately to the left of the equally sized power toggle, beside the set-speed readout. It opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
   throttle bar controls and meanings of the status readouts. Its A/D description follows the rover's steering mode.
   **Rover settings** opens the Drive page of the OutOfOptions window. The guide stays open while driving and closes
   with its **×** button or another click on **(i)**.
@@ -570,14 +567,23 @@ The selected throttle mode is kept in the game save.
 
 # Rover Physics Tuning
 
-Open **Mods > Out of Alignment Rovers** and choose **Physics tuning**. Choose Earth, Moon or Mars to adjust
-all rovers currently using that terrain preset. The sliders change lateral grip, how quickly sideways force builds and the
-fraction of the regular steering cap allowed at speed. Each slider is relative to that preset's
-[cornering values](physics.md#cornering-on-soil). Steering at speed requires the rover's **Steering limit** aid.
-It limits the requested turn using both forward and sideways speed, including on hard surfaces.
+Open **Mods > Out of Alignment Rovers > Physics tuning**. Under **All rovers**, **Grip at speed** adds sideways
+grip on soil as speed increases. Full boost arrives at 6 m/s on the Moon, around 9 m/s on Mars and 15 m/s
+on Earth. The 100% default gives the previous maximum of 5×. The 50% to 200% range corresponds
+to 2.5× to 10× lateral stiffness at full speed. The stored setting remains the physical multiplier.
+Releasing the slider saves the setting in `ooo-rovers-core/physics.json` under the game's documents
+folder. **Reset grip at speed** restores the default on every terrain.
 
-The steering and grip values start at the shipped defaults. Closing the window keeps the current settings in effect
-until the game closes or you click **Reset profile** for the selected terrain. The readout shows the controlled rover's
+Under **Terrain profile**, choose Earth, Moon or Mars to adjust
+all rovers currently using that terrain preset. The sliders change lateral grip, how quickly sideways force builds and the
+steering cap at speed (25%–150%, default 100%). Each slider is relative to that preset's
+[cornering values](physics.md#cornering-on-soil). Steering at speed requires the rover's **Steering limit** aid.
+With extra grip, steering assistance allows tighter turns at medium speeds in low gravity. It backs off
+as the rover slides or speeds up. Increase **Steering at speed** above 100% for tighter assisted turns.
+STEER 3 applies the full rollover limit. Levels 1 and 2 let some of the extra steering through, including on hard surfaces.
+
+The terrain adjustments last until the game closes or you click **Reset profile** for the selected terrain.
+Resetting a profile leaves the global slider alone. The readout shows the controlled rover's
 sideslip angle and speed while its wheels are down and it is moving at least 0.5 m/s.
 
 The joined `Universe.ApplyVehicleSolvers` hook copies the preset values into each rover solver between steps. Edits
@@ -667,7 +673,7 @@ cannot drive or there is no assembled rover yet.
 
 * **Drive** identifies the controlled rover and shows its power, blocked reason, current speed, speed target,
   Sticky/Car behavior, speed cap, steering mode and the three driving aids.
-* **Build** offers a ready-made rover or a blank native editor session from flight. In the editor it displays
+* **Build** points to the stock File menu in flight. In the editor it displays
   the current assembly, identifies missing or unpaired running gear, and gives the next assembly or launch
   step. The amber forward arrow appears as soon as a rover core is placed, beneath native part windows.
 * **Motors** edits all motors of the controlled rover or the active editor tree. In the editor, values start
@@ -677,26 +683,21 @@ cannot drive or there is no assembled rover yet.
   and a per-wheel table (load, slip, sinkage, torque).
 * **World** sets the global tire-track budget, estimates the distance it retains for one typical four- or six-wheel rover, and displays whether the game's experimental boulder collisions are
   enabled. Its collision button turns the setting on and saves it only when clicked.
-* **Physics tuning** changes the Earth, Moon or Mars physics profile for all rovers for this session.
+* **Physics tuning** saves grip at speed for all rovers and adjusts individual terrain profiles for the session.
 
 * **Misc** holds the global **Stop All Rovers** and **Reset HUD Position** actions. Reset HUD Position restores both the driving and telemetry HUDs' default locations. The
-driving HUD's lightning-bolt power toggle above the set-speed number and the Drive checkbox use the same service.
+driving HUD's lightning-bolt power toggle beside the set-speed number and the Drive checkbox use the same service.
 
 ## Building rovers
 
-**Build Ready-made Rover** lists the registered designs with wheel/motor counts and open-seat information where
-available, plus an explanation for unavailable designs. The player-facing labels have spaces where appropriate;
-canonical design names and folder ids stay space-free. The picker caches XML-derived missing-part and count
-information per catalogue version. Entries have a gap before the next button and the popup grows to fit its contents, scrolling only when it runs out of viewport height. Choosing a design from flight opens a new stock vehicle-editor session with
-an available vehicle name suggested from the design id. The UI frames the loaded craft in the orbit camera.
-Selecting a design in an occupied editor requires confirmation. The existing editor's name and the stock two-step
-Undo behavior are preserved. The design replaces the current focused tree; any unrelated loose group stays loose.
+Use **File > Launch Existing Vehicle** to launch a registered rover or open it in the stock editor.
+The core [copies the templates at startup](../contracts.md#asset-only-prebuilt-rovers), before KSA scans the instance.
+The game supplies the list, editor and launch naming. Save edited designs under a new name.
+MoonBuggy and DuneRunner start with front steering and four powered wheels. Check **Steering** in each
+rear wheel's part menu to enable four-wheel steering.
 
-**Build from scratch** opens the same empty stock editor. The Build page explains the Rovers category, starting
-with a chassis or existing structure, a forward-pointing core, power storage, optional suspension, hub motors and
-wheels across both sides, and the native launch panel. The initial chassis of a scratch session is framed once.
-The **Frame assembly** action fits any nonempty craft in the editor orbit view on demand. When the player
-launches from a OutOfOptions-started workflow with Build still selected, the settings window closes and the ordinary rover HUD takes over.
+**File > Build New Vehicle** opens the empty stock editor. The Build page explains the Rovers category, chassis,
+core orientation, batteries, suspension, motors and wheels. **Frame assembly** fits any nonempty craft in the orbit view.
 
 The Build page and native wheel/motor menus share `EditorRoverPreview` via a weak tree-keyed cache. Its editor-only
 signature includes tree identity, the part identities, scales, positions, orientations and parent connector ids.
@@ -774,7 +775,15 @@ steering switch and steering rate. A new vehicle from the same design gets its o
 use their templates. KSA still handles scale, transforms, connections, batteries and other stock module data.
 The rover template elements describe the hardware and never become saved components.
 
-The capture hook handles each part's own settings and the sub-parts that KSA emits inline in `SubParts`
+A core with edited **Rover launch defaults** stores an `OutOfOptionsRoverDefaults` component (schema 1).
+`RoverCoreModule` is a native stateful module created for any template with `OutOfOptionsCore`. It uses
+KSA's state lists, editor history and part serialization. A new rover reads its first core in tree order once.
+The normal defaults are power on, Car, Steer, TRAC 2, STEER 2, HOLD on, motor speed limit and neutral height.
+A zero speed limit leaves the motors in charge. Multiple cores retain their own settings. Changing the active
+core or rebuilding the rig on an existing vehicle does not reset the driver's choices.
+A newer defaults schema is read-only and retained on save.
+
+The motor and wheel capture hook handles each part's own settings and the sub-parts that KSA emits inline in `SubParts`
 order. KSA recurses into ordinary children itself. On restore the prefix passes a filtered list to KSA,
 leaving the saved tree available for another load. Unknown newer motor and wheel records keep their extra
 attributes and child elements and use default controls until edited.
@@ -782,33 +791,34 @@ attributes and child elements and use default controls until edited.
 In build 6121, `GameContentTags.Build` requests fresh XML overrides. Both save serializers instead use
 the static `XmlHelper.AttributeOverrides`. If that map was built before the rover hook, the parts still
 load but the first edit can break saving ([#64](https://github.com/meow-sci/many-mods/issues/64)).
-`RoverPartXml` checks the cached map after patching the builder. When either settings type is missing,
+`RoverPartXml` checks the cached map after patching the builder. When any rover save type is missing,
 two early getter postfixes supply one lazy serializer per root from fresh overrides on both read and write.
 Other getter postfixes can still extend the mappings. Normal startup keeps KSA's serializers.
 
 ## Per-vehicle state in a game
 
-`Saving/RoverSaves.cs` writes `ooo-rovers-core.json` beside a successful `UncompressedSave.Write` and reads it in a prefix on
-`UncompressedSave.ApplyLoaded`. Schema 1 stores each vehicle's power, speed limit and target, ride height, distance,
-drive mode, steering mode, aids, wheel contact and suspension state by vehicle id. A rover that loads on rails gets
-its rig from the vehicle's own properties and can take input before its first physics step.
+The `GameSave.Populate` postfix adds one `OutOfOptionsRoverState` (schema 1) to the native saved
+`RootPartRef` of each rover in `universe.xml`. The root can be a stock part. This happens once KSA has
+captured its vehicle tree, before the disk write. Design exports, part copies and editor history do not
+go through this hook. Only tire marks use a per-save sidecar. No vehicle JSON is read, converted or written.
 
-`joints` holds the joint angles followed by each wheel's steering angle. The optional `rideOffsets` array holds the
-actual adjustment to each spring's free angle in radians. While ride height is changing these adjustments lag
-the driver's target. Restoring the angles alone can make the chassis drop and rebound when the rover wakes.
-`RoverSaved.RestoreJoints` checks both array lengths before changing the pose and limits each spring adjustment
-to the range reachable by the ride control. Locked and springless joints use zero. Saves without `rideOffsets`
-keep the original zero starting offsets. The save and restore paths do this work once, outside the physics step.
-See `saves-brake` for a wake at zero target speed and `saves` for the separate W-tap check.
+* `Controls` records current power, drive and steering modes, speed cap, TRAC and STEER levels, HOLD
+  and ride height. These override launch defaults on game load.
+* `Flight` records the Sticky speed target, odometer in metres and wheel contact. Car resumes coasting.
+* `Flight/Pose` keeps joint angles, steering angles and actual spring offsets in solver order. This preserves
+  a shared rocker differential and a height change still in progress. A stable layout key checks part order,
+  connections and joint mapping before restore. The entire pose must match the rig and all three array sizes.
+  Values are bounded by the rig. Locked or springless coordinates receive no spring adjustment.
 
-KSA takes its universe snapshot in `GameSave.Populate` before the write. OutOfOptions reads the solver's joint angles
-and spring settings in the successful write postfix. The lab verifies the saved spring settings even during a
-height change. Whether a moving vehicle's native pose and those values always refer to the same frame is unproven.
+KSA rounds numeric attributes to four decimal places. The serializer uses invariant text elements for
+floating-point values so the driver's exact target and spring adjustments survive. Bad scalar fields
+fall back independently. Unsupported schema versions remain opaque on the loaded vehicle and pass through on save.
 
-Settings wait for the matching vehicle's rig. Saving again before that rig is ready keeps its pending entry.
-The reader skips newer schemas and uses defaults if the file is damaged. KSA replaces the directory during
-an overwrite. The write prefix therefore copies a newer JSON file before replacement and the success
-postfix writes those exact bytes back. A standalone design carries only the part settings.
+The part loader filters out the game record before KSA tries to bind modules. After `UncompressedSave.ApplyLoaded`,
+the record waits on the actual loaded vehicle until it has a usable rig, including on rails. Saving earlier
+reuses the pending snapshot. Replacing the world clears pending data and another vehicle with the same name
+cannot claim it. All capture and restore work happens outside the physics step. See `native-rover-defaults`,
+`native-rover-layouts`, `custom-rover-saves`, `save`, `saves-brake` and `saves`.
 
 ## Tire marks
 

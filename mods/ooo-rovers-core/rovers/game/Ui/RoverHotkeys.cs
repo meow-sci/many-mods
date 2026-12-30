@@ -107,7 +107,7 @@ internal static class RoverHotkeys
             Row("Spin arrows"u8, "Hold either arrow for the same spin command as J or L (Translate Left/Right). Release to end the command."u8);
             Row("Crab claws"u8, "Hold to creep diagonally forward from a stop. Hover a disabled claw for its reason."u8);
             Row("PUSH / GRAVITY"u8, "Signed forces along the driving direction (N). Positive push moves you that way. Positive gravity opposes you, negative gravity helps. Both bars use the same scale."u8);
-            Row("TRAC / STEER / HOLD"u8, "Toggle the traction limit, steering limit and automatic downhill brake. Red background means disabled; gold dot means an aid is intervening, gray means idle."u8);
+            Row("TRAC / STEER / HOLD"u8, "Click TRAC or STEER to cycle Off, 1, 2, 3. Green bars show strength. A gold dot means active, gray means idle. HOLD toggles the automatic downhill brake."u8);
             Row("SLIP / AIR"u8, "Gold indicates wheel slip or wheels off the ground. AIR counts wheels with no contact."u8);
             Row("Clock"u8, "Gold shows time compression is being limited while rover physics needs smaller steps."u8);
             Row("Wireframe cube"u8, "Toggle drawing ground clutter colliders. Gold means the collider outlines are visible."u8);
