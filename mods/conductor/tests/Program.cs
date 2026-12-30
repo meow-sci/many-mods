@@ -2,14 +2,17 @@ using MeowSci.ConductorLib;
 using MeowSci.Conductor;
 using MeowSci.RadialMenu;
 
-var wheel = new RadialMenu<int>("test", new("Panels", [0, 1])) { Scale = .5f };
+var wheel = new RadialMenu<int>("test", new("Panels", [0, 1, 2, 3])) { Scale = .75f, TextScale = 1 };
 var normal = new RadialMenu<int>("default", new("Tools", [0]));
-float scale = RadialLayout.FitScale(20, 960, 540, wheel.Scale);
-if (scale != .625f || RadialLayout.FitScale(20, 960, 540, normal.Scale) != 1.25f
-    || RadialLayout.FitScale(20, 960, 390, wheel.Scale) != .5f
+var smallText = new RadialMenu<int>("smallText", new("Tools", [0])) { TextScale = .8f };
+var (scale, textScale) = wheel.Fit(20, 960, 540);
+if (scale != .9375f || textScale != 1.25f || normal.Fit(20, 960, 540) != (1.25f, 1.25f)
+    || smallText.Fit(20, 960, 540) != (1.25f, 1f)
+    || wheel.Fit(20, 960, 390) != (.75f, 1f)
     || RadialLayout.FitScale(20, 960, 390, 2) != 1
-    || RadialLayout.Hit(0, -75 / scale, 2) != 0 || RadialLayout.Hit(0, 75 / scale, 2) != 1
-    || RadialLayout.Hit(0, 120 / scale, 2) != RadialLayout.Outside)
+    || RadialLayout.Hit(0, -113 / scale, 4) != 0 || RadialLayout.Hit(113 / scale, 0, 4) != 1
+    || RadialLayout.Hit(0, 113 / scale, 4) != 2 || RadialLayout.Hit(-113 / scale, 0, 4) != 3
+    || RadialLayout.Hit(0, 180 / scale, 4) != RadialLayout.Outside)
     throw new Exception("Wheel scaling or hit targets changed.");
 Console.WriteLine("Conductor radial menu scale checks passed.");
 

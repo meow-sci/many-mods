@@ -3,6 +3,10 @@ type: Log
 description: Conductor documentation history.
 ---
 
+# 2026-12-30
+
+Changed the wheel shortcut to Shift+T. Added direct light and landing leg switches with live color indicators. Lights now opens from the right. Increased the wheel to 75% of its normal diameter and restored full-size labels.
+
 # 2026-12-29
 
 Switched to the shared RadialMenu controls and styling at half size. Engines stays at the top and Lights moves to the bottom. F2 dismisses the open wheel and releases its mouse capture while both panels are hidden.

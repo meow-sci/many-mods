@@ -18,7 +18,7 @@
     {"call":"conductor.state","save":"ring"},
     {"expect":{"path":"ring.ready","equals":true}},
     {"expect":{"path":"ring.wheel","equals":true}},
-    {"expect":{"path":"ring.y","min":160,"max":215}},
+    {"expect":{"path":"ring.y","min":136,"max":141}},
     {"call":"ui.pointer","params":{"x":"${ring.x}","y":"${ring.y}"}},
     {"call":"bridge.wait","params":{"frames":5}},
     {"shot":"wheel","ui":true},
