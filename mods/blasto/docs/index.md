@@ -12,7 +12,7 @@ Blasto adds persistent rocket-exhaust blast marks and landing dust to KSA terrai
 
 ## Design
 
-* [Native integration contract](INTEGRATION.md) - Every KSA hook Blasto installs, the private terrain pipeline and descriptor contract, and state/particle ownership.
+* [Native integration contract](INTEGRATION.md) - Every KSA hook Blasto installs, the private terrain pipeline and descriptor contract, soil relief, observation sources and state/particle ownership.
 
 ## Compatibility
 

@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-29
+* Documented seeded soil relief, landing observations and the direct sunlight hook in INTEGRATION.md. Updated tuning, validation and the game touchpoint map.
 * Added a matched-camera relief scenario for Luna and Mars, documented in game-tests.md and the upgrade map.
 
 ## 2026-12-24

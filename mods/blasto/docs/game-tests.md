@@ -101,7 +101,7 @@ All are in `tests/game/scenarios/`. Times are from the run of 2026-12-11 (Window
 | `smoke` | The shared smoke steps, plus: Blasto initialized; one private pipeline set, built with no failures; `unboundSwaps` 0; 14 view slots (KSA 6016+); no simulation errors; a save status. Runs anywhere. | start | <1 s |
 | `test-mark` | The test mark lands under the vehicle (20 m, exposure 3) with the highlight on. With the highlight off the main view binds the mark at 60 m (20 m x size 3). The mark keeps its exact `centerCcf` and id after the vehicle is stood 76 m away, and the main view stays bound. The diagnostics report and clear also work. | highlight, mark from above, two low frames 3 frames apart (flicker), after the move | 17 s |
 | `relief` | Stand the ship at 5 N 100 E on Luna and 18 N 77 E on Mars. Place a mark, move the ship clear, check the renderer and profile, then compare full material, zero darkness and zero visibility from one viewpoint. The camera returns to Orbit. | wide, scour, relief, bare, grains on each body | varies |
-| `exhaust` | A real burn: the Rocket is held upright 40 m above Luna with its main engines at 25 % throttle for 5 s. Nozzle samples are captured, the probe hits the terrain, exposure builds at least one Luna mark under the vehicle, dust bursts start, and there are no errors. After shutdown and landing, the mark keeps its id and exposure. | burn, after | 16 s |
+| `exhaust` | A real burn: the Rocket is held upright 40 m above Luna with its main engines at 25 % throttle for 5 s. Nozzle samples are captured, the probe hits the terrain, exposure builds at least one Luna mark under the vehicle, dust bursts start, and there are no errors. After shutdown and landing, the mark keeps its id and exposure. | burn, after, then wide, scour and detail views with the ship clear for overlapping plume inspection | varies |
 | `rebuild` | Two renderer rebuilds each raise `builds` with no failures and keep the mark bound. Terrain tessellation off and on (`GameSettings.Current.Graphics.TerrainTessellation`) and the wireframe view (`PlanetRenderer.Wireframe`) keep every swapped render on the patched bind. | after each rebuild, tessellation off/on, wireframe | 21 s |
 | `tuning` | Size 1 draws the mark at 20 m without changing the stored 20 m; visibility 0 is applied. Effects off leaves the main view stock ("Effects disabled"); on binds the mark again. An invalid size is refused with its `tuningError` and the settings kept; that call fails on purpose and is `optional`, so the report counts one failed step while the run passes. Reset restores defaults and keeps the switches. | size 1, size 3, visibility 0, effects off | 13 s |
 | `saves` | Mark plus size 4 / darkness 2: "Saved 1 blast marks." After clearing, a bare save: "Saved 0 blast marks." Loading the first restores the same mark (id and anchor) and settings, bound in the main view. Loading the bare one leaves no marks and default settings. Leaves `blasto-test-marked` and `blasto-test-bare` in the test instance; the next run overwrites them. | restored | 16 s |
@@ -116,8 +116,7 @@ All are in `tests/game/scenarios/`. Times are from the run of 2026-12-11 (Window
 - **How a mark looks:** feathering, streaks, no swimming, native shadows on and around it at low sun, terrain
   without holes. The pictures are read by eye. The harness has `image diff`, but no scenario step compares two
   pictures, so the flicker pair in `test-mark` is also read by eye.
-- **Earth soil, shoreline and water profiles.** Possible with `vehicle.land body=Earth` and the `exhaust` steps.
-  This is left for a follow-up because the right sites (dry soil, shore) still have to be found by hand.
+- **Earth soil, shoreline and water profiles.** A diagnostic mark at 24 S 69 W returned Soil on 6121. Repeat the Luna section of `relief` with Earth, moving 0.0008 degrees north for the pictures. Real burns at the shoreline and over water still need a site and a run.
 - **Loading a save from another star system** (`SwapSystem`, "New scene; blast marks cleared."). The bridge has no
   new-game or system-switch command, and making such a save needs the main menu.
 - **Malformed sidecar and unknown schema.** This needs a broken `blasto.json` in a save folder. A test save under
@@ -135,6 +134,8 @@ failures. Hold a vehicle over Los Angeles by day and London by night and take ea
 `enabled` true and false: they must look the same. A test mark on open ground must show on the imagery.
 
 # History
+
+- 2026-12-29, soil relief on 6121. For the second light angle, repeat `relief` at longitudes −7 on Luna and 120 on Mars, keeping both the placement and the move at that longitude. These are different sites. Under low sunlight look for stair steps on the diagonal streaks. Compare the close engine views in `exhaust` for excessive contrast where plumes overlap. The amount of overlap depends on the burn. At 5 N 137 E the lunar site was in deep terrain shadow at startup, making it unsuitable for comparison.
 
 - 2026-12-24, KSA 2026.12.16.6121, Windows: every scenario on Windows, 8 of 8: on `low` smoke 27 steps, test-mark 74, exhaust 58, rebuild 86, tuning 70, saves 65, window 115; on `blasto-reflections` smoke 27 and reflections 51. The log has no shader, hook or renderer error, and the pictures of marks, exhaust, rebuild and reflections were looked at. By hand, marks on Luna under a low sun (4 and 12 degrees) darken with the ground and leave no holes.
 - 2026-12-22, marks added to other mods' terrain shaders (KSA 2026.12.7.6067, Windows). With EarthStream 0.1.2: imagery

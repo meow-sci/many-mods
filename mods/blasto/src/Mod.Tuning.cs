@@ -21,13 +21,13 @@ public sealed partial class Mod
                 "Brings faint marks into view. 0 hides them.", out double visibility))
             TryApplyTuning(_settings with { Visibility = visibility });
         if (DrawTuningControl("Darkness", "blasto-darkness", _settings.Darkness, .05f, 0f, 10f, false,
-                "How much a mark darkens the ground.", out double darkness))
+                "Soil color contrast. Set to 0 to see the relief alone.", out double darkness))
             TryApplyTuning(_settings with { Darkness = darkness });
         if (DrawTuningControl("Streaks", "blasto-streaks", _settings.StreakStrength, .05f, 0f, 8f, false,
-                "Contrast of the radial streaks.", out double streak))
+                "Depth and contrast of the radial grooves.", out double streak))
             TryApplyTuning(_settings with { StreakStrength = streak });
         if (DrawTuningControl("Centre", "blasto-centre", _settings.CenterStrength, .02f, 0f, 4f, false,
-                "Strength of the scorched centre.", out double center))
+                "Depth and contrast of the scoured centre.", out double center))
             TryApplyTuning(_settings with { CenterStrength = center });
         if (DrawTuningControl("Edge Softness", "blasto-edge", _settings.EdgeSoftness, .02f, .05f, 3f, true,
                 "Larger values soften a mark's edge.", out double edge))

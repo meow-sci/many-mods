@@ -14,6 +14,10 @@ status: stable
 
 - Release build, `Blasto.Tests`, `tools/inspect_host.cs` against the 6121 `KSA.dll` and stage validation pass.
 - The exported shader transforms (every anchor applied to the 6121 sources) compile with the game's shaderc and pass SPIR-V validation, standard and `RAY_QUERIES_SUPPORTED`. `tools/validate-shaders.sh` (with its four-stage link check) needs glslc and glslang and was not run here; CI runs it.
+- Soil relief (2026-12-29). Release built with zero warnings. All 34 portable checks, the host check and both package checks passed. The game's shaderc compiled the exported stages with and without ray queries. SPIR-V validation passed. This run did not use the standalone stage linker or Vulkan validation layers.
+- All nine scenarios passed using the local harness with VSync off. On high at 1280×720, smoke 27, test-mark 74, relief 70, exhaust 71, tuning 70 plus the deliberately refused invalid size, rebuild 86 and saves 65. On blasto-reflections, reflections 51 and window 115. The same relief scenario passed at the second pair of longitudes, plus a dry Earth diagnostic at 24 S 69 W (Soil). See [game tests](game-tests.md) for locations.
+- Compared the original shader with the new material from matching viewpoints. The lighting-only captures on both bodies show surface detail with Darkness at zero. The final engine close-up combined 14 sites. Low-sun Martian captures showed why the gradient must be analytic and multi-nozzle captures motivated overlap attenuation. Individual rocks remain unchanged. The two light angles on each body used different terrain.
+- Frame times on this Windows host, high profile at 1280×720 with VSync off. Pause in each scour view before measuring. Alternate Blasto disabled, enabled, disabled, enabled, disabled. Wait 25 frames after each setting change and sample 350 uncapped frames with `bridge.frameTimes`. The mean across runs for the single Luna mark was 2.346 ms off and 2.431 ms on. The 14-site burn averaged 2.351 ms off and 3.025 ms on. These compare the whole mod against stock in each view. They do not measure a 64-site worst case or isolate the cost relative to the previous shader.
 - In game (2026-12-24): every scenario on Windows, 8 of 8: on `low` smoke 27 steps, test-mark 74, exhaust 58, rebuild 86, tuning 70, saves 65, window 115; on `blasto-reflections` smoke 27 and reflections 51. The log has no shader, hook or renderer error, and the pictures of marks, exhaust, rebuild and reflections were looked at. By hand, marks on Luna under a low sun (4 and 12 degrees) darken with the ground and leave no holes.
 
 ### KSA 2026.12.7.6067 (monorepo, Windows)
@@ -49,7 +53,7 @@ Version **0.1.3** changes appearance and tuning. The defaults now use 3× displa
 
 ## In-game acceptance
 
-Scripted first: the harness scenarios in [game-tests.md](game-tests.md) cover the Luna test mark, exhaust marks and
+Scripted first: the harness scenarios in [game-tests.md](game-tests.md) cover the Luna test mark, Luna and Mars relief, exhaust marks and
 dust, pipeline rebuilds with tessellation and wireframe, live tuning, save/load, reflection probes and the window;
 that page also lists which rows below are still by eye or not scripted. Use the pinned build (`build/ksa-game-assemblies.env`), a known working StarMap installation and a test save. Record screenshots and frame-time comparisons before calling this release visually validated.
 

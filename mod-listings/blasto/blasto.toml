@@ -5,10 +5,10 @@ name = "Blasto"
 authors = ["Alex", "aka tomservo"]
 abstract = "A mod that leaves rocket-exhaust blast marks and dust on the ground"
 description = """
-Every burn near the ground leaves irregular scorch streaks that stay put and save with your game. Landings, hovering and launches all contribute.
+Engine plumes leave the ground looking freshly scoured. Sunlight picks out gritty ridges and streaks that stay put and save with your game. Landings, hovering and launches all contribute.
 
 - Marks follow thrust, gimbal direction and ground slope
-- Lunar regolith, Martian dust and dry soil each react their own way
+- A faint bright halo on Luna, darker exposed soil on Mars and a softer effect on dry Earth soil
 - Short dust bursts as you touch down
 - Size, darkness, streaks, buildup and dust can be tuned live from Mods > Blasto
 
