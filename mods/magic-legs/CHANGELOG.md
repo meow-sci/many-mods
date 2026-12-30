@@ -2,6 +2,28 @@
 
 Stable releases of `magic-legs`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.20.0 (2026-12-30)
+
+Changes since [`magic-legs-1.17.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.17.0...magic-legs-1.20.0).
+
+### Breaking changes
+
+- fit stock landing legs with adjustable hydropneumatic shocks (57065e0)
+
+### Features
+
+- drag suspension meters inline and set vessel compression and rebound (06ab7bb)
+- show four settings per leg and edit the selected row (29598ea)
+- level landers with a suspension HUD and per-leg controls (d1fa82c)
+
+### Fixes
+
+- label compression and show kN beside each leg force (54b9341)
+
+### Performance
+
+- reduce landing physics and HUD work and eliminate steady-state allocations (6994545)
+
 ## 1.17.0 (2026-12-24)
 
 Changes since [`magic-legs-1.14.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.14.0...magic-legs-1.17.0).
