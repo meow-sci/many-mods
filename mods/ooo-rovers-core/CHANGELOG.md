@@ -2,6 +2,16 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.81.0 (2026-12-30)
+
+Changes since [`ooo-rovers-core-1.78.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.78.0...ooo-rovers-core-1.81.0).
+
+### Fixes
+
+- **ooo-rovers-core,ooo-rovers:** follow Control From Here for driving and hide the rover HUD during flight control (d09bdf1)
+- grow tire tracks under each moving wheel even at a crawl (b9524d2)
+- **magic-legs,ooo-rovers-core:** leave landing and hull marks on rovers while keeping tire contacts separate (f2ab9c6)
+
 ## 1.78.0 (2026-12-30)
 
 Changes since [`ooo-rovers-core-1.75.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.75.0...ooo-rovers-core-1.78.0).
