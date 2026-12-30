@@ -66,11 +66,31 @@ public static class DriverAids
     public static float TipAcceleration(float gravity, float halfTrack, float height) =>
         height > 1e-3f ? MathF.Max(gravity, 0) * halfTrack / height : float.MaxValue;
 
+    /// <summary>Assisted lateral acceleration in m/s², before the independent rollover limit.</summary>
+    public static float CorneringBudget(float baseAcceleration, float gripBoost, float speed, float sideSpeed)
+    {
+        // Strong-gravity presets already turn tightly. Never lower their existing budget.
+        const float boostCeiling = 3f;
+        if (baseAcceleration >= boostCeiling || gripBoost <= 1) return baseAcceleration;
+
+        // Up to twice the original budget at medium speeds. Back off smoothly as
+        // sideways motion builds, and taper the extra authority above the lunar grip ramp.
+        const float halfBonusSideSpeed = 0.35f;
+        float slip = sideSpeed / halfBonusSideSpeed;
+        float taper = MathF.Max(1, speed / RoverTuning.GripFullSpeed);
+        float extra = MathF.Min((gripBoost - 1) * 0.5f, 1) / (taper * taper + slip * slip);
+        return MathF.Min(boostCeiling, baseAcceleration * (1 + extra));
+    }
+
     /// <summary>The tightest curvature (1/m) allowed at this planar speed by rollover risk and available lateral acceleration.</summary>
-    public static float CurvatureLimit(float speed, float tipAcceleration, float lateralAcceleration = float.MaxValue)
+    public static float CurvatureLimit(float speed, float tipAcceleration, float lateralAcceleration = float.MaxValue,
+        float steeringAtSpeed = 1)
     {
         if (MathF.Abs(speed) < SteerLimitSpeed) return float.MaxValue;
-        return MathF.Max(0, MathF.Min(TipShare * tipAcceleration, lateralAcceleration)) / (speed * speed);
+        // Lower settings soften both limits, but dialing up steering can never raise the tip limit.
+        float tipLimit = TipShare * tipAcceleration;
+        float budget = MathF.Min(tipLimit, lateralAcceleration) * steeringAtSpeed;
+        return MathF.Max(0, MathF.Min(tipLimit, budget)) / (speed * speed);
     }
 
     /// <summary>

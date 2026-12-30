@@ -289,14 +289,15 @@ public sealed class RoverSolver
         Quaternion orientation = Quaternion.Normalize(input.Orientation);
         Vector3 localVelocity = Vector3.Transform(input.Velocity, Quaternion.Conjugate(orientation));
         // All wheels share the chassis speed, even when one spins freely or locks under braking.
-        float boost = Tuning.GripAtSpeed(new Vector2(localVelocity.Y, localVelocity.Z).Length(), input.Gravity);
+        float planarSpeed = new Vector2(localVelocity.Y, localVelocity.Z).Length();
+        float boost = Tuning.GripAtSpeed(planarSpeed, input.Gravity);
         // Too much peak side force trips the rover in a hard skid. Build force earlier instead.
         float strength = MathF.Min(1.5f, 1 + 0.25f * (boost - 1));
         _lateralGrip = Tuning.LateralGrip * strength;
         _lateralResponse = Tuning.LateralResponse * (boost / strength);
         _drive.Plan(command, localVelocity, input.Gravity, dt, _state.Steer,
             Vector3.Transform(input.AngularVelocity, Quaternion.Conjugate(orientation)).X, Tuning.SteeringAtSpeed,
-            _soil.SteeringLimitG * MathF.Max(0, input.Gravity));
+            DriverAids.CorneringBudget(_soil.SteeringLimitG * MathF.Max(0, input.Gravity), boost, planarSpeed, localVelocity.Y));
 
         // Start: the host's chassis velocity, the state's rates and spins.
         Vector3 origin = default;

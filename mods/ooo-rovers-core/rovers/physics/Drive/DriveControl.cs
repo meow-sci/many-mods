@@ -188,8 +188,8 @@ public sealed class DriveControl
         // A slide trades forward for sideways speed. Letting the steering open up then can turn it into a spin.
         float planarSpeed = new Vector2(velocity.Y, velocity.Z).Length();
         float steeringLimit = (command.Aids & DriveAids.SteeringLimit) != 0
-            ? steeringAtSpeed * DriverAids.CurvatureLimit(planarSpeed,
-                DriverAids.TipAcceleration(gravity, HalfTrack, Height), lateralAcceleration)
+            ? DriverAids.CurvatureLimit(planarSpeed,
+                DriverAids.TipAcceleration(gravity, HalfTrack, Height), lateralAcceleration, steeringAtSpeed)
             : float.MaxValue;
         ActiveAids = DriveAids.None;
 

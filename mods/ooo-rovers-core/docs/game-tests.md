@@ -655,13 +655,14 @@ The combined [editor scenarios](../../ooo-launch-complex/docs/game-tests.md#in-t
 Run `consolidated-rover-window` and `standalone-build-workflow` from fresh standalone sessions at default interface scale. Both exercise the actual picker and navigation controls via `rover.window` click targets. The second checks the native editor's window placement at 1920 x 1080 and 1280 x 720. Use `stock-rover-build` for the complete native scratch assembly, save, launch and drive checks.
 
 Start `consolidated-rover-window` with the default 3x global grip. It increases **Grip at speed**, changes
-Earth's lateral grip, checks that **Reset profile** preserves the global adjustment, then restores 3x with
+Earth's lateral grip and steering above 100%, checks that **Reset profile** restores both while preserving the global adjustment, then restores 3x with
 **Reset grip at speed**. Run `rover-soil-turns` for the driving checks and compare the headless
 [`Speed_grip` results](rovers/testing.md#checking-cornering) for the effect on sideslip.
 
-On KSA 6121 on 2026-12-30, the window scenario passed 172/172 steps and the four soil turns passed
-97/97. The Moon Buggy targeting 6 m/s on Luna finished 9.28 m south of its initial line at 5.99 m/s
-with zero solver failures. The window scenario sets a 1920 × 1080 framebuffer for the expanded section
+On KSA 6121 on 2026-12-30, the window scenario passed 178/178 steps and the four soil turns passed
+97/97. The Moon Buggy targeting 6 m/s on Luna finished 14.87 m south of its initial line at 5.99 m/s
+with zero solver failures. The previous steering limit with the same 3x grip gave 9.28 m at 5.99 m/s.
+The window scenario sets a 1920 × 1080 framebuffer for the expanded section
 rail and restores the starting window dimensions at the end.
 
 On 2026-12-19, the standalone `consolidated-rover-window` scenario passed 109/109 steps. It opened the

@@ -85,8 +85,8 @@ internal static class RoverTuningWindow
             unit: "x", tip: "Maximum force the terrain can hold across the tread.");
         changed |= ConsoleUi.SliderRow("Grip response", ResponseId, ref response, RoverTuning.MinResponse, RoverTuning.MaxResponse,
             unit: "x", tip: "How quickly lateral force builds as a tire starts to slide.");
-        changed |= ConsoleUi.SliderRow("Steering at speed", SteeringId, ref steering, RoverTuning.MinSteering * 100, 100,
-            decimals: 0, unit: "%", tip: "Share of the normal steering cap. Requires the Steering limit aid.");
+        changed |= ConsoleUi.SliderRow("Steering at speed", SteeringId, ref steering, RoverTuning.MinSteering * 100, RoverTuning.MaxSteering * 100,
+            decimals: 0, unit: "%", tip: "With Steering limit on, raise this for tighter turns. The rollover limit still applies.");
         if (changed) Profiles[_profile] = new RoverTuning(grip, response, steering * 0.01f);
         if (ConsoleUi.Button("Reset profile", ConsoleUi.FullWidth, id: ResetId)) Profiles[_profile] = RoverTuning.Default;
 

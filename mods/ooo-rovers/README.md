@@ -73,8 +73,10 @@ title-strip icon and select sections from the dropdown to make the window narrow
   designs and saves as appropriate.
 - **Physics tuning > Grip at speed** reduces sideways sliding on soil as you speed up. Try 1x for the original handling,
   3x for the default or up to 5x for a quicker response. It applies live to all rovers and stays saved. On the Moon it
-  builds from 1 to 6 m/s. It kicks in later in stronger gravity. The separate Earth, Moon and Mars profile adjustments
-  apply for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
+  builds from 1 to 6 m/s. It kicks in later in stronger gravity.
+- With **STEER** on, the extra grip lets you take tighter turns at medium speeds in low gravity. In **Physics tuning**,
+  select the terrain profile and raise **Steering at speed** above 100% for tighter turns, up to 150%. The rollover
+  limit still applies. Terrain adjustments last for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
 
 ## Media
 

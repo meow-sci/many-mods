@@ -66,6 +66,11 @@ internal static class DriveTests
         solver.SetTuning(RoverTuning.Default);
         host.Step(command);
         Check.Near("default curvature restored", solver.Drive.Curvature / normal, 1, 0.03);
+        solver.SetTuning(RoverTuning.Default with { SteeringAtSpeed = 1.25f });
+        host.Step(command);
+        Check.Near("tighter assisted turn", solver.Drive.Curvature / normal, 1.25, 0.03);
+        Check.Near("max steering still respects tipping", DriverAids.CurvatureLimit(5, 1, 3, RoverTuning.MaxSteering),
+            DriverAids.TipShare / 25, 1e-6);
     }
 
     private static void Speed_grip_ramps_from_crawl_and_clamps_live_settings()
@@ -115,18 +120,29 @@ internal static class DriveTests
 
     private static void Steering_limit_uses_planar_speed_and_local_grip()
     {
+        const float lunarBudget = 0.81f;
+        Check.Near("original grip retains the original cap", DriverAids.CorneringBudget(lunarBudget, 1, 6, 0), lunarBudget, 1e-6);
+        Check.Near("full grip on Luna", DriverAids.CorneringBudget(lunarBudget, 3, 6, 0), 1.62, 1e-6);
+        Check.Near("a slide halves the extra steering", DriverAids.CorneringBudget(lunarBudget, 3, 6, -0.35f), 1.215, 1e-6);
+        Check.Near("fast driving reduces the extra steering", DriverAids.CorneringBudget(lunarBudget, 3, 12, 0), 1.0125, 1e-6);
+        Check.Near("strong gravity keeps its own limit", DriverAids.CorneringBudget(7, 3, 6, 0), 7, 1e-6);
         var (solver, host) = Make(ReadyMade.MoonBuggy(), "mars");
         var turn = Command(steer: 1);
         float gravity = host.Gravity;
         foreach (var soil in new[] { Soils.Mars, Soils.Luna, Soils.Earth })
         {
             solver.SetSoil(soil);
+            float straightLimit = 0;
             foreach (var velocity in new[] { new Vector3(0, 0, 5), new Vector3(0, 4, 3), new Vector3(0, -5, 0), new Vector3(0, 0, -5) })
             {
                 host.Place(0, 0, velocity.Z);
                 host.Velocity = velocity;
                 host.Step(turn);
-                Check.Near($"{soil.Id} curvature at {velocity}", solver.Drive.Curvature, gravity * soil.SteeringLimitG / 25, 1e-5);
+                float budget = DriverAids.CorneringBudget(gravity * soil.SteeringLimitG, solver.Tuning.GripAtSpeed(5, gravity), 5, velocity.Y);
+                Check.Near($"{soil.Id} curvature at {velocity}", solver.Drive.Curvature, budget / 25, 1e-5);
+                if (velocity.Z == 5) straightLimit = solver.Drive.Curvature;
+                else if (velocity.Z == -5) Check.Near("reverse has the same limit", solver.Drive.Curvature, straightLimit, 1e-6);
+                else Check.True(solver.Drive.Curvature <= straightLimit, "sliding cannot open the steering limit");
                 Check.True((host.Report.ActiveAids & DriveAids.SteeringLimit) != 0, "the steering aid intervened");
             }
         }
@@ -147,10 +163,11 @@ internal static class DriveTests
         foreach (var (design, body, speed, runUp, minTurn, maxSlip, recovery) in new[]
         {
             (buggy, "earth", 2, 4, 105, 12, 3), (dune, "earth", 6, 5, 140, 12, 3),
-            (buggy, "mars", 5, 5, 55, 12, 3), (dune, "mars", 6, 6, 35, 12, 3),
-            (buggy, "luna", 2, 8, 50, 12, 3), (buggy, "luna", 5, 8, 16, 12, 3),
+            (buggy, "mars", 5, 5, 75, 8, 3), (dune, "mars", 6, 6, 58, 8, 3),
+            (buggy, "luna", 2, 8, 50, 12, 3), (buggy, "luna", 5, 8, 32, 6, 3),
+            (buggy, "luna", 8, 16, 13, 6, 3),
             // The heavier Dune Runner needs a longer approach to reach 6 m/s on the Moon, and more room to recover.
-            (dune, "luna", 2, 8, 45, 15, 3), (dune, "luna", 6, 21, 7, 12, 6),
+            (dune, "luna", 2, 8, 45, 15, 3), (dune, "luna", 6, 21, 20, 10, 6),
         })
         {
             var (solver, host) = Make(design, body);
@@ -475,7 +492,8 @@ internal static class DriveTests
                 }
                 float tip = DriverAids.TipAcceleration(1.62f, solver.Drive.HalfTrack, solver.Drive.Height);
                 return ((float)(curvature / Math.Max(count, 1)), worst, host.Speed, MathF.Abs(host.Heading),
-                    DriverAids.CurvatureLimit(speed, tip, solver.Soil.SteeringLimitG * host.Gravity), tip, solver.Drive.Geometry.MaxCurvature);
+                    DriverAids.CurvatureLimit(speed, tip, DriverAids.CorneringBudget(solver.Soil.SteeringLimitG * host.Gravity,
+                        solver.Tuning.GripAtSpeed(speed, host.Gravity), speed, 0)), tip, solver.Drive.Geometry.MaxCurvature);
             }
             var with = Drive(DriveAids.All);
             var without = Drive(DriveAids.None);
@@ -951,7 +969,7 @@ internal static class DriveTests
         float turn = (float)(curvature / count), speed = host.Speed;
         float allowed = MathF.Min(solver.Drive.Geometry.MaxCurvature,
             DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(host.Gravity, solver.Drive.HalfTrack, solver.Drive.Height),
-                solver.Soil.SteeringLimitG * host.Gravity));
+                DriverAids.CorneringBudget(solver.Soil.SteeringLimitG * host.Gravity, solver.Tuning.GripAtSpeed(speed, host.Gravity), speed, 0)));
         for (int s = 0; s < 10 * 60; s++) host.Step(AtSpeed(0));
         Console.WriteLine($"     Moon Buggy at a set {target:F2} m/s, full steer: {speed:F2} m/s, radius {1 / turn:F0} m (allowed {1 / allowed:F0} m); " +
             $"set to 0: {host.Speed * 1000:F1} mm/s after 10 s, brakes {solver.Drive.Brake[0]:F1}");

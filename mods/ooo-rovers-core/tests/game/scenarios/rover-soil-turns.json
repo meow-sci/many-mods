@@ -71,7 +71,7 @@
     {"expect": {"path": "LunaFast.maxTilt", "max": 15}},
     {"expect": {"path": "LunaFast.trace.1.speed", "min": 5.7}},
     {"expect": {"path": "LunaFast.trace.2.speed", "min": 5.7}},
-    {"expect": {"path": "LunaFast.trace.2.north", "max": -6}},
+    {"expect": {"path": "LunaFast.trace.2.north", "max": -11}},
     {"expect": {"path": "LunaFast.trace.2.turnRate", "max": 0.15}},
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "rover.seats", "params": {"id": "SoilTurn", "kitten": ""}},

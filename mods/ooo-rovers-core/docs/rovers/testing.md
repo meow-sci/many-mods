@@ -28,8 +28,8 @@ Release lab results for the Moon Buggy at 10 m/s on 2026-12-30, with steering as
 
 | Soil | Peak sideslip, 1x → 3x | Course change, 1x → 3x |
 |---|---:|---:|
-| Luna | 2.01° → 0.93° | 2.9° → 5.5° |
-| Mars | 3.69° → 1.27° | 18.3° → 23.3° |
+| Luna | 2.01° → 1.33° | 2.9° → 6.9° |
+| Mars | 3.69° → 1.80° | 18.3° → 29.2° |
 | Earth | 2.87° → 1.94° | 70.7° → 79.0° |
 
 Run the physics tests with the filters `Steering_limit` and `Soil_turns`. The first group checks that changing the
@@ -38,6 +38,11 @@ speed ramp and a quarter-second steering ramp, holds right for three seconds and
 change in the direction of world velocity and the angle between motion and the nose. Check both. A vehicle can yaw
 while barely changing course, or show very little slip because it barely turned. For the 6 m/s Dune Runner on
 Luna, allow a 21-second approach and six seconds for recovery. All other lab cases check recovery at three seconds.
+
+With the 3x grip setting held constant, the revised aid increased the Moon Buggy's three-second course
+change on Luna at 5 m/s from 24.0° to 36.6° and the Dune Runner's at 6 m/s from 15.9° to 22.2°.
+In the six-second full-throttle test with the speed capped at 8 m/s, the Moon Buggy's mean turning
+radius over the last three seconds fell from 100 m to 70 m.
 
 Run `rover-soil-turns` in the standalone game. This uses direct drive commands, with no key ramp. Each trace holds
 three points at the start, nine seconds (ten for the 6 m/s Moon run) and completion. Inspect the final northward offset, forward speed and

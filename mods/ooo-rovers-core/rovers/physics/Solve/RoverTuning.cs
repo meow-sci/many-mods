@@ -6,7 +6,7 @@ public readonly record struct RoverTuning(float LateralGrip, float LateralRespon
 {
     public const float MinGrip = 0.5f, MaxGrip = 1.5f;
     public const float MinResponse = 0.5f, MaxResponse = 2f;
-    public const float MinSteering = 0.25f, MaxSteering = 1f;
+    public const float MinSteering = 0.25f, MaxSteering = 1.5f;
     public const float MinSpeedGrip = 1f, DefaultSpeedGrip = 3f, MaxSpeedGrip = 5f;
     public const float GripStartSpeed = 1f, GripFullSpeed = 6f;
     public static readonly RoverTuning Default = new(1, 1, 1);

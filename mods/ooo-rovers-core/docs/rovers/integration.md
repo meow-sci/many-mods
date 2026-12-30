@@ -578,9 +578,11 @@ folder. **Reset grip at speed** restores the default on every terrain.
 
 Under **Terrain profile**, choose Earth, Moon or Mars to adjust
 all rovers currently using that terrain preset. The sliders change lateral grip, how quickly sideways force builds and the
-fraction of the regular steering cap allowed at speed. Each slider is relative to that preset's
+steering cap at speed (25%–150%, default 100%). Each slider is relative to that preset's
 [cornering values](physics.md#cornering-on-soil). Steering at speed requires the rover's **Steering limit** aid.
-It limits the requested turn using both forward and sideways speed, including on hard surfaces.
+With extra grip, steering assistance allows tighter turns at medium speeds in low gravity. It backs off
+as the rover slides or speeds up. Increase **Steering at speed** above 100% for a tighter turn within
+the rollover limit. This steering cap also applies on hard surfaces.
 
 The terrain adjustments last until the game closes or you click **Reset profile** for the selected terrain.
 Resetting a profile leaves the global slider alone. The readout shows the controlled rover's
