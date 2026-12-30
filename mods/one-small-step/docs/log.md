@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-30
+
+* Mapped the [shared trail and renderer](overview.md#shared-terrain-code) and added the [coexistence check](game-tests.md#coexistence).
+
 ## 2026-12-29
 
 - Added three wear patterns per impact layout, a comparison on Luna and version 4 save checks.

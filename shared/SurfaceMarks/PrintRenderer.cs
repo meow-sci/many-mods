@@ -11,7 +11,7 @@ using MeowSci.ProjectedDecals;
 using KSA.Rendering;
 using RenderCore;
 
-namespace MeowSci.OneSmallStepLib;
+namespace MeowSci.SurfaceMarks;
 
 /// <summary>One dynamic rendering pass and merged indexed instance draws, with a mapped vertex buffer per flight frame.</summary>
 internal sealed unsafe class PrintRenderer : IDisposable
@@ -69,7 +69,7 @@ internal sealed unsafe class PrintRenderer : IDisposable
             {
                 _pending[i] = new DirtySlots(capacity);
                 _sets[i] = device.AllocateDescriptorSet(_pool, _depthLayout);
-                _instances[i] = Buffer<Instance>("one-small-step-instances", capacity, VkBufferUsageFlags.VertexBufferBit);
+                _instances[i] = Buffer<Instance>(Style.Id+"-instances", capacity, VkBufferUsageFlags.VertexBufferBit);
                 _mapped[i] = _instances[i].Map();
             }
             Span<VkDescriptorSetLayout> layouts = stackalloc VkDescriptorSetLayout[3]
@@ -79,7 +79,7 @@ internal sealed unsafe class PrintRenderer : IDisposable
             _layout = device.CreatePipelineLayout(layouts, [push], null);
             _pipeline = BuildPipeline();
             BuildGeometry();
-            string path = Path.Combine(Path.GetDirectoryName(typeof(PrintRenderer).Assembly.Location)!, "Soles.png");
+            string path = Path.Combine(Path.GetDirectoryName(typeof(PrintRenderer).Assembly.Location)!, Style.Atlas);
             Atlas = _textures.Resolve(path, out var state)
                 ?? throw new InvalidDataException($"Cannot load {path}: {state} {_textures.LastError}");
         }
@@ -94,7 +94,7 @@ internal sealed unsafe class PrintRenderer : IDisposable
         => ReferenceEquals(_renderer, renderer) && colour.Format == _colourFormat && depth.Format == _depthFormat
             && renderer.MaxFramesInFlight == _sets.Length;
 
-    private readonly DecalTextureCache _textures = new("one-small-step");
+    private readonly DecalTextureCache _textures = new(Style.Id, DecalTextureCache.NativeSize);
     public int Atlas { get; }
     public int FrameSlots => _sets.Length;
 
@@ -117,8 +117,8 @@ internal sealed unsafe class PrintRenderer : IDisposable
             4, 5, 6, 4, 6, 7, 0, 3, 2, 0, 2, 1, 1, 2, 6, 1, 6, 5,
             0, 4, 7, 0, 7, 3, 3, 7, 6, 3, 6, 2, 0, 1, 5, 0, 5, 4,
         ];
-        _vertices = Buffer<float3>("one-small-step-cube", vertices.Length, VkBufferUsageFlags.VertexBufferBit);
-        _indices = Buffer<ushort>("one-small-step-indices", indices.Length, VkBufferUsageFlags.IndexBufferBit);
+        _vertices = Buffer<float3>(Style.Id+"-cube", vertices.Length, VkBufferUsageFlags.VertexBufferBit);
+        _indices = Buffer<ushort>(Style.Id+"-indices", indices.Length, VkBufferUsageFlags.IndexBufferBit);
         using (var mapped = _vertices.Map()) vertices.CopyTo(mapped.AsSpan<float3>());
         using (var mapped = _indices.Map()) indices.CopyTo(mapped.AsSpan<ushort>());
     }
@@ -135,11 +135,11 @@ internal sealed unsafe class PrintRenderer : IDisposable
     private VkPipeline BuildPipeline()
     {
         DeviceEx device = _renderer.Device;
-        VkShaderModule vertex = Compile(PrintShaders.Vertex, "one-small-step.vert", VkShaderStageFlags.VertexBit);
+        VkShaderModule vertex = Compile(PrintShaders.Vertex, Style.Id+".vert", VkShaderStageFlags.VertexBit);
         VkShaderModule fragment = default;
         try
         {
-            fragment = Compile(PrintShaders.Fragment, "one-small-step.frag", VkShaderStageFlags.FragmentBit);
+            fragment = Compile(PrintShaders.Fragment, Style.Id+".frag", VkShaderStageFlags.FragmentBit);
             Span<VkPipelineShaderStageCreateInfo> stages = stackalloc VkPipelineShaderStageCreateInfo[2]
             {
                 new() { Name = "main"u8.AsPointer(), Module = vertex, Stage = VkShaderStageFlags.VertexBit },

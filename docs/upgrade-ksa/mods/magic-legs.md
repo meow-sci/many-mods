@@ -1,7 +1,7 @@
 ---
 type: Touchpoint Map
 title: Magic Legs game touchpoints
-description: Stock deployment, Bepu support, pressure limits, console and acceptance checks.
+description: Stock deployment, Bepu support, pressure limits, terrain contacts, console and acceptance checks.
 tags: [ksa, upgrade, magic-legs, parts, content, physics]
 resource: ../../../mods/magic-legs/
 verified_build: 2026.12.16.6121
@@ -17,6 +17,9 @@ Build and run [the scripted checks](../../../mods/magic-legs/docs/game-tests.md)
 | `assets/MagicLegs.xml` | `Content/Core/CoreLandingAAssets.xml`, `CoreLandingAGameData.xml`, `ContentPrePass`, `ModifyVerbs`, `PartTemplate.CrashTolerance` in Pa, `PartStructuralLimits.ResolveCrashTolerance` | missing patch target or wrong pressure |
 | `mod.toml`, `Mod.cs` | StarMap 0.5.4 AllModsLoaded, AfterGui, Unload, shared ModsMenu, Harmony, ModLibrary.Get<PartTemplate>, ConsoleStyle and shared ConsoleUi | missing menu, settings or DLL |
 | `Gear.Animation` | postfix KeyframeAnimationModule.ApplyAnimationTransforms, Shared.Duration, LandingLegAnimation, CoreLandingA_Prefab_MediumLandingLegA and subpart keys CoreLandingA_Subpart_MediumFootA1 and CoreLandingA_Subpart_MediumPistonA1 | zero legs, wrong deployment |
+| `VehicleMarks.BeginContacts/EndContacts` | ConstraintSim.Simulate prefix before Gear and postfix after worker completion, VehicleUpdateState.IsKitten, ReadOnlyVehicle.Parts, template components named OutOfOptionsWheel | duplicate EVA or rover marks, contact gaps |
+| `VehicleMarks.NativeContact` | PartContactLoad.Report postfix, ConstraintSim.IsTerrainStatic, HandleToState, BepuHandles.ColliderParts, body pose and velocity, CoreLandingA_Subpart_MediumFootA1 | wrong part, direction or surface |
+| `Gear`, `VehicleMarks.Supported/CommitContacts` | loaded support plane, bubble coordinates and Universe.ApplyVehicleSolvers postfix, [shared layer](shared.md#surfacemarks) | duplicate footpads, shifted or missing prints, lost save |
 | `Gear.Frame`, Leg.Draw | postfix Universe.ApplyVehicleSolvers, Part.PositionParentAsmb, Asmb2ParentAsmb, PositionVehicleAsmb, Scale and assembly matrices | stale visuals, wrong travel axis |
 | `Gear.NearGround`, Leg.Probe | postfix ConstraintSim.DetectCollisions, IsAnyConstrained, HandleToState, IsGroundSurfaceFor, Bepu BroadPhase.GetOverlaps, Statics, ShapeBatch.RayTest, IShapeRayHitHandler, stock disc and ball dimensions | skipped contact, feet floating |
 | `Gear.Before`, Rig.Step | prefix ConstraintSim.Simulate, SimStep.DeltaTime, VehicleUpdateState, Situation, Parts.Modules, Disturbances[0], BodyReference pose, velocities, rotated inverse inertia | incorrect torque, duplicate acceleration or no support |

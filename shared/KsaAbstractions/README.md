@@ -16,9 +16,9 @@ Consumers import `KsaAbstractions.props`:
 - `mods/influenced` (`HotkeyGuard`, so typing a brand name fires no game hotkeys, and `SubmodUI` for its window)
 
 The types keep the `MeowSci.KsaAbstractions` namespace so existing code is unchanged. Each mod gets its
-own copy inside its own assembly; no assembly name is shipped by two mods, so the copies never collide
-in the game process. They are not a cross-mod contract: an `ISubmod` from one mod is a different
-runtime type from the other's.
+own copy inside its entry assembly or private library. Each copy of `ISubmod` has its own runtime
+type identity. StarMap also supports same-named private DLLs in separate mod contexts.
+See [resolution and contract rules](../../docs/shared-code.md).
 
 `HotkeyGuard` keeps its state per copy. When both mods are installed, each applies its own prefix to
 `GameSettings.OnKeyAll` under its own Harmony id; both return the same answer, so the effect is the same

@@ -1,6 +1,6 @@
 name = "Conductor"
-description = "Control engines and lights in flight with vehicle diagrams, throttle caps, brightness and color controls."
-version = "0.3.5"
+description = "Control engines, lights and landing legs in flight with a radial menu and two vehicle panels."
+version = "0.3.7"
 author = "meow sci"
 
 [StarMap]

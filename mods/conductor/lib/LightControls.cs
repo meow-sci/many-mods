@@ -96,6 +96,14 @@ public static class LightControls
     public static bool On(LightModule light) =>
         light.Template is not Instance { Muted: true } && Circuit(light)?.LightIsActive != false;
 
+    public static bool? AnyOn(Vehicle v)
+    {
+        var lights = v.Parts.Modules.Get<LightModule>();
+        foreach (var light in lights)
+            if (On(light)) return true;
+        return lights.Length == 0 ? null : false;
+    }
+
     public static int GetCap(LightModule light) => light.Template is Instance local ? local.Cap : Brightness.Linked;
 
     private static void Mute(Vehicle v, LightModule light, bool muted)

@@ -2,6 +2,9 @@ using System.Numerics;
 using System.IO.Compression;
 using System.Runtime.CompilerServices;
 using MeowSci.OneSmallStepLib;
+using MeowSci.SurfaceMarks;
+
+var SaveFile = new MarkArchive(MarkOwner.Eva, Style.Mask);
 
 static void Check(bool value, [CallerArgumentExpression(nameof(value))] string? expression = null)
 {
@@ -57,7 +60,7 @@ for (int i = 0; i < 1000; i++)
 }
 
 // A new crosswise sole occludes the old centre, while preserving both exposed ends.
-var overlap = new Trail();
+var overlap = new Trail(Style.Mask);
 overlap.Resize(3);
 Print a = Mark(0) with { Centre = new(1737400, -.001, 0), Tile = 1 };
 Print b = a with { Centre = new(1737400, .001, 0), Forward = Vector3.UnitZ, Tile = -2 };
@@ -90,7 +93,7 @@ Check(replay.WearAt(1).Equals(default(Wear)));
 
 // A varied synthetic Luna walk for a reproducible sidecar size measurement.
 // Unlike the straight-line stress test, all positions, normals and headings vary.
-var route = new Trail();
+var route = new Trail(Style.Mask);
 route.Resize(Trail.Default);
 var routeRandom = new Random(163);
 int lastTile = 0;
@@ -123,7 +126,7 @@ using (var raw = new MemoryStream())
 routeSave.Position = 0;
 Check(SaveFile.Read(routeSave,Trail.Default,new Dictionary<string,string> { ["Luna"]="Luna" }).Count == route.Count);
 
-var trail = new Trail();
+var trail = new Trail(Style.Mask);
 trail.Resize(Trail.Default);
 for (int i = 0; i < 10000; i++) trail.Add(Mark(i));
 Check(trail.Count == 2048 && trail[0] == Mark(7952));
@@ -181,14 +184,14 @@ var opposite = a with { Tile = -1 };
 var pawOffset = new Vector3(0,.12f,.20f);
 var oppositeOffset = pawOffset with { Z = -pawOffset.Z };
 Wear first = default, second = default;
-first.Press(a,plain,pawOffset);
-second.Press(opposite,mirrored,oppositeOffset);
+first.Press(a,plain,pawOffset,Style.Mask);
+second.Press(opposite,mirrored,oppositeOffset,Style.Mask);
 Check(first.Equals(second) && !first.Equals(default(Wear)));
 first = second = default;
-first.Press(plain,a,-pawOffset);
-second.Press(mirrored,opposite,-oppositeOffset);
+first.Press(plain,a,-pawOffset,Style.Mask);
+second.Press(mirrored,opposite,-oppositeOffset,Style.Mask);
 Check(first.Equals(second) && !first.Equals(default(Wear)));
-var disturbance = new Trail();
+var disturbance = new Trail(Style.Mask);
 disturbance.Resize(1);
 disturbance.Add(hard);
 Check(disturbance.Count == 1);
@@ -203,10 +206,10 @@ mixed.Position = 0;
 var replayed = SaveFile.Read(mixed,4,bodies);
 for (int i = 0; i < 4; i++)
     Check(replayed[i] == disturbance[i] && replayed.WearAt(i).Equals(disturbance.WearAt(i)));
-Check(!(skid with {Force=0}).Valid && !(skid with {Tile=30}).Valid);
+Check(!(skid with {Force=0}).Valid && !(skid with {Tile=66}).Valid);
 // Exhaust the uniform roll for each contact type. Mirroring is independent
 // of wear, and the slide byte must retain its whole range even above 127.
-var variants = new Trail();
+var variants = new Trail(Style.Mask);
 variants.Resize(36);
 int[] frequencies = new int[30];
 for (int roll = 0; roll < 12; roll++)
@@ -252,7 +255,16 @@ Check(FormatVersion(stream)==2 && FormatVersion(mixed)==3 && FormatVersion(wornS
 Reject(mixed.ToArray()[..20]);
 Reject(stream.ToArray()[..20]);
 Reject(new byte[5 * 1024 * 1024]);
-trail.Add(Mark(1) with { Tile = 42 });
+var foreign = new Trail(Style.Mask);
+foreign.Resize(1);
+foreign.Add(Mark(1) with { Tile=42, Force=200, Slip=135 });
+try
+{
+    SaveFile.Write(Stream.Null,foreign,1);
+    throw new Exception("Vehicle mark entered an EVA archive");
+}
+catch (InvalidDataException) { }
+trail.Add(Mark(1) with { Tile = -42 });
 using var invalid = new MemoryStream();
 SaveFile.Write(invalid, trail, 12);
 Reject(invalid.ToArray());
@@ -288,7 +300,7 @@ void VerifyGroups(Trail t)
     Check(seen == t.Count);
 }
 VerifyGroups(all);
-var pairs = new Trail();
+var pairs = new Trail(Style.Mask);
 var left = Mark(1) with { Tile = -Print.Landing };
 var right = Mark(2) with { Tile = Print.Landing };
 foreach (int size in new []{1,2,3,7,64,65,130})

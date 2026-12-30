@@ -18,6 +18,10 @@ internal static partial class AgentCommands
         if (Flag(p, "reset")) TireTracks.ResetCounters();
         if (p.RootElement.TryGetProperty("suppress", out JsonElement suppress)) TireTracks.SuppressDraw(suppress.GetBoolean());
         var state = TireTracks.State();
+        var core = typeof(MeowSci.SurfaceMarks.ContactPolicy).Assembly;
+        state["core"] = core.Location;
+        state["privateCore"] = System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(core)
+            == System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(typeof(AgentCommands).Assembly);
         if (Flag(p, "inspectUi"))
         {
             ConsoleTrace.Enabled = true;

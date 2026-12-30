@@ -23,8 +23,13 @@
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <ModContent Include="assets/MagicLegs.xml" />
+    <ModContent Include="assets/Contacts.png" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;Planet.Render.Core;Brutal.Strings;Brutal.Collections;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
   </ItemGroup>
   <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
   <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
+  <ItemGroup>
+    <ProjectReference Include="$(RepoRoot)libs/SurfaceMarks/SurfaceMarks.csproj" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)shared/SurfaceMarks/SurfaceMarks.props" />
 </Project>

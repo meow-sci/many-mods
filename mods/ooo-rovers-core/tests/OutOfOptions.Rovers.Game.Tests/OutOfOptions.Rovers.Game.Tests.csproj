@@ -42,4 +42,7 @@
     <ProjectReference Include="../../contracts/OutOfOptions.Contracts.csproj" />
     <ProjectReference Include="../../rovers/physics/OutOfOptions.Rovers.Physics.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RepoRoot)libs/SurfaceMarks/SurfaceMarks.csproj" />
+  </ItemGroup>
 </Project>

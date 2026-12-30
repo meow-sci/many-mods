@@ -15,6 +15,6 @@ Consumers import `MediaLibrary.props`:
 - `mods/influenced` (each brand's logo folder)
 
 The types are `public` and keep the `MeowSci.KsaAbstractions` namespace because unscience's other assemblies use
-them across assembly boundaries; each mod still gets its own copy inside its own assembly, so no assembly name is
-shipped twice. The library takes its data root explicitly: each mod keeps its files in its own folder. Changes
+them across assembly boundaries. Each mod compiles a copy and supplies its own data root. This keeps
+state and files local. See [StarMap private DLLs and shared source](../../docs/shared-code.md). Changes
 here rebuild both mods (both workflows watch `shared/MediaLibrary/**`).

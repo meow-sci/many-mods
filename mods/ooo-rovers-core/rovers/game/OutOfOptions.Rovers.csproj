@@ -28,4 +28,7 @@
     <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Fmod;Brutal.Numerics;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Render.Core;Brutal.Strings;Brutal.Memory;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Brutal.Texture;Brutal.Texture.Abstractions;Brutal.Ktx;Planet.Core" />
   </ItemGroup>
   <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
+  <ItemGroup>
+    <ProjectReference Include="$(RepoRoot)libs/SurfaceMarks/SurfaceMarks.csproj" />
+  </ItemGroup>
 </Project>

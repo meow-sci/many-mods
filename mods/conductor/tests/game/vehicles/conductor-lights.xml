@@ -126,6 +126,34 @@
       <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="56" Active="false" />
       <KeyframeAnimationData InstanceOf="CoreElectricalA_Prefab_LightSmallC_Anim" LocalInstanceId="57" TimeGoal="0.6" TimeCurrent="0.6" SolarCurrentAngle="0" />
     </PartRef>
+    <PartRef InstanceOf="CoreLandingA_Prefab_MediumLandingLegA" LocalInstanceId="100" Stage="0">
+      <Transform>
+        <Position X="-0.3" Y="-1" Z="-1" />
+        <Rotation X="-0.7854" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumBaseA" LocalInstanceId="102" Stage="0" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumStrutsA" LocalInstanceId="103" Stage="0" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumFootA" LocalInstanceId="104" Stage="0" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumPistonA" LocalInstanceId="105" Stage="0" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumBoreA" LocalInstanceId="106" Stage="0" />
+      <KeyframeAnimationData InstanceOf="LandingLegAnimation" LocalInstanceId="101" TimeGoal="0" TimeCurrent="0" SolarCurrentAngle="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreLandingA_Prefab_MediumLandingLegA" LocalInstanceId="110" Stage="0">
+      <Transform>
+        <Position X="-0.3" Y="1" Z="1" />
+        <Rotation X="2.3562" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumBaseA" LocalInstanceId="112" Stage="0" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumStrutsA" LocalInstanceId="113" Stage="0" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumFootA" LocalInstanceId="114" Stage="0" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumPistonA" LocalInstanceId="115" Stage="0" />
+      <SubPartRef InstanceOf="CoreLandingA_Subpart_MediumBoreA" LocalInstanceId="116" Stage="0" />
+      <KeyframeAnimationData InstanceOf="LandingLegAnimation" LocalInstanceId="111" TimeGoal="0" TimeCurrent="0" SolarCurrentAngle="0" />
+    </PartRef>
     <SubPartRef InstanceOf="CoreSurfacesB_Subpart_TrussEFoilA" LocalInstanceId="5" Stage="0" />
     <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="6" Stage="0" />
     <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="7" Stage="0" />

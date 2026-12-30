@@ -2,7 +2,7 @@ using System.Numerics;
 using System.Runtime.CompilerServices;
 using Brutal.Numerics;
 using KSA;
-using MeowSci.ProjectedDecals;
+using MeowSci.SurfaceMarks;
 
 namespace MeowSci.OneSmallStepLib;
 
@@ -38,13 +38,13 @@ public static partial class Footprints
     private static void AfterPose(KittenEva __instance, IViewport viewport)
     {
         if (!Enabled || !ReferenceEquals(viewport, Program.MainViewport) || Program.EditorFlag) return;
-        using var cpu = Profile.Cpu(0);
+        using var cpu = MarkLayer.Profile.Cpu(0);
         try
         {
             var eva = __instance;
             var motion = eva.LocomotionState;
             if (eva.Parent is not Celestial body) return;
-            CheckWorld();
+            MarkLayer.CheckWorld();
             KittenRenderable model = eva.Renderable;
             Gait gait = Walkers.GetValue(model, static m => new Gait(m));
             if (!gait.HasBoots || gait.Frame == Program.FrameNumber) return;
@@ -89,7 +89,7 @@ public static partial class Footprints
             Sample(eva, body, ref gait.Left, gait.LeftAnkle, gait.LeftToe, sprint, left: true);
             Sample(eva, body, ref gait.Right, gait.RightAnkle, gait.RightToe, sprint, left: false);
         }
-        catch (Exception ex) { Fault(ex); }
+        catch (Exception ex) { MarkLayer.Fault(ex); }
     }
 
     private static void Disturb(KittenEva eva, Celestial body, Vector3 incoming, float upright, float faceDown)
@@ -108,11 +108,9 @@ public static partial class Footprints
         Print mark = Impact.Shape(surface, incoming, upright, faceDown, Random.Shared.Next(4 * Print.WearPatterns),
             out _downward, out _sideways);
         if (!mark.Valid || (_downward < .20f && _sideways < .55f)) return;
-        _trail.Add(mark);
+        MarkLayer.Add(mark);
         _lastScuff = mark.Tile;
         _scuffs++;
-        _distantBody = null;
-        DecalPassHook.Active = true;
     }
 
     private static void Land(KittenEva eva, Celestial body, Gait gait)
@@ -136,14 +134,12 @@ public static partial class Footprints
             _rejected++;
             return;
         }
-        _trail.Add(a);
-        _trail.Add(b);
+        MarkLayer.Add(a);
+        MarkLayer.Add(b);
         gait.Left = gait.Right = default;
         gait.Left.Moved(a.Centre);
         gait.Right.Moved(b.Centre);
         _left++; _right++; _landings++;
-        _distantBody = null;
-        DecalPassHook.Active = true;
     }
 
     private static void Sample(KittenEva eva, Celestial body, ref Foot foot, int ankleIndex, int toeIndex, bool sprint, bool left)
@@ -164,10 +160,8 @@ public static partial class Footprints
         }
         if (!foot.Moved(print.Centre)) return;
         _previousTile = tile;
-        _trail.Add(print);
+        MarkLayer.Add(print);
         if (left) _left++; else _right++;
-        _distantBody = null;
-        DecalPassHook.Active = true;
     }
 
     private static bool Project(Celestial body, double3 boot, double3 heading, sbyte tile, out Print print)

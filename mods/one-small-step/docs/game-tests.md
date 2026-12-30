@@ -78,3 +78,7 @@ Use `harness/ksa-agent.cmd --mod one-small-step call` followed by one of these c
 - `steps.settings` accepts session overrides for `retain`, `save`, `fullPercent`, `window` and `clear`.
 - `steps.testSpeed speed=0.45` temporarily changes the game's walking speed. Omit the argument to restore the original tuning.
 - `steps.inspect back=1 fov=7` points the free camera at the second newest print. Zero selects the newest. Use `oldest=true` to frame the first retained mark. Add `through=9` to centre an overhead view between the selected mark and the tenth newest. Use `steps.inspect landing=true fov=11` to centre the latest landing pair.
+
+## Coexistence
+
+Run the [three-mod checks](../../magic-legs/docs/game-tests.md#terrain-contacts-with-all-three-mods) and repeat walk, landing, tumble and save with Magic Legs loaded. Check that EVA contacts produce only One Small Step prints. Check steps.state for a private library under this mod's own directory.

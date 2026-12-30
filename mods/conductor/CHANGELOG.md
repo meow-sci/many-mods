@@ -2,6 +2,19 @@
 
 Stable releases of `conductor`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.7.0 (2026-12-30)
+
+Changes since [`conductor-1.3.0`](https://github.com/meow-sci/many-mods/compare/conductor-1.3.0...conductor-1.7.0).
+
+### Features
+
+- toggle all lights and landing legs from the wheel (c77d3de)
+
+### Fixes
+
+- enlarge the wheel to 75% and restore full-size labels (b7654d4)
+- move the wheel shortcut to Shift+T (085d44f)
+
 ## 1.3.0 (2026-12-30)
 
 First release of this mod from the many-mods repository.

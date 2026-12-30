@@ -4,6 +4,9 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../lib/Trail.cs;../lib/Wear.cs;../lib/SoleMasks.cs;../lib/SaveFile.cs" />
+    <Compile Include="../lib/StepsLogic.cs;../lib/Style.cs;../lib/SoleMasks.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(RepoRoot)libs/SurfaceMarks/SurfaceMarks.csproj" />
   </ItemGroup>
 </Project>

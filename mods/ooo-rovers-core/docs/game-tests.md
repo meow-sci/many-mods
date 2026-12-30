@@ -736,3 +736,7 @@ covering a wheel, motor, suspension, core, battery and Dune chassis.
 
 The three visible shared cart gear parts also passed all 35 required `cart-gear-attach` steps. The
 `surface-attach` scenario includes those fixtures. The internal cart hub motor has no visible mesh to hit.
+
+## Track ownership
+
+Run tire-tracks and the [joint terrain checks](../../magic-legs/docs/game-tests.md#terrain-contacts-with-all-three-mods). The inverted MoonBuggy must leave no hull marks. Verify rover.tireTracks reports privateCore and a library path inside Rovers Core.

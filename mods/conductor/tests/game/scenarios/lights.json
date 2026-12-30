@@ -16,7 +16,7 @@
     {"call":"conductor.wheel"},
     {"call":"bridge.wait","params":{"frames":5}},
     {"call":"conductor.lightState","save":"ring"},
-    {"expect":{"path":"ring.wheelY","min":310,"max":350}},
+    {"expect":{"path":"ring.wheelX","min":741,"max":746}},
     {"call":"ui.pointer","params":{"x":"${ring.wheelX}","y":"${ring.wheelY}","click":false,"button":0}},
     {"call":"bridge.wait","params":{"frames":5}},
     {"shot":"wheel","ui":true},
