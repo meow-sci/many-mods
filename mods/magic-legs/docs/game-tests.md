@@ -13,7 +13,7 @@ dotnet build mods/magic-legs/MagicLegs.slnx -c Release
 dotnet run -c Release --project mods/magic-legs/tests/MagicLegs.Tests --no-build
 python tools/release/validate-stage.py artifacts/stage/magic-legs --mod-id magic-legs --project mods/magic-legs/MagicLegs.csproj
 harness/ksa-agent --mod magic-legs launch --build
-for s in smoke suspension soft-landing hard-landing; do harness/ksa-agent --mod magic-legs run $s; done
+for s in menu smoke suspension hud soft-landing hard-landing; do harness/ksa-agent --mod magic-legs run $s; done
 harness/ksa-agent --mod magic-legs stop
 ```
 
@@ -21,14 +21,16 @@ On Windows use `harness\ksa-agent.cmd`. Each scenario also accepts `--check` wit
 
 # Solver checks
 
-The game-free project compiles the shipped physics source. It exercises damping direction, relief, scale, contact loss, oblique impulse and friction, rotational velocity, different gravity, step convergence and overload. Its two-support pitch fixture places the centre 1 m from one foot and 3 m from the other. It verifies a 3:1 static reaction ratio, balanced weight and more stroke on the heavy side.
+The game-free project compiles the shipped physics source. It exercises damping direction, relief, scale, contact loss, oblique impulse and friction, rotational velocity, different gravity, step convergence and overload. It also checks independent limits, relinking, valve force selection and signed tilt. Its two-support pitch fixture places the centre 1 m from one foot and 3 m from the other. It verifies a 3:1 static reaction ratio, balanced weight and more stroke on the heavy side.
 
 # Bridge and live scenarios
 
-The harness layer deploys the 31-part stock `leg-lander` with four deployed legs. `legs.state` returns readiness, first error, tuning, window state, drawn frames and the controlled vessel's deployed legs. Travel, shown travel and peak are in unscaled metres. Loads are in newtons. Steps count only load-bearing steps. `legs.window` takes optional `open`, `reset`, `springKN` and `crashMPa`. Wait for a joined frame after a change. The bridge uses the same settings request as the console.
+The harness layer deploys the 31-part stock `leg-lander` with four deployed legs. `legs.state` returns readiness, first error, tuning, window state, drawn frames and the controlled vessel's deployed legs. The HUD reports viewport-local hit points, layout, tilt and selection. A trim of -1 means linked. Effective values include all parent limits. Travel, shown travel and peak are in unscaled metres. Loads are in newtons. Steps count only load-bearing steps. `legs.window` takes optional `open`, `reset`, `springKN` and `crashMPa`. Wait for a joined frame after a change. The bridge uses the same settings request as the console.
 
 | Scenario | Evidence |
 |---|---|
+| menu | Click through the actual Mods menu, disable and re-enable Suspension HUD and open Settings. |
+| hud | Touch down, select from both map and list, move the stacked sliders, change the load distribution, check master caps and valve limits and restore links. |
 | smoke | The StarMap hooks load, all four stock parts resolve to 65 MPa, and all four are registered. |
 | suspension | An oblique landing settles. All four pistons move, the console draws, increasing the spring scale reduces visible sag, the game's template resolves to 55 MPa, and reset restores defaults. |
 | soft-landing | Initial vertical speeds of 2 and 3 m/s at three lunar sites plus an engine-braked descent. All parts must remain and surface speed must fall below 0.5 m/s. |
@@ -38,4 +40,6 @@ The drop scenarios use accelerated time for the long waits. The timed braking bu
 
 # Live measurements
 
-On Windows, KSA 2026.12.16.6121, StarMap 0.5.4, low profile. A 15,687 kg lunar test craft with initial ENU velocity (0.45, -0.12, -2) m/s kept all 31 parts. Peak strokes were 213, 162, 177 and 236 mm. Settled travel ranged from 122 to 134 mm at 26 kN and from 55 to 61 mm after increasing the force scale to 65 kN. These figures are one run, not universal thresholds. All seven soft landings kept all parts and reported zero surface speed to the bridge's precision. All four scenarios passed. Each first hard hit left 25 of 31 parts. A pointer click on the spring slider changed the setting from 26 to 53.86 kN and Restore defaults returned it to 26. Publish display loads after workers join, as reading the accumulator during its per-step reset could show a transient zero.
+On Windows, KSA 2026.12.16.6121, StarMap 0.5.4, low profile. A 15,687 kg lunar test craft with initial ENU velocity (0.45, -0.12, -2) m/s kept all 31 parts. Peak strokes were 213, 162, 177 and 236 mm. Settled travel ranged from 122 to 134 mm at 26 kN and from 55 to 61 mm after increasing the force scale to 65 kN. These figures are one run, not universal thresholds. All seven soft landings kept all parts and reported zero surface speed to the bridge's precision. All six scenarios passed. Each first hard hit left 25 of 31 parts. A pointer click on the spring slider changed the setting from 26 to 53.86 kN and Restore defaults returned it to 26. Publish display loads after workers join, as reading the accumulator during its per-step reset could show a transient zero.
+
+On the same lunar fixture the HUD test left one leg near 100% and raised the spring master to 200%. After settling the first leg compressed about 114 mm and the opposite one 52 mm. In a separate pointer test with both masters at 100%, softening springs 2 and 3 to 77% and 40% brought tilt from 0.91° to 0.08° after five seconds and about 0.20° later. These values depend on terrain and foot placement.

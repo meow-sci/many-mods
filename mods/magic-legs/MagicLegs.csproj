@@ -17,7 +17,8 @@
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
     <ModContent Include="assets/MagicLegs.xml" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;Planet.Render.Core;Brutal.Strings;Brutal.Collections;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
   </ItemGroup>
   <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
+  <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 </Project>

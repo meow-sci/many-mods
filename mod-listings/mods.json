@@ -205,7 +205,7 @@
       "description": [
         "Each foot compresses independently on touchdown. Watch the piston slide into its bore as the lander settles, even on uneven ground.",
         "",
-        "Open Mods > Magic Legs to tune the springs, damping, grip and crash limit. Check each leg’s travel and peak load before your next attempt.",
+        "Open Mods > Magic Legs > Settings to tune the shocks, grip and crash limit. Use the Suspension HUD to watch loads and tilt, then trim spring and damping per leg under vessel-wide limits.",
         "",
         "Existing stock medium legs work automatically. Launch with StarMap for suspension and the tuning console. The default crash tolerance is 65 MPa."
       ],

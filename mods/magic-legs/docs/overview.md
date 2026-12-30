@@ -8,7 +8,9 @@ description: Packaging, controls and the split between stock deployment, crash l
 
 The asset row patches only `CrashTolerance` on `CoreLandingA_Prefab_MediumLandingLegA`. It supplies 65 MPa at load time even if a future build authors its own value. In build 6121 stock derives 13.65 MPa. Check for new physics before enabling this solver alongside a future native suspension.
 
-StarMap loads `MeowSci.MagicLegs`. The entry point installs Harmony patches and adds **Mods > Magic Legs**. An immutable settings record is published after the vehicle workers join. The crash slider sets the stock template in pascals. Session settings do not add save data. Removing the mod leaves ordinary stock vehicles.
+StarMap loads `MeowSci.MagicLegs`. The entry point installs Harmony patches and uses shared ModsMenu to add **Mods > Magic Legs > Settings** and **Suspension HUD**. An immutable settings record is published after the vehicle workers join. The crash slider sets the stock template in pascals. Session settings do not add save data. Removing the mod leaves ordinary stock vehicles.
+
+The [flight controls](../README.md#level-your-vessel) use one weakly keyed pair of master limits per vessel and independent limits per part. On each joined frame resolve the leg against its current owner and publish a fresh immutable force law only if a setting changed. The HUD draws in flight using ImGui and its own copies of the Conductor layout helpers. Only position and size go to `magic-legs/hud-layout.json` under KSA documents.
 
 * [Suspension](suspension.md) covers design, sources, calibration and the physical boundaries.
 * [Earlier drop tests](tuning.md) explain the XML default.

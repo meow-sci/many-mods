@@ -17,8 +17,10 @@ In `src/Physics/Shock.cs`, shortening speed v is positive. For stock scale and s
 ```text
 gas = G ((1 - f x/L)^(-n) - 1)
 oil = clamp(c v + b v |v|, -relief, relief)
-strut force = max(0, gas + oil)
+strut force = max(0, springFactor * gas + valveFactor * oil)
 ```
+
+At 100% both factors equal one. Spring ranges from 10% to 200%. The selected compression or rebound factor ranges from 0% to 200% and includes the relief contribution. Damping caps both valves. The vessel masters cap both leg sliders independently. Changing a spring changes support at rest. A damper only acts while the piston moves.
 
 Subtracting the reference pressure gives zero force at full extension. The linear low-speed coefficient c switches between 12 and 32 kN·s/m on compression and return. The quadratic term is 4.3 kN at 1 m/s. A 95 kN bypass limit caps the oil contribution. Gas force keeps rising. Default L is 0.55 m, G is 26 kN, f is 0.8, n is 1.3. Geometrically similar legs scale stroke by length and forces by area.
 
@@ -34,3 +36,7 @@ The equivalent load section defaults to 40 cm² (roughly the annulus of a 193 mm
 4. Return only the velocity increments to Bepu. Record contact and load after KSA clears and fills its own contact pass. On the main thread slide the two existing meshes together by measured stroke from their absolute rest positions. The mount and bore stay fixed.
 
 The rover mod provided examples of step timing, contact reporting and safe rendering. This mod has its own contact model, settings and solver. See [limits](known-issues.md).
+
+# Reading tilt
+
+Use the outward radial unit vector in the vessel frame. The nose is +X. Project down onto the map with +Y forward and −Z right. The low side has components (up.Z, −up.Y) in right and forward order. Scale that direction by the angle between the nose and the radial vector. This keeps diagonal tilt consistent with the reported total. The bubble shows attitude relative to local vertical independently of the terrain normal. It cannot predict whether a pad will slip.

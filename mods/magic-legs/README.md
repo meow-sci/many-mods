@@ -8,7 +8,7 @@ Replace the old `magic-legs` folder under `Documents/My Games/Kitten Space Agenc
 
 ## Tune a landing
 
-Open **Mods > Magic Legs**. Changes apply to all vessels for this session. **Restore defaults** resets the controls. Each deployed leg on your controlled vessel shows stroke, current load and peak load since deployment.
+Open **Mods > Magic Legs > Settings** for the base values used by all vessels this session. **Restore defaults** resets those values. Use **Mods > Magic Legs > Suspension HUD** to show or hide the flight controls. The HUD starts enabled and appears with deployed medium legs.
 
 * If the craft sits too low, increase **Spring**. For more room to stop, increase **Travel** before touchdown. Shortening loaded legs can put them on the hard stops.
 * Increase **Compression** if you run out of travel. Watch peak force, since stiff damping can overload the first foot down. Increase **Rebound** if the vessel bounces.
@@ -16,5 +16,14 @@ Open **Mods > Magic Legs**. Changes apply to all vessels for this session. **Res
 * **Crash limit** defaults to 65 MPa. At standard scale, the default 40 cm² effective load area gives 260 kN per strut. **Strut details** exposes that area, gas compression, oil drag and the relief valve. Rigid collisions still go through KSA's impact calculation.
 
 Aim for a gentle descent with little sideways speed. These are game settings, not a guaranteed safe speed for every mass or slope. A mod that also changes the same stock part can affect the result.
+
+## Level your vessel
+
+The left map looks down on the craft, centred on its mass. Hover over a number or row to locate the foot. The right dot points to the low side in the same view. F is positive toward the top of the map and R toward the right. The ring changes scale as you get closer to level.
+
+* Each row shows the percentage of stroke used and the load in kN. Select a leg on the map or by its readings for peak force, separate compression and rebound settings and **Reset leg**.
+* Green **S** controls spring strength. Blue **D** controls damping. Each leg follows the corresponding vessel master until you drag its slider. A gold ring marks an override. The white tick marks the maximum. Lowering the master caps every leg. Raising it again restores the individual limits. Compression and rebound work the same way under that leg’s damping.
+* To level a stationary craft, increase spring on the low side if the master allows it, or soften the high side. Give the shocks time to settle. Damping changes how quickly they move. Use Ctrl+wheel for one percentage point at a time. Right-click an individual value to link it again. **Reset all** restores both masters to 100% and clears all overrides on this vessel.
+* Drag the upper-left grip to move the HUD. Drag the lower-right grip sideways for shorter sliders or diagonally to scale. Right-click the resize grip to restore the default size. Only layout is saved. Adjustments require vessel control and last for the lifetime of the live parts and vessel.
 
 See [the physics and sources](docs/suspension.md) and [test coverage](docs/game-tests.md).

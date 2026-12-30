@@ -5,6 +5,8 @@ namespace MeowSci.MagicLegs.Physics;
 // SI at editor scale 1. Similar legs scale travel with length and load with section area.
 public sealed record Settings
 {
+    internal float CompressionFactor { get; init; } = 1;
+    internal float ReboundFactor { get; init; } = 1;
     public float CrashMPa { get; init; } = 65;
     public float TravelM { get; init; } = 0.55f;
     public float GasForceN { get; init; } = 26000;
@@ -30,7 +32,7 @@ public sealed record Settings
         float gas = GasForceN * (MathF.Pow(1 - SweptFraction * fraction, -GasExponent) - 1);
         float oil = (rate >= 0 ? CompressionNsPerM : ReboundNsPerM) * rate
                     + OrificeNs2PerM2 * rate * MathF.Abs(rate);
-        return scale * scale * MathF.Max(0, gas + Math.Clamp(oil, -ReliefN, ReliefN));
+        return scale * scale * MathF.Max(0, gas + Math.Clamp(oil, -ReliefN, ReliefN) * (rate >= 0 ? CompressionFactor : ReboundFactor));
     }
 }
 
@@ -62,6 +64,7 @@ public struct Contact
     public Vector3 Arm, Normal, Axis;
     public float Stroke, Scale;
     public Vector3 Impulse;
+    public Settings? PerLeg;
     public readonly float Pressure(Settings s, float dt) => Impulse.Length() / (dt * Scale * Scale * s.LoadAreaM2);
 
     // Backward Euler. Solve J = dt F(x + dt v, v) with v = freeRate - compliance * J.
@@ -86,6 +89,7 @@ public struct Contact
 
     public void Iterate(ref Body body, Settings s, float dt)
     {
+        s = PerLeg ?? s;
         // The pad slides up Axis. Its normal velocity must vanish, so the piston
         // compression rate is -dot(bodyPointVelocity, Normal) / dot(Axis, Normal).
         float projection = Vector3.Dot(Axis, Normal);
@@ -132,5 +136,49 @@ public struct Contact
         for (int pass = 0; pass < 10; ++pass)
             for (int i = 0; i < feet.Length; ++i)
                 feet[(pass & 1) == 0 ? i : feet.Length - 1 - i].Iterate(ref body, settings, dt);
+    }
+}
+
+// Factors relative to the live global settings, keyed by the actual part in the game.
+internal readonly record struct Trim(float Spring, float Damping, float Compression = -1, float Rebound = -1)
+{
+    internal const float Linked = -1;
+    internal static Trim Follow => new(Linked, Linked);
+    internal static Trim Nominal => new(1, 1);
+
+    // An explicit limit survives a later change to the vessel master. Only its
+    // effective value is capped, so lowering and raising the master is reversible.
+    internal Trim Resolve(Trim master)
+    {
+        float damping = Damping < 0 ? master.Damping : Math.Min(Damping, master.Damping);
+        return new(Spring < 0 ? master.Spring : Math.Min(Spring, master.Spring), damping,
+            Compression < 0 ? damping : Math.Min(Compression, damping),
+            Rebound < 0 ? damping : Math.Min(Rebound, damping));
+    }
+
+    internal Trim Set(bool spring, float value, Trim ceiling)
+    {
+        float cap = spring ? ceiling.Spring : ceiling.Damping;
+        float bounded = Math.Clamp(value, spring ? .1f : 0, cap);
+        return spring ? this with { Spring = bounded } : this with { Damping = bounded };
+    }
+
+    internal Settings Apply(Settings s) => Spring == 1 && Compression == 1 && Rebound == 1 ? s : s with
+    {
+        GasForceN = s.GasForceN * Spring,
+        CompressionFactor = Compression,
+        ReboundFactor = Rebound
+    };
+}
+
+internal readonly record struct Lean(float Right, float Forward, float Angle)
+{
+    // Looking down the vessel's +X axis, screen right is -Z and screen up is +Y.
+    // The tilt vector points downhill. Its magnitude is the true angle to local vertical.
+    internal static Lean FromUp(Vector3 up)
+    {
+        float radius = MathF.Sqrt(up.Y * up.Y + up.Z * up.Z);
+        float angle = MathF.Atan2(radius, up.X) * (180 / MathF.PI);
+        return radius > 1e-7f ? new(angle * up.Z / radius, -angle * up.Y / radius, angle) : new(0, 0, angle);
     }
 }

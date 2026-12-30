@@ -6,15 +6,25 @@ using KSA;
 using MeowSci.MagicLegs.Physics;
 using MeowSci.Ui;
 using StarMap.API;
-using StarMap.API.Services;
+using Menu = MeowSci.ModsMenu.ModsMenu;
 
 namespace MeowSci.MagicLegs;
 
 [StarMapMod]
-public sealed class Mod(IModMenuService menu)
+public sealed class Mod
 {
     private readonly Harmony _patches = new("MeowSci.MagicLegs");
-    private IDisposable? _item;
+    internal static bool HudEnabled = true;
+    internal static float2 SettingsPoint, HudPoint;
+
+    private static void MenuEntries()
+    {
+        if (ImGui.MenuItem("Settings"u8)) Open = !Open;
+        var offset = ImGui.GetMainViewport().Pos;
+        SettingsPoint = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - offset;
+        if (ImGui.MenuItem("Suspension HUD"u8, default(ImString), HudEnabled)) HudEnabled = !HudEnabled;
+        HudPoint = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - offset;
+    }
     private static PartTemplate? _template;
     private static double _original;
     private static Settings _requested = new();
@@ -32,11 +42,12 @@ public sealed class Mod(IModMenuService menu)
             _template = ModLibrary.Get<PartTemplate>(Gear.Stock);
             _original = _template.CrashTolerance;
             _patches.PatchAll(typeof(Mod).Assembly);
-            _item = menu.AddModMenuItem("Magic Legs", () => Open = !Open);
+            Menu.Install(_patches, "Magic Legs", MenuEntries, Fault);
             Ready = true;
         }
         catch (Exception ex)
         {
+            Menu.Uninstall();
             _patches.UnpatchAll(_patches.Id);
             Fault(ex);
         }
@@ -54,13 +65,15 @@ public sealed class Mod(IModMenuService menu)
         if (_requested == Tuning || _template == null) return;
         _template.CrashTolerance = _requested.CrashMPa * 1e6;
         Tuning = _requested;
+        Gear.WakeLander();
     }
 
     [StarMapAfterGui]
     public void Draw(double dt)
     {
+        Menu.EndFrame();
         if (!Open) return;
-        ConsoleUi.PlaceFirstUse(.95f, .5f, new float2(1f, .5f));
+        ConsoleUi.PlaceFirstUse(.99f, .5f, new float2(1f, .5f));
         if (!ConsoleStyle.BeginWindow("magic-legs", "MAGIC LEGS", "MSC-LEG", ref Open,
             ConsoleUi.InitialSize(31, 34), ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)) return;
         try
@@ -133,7 +146,7 @@ public sealed class Mod(IModMenuService menu)
     [StarMapUnload]
     public void Unload()
     {
-        _item?.Dispose();
+        Menu.Uninstall();
         Ready = Open = false;
         _patches.UnpatchAll(_patches.Id);
         if (_template != null && Tuning != new Settings()) _template.CrashTolerance = _original;

@@ -1,7 +1,7 @@
 # Update log
 
 ## 2026-12-29
-* Mapped Magic Legs deployment, suspension, console and contact pressure.
+* Mapped Magic Legs deployment, suspension, console, HUD projection and contact pressure.
 * Mapped [One Small Step](mods/one-small-step.md) and its game subsystems.
 
 ## 2026-12-26

@@ -41,8 +41,44 @@ internal static partial class Gear
         catch (Exception ex) { Mod.Fault(ex); }
     }
 
+    private sealed class Master
+    {
+        public Trim Values = Trim.Nominal;
+    }
+    private static readonly ConditionalWeakTable<Vehicle, Master> Masters = new();
+    private static Trim VesselValues(Vehicle? v) =>
+        v != null && Masters.TryGetValue(v, out var master) ? master.Values : Trim.Nominal;
+
+    private sealed class Adjustment
+    {
+        public Trim Requested = Trim.Follow;
+        private Trim _active;
+        private Settings? _basis;
+        public Settings? Effective;
+        public void Publish(Vehicle? owner)
+        {
+            Trim resolved = Requested.Resolve(VesselValues(owner));
+            if (_active == resolved && _basis == Mod.Tuning) return;
+            _active = resolved;
+            _basis = Mod.Tuning;
+            Effective = resolved.Apply(_basis);
+        }
+    }
+
+    private static readonly ConditionalWeakTable<Part, Adjustment> Adjustments = new();
+    private static Vehicle? _wake;
+
+    internal static void WakeLander()
+    {
+        if (KSA.Program.ControlledVehicle is not { IsDisposed: false } v || !v.Situation.IsAsleepOnTerrain()) return;
+        foreach (var part in v.Parts.Parts)
+            if (Legs.TryGetValue(part, out _)) { v.TakeOffRails(); break; }
+    }
+
     private sealed class Leg(Part mount, Part piston, Part foot)
     {
+        public readonly Adjustment Control = Adjustments.GetValue(mount, static _ => new Adjustment());
+        public double3 Pad => foot.PositionVehicleAsmb;
         private readonly double3 _piston = piston.PositionParentAsmb;
         private readonly double3 _foot = foot.PositionParentAsmb;
         private readonly double3 _axis = double3.UnitX.Transform(piston.Asmb2ParentAsmb);
@@ -88,7 +124,7 @@ internal static partial class Gear
                 if (!(depth > deepest)) continue;
                 deepest = depth;
                 contact = new Contact { Arm = pad + axis * depth, Normal = ray.Normal, Axis = axis,
-                    Stroke = depth, Scale = scale };
+                    Stroke = depth, Scale = scale, PerLeg = Control.Effective };
             }
             return float.IsFinite(deepest);
         }
@@ -195,8 +231,11 @@ internal static partial class Gear
         try
         {
             Mod.Publish();
-            foreach (var (_, leg) in Legs)
+            if (_wake != null && _wake == KSA.Program.ControlledVehicle) WakeLander();
+            _wake = null;
+            foreach (var (part, leg) in Legs)
             {
+                leg.Control.Publish(part.Tree?.OwningVehicle);
                 leg.Load = leg.StepLoad;
                 leg.PeakLoad = leg.StepPeak;
                 if (leg.Pending) leg.Draw(leg.Travel);
@@ -214,6 +253,9 @@ internal static partial class Gear
         }
         Legs.Clear();
         Rigs.Clear();
+        Adjustments.Clear();
+        Masters.Clear();
+        _wake = null;
     }
 
     internal static void Readouts()
@@ -340,7 +382,7 @@ internal static partial class Gear
         if (KSA.Program.ControlledVehicle is { } vehicle)
             foreach (Part part in vehicle.Parts.Parts)
                 if (Legs.TryGetValue(part, out var leg))
-                    legs.Add(new { part.InstanceId, leg.Travel, leg.Shown, leg.Peak, leg.Load, leg.PeakLoad, leg.Steps });
-        return JsonSerializer.Serialize(new { Mod.Ready, Mod.Error, Mod.Tuning, Mod.Open, Mod.Frames, count = legs.Count, legs }, JsonSerializerOptions.Web);
+                    legs.Add(new { part.InstanceId, leg.Travel, leg.Shown, leg.Peak, leg.Load, leg.PeakLoad, leg.Steps, trim = leg.Control.Requested, effective = leg.Control.Requested.Resolve(VesselValues(vehicle)) });
+        return JsonSerializer.Serialize(new { Mod.Ready, Mod.Error, Mod.Tuning, Mod.Open, Mod.Frames, master = VesselValues(KSA.Program.ControlledVehicle), hud = Hud.State(), count = legs.Count, legs }, JsonSerializerOptions.Web);
     }
 }

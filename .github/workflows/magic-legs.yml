@@ -10,6 +10,7 @@ on:
       - '!mods/magic-legs/docs/**'
       - '!mods/magic-legs/CHANGELOG.md'
       - 'shared/ConsoleUi/**'
+      - 'shared/ModsMenu/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

@@ -52,4 +52,4 @@ Game touchpoints: `Program.DrawProgramMenusHook()` (public, empty, called inside
 own menus), `ImGuiHelper.BeginMenu(ImString, bool)`, `Program.HoveredViewport` / `IGameViewportLifecycle.SetMenuBarInUse`;
 StarMap's `StarMap.Core/UI/ModMenu.cs` (label "Mods"). Rows: `docs/upgrade-ksa/mods/shared.md`.
 
-Consumers: purr2d2, purrtty, sky-fawkes, unscience, wobbly-windows.
+Consumers: magic-legs, purr2d2, purrtty, sky-fawkes, unscience, wobbly-windows.

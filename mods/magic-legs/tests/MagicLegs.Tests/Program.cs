@@ -98,3 +98,27 @@ Check(MathF.Abs((feet[0].Impulse.Y + feet[1].Impulse.Y) / dt - 15700 * 1.62f) < 
     "settled reactions balance weight");
 var stress = new Contact { Impulse = Vector3.UnitY * (260000 * dt), Scale = 1 };
 Check(MathF.Abs(stress.Pressure(settings, dt) / 1e6f - settings.CrashMPa) < .001f, "260 kN corresponds to 65 MPa");
+
+var master = new Trim(1.4f, .7f);
+Check(Trim.Follow.Resolve(master) == new Trim(1.4f, .7f, .7f, .7f), "new leg follows both masters");
+var trim = Trim.Follow.Set(true, .8f, master);
+Check(trim.Resolve(master) == new Trim(.8f, .7f, .7f, .7f), "spring override leaves both valves linked");
+trim = trim.Set(false, 1.5f, master) with { Compression = .25f };
+Check(trim.Damping == .7f && trim.Resolve(new Trim(.6f, .4f)) == new Trim(.6f, .4f, .25f, .4f),
+    "each leg and valve obeys its own master");
+Check(trim.Resolve(new Trim(2, 2)) == new Trim(.8f, .7f, .25f, .7f),
+    "raising a master restores earlier individual limits");
+var resetSpring = trim with { Spring = Trim.Linked };
+Check(resetSpring.Resolve(new Trim(2, 1)) == new Trim(2, .7f, .25f, .7f), "relink just the spring");
+Check(Trim.Follow.Resolve(Trim.Nominal).Apply(settings) == settings, "neutral HUD leaves base settings intact");
+var valves = new Trim(1, 1, 0, .5f).Resolve(Trim.Nominal).Apply(settings);
+float staticLoad = settings.Force(.35f, 0, 1);
+Check(valves.Force(.35f, 1, 1) == staticLoad &&
+    Math.Abs(valves.Force(.35f, -.5f, 1) - .5f * (staticLoad + settings.Force(.35f, -.5f, 1))) < .01f,
+    "compression and rebound control different force branches");
+Check(Lean.FromUp(Vector3.UnitX) == default && Lean.FromUp(-Vector3.UnitX).Angle == 180,
+    "level and inverted readings");
+var downhill = Lean.FromUp(Vector3.Normalize(new Vector3(1, -1, 1)));
+Check(Math.Abs(downhill.Angle - 54.73561f) < .001f && downhill.Right > 0 && downhill.Forward > 0 &&
+    Math.Abs(new Vector2(downhill.Right, downhill.Forward).Length() - downhill.Angle) < .001f,
+    "bubble uses the map axes, points downhill and preserves total inclination");
