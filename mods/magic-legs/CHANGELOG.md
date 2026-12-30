@@ -2,6 +2,19 @@
 
 Stable releases of `magic-legs`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.23.0 (2026-12-30)
+
+Changes since [`magic-legs-1.20.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.20.0...magic-legs-1.23.0).
+
+### Features
+
+- **magic-legs,one-small-step,ooo-rovers-core:** leave footpad impressions, gouges and continuous scrapes without duplicating rover tracks (bbea250)
+
+### Fixes
+
+- deepen lunar landing marks and keep scrape edges visible at flight distances (b969c21)
+- break up straight scrape grooves with chipped edges and loose soil (79e86b1)
+
 ## 1.20.0 (2026-12-30)
 
 Changes since [`magic-legs-1.17.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.17.0...magic-legs-1.20.0).
