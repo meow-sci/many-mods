@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.39.0 (2026-12-30)
+
+Changes since [`ooo-rovers-ooa-1.36.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-ooa-1.36.0...ooo-rovers-ooa-1.39.0).
+
+### Fixes
+
+- **ooo-rovers-core,ooo-rovers:** follow Control From Here for driving and hide the rover HUD during flight control (d09bdf1)
+
 ## 1.36.0 (2026-12-30)
 
 Changes since [`ooo-rovers-ooa-1.33.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-ooa-1.33.0...ooo-rovers-ooa-1.36.0).
