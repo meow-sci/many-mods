@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 using System.Xml.Linq;
 using System.Xml.Serialization;
+using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using OutOfOptions.CarbonNiteNite;
@@ -24,6 +25,12 @@ static void Require(bool ok, string message)
 
 static void Check()
 {
+    bool InReach(double x, double y, double z) =>
+        AccessTools.Method(typeof(Cryotube), "Approach").Invoke(null, [new double3(x, y, z), 0d]) == null;
+    Require(InReach(0, 0, -10) && InReach(1, -2, -8), "Rejected an approach in range");
+    Require(!InReach(0, 0, -10.0001) && !InReach(1, 0, -10), "Range must be radial");
+    Require(!InReach(0, 0, 0) && !InReach(0, 0, 1) && !InReach(0, 2, -.5) &&
+        !InReach(double.NaN, 0, -4), "Accepted a side, rear or invalid approach");
     var harmony = new Harmony("test.carbon-nite-nite");
     Cryotube.Install(harmony);
     harmony.PatchAll(typeof(Cryotube).Assembly);
@@ -60,7 +67,9 @@ static void Check()
     kitten.LifetimeDose = new Sieverts(.12);
     foreach (var supply in Enum.GetValues<LifeSupportSupply>())
         kitten.Condition.SetTimeWithout(supply, new UniverseTime(2.0));
-    Require(zone.CountKittens() == 2 && tube.Sleep(tube.Seat), "Cannot freeze awake occupant");
+    Require(zone.CountKittens() == 2, "Awake occupant missing");
+    AccessTools.Method(typeof(Cryotube), "Start").Invoke(tube, [kitten.NameHash, false]);
+    AccessTools.Method(typeof(Cryotube), "Seal").Invoke(tube, null);
     Require(tube.Frozen && tube.Busy && !tube.Wake() && zone.CountKittens() == 1, "Cycle lock / wearer count");
     Require(vessel.CheckEva(kitten, tube.Seat) == EvaCheck.Incapacitated, "EVA allowed");
     Require(Vehicle.MoveCrew(tree, kitten.NameHash, tube.Seat) == CrewMoveResult.Incapacitated, "Transfer allowed");

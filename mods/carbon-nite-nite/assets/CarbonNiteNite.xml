@@ -123,6 +123,9 @@
       </PartModel>
     </Components>
   </SubPart>
+  <SubPart Id="CNN_Hatch">
+    <Components><EVADoor Key="CNN_Airlock" SeatId="CNN_Berth" /></Components>
+  </SubPart>
   <Part Id="OutOfOptions_CarbonNiteNite" DisplayName="Carbon Nite Nite Cryotube">
     <EditorTags>
       <EditorTag Ref="Life Support" />
@@ -159,6 +162,9 @@
       </SubPart>
       <SubPart Key="Imprint" Ref="CNN_Imprint_Visual">
         <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="Hatch" Ref="CNN_Hatch">
+        <Transform><Position Z="-1.03" /></Transform>
       </SubPart>
     </SubParts>
     <Connectors>

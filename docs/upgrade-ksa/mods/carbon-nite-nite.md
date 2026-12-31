@@ -5,7 +5,7 @@ description: Native cryotube XML, simulation filters, seat control and world ren
 tags: [ksa, upgrade, crew, saves, parts]
 resource: ../../../mods/carbon-nite-nite/
 verified_build: 2026.12.16.6121
-verified_how: [compile, host-checks]
+verified_how: [compile, host-checks, harness]
 status: draft
 ---
 # Summary
@@ -20,10 +20,13 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| src/Mod.cs | StarMapBeforeMain, AllModsLoaded, AfterGui, AfterOnFrame, Unload, IModMenuService, ModLibrary.Get | typed-call | StarMap.API, ModLibrary.cs | Missing action or cycle | medium |
+| src/Mod.cs | StarMapBeforeMain, AllModsLoaded, AfterGui, Unload, IModMenuService, ModLibrary.Get | typed-call | StarMap.API, ModLibrary.cs | Missing action or cycle | medium |
 | src/Mod.cs | Part.DrawPartInfo, ShowContextMenu, Program.Editor, ControlledVehicle, Brutal ImGui | harmony-postfix | Part.cs | Buttons disappear or duplicate | medium |
 | Cryotube.cs | XmlHelper.BuildAttributeOverrides, AttributeOverrides, PartTemplate.Components, PartInstance.Components, ModuleList.CreateModules | harmony-postfix | XmlHelper.cs, ModuleList.cs | Lost berth or save data | high |
-| Cryotube.cs | ModuleStateful, StateUpdater, KeyHash.Make, IVASeat.AssignedKittenHash, Universe.KittenRoster, Vehicle.MoveCrew and CompareZones | typed-call | ModuleStateful.cs, IVASeat.cs, Vehicle.cs | Wrong crew or stale assignment | high |
+| Cryotube.cs | ModuleStateful, StateUpdater, KeyHash.Make, IVASeat.AssignedKittenHash, Universe.KittenRoster, Vehicle.MoveCrew | typed-call | ModuleStateful.cs, IVASeat.cs, Vehicle.cs | Wrong crew or stale assignment | high |
+| Cryotube.cs | InputEvents.ApplyInputEvents, Program.GetPlayerDeltaTime | harmony-postfix | InputEvents.cs, Program.cs | Boarding outside safe phase | high |
+| Capture.cs | Universe.CurrentSystem.All, KittenEva.BoardVehicle, GetPositionEcl, Body2Cce, CenterOfMassAsmb, Part.ScaleTotal, EVADoor.AlignedSeat, DerivedData.EvaSeats | typed-call | KittenEva.cs, EVADoor.cs, Vehicle.cs, Part.cs | Wrong reach, seat or suit handoff | high |
+| Tentacle.cs | PartTree.UpdateRenderData, SplineCurve.BuildSamples, SplineRenderer.AddTube, PbrMaterialReference | harmony-postfix | FuelLinkList.cs, PartTree.cs, SplineRenderer.cs | Missing retrieval arm or invalid textures | medium |
 | Simulation.cs | IVASeat.AssignedKittenHash reads in HabitatZone.CountKittens, LifeSupport.CountCrew, Vehicle.CreditCrewStats(double,double,bool), AddCrewEvents and FindSupplyCarrier | harmony-transpiler | HabitatZone.cs, LifeSupport.cs, Vehicle.cs | Demand, health or control leaks | high |
 | Simulation.cs | Universe.GetElapsedTime, KittenCondition.GetTimeWithout, SetTimeWithout, Time, KittenRosterEntryData.GetAcuteDose, AcuteDoseTime, DoseRate and forecast fields | typed-call | KittenCondition.cs, KittenRosterEntryData.cs | Catch-up damage or unwanted healing | high |
 | Simulation.cs | Habitat.GetPassage, Part.Connection.OtherPart | harmony-postfix | Habitat.cs, HabitatZone.cs | Cannot reach cabin | high |
@@ -31,12 +34,12 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 | Animation.cs | PartTreeRenderData.EnsureBuilt, _builtFrame, Part.SubParts, PositionParentAsmb, Asmb2ParentAsmb, Scale, LightModule.UpdateRenderData | harmony-prefix | PartTreeRenderData.cs, Part.cs, LightModule.cs | Stale transforms or light | medium |
 | Animation.cs | IVASeat.UpdateSeatedRenderable, ViewportType.CharacterPortrait, MatrixAsmb2Ego, KittenRenderable.UpdateRenderData and Dispose, LocomotionState | harmony-prefix | IVASeat.cs, KittenRenderable.cs | Duplicate or missing character | high |
 | Animation.cs | KittenRenderable._characterAvatar, _catEarAnim, Attachments.Helmet and Mmu | reflection | CharacterAvatar.cs, CatEarAnim.cs | Helmet and ear pose fail | high |
-| assets/CarbonNiteNite.xml | OutOfOptions_CarbonNiteNite, CNN_Meshes, CNN_Finish, PartModelGlass, Light, MeshView, Habitat, IVASeat, Collider, CustomMass, Life Support, Radial, ToSurface | content-id | CoreLifeSupportAGameData.xml, CoreIVASpaceAAssets.xml, MeshGlassIndirect.frag | Missing art, connection or crew | high |
-| src/Commands.cs | Vehicle.SetSeatCrew, HabitatZone.FindZone, EnsureHabitatZones, KittenRoster.Kittens, LifetimeDose and AcuteDose | typed-call | Vehicle.cs, KittenRosterEntryData.cs | Bad test measurements | medium |
+| assets/CarbonNiteNite.xml | OutOfOptions_CarbonNiteNite, CNN_Meshes, CNN_Finish, PartModelGlass, Light, MeshView, Habitat, IVASeat, EVADoor, Collider, CustomMass, Life Support, Radial, ToSurface | content-id | CoreLifeSupportAGameData.xml, CoreIVASpaceAAssets.xml, MeshGlassIndirect.frag | Missing art, connection or crew | high |
+| src/Commands.cs | Part.PartClicked, EVADoor.PerformEvaForSeat, Vehicle.SetSeatCrew, HabitatZone.FindZone, EnsureHabitatZones, KittenRoster.Kittens, LifetimeDose and AcuteDose | typed-call | Vehicle.cs, KittenRosterEntryData.cs | Bad test measurements | medium |
 
 # In-game acceptance
 
-Run editor for placement and content, cycle for crew and animation, save for identity and XML. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
+Run editor for placement and content, cycle for crew and animation, range for EVA selection and cancellation, save for identity and XML. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
 
 # Upgrade history
 

@@ -18,6 +18,11 @@ public sealed partial class Mod
                 var zone = HabitatZone.FindZone(tree, tube.Parent);
                 tubes.Add(new
                 {
+                    targets = Cryotube.Candidates().Select(e =>
+                    {
+                        var reason = tube.Check(e, out double metres);
+                        return new { name = e.Id, reason, distance = double.IsFinite(metres) ? metres : -1 };
+                    }).ToArray(),
                     name = crew?.Name, frozen = tube.Frozen, busy = tube.Busy, phase = tube.Phase,
                     active = zone?.CountKittens(), dose = crew?.LifetimeDose.Value(),
                     acute = crew?.AcuteDose.Value(), eva = crew == null ? null :
@@ -37,16 +42,15 @@ public sealed partial class Mod
         return tree.Modules.Get<Cryotube>()[doc.RootElement.TryGetProperty("index", out var i) ? i.GetInt32() : 0];
     }
 
-    [AgentCommand("cryo.sleep", Summary = "Freeze a crew member.", Params = ["index:int", "name:string"])]
+    [AgentCommand("cryo.sleep", Summary = "Retrieve a kitten on EVA.", Params = ["index:int", "name:string"])]
     internal static string Sleep(string parameters)
     {
         var tube = Selected(parameters);
         using var doc = JsonDocument.Parse(parameters);
-        foreach (var seat in tube.Parent.Tree!.Modules.Get<IVASeat>())
-            if (tube.CanBoard(seat) && (!doc.RootElement.TryGetProperty("name", out var name) ||
-                Universe.KittenRoster.Find(seat.AssignedKittenHash)?.Name == name.GetString()) && tube.Sleep(seat))
-                return State(parameters);
-        throw new InvalidOperationException("No eligible crew");
+        var name = doc.RootElement.TryGetProperty("name", out var key) ? key.GetString() : null;
+        var target = Cryotube.Candidates().FirstOrDefault(e => name == null ? tube.Check(e, out _) == null : e.Id == name);
+        if (target == null || !tube.Capture(target)) throw new InvalidOperationException(tube.Check(target, out _));
+        return State(parameters);
     }
 
     [AgentCommand("cryo.wake", Summary = "Wake the occupant.", Params = ["index:int"])]
@@ -56,17 +60,22 @@ public sealed partial class Mod
         return State(parameters);
     }
 
-    [AgentCommand("cryo.crew", Summary = "Seat a free roster kitten in the test cabin.")]
-    internal static string Crew(string parameters)
+    [AgentCommand("cryo.popup", Summary = "Open the chamber's native right-click menu.", Params = ["index:int"])]
+    internal static string OpenPopup(string parameters)
     {
-        var vessel = Program.ControlledVehicle ?? throw new InvalidOperationException("Select the test cabin");
-        foreach (var seat in vessel.Parts.Modules.Get<IVASeat>())
-        {
-            if (Cryotube.For(seat.Parent) != null || seat.AssignedKittenHash != KeyHash.Zero) continue;
-            var kitten = Universe.KittenRoster.Kittens.First(k => !k.Kia && !k.Retired && !k.AssignedToVehicle);
-            Vehicle.SetSeatCrew(seat, kitten.NameHash, vessel.Id, vessel.HasLaunched);
-            return State(parameters);
-        }
-        throw new InvalidOperationException("No empty cabin seat");
+        Selected(parameters).Parent.PartClicked = true;
+        return State(parameters);
+    }
+
+    [AgentCommand("cryo.eva", Summary = "Send a test kitten through the empty chamber hatch.")]
+    internal static string Eva(string parameters)
+    {
+        var tube = Selected(parameters);
+        var vessel = tube.Parent.Tree!.OwningVehicle!;
+        if (tube.Busy || tube.Seat.AssignedKittenHash != KeyHash.Zero) throw new InvalidOperationException("Berth busy");
+        var kitten = Universe.KittenRoster.Kittens.First(k => !k.Kia && !k.Retired && !k.AssignedToVehicle);
+        Vehicle.SetSeatCrew(tube.Seat, kitten.NameHash, vessel.Id, vessel.HasLaunched);
+        var request = EVADoor.PerformEvaForSeat(vessel, tube.Seat);
+        return JsonSerializer.Serialize(new { ready, name = kitten.Name, result = request.ToString() });
     }
 }

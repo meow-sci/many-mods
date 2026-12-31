@@ -7,9 +7,10 @@ An **Out of Options** cryotube for a single kitten. Carbonite shields against ra
 ## Using a tube
 
 1. In **Life Support**, fit a **Carbon Nite Nite Cryotube** directly to a crew cabin. Leave clearance to the left for the swinging door.
-2. In flight, select the tube or open **Mods → Carbon Nite Nite**. Choose **Freeze** beside an eligible kitten in the same habitat. A kitten assigned to the tube by the stock crew selector can also be frozen there.
-3. Watch the blue lamps come on, the helmet retract, the foil unroll and the glass frost over. Red means vacant. Green means occupied.
-4. Choose **Wake** to reverse the sequence. The kitten returns to a free cabin seat if possible. If no seat is available, the kitten stays awake in the tube and needs supplies.
+2. Send a kitten on EVA. Keep the suit within **10 m of the centre of the glass** and in front of the chamber. The approach widens with distance.
+3. Right-click the chamber or open **Mods → Carbon Nite Nite** on its vessel. Choose an **EVA kitten** and press **Enter stasis**. If the button is disabled, check the distance and direction shown. Keep the path clear of other parts.
+4. The arm reaches out and catches the suit. Moving out of range before contact cancels retrieval. On contact the game boards the kitten and switches control to the host. The helmet retracts, the foil rolls down and frost spreads across the glass. Red means vacant. Green means occupied.
+5. Choose **Wake** to reverse the sequence. The kitten returns to a free cabin seat if possible. If no seat is available, the kitten stays awake in the tube and needs supplies.
 
 **Keep an awake pilot or a probe for control.** A sleeper cannot pilot, transfer or EVA. Existing sickness and radiation exposure are preserved. KSA 6121 has no biological aging statistic. Mission clocks continue. The device does not prevent destruction of the craft.
 

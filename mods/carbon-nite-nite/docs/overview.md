@@ -4,9 +4,15 @@ description: How the native cryotube binds a crew member to a pressure collar, p
 ---
 # Crew and persistence
 
-The package ID is `carbon-nite-nite`. The Out of Options pressure collar mounts radially to a cabin. Only its surface joint can override a habitat's surface restriction. Other disconnected habitats and blocked connectors retain their rules. Boarding and return use Vehicle.MoveCrew. A crew member already assigned to the berth can freeze there. The first choice on return is the original seat, followed by a vacant cabin seat in the same habitat. After a load, the original seat preference is lost.
+The package ID is `carbon-nite-nite`. The Out of Options pressure collar mounts radially to a cabin. Only its surface joint can override a habitat's surface restriction. Other disconnected habitats and blocked connectors retain their rules. An EVA-only approach uses a stationary EVADoor aligned to CNN_Berth. A kitten already seated by stock crew assignment must go on EVA first. On wake, Vehicle.MoveCrew tries empty cabin seats until a transfer succeeds. If none is reachable, the berth remains occupied and awake.
 
-The part template contains an OutOfOptionsCryotube keyed Cryostasis with a seven-second cycle. Both native override maps include the nested Template and SaveData types. ModuleList.CreateModules installs a ModuleStateful and StateUpdater commits state. The stock IVASeatData owns crew assignment. OutOfOptionsCryotubeData stores the matching sleeper name. Mismatched or empty seats never get protection. Entering the cycle commits protection immediately. Waking commits when the reverse animation ends. A mid-cycle save thus always restores the fully protected pose. No sidecars or external roster.
+The part template contains an OutOfOptionsCryotube keyed Cryostasis with a seven-second cycle. Both native override maps include the nested Template and SaveData types. ModuleList.CreateModules installs a ModuleStateful and StateUpdater commits state. The stock IVASeatData owns crew assignment. OutOfOptionsCryotubeData stores the matching sleeper name. Mismatched or empty seats never get protection. Protection starts at contact and ends after the reverse animation. A save made while the arm reaches leaves the kitten on EVA. Saving after contact or while waking restores the fully protected pose. No sidecars or external roster.
+
+# EVA retrieval
+
+The part popup and details window share the same ImGui selector as the Mods panel. The transient selection is per tube. Inspect measures the suit waist relative to the glass in the chamber's rotated frame. The front is local −Z. With forward distance d > 0, the allowed offsets in metres are ±(0.85 + 0.65d) vertically and ±(0.55 + 0.65d) laterally. The straight-line limit is 10 m inclusive. No obstacle raycast or collision simulation is performed for the arm.
+
+InputEvents.ApplyInputEvents advances the sequence after stock input. During extension, check the original EVA, its eligibility, the hatch and the berth each frame. Only one tube can claim a given EVA. At 20% call KittenEva.BoardVehicle for stock suit recovery, crew assignment, camera and control. The seated avatar then interpolates from the captured waist pose to the centre of the opening before settling inside. The arm follows the same waist transform. PartTree.UpdateRenderData uses SplineCurve.BuildSamples and SplineRenderer.AddTube as in FuelLinkList, with our own material atlas and two curling fingers. It creates no fuel link.
 
 # Simulation
 

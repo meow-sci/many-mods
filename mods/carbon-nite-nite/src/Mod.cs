@@ -39,9 +39,6 @@ public sealed partial class Mod(IModMenuService menu)
         }
     }
 
-    [StarMapAfterOnFrame]
-    public void Update(double currentPlayerTime, double dtPlayer) => Cryotube.Advance(dtPlayer);
-
     [StarMapUnload]
     public void Unload()
     {
@@ -86,7 +83,7 @@ public sealed partial class Mod(IModMenuService menu)
     private static void Draw(Cryotube tube)
     {
         if (tube.Parent.Tree is not { } tree) return;
-        if (Program.Editor != null || tree.OwningVehicle != Program.ControlledVehicle || tree.OwningVehicle == null)
+        if (Program.Editor != null || tree.OwningVehicle == null)
         {
             ImGui.TextDisabled("One kitten. Mount on a crew cabin."u8);
             return;
@@ -96,7 +93,7 @@ public sealed partial class Mod(IModMenuService menu)
         {
             if (tube.Busy)
             {
-                ImGui.Text($"{tube.Occupant?.Name ?? "kitten"}   {(tube.Waking ? "Waking" : "Freezing")}   {(tube.Waking ? 1-tube.Phase : tube.Phase):P0}");
+                ImGui.Text($"{tube.Occupant?.Name ?? tube.Selection ?? "kitten"}   {(tube.Waking ? "Waking" : "Freezing")}   {(tube.Waking ? 1-tube.Phase : tube.Phase):P0}");
                 return;
             }
             if (tube.Frozen)
@@ -105,22 +102,39 @@ public sealed partial class Mod(IModMenuService menu)
                 if (ImGui.Button($"Wake {tube.Occupant?.Name ?? "kitten"}")) tube.Wake();
                 return;
             }
-            if (tube.Occupant is { } kitten) ImGui.Text($"{kitten.Name} is awake");
-            else ImGui.TextDisabled("Vacant"u8);
-            bool available = false;
-            foreach (var seat in tree.Modules.Get<IVASeat>())
+            if (tube.Occupant is { } kitten)
             {
-                if (!tube.CanBoard(seat)) continue;
-                available = true;
-                var crew = Universe.KittenRoster.Find(seat.AssignedKittenHash)!;
-                if (ImGui.Button($"Freeze {crew.Name}"))
-                {
-                    tube.Sleep(seat);
-                    break;
-                }
+                ImGui.Text($"{kitten.Name} is awake");
+                ImGui.TextDisabled("Go on EVA to enter stasis."u8);
+                return;
             }
-            if (!available) ImGui.TextDisabled("No eligible crew in this habitat."u8);
-            else ImGui.TextDisabled("Keep a pilot awake or use a probe."u8);
+
+            var candidates = Cryotube.Candidates();
+            tube.Selection ??= (Program.ControlledVehicle as KittenEva ?? candidates.FirstOrDefault())?.Id;
+            var selected = candidates.Find(e => e.Id == tube.Selection);
+            if (ImGui.BeginCombo("EVA kitten"u8, selected?.Id ?? "Select kitten"))
+            {
+                try
+                {
+                    if (candidates.Count == 0) ImGui.TextDisabled("No kittens on EVA"u8);
+                    foreach (var eva in candidates)
+                    {
+                        if (!ImGui.Selectable(eva.Id, eva == selected)) continue;
+                        selected = eva;
+                        tube.Selection = eva.Id;
+                    }
+                }
+                finally { ImGui.EndCombo(); }
+            }
+            var reason = tube.Check(selected, out double distance);
+            if (double.IsFinite(distance)) ImGui.Text($"{distance:F1} / {Cryotube.Reach:F0} m");
+            if (reason != null) ImGui.TextDisabled(reason);
+            ImGui.BeginDisabled(reason != null);
+            try
+            {
+                if (ImGui.Button("Enter stasis"u8) && selected != null) tube.Capture(selected);
+            }
+            finally { ImGui.EndDisabled(); }
         }
         finally { ImGui.PopID(); }
     }

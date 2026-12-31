@@ -96,26 +96,10 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         update.UpdateBulkStates();
     }
 
-    public bool CanBoard(IVASeat from)
+    private void Seal()
     {
-        if (Busy || Frozen || Parent.Tree is not { OwningVehicle: not null } tree ||
-            from.Parent.Tree != tree || from.AssignedKittenHash == KeyHash.Zero ||
-            (from != Seat && (Seat.AssignedKittenHash != KeyHash.Zero || For(from.Parent) is { Frozen: true } ||
-                Vehicle.CompareZones(tree, from, Seat) != ZoneMatch.Same))) return false;
-        return Universe.KittenRoster.Find(from.AssignedKittenHash) is { Kia: false, HasLethalDose: false } kitten &&
-            (!Universe.Rules.LifeSupport || !kitten.Condition.IsIncapacitated(Universe.GetElapsedTime()));
-    }
-
-    public bool Sleep(IVASeat from)
-    {
-        if (!CanBoard(from)) return false;
-        var hash = from.AssignedKittenHash;
-        if (from != Seat && Vehicle.MoveCrew(Parent.Tree!, hash, Seat) != CrewMoveResult.Moved) return false;
-        returnSeat = from == Seat ? null : from;
         Simulation.Suspend(Occupant!, entering: true);
-        Set(hash);
-        Start(hash, waking: false);
-        return true;
+        Set(Seat.AssignedKittenHash);
     }
 
     public bool Wake()
@@ -125,7 +109,6 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         return true;
     }
 
-    private IVASeat? returnSeat;
     private KeyHash passenger;
     public bool Busy => passenger != KeyHash.Zero;
     public bool Waking { get; private set; }
@@ -141,6 +124,13 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         Moving.Add(this);
     }
 
+    // Like stock boarding, mutate the vessel list on the main thread between physics steps.
+    [HarmonyPatch(typeof(InputEvents), nameof(InputEvents.ApplyInputEvents))]
+    private static class Clock
+    {
+        static void Postfix() => Advance(Math.Clamp(Program.GetPlayerDeltaTime(), 0, .1));
+    }
+
     public static void Advance(double seconds)
     {
         if (Moving.Count == 0) return;
@@ -149,7 +139,11 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
 
     private void Step(double seconds)
     {
-        if (Parent.Tree is { OwningVehicle: not null } tree && Seat.AssignedKittenHash == passenger && Frozen)
+        if (target != null)
+        {
+            if (Track(seconds)) return;
+        }
+        else if (Parent.Tree is { OwningVehicle: not null } tree && Seat.AssignedKittenHash == passenger && Frozen)
         {
             progress = Math.Clamp(progress + (Waking ? -1 : 1) * seconds / duration, 0, 1);
             if (Waking ? progress > 0 : progress < 1) return;
@@ -157,13 +151,12 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
             {
                 if (Occupant is { } kitten) Simulation.Suspend(kitten, entering: false);
                 Set(KeyHash.Zero);
-                if (returnSeat?.Parent.Tree != tree || Vehicle.MoveCrew(tree, passenger, returnSeat) != CrewMoveResult.Moved)
-                    foreach (var other in tree.Modules.Get<IVASeat>())
-                        if (other != Seat && For(other.Parent) == null && other.AssignedKittenHash == KeyHash.Zero &&
-                            Vehicle.MoveCrew(tree, passenger, other) == CrewMoveResult.Moved) break;
-                returnSeat = null;
+                foreach (var other in tree.Modules.Get<IVASeat>())
+                    if (other != Seat && For(other.Parent) == null && other.AssignedKittenHash == KeyHash.Zero &&
+                        Vehicle.MoveCrew(tree, passenger, other) == CrewMoveResult.Moved) break;
             }
         }
+        target = null;
         passenger = KeyHash.Zero;
         Waking = false;
         Moving.Remove(this);

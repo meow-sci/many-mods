@@ -15,12 +15,13 @@ assert part.find("Components/Habitat").get("PassesSurfaceAttachments") == "true"
 assert part.find("Components/OutOfOptionsCryotube").attrib == {"Key":"Cryostasis", "CycleSeconds":"7"}
 assert len(xml.findall(".//MeshView")) == len(xml.findall(".//PartModelGlass")) == 1
 assert xml.find(".//Light").get("Key") == "CNN_Interior"
+assert xml.find(".//EVADoor").get("SeatId") == part.find("Components/IVASeat").get("Key")
 slots = part.findall("SubParts/SubPart")
 keys = {s.get("Key") for s in slots}
 assert len(keys) == len(slots)
-assert keys == set("Hull Vacant Occupied Door Pane Lights West East North South Film Roll Imprint".split())
+assert keys == set("Hatch Hull Vacant Occupied Door Pane Lights West East North South Film Roll Imprint".split())
 assert {s.get("Ref") for s in slots} == {s.get("Id") for s in xml.findall("SubPart")}
-assert {s.get("Key") for s in slots if s.find("Transform/Scale") is None} == {"Hull","Vacant","Door","Pane"}
+assert {s.get("Key") for s in slots if s.find("Transform/Scale") is None} == {"Hatch","Hull","Vacant","Door","Pane"}
 art = root / "art"
 assert (art / "Library.blend").stat().st_size > 1024
 grid = [list(map(float, line.split())) for line in (art / "relief.txt").read_text().splitlines()]

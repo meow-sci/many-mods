@@ -27,46 +27,83 @@
       }
     },
     {
-      "call": "cryo.crew",
+      "call": "cryo.eva",
       "params": {},
-      "save": "awake"
+      "save": "eva"
     },
     {
       "expect": {
-        "path": "awake.ready",
-        "equals": true
+        "path": "eva.result",
+        "equals": "Queued"
       }
     },
     {
-      "expect": {
-        "path": "awake.tubes.0.active",
-        "equals": 1
+      "sleep": 0.25
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
       }
     },
     {
       "call": "camera.orbit",
       "params": {
         "frame": "Surface",
-        "azimuth": 90,
-        "distance": 5,
+        "azimuth": 75,
+        "distance": 7,
         "elevation": 4
       }
     },
     {
+      "call": "cryo.state",
+      "save": "before"
+    },
+    {
       "call": "cryo.sleep",
-      "params": {},
+      "params": {
+        "name": "${eva.name}"
+      },
+      "save": "reach"
+    },
+    {
+      "expect": {
+        "path": "reach.tubes.0.busy",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 1.28
+    },
+    {
+      "sleep": 0.46
+    },
+    {
+      "call": "cryo.state",
       "save": "board"
     },
     {
       "expect": {
-        "path": "board.tubes.0.busy",
-        "equals": true
+        "path": "board.tubes.0.name",
+        "equals": "${eva.name}"
       }
     },
     {
       "expect": {
         "path": "board.tubes.0.eva",
         "equals": "Incapacitated"
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
       }
     },
     {

@@ -37,7 +37,7 @@ public sealed partial class Cryotube
                     break;
                 case "Vacant": visible = !occupied; break;
                 case "Occupied": visible = occupied; break;
-                case "Lights": visible = occupied && (!Busy || t > .025); break;
+                case "Lights": visible = (occupied || Busy) && (!Busy || t > .025); break;
                 case "Film":
                     visible = roll > .001 && vacuum == 0;
                     size.X = roll;
@@ -124,7 +124,7 @@ public sealed partial class Cryotube
             tube.drawn = kitten.NameHash;
             var model = tube.avatar ??= new KittenRenderable(kitten.Character);
             var character = Character(model);
-            character.Attachments.Mmu.Enabled = false;
+            character.Attachments.Mmu.Enabled = tube.Busy && !tube.Waking && t < .30;
             // Let the collar retract the visor and helmet together. Transform
             // copies are local to this draw, so multiple views cannot accumulate scale.
             ref var helmet = ref character.Attachments.Helmet;
@@ -135,9 +135,9 @@ public sealed partial class Cryotube
             Ears(model).ExpressionWeight = extension;
             model.ReceivesReflectionProbe = inReceivesReflectionProbe;
             model.ConditionRung = KittenRenderable.ReadConditionRung(kitten);
-            var enter = tube.Busy ? Ease(t, .14, .32) : 1;
-            var depth = -1.44 + .87 * enter + .15 * Ease(t, .72, .80);
-            var pose = new double4x4(0,0,-1,0, 0,-1,0,0, -1,0,0,0, -.554,0,depth,1)
+            var waist = tube.Waist(t, out var rotation);
+            var pose = double4x4.CreateFromQuaternion(rotation)
+                * double4x4.CreateTranslation(waist - Grip.Transform(rotation))
                 * tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego);
             var locomotion = new LocomotionState { Mode = LocomotionMode.Grounded, UprightAlignment = 1 };
             KittenAnimInputs inputs = default;
