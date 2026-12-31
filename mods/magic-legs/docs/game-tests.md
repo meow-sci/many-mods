@@ -47,9 +47,21 @@ On Windows, KSA 2026.12.16.6121, StarMap 0.5.4, low profile. A 15,687 kg lunar t
 
 On the same lunar fixture the HUD test left one leg near 100% and raised the spring master to 200%. After settling the first leg compressed about 114 mm and the opposite one 52 mm. In a separate pointer test with all masters at 100%, softening springs 2 and 3 to 77% and 40% brought tilt from 0.91° to 0.08° after five seconds and about 0.20° later. These values depend on terrain and foot placement.
 
+## Time warp on Luna
+
+Windows, KSA 6121, StarMap 0.5.4, low profile. Drop `leg-lander` upright from 3.2 m at 2 m/s down with damage enabled. Sample `vehicle.info` and `legs.state` after 4, 8 and 20 simulated seconds at 4×. Request 1000× and sample four times a real second apart. The table gives the measured multiplier from the first to last warp sample. All landings retained 31 parts. The control used stock rigid feet with the same 65 MPa XML and no Magic Legs DLL.
+
+| Luna latitude, longitude (degrees) | Before (6043b912) | XML only | With settling | Extra steps per leg during warp, before → after |
+|---|---:|---:|---:|---:|
+| 0.60763, 23.26298 | 228.6× | 986.2× | 987.3× | 44,425 → 0 |
+| 0.69201, 23.33601 | 224.3× | 987.1× | 987.3× | 44,661 → 0 |
+| 0.49864, 23.72649 | 214.1× | 986.2× | 987.0× | 43,330 → 0 |
+
+The original solver stayed off rails at every sample despite zero displayed surface speed. The control was on rails by 8 s. With [settling](suspension.md#settling-and-time-warp), all three were on rails by 4 s and stayed there. In the separate `timewarp` test, changing the spring force from 26 to 65 kN after warp reduced compression from about 13 to 6 cm. The craft settled again and climbed at 10.33 m/s after two seconds of thrust. All seven `soft-landing` cases also reported `Landed` on rails. The six hard hits each lost parts.
+
 ## Terrain contacts with all three mods
 
-Run in the default isolated harness from the repository root. The rover pack pulls in Rovers Core.
+Run in the default isolated harness from the repository root. The rover pack pulls in Rovers Core. Start a fresh game for `vehicle-marks`. Its pad counter includes all craft. Running it immediately after `hard-landing` left both `magic-legs-test` and `soil-test` on Luna and counted eight pads.
 
 ```sh
 harness/ksa-agent --mod magic-legs,one-small-step,ooo-rovers launch --build --profile high
