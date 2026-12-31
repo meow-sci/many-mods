@@ -1,0 +1,4 @@
+{
+  "mods": [{ "id": "clamps", "solution": "Clamps.slnx" }],
+  "vehicles": ["tests/game/vehicles"]
+}

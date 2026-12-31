@@ -1,0 +1,326 @@
+{
+  "name": "last-clamp",
+  "description": "Release the pair with the largest clearance request first. Hold a six-engine burn on the remaining clamp until sequence 3.",
+  "steps": [
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.load",
+      "params": {
+        "name": "hold-test"
+      }
+    },
+    {
+      "call": "editor.edit",
+      "params": {
+        "action": "delete",
+        "part": 28
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 0,
+        "gap": 6,
+        "horizontal": 2
+      }
+    },
+    {
+      "call": "editor.save",
+      "params": {
+        "name": "ClampsLast"
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "ClampsLast",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": true,
+        "site": "GSC ELA-4",
+        "body": "Earth"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 40,
+        "elevation": -5,
+        "distance": 43
+      }
+    },
+    {
+      "sleep": 0.4
+    },
+    {
+      "call": "clamps.state",
+      "params": {},
+      "save": "ready"
+    },
+    {
+      "expect": {
+        "path": "ready.count",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "ready.clearance",
+        "min": 5.99
+      }
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "clean"
+    },
+    {
+      "expect": {
+        "path": "clean.count",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "upright"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "on": true,
+        "throttle": 1
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 0.65
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "swing"
+    },
+    {
+      "expect": {
+        "path": "swing.count",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "swing.vehicles",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "swing.pads.0.angle",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "swing.pads.0.angle",
+        "max": 44
+      }
+    },
+    {
+      "expect": {
+        "path": "swing.pads.0.error",
+        "max": 0.00001
+      }
+    },
+    {
+      "expect": {
+        "path": "swing.pads.0.foot",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "swing.pads.0.pivot",
+        "equals": 0.63
+      }
+    },
+    {
+      "shot": "swing"
+    },
+    {
+      "sleep": 2.5
+    },
+    {
+      "call": "clamps.state",
+      "params": {},
+      "save": "last"
+    },
+    {
+      "expect": {
+        "path": "last.count",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "last.active",
+        "equals": 6
+      }
+    },
+    {
+      "expect": {
+        "path": "last.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "last.requested",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "last.clearance",
+        "min": 5.99
+      }
+    },
+    {
+      "expect": {
+        "path": "last.clearance",
+        "max": 6.02
+      }
+    },
+    {
+      "expect": {
+        "path": "last.speed",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "last.tilt",
+        "max": 0.000001
+      }
+    },
+    {
+      "expect": {
+        "path": "last.drift",
+        "max": 0.001
+      }
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "rest"
+    },
+    {
+      "expect": {
+        "path": "rest.pads.0.angle",
+        "equals": 45
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.pads.1.angle",
+        "equals": 45
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.pads.1.error",
+        "max": 0.00001
+      }
+    },
+    {
+      "shot": "one-left"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 0.55
+    },
+    {
+      "shot": "release"
+    },
+    {
+      "sleep": 1.7
+    },
+    {
+      "call": "clamps.state",
+      "params": {},
+      "save": "free"
+    },
+    {
+      "expect": {
+        "path": "free.count",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "free.held",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "free.speed",
+        "min": 5
+      }
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "empty"
+    },
+    {
+      "expect": {
+        "path": "empty.count",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "empty.vehicles",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "empty.pads.2.angle",
+        "equals": 45
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}

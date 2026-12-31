@@ -1,0 +1,8 @@
+name = "clamps"
+description = "Surface-mounted launch towers with independent hold-down and release sequences"
+version = "0.1.0"
+author = "meow sci"
+assets = [ "Clamps.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.Clamps"

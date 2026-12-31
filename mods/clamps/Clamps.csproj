@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MeowSci.Clamps</AssemblyName>
+    <Version>0.1.0</Version>
+    <Description>Procedural hold-down towers with sequenced release.</Description>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>clamps</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <ModContent Include="assets/Clamps.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/*" ModPath="Textures/%(Filename)%(Extension)" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Localization;Brutal.Numerics;Brutal.Strings;Brutal.Collections;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
+  </ItemGroup>
+</Project>

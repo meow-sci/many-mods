@@ -1,0 +1,225 @@
+{
+  "name": "editor",
+  "description": "Place four radial copies and round-trip two independent edits in native vehicle XML.",
+  "steps": [
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "CoreFuelTankA_Prefab_LF2W1HA"
+      },
+      "save": "root"
+    },
+    {
+      "call": "clamps.symmetry",
+      "params": {
+        "order": 4
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "Clamps_HoldDown",
+        "parent": "${root.id}",
+        "face": "+z",
+        "z": 1,
+        "distance": 8
+      },
+      "save": "drop"
+    },
+    {
+      "expect": {
+        "path": "drop.kind",
+        "equals": "FaceSnap"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "clamps.state",
+      "save": "original"
+    },
+    {
+      "expect": {
+        "path": "original.count",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "original.requested",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "original.towers.0.vertical",
+        "min": 1
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 0,
+        "gap": 0,
+        "open": true,
+        "horizontal": 3.5
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 1,
+        "gap": 65,
+        "horizontal": 7
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "clamps.state",
+      "save": "tall"
+    },
+    {
+      "expect": {
+        "path": "tall.towers.0.gap",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "tall.towers.1.gap",
+        "equals": 50
+      }
+    },
+    {
+      "expect": {
+        "path": "tall.towers.2.gap",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "tall.towers.3.drop",
+        "min": 50
+      }
+    },
+    {
+      "call": "editor.save",
+      "params": {
+        "name": "ClampsDesign"
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 0,
+        "gap": 7,
+        "horizontal": 0
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.load",
+      "params": {
+        "name": "ClampsDesign"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "clamps.state",
+      "save": "loaded"
+    },
+    {
+      "expect": {
+        "path": "loaded.count",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.0.gap",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.1.gap",
+        "equals": 50
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.2.gap",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.0.vertical",
+        "min": 38
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.0.offset",
+        "equals": 3.5
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.1.offset",
+        "equals": 7
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.2.offset",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.1.reach",
+        "min": 9.54
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.1.reach",
+        "max": 9.56
+      }
+    },
+    {
+      "call": "editor.edit",
+      "params": {
+        "action": "delete",
+        "part": 2
+      }
+    },
+    {
+      "call": "clamps.state",
+      "save": "removed"
+    },
+    {
+      "expect": {
+        "path": "removed.count",
+        "equals": 0
+      }
+    },
+    {
+      "call": "editor.exit"
+    }
+  ]
+}

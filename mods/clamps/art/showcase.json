@@ -1,0 +1,54 @@
+{
+  "title": "Clamps",
+  "size": [
+    650,
+    420
+  ],
+  "samples": 10,
+  "views": [
+    "three-quarter",
+    "rear"
+  ],
+  "profiles": [
+    "ksa"
+  ],
+  "parts": [
+    {
+      "id": "Head",
+      "label": "Head",
+      "collection": "HD_Head",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Bay",
+      "label": "Bay",
+      "collection": "HD_Bay",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Elbow",
+      "label": "Elbow",
+      "collection": "HD_Elbow",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Upright",
+      "label": "Upright",
+      "collection": "HD_Upright",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Released",
+      "label": "Released",
+      "collection": "HD_Released",
+      "source": "Library.blend"
+    }
+  ],
+  "view_directions": {
+    "hinge": [
+      1.1,
+      -0.4,
+      0.4
+    ]
+  }
+}

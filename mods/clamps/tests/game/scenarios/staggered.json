@@ -1,0 +1,485 @@
+{
+  "name": "staggered",
+  "description": "Place three single clamps at different elevations on two tanks, then hold a powered launch until sequence 2.",
+  "steps": [
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.load",
+      "params": {
+        "name": "hold-test"
+      }
+    },
+    {
+      "call": "editor.edit",
+      "params": {
+        "part": 28,
+        "action": "delete"
+      }
+    },
+    {
+      "call": "editor.edit",
+      "params": {
+        "part": 27,
+        "action": "delete"
+      }
+    },
+    {
+      "call": "editor.edit",
+      "params": {
+        "part": 26,
+        "action": "delete"
+      }
+    },
+    {
+      "call": "editor.edit",
+      "params": {
+        "part": 25,
+        "action": "delete"
+      }
+    },
+    {
+      "call": "clamps.symmetry",
+      "params": {
+        "order": 1
+      },
+      "save": "single"
+    },
+    {
+      "expect": {
+        "path": "single.order",
+        "equals": 1
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "Clamps_HoldDown",
+        "parent": 5,
+        "face": "-y",
+        "x": -13,
+        "y": -1.5,
+        "distance": 32
+      },
+      "save": "mount0"
+    },
+    {
+      "expect": {
+        "path": "mount0.kind",
+        "equals": "FaceSnap"
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "Clamps_HoldDown",
+        "parent": 4,
+        "face": "+y",
+        "x": -6.7,
+        "y": 1.5,
+        "distance": 32
+      },
+      "save": "mount1"
+    },
+    {
+      "expect": {
+        "path": "mount1.kind",
+        "equals": "FaceSnap"
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "Clamps_HoldDown",
+        "parent": 4,
+        "face": "+y",
+        "x": -3.6,
+        "y": 0.98,
+        "z": 1.14,
+        "distance": 32
+      },
+      "save": "mount2"
+    },
+    {
+      "expect": {
+        "path": "mount2.kind",
+        "equals": "FaceSnap"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "clamps.state",
+      "save": "tanks"
+    },
+    {
+      "expect": {
+        "path": "tanks.count",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "tanks.towers.0.drop",
+        "min": 5.77
+      }
+    },
+    {
+      "expect": {
+        "path": "tanks.towers.0.drop",
+        "max": 5.83
+      }
+    },
+    {
+      "expect": {
+        "path": "tanks.towers.1.drop",
+        "min": 12.07
+      }
+    },
+    {
+      "expect": {
+        "path": "tanks.towers.1.drop",
+        "max": 12.13
+      }
+    },
+    {
+      "expect": {
+        "path": "tanks.towers.2.drop",
+        "min": 15.17
+      }
+    },
+    {
+      "expect": {
+        "path": "tanks.towers.2.drop",
+        "max": 15.23
+      }
+    },
+    {
+      "call": "clamps.sequence",
+      "params": {
+        "number": 2
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 0,
+        "gap": 3,
+        "horizontal": 0
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 1,
+        "gap": 6,
+        "horizontal": 1
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 2,
+        "gap": 2,
+        "horizontal": 3
+      }
+    },
+    {
+      "call": "editor.save",
+      "params": {
+        "name": "ClampsStaggered"
+      }
+    },
+    {
+      "call": "editor.edit",
+      "params": {
+        "action": "move",
+        "part": 7,
+        "x": -3
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "clamps.state",
+      "save": "moved"
+    },
+    {
+      "expect": {
+        "path": "moved.towers.0.drop",
+        "min": 12.77
+      }
+    },
+    {
+      "expect": {
+        "path": "moved.towers.0.drop",
+        "max": 12.83
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.Program.Editor",
+        "method": "Undo"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "clamps.state",
+      "save": "restored"
+    },
+    {
+      "expect": {
+        "path": "restored.towers.0.drop",
+        "min": 9.77
+      }
+    },
+    {
+      "expect": {
+        "path": "restored.towers.0.drop",
+        "max": 9.83
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "ClampsStaggered",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "site": "GSC ELA-4"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "distance": 36,
+        "azimuth": 120,
+        "elevation": -4
+      }
+    },
+    {
+      "sleep": 0.6
+    },
+    {
+      "shot": "pad"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "distance": 36,
+        "azimuth": 225,
+        "elevation": -4
+      }
+    },
+    {
+      "sleep": 0.4
+    },
+    {
+      "shot": "side"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "on": true,
+        "throttle": 1
+      }
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "clamps.state",
+      "save": "burn"
+    },
+    {
+      "expect": {
+        "path": "burn.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.active",
+        "equals": 6
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.clearance",
+        "min": 5.99
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.clearance",
+        "max": 6.02
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.drift",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.speed",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.tilt",
+        "max": 0.000001
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.count",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.0.gap",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.1.gap",
+        "equals": 6
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.2.gap",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.0.drop",
+        "min": 9.77
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.0.drop",
+        "max": 9.83
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.1.drop",
+        "min": 16.07
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.1.drop",
+        "max": 16.13
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.2.drop",
+        "min": 19.17
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.2.drop",
+        "max": 19.23
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "distance": 36,
+        "azimuth": 289,
+        "elevation": -4
+      }
+    },
+    {
+      "sleep": 0.35
+    },
+    {
+      "shot": "static-fire"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 0.25
+    },
+    {
+      "shot": "liftoff"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "clamps.state",
+      "save": "flight"
+    },
+    {
+      "expect": {
+        "path": "flight.count",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "flight.held",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "flight.speed",
+        "min": 10
+      }
+    },
+    {
+      "expect": {
+        "path": "flight.clearance",
+        "min": 10
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}

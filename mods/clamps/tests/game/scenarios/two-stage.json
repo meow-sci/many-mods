@@ -1,0 +1,190 @@
+{
+  "name": "two-stage",
+  "description": "Use editor staging and launch from a saved design. Hold all engines at 6 m until one release sequence.",
+  "steps": [
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.load",
+      "params": {
+        "name": "hold-test"
+      }
+    },
+    {
+      "call": "clamps.sequence",
+      "params": {
+        "number": 2
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 2,
+        "gap": 6,
+        "horizontal": 3
+      }
+    },
+    {
+      "call": "editor.save",
+      "params": {
+        "name": "ClampsTwoStage"
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "ClampsTwoStage",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "site": "GSC ELA-4"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 34,
+        "elevation": 3,
+        "distance": 38
+      }
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "on": true,
+        "throttle": 1
+      }
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "clamps.state",
+      "save": "burn"
+    },
+    {
+      "expect": {
+        "path": "burn.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.active",
+        "equals": 6
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.clearance",
+        "min": 5.99
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.clearance",
+        "max": 6.02
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.drift",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.speed",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.tilt",
+        "max": 0.000001
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.count",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.towers.2.offset",
+        "equals": 3
+      }
+    },
+    {
+      "shot": "static-fire"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 0.25
+    },
+    {
+      "shot": "liftoff"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "clamps.state",
+      "save": "flight"
+    },
+    {
+      "expect": {
+        "path": "flight.count",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "flight.held",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "flight.speed",
+        "min": 10
+      }
+    },
+    {
+      "expect": {
+        "path": "flight.clearance",
+        "min": 10
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}

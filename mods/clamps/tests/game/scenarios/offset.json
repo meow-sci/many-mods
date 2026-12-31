@@ -1,0 +1,225 @@
+{
+  "name": "offset",
+  "description": "Single support, uneven bells, both travel limits, then unpowered free fall.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "offset-test",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "distance": 35,
+        "azimuth": 151,
+        "elevation": 7
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "clamps.state",
+      "save": "low"
+    },
+    {
+      "expect": {
+        "path": "low.count",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "low.clearance",
+        "min": 1.99
+      }
+    },
+    {
+      "expect": {
+        "path": "low.clearance",
+        "max": 2.02
+      }
+    },
+    {
+      "expect": {
+        "path": "low.tilt",
+        "max": 0.000001
+      }
+    },
+    {
+      "expect": {
+        "path": "low.speed",
+        "max": 0.001
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "gap": 1,
+        "horizontal": -5
+      }
+    },
+    {
+      "sleep": 0.6
+    },
+    {
+      "call": "clamps.state",
+      "save": "min"
+    },
+    {
+      "expect": {
+        "path": "min.clearance",
+        "min": 0.99
+      }
+    },
+    {
+      "expect": {
+        "path": "min.clearance",
+        "max": 1.01
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "gap": 50,
+        "horizontal": 80
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "distance": 122,
+        "azimuth": 60,
+        "elevation": 32
+      }
+    },
+    {
+      "sleep": 1.5
+    },
+    {
+      "call": "clamps.state",
+      "save": "max"
+    },
+    {
+      "expect": {
+        "path": "max.clearance",
+        "min": 49.99
+      }
+    },
+    {
+      "expect": {
+        "path": "max.clearance",
+        "max": 50.01
+      }
+    },
+    {
+      "expect": {
+        "path": "max.active",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "max.tilt",
+        "max": 0.000001
+      }
+    },
+    {
+      "expect": {
+        "path": "max.drift",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "max.speed",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "max.towers.0.vertical",
+        "min": 32
+      }
+    },
+    {
+      "expect": {
+        "path": "max.towers.0.offset",
+        "equals": 50
+      }
+    },
+    {
+      "expect": {
+        "path": "max.towers.0.reach",
+        "min": 54
+      }
+    },
+    {
+      "expect": {
+        "path": "max.towers.0.horizontal",
+        "min": 25
+      }
+    },
+    {
+      "shot": "extended"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 0.8
+    },
+    {
+      "call": "clamps.state",
+      "save": "fall"
+    },
+    {
+      "expect": {
+        "path": "fall.held",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "fall.active",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "fall.speed",
+        "min": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "fall.clearance",
+        "max": 49
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}
