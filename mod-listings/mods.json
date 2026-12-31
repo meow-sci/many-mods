@@ -346,8 +346,10 @@
         "- Ten walking textures vary in depth and wear. Most leave a complete or nearly complete tread.",
         "- Feet-first jump landings leave two larger, deeper prints.",
         "- Faceplants leave two pawprints beside a visor dent. Other tumbles leave separate helmet, torso and limb impressions. Harder impacts dig deeper and slides leave a furrow. Each impact pattern has three randomly selected wear variations.",
-        "- New steps wear away older prints where the paths cross.",
-        "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step."
+        "- New steps soften older prints where the paths cross.",
+        "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step.",
+        "",
+        "Enable One Small Step in StarMap. No rover mod is required."
       ],
       "tags": [
         "eva",
@@ -355,7 +357,7 @@
         "visuals",
         "terrain"
       ],
-      "screenshot_count": 3,
+      "screenshot_count": 5,
       "forum_url": null,
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/one-small-step",
       "issues_url": "https://github.com/meow-sci/many-mods/issues",
