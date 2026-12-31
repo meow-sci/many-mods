@@ -2,6 +2,17 @@
 
 Stable releases of `one-small-step`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.19.0 (2026-12-31)
+
+Changes since [`one-small-step-1.16.0`](https://github.com/meow-sci/many-mods/compare/one-small-step-1.16.0...one-small-step-1.19.0).
+
+### Fixes
+
+- keep bootprint shadows and sunlit edges visible from farther away (75f9e8c)
+- give walking and landing bootprints 15% more relief on every world (f4081bb)
+- deepen faceplants and scuffs on every world (74d336b)
+- deepen faceplants and scuffs and catch more sunlight on Luna (9bf3e0c)
+
 ## 1.16.0 (2026-12-30)
 
 Changes since [`one-small-step-1.13.0`](https://github.com/meow-sci/many-mods/compare/one-small-step-1.13.0...one-small-step-1.16.0).
