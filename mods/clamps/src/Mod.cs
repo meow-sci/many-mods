@@ -37,6 +37,7 @@ public sealed class Mod
     public void Unload()
     {
         harmony.UnpatchAll(harmony.Id);
+        Pad.Clear();
         ready = false;
     }
 

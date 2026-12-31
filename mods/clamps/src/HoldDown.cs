@@ -110,6 +110,15 @@ public sealed class HoldDown : ModuleStateful<HoldDown, ClampSettings, EmptyStru
 
     private static void Register(XmlAttributeOverrides __result)
     {
+        var scenery = __result[typeof(CelestialSystemData), nameof(CelestialSystemData.GroundClutter)];
+        if (scenery == null)
+        {
+            scenery = new XmlAttributes();
+            scenery.XmlElements.Add(new XmlElementAttribute("GroundClutter", typeof(ClutterEcotypeSaveData)));
+            __result.Add(typeof(CelestialSystemData), nameof(CelestialSystemData.GroundClutter), scenery);
+        }
+        if (!scenery.XmlElements.Cast<XmlElementAttribute>().Any(a => a.Type == typeof(PadData)))
+            scenery.XmlElements.Add(new XmlElementAttribute("ClampsPad", typeof(PadData)));
         var templates = __result[typeof(PartTemplate), nameof(PartTemplate.Components)]!.XmlArrayItems;
         if (!templates.Cast<XmlArrayItemAttribute>().Any(a => a.Type == typeof(Template)))
             templates.Add(new XmlArrayItemAttribute(Element, typeof(Template)));

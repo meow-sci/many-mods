@@ -1,0 +1,261 @@
+{
+  "name": "pad",
+  "description": "Check a released pad at warp, reload its native scenery, then launch on a different site and the same site without clearing it through the harness.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "hold-test",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "site": "GSC ELA-4"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 63,
+        "distance": 35,
+        "elevation": -7
+      }
+    },
+    {
+      "sleep": 0.35
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 2
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "pair"
+    },
+    {
+      "expect": {
+        "path": "pair.count",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "pair.vehicles",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "pair.pads.0.angle",
+        "equals": 45
+      }
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "ClampsGround"
+      }
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "ClampsGround"
+      }
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "reload"
+    },
+    {
+      "expect": {
+        "path": "reload.count",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "reload.vehicles",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "reload.pads.0.angle",
+        "equals": 45
+      }
+    },
+    {
+      "expect": {
+        "path": "reload.pads.1.angle",
+        "equals": 45
+      }
+    },
+    {
+      "shot": "reloaded"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 0.25
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "body": "Earth",
+        "periapsisAltitude": 450000
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1000
+      }
+    },
+    {
+      "sleep": 0.7
+    },
+    {
+      "call": "time.get",
+      "params": {},
+      "save": "warp"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "warp.speed",
+        "equals": 1000
+      }
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "after"
+    },
+    {
+      "expect": {
+        "path": "after.count",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "after.vehicles",
+        "equals": 0
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "hold-test",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "site": "CCSFS LC-39A"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "elsewhere"
+    },
+    {
+      "expect": {
+        "path": "elsewhere.count",
+        "equals": 4
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "hold-test",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": false,
+        "body": "Earth",
+        "site": "GSC ELA-4"
+      }
+    },
+    {
+      "sleep": 0.35
+    },
+    {
+      "call": "clamps.pads",
+      "params": {},
+      "save": "clean"
+    },
+    {
+      "expect": {
+        "path": "clean.count",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "clean.vehicles",
+        "equals": 0
+      }
+    },
+    {
+      "call": "clamps.state",
+      "params": {},
+      "save": "new"
+    },
+    {
+      "expect": {
+        "path": "new.count",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "new.held",
+        "equals": true
+      }
+    },
+    {
+      "shot": "replaced"
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}

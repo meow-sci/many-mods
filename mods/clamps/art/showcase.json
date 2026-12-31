@@ -32,10 +32,23 @@
       "source": "Library.blend"
     },
     {
-      "id": "Foot",
-      "label": "Foot",
-      "collection": "HD_Foot",
+      "id": "Upright",
+      "label": "Upright",
+      "collection": "HD_Upright",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Released",
+      "label": "Released",
+      "collection": "HD_Released",
       "source": "Library.blend"
     }
-  ]
+  ],
+  "view_directions": {
+    "hinge": [
+      1.1,
+      -0.4,
+      0.4
+    ]
+  }
 }

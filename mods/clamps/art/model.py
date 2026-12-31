@@ -147,22 +147,84 @@ for a in (-1,1):
     piece((0,.445*a,-.204),(.743,.018,.12),14,.004)
 finish("Elbow")
 
-# Laminated footing, diagonal load spreaders, anchor rods, washers and hex nuts.
-piece((0,0,.054),(1.62,1.62,.108),shoe,.025)
-piece((0,0,.133),(1.427,1.427,.056),15,.012)
-piece((0,0,.194),(1.38,1.38,.084),shoe,.015)
-piece((0,0,.29),(.936,.936,.125),shoe,.019)
-piece((0,0,.376),(.91,.91,.048),9,.011)
-for a in (-1,1):
-    for b in (-1,1):
-        x,y = a*.584,b*.584
-        rod((x,y,.225),(x,y,.26),.164,10)
-        rod((x,y,.26),(x,y,.34),.124,11,6)
-        rod((x,y,.34),(x,y,.366),.066,12)
-        for flip in (False,True):
-            start, end = (.632*a,.26*b,.209),(.417*a,.26*b,.366)
-            if flip:
-                start,end = [(q,p,z) for p,q,z in (start,end)]
-            rod(start,end,.103,shoe,4)
+# The deck is fixed. Blender -Y is outboard, +X is the hinge axis.
+# The through-pin center at .63 m and the 45 degree stop match Tower.cs.
+pivot = .63
+piece((0,-.145,.055),(1.88,2.13,.11),shoe,.023)
+piece((0,-.145,.128),(1.77,2.02,.047),15,.009)
+piece((0,-.145,.182),(1.71,1.98,.069),shoe,.012)
+for side in (-1,1):
+    x = .548*side
+    # A chamfered triangular cheek with a welded sole and heavy boss.
+    piece((x,0,.238),(.255,1.46,.085),shoe,.016)
+    piece((x,0,.625),(.124,1.48,.75),shoe)
+    plate = pieces[-1]
+    for v in plate.data.vertices:
+        if v.co.z > 0:
+            v.co.y *= .176
+    # The front face follows the cheek profile. Its painted margins
+    # run along the sloping edges as well as the flat ones.
+    plate.data.update()
+    bevel = plate.modifiers.new("Rolled edges","BEVEL")
+    bevel.width = .021
+    bevel.segments = 3
+    bpy.ops.object.modifier_apply(modifier=bevel.name)
+    for s in (-1,1):
+        rod((x+.06*side,.65*s,.28),(x+.06*side,.102*s,.954),.051,red,8)
+        rod((x+.06*side,.46*s,.29),(x+.184*side,.46*s,.225),.067,shoe,4)
+    def flange(a,b,d,t,n):
+        rod((side*a,0,pivot),(side*b,0,pivot),d,t,n)
+    flange(.466,.635,.492,red,32)
+    flange(.634,.673,.394,9,32)
+    flange(.672,.69,.331,15,32)
+    flange(.688,.743,.274,12,32)
+    flange(.741,.765,.164,10,8)
+    for i in range(8):
+        y,z = .207*cos(pi*i/4),pivot+.207*sin(pi*i/4)
+        rod((side*.634,y,z),(side*.656,y,z),.04,12,6)
+    for y in (-.975,-.43,.395,.736):
+        x = side*.766
+        rod((x,y,.208),(x,y,.247),.151,10,16)
+        rod((x,y,.247),(x,y,.314),.113,11,6)
+        rod((x,y,.314),(x,y,.345),.066,12,12)
+rod((-.56,0,pivot),(.56,0,pivot),.264,10,32)
+# Steel stop on a boxed pedestal. Its elastomer face touches the strike
+# plate at 45 degrees, .46 m from the mast centerline.
+unit = 2**-.5
+def bumper(distance, thickness, width, length, tile):
+    piece((0,-(.48+distance)*unit,pivot+(.48-distance)*unit),
+          (width,length,thickness),tile,.012,(0,-unit,-unit))
+piece((0,-.833,.256),(.84,.554,.088),shoe,.017)
+for x in (-.305,.305):
+    rod((x,-.99,.278),(x,-.863,.584),.143,shoe,4)
+    rod((x,-.706,.277),(x,-.728,.448),.145,shoe,4)
+bumper(.61,.1,.87,.434,red)
+bumper(.543,.034,.8,.39,10)
+bumper(.493,.066,.742,.334,15)
 finish("Foot")
+
+# Trunnion and impact shoe move with the truss. Local Z=0 is pin center.
+rod((-.462,0,0),(.462,0,0),.425,red,32)
+for a in (-1,1):
+    rod((.383*a,0,0),(.421*a,0,0),.458,9,32)
+    for b in (-1,1):
+        rod((a*.34,0,0),(a*.34,b*.34,.317),.138,shoe,4)
+piece((0,0,.294),(.89,.892,.119),red,.023)
+piece((0,0,.367),(.856,.87,.044),10,.008)
+piece((0,-.422,.48),(.803,.076,.357),11,.013)
+for x in (-.32,.32):
+    rod((x,-.35,.324),(x,-.387,.613),.083,9,4)
+finish("Trunnion")
+# Linked assembly studies for the review sheet. Only the five source
+# collections are exported. Both studies use the game's actual pin and stop.
+from mathutils import Matrix
+for name, angle in [("Upright",0), ("Released",pi/4)]:
+    preview = bpy.data.collections.new("HD_"+name)
+    scene.collection.children.link(preview)
+    for component, z in [("Foot",0),("Trunnion",0),("Bay",.37)]:
+        obj = bpy.data.objects["HD_"+component].copy()
+        preview.objects.link(obj)
+        if component != "Foot":
+            obj.matrix_world = (Matrix.Translation((0,0,pivot)) @ Matrix.Rotation(angle,4,'X')
+                                @ Matrix.Translation((0,0,z)))
 bpy.ops.wm.save_as_mainfile(filepath=str(root / "Library.blend"), compress=True,relative_remap=True)

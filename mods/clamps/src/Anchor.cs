@@ -44,7 +44,7 @@ internal sealed class Anchor(double3 origin, doubleQuat attitude, Celestial body
         {
             var v = __instance.ReadOnlyVehicle;
             var tree = v.Parts;
-            // A released tower is a standalone KSA vessel. Leave it fixed too.
+            // Single-part vehicles can still occur in pre-hinge saves.
             foreach (var clamp in tree.Modules.Get<HoldDown>())
             {
                 if (tree.Count > 1 && clamp.Parent.Connectors[0].Connection == null)
@@ -81,7 +81,7 @@ internal sealed class Anchor(double3 origin, doubleQuat attitude, Celestial body
         var offset = double3.Unpack(s.Props.CenterOfMassAsmb).Transform(anchor.Attitude);
         float motionless = s.Props.MotionlessTime;
         s.UpdateFromSurface(s.Origin.Time, anchor.Body, anchor.Origin + offset, anchor.Attitude, s.Props.Situation);
-        // UpdateFromSurface resets the inactivity timer. Detached towers
+        // UpdateFromSurface resets the inactivity timer. Legacy towers
         // should still qualify for KSA's normal transition to landed rails.
         if (detached) s.Props.MotionlessTime = motionless;
         if (s.Origin.BubFrame == BubbleFrame.Ccf)

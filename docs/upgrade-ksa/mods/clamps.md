@@ -53,6 +53,15 @@ Build mods/clamps/Clamps.slnx in Release, run mods/clamps/tests/check.py and fol
 |---|---|---|---|---|---|
 | src/Tower.cs | PartTreeRenderData.EnsureBuilt, _builtFrame, Part.SubParts, PositionParentAsmb, Asmb2ParentAsmb, Scale, BoundingBoxVehicleAsmb | harmony-prefix | KSA/PartTreeRenderData.cs, Part.cs | Wrong tower pose or stale instances | high |
 
+## Pad scenery and launch lifecycle
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| src/Pad.cs | Decoupler.Decouple, PartTree.Split, PartitionSymmetryLinksByTree, UpdateVehicleConfiguration, ResetStaging, RemoveSpentSequences | harmony-prefix | KSA/Decoupler.cs, Vehicle.Split, PartTree.cs | Payload separation or the remaining stages break | high |
+| src/Pad.cs | Celestial.UpdateRenderData, PartTree.UpdateRenderData, GetCcf2Cce | harmony-postfix | KSA/Celestial.cs, LocationReference.cs | Towers disappear or drift | high |
+| src/Pad.cs, src/HoldDown.cs | CelestialSystem.SerializeSave, DeserializeSave, DestroyAllVehicles, CelestialSystemData.GroundClutter, ClutterEcotypeSaveData | harmony-prefix, harmony-postfix | KSA/CelestialSystem.cs, XmlHelper.cs | Released scenery lost or duplicated | high |
+| src/Pad.cs | Vehicle.GetInitialKinematicStateForLocation, Vehicle.CreateVehicle | harmony-postfix | KSA/VehicleEditor.cs, InputEvents.cs, Vehicle.cs | Stale towers left at launch | high |
+
 ## Physics bubble, contacts and rest
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
@@ -68,7 +77,7 @@ Inspect physics worker scheduling, readback, launch sites, part transform batchi
 
 # In-game acceptance
 
-Run editor, staggered, two-stage, powered, offset and save. Verify slider undo per drag, editor refit on moving an engine and the landed state of released towers. Confirm the first release pair leaves the rocket still. Confirm continued fuel consumption and immediate free motion after the last release. Check both native XML rows and the popup.
+Run editor, staggered, two-stage, last-clamp, pad, powered, offset and save. Verify slider undo per drag, editor refit on moving an engine and scenery motion and cleanup without detached vehicles. Confirm the first release pair leaves the rocket still. Confirm continued fuel consumption and immediate free motion after the last release. Check both native XML rows and the popup.
 
 # Upgrade history
 

@@ -45,6 +45,15 @@
       </PartModel>
     </Components>
   </SubPart>
+  <SubPart Id="HD_Trunnion_Visual">
+    <Components>
+      <PartModel Key="HD_Trunnion_Model">
+        <Mesh Ref="HD_Trunnion" />
+        <Material Ref="HD_Steel" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
   <Part Id="Clamps_HoldDown" DisplayName="Hold-down Clamp">
     <EditorTags>
       <EditorTag Ref="Coupling" />
@@ -250,6 +259,9 @@
       <SubPart Key="Bay63" Ref="HD_Bay_Visual">
         <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
       </SubPart>
+      <SubPart Key="Trunnion" Ref="HD_Trunnion_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
     </SubParts>
     <Connectors>
       <Connector Key="SurfaceMount">
@@ -257,12 +269,6 @@
         <Flags>ToSurface</Flags>
       </Connector>
     </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <Mass Kg="18" />
-        <MassSpecificInertia Ixx="0.12" Iyy="0.12" Izz="0.06" />
-      </CustomMass>
-    </InertMasses>
     <Components>
       <ClampsHoldDown Key="HoldDown" Gap="2" Horizontal="0" />
       <Decoupler Key="Release" Force="0">

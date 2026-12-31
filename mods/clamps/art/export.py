@@ -21,7 +21,7 @@ xml = ['''<Assets>
     <Normal Ref="HD_Normal" />
     <AoRoughMetal Ref="HD_ORM" />
   </PbrMaterial>''']
-for name in ['HD_Head','HD_Elbow','HD_Foot','HD_Bay']:
+for name in ['HD_Head','HD_Elbow','HD_Foot','HD_Bay','HD_Trunnion']:
     glb.mesh(name, *evaluated_geometry(bpy.data.objects[name], graph, True))
     pick = '<MeshView><Mesh Ref="HD_Head" /></MeshView>' if name=='HD_Head' else ''
     xml.append(f'''  <SubPart Id="{name}_Visual">
@@ -41,7 +41,7 @@ xml.append('''  <Part Id="Clamps_HoldDown" DisplayName="Hold-down Clamp">
     </EditorTags>
     <SubParts>
       <SubPart Key="Head" Ref="HD_Head_Visual" />''')
-for key in ['Elbow','Foot'] + [f'Bay{i}' for i in range(64)]:
+for key in ['Elbow','Foot'] + [f'Bay{i}' for i in range(64)] + ['Trunnion']:
     model = 'Bay' if key.startswith('Bay') else key
     xml.append(f'''      <SubPart Key="{key}" Ref="HD_{model}_Visual">
         <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
@@ -53,12 +53,6 @@ xml.append('''    </SubParts>
         <Flags>ToSurface</Flags>
       </Connector>
     </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <Mass Kg="18" />
-        <MassSpecificInertia Ixx="0.12" Iyy="0.12" Izz="0.06" />
-      </CustomMass>
-    </InertMasses>
     <Components>
       <ClampsHoldDown Key="HoldDown" Gap="2" Horizontal="0" />
       <Decoupler Key="Release" Force="0">

@@ -10,12 +10,14 @@ xml = ET.parse(assets / 'Clamps.xml')
 part = xml.find("Part[@Id='Clamps_HoldDown']")
 assert part.find("Connectors/Connector/Flags").text == "ToSurface"
 assert part.find("Components/ClampsHoldDown").attrib == {'Key':'HoldDown','Gap':'2','Horizontal':'0'}
+assert part.find("InertMasses") is None
+assert not xml.findall(".//Collider")
 release = part.find('Components/Decoupler')
 assert float(release.get('Force')) == 0
 assert part.find('Connectors/Connector').get('Key') == release.find('Connector').get('KeyRef')
 slots = part.findall("SubParts/SubPart")
 assert [slot.get("Ref") for slot in slots] == [
-    f'HD_{name}_Visual' for name in ['Head', 'Elbow', 'Foot']+['Bay']*64]
+    f'HD_{name}_Visual' for name in ['Head', 'Elbow', 'Foot']+['Bay']*64+['Trunnion']]
 assert len(set(slot.get('Key') for slot in slots)) == len(slots)
 assert len(xml.findall('.//MeshView')) == 1
 blob = (assets/xml.find('MeshAtlas').get('Path')).read_bytes()
