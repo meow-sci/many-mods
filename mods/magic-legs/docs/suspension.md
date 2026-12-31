@@ -37,6 +37,14 @@ The equivalent load section defaults to 40 cm² (roughly the annulus of a 193 mm
 
 The rover mod provided examples of step timing, contact reporting and safe rendering. This mod has its own contact model, settings and solver. See [limits](known-issues.md).
 
+# Settling and time warp
+
+KSA 6121's `ConstraintSim.ReadBackFromSim` and `UpdateVehicleFromSim` look for a sleeping body with at least one native constraint. A suspended lander can have none. The pistons keep the rigid stops above the ground and support comes from impulses. Reporting terrain contact alone leaves the craft in full physics even when surface speed reads zero.
+
+After integration, each vessel counts continuous simulation time with at least three compressed legs carrying load on terrain, linear speed below 2 mm/s and angular speed below 0.001 rad/s. Measuring after the step includes gravity. Gaps, thrust or actuator commands, moving part animations, any native constraint, invalid motion or leaving the rotating surface frame reset the timer. A native constraint could connect another body that would sleep with the lander.
+
+After one second, `Rig.Report` sleeps the Bepu body before readback, zeros surface motion and sets terrain contact, motionless time and the rails flag together. The last travel and load readings remain visible. KSA handles normal wake events including thrust. Settings and trim changes wake the controlled craft so it can find its new equilibrium. The mod never changes the clock speed.
+
 # Reading tilt
 
 Use the outward radial unit vector in the vessel frame. The nose is +X. Project down onto the map with +Y forward and −Z right. The low side has components (up.Z, −up.Y) in right and forward order. Scale that direction by the angle between the nose and the radial vector. This keeps diagonal tilt consistent with the reported total. The bubble shows attitude relative to local vertical independently of the terrain normal. It cannot predict whether a pad will slip.

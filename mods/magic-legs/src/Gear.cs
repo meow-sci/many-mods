@@ -135,9 +135,9 @@ internal static partial class Gear
                 Vector3.Max(start, end) + margin, sim.BufferPool, ref pad);
             if (!float.IsFinite(pad.Best.Distance)) return false;
             float depth = lift - pad.Best.Distance;
+            OnTerrain = sim.IsTerrainStatic(pad.Surface);
             if (VehicleMarks.Active)
             {
-                OnTerrain = sim.IsTerrainStatic(pad.Surface);
                 // Project the disc centre onto the winning sample's tangent plane.
                 // A rim hit on a slope should not displace the shoe by its radius.
                 Vector3 disc = centre - inward * (.10625f * scale);
@@ -361,6 +361,8 @@ internal static partial class Gear
         private (Leg leg, Part part)[] _legs = new (Leg, Part)[4];
         private Contact[] _contacts = new Contact[4];
         private int _count, _solved;
+        private Settling _settling;
+        private UniverseTime _lastStep;
 
         public void Add(Leg leg, Part part)
         {
@@ -461,6 +463,7 @@ internal static partial class Gear
             _solved = 0;
             ref var handles = ref state.BepuHandles;
             float dt = (float)sim.SimStep.DeltaTime;
+            int supports = 0;
             for (int i = 0; i < count; ++i)
             {
                 ref var contact = ref _contacts[i];
@@ -468,6 +471,7 @@ internal static partial class Gear
                 _legs[i] = default;
                 float impulseSquared = contact.Impulse.LengthSquared();
                 if (impulseSquared <= 0) continue;
+                if (leg.OnTerrain && leg.Travel > 0) supports++;
                 leg.Steps++;
                 leg.StepLoad = MathF.Sqrt(impulseSquared) / dt;
                 leg.StepPeak = MathF.Max(leg.StepPeak, leg.StepLoad);
@@ -485,6 +489,34 @@ internal static partial class Gear
                         break;
                     }
             }
+
+            // The pads use impulses, so there may be no Bepu constraint to tell KSA
+            // that a sleeping body is supported. Never sleep another connected body.
+            if (_lastStep != sim.SimStep.PreviousTime) _settling = default;
+            _lastStep = sim.SimStep.NextTime;
+            if (supports == 0 || !state.Origin.BubFrame.IsCcf() || state.AnyActuatorActive()
+                || state.FlightComputerOutput.AnyActuatorCommanded
+                || KeyframeAnimationModule.AnyAnimating(state.ReadOnlyVehicle.Parts.States))
+            {
+                _settling = default;
+                return;
+            }
+            var native = sim.Simulation.Bodies[handles.Body];
+            if (native.Constraints.Count != 0 || !float.IsFinite(native.Pose.Position.LengthSquared())
+                || !(native.Pose.Orientation.LengthSquared() is > .99f and < 1.01f))
+            {
+                _settling = default;
+                return;
+            }
+            if (!_settling.Update(dt, supports, native.Velocity.Linear, native.Velocity.Angular)) return;
+
+            // ReadBackFromSim would take an awake body straight back off rails.
+            native.Awake = false;
+            native.Velocity = default;
+            var states = state.GetNewStates();
+            states.StopRelativeToSurface();
+            states.Props.MotionlessTime = 1;
+            states.Props.Situation = states.Props.Situation.WithTerrainContact(true).WithOnRails(true);
         }
     }
 
