@@ -15,6 +15,6 @@ An **Out of Options** cryotube for a single kitten. Carbonite shields against ra
 
 ## Development status
 
-This branch contains the Blender design and the code for KSA 2026.12.16.6121 with StarMap 0.5.4. Game asset export and live verification are pending design approval. The preview above is a Blender render.
+This branch contains the Blender design and the code for KSA 2026.12.16.6121 with StarMap 0.5.4. The Release zip includes the native mesh atlas and texture maps. The preview above is a Blender render.
 
 See [implementation](docs/overview.md) and [verification](docs/game-tests.md).

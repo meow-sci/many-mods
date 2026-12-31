@@ -40,4 +40,4 @@ Run editor for placement and content, cycle for crew and animation, save for ide
 
 # Upgrade history
 
-- 2026.12.16.6121 • Initial host and XML checks. Native rendering awaits design approval.
+- 2026.12.16.6121 • Initial host and XML checks. Verified the approved model in the native renderer.

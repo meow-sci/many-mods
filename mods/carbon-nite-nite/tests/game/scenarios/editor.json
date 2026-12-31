@@ -30,7 +30,7 @@
       }
     },
     {
-      "shot": "editor"
+      "expect": { "path": "drop.looseGroups", "equals": 0 }
     },
     {
       "call": "editor.exit"
