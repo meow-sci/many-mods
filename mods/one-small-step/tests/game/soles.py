@@ -1,4 +1,4 @@
-"""Photograph walking soles or all impact wear variants on Luna after the save scenario."""
+"""Photograph walking soles or impacts after the save (Luna) or mars scenario."""
 from capacity import FILE, ROOT, AGENT, call
 import gzip
 import struct
@@ -6,9 +6,10 @@ import subprocess
 import argparse
 
 
-def gallery(seed, impacts, soft=False):
+def gallery(seed, impacts, soft=False, body=b"Luna"):
     data = gzip.decompress(seed)
-    assert struct.unpack_from("<4sHiB4s", data) == (b"OSS1", 2, 3, 4, b"Luna")
+    assert struct.unpack_from("<4sHiB4s", data) == (b"OSS1", 2, 3, 4, body)
+    prefix = data[10:15]  # Length and body ID of the sampled ground plane.
     mark = struct.Struct("<3d6fb")
     *p, x, y, z, nx, ny, nz, tile = mark.unpack_from(data, 15)
     right = (y*nz-z*ny, z*nx-x*nz, x*ny-y*nx)
@@ -19,29 +20,34 @@ def gallery(seed, impacts, soft=False):
             centre = [a + .78*(i%6-3)*b + 1.08*(1-i//6)*c for a,b,c in zip(p, right, (x,y,z))]
             # Mirror soft stationary contacts to exercise negative atlas IDs.
             slip = 180 if i%6 >= 4 else (128 if soft else 0)
-            rows.append(b"\x04Luna"+mark.pack(*centre,x,y,z,nx,ny,nz,i+12)+bytes([96 if soft else 240, slip]))
+            rows.append(prefix+mark.pack(*centre,x,y,z,nx,ny,nz,i+12)+bytes([96 if soft else 240, slip]))
         return gzip.compress(struct.pack("<4sHi", b"OSS1", 4, len(rows))+b"".join(rows)+data[-4:])
     for i in range(10):
         centre = [a + .24*(i%5-2)*b + .35*(1-i//5)*c for a,b,c in zip(p, right, (x,y,z))]
-        rows.append(b"\x04Luna"+mark.pack(*centre, x,y,z,nx,ny,nz, i+1))
+        rows.append(prefix+mark.pack(*centre, x,y,z,nx,ny,nz, i+1))
     return gzip.compress(data[:6]+struct.pack("<i",len(rows))+b"".join(rows)+data[-4:])
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mars", action="store_true", help="Use the daylight Mars save")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--impacts", action="store_true")
     mode.add_argument("--soft-impacts", action="store_true", help="Use low force and mirror stationary impacts")
     args = parser.parse_args()
     impacts = args.impacts or args.soft_impacts
     count, back, fov, tile, name = (18,8,69,21,"impact-wear") if impacts else (10,2,19,8,"walking-soles")
-    original = FILE.read_bytes()
-    fixture = gallery(original, impacts, args.soft_impacts)
+    slot = "one-small-step-mars" if args.mars else FILE.parent.name
+    path = FILE.parent.parent / slot / FILE.name
+    original = path.read_bytes()
+    fixture = gallery(original, impacts, args.soft_impacts, b"Mars" if args.mars else b"Luna")
     if args.soft_impacts:
         name = "soft-impacts"
+    if args.mars:
+        name = "mars-" + name
     try:
-        FILE.write_bytes(fixture)
-        call("game.load", "name=one-small-step-test")
+        path.write_bytes(fixture)
+        call("game.load", f"name={slot}")
         call("bridge.wait", "frames=30")
         call("ui.set", "visible=false")
         assert call("steps.state")["count"] == count
@@ -52,5 +58,5 @@ if __name__ == "__main__":
         subprocess.run(["dotnet",str(AGENT),"--mod","one-small-step","--instance","default",
                         "shot","--out",f".harness/{name}.png"],cwd=ROOT,check=True)
     finally:
-        FILE.write_bytes(original)
-        call("game.load", "name=one-small-step-test")
+        path.write_bytes(original)
+        call("game.load", f"name={slot}")

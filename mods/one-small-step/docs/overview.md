@@ -36,7 +36,7 @@ Each flight frame has an 80-byte-per-slot mapped instance buffer. Three spare ve
 
 The pass checks the terrain stencil, reconstructs the surface from resolved depth and shifts the apparent tread floor with the viewing angle. Three samples toward the sun soften shadows from the lip and ribs. When the ribs become small, filtered bed height preserves some of their lost shadow. This term fades out for close views and excludes the raised rim. The shader multiplies existing terrain lighting and leaves scene depth and alpha unchanged.
 
-On Luna, the vertex shader uses the absolute atlas ID to distinguish tumbles (12–29) from walking and landing soles (1–11). Mirrored impacts get the same treatment. Visual strength is 1.48 times the square root of normalized impact force, so even soft falls leave a visible depression. The shader darkens the bed and uses opposing height samples along the sun direction to keep the lit wall visible as fine detail fades. Saved force, mark dimensions and wear stay unchanged.
+On every body, the vertex shader uses the absolute atlas ID to distinguish tumbles (12–29) from walking and landing soles (1–11). Mirrored impacts get the same treatment. Visual strength is 1.48 times the square root of normalized impact force, so even soft falls leave a visible depression. The shader darkens the bed and uses opposing height samples along the sun direction to keep the lit wall visible as fine detail fades. Saved force, mark dimensions and wear stay unchanged.
 
 ## Known limitations
 

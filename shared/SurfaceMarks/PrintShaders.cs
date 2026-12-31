@@ -41,9 +41,9 @@ internal static class PrintShaders
             // once per vertex without changing the force stored in the trail.
             // Signed tiles 1–11 are walking and landing soles. Mirrored impacts
             // and vehicle marks use the same relief as their unmirrored versions.
-            bool lunar = frame.eyeLow.w > 0.5 && abs(centreTile.w) >= 12.0;
-            float strength = lunar ? 1.48 * sqrt(low.w) : low.w;
-            imprint = vec4(forwardBody.w, normal.w, strength, lunar ? 1.0 : 0.0);
+            bool deepRelief = frame.eyeLow.w > 0.5 && abs(centreTile.w) >= 12.0;
+            float strength = deepRelief ? 1.48 * sqrt(low.w) : low.w;
+            imprint = vec4(forwardBody.w, normal.w, strength, deepRelief ? 1.0 : 0.0);
             vec3 local = cube * vec3(imprint.xy,.32);
             vec3 ego = centre.xyz + local.x * across.xyz + local.y * along.xyz + local.z * up;
             gl_Position = global.camera.viewProjection * vec4(ego, 1.0);
@@ -122,7 +122,7 @@ internal static class PrintShaders
             // A stretched scrape still has one physical depth scale. Convert
             // eye and light displacements to the shorter axis' texel size.
             vec2 metric = vehicle ? min(imprint.x,imprint.y)/imprint.xy : vec2(1);
-            bool lunar = imprint.w > 0.5;
+            bool deepRelief = imprint.w > 0.5;
             float strength = imprint.z;
             float detail = 1.0 - smoothstep(1.5,3.9,lod);
             if (lod < 2.0) {
@@ -147,7 +147,7 @@ internal static class PrintShaders
             float localHeight = 0.0;
             // Share the outer horizon sample between the fine shadows and the
             // broad wall lighting that survives filtering at flight distances.
-            float broad = lunar ? smoothstep(1.0,3.6,lod) : 0.0;
+            float broad = deepRelief ? smoothstep(1.0,3.6,lod) : 0.0;
             vec2 stepUV = light*texel*metric;
             float reach = 13.0 + 4.0*broad;
             float sunward = 0.0;
@@ -168,7 +168,7 @@ internal static class PrintShaders
             // As ribs filter together, retain some of the shadow lost in the averaged normals.
             // Only the depressed bed contributes, leaving the rim and close-up shading alone.
             value -= .085*smoothstep(2.15,3.95,lod)*smoothstep(.25,5.5,-h)*smoothstep(.0,.28,rise);
-            if (lunar) {
+            if (deepRelief) {
                 // At flight distances the mip has lost the fine normals. Reconstruct
                 // the broader wall facing the sun from heights on either side.
                 if (broad > 0.0) {

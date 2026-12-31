@@ -1,0 +1,33 @@
+{
+  "name": "mars",
+  "description": "Capture a daylight Mars walk and save three prints for the impact gallery.",
+  "steps": [
+    {"call":"bridge.pacing","params":{"fps":60,"idleFps":0}},
+    {"call":"ui.set","params":{"visible":false}},
+    {"call":"time.set","params":{"speed":1}},
+    {"call":"steps.eva"},
+    {"call":"bridge.wait","params":{"frames":45}},
+    {"call":"steps.eva","params":{},"save":"k"},
+    {"call":"vehicle.control","params":{"id":"${k.id}"}},
+    {"call":"vehicle.place","params":{"id":"${k.id}","body":"Mars","latitude":-13,"localSolarTime":9,"altitude":0.6,"aboveTerrain":true,"speed":0,"attitude":"explicit","forwardEnu":[1,0,0],"upEnu":[0,0,1]}},
+    {"call":"camera.orbit","params":{"target":"${k.id}","frame":"Surface","azimuth":110,"elevation":-28,"distance":3}},
+    {"call":"bridge.wait","params":{"frames":220}},
+    {"call":"steps.settings","params":{"retain":2048,"save":2048,"clear":true}},
+    {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"press"}},
+    {"call":"bridge.wait","params":{"frames":250}},
+    {"call":"vehicle.input","params":{"id":"${k.id}","action":"TranslateForward","state":"release"}},
+    {"call":"bridge.wait","params":{"frames":80}},
+    {"call":"camera.orbit","params":{"target":"${k.id}","frame":"Surface","azimuth":10,"elevation":-57,"distance":3.5}},
+    {"call":"bridge.wait","params":{"frames":12}},
+    {"call":"steps.state","save":"stopped"},
+    {"shot":"trail"},
+    {"expect":{"path":"stopped.count","min":3}},
+    {"expect":{"path":"stopped.fault","equals":null}},
+    {"expect":{"path":"stopped.draws","min":1}},
+    {"call":"steps.settings","params":{"retain":8,"save":3}},
+    {"call":"game.save","params":{"name":"one-small-step-mars"}},
+    {"call":"steps.state","save":"written"},
+    {"expect":{"path":"written.save","equals":"saved"}},
+    {"call":"steps.settings","params":{"retain":2048,"save":2048}}
+  ]
+}

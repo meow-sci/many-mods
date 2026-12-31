@@ -18,7 +18,7 @@ The console suite checks the selector over 100,000 draws, repeat suppression, gr
 
 ## Isolated game
 
-Use the default harness instance with the stock Rocket. Save and landing write the disposable slots `one-small-step-test`, `one-small-step-landing` and `one-small-step-tumble`. The capacity test also writes `one-small-step-capacity`. The Python fixtures temporarily replace the first slot’s footprint file and restore the original in a finally block. Keep the KSA window visible and the stock profiler closed when starting each measurement.
+Use the default harness instance with the stock Rocket. Save, landing, tumble and mars write the disposable slots `one-small-step-test`, `one-small-step-landing`, `one-small-step-tumble` and `one-small-step-mars`. The capacity test also writes `one-small-step-capacity`. The Python fixtures temporarily s’s footprint file and restore the original in a finally block. Keep the KSA window visible and the stock profiler closed when starting each measurement.
 
 ```powershell
 harness/ksa-agent.cmd --mod one-small-step setup --profile high
@@ -35,6 +35,10 @@ python -B mods/one-small-step/tests/game/soles.py --impacts
 python -B mods/one-small-step/tests/game/soles.py --soft-impacts
 python -B mods/one-small-step/tests/game/zoom.py
 python -B mods/one-small-step/tests/game/capacity.py
+harness/ksa-agent.cmd --mod one-small-step run mars
+python -B mods/one-small-step/tests/game/soles.py --mars --soft-impacts
+python -B mods/one-small-step/tests/game/soles.py --mars --impacts
+python -B mods/one-small-step/tests/game/soles.py --mars
 harness/ksa-agent.cmd --mod one-small-step stop
 ```
 
@@ -46,6 +50,7 @@ harness/ksa-agent.cmd --mod one-small-step stop
 - **Impact wear** uses `soles.py --impacts` to load [all 18 tiles](media/impact-wear.webp) in a version 4 test save. Each column shows the same layout and force with three different wear patterns. The host suite checks all 12 possible rolls per contact type, verifies that the masks differ and reloads their saved tiles and overlap wear.
 - **Soft impacts** repeats the gallery at force 96/255 instead of 240/255 and mirrors the stationary marks. In `.harness/soft-impacts.png`, look for distinct body hollows, paw pads beside each visor and sunlit edges on the drag grooves. Compare with `.harness/impact-wear.png` for deeper hard hits. Walking and landing soles should keep their usual contrast.
 - **Zoom** compares the same line of full prints at 4, 9 and 16 m. Use `--before` for the reference build and reuse the same saved slot for the comparison. Look for a subtle increase in visibility without any dark perimeter.
+- **Mars** saves three walking prints at 09:00 local solar time. Use the same slot across builds. Compare the `.harness/mars-*.png` galleries for distinct visor dents, paw pads and grooves among the rocks, with the walking soles as a control.
 - **Save** keeps three prints, clears memory, reloads, shrinks to two and disables tracking at zero.
 - **Crossings** uses the real saved ground plane with synthetic rotations of 25° and 90°, plus stacks of three and six treads. Inspect `.harness/cross-*.png` for surviving older ribs outside the intersection and a readable newest tread inside it.
 - **Profile and capacity** use the built-in CPU and GPU profiler. Starting at the 2,048 default, the capacity test changes only the save limit to 8,196 and verifies the memory limit follows. It saves the synthetic grid in game, clears memory and reloads all 8,196 prints. It puts them in view at 50 m, then moves the camera to 250 m and back. It asserts that the upload counter remains unchanged and that contiguous visible groups merge into one draw.
