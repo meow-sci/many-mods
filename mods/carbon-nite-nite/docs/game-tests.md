@@ -12,7 +12,7 @@ Run `python mods/carbon-nite-nite/tests/check.py --source-only` for the authored
 
 Use a fresh isolated harness instance. Run `harness/ksa-agent --mod carbon-nite-nite run NAME --check` for validation. After export run the harness with `launch --build` and run each scenario without the check flag.
 
-- **editor** places the cryotube on a stock tank and checks the radial connection.
+- **editor** attaches the original rear collar to a stock tank, builds a cross of tubes using all four lateral and vertical nodes, then extends one arm to clear the tank and mates two backs. The harness requires a native Stack preview on the specified pair and zero loose groups. The host checks validate the node normals and indices. The asset check compares the snap planes to the exported hull bounds.
 - **cycle** spawns cryo-cabin, sends a kitten on EVA, retrieves them, verifies the EVA lock, demand and dose, captures boarding, foil and frost and checks demand after waking.
 - **range** uses the default Earth launch pad coordinates. It tests rejection from behind, captures the right-click menu and the cone on and off, moves the target beyond 15 m before contact and then retrieves it from roughly 14.7 m. Start with no other EVA kittens in the system.
 - **save** saves CarbonFlight, wakes the passenger, reloads the flight, checks identity, protection and cone visibility, and wakes the passenger again.

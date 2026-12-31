@@ -168,11 +168,44 @@
       </SubPart>
     </SubParts>
     <Connectors>
+      <!-- Keep the radial mount at index 0 for existing vehicles. -->
       <Connector Key="PressureCollar">
         <Transform><Rotation Y="-1.57079632679" /></Transform>
         <Flags>ToSurface</Flags>
       </Connector>
+      <Connector Key="Top">
+        <Transform><Position X=".949" Z="-.50" /></Transform>
+      </Connector>
+      <Connector Key="Bottom">
+        <Transform>
+          <Position X="-.949" Z="-.50" />
+          <Rotation Z="3.14159265359" />
+        </Transform>
+      </Connector>
+      <Connector Key="Left">
+        <Transform>
+          <Position Y="-.7125" Z="-.50" />
+          <Rotation Z="-1.57079632679" />
+        </Transform>
+      </Connector>
+      <Connector Key="Right">
+        <Transform>
+          <Position Y=".7125" Z="-.50" />
+          <Rotation Z="1.57079632679" />
+        </Transform>
+      </Connector>
+      <Connector Key="Back">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+      </Connector>
     </Connectors>
+    <AlignedGroups>
+      <Aligned>
+        <Connectors>
+          <Connector KeyRef="PressureCollar" />
+          <Connector KeyRef="Back" />
+        </Connectors>
+      </Aligned>
+    </AlignedGroups>
     <InertMasses>
       <CustomMass>
         <LocationAsmb Z="-.49" />

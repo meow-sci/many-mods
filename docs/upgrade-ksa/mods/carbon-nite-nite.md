@@ -35,12 +35,13 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 | Animation.cs | PartTreeRenderData.EnsureBuilt, _builtFrame, Part.SubParts, PositionParentAsmb, Asmb2ParentAsmb, Scale, LightModule.UpdateRenderData | harmony-prefix | PartTreeRenderData.cs, Part.cs, LightModule.cs | Stale transforms or light | medium |
 | Animation.cs | IVASeat.UpdateSeatedRenderable, ViewportType.CharacterPortrait, MatrixAsmb2Ego, KittenRenderable.UpdateRenderData and Dispose, LocomotionState | harmony-prefix | IVASeat.cs, KittenRenderable.cs | Duplicate or missing character | high |
 | Animation.cs | KittenRenderable._characterAvatar, _catEarAnim, Attachments.Helmet and Mmu | reflection | CharacterAvatar.cs, CatEarAnim.cs | Helmet and ear pose fail | high |
+| assets/CarbonNiteNite.xml | PressureCollar, Top, Bottom, Left, Right, Back, AlignedGroups, Part.Connector, VehicleEditor.ResolveStack | content-id | Part.cs, PartTemplate.cs, VehicleEditor.cs, EditorSnapMath.cs | Mismatched saved connector indices or orientation | high |
 | assets/CarbonNiteNite.xml | OutOfOptions_CarbonNiteNite, CNN_Meshes, CNN_Finish, PartModelGlass, Light, MeshView, Habitat, IVASeat, EVADoor, Collider, CustomMass, Life Support, Radial, ToSurface | content-id | CoreLifeSupportAGameData.xml, CoreIVASpaceAAssets.xml, MeshGlassIndirect.frag | Missing art, connection or crew | high |
 | src/Commands.cs | Part.PartClicked, EVADoor.PerformEvaForSeat, Vehicle.SetSeatCrew, HabitatZone.FindZone, EnsureHabitatZones, KittenRoster.Kittens, LifetimeDose and AcuteDose | typed-call | Vehicle.cs, KittenRosterEntryData.cs | Bad test measurements | medium |
 
 # In-game acceptance
 
-Run editor for placement and content, cycle for crew and animation, range for the 15 m outline, EVA selection and cancellation, save for identity and the ShowCone XML attribute. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
+Run editor for radial placement and all five stack nodes, cycle for crew and animation, range for the 15 m outline, EVA selection and cancellation, save for identity and the ShowCone XML attribute. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
 
 # Upgrade history
 

@@ -64,8 +64,28 @@ static void Check()
     foreach (var slot in template.SubPartInstances)
         slot.Value = new SubPartTemplate { Id = slot.Ref };
     template.Components.RemoveAll(c => c is not (IVASeat.IVASeatTemplate or Cryotube.Template));
+    // Populate the native vector caches just as the game's content loader does.
+    foreach (var connector in template.Connectors) connector.OnDataLoad(null!);
     var part = new Part("Tube", template);
     var tree = part.Tree = PartTree.CreateFromNewSinglePart(part);
+    // The original collar stays at index zero so existing vehicle XML still mates.
+    var nodes = part.Connectors;
+    Require(nodes.Length == 6 && nodes[0].Id == "PressureCollar" &&
+        nodes[0].Flags == Part.Connector.Flag.ToSurface, "Rear surface mount changed");
+    void CheckNode(string key, double3 position, double3 outward)
+    {
+        var node = nodes.Single(c => c.Id == key);
+        Require(node.Flags == 0 && (node.PositionParentAsmb - position).Length() < 1e-5 &&
+            (double3.UnitX.Transform(node.Asmb2ParentAsmb) - outward).Length() < 1e-5,
+            $"Bad stack connector {key}");
+    }
+    CheckNode("Top", new(.949, 0, -.50), double3.UnitX);
+    CheckNode("Bottom", new(-.949, 0, -.50), -double3.UnitX);
+    CheckNode("Left", new(0, -.7125, -.50), -double3.UnitY);
+    CheckNode("Right", new(0, .7125, -.50), double3.UnitY);
+    CheckNode("Back", double3.Zero, double3.UnitZ);
+    Require(nodes[0].Aligned?.Connectors.Contains(nodes.Single(c => c.Id == "Back")) == true,
+        "Rear stack and surface mounts must share a site");
     var tube = Cryotube.For(part)!;
     Require(!tube.ShowCone, "Guide must be hidden by default");
     tube.ToggleCone();
@@ -132,5 +152,5 @@ static void Check()
     Require(tube.Frozen && tube.ShowCone && zone.CountKittens() == 1, "Reload failed");
     tube.Seat.AssignedKittenHash = KeyHash.Make("SecondKitten");
     Require(!tube.Frozen && zone.CountKittens() == 2, "Stale state affected a replacement");
-    Console.WriteLine("PASS: 15 m guide, native XML, seat identity, cycle, EVA, transfer, forecast and one year of suspended condition");
+    Console.WriteLine("PASS: five stack connectors, 15 m guide, native XML, seat identity, cycle, EVA, transfer, forecast and one year of suspended condition");
 }

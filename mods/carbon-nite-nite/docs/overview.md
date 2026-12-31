@@ -2,6 +2,10 @@
 type: Implementation
 description: How the native cryotube binds a crew member to a pressure collar, pauses exposure and animates the chamber.
 ---
+# Building
+
+The glass faces −Z. The original PressureCollar at index 0 remains the only ToSurface connector. The Back stack node shares that position and normal (+Z) through AlignedGroups. Top and Bottom sit at ±0.949 m on X. Left and Right sit at ±0.7125 m on Y, clearing the coolant fittings. All four are 0.50 m forward of the rear plane. Opposing pairs mate with their windows facing the same way. Keep the connector order stable because vehicle XML stores indices.
+
 # Crew and persistence
 
 The package ID is `carbon-nite-nite`. The Out of Options pressure collar mounts radially to a cabin. Only its surface joint can override a habitat's surface restriction. Other disconnected habitats and blocked connectors retain their rules. An EVA-only approach uses a stationary EVADoor aligned to CNN_Berth. A kitten already seated by stock crew assignment must go on EVA first. On wake, Vehicle.MoveCrew tries empty cabin seats until a transfer succeeds. If none is reachable, the berth remains occupied and awake.
@@ -22,7 +26,7 @@ The Harmony transpiler substitutes a seat lookup only in the five methods listed
 
 # Model and cycle
 
-Blender uses metres with the mount at Y=0 and glass facing −Y. The shell measures 1.40 m across the pipes, 1.898 m tall and 1.042 m deep. The design allows for an approximately 0.81 m helmet. The 165 kg shell has a fixed box collider. The moving door needs clear space but carries no separate collider. The pressure system draws no power.
+Blender uses metres with the mount at Y=0 and glass facing −Y. The shell measures 1.425 m across the fittings, 1.898 m tall and 1.042 m deep. The design allows for an approximately 0.81 m helmet. The 165 kg shell has a fixed box collider. The moving door needs clear space but carries no separate collider. The pressure system draws no power.
 
 The hull, door, pane, lamps, roller, two foil surfaces and four frost strips share a 2048² atlas with diffuse, normal, packed occlusion/roughness/metallic and emissive maps. The raised kitten is a 35 × 57 grid sampled from the same height field that supplies the detail normals. The kitten looks left across a twisting torso. The high paw on the right reaches roughly 7 cm closer to the pane than the low paw. Independent crease fields radiate from the paws, boots, head and hip. All kittens share the same relief. The equipment plate uses the approved D8 artwork and the rover plate proportions.
 

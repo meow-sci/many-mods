@@ -9,7 +9,9 @@ root = Path(__file__).resolve().parents[1]
 assets = root / "assets"
 xml = ET.parse(assets / "CarbonNiteNite.xml")
 part = xml.find("Part[@Id='OutOfOptions_CarbonNiteNite']")
-assert part.findtext("Connectors/Connector/Flags") == "ToSurface"
+collar, *nodes = part.findall("Connectors/Connector")
+assert collar.get("Key") == "PressureCollar" and collar.findtext("Flags") == "ToSurface"
+assert [node.get("Key") for node in nodes] == ["Top", "Bottom", "Left", "Right", "Back"]
 assert len(part.findall("Components/IVASeat")) == 1
 assert part.find("Components/Habitat").get("PassesSurfaceAttachments") == "true"
 assert part.find("Components/OutOfOptionsCryotube").attrib == {"Key":"Cryostasis", "CycleSeconds":"7"}
@@ -42,6 +44,13 @@ blob = (assets / xml.find("MeshAtlas").get("Path")).read_bytes()
 assert blob[:4] == b"glTF" and struct.unpack_from("<I",blob,8)[0] == len(blob)
 doc = json.loads(blob[20:20+struct.unpack_from("<I",blob,12)[0]])
 assert {m["name"] for m in doc["meshes"]} == {n.get("Ref") for n in xml.findall(".//Mesh")}
+# Verify that the snap planes still meet the outer metalwork after re-export.
+hull = next(mesh for mesh in doc["meshes"] if mesh["name"] == "CNN_Hull")
+bounds = doc["accessors"][hull["primitives"][0]["attributes"]["POSITION"]]
+for node, axis, end in zip(nodes, "XXYYZ", ["max", "min", "min", "max", "max"], strict=True):
+    position = node.find("Transform/Position")
+    value = float(position.get(axis, "0")) if position is not None else 0
+    assert abs(value - bounds[end]["XYZ".index(axis)]) < .00001, node.get("Key")
 triangles = 0
 for mesh in doc["meshes"]:
     primitive, = mesh["primitives"]
