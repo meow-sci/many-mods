@@ -93,7 +93,7 @@ Magic Legs and One Small Step each compile the same renderer. See the [detailed 
 | Source | KSA target | Failure signal |
 |---|---|---|
 | MarkLayer, PrintRenderer | RenderTarget.ResolveAttachments, MainViewport, depth/stencil and colour formats, ResourceFrameIndex, Program.Dispose | missing marks, double draw or stale GPU resources |
-| PrintShaders | Common/Camera.glsl, sun position, depth reconstruction, terrain stencil, bindless texture and instance layout, EyeLow.w selects vehicle relief for Celestial.Id `Luna` | marks on craft, faint lunar marks, shifted relief or validation errors |
+| PrintShaders | Common/Camera.glsl, sun position, depth reconstruction, terrain stencil, bindless texture and instance layout, EyeLow.w flags Celestial.Id `Luna` for vehicle and EVA impact relief (absolute tile ID ≥ 12) | marks on craft, faint lunar marks, shifted relief or validation errors |
 | MarkLayer | UncompressedSave.Write and ApplyLoaded, save directory and Celestial.Id, CPU and GPU profiler rows | lost history or mixed layers |
 
 The private libs/SurfaceMarks project has no game references. Rovers Core uses its contact policy and variation functions with its own renderer.

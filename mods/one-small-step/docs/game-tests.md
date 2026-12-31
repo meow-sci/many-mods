@@ -32,6 +32,7 @@ harness/ksa-agent.cmd --mod one-small-step run profile
 python -B mods/one-small-step/tests/game/crossings.py
 python -B mods/one-small-step/tests/game/soles.py
 python -B mods/one-small-step/tests/game/soles.py --impacts
+python -B mods/one-small-step/tests/game/soles.py --soft-impacts
 python -B mods/one-small-step/tests/game/zoom.py
 python -B mods/one-small-step/tests/game/capacity.py
 harness/ksa-agent.cmd --mod one-small-step stop
@@ -43,6 +44,7 @@ harness/ksa-agent.cmd --mod one-small-step stop
 - **Tumble** drops the kitten inverted at low speed, back first, sliding and face first on Luna. Check the [impact captures](media/tumble.webp) for separate helmet, torso and limb hollows, a tapered scrape, and two paws beside the visor. Each first impact must create one mark and no landing pair. Check the slide promptly because the 8 m/s skid can launch the kitten again. The other drops include a longer recovery check. The camera selects the first retained impact even if a recovery step follows. The scenario reloads the faceplant and verifies the tile and draw count. The host test also checks the saved mirror bit and wear.
 - **Soles** arranges the [walking IDs on Luna](media/screen2.webp) in reading order. Compare the two rows with the [side-lit proof](media/soles.png). The [landing pair](media/landing.webp) uses a separate eleventh cell.
 - **Impact wear** uses `soles.py --impacts` to load [all 18 tiles](media/impact-wear.webp) in a version 4 test save. Each column shows the same layout and force with three different wear patterns. The host suite checks all 12 possible rolls per contact type, verifies that the masks differ and reloads their saved tiles and overlap wear.
+- **Soft impacts** repeats the gallery at force 96/255 instead of 240/255 and mirrors the stationary marks. In `.harness/soft-impacts.png`, look for distinct body hollows, paw pads beside each visor and sunlit edges on the drag grooves. Compare with `.harness/impact-wear.png` for deeper hard hits. Walking and landing soles should keep their usual contrast.
 - **Zoom** compares the same line of full prints at 4, 9 and 16 m. Use `--before` for the reference build and reuse the same saved slot for the comparison. Look for a subtle increase in visibility without any dark perimeter.
 - **Save** keeps three prints, clears memory, reloads, shrinks to two and disables tracking at zero.
 - **Crossings** uses the real saved ground plane with synthetic rotations of 25° and 90°, plus stacks of three and six treads. Inspect `.harness/cross-*.png` for surviving older ribs outside the intersection and a readable newest tread inside it.

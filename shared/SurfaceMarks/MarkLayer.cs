@@ -219,8 +219,8 @@ internal static class MarkLayer
             var view = new PrintRenderer.View
             {
                 EyeHighAtlas = new(high.X, high.Y, high.Z, _renderer.Atlas),
-                // The spare push-constant lane selects lunar vehicle relief for the entire pass.
-                EyeLow = new(low.X, low.Y, low.Z, Style.Owner == MarkOwner.Vehicle && body.Id == "Luna" ? 1f : 0f),
+                // The vertex shader selects lunar relief per mark, excluding bootprints.
+                EyeLow = new(low.X, low.Y, low.Z, body.Id == "Luna" ? 1f : 0f),
                 X = new(r.M11,r.M12,r.M13,0), Y = new(r.M21,r.M22,r.M23,0), Z = new(r.M31,r.M32,r.M33,0),
             };
             using (Profile.Cpu(4))

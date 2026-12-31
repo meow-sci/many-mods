@@ -39,8 +39,11 @@ internal static class PrintShaders
             across = vec4(cross(along.xyz,up),fade);
             // Soft landings still displace loose regolith. Remap the visual strength
             // once per vertex without changing the force stored in the trail.
-            float strength = frame.eyeLow.w > 0.5 ? 1.48 * sqrt(low.w) : low.w;
-            imprint = vec4(forwardBody.w, normal.w, strength, frame.eyeLow.w);
+            // Signed tiles 1–11 are walking and landing soles. Mirrored impacts
+            // and vehicle marks use the same relief as their unmirrored versions.
+            bool lunar = frame.eyeLow.w > 0.5 && abs(centreTile.w) >= 12.0;
+            float strength = lunar ? 1.48 * sqrt(low.w) : low.w;
+            imprint = vec4(forwardBody.w, normal.w, strength, lunar ? 1.0 : 0.0);
             vec3 local = cube * vec3(imprint.xy,.32);
             vec3 ego = centre.xyz + local.x * across.xyz + local.y * along.xyz + local.z * up;
             gl_Position = global.camera.viewProjection * vec4(ego, 1.0);
