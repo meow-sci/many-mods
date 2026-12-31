@@ -2,6 +2,14 @@
 
 Stable releases of `magic-legs`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.36.0 (2026-12-31)
+
+Changes since [`magic-legs-1.33.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.33.0...magic-legs-1.36.0).
+
+### Fixes
+
+- let settled landers go on rails for full time warp (ec59191)
+
 ## 1.33.0 (2026-12-31)
 
 Changes since [`magic-legs-1.30.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.30.0...magic-legs-1.33.0).
