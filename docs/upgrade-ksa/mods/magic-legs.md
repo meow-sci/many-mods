@@ -32,7 +32,7 @@ Build and run [the scripted checks](../../../mods/magic-legs/docs/game-tests.md)
 
 # In-game acceptance
 
-Use `menu` and `hud` for pointer interaction, master limits and tilt, `smoke` for four 65 MPa legs, `suspension` for oblique load, console and changed sag, `soft-landing` for survivable drops and `hard-landing` for part loss. Inspect the log for physics exceptions. Check retraction and loaded saves visually on each pin.
+Use `menu` and `hud` for pointer interaction, master limits and tilt, `smoke` for four 65 MPa legs, `suspension` for oblique load, console and changed sag, `soft-landing` for survivable drops and `hard-landing` for part loss. Use `timewarp` to verify sleep, idle suspension counters, retuning and liftoff. Inspect the log for physics exceptions. Check retraction and loaded saves visually on each pin.
 
 # History
 

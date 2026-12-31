@@ -13,7 +13,7 @@ dotnet build mods/magic-legs/MagicLegs.slnx -c Release
 dotnet run -c Release --project mods/magic-legs/tests/MagicLegs.Tests --no-build
 python tools/release/validate-stage.py artifacts/stage/magic-legs --mod-id magic-legs --project mods/magic-legs/MagicLegs.csproj
 harness/ksa-agent --mod magic-legs launch --build
-for s in menu smoke suspension hud soft-landing hard-landing; do harness/ksa-agent --mod magic-legs run $s; done
+for s in menu smoke suspension hud soft-landing hard-landing timewarp; do harness/ksa-agent --mod magic-legs run $s; done
 harness/ksa-agent --mod magic-legs stop
 ```
 
@@ -35,6 +35,9 @@ The harness layer deploys the 31-part stock `leg-lander` with four deployed legs
 | suspension | An oblique landing settles. All four pistons move, the console draws, increasing the spring scale reduces visible sag, the game's template resolves to 55 MPa, and reset restores defaults. |
 | soft-landing | Initial vertical speeds of 2 and 3 m/s at three lunar sites plus an engine-braked descent. All parts must remain and surface speed must fall below 0.5 m/s. |
 | hard-landing | Two drops per site from 15 m at an initial 8 m/s downward. Each site must show part loss. |
+| timewarp | The four-leg Luna craft goes on rails within eight simulated seconds. Request 1000×, check that all four load counters stay fixed, change spring force, check the new sag and second sleep, then launch under thrust. |
+
+For the warp rate divide the change in `simTime` by the change in `playerTime` in the logged sample after one second of warmup. The selected speed alone cannot show a physics bottleneck. The regression checks rails and step counts so it also works on slower hosts.
 
 The drop scenarios use accelerated time for the long waits. The timed braking burn uses normal speed. In the HUD screenshot, check that **COMPRESSION** sits above the travel percentages and every force reading includes **kN**. Check the screenshots and log for stale transforms and worker exceptions. For a new KSA build also check a retract/deploy cycle and a save reloaded on sloping ground.
 
