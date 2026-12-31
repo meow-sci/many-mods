@@ -1,0 +1,166 @@
+{
+  "name": "save",
+  "description": "Restore a protected passenger from a native flight save.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "cryo-cabin",
+        "id": "CryoCabin",
+        "clearSite": true,
+        "replace": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "call": "cryo.crew",
+      "params": {},
+      "save": "awake"
+    },
+    {
+      "expect": {
+        "path": "awake.ready",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "awake.tubes.0.active",
+        "equals": 1
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 90,
+        "distance": 5,
+        "elevation": 4
+      }
+    },
+    {
+      "call": "cryo.sleep",
+      "params": {},
+      "save": "board"
+    },
+    {
+      "expect": {
+        "path": "board.tubes.0.busy",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "board.tubes.0.eva",
+        "equals": "Incapacitated"
+      }
+    },
+    {
+      "sleep": 8
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "CarbonFlight"
+      }
+    },
+    {
+      "call": "cryo.wake"
+    },
+    {
+      "sleep": 8
+    },
+    {
+      "call": "cryo.state",
+      "params": {},
+      "save": "awakeAgain"
+    },
+    {
+      "expect": {
+        "path": "awakeAgain.tubes.0.frozen",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "awakeAgain.tubes.0.active",
+        "equals": 1
+      }
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "CarbonFlight"
+      }
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "call": "cryo.state",
+      "params": {},
+      "save": "loaded"
+    },
+    {
+      "expect": {
+        "path": "loaded.tubes.0.name",
+        "equals": "${board.tubes.0.name}"
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.tubes.0.frozen",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.tubes.0.active",
+        "equals": 0
+      }
+    },
+    {
+      "call": "cryo.wake"
+    },
+    {
+      "sleep": 8
+    },
+    {
+      "call": "cryo.state",
+      "params": {},
+      "save": "thawed"
+    },
+    {
+      "expect": {
+        "path": "thawed.tubes.0.active",
+        "equals": 1
+      }
+    }
+  ]
+}

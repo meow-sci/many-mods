@@ -37,6 +37,35 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "carbon-nite-nite",
+      "mod_id": "carbon-nite-nite",
+      "name": "Carbon Nite Nite",
+      "abstract": "A carbonite cryotube for kittens on long flights",
+      "description": [
+        "Mount an Out of Options cryotube on a crew cabin. Watch the foil roll out, the paws press through and the glass frost over.",
+        "",
+        "- Freeze one kitten per tube and wake them from the part or Mods menu",
+        "- Save food, water, oxygen and scrubber capacity while asleep",
+        "- Use carbonite to shield sleepers from radiation",
+        "- Keep each sleeper in the native flight save"
+      ],
+      "tags": [
+        "parts",
+        "crew",
+        "life-support"
+      ],
+      "screenshot_count": 2,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/carbon-nite-nite",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "carbon-nite-nite-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "clamps",
       "mod_id": "clamps",
       "name": "Clamps",

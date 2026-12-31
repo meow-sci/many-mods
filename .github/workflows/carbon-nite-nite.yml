@@ -1,0 +1,44 @@
+name: carbon-nite-nite
+
+# Keep this file name: its run number is carbon-nite-nite's build counter (carbon-nite-nite-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/carbon-nite-nite/**'
+      - '!mods/carbon-nite-nite/docs/**'
+      - '!mods/carbon-nite-nite/CHANGELOG.md'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/carbon-nite-nite.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: carbon-nite-nite
+      title: Carbon Nite Nite
+      solution: mods/carbon-nite-nite/CarbonNiteNite.slnx
+      project: mods/carbon-nite-nite/CarbonNiteNite.csproj
+      checks: |
+        python3 mods/carbon-nite-nite/tests/check.py
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

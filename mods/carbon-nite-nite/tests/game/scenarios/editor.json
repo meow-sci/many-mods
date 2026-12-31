@@ -1,0 +1,39 @@
+{
+  "name": "editor",
+  "description": "Attach the radial cryotube to a stock tank in the editor.",
+  "steps": [
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "CoreFuelTankA_Prefab_LF2W1HA"
+      },
+      "save": "root"
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "OutOfOptions_CarbonNiteNite",
+        "parent": "${root.id}",
+        "face": "+z",
+        "z": 1,
+        "distance": 8
+      },
+      "save": "drop"
+    },
+    {
+      "expect": {
+        "path": "drop.kind",
+        "equals": "FaceSnap"
+      }
+    },
+    {
+      "shot": "editor"
+    },
+    {
+      "call": "editor.exit"
+    }
+  ]
+}

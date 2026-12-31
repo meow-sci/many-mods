@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>CarbonNiteNite.HostChecks</AssemblyName>
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Strings;CommunityToolkit.HighPerformance;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />
+    <PackageReference Include="Lib.Harmony" />
+    <ProjectReference Include="../carbon-nite-nite.lib/carbon-nite-nite.lib.csproj" />
+    <None Include="../assets/CarbonNiteNite.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

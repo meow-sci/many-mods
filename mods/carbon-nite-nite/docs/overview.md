@@ -1,0 +1,30 @@
+---
+type: Implementation
+description: How the native cryotube binds a crew member to a pressure collar, pauses exposure and animates the chamber.
+---
+# Crew and persistence
+
+The package ID is `carbon-nite-nite`. The Out of Options pressure collar mounts radially to a cabin. Only its surface joint can override a habitat's surface restriction. Other disconnected habitats and blocked connectors retain their rules. Boarding and return use Vehicle.MoveCrew. A crew member already assigned to the berth can freeze there. The first choice on return is the original seat, followed by a vacant cabin seat in the same habitat. After a load, the original seat preference is lost.
+
+The part template contains an OutOfOptionsCryotube keyed Cryostasis with a seven-second cycle. Both native override maps include the nested Template and SaveData types. ModuleList.CreateModules installs a ModuleStateful and StateUpdater commits state. The stock IVASeatData owns crew assignment. OutOfOptionsCryotubeData stores the matching sleeper name. Mismatched or empty seats never get protection. Entering the cycle commits protection immediately. Waking commits when the reverse animation ends. A mid-cycle save thus always restores the fully protected pose. No sidecars or external roster.
+
+# Simulation
+
+The Harmony transpiler substitutes a seat lookup only in the five methods listed in [the upgrade map](../../../docs/upgrade-ksa/mods/carbon-nite-nite.md). This preserves other crew, EVA suit wearers, fuel stores and seat capacity. The outer vehicle statistics loop skips a sleeping passenger, including pilot credit. Settle existing radiation decay and supply recovery once. Advance the two health timestamps while frozen to avoid both passive recovery and catch-up damage. Reset stale radiation forecasts. Native mission elapsed time continues. KSA 6121 has no separate biological age counter.
+
+# Model and cycle
+
+Blender uses metres with the mount at Y=0 and glass facing −Y. The shell measures 1.40 m across the pipes, 1.898 m tall and 1.042 m deep. The design allows for an approximately 0.81 m helmet. The 165 kg shell has a fixed box collider. The moving door needs clear space but carries no separate collider. The pressure system draws no power.
+
+The hull, door, pane, lamps, roller, two foil surfaces and four frost strips share a 2048² atlas with diffuse, normal, packed occlusion/roughness/metallic and emissive maps. The raised kitten is a 35 × 57 grid sampled from the same height field that supplies the detail normals. Its generic expression is shared by every kitten. The equipment plate uses the approved D8 artwork and the rover plate proportions.
+
+The animation advances in player seconds. PartTreeRenderData.EnsureBuilt poses the subparts before batching. IVASeat.UpdateSeatedRenderable uses the roster character in a standing pose on the controlled vessel. The game keeps its usual portrait. The pane and frame pivot together, then the helmet retracts, the roller descends, the sheet draws back into relief and four frost bands spread in from the window seal. A local point light supplements the emissive strips.
+
+# Authoring
+
+Run from the repository root. The original production environment uses Blender 5.3 and Python 3.12 with NumPy, Pillow, Arial Bold and Consolas Bold. The Python scripts in art regenerate the masters. The Blender scripts run with background, factory startup and Python exit code 1.
+
+1. Run art/finish.py in Python, then art/model.py and art/inspect_library.py in Blender. The model script rebuilds Library.blend from scratch.
+2. Run art/review.py in Blender with arguments `-- mods/carbon-nite-nite/art/showcase.json --output artifacts/showcase/carbon`. The wrapper approximates transmission because the default showcase shader treats glass as opaque.
+3. After design approval, run art/export.py in Blender and art/encode.py in Python with the Blender install directory as its argument. This writes one GLB, four UASTC KTX2 textures and their metadata.
+4. Build Release, validate the stage and run the [game tests](game-tests.md).

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MeowSci.CarbonNiteNiteLib</AssemblyName>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <UseHarmony>true</UseHarmony>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Collections;Brutal.Numerics;Brutal.Strings;Planet.Render.Core;Planet.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
+  </ItemGroup>
+</Project>

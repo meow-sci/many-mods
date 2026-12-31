@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CarbonNiteNite.csproj" />
+  <Project Path="carbon-nite-nite.lib/carbon-nite-nite.lib.csproj" />
+  <Project Path="tests/HostChecks.csproj" />
+</Solution>

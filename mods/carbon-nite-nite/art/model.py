@@ -1,0 +1,255 @@
+"""Author the chamber, its articulated meshes and linked assembly studies."""
+import bpy
+import numpy as np
+from math import pi
+from mathutils import Vector, Matrix
+from pathlib import Path
+from random import Random
+
+art = Path(__file__).resolve().parent
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.save_version = 0
+scene = bpy.context.scene
+rng = Random(125)
+mat = bpy.data.materials.new('CNN • brushed steel')
+mat.use_nodes = True
+nodes, links = mat.node_tree.nodes, mat.node_tree.links
+shader = next(n for n in nodes if n.type == 'BSDF_PRINCIPLED')
+for i, channel in enumerate(('Diffuse','Normal','ORM','Emissive')):
+    tex = nodes.new('ShaderNodeTexImage')
+    tex.image = bpy.data.images.load(str(art/f'CNN_{channel}.png'))
+    tex.location = (-800,450-i*350)
+    if channel in ('Normal','ORM'):
+        tex.image.colorspace_settings.name = 'Non-Color'
+    if channel=='Normal':
+        bump = nodes.new('ShaderNodeNormalMap')
+        bump.location = (-320,20)
+        links.new(tex.outputs[0],bump.inputs['Color'])
+        links.new(bump.outputs[0],shader.inputs['Normal'])
+    elif channel=='ORM':
+        sep = nodes.new('ShaderNodeSeparateColor')
+        sep.location = (-320,-280)
+        links.new(tex.outputs[0],sep.inputs[0])
+        links.new(sep.outputs[1],shader.inputs['Roughness'])
+        links.new(sep.outputs[2],shader.inputs['Metallic'])
+    else:
+        links.new(tex.outputs[0],shader.inputs['Base Color' if i==0 else 'Emission Color'])
+shader.inputs['Emission Strength'].default_value = 1.2
+glass = mat.copy()
+glass.name = 'CNN Window'
+next(n for n in glass.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Alpha'].default_value = .13
+pieces = []
+
+
+def uv(tile,u,v):
+    if tile>=7:
+        v = (tile-7+.05+v*.9)/4
+        tile = 7
+    return ((tile%2+.008+.984*u)/4,1-(tile//2+.008+.984*v)/4)
+
+
+def mesh(verts,faces,coords,smooth=False):
+    me = bpy.data.meshes.new('Casting')
+    me.from_pydata(verts,[],faces)
+    me.update()
+    obj = bpy.data.objects.new('Piece',me)
+    scene.collection.objects.link(obj)
+    layer = me.uv_layers.new().data
+    for face in me.polygons:
+        face.use_smooth = smooth
+        for i,j in enumerate(face.loop_indices):
+            layer[j].uv = coords[me.loops[j].vertex_index] if smooth else coords[face.index][i]
+    pieces.append(obj)
+
+
+def box(pos,size,tile,bevel=0,axis=(0,0,1),sides=0):
+    if sides:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=sides,radius=.5,depth=1)
+    else:
+        bpy.ops.mesh.primitive_cube_add(size=1)
+    ob = bpy.context.object
+    me = ob.data
+    for p in me.polygons:
+        axes = sorted(range(3),key=lambda a:abs(p.normal[a]))[:2]
+        axes.sort(key=lambda a:-size[a])
+        flip = rng.choice([-1,1])
+        for j in p.loop_indices:
+            c = me.vertices[me.loops[j].vertex_index].co
+            me.uv_layers.active.data[j].uv = uv(tile,.5+c[axes[0]]*flip,.5-c[axes[1]])
+    ob.scale = size
+    bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    if bevel:
+        m = ob.modifiers.new('Break edge','BEVEL')
+        m.width = bevel
+        m.segments = 1
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    ob.rotation_mode = 'QUATERNION'
+    ob.rotation_quaternion = Vector(axis).to_track_quat('Z','Y')
+    ob.location = pos
+    pieces.append(ob)
+
+
+def rod(a,b,d,t,s=8):
+    v = Vector(b)-Vector(a)
+    box((Vector(a)+Vector(b))*.5,(d,d,v.length),t,0,v,s)
+
+
+def ring(w,h,c,y):
+    return [(x,y,z) for x,z in [(-w+c,-h),(w-c,-h),(w,-h+c),(w,h-c),
+                                  (w-c,h),(-w+c,h),(-w,h-c),(-w,-h+c)]]
+
+
+def rim(profiles):
+    for a,b in zip(profiles,profiles[1:]):
+        pts = ring(*a[:4])+ring(*b[:4])
+        faces = [(i,(i+1)%8,8+(i+1)%8,8+i) for i in range(8)]
+        mesh(pts,faces,[[uv(a[4],u,v) for u,v in ((0,0),(1,0),(1,1),(0,1))]]*8)
+
+
+def face(x,y,z,w,h,tile):
+    mesh([(x+u*w,y,z+v*h) for u,v in ((-.5,-.5),(.5,-.5),(.5,.5),(-.5,.5))],
+         [(0,1,2,3)],[[uv(tile,u,v) for u,v in ((0,1),(1,1),(1,0),(0,0))]])
+
+
+def finish(name,material=mat):
+    bpy.ops.object.select_all(action='DESELECT')
+    for ob in pieces:
+        ob.select_set(True)
+    ob = bpy.context.view_layer.objects.active = pieces[0]
+    if len(pieces)>1:
+        bpy.ops.object.join()
+    bpy.ops.object.transform_apply(location=True,rotation=True,scale=True)
+    ob.name = ob.data.name = 'CNN_'+name
+    ob.data.materials.append(material)
+    col = bpy.data.collections.new(ob.name)
+    scene.collection.children.link(col)
+    for old in list(ob.users_collection):
+        old.objects.unlink(ob)
+    col.objects.link(ob)
+    pieces.clear()
+    print(name,sum(len(p.vertices)-2 for p in ob.data.polygons))
+
+
+# Back mounting plane at Y=0. Tapered shoulder slopes into the window seal.
+box((0,-.067,0),(1.19,.134,1.816),2,.045)
+box((0,-.144,0),(.92,.046,1.45),3,.018)
+for z in range(-5,6):
+    box((0,-.173,z*.119),(.81,.027,.106),2,.012)
+rim([(.605,.913,.12,-.074,1),(.622,.926,.13,-.121,1),(.622,.926,.13,-.734,2),
+     (.615,.913,.13,-.769,1),(.536,.814,.107,-.958,3),(.499,.778,.096,-.958,2),
+     (.499,.778,.096,-.129,2)])
+for s in (-1,1):
+    # Folded red bands and side-mounted coolant circuits.
+    z = s*.823
+    box((0,-.418,z),(1.29,.697,.125),0,.018)
+    box((0,-.433,s*.758),(.985,.65,.022),2,.006)
+    box((0,-.405,s*.93),(.88,.52,.038),2,.012)
+    box((s*.627,-.407,0),(.024,.478,1.406),2,.01)
+    for y,t in [(-.321,4),(-.49,3)]:
+        rod((s*.673,y,-.618),(s*.673,y,.618),.056,t,10)
+        for k in (-1,1):
+            rod((s*.673,y,k*.61),(s*.585,y,k*.697),.058,t,10)
+            rod((s*.673,y,k*.516),(s*.673,y,k*.602),.078,1,6)
+            rod((s*.673,y,k*.478),(s*.673,y,k*.511),.067,0)
+    for k in (-1,1):
+        box((s*.666,-.406,k*.32),(.093,.312,.061),0,.009)
+        # Hinge knuckles (left) and latches (right).
+        rod((s*.53,-.977,k*.54-.073),(s*.53,-.977,k*.54+.073),.061,2)
+        box((s*.553,-.914,k*.54),(.062,.096,.105),0,.011)
+        for yy in (-.172,-.666):
+            rod((s*.645,yy,k*.824),(s*.659,yy,k*.824),.048,2,6)
+    box((0,-.893,s*.873),(.79,.17,.125),0,.015)
+    for x in (-.352,.352):
+        rod((x,-.969,s*.873),(x,-.987,s*.873),.042,2,6)
+    for i in range(5):
+        box((s*(.178+i*.034),-.98,.872),(.017,.01,.058),3)
+    box((s*.47,-.608,0),(.032,.071,1.399),3,.012)
+# A four-bolt 25 cm equipment plate beside the status lens.
+box((-.115,-.981,-.873),(.268,.018,.101),2,.006)
+face(-.115,-.991,-.873,.25,.09,6)
+for a in (-1,1):
+    for b in (-1,1):
+        x,z = -.115+a*.11325,-.873+b*.03325
+        rod((x,-.992,z),(x,-.997,z),.009,4,6)
+box((.147,-.981,-.873),(.191,.027,.088),3,.012)
+box((0,-.98,.873),(.245,.012,.045),2,.004)
+finish('Hull')
+for name,tile in [('Vacant',7),('Occupied',8)]:
+    box((.147,-.999,-.873),(.138,.019,.045),tile,.007)
+    finish(name)
+for s in (-1,1):
+    box((s*.465,-.649,0),(.025,.022,1.344),9,.006)
+    box((0,-.641,s*.739),(.755,.021,.017),9)
+finish('Lights')
+rim([(.534,.812,.106,-.959,2),(.533,.809,.105,-.987,4),(.52,.796,.103,-1.002,1),
+     (.497,.773,.093,-1.002,3),(.482,.758,.091,-.986,2),(.482,.758,.091,-.96,1),
+     (.534,.812,.106,-.959,2)])
+box((.51,-1.019,0),(.028,.045,.26),0,.006)
+finish('Door')
+pane = ring(.493,.769,.091,-.979)
+mesh(pane,[tuple(range(8))],[[uv(10,x+.5,.5-z/1.55) for x,y,z in pane]])
+finish('Pane',glass)
+
+# Growing bands are anchored to the four edges of the closed window.
+for i,(name,sign) in enumerate((('West',-1),('East',1),('South',-1),('North',1))):
+    length = .748 if i<2 else .47
+    verts,faces,coords = [],[],[]
+    count = 166 if i<2 else 106
+    for j in range(count+1):
+        f = j/count
+        d = length*(2*f-1)
+        width = .028+.046*rng.random()**3+.112*abs(2*f-1)**5+.023*(.5+.5*np.sin(f*41))
+        for k in range(2):
+            x,z = (sign*(.487-k*width),d) if i<2 else (d,sign*(.764-k*width))
+            verts.append((x,-.974+i*.0006,z))
+        if j:
+            q = j*2
+            ids = (q-2,q-1,q+1,q)
+            tex = [uv(5,t,b) for t,b in ((f-1/count,0),(f-1/count,1),(f,1),(f,0))]
+            reverse = (sign>0)==(i<2)
+            faces.append(ids[::-1] if reverse else ids)
+            coords.append(tex[::-1] if reverse else tex)
+    mesh(verts,faces,coords)
+    finish(name)
+# Origin at the sheet's centre. Local depth is negative toward the window.
+face(0,0,0,.94,1.50,4)
+finish('Film')
+rod((-.464,0,0),(.464,0,0),.047,4,12)
+finish('Roll')
+r = np.loadtxt(art/'relief.txt')
+h,w = r.shape
+verts,faces,coords = [],[],[]
+for j in range(h):
+    for i in range(w):
+        u,v = i/(w-1),j/(h-1)
+        verts.append(((u-.5)*.94,-r[j,i],(.5-v)*1.50))
+        coords.append((.503+.494*u,.997-.994*v))
+        k = j*w+i
+        if i*j:
+            faces.append((k-1,k,k-w,k-w-1))
+mesh(verts,faces,coords,True)
+finish('Imprint')
+
+for state in ('Vacant','Open','Frozen'):
+    group = bpy.data.collections.new(state)
+    scene.collection.children.link(group)
+    parts = ['Hull','Door','Pane','Vacant' if state=='Vacant' else 'Occupied']
+    if state!='Vacant':
+        parts.append('Lights')
+    if state=='Frozen':
+        parts.extend(['Imprint','North','South','East','West'])
+    for name in parts:
+        obj = bpy.data.objects['CNN_'+name].copy()
+        group.objects.link(obj)
+        if name=='Imprint':
+            obj.location.y = -.687
+        if state=='Open' and name in ('Pane','Door'):
+            p = Vector((-.53,-.977,0))
+            obj.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(-1.84,4,'Z') @ Matrix.Translation(-p)
+for col in scene.collection.children:
+    col.hide_viewport = col.name.startswith('CNN_')
+    col.hide_render = col.hide_viewport
+for col in bpy.context.view_layer.layer_collection.children:
+    if col.name in ('Open','Vacant'):
+        col.hide_viewport = True
+bpy.ops.wm.save_as_mainfile(filepath=str(art/'Library.blend'),compress=True,relative_remap=True)

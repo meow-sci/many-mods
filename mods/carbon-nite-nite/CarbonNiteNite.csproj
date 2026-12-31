@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MeowSci.CarbonNiteNite</AssemblyName>
+    <Version>0.1.0</Version>
+    <Description>Out of Options cryostasis for one kitten.</Description>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>carbon-nite-nite</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <ProjectReference Include="carbon-nite-nite.lib/carbon-nite-nite.lib.csproj" />
+    <Compile Include="src/**/*.cs" />
+    <ModContent Include="assets/CarbonNiteNite.xml" />
+    <ModContent Include="assets/Meshes/CNN.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/CNN_Diffuse.ktx2;assets/Textures/CNN_Normal.ktx2;assets/Textures/CNN_ORM.ktx2;assets/Textures/CNN_Emissive.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Localization;Brutal.Numerics;Brutal.Strings;Brutal.Collections;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
+  </ItemGroup>
+</Project>

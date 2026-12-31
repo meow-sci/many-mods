@@ -1,0 +1,49 @@
+"""Check the chamber, animation slots and release payload using only Python."""
+import json
+import struct
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+assets = root / "assets"
+xml = ET.parse(assets / "CarbonNiteNite.xml")
+part = xml.find("Part[@Id='OutOfOptions_CarbonNiteNite']")
+assert part.findtext("Connectors/Connector/Flags") == "ToSurface"
+assert len(part.findall("Components/IVASeat")) == 1
+assert part.find("Components/Habitat").get("PassesSurfaceAttachments") == "true"
+assert part.find("Components/OutOfOptionsCryotube").attrib == {"Key":"Cryostasis", "CycleSeconds":"7"}
+assert len(xml.findall(".//MeshView")) == len(xml.findall(".//PartModelGlass")) == 1
+assert xml.find(".//Light").get("Key") == "CNN_Interior"
+slots = part.findall("SubParts/SubPart")
+keys = {s.get("Key") for s in slots}
+assert len(keys) == len(slots)
+assert keys == set("Hull Vacant Occupied Door Pane Lights West East North South Film Roll Imprint".split())
+assert {s.get("Ref") for s in slots} == {s.get("Id") for s in xml.findall("SubPart")}
+assert {s.get("Key") for s in slots if s.find("Transform/Scale") is None} == {"Hull","Vacant","Door","Pane"}
+art = root / "art"
+assert (art / "Library.blend").stat().st_size > 1024
+grid = [list(map(float, line.split())) for line in (art / "relief.txt").read_text().splitlines()]
+assert len(grid) == 57 and all(len(row) == 35 for row in grid)
+assert .15 < max(map(max, grid)) < .26
+for texture in xml.findall("Texture"):
+    png = (art / texture.get("Id")).with_suffix(".png").read_bytes()
+    assert struct.unpack_from(">II", png, 16) == (2048,2048)
+print("Source checks passed")
+if "--source-only" in sys.argv:
+    sys.exit(0)
+
+blob = (assets / xml.find("MeshAtlas").get("Path")).read_bytes()
+assert blob[:4] == b"glTF" and struct.unpack_from("<I",blob,8)[0] == len(blob)
+doc = json.loads(blob[20:20+struct.unpack_from("<I",blob,12)[0]])
+assert {m["name"] for m in doc["meshes"]} == {n.get("Ref") for n in xml.findall(".//Mesh")}
+triangles = 0
+for mesh in doc["meshes"]:
+    primitive, = mesh["primitives"]
+    assert set(primitive["attributes"]) == {"POSITION","NORMAL","TEXCOORD_0"}
+    triangles += doc["accessors"][primitive["indices"]]["count"] // 3
+assert triangles < 9000
+for texture in xml.findall("Texture"):
+    path = assets / texture.get("Path")
+    assert path.with_suffix(".toml").is_file() and path.read_bytes().startswith(b"\xabKTX 20")
+print(f"Release assets passed, {triangles} triangles")
