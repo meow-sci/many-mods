@@ -6,8 +6,8 @@ Hold a rocket steady while its engines come up to thrust. The last attached clam
 
 ## Using the part
 
-1. Install StarMap 0.5.4 and enable **clamps** alongside Core. Open **Coupling** and surface-mount **Hold-down Clamp** on a tank. Radial symmetry works. Grab the red head to reposition a clamp.
-2. Right-click a head in the editor or on the pad. **Height above pad** sets the gap below the lowest vehicle geometry, from 1 to 50 m, initially 2 m. The largest request sets the height of the whole assembly. **Horizontal offset** adds 0 to 50 m to just that tower's automatic reach, initially 0 m. The sliders use metres. A paused flight applies height changes when physics resumes.
+1. Install StarMap 0.5.4 and enable **clamps** alongside Core. Open **Coupling** and surface-mount **Hold-down Clamp** on a tank. Radial symmetry works. Grab the red head to reposition a clamp. For individual mounts, use 1× on a part outside a symmetry group. KSA can mirror attachments on paired boosters even at 1×.
+2. Right-click a head in the editor or on the pad. **Height above pad** sets the gap below the lowest vehicle geometry, from 1 to 50 m, initially 2 m. The largest request sets the height of the whole assembly. For example, clamps set to 2, 3 and 6 m keep their individual settings and hold the rocket 6 m above the pad. Each tower spans the distance from its own mount to the pad. Releasing the 6 m clamp alone leaves the rocket at that height. **Horizontal offset** adds 0 to 50 m to just that tower's automatic reach, initially 0 m. The sliders use metres. A paused flight applies height changes when physics resumes.
 3. Put engine activation in sequence 1 and clamp releases in sequence 2. Start the engines and set throttle using the normal flight controls. KSA can also release groups separately. Keep the decoupler enabled on each clamp you plan to stage.
 4. Fire the release sequence. The arms withdraw and the towers stay behind. Without thrust the vehicle drops.
 
