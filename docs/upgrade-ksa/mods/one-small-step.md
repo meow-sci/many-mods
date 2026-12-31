@@ -57,7 +57,7 @@ Check EVA clip, rig, physics contact, terrain tessellation, stencil, bloom, bind
 
 ## In-game acceptance
 
-Use walk for left/right marks, settings and close-ups, slow for low speed and jumping, landing for a pair after reload, tumble for positive FaceDownAlignment with paw impressions, separate body scuffs on back-first falls, slides and version 3 or 4 reload, save for restoration and disabling, profile for CPU and GPU. Use soles.py --impacts and --soft-impacts to check all 18 impact cells at high and low force, including mirrored contacts. Repeat both galleries with --mars after running the mars scenario. Check soles.py and soles.py --landing on both bodies for distinct tread ribs on all bootprints. Check crossings.py, zoom.py and capacity.py for layered prints and full buffers.
+Use walk for left/right marks, settings and close-ups, slow for low speed and jumping, landing for a pair after reload, tumble for positive FaceDownAlignment with paw impressions, separate body scuffs on back-first falls, slides and version 3 or 4 reload, save for restoration and disabling, profile for CPU and GPU. Use soles.py --impacts and --soft-impacts to check all 18 impact cells at high and low force, including mirrored contacts. Repeat both galleries with --mars after running the mars scenario. Check soles.py and soles.py --landing on both bodies for distinct tread ribs on all bootprints. Check zoom.py on Luna and with --mars for tread shadows and sun-facing walls as the texture filters down. Use crossings.py and capacity.py for layered prints and full buffers.
 
 ## Upgrade history
 

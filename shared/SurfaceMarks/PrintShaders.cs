@@ -147,7 +147,11 @@ internal static class PrintShaders
             float localHeight = 0.0;
             // Share the outer horizon sample between the fine shadows and the
             // broad wall lighting that survives filtering at flight distances.
-            float broad = deepRelief ? smoothstep(1.0,3.6,lod) : 0.0;
+            // As each 14-texel boot rib approaches two screen pixels, shift
+            // emphasis from individual ribs to the sunlit wall of the sole.
+            bool boot = tile < 11.0; // zero-based walking and landing cells
+            float treadFade = smoothstep(2.0,3.65,lod);
+            float broad = deepRelief ? smoothstep(1.0,3.6,lod) : (boot ? treadFade : 0.0);
             vec2 stepUV = light*texel*metric;
             float reach = 13.0 + 4.0*broad;
             float sunward = 0.0;
@@ -167,14 +171,14 @@ internal static class PrintShaders
             float value = 1.03 + .024*h + .115*localHeight + relief*mix(.22,1.0,smoothstep(0.0,.22,rise));
             // As ribs filter together, retain some of the shadow lost in the averaged normals.
             // Only the depressed bed contributes, leaving the rim and close-up shading alone.
-            value -= .085*smoothstep(2.15,3.95,lod)*smoothstep(.25,5.5,-h)*smoothstep(.0,.28,rise);
+            float bedShadow = boot ? .23*treadFade : .085*smoothstep(2.15,3.95,lod);
+            value -= bedShadow*smoothstep(.25,5.5,-h)*smoothstep(.0,.28,rise);
+            if (broad > 0.0) {
+                float away = elevation(reliefSample(cell,uv - reach*stepUV,lod));
+                float wall = boot ? .05 : .105;
+                value += wall * (away-sunward) * strength * broad * smoothstep(.0,.22,rise);
+            }
             if (deepRelief) {
-                // At flight distances the mip has lost the fine normals. Reconstruct
-                // the broader wall facing the sun from heights on either side.
-                if (broad > 0.0) {
-                    float away = elevation(reliefSample(cell,uv - reach*stepUV,lod));
-                    value += .105 * (away-sunward) * strength * broad * smoothstep(.0,.22,rise);
-                }
                 // The bed traps light even under overhead sun. Keep the outer
                 // apron neutral and leave the raised soil free to catch light.
                 value -= mix(.20,.38,broad) * smoothstep(.0,6.0,-h);
