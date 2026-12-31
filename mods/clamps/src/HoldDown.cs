@@ -30,6 +30,7 @@ public sealed class HoldDown : ModuleStateful<HoldDown, ClampSettings, EmptyStru
         public override void OnDataLoad(KSA.Mod mod) { }
     }
 
+    internal readonly Tower Tower = new();
     private readonly ClampSettings initial;
     private HoldDown(Template template) : base(template.Key) => initial = Limit(template.Gap, template.Horizontal);
     private static ClampSettings Limit(float gap, float horizontal) => new(
@@ -61,32 +62,35 @@ public sealed class HoldDown : ModuleStateful<HoldDown, ClampSettings, EmptyStru
     internal ClampSettings Settings => Parent.Tree is { } tree && TryGetFrom(tree.States, out var list)
         ? list.GetState(this) : initial;
 
-    internal static float Maximum(PartTree tree)
+    internal static float Maximum(PartTree tree) => TryGetFrom(tree.States, out var list) ? Maximum(list) : 0;
+
+    internal static float Maximum(StateList list)
     {
-        float gap = Min;
-        foreach (var module in tree.Modules.Get<HoldDown>())
-            if (module.Parent.Connectors[0].Connection != null) gap = Math.Max(gap, module.Settings.Gap);
+        float gap = 0;
+        foreach (var entry in list.ModulesAndStates)
+            if (entry.Module.Parent.Connectors[0].Connection != null) gap = Math.Max(gap, entry.State.Gap);
         return gap;
     }
 
     private static bool Editing(Part p) => Program.Editor is { } editor && p.Tree is { } tree &&
         (tree == editor.EditingSpace.Parts || editor.UnattachedPartTrees.Contains(tree));
 
-    internal void Set(float gap, float horizontal)
+    internal void Set(float gap, float horizontal, bool slider = false)
     {
-        var previous = Settings;
-        var value = Limit(gap, horizontal);
         var tree = Parent.Tree;
-        if (tree == null || !TryGetFrom(tree.States, out var list) || previous == value) return;
+        if (tree == null || !TryGetFrom(tree.States, out var list)) return;
+        var previous = list.GetState(this);
+        var value = Limit(gap, horizontal);
+        if (previous == value) return;
         bool editing = Editing(Parent);
-        if (editing) VehicleEditor.SyncHistoryBeforeEditFor(tree);
+        if (editing && !slider) VehicleEditor.SyncHistoryBeforeEditFor(tree);
         using var update = new StateUpdater(list);
         update.GetNewState(this) = value;
         update.UpdateBulkStates();
         if (editing)
         {
             tree.HasUnsavedChanges = true;
-            VehicleEditor.MarkHistoryStepFor(tree, EditorHistoryAction.PartSettings);
+            if (!slider) VehicleEditor.MarkHistoryStepFor(tree, EditorHistoryAction.PartSettings);
         }
         else if (previous.Gap != value.Gap && tree.OwningVehicle is { } v && Anchor.Held.TryGetValue(v, out var anchor))
             anchor.RequestAdjustment();
@@ -116,23 +120,41 @@ public sealed class HoldDown : ModuleStateful<HoldDown, ClampSettings, EmptyStru
 
     private static void Create(Part part, PartTemplate template)
     {
+        if (template.Id != Mod.Id) return;
         foreach (var component in template.Components)
             if (component is Template data) part.Modules.Add(new HoldDown(data) { Parent = part });
     }
 
     private static void Details(Part __instance)
     {
-        if (__instance.IsPartWindowOpen || Editing(__instance)) Draw(__instance);
+        if (__instance.Template.Id == Mod.Id && (__instance.IsPartWindowOpen || Editing(__instance)))
+            Draw(__instance);
     }
 
     private static void Popup(Part __instance, Vehicle? vehicle, bool __result)
     {
-        if (!__result && vehicle != null && !__instance.IsPartWindowOpen) Draw(__instance);
+        if (!__result && vehicle != null && !__instance.IsPartWindowOpen && __instance.Template.Id == Mod.Id)
+            Draw(__instance);
+    }
+
+    private static bool Slider(PartTree tree, ReadOnlySpan<byte> id, ref float value, float min)
+    {
+        ImGui.SetNextItemWidth(218f * ImGuiHelper.InterfaceScale);
+        bool changed = ImGui.SliderFloat(id, ref value, min, Max, "%.1f m"u8, ImGuiSliderFlags.AlwaysClamp);
+        // Follow KSA's TrackSliderHistoryFor. A drag is one undo step, and
+        // deactivation can occur after the last frame with a value change.
+        if (Program.Editor != null)
+        {
+            if (ImGui.IsItemActivated()) VehicleEditor.SyncHistoryBeforeEditFor(tree);
+            if (ImGui.IsItemDeactivatedAfterEdit())
+                VehicleEditor.MarkHistoryStepFor(tree, EditorHistoryAction.PartSettings);
+        }
+        return changed;
     }
 
     private static void Draw(Part part)
     {
-        if (part.Tree == null || part.Template.Id != Mod.Id) return;
+        if (part.Tree == null) return;
         foreach (var module in part.Modules.Get<HoldDown>())
         {
             if (!Editing(part) && part.Connectors[0].Connection == null)
@@ -143,21 +165,18 @@ public sealed class HoldDown : ModuleStateful<HoldDown, ClampSettings, EmptyStru
             var settings = module.Settings;
             float value = settings.Gap;
             float horizontal = settings.Horizontal;
-            ImGui.PushID(module.TemplateId);
+            ImGui.PushID((nint)module.InstanceId);
             try
             {
                 ImGui.Text("Height above pad"u8);
-                ImGui.SetNextItemWidth(218f * ImGuiHelper.InterfaceScale);
-                if (ImGui.SliderFloat("##gap"u8, ref value, Min, Max, "%.1f m"u8, ImGuiSliderFlags.AlwaysClamp))
-                    module.Set(value, horizontal);
+                bool changed = Slider(part.Tree, "##gap"u8, ref value, Min);
                 if (ImGui.IsItemHovered())
                     ImGui.SetTooltip("Clearance below the lowest part. The largest attached setting wins."u8);
                 ImGui.Text("Horizontal offset"u8);
-                ImGui.SetNextItemWidth(218f * ImGuiHelper.InterfaceScale);
-                if (ImGui.SliderFloat("##horizontal"u8, ref horizontal, 0, Max, "%.1f m"u8, ImGuiSliderFlags.AlwaysClamp))
-                    module.Set(value, horizontal);
+                changed |= Slider(part.Tree, "##horizontal"u8, ref horizontal, 0);
                 if (ImGui.IsItemHovered())
                     ImGui.SetTooltip("Extra distance beyond this tower's automatic clearance."u8);
+                if (changed) module.Set(value, horizontal, slider: true);
             }
             finally
             {

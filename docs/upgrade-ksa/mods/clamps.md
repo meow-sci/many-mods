@@ -45,21 +45,21 @@ Build mods/clamps/Clamps.slnx in Release, run mods/clamps/tests/check.py and fol
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| src/HoldDown.cs | Part.DrawPartInfo(), Part.ShowContextMenu(Vehicle,Vehicle), IsPartWindowOpen, ImGui.SliderFloat | harmony-postfix | KSA/Part.cs, Brutal.ImGui | Missing or duplicate sliders | high |
+| src/HoldDown.cs | Part.DrawPartInfo(), Part.ShowContextMenu(Vehicle,Vehicle), IsPartWindowOpen, ImGui.SliderFloat, IsItemActivated, IsItemDeactivatedAfterEdit | harmony-postfix | KSA/Part.cs, Brutal.ImGui | Missing or duplicate sliders | high |
 
 ## Part instance rendering
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| src/Tower.cs | PartTreeRenderData.EnsureBuilt, Part.SubParts, PositionParentAsmb, Asmb2ParentAsmb, Scale, BoundingBoxVehicleAsmb | harmony-prefix | KSA/PartTreeRenderData.cs, Part.cs | Wrong tower pose or stale instances | high |
+| src/Tower.cs | PartTreeRenderData.EnsureBuilt, _builtFrame, Part.SubParts, PositionParentAsmb, Asmb2ParentAsmb, Scale, BoundingBoxVehicleAsmb | harmony-prefix | KSA/PartTreeRenderData.cs, Part.cs | Wrong tower pose or stale instances | high |
 
 ## Physics bubble, contacts and rest
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| src/Anchor.cs | VehicleUpdateState.PrepareFromVehicle, Decoupler.Connector.Connection | harmony-postfix | KSA/VehicleUpdateState.cs, Decoupler.cs | Stale hold after split | high |
+| src/Anchor.cs | VehicleUpdateState.PrepareFromVehicle, Part.Connectors[0].Connection | harmony-postfix | KSA/VehicleUpdateState.cs, Part.cs | Stale hold after split | high |
 | src/Anchor.cs | ConstraintSim.ReadBackFromSim, UpdateVehicleFromSim, KinematicStates.CopyToBepu | harmony-postfix | KSA/ConstraintSim.cs, KinematicStates.cs | Accumulated solver velocity | high |
-| src/Anchor.cs | PhysicsBubble.IngestStepKinematicMeasurements, PhysicsStates.UpdateFromSurface, GetStatesCcf, VehicleProperties.CenterOfMassAsmb | harmony-prefix | KSA/PhysicsBubble.cs, PhysicsStates.cs | Drift above ground or while burning | high |
+| src/Anchor.cs | PhysicsBubble.IngestStepKinematicMeasurements, PhysicsStates.UpdateFromSurface, GetStatesCcf, VehicleProperties.CenterOfMassAsmb, MotionlessTime, Situation.IsOnRails, ConstraintSim.IsAnyConstrained | harmony-prefix | KSA/PhysicsBubble.cs, PhysicsStates.cs | Drift above ground or while burning | high |
 | src/Anchor.cs | Vehicle.GetLaunchPadHeightAtDirCcf, Celestial.GetTerrainHeightFromDirCcf, MeanRadius | reflection-string, typed-call | KSA/Vehicle.cs, Celestial.cs | Floating feet or incorrect height | high |
 
 # Watch signals
@@ -68,7 +68,7 @@ Inspect physics worker scheduling, readback, launch sites, part transform batchi
 
 # In-game acceptance
 
-Run editor, two-stage, powered, offset and save. Confirm the first release pair leaves the rocket still. Confirm continued fuel consumption and immediate free motion after the last release. Check both native XML rows and the popup.
+Run editor, staggered, two-stage, powered, offset and save. Verify slider undo per drag, editor refit on moving an engine and the landed state of released towers. Confirm the first release pair leaves the rocket still. Confirm continued fuel consumption and immediate free motion after the last release. Check both native XML rows and the popup.
 
 # Upgrade history
 

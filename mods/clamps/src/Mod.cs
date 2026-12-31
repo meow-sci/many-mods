@@ -95,8 +95,9 @@ public sealed class Mod
             foreach (var d in tree.Modules.Get<Decoupler>())
                 if (d.Parent.Template.Id == Id)
                 {
-                    var t = Tower.For(d.Parent);
-                    var settings = d.Parent.Modules.Get<HoldDown>()[0].Settings;
+                    var clamp = d.Parent.Modules.Get<HoldDown>()[0];
+                    var t = clamp.Tower;
+                    var settings = clamp.Settings;
                     towers.Add(new
                     {
                         attached = d.Connector.Connection != null,

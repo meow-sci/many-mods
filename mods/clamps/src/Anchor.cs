@@ -18,10 +18,10 @@ internal sealed class Anchor(double3 origin, doubleQuat attitude, Celestial body
 
     private void Adjust(Vehicle v)
     {
-        if (Interlocked.Exchange(ref adjust, 0) == 0) return;
-        var low = v.Parts.ComputeBoundingBoxAsmb().Min.X;
-        var bottom = Origin + (low * double3.UnitX).Transform(Attitude);
-        Origin += bottom.Normalized() * (HoldDown.Maximum(v.Parts) - Height(Body, bottom));
+        if (Volatile.Read(ref adjust) == 0 || Interlocked.Exchange(ref adjust, 0) == 0) return;
+        // The patched spawn bound already includes both hulls and the requested gap.
+        var pad = Origin + (v.Parts.ComputeSpawnBoundingBoxAsmb().Min.X * double3.UnitX).Transform(Attitude);
+        Origin -= pad.Normalized() * Height(Body, pad);
     }
     internal readonly doubleQuat Attitude = attitude;
     internal readonly Celestial Body = body;
@@ -45,9 +45,9 @@ internal sealed class Anchor(double3 origin, doubleQuat attitude, Celestial body
             var v = __instance.ReadOnlyVehicle;
             var tree = v.Parts;
             // A released tower is a standalone KSA vessel. Leave it fixed too.
-            foreach (var d in tree.Modules.Get<Decoupler>())
+            foreach (var clamp in tree.Modules.Get<HoldDown>())
             {
-                if (d.Parent.Template.Id != Mod.Id || (tree.Count > 1 && d.Connector.Connection == null))
+                if (tree.Count > 1 && clamp.Parent.Connectors[0].Connection == null)
                     continue;
                 if (v.Parent is not Celestial planet) break;
                 if (Held.TryGetValue(v, out var existing) && existing.Body == planet)
@@ -56,11 +56,12 @@ internal sealed class Anchor(double3 origin, doubleQuat attitude, Celestial body
                     return;
                 }
                 v.GetPhysicsStates().GetStatesCcf(out var p, out var velocity, out var rotation);
+                if (velocity.LengthSquared() > 4) break;
                 var root = p - v.CenterOfMassAsmb.Transform(rotation);
                 var lowest = root + (double3.UnitX * tree.ComputeBoundingBoxAsmb().Min.X).Transform(rotation);
                 // Never tether orbital designs or vehicles already in flight.
                 double height = Height(planet, lowest);
-                if (velocity.Length() > 2 || !double.IsFinite(height) ||
+                if (!double.IsFinite(height) ||
                     height < -4 || height > (tree.Count == 1 ? 1000 : 56)) break;
                 Held.AddOrUpdate(v, new Anchor(root, rotation, planet));
                 return;
@@ -75,8 +76,14 @@ internal sealed class Anchor(double3 origin, doubleQuat attitude, Celestial body
     {
         if (!Held.TryGetValue(state.ReadOnlyVehicle, out var anchor)) return;
         var s = state.GetNewStates();
+        bool detached = state.ReadOnlyVehicle.Parts.Count == 1;
+        if (detached && sim == null && s.Props.Situation.IsOnRails()) return;
         var offset = double3.Unpack(s.Props.CenterOfMassAsmb).Transform(anchor.Attitude);
+        float motionless = s.Props.MotionlessTime;
         s.UpdateFromSurface(s.Origin.Time, anchor.Body, anchor.Origin + offset, anchor.Attitude, s.Props.Situation);
+        // UpdateFromSurface resets the inactivity timer. Detached towers
+        // should still qualify for KSA's normal transition to landed rails.
+        if (detached) s.Props.MotionlessTime = motionless;
         if (s.Origin.BubFrame == BubbleFrame.Ccf)
             s.Kinematic.VelocityPhys = -s.Origin.VelocityBub;
         if (sim != null)
@@ -102,6 +109,11 @@ internal sealed class Anchor(double3 origin, doubleQuat attitude, Celestial body
     [HarmonyPatch(typeof(PhysicsBubble), "IngestStepKinematicMeasurements")]
     internal static class FreeStep
     {
-        static void Prefix(VehicleUpdateState vehicleState) => Project(vehicleState, null);
+        static void Prefix(PhysicsBubble __instance, VehicleUpdateState vehicleState)
+        {
+            // Both integration paths ingest measurements. Constrained steps
+            // have already projected the post-burn pose in UpdateVehicleFromSim.
+            if (__instance.ConstraintSim?.IsAnyConstrained != true) Project(vehicleState, null);
+        }
     }
 }

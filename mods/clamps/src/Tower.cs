@@ -7,8 +7,34 @@ namespace MeowSci.Clamps;
 
 internal sealed class Tower
 {
-    private static readonly ConditionalWeakTable<Part, Tower> Towers = new();
-    internal static Tower For(Part part) => Towers.GetValue(part, static _ => new Tower());
+    // Editing can move a booster without changing the part count. Compare its
+    // actual bounds once per tree, instead of searching every bearing on each draw.
+    private sealed class EditorBounds
+    {
+        private (uint Id, double3 Min, double3 Max)[] previous = [];
+        private int count;
+
+        internal bool Changed(ReadOnlySpan<Part> parts)
+        {
+            bool changed = count != parts.Length;
+            count = parts.Length;
+            if (count > previous.Length) Array.Resize(ref previous, Math.Max(count, previous.Length * 2));
+            for (int i = 0; i < count; i++)
+            {
+                var (lo, hi) = parts[i].BoundingBoxVehicleAsmb;
+                ref var old = ref previous[i];
+                if (old.Id == parts[i].InstanceId && old.Min == lo && old.Max == hi) continue;
+                old = (parts[i].InstanceId, lo, hi);
+                changed = true;
+            }
+            return changed;
+        }
+    }
+
+    private static readonly ConditionalWeakTable<PartTree, EditorBounds> EditorTrees = new();
+    private EditorBounds? lastEditor;
+    private float lastGap;
+    private uint? lastHost;
     internal double Reach, Drop;
     internal int Horizontal, Vertical;
     private bool fitted, wasReleased;
@@ -16,7 +42,8 @@ internal sealed class Tower
     private int lastCount;
     private float lastExtension;
     private double lastScale;
-    private double3 lastMount, lastOrigin;
+    private double3 lastMount, lastOrigin, lastOut, lastUp;
+    private doubleQuat lastRotation;
     private Vehicle? lastVehicle;
 
     // KSA raises the entire assembly from this bound before creating its physics
@@ -27,12 +54,9 @@ internal sealed class Tower
     {
         static void Postfix(PartTree __instance, ref (double3 Min, double3 Max) __result)
         {
-            foreach (var d in __instance.Modules.Get<Decoupler>())
-            {
-                if (d.Parent.Template.Id != Mod.Id || d.Connector.Connection == null) continue;
-                __result.Min.X = Math.Min(__result.Min.X, __instance.ComputeBoundingBoxAsmb().Min.X) - HoldDown.Maximum(__instance);
-                return;
-            }
+            float gap = HoldDown.Maximum(__instance);
+            if (gap > 0)
+                __result.Min.X = Math.Min(__result.Min.X, __instance.ComputeBoundingBoxAsmb().Min.X) - gap;
         }
     }
 
@@ -44,7 +68,8 @@ internal sealed class Tower
         for (int i = 0; i <= 30; i++)
         {
             double angle = (i + 1) / 2 * (i % 2 == 0 ? -1 : 1) * Math.PI / 36;
-            var direction = outward.Transform(doubleQuat.CreateFromAxisAngle(up, angle));
+            var direction = i == 0 ? outward : outward.Transform(doubleQuat.CreateFromAxisAngle(up, angle));
+            var side = double3.Cross(up, direction);
             bool clear = true;
             foreach (var p in tree.Parts)
             {
@@ -53,7 +78,6 @@ internal sealed class Tower
                 if (min.X > mount.X + .44 || max.X < mount.X - .44) continue;
                 var center = (min + max) * .5 - mount;
                 var half = (max - min) * .5;
-                var side = double3.Cross(up, direction);
                 if (double3.Dot(center, direction) + Extent(half, direction) < .12 ||
                     Math.Abs(double3.Dot(center, side)) > Extent(half, side) + .44) continue;
                 clear = false;
@@ -66,52 +90,62 @@ internal sealed class Tower
 
     private static double Extent(double3 half, double3 axis) =>
         half.X * Math.Abs(axis.X) + half.Y * Math.Abs(axis.Y) + half.Z * Math.Abs(axis.Z);
-    private double3 lastOut, lastUp;
-    private doubleQuat lastRotation;
 
     // Keep deck hardware out of vehicle spawn, drag and picking bounds. Only
     // the head has a MeshView. Hidden bays are parked inside its backing plate.
     [HarmonyPatch(typeof(PartTreeRenderData), nameof(PartTreeRenderData.EnsureBuilt))]
     internal static class Draw
     {
-        static void Prefix(PartTree inTree)
+        static void Prefix(PartTree inTree, ulong inFrameCount, ulong ____builtFrame)
         {
-            foreach (var d in inTree.Modules.Get<Decoupler>())
+            // Mirror EnsureBuilt's own guard for additional viewports.
+            if (inFrameCount == ____builtFrame || !HoldDown.TryGetFrom(inTree.States, out var list) ||
+                list.NumModules == 0) return;
+            var v = Program.Editor == null ? inTree.OwningVehicle : null;
+            var up = double3.UnitX;
+            var body = doubleQuat.Identity;
+            double3 origin = default;
+            EditorBounds? editor = null;
+            bool changed = false;
+            float gap = HoldDown.Maximum(list);
+            if (v != null)
             {
-                var part = d.Parent;
-                if (part.Template.Id == Mod.Id && part.SubParts.Length >= 5)
-                    For(part).Fit(part, inTree, d.Connector.Connection?.OtherPart(part));
+                v.GetPhysicsStates().GetStatesCcf(out var position, out _, out body);
+                if (position.LengthSquared() > 1)
+                    up = position.Normalized().Transform(body.Inverse());
+                origin = position - v.CenterOfMassAsmb.Transform(body);
+            }
+            else
+            {
+                editor = EditorTrees.GetValue(inTree, static _ => new EditorBounds());
+                changed = editor.Changed(inTree.Parts);
+            }
+            foreach (var entry in list.ModulesAndStates)
+            {
+                var part = entry.Module.Parent;
+                if (part.SubParts.Length < 5) continue;
+                var host = part.Connectors[0].Connection?.OtherPart(part);
+                var tower = entry.Module.Tower;
+                if (tower.fitted && !changed && tower.lastEditor == editor && tower.lastGap == gap &&
+                    tower.lastHost == host?.InstanceId && tower.lastVehicle == v && tower.lastCount == inTree.Count &&
+                    tower.lastExtension == entry.State.Horizontal && tower.lastScale == part.ScaleTotal.X &&
+                    tower.lastMount == part.PositionVehicleAsmb && tower.lastRotation == part.Asmb2VehicleAsmb &&
+                    (origin - tower.lastOrigin).LengthSquared() < 1e-6 &&
+                    (up.Transform(tower.lastRotation.Inverse()) - tower.lastUp).LengthSquared() < 1e-10) continue;
+                tower.lastEditor = editor;
+                tower.lastGap = gap;
+                tower.lastHost = host?.InstanceId;
+                tower.Fit(part, inTree, host, v, origin, body, up, entry.State.Horizontal);
             }
         }
     }
 
-    private void Fit(Part part, PartTree tree, Part? host)
+    private void Fit(Part part, PartTree tree, Part? host, Vehicle? v, double3 origin, doubleQuat body, double3 up, float extension)
     {
-        var v = Program.Editor == null ? tree.OwningVehicle : null;
         bool released = v != null && host == null && tree.Count == 1;
-        var up = double3.UnitX;
         var mount = part.PositionVehicleAsmb;
-        doubleQuat body = doubleQuat.Identity;
-        double3 position = default;
-        if (v != null)
-        {
-            v.GetPhysicsStates().GetStatesCcf(out position, out _, out body);
-            if (position.LengthSquared() > 1)
-                up = position.Normalized().Transform(body.Inverse());
-        }
-
         var q = part.Asmb2VehicleAsmb;
-        var modules = part.Modules.Get<HoldDown>();
-        if (modules.IsEmpty) return;
-        float extension = modules[0].Settings.Horizontal;
         double scale = Math.Max(.001, part.ScaleTotal.X);
-        // Avoid terrain queries and the radial search on every draw of a
-        // stationary flight tree. Fuel consumption only shifts the COM.
-        var origin = v == null ? default : position - v.CenterOfMassAsmb.Transform(body);
-        if (fitted && v != null && lastVehicle == v && tree.Count == lastCount && lastExtension == extension && lastScale == scale &&
-            released == wasReleased && lastMount == mount && lastRotation == q &&
-            (origin - lastOrigin).LengthSquared() < 1e-6 &&
-            (up.Transform(q.Inverse()) - lastUp).LengthSquared() < 1e-10) return;
         lastVehicle = v;
         lastExtension = extension;
         bool scaleChanged = lastScale != scale;
@@ -150,10 +184,10 @@ internal sealed class Tower
             if (floor == double.MaxValue) floor = mount.X - 2.4;
         }
         if (!released || !fitted) reach += extension;
-        var drop = Math.Max(.88, mount.X - floor + HoldDown.Maximum(tree));
-        if (v?.Parent is Celestial planet && position.LengthSquared() > 1)
+        var drop = Math.Max(.88, mount.X - floor + lastGap);
+        if (v?.Parent is Celestial planet && origin.LengthSquared() > 1)
         {
-            var tip = position + (mount + outward * reach - v.CenterOfMassAsmb).Transform(body);
+            var tip = origin + (mount + outward * reach).Transform(body);
             double height = Anchor.Height(planet, tip);
             if (double.IsFinite(height) && height < 1000) drop = Math.Max(.88, height);
         }
@@ -179,8 +213,7 @@ internal sealed class Tower
         // The shoe withdraws to the mast so a wider lower stage can pass.
         double retract = released ? reach - .96 : 0;
         var parts = part.SubParts;
-        Place(parts[0], localOut * retract, frame, 1);
-        if (released) parts[0].Scale = new double3(1, 1, .5);
+        Place(parts[0], localOut * retract, frame, 1, depth: released ? .5 : 1);
         Place(parts[1], elbow, frame, 1);
         Place(parts[2], elbow - localUp * drop, frame, 1);
 
@@ -197,22 +230,17 @@ internal sealed class Tower
         for (int i = 0; i < Vertical; i++)
             Place(parts[slot++], elbow - localUp * (drop - .39 - i * rise / Vertical), frame, rise / Vertical / 1.25);
         while (slot < parts.Length)
-            Place(parts[slot++], localOut * (.05 + retract), frame, .001, .001);
+            Place(parts[slot++], localOut * (.05 + retract), frame, .001, .001, .001);
 
-        // The UI and clearance solver operate in metres. Compensate for the
-        // editor's uniform parent scale so the shoe still lands on the deck.
-        if (scale != 1)
-            foreach (var piece in parts)
-            {
-                piece.PositionParentAsmb /= scale;
-                piece.Scale /= scale;
-            }
-    }
-
-    private static void Place(Part piece, double3 origin, doubleQuat rotation, double length, double width = 1)
-    {
-        piece.PositionParentAsmb = origin;
-        piece.Asmb2ParentAsmb = rotation;
-        piece.Scale = new double3(length, width, width);
+        // Each setter invalidates KSA's render transforms, even for a parked
+        // bay. Apply the final scaled pose once and only write changed fields.
+        void Place(Part piece, double3 offset, doubleQuat rotation, double length, double width = 1, double depth = 1)
+        {
+            var position = offset / scale;
+            var size = new double3(length, width, depth) / scale;
+            if (piece.PositionParentAsmb != position) piece.PositionParentAsmb = position;
+            if (piece.Asmb2ParentAsmb != rotation) piece.Asmb2ParentAsmb = rotation;
+            if (piece.Scale != size) piece.Scale = size;
+        }
     }
 }

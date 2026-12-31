@@ -193,6 +193,59 @@
       }
     },
     {
+      "call": "editor.edit",
+      "params": {
+        "action": "move",
+        "part": 7,
+        "x": -3
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "clamps.state",
+      "save": "moved"
+    },
+    {
+      "expect": {
+        "path": "moved.towers.0.drop",
+        "min": 12.77
+      }
+    },
+    {
+      "expect": {
+        "path": "moved.towers.0.drop",
+        "max": 12.83
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.Program.Editor",
+        "method": "Undo"
+      }
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "call": "clamps.state",
+      "save": "restored"
+    },
+    {
+      "expect": {
+        "path": "restored.towers.0.drop",
+        "min": 9.77
+      }
+    },
+    {
+      "expect": {
+        "path": "restored.towers.0.drop",
+        "max": 9.83
+      }
+    },
+    {
       "call": "editor.exit"
     },
     {

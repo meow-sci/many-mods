@@ -10,11 +10,11 @@ Tower fits 64 reusable HD_Bay instances between the hydraulic head, elbow and fo
 
 # Hold and release
 
-The hold fixes the vehicle's assembly origin and attitude in planet-fixed coordinates. A physics worker projects the solver state back onto that pose after each constrained substep, after fuel consumption and during unconstrained integration. It copies the corrected pose and velocity to Bepu. The COM offset changes as propellant drains. The engine systems, sequencing, fuel and control inputs remain live. Each separated clamp withdraws its arm, and its independent vessel remains fixed. Only an explicit height edit moves a held rocket. Staging the tallest clamp alone does not lower it.
+The hold fixes the vehicle's assembly origin and attitude in planet-fixed coordinates. A physics worker projects the solver state back onto that pose after each constrained substep, after fuel consumption and during unconstrained integration. It copies the corrected pose and velocity to Bepu. The COM offset changes as propellant drains. The engine systems, sequencing, fuel and control inputs remain live. Each separated clamp withdraws its arm. The new tower vessel retains its inactivity timer so KSA can mark it landed. Once on rails it no longer needs a free-step position correction. Only an explicit height edit moves a held rocket. Staging the tallest clamp alone does not lower it.
 
 # State
 
-StarMap BeforeMain registers ClampsHoldDown on PartTemplate and ClampsHoldDownData on PartInstance. HoldDown uses ModuleStateful with two floats in KSA's state list. A typical saved row is `<ClampsHoldDownData InstanceOf="HoldDown" LocalInstanceId="686" Gap="5.5" Horizontal="1.5" />`. The module key and XML names must remain stable. The two controls share the same setter and native editor history. Runtime anchor poses and rendering caches are temporary. No companion save files are needed.
+StarMap BeforeMain registers ClampsHoldDown on PartTemplate and ClampsHoldDownData on PartInstance. HoldDown uses ModuleStateful with two floats in KSA's state list. A typical saved row is `<ClampsHoldDownData InstanceOf="HoldDown" LocalInstanceId="686" Gap="5.5" Horizontal="1.5" />`. The module key and XML names must remain stable. The two controls share the same setter and native editor history. Each editor tree compares part IDs and bounds once per render frame so moving a part invalidates the route even when the part count stays the same. Unchanged towers skip routing and fitting. Runtime anchor poses and rendering caches are temporary. No companion save files are needed.
 
 # Asset pipeline
 
