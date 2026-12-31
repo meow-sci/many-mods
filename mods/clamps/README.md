@@ -1,0 +1,14 @@
+# Clamps
+
+Hold a rocket steady while its engines come up to thrust. The last attached clamp keeps the rocket fixed, even with uneven engine bells, an offset load or a single support.
+
+![Hold-down clamps on the pad](docs/media/screen1.webp)
+
+## Using the part
+
+1. Install StarMap 0.5.4 and enable **clamps** alongside Core. Open **Coupling** and surface-mount **Hold-down Clamp** on a tank. Radial symmetry works. Grab the red head to reposition a clamp.
+2. Right-click a head in the editor or on the pad. **Height above pad** sets the gap below the lowest vehicle geometry, from 1 to 50 m, initially 2 m. The largest request sets the height of the whole assembly. **Horizontal offset** adds 0 to 50 m to just that tower's automatic reach, initially 0 m. The sliders use metres. A paused flight applies height changes when physics resumes.
+3. Put engine activation in sequence 1 and clamp releases in sequence 2. Start the engines and set throttle using the normal flight controls. KSA can also release groups separately. Keep the decoupler enabled on each clamp you plan to stage.
+4. Fire the release sequence. The arms withdraw and the towers stay behind. Without thrust the vehicle drops.
+
+Both settings travel with each copy in native vehicle and game saves. Keep the mod enabled when loading those designs. See the [implementation and limits](docs/overview.md) and [test scenarios](docs/game-tests.md).

@@ -1,0 +1,264 @@
+{
+  "name": "powered",
+  "description": "Six active engines burn against four clamps, then two. Release only on the final pair.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "hold-test",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": true,
+        "site": "GSC ELA-4",
+        "body": "Earth"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "distance": 32,
+        "azimuth": 39,
+        "elevation": -7
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 1,
+        "horizontal": 2
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "clamps.state",
+      "save": "cold"
+    },
+    {
+      "expect": {
+        "path": "cold.count",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "cold.clearance",
+        "min": 1.99
+      }
+    },
+    {
+      "expect": {
+        "path": "cold.clearance",
+        "max": 2.02
+      }
+    },
+    {
+      "expect": {
+        "path": "cold.towers.0.routed",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "cold.towers.1.reach",
+        "min": 4.54
+      }
+    },
+    {
+      "expect": {
+        "path": "cold.towers.3.reach",
+        "max": 2.56
+      }
+    },
+    {
+      "shot": "ready"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "call": "vehicle.engine",
+      "params": {
+        "on": true,
+        "throttle": 1
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "vehicle.controls",
+      "save": "burn"
+    },
+    {
+      "expect": {
+        "path": "burn.engineOn",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "burn.propellantMass",
+        "max": 350000
+      }
+    },
+    {
+      "call": "clamps.state",
+      "save": "held"
+    },
+    {
+      "expect": {
+        "path": "held.active",
+        "equals": 6
+      }
+    },
+    {
+      "expect": {
+        "path": "held.speed",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "held.tilt",
+        "max": 0.000001
+      }
+    },
+    {
+      "expect": {
+        "path": "held.drift",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "held.steps",
+        "min": 10
+      }
+    },
+    {
+      "expect": {
+        "path": "held.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "held.clearance",
+        "min": 1.99
+      }
+    },
+    {
+      "expect": {
+        "path": "held.clearance",
+        "max": 2.02
+      }
+    },
+    {
+      "shot": "burn"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "clamps.state",
+      "save": "pair"
+    },
+    {
+      "expect": {
+        "path": "pair.count",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "pair.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "pair.drift",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "pair.speed",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "pair.tilt",
+        "max": 0.000001
+      }
+    },
+    {
+      "shot": "partial"
+    },
+    {
+      "call": "vehicle.stage"
+    },
+    {
+      "sleep": 0.3
+    },
+    {
+      "shot": "departure"
+    },
+    {
+      "sleep": 0.8
+    },
+    {
+      "call": "clamps.state",
+      "save": "free"
+    },
+    {
+      "expect": {
+        "path": "free.count",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "free.held",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "free.speed",
+        "min": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "free.clearance",
+        "min": 5
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": false
+      }
+    }
+  ]
+}

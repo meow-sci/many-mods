@@ -7,6 +7,9 @@
   <Folder Name="/blasto/tests/">
     <Project Path="mods/blasto/tests/Blasto.Tests.csproj" />
   </Folder>
+  <Folder Name="/clamps/">
+    <Project Path="mods/clamps/Clamps.csproj" />
+  </Folder>
   <Folder Name="/conductor/">
     <Project Path="mods/conductor/Conductor.csproj" />
     <Project Path="mods/conductor/lib/Conductor.Lib.csproj" />

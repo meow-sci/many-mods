@@ -1,0 +1,273 @@
+<Assets>
+  <MeshAtlas Id="HD_Meshes" Path="Meshes/HD.glb" />
+  <Texture Id="HD_Diffuse" Category="Vessel" Path="Textures/HD_Diffuse.ktx2" />
+  <Texture Id="HD_Normal" Category="Vessel" Path="Textures/HD_Normal.ktx2" />
+  <Texture Id="HD_ORM" Category="Vessel" Path="Textures/HD_ORM.ktx2" />
+  <PbrMaterial Id="HD_Steel">
+    <Diffuse Ref="HD_Diffuse" />
+    <Normal Ref="HD_Normal" />
+    <AoRoughMetal Ref="HD_ORM" />
+  </PbrMaterial>
+  <SubPart Id="HD_Head_Visual">
+    <Components>
+      <PartModel Key="HD_Head_Model">
+        <Mesh Ref="HD_Head" />
+        <Material Ref="HD_Steel" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="HD_Head" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="HD_Elbow_Visual">
+    <Components>
+      <PartModel Key="HD_Elbow_Model">
+        <Mesh Ref="HD_Elbow" />
+        <Material Ref="HD_Steel" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="HD_Foot_Visual">
+    <Components>
+      <PartModel Key="HD_Foot_Model">
+        <Mesh Ref="HD_Foot" />
+        <Material Ref="HD_Steel" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="HD_Bay_Visual">
+    <Components>
+      <PartModel Key="HD_Bay_Model">
+        <Mesh Ref="HD_Bay" />
+        <Material Ref="HD_Steel" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <Part Id="Clamps_HoldDown" DisplayName="Hold-down Clamp">
+    <EditorTags>
+      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Radial" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Head" Ref="HD_Head_Visual" />
+      <SubPart Key="Elbow" Ref="HD_Elbow_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Foot" Ref="HD_Foot_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay0" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay1" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay2" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay3" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay4" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay5" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay6" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay7" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay8" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay9" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay10" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay11" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay12" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay13" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay14" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay15" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay16" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay17" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay18" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay19" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay20" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay21" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay22" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay23" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay24" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay25" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay26" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay27" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay28" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay29" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay30" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay31" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay32" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay33" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay34" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay35" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay36" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay37" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay38" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay39" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay40" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay41" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay42" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay43" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay44" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay45" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay46" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay47" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay48" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay49" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay50" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay51" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay52" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay53" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay54" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay55" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay56" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay57" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay58" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay59" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay60" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay61" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay62" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+      <SubPart Key="Bay63" Ref="HD_Bay_Visual">
+        <Transform><Scale X="0.001" Y="0.001" Z="0.001" /></Transform>
+      </SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <Mass Kg="18" />
+        <MassSpecificInertia Ixx="0.12" Iyy="0.12" Izz="0.06" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <ClampsHoldDown Key="HoldDown" Gap="2" Horizontal="0" />
+      <Decoupler Key="Release" Force="0">
+        <Connector KeyRef="SurfaceMount" />
+      </Decoupler>
+    </Components>
+  </Part>
+</Assets>

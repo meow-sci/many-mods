@@ -1,0 +1,41 @@
+{
+  "title": "Clamps",
+  "size": [
+    650,
+    420
+  ],
+  "samples": 10,
+  "views": [
+    "three-quarter",
+    "rear"
+  ],
+  "profiles": [
+    "ksa"
+  ],
+  "parts": [
+    {
+      "id": "Head",
+      "label": "Head",
+      "collection": "HD_Head",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Bay",
+      "label": "Bay",
+      "collection": "HD_Bay",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Elbow",
+      "label": "Elbow",
+      "collection": "HD_Elbow",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Foot",
+      "label": "Foot",
+      "collection": "HD_Foot",
+      "source": "Library.blend"
+    }
+  ]
+}

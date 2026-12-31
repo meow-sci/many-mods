@@ -1,0 +1,183 @@
+{
+  "name": "save",
+  "description": "Save individual clearances in the game, change them and load the original flight.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "hold-test",
+        "id": "Rig",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "gap": 5.5,
+        "horizontal": 1.5
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 1,
+        "gap": 12.5,
+        "horizontal": 10.25
+      }
+    },
+    {
+      "sleep": 0.7
+    },
+    {
+      "call": "clamps.state",
+      "save": "before"
+    },
+    {
+      "expect": {
+        "path": "before.clearance",
+        "min": 12.49
+      }
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "ClampsFlight"
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "gap": 30,
+        "horizontal": 0
+      }
+    },
+    {
+      "call": "clamps.gap",
+      "params": {
+        "index": 1,
+        "gap": 3,
+        "horizontal": 15
+      }
+    },
+    {
+      "sleep": 0.5
+    },
+    {
+      "call": "clamps.state",
+      "save": "changed"
+    },
+    {
+      "expect": {
+        "path": "changed.clearance",
+        "min": 29.99
+      }
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "ClampsFlight"
+      }
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "clamps.state",
+      "save": "loaded"
+    },
+    {
+      "expect": {
+        "path": "loaded.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.0.gap",
+        "equals": 5.5
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.1.gap",
+        "equals": 12.5
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.2.gap",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.clearance",
+        "min": 12.49
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.clearance",
+        "max": 12.51
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.speed",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.drift",
+        "max": 0.001
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.0.offset",
+        "equals": 1.5
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.1.offset",
+        "equals": 10.25
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.2.offset",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.1.reach",
+        "min": 12.79
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.towers.1.reach",
+        "max": 12.81
+      }
+    }
+  ]
+}
