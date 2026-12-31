@@ -341,15 +341,18 @@
       "name": "One Small Step",
       "abstract": "A mod that gives EVA kittens persistent lunar-style bootprints",
       "description": [
-        "Look back on a moonwalk and follow the trail to your lander. Each boot leaves a ribbed impression as it plants on terrain.",
+        "Footprints!  ",
         "",
-        "- Ten walking textures vary in depth and wear. Most leave a complete or nearly complete tread.",
-        "- Feet-first jump landings leave two larger, deeper prints.",
-        "- Faceplants leave two pawprints beside a visor dent. Other tumbles leave separate helmet, torso and limb impressions. Harder impacts dig deeper and slides leave a furrow. Each impact pattern has three randomly selected wear variations.",
-        "- New steps soften older prints where the paths cross.",
-        "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step.",
+        "They are persistent with the game save state.",
         "",
-        "Enable One Small Step in StarMap. No rover mod is required."
+        "- Varied textures for footprints (randomized depth and wear) to break up monotony",
+        "- Feet-first jump landings leave two larger, deeper prints",
+        "- Faceplants leave two pawprints beside a visor dent",
+        "- Other tumbles leave separate helmet, torso and limb impressions",
+        "- Harder impacts dig deeper and slides leave a furrow. Each impact pattern has three randomly selected wear variations",
+        "- New steps soften older prints where the paths cross",
+        "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step",
+        ""
       ],
       "tags": [
         "eva",
@@ -358,7 +361,7 @@
         "terrain"
       ],
       "screenshot_count": 5,
-      "forum_url": null,
+      "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/one-small-step-foot-prints.2579/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/one-small-step",
       "issues_url": "https://github.com/meow-sci/many-mods/issues",
       "license": "MIT",
@@ -460,7 +463,10 @@
         "Place a Save State Test Probe and choose a channel from 0 to 9 in its details. Right-click it in flight to change the channel.",
         "Each probe remembers its own setting through the game's regular XML save system. The channel is a test value and has no effect on radio communication."
       ],
-      "tags": ["parts", "utility"],
+      "tags": [
+        "parts",
+        "utility"
+      ],
       "screenshot_count": 1,
       "forum_url": null,
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/save-state-test",

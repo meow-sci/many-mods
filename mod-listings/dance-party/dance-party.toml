@@ -1,0 +1,62 @@
+spec_version = 1
+id = "dance-party"
+type = "mod"
+name = "Dance Party"
+authors = ["Alex", "aka tomservo"]
+abstract = "A customizable radial menu for EVA dances and local audio"
+description = """
+Press Shift+E on EVA to dance, play your own audio or start both with one button, even with the HUD hidden.
+
+- Organize dances and tracks into nested wheels with up to 12 buttons each and customize each button’s two-line label
+- Watch the backpack drop behind the kitten and slide back on when the dance ends
+- Switch between kittens to build a group dance. Each kitten keeps dancing and plays its own audio in 3D.
+- Import local files, rescan the audio folder and add display labels
+- Set volume, speed, start delay, repeats and time between plays per button
+- Play Windmill Floss, You can't C me, Dab, Griddy, Neat or Moon Shot once or on a loop. Moon Shot chips a physical golf ball. Neat adds a camera with a working shutter and flash. Press Escape to stop with a short audio fade.
+
+## Media
+
+![screen1](ksa-image:screen1)
+
+![screen2](ksa-image:screen2)"""
+license = "MIT"
+tags = ["eva", "animation", "audio", "visual"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "dance-party-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/dance-party"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/dance-party"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.16.6121"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"
+
+[images.icon]
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/39bd6bd662b3be0736142fbdcd0554cf24ecdb3e2709812f3964d417b7cb60e3/mods/dance-party/docs/media/borea_thumbnail.webp"
+sha256 = "bb09389bcac89058e25a713c23174c8e4d910c417f65f12a0e3a4d7ff2091352"
+width = 480
+height = 480
+size = 55576
+
+[[images.description]]
+id = "screen1"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/f759aa0588cb5da6532d2fff3a0ae314f04cabc91f31749ac29533fdbab9437d/mods/dance-party/docs/media/screen1.webp"
+sha256 = "5a8669b077b81e19b9d285a3d60f3ad80d602e61d6588f4d23b35513597ce97c"
+width = 960
+height = 540
+size = 136412
+
+[[images.description]]
+id = "screen2"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/f759aa0588cb5da6532d2fff3a0ae314f04cabc91f31749ac29533fdbab9437d/mods/dance-party/docs/media/screen2.webp"
+sha256 = "51e56c6bfd631f117e3c98df861777fd940d870ee19f04382a9cedf6ce6a2832"
+width = 960
+height = 540
+size = 46602

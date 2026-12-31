@@ -1,0 +1,46 @@
+spec_version = 1
+id = "save-state-test"
+type = "mod"
+name = "Save State Test"
+authors = ["Alex", "aka tomservo"]
+abstract = "A test probe with a channel that persists in designs and game saves"
+description = """
+Place a Save State Test Probe and choose a channel from 0 to 9 in its details. Right-click it in flight to change the channel.
+Each probe remembers its own setting through the game's regular XML save system. The channel is a test value and has no effect on radio communication.
+
+## Media
+
+![screen1](ksa-image:screen1)"""
+license = "MIT"
+tags = ["parts", "utility"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "save-state-test-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/save-state-test"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/save-state-test"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.16.6121"
+
+[loader]
+id = "StarMap"
+min = "0.5.4"
+
+[images.icon]
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/f20f0cccea6b597142229d210046d3e1fc51b30694a2b58e07519698fb6cdcd8/mods/save-state-test/docs/media/borea_thumbnail.webp"
+sha256 = "ecd2f1de3e566cce29b8b80f0115ed769c8dd99bfeb9eb71faa01db50c0c3802"
+width = 1024
+height = 576
+size = 88926
+
+[[images.description]]
+id = "screen1"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/f20f0cccea6b597142229d210046d3e1fc51b30694a2b58e07519698fb6cdcd8/mods/save-state-test/docs/media/screen1.webp"
+sha256 = "06242b341a465d39a22e4f432141d9baabfdd3ae4a167c6eaa6a215698b50ffe"
+width = 1920
+height = 1080
+size = 364832
