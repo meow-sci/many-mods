@@ -82,7 +82,7 @@
       "call": "vehicle.place",
       "params": {
         "id": "${eva.name}",
-        "latitude": 28.608195,
+        "latitude": 28.608145,
         "longitude": -80.60413,
         "altitude": 79,
         "attitude": "explicit",
@@ -135,6 +135,55 @@
       }
     },
     {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 54,
+        "elevation": -25,
+        "distance": 40
+      }
+    },
+    {
+      "expect": {
+        "path": "near.tubes.0.showCone",
+        "equals": false
+      }
+    },
+    {
+      "call": "cryo.cone",
+      "save": "outline"
+    },
+    {
+      "expect": {
+        "path": "outline.tubes.0.showCone",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "shot": "cone",
+      "ui": true
+    },
+    {
+      "call": "cryo.cone",
+      "save": "hidden"
+    },
+    {
+      "expect": {
+        "path": "hidden.tubes.0.showCone",
+        "equals": false
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "shot": "hidden",
+      "ui": true
+    },
+    {
       "call": "cryo.sleep",
       "params": {
         "name": "${eva.name}"
@@ -147,7 +196,7 @@
       "call": "vehicle.place",
       "params": {
         "id": "${eva.name}",
-        "latitude": 28.60816,
+        "latitude": 28.608125,
         "longitude": -80.60413,
         "altitude": 79,
         "attitude": "explicit",
@@ -173,7 +222,7 @@
     {
       "expect": {
         "path": "escaped.tubes.0.targets.0.reason",
-        "equals": "Move within 10 m of the glass."
+        "equals": "Move within 15 m of the glass."
       }
     },
     {
@@ -198,7 +247,7 @@
       "call": "vehicle.place",
       "params": {
         "id": "${eva.name}",
-        "latitude": 28.608195,
+        "latitude": 28.608145,
         "longitude": -80.60413,
         "altitude": 79,
         "attitude": "explicit",
@@ -223,7 +272,7 @@
         "frame": "Surface",
         "azimuth": 40,
         "elevation": -14,
-        "distance": 22
+        "distance": 33
       }
     },
     {

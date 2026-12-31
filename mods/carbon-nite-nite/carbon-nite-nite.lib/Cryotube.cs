@@ -4,7 +4,7 @@ using KSA;
 
 namespace OutOfOptions.CarbonNiteNite;
 
-public readonly record struct ChamberState(KeyHash Sleeper);
+public readonly record struct ChamberState(KeyHash Sleeper, bool ShowCone);
 
 public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, EmptyStruct, EmptyStruct>
 {
@@ -21,6 +21,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     [XmlType(Data)]
     public sealed class SaveData : SaveDataBase
     {
+        [XmlAttribute] public bool ShowCone;
         [XmlAttribute] public string Sleeper = "";
         public override void OnDataLoad(KSA.Mod mod) { }
     }
@@ -64,10 +65,11 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     public override SaveDataBase? GetSaveData(ref uint localRunningId, ModuleStateList states)
     {
         if (!TryGetFrom(states, out var list)) return null;
-        var hash = list.GetState(this).Sleeper;
+        var (hash, showCone) = list.GetState(this);
         return new SaveData
         {
             InstanceOf = TemplateId, LocalInstanceId = localRunningId++,
+            ShowCone = showCone,
             Sleeper = hash != KeyHash.Zero && hash == Seat.AssignedKittenHash
                 ? Universe.KittenRoster.Find(hash)?.Name ?? "" : ""
         };
@@ -75,31 +77,37 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
 
     public override void ApplySaveData(SaveDataBase saveData, ModuleStateList states)
     {
+        var saved = (SaveData)saveData;
         if (TryGetFrom(states, out var list))
             list.GetModuleAndAllMutableStatesForInitialization(this).State =
-                new ChamberState(KeyHash.Make(((SaveData)saveData).Sleeper));
+                new ChamberState(KeyHash.Make(saved.Sleeper), saved.ShowCone);
     }
 
     public IVASeat Seat => Parent.Modules.Get<IVASeat>()[0];
-    public bool Frozen => Seat.AssignedKittenHash != KeyHash.Zero && Parent.Tree is { } tree &&
-        TryGetFrom(tree.States, out var list) && list.GetState(this).Sleeper == Seat.AssignedKittenHash;
+    private ChamberState CurrentState => Parent.Tree is { } tree && TryGetFrom(tree.States, out var list)
+        ? list.GetState(this) : default;
+    public bool Frozen => Seat.AssignedKittenHash != KeyHash.Zero && CurrentState.Sleeper == Seat.AssignedKittenHash;
     public static Cryotube? For(Part part) =>
         part.Template.Id == PartId && part.Modules.Get<Cryotube>() is [var tube] ? tube : null;
     public KittenRosterEntryData? Occupant => Seat.AssignedKittenHash == KeyHash.Zero
         ? null : Universe.KittenRoster.Find(Seat.AssignedKittenHash);
 
-    private void Set(KeyHash sleeper)
+    public bool ShowCone => CurrentState.ShowCone;
+
+    public void ToggleCone() => SetState(CurrentState with { ShowCone = !ShowCone });
+
+    private void SetState(ChamberState state)
     {
         if (!TryGetFrom(Parent.Tree!.States, out var list)) throw new InvalidOperationException("Missing tube state");
         using var update = new StateUpdater(list);
-        update.GetNewState(this) = new ChamberState(sleeper);
+        update.GetNewState(this) = state;
         update.UpdateBulkStates();
     }
 
     private void Seal()
     {
         Simulation.Suspend(Occupant!, entering: true);
-        Set(Seat.AssignedKittenHash);
+        SetState(CurrentState with { Sleeper = Seat.AssignedKittenHash });
     }
 
     public bool Wake()
@@ -150,7 +158,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
             if (Waking)
             {
                 if (Occupant is { } kitten) Simulation.Suspend(kitten, entering: false);
-                Set(KeyHash.Zero);
+                SetState(CurrentState with { Sleeper = KeyHash.Zero });
                 foreach (var other in tree.Modules.Get<IVASeat>())
                     if (other != Seat && For(other.Parent) == null && other.AssignedKittenHash == KeyHash.Zero &&
                         Vehicle.MoveCrew(tree, passenger, other) == CrewMoveResult.Moved) break;

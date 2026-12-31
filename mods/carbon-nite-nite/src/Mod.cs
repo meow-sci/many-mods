@@ -91,6 +91,8 @@ public sealed partial class Mod(IModMenuService menu)
         ImGui.PushID((nint)tube.InstanceId);
         try
         {
+            if (ImGui.Button(tube.ShowCone ? "Hide capture cone"u8 : "Show capture cone"u8))
+                tube.ToggleCone();
             if (tube.Busy)
             {
                 ImGui.Text($"{tube.Occupant?.Name ?? tube.Selection ?? "kitten"}   {(tube.Waking ? "Waking" : "Freezing")}   {(tube.Waking ? 1-tube.Phase : tube.Phase):P0}");

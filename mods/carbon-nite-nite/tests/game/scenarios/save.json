@@ -110,6 +110,9 @@
       "sleep": 8
     },
     {
+      "call": "cryo.cone"
+    },
+    {
       "call": "game.save",
       "params": {
         "name": "CarbonFlight"
@@ -163,6 +166,12 @@
       "call": "cryo.state",
       "params": {},
       "save": "loaded"
+    },
+    {
+      "expect": {
+        "path": "loaded.tubes.0.showCone",
+        "equals": true
+      }
     },
     {
       "expect": {

@@ -18,6 +18,7 @@ public sealed partial class Mod
                 var zone = HabitatZone.FindZone(tree, tube.Parent);
                 tubes.Add(new
                 {
+                    showCone = tube.ShowCone,
                     targets = Cryotube.Candidates().Select(e =>
                     {
                         var reason = tube.Check(e, out double metres);
@@ -40,6 +41,13 @@ public sealed partial class Mod
         using var doc = JsonDocument.Parse(parameters);
         var tree = Program.ControlledVehicle?.Parts ?? throw new InvalidOperationException("Select a vessel");
         return tree.Modules.Get<Cryotube>()[doc.RootElement.TryGetProperty("index", out var i) ? i.GetInt32() : 0];
+    }
+
+    [AgentCommand("cryo.cone", Summary = "Toggle the chamber capture outline.", Params = ["index:int"])]
+    internal static string Cone(string parameters)
+    {
+        Selected(parameters).ToggleCone();
+        return State(parameters);
     }
 
     [AgentCommand("cryo.sleep", Summary = "Retrieve a kitten on EVA.", Params = ["index:int", "name:string"])]

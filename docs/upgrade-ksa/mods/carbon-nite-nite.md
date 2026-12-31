@@ -26,6 +26,7 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 | Cryotube.cs | ModuleStateful, StateUpdater, KeyHash.Make, IVASeat.AssignedKittenHash, Universe.KittenRoster, Vehicle.MoveCrew | typed-call | ModuleStateful.cs, IVASeat.cs, Vehicle.cs | Wrong crew or stale assignment | high |
 | Cryotube.cs | InputEvents.ApplyInputEvents, Program.GetPlayerDeltaTime | harmony-postfix | InputEvents.cs, Program.cs | Boarding outside safe phase | high |
 | Capture.cs | Universe.CurrentSystem.All, KittenEva.BoardVehicle, GetPositionEcl, Body2Cce, CenterOfMassAsmb, Part.ScaleTotal, EVADoor.AlignedSeat, DerivedData.EvaSeats | typed-call | KittenEva.cs, EVADoor.cs, Vehicle.cs, Part.cs | Wrong reach, seat or suit handoff | high |
+| CaptureCone.cs | Program.GizmosRenderer.DrawLine, IViewport.IsMain, Part.MatrixAsmb2Ego and ScaleTotal | typed-call | GizmosRenderer.cs, ViewportEx.cs, Part.cs | Missing or misaligned capture outline | medium |
 | Tentacle.cs | PartTree.UpdateRenderData, SplineCurve.BuildSamples, SplineRenderer.AddTube, PbrMaterialReference | harmony-postfix | FuelLinkList.cs, PartTree.cs, SplineRenderer.cs | Missing retrieval arm or invalid textures | medium |
 | Simulation.cs | IVASeat.AssignedKittenHash reads in HabitatZone.CountKittens, LifeSupport.CountCrew, Vehicle.CreditCrewStats(double,double,bool), AddCrewEvents and FindSupplyCarrier | harmony-transpiler | HabitatZone.cs, LifeSupport.cs, Vehicle.cs | Demand, health or control leaks | high |
 | Simulation.cs | Universe.GetElapsedTime, KittenCondition.GetTimeWithout, SetTimeWithout, Time, KittenRosterEntryData.GetAcuteDose, AcuteDoseTime, DoseRate and forecast fields | typed-call | KittenCondition.cs, KittenRosterEntryData.cs | Catch-up damage or unwanted healing | high |
@@ -39,7 +40,7 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 
 # In-game acceptance
 
-Run editor for placement and content, cycle for crew and animation, range for EVA selection and cancellation, save for identity and XML. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
+Run editor for placement and content, cycle for crew and animation, range for the 15 m outline, EVA selection and cancellation, save for identity and the ShowCone XML attribute. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
 
 # Upgrade history
 

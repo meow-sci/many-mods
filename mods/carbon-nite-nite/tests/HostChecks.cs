@@ -27,10 +27,21 @@ static void Check()
 {
     bool InReach(double x, double y, double z) =>
         AccessTools.Method(typeof(Cryotube), "Approach").Invoke(null, [new double3(x, y, z), 0d]) == null;
-    Require(InReach(0, 0, -10) && InReach(1, -2, -8), "Rejected an approach in range");
-    Require(!InReach(0, 0, -10.0001) && !InReach(1, 0, -10), "Range must be radial");
+    Require(InReach(0, 0, -15) && InReach(1, -2, -13), "Rejected an approach in range");
+    Require(!InReach(0, 0, -15.0001) && !InReach(1, 0, -15), "Range must be radial");
     Require(!InReach(0, 0, 0) && !InReach(0, 0, 1) && !InReach(0, 2, -.5) &&
         !InReach(double.NaN, 0, -4), "Accepted a side, rear or invalid approach");
+    var cap = AccessTools.Method(typeof(Cryotube), "RangePoint").CreateDelegate<Func<double, double, double3>>();
+    foreach (var u in new[] { -1, -.5, 0, .5, 1 })
+    foreach (var v in new[] { -1, -.5, 0, .5, 1 })
+    {
+        var point = cap(u, v);
+        Require(Math.Abs(point.Length() - 15) < 1e-9, "Guide missed the range sphere");
+        var inner = point * .99999;
+        Require(InReach(inner.X, inner.Y, inner.Z), "Guide falls outside capture area");
+        Require(Math.Abs(point.X - u * (.85 - .65 * point.Z)) < 1e-9 &&
+                Math.Abs(point.Y - v * (.55 - .65 * point.Z)) < 1e-9, "Incorrect guide flare");
+    }
     var harmony = new Harmony("test.carbon-nite-nite");
     Cryotube.Install(harmony);
     harmony.PatchAll(typeof(Cryotube).Assembly);
@@ -56,6 +67,9 @@ static void Check()
     var part = new Part("Tube", template);
     var tree = part.Tree = PartTree.CreateFromNewSinglePart(part);
     var tube = Cryotube.For(part)!;
+    Require(!tube.ShowCone, "Guide must be hidden by default");
+    tube.ToggleCone();
+    Require(tube.ShowCone, "Guide toggle failed");
     var kitten = new KittenRosterEntryData("TestKitten", "unused");
     Universe.KittenRoster.Kittens.Add(kitten);
     tube.Seat.AssignedKittenHash = kitten.NameHash;
@@ -100,7 +114,7 @@ static void Check()
     using var buffer = new StringWriter();
     xml.Serialize(buffer, instance);
     var restored = (PartInstance)xml.Deserialize(new StringReader(buffer.ToString()))!;
-    Require(restored.Components.Single() is Cryotube.SaveData { Sleeper: "TestKitten" }, "Saved identity lost");
+    Require(restored.Components.Single() is Cryotube.SaveData { Sleeper: "TestKitten", ShowCone: true }, "Saved identity lost");
     Require(tube.Wake(), "Wake rejected");
     Cryotube.Advance(2.6);
     pose();
@@ -111,9 +125,12 @@ static void Check()
         Piece("Pane").PositionParentAsmb.Length() > .5 && Piece("Lights").Scale.X == 1, "Open pose");
     Cryotube.Advance(2);
     Require(zone.CountKittens() == 2 && !tube.Frozen && !tube.Busy && tube.Phase == 0, "Wake failed");
+    Require(tube.ShowCone, "Wake discarded the guide preference");
+    tube.ToggleCone();
+    Require(!tube.ShowCone, "Guide failed to hide");
     tube.ApplySaveData(restored.Components.Single(), tree.States);
-    Require(tube.Frozen && zone.CountKittens() == 1, "Reload failed");
+    Require(tube.Frozen && tube.ShowCone && zone.CountKittens() == 1, "Reload failed");
     tube.Seat.AssignedKittenHash = KeyHash.Make("SecondKitten");
     Require(!tube.Frozen && zone.CountKittens() == 2, "Stale state affected a replacement");
-    Console.WriteLine("PASS: native XML, seat identity, cycle, EVA, transfer, forecast and one year of suspended condition");
+    Console.WriteLine("PASS: 15 m guide, native XML, seat identity, cycle, EVA, transfer, forecast and one year of suspended condition");
 }

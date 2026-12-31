@@ -16,8 +16,12 @@ public sealed partial class Cryotube
             if (isEditedVehicle || viewport.Is(ViewportType.CharacterPortrait) ||
                 !TryGetFrom(__instance.States, out var list)) return;
             foreach (var tube in list.Modules)
+            {
+                if (viewport.IsMain() && list.GetState(tube).ShowCone)
+                    tube.DrawCone(tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego));
                 if (tube.Busy && !tube.Waking && tube.progress is > .125 and < .32)
                     tube.RenderArm(tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego), viewport, frameIndex);
+            }
         }
     }
 

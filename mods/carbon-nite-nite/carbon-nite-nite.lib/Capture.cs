@@ -5,7 +5,9 @@ namespace OutOfOptions.CarbonNiteNite;
 
 public sealed partial class Cryotube
 {
-    public const double Reach = 10;
+    public const double Reach = 15;
+    private const double HalfHeight = .85, HalfWidth = .55, Flare = .65;
+    private static readonly double3 Glass = new(0, 0, -1);
     private const double Contact = .20;
     private static readonly double3 Grip = new(0, 0, -.435);
     private static readonly doubleQuat Upright = doubleQuat.CreateFromRotationMatrix(
@@ -38,9 +40,9 @@ public sealed partial class Cryotube
     internal static string? Approach(double3 offset, out double distance)
     {
         distance = offset.Length();
-        if (!double.IsFinite(distance) || distance > Reach) return "Move within 10 m of the glass.";
+        if (!double.IsFinite(distance) || distance > Reach) return $"Move within {Reach:F0} m of the glass.";
         var front = -offset.Z;
-        if (front <= 0 || Math.Abs(offset.X) > .85 + .65 * front || Math.Abs(offset.Y) > .55 + .65 * front)
+        if (front <= 0 || Math.Abs(offset.X) > HalfHeight + Flare * front || Math.Abs(offset.Y) > HalfWidth + Flare * front)
             return "Move in front of the glass.";
         return null;
     }
@@ -72,7 +74,7 @@ public sealed partial class Cryotube
         var metres = offset.Transform(inverse);
         orientation = inverse * eva.Body2Cce;
         point = metres / Parent.ScaleTotal;
-        var reason = Approach(metres + double3.UnitZ * Parent.ScaleTotal.Z, out distance);
+        var reason = Approach(metres - Glass * Parent.ScaleTotal, out distance);
         if (reason != null) return reason;
         hatch = Hatch();
         return hatch == null ? "No hatch aligned with this berth." : null;

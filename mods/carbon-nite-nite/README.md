@@ -7,7 +7,7 @@ An **Out of Options** cryotube for a single kitten. Carbonite shields against ra
 ## Using a tube
 
 1. In **Life Support**, fit a **Carbon Nite Nite Cryotube** directly to a crew cabin. Leave clearance to the left for the swinging door.
-2. Send a kitten on EVA. Keep the suit within **10 m of the centre of the glass** and in front of the chamber. The approach widens with distance.
+2. Send a kitten on EVA. Keep the suit within **15 m of the centre of the glass** and in front of the chamber. Choose **Show capture cone** in the chamber’s right-click menu or details window to see the eligible area in 3D. Use **Hide capture cone** to switch it off. Each chamber remembers its setting in the flight save.
 3. Right-click the chamber or open **Mods → Carbon Nite Nite** on its vessel. Choose an **EVA kitten** and press **Enter stasis**. If the button is disabled, check the distance and direction shown. Keep the path clear of other parts.
 4. The arm reaches out and catches the suit. Moving out of range before contact cancels retrieval. On contact the game boards the kitten and switches control to the host. The helmet retracts, the foil rolls down and frost spreads across the glass. Red means vacant. Green means occupied.
 5. Choose **Wake** to reverse the sequence. The kitten returns to a free cabin seat if possible. If no seat is available, the kitten stays awake in the tube and needs supplies.
