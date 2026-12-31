@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-31
+
+* Added [settling and time warp](suspension.md#settling-and-time-warp), the [lunar comparison](game-tests.md#time-warp-on-luna) and the `timewarp` regression.
+
 ## 2026-12-30
 
 * Changed [terrain marks](marks.md) to exclude only wheel contacts and checked upright and overturned rovers.
