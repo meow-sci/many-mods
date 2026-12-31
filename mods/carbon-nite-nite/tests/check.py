@@ -25,6 +25,10 @@ art = root / "art"
 assert (art / "Library.blend").stat().st_size > 1024
 grid = [list(map(float, line.split())) for line in (art / "relief.txt").read_text().splitlines()]
 assert len(grid) == 57 and all(len(row) == 35 for row in grid)
+# The high paw must project ahead of its opposite and still clear the pane.
+high_paw = max(max(row[25:30]) for row in grid[23:30])
+low_paw = max(max(row[6:11]) for row in grid[31:38])
+assert high_paw > low_paw + .04
 assert .15 < max(map(max, grid)) < .26
 for texture in xml.findall("Texture"):
     png = (art / texture.get("Id")).with_suffix(".png").read_bytes()

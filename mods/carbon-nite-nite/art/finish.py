@@ -89,60 +89,120 @@ w,h = 1024,2048
 v,u = np.indices((h,w),dtype='f')
 z = (.5-v/(h-1))*1.5
 x = (u/(w-1)-.5)*.94
-a = abs(x+.012*np.sin(z*6))
+
+
 def bell(d):
     return np.exp(-d*d)
-def oval(cx,cz,rx,rz,coord=a):
-    return np.hypot((coord-cx)/rx,(z-cz)/rz)
+
+
 def dome(r):
     return np.sqrt(np.clip(1-r*r,0,1))
+
+
 def ridge(r,width=.12):
     return bell((r-1)/width)
 
-head = oval(0,.234,.296,.248)
-body = oval(0,-.189,.184,.293)
-arm = oval(.22-.22*(z+.1),-.154,.086,.14)
-leg = oval(.108,-.413,.087,.178)
-boot = oval(.121,-.526,.105,.083)
-paw = oval(.256+.06*x,-.055+.09*x,.099,.10)
-ear = np.maximum((z-.375)/.231,abs(a-.185-.26*(z-.4))/.137+(z-.375)/.233)
-ear = np.maximum(ear,(.38-z)/.112)
-shape = np.maximum.reduce([.174*dome(head),.12*dome(body),.095*dome(arm),
-                           .088*dome(leg),.125*dome(boot),.143*dome(paw),.104*dome(ear)])
-detail = .013*ridge(ear,.17)+.011*ridge(body,.08)+.009*ridge(boot)
-shade = .27*ridge(ear,.24)+.24*ridge(body,.10)+.36*ridge(boot)
-eye = oval(.124,.28,.079,.079)
-pupil = oval(.12,.284,.027,.043)
-brow = oval(.116,.386-.32*(a-.10),.072,.014)
-mouth = oval(0,.102,.068,.087)
-nose = oval(0,.213,.037,.021)
-muzzle = oval(.044,.178,.048,.034)
-detail += .03*bell(eye)-.014*ridge(eye)+.018*bell(brow)-.023*bell(pupil)+.027*bell(nose)+.021*bell(muzzle)
-detail += .018*ridge(mouth,.16)-.058*bell(mouth*1.35)
-shade += .63*ridge(eye,.19)+1.65*bell(pupil)+.5*bell(nose)+1.4*bell(mouth**2*1.25)
-for j in range(3):
-    whisker = oval(.187,.172-.024*j+(.27-.24*j)*(a-.17),.065,.005)
-    detail -= .005*bell(whisker)
-    shade += .42*bell(whisker)
-for j in range(-1,2):
-    toe = oval(.255+j*.059+.06*x,.028-.016*abs(j)+.09*x,.032,.047)
-    shape = np.maximum(shape,.122*dome(toe))
-    detail += .022*bell(toe)-.009*ridge(toe)+.008*bell(oval(.12+j*.042,-.52,.018,.039))
-    shade += .38*ridge(toe)
-pad = oval(.257,-.066+.09*x,.06,.043)
-detail += .024*bell(pad)-.01*ridge(pad)
-shade += .35*ridge(pad)
+
+def frame(cx,cz,angle):
+    # Rotate each form about its own contact with the foil.
+    c,s = np.cos(np.float32(angle)),np.sin(np.float32(angle))
+    return c*(x-cx)+s*(z-cz), c*(z-cz)-s*(x-cx)
+
+
+def oval(coords,cx,cz,rx,rz):
+    a,b = coords
+    return np.hypot((a-cx)/rx,(b-cz)/rz)
+
+
+# The shoulders twist across the hips. One knee tucks up, the other leg
+# trails behind it. The face rolls against the lean of the spine.
+spine = frame(-.013,-.185,-.205)
+body = oval(spine,.018*np.sin(spine[1]*14),0,.179,.288)
+shape = (.122+.114*spine[0])*dome(body)
+detail = .011*ridge(body,.08)
+shade = .24*ridge(body,.10)
+for leg_pos,foot_pos,pressure in (
+        ((-.147,-.378,-.31),(-.185,-.466,.34),.138),
+        ((.074,-.438,.105),(.088,-.564,-.17),.104)):
+    leg = oval(frame(*leg_pos),0,0,.087,.174)
+    foot = frame(*foot_pos)
+    boot = oval(foot,0,0,.104,.083)
+    shape = np.maximum.reduce([shape,pressure*.71*dome(leg),pressure*dome(boot)])
+    detail += .009*ridge(boot)
+    shade += .34*ridge(boot)
+    for j in range(-1,2):
+        detail += .008*bell(oval(foot,j*.044,.016-.009*j*j,.018,.039))
+
+# Roll the skull, then turn the features around the curved surface. The
+# far cheek and eye compress towards the silhouette as the nose moves left.
+hx,hz = frame(-.031,.241,.208)
+head = np.hypot(hx/.294,hz/.242)
+cap = dome(head)
+shape = np.maximum(shape,.173*cap)
+yaw = .335
+face = (hx*np.cos(yaw)+.294*cap*np.sin(yaw), hz)
+for side,tip,lean,depth in ((-1,.315,.51,.081),(1,.352,.19,.116)):
+    height = (hz-.14)/(tip-.14)
+    ear = np.maximum(abs(side*hx-.177-lean*(hz-.14))/.132+height,-height*2)
+    shape = np.maximum(shape,depth*dome(ear))
+    detail += .013*ridge(ear,.17)
+    shade += .27*ridge(ear,.24)
+
+    eye = oval(face,side*.122,.044+.006*side,.079,.077+.006*side)
+    pupil = oval(face,side*.122-.017,.050+.006*side,.025,.043)
+    brow = oval(face,side*.119,.144+.012*side-.32*(side*face[0]-.1),.068,.014)
+    muzzle = oval(face,side*.044,-.058,.048,.034)
+    detail += .032*bell(eye)-.014*ridge(eye)+.018*bell(brow)-.023*bell(pupil)+.021*bell(muzzle)
+    shade += .61*ridge(eye,.19)+1.68*bell(pupil)
+    for j in range(3):
+        line = -.064-.024*j+(.27-.24*j)*(side*face[0]-.17)
+        whisker = oval(face,side*.169,line,.049,.005)
+        detail -= .005*bell(whisker)
+        shade += .42*bell(whisker)
+nose = oval(face,-.009,-.013,.042,.024)
+mouth = oval(face,.006-.125*(hz+.135),-.127,.063,.088)
+detail += .033*bell(nose)+.018*ridge(mouth,.16)-.058*bell(mouth*1.35)
+shade += .83*bell(nose)+1.4*bell(mouth**2*1.25)
+
+# Each arm has a separate elbow, wrist and splay. The high paw is the
+# nearest point to the glass, while the lower paw is caught at the ribs.
+for elbow,wrist,push,scale in (
+        ((-.167,-.208,.45),(-.245,-.151,.42),.134,.90),
+        ((.198,-.106,-.41),(.265,.056,-.22),.204,1.07)):
+    sleeve = oval(frame(*elbow),0,0,.086,.174)
+    px,pz = frame(*wrist)
+    hand = (px/scale,pz/scale)
+    paw = oval(hand,0,0,.097,.092)
+    shape = np.maximum.reduce([shape,.66*push*dome(sleeve),push*dome(paw)])
+    for tx,tz,rx,rz in ((-.061,.069,.031,.042),(-.003,.094,.034,.05),(.056,.079,.031,.043)):
+        toe = oval(hand,tx,tz,rx,rz)
+        shape = np.maximum(shape,.84*push*dome(toe))
+        detail += .022*bell(toe)-.009*ridge(toe)
+        shade += .38*ridge(toe)
+    pad = oval(hand,-.002,-.012,.059,.043)
+    detail += .024*bell(pad)-.01*ridge(pad)
+    shade += .35*ridge(pad)
+
+# Tension lines follow the individual pressure points, including the hip.
 wrinkle = field(21,36,(w,h))*.002+field(70,112,(w,h))*.00063
-for cx,cz in ((0,.23),(.245,-.05),(.12,-.51),(0,-.2)):
-    theta = np.arctan2(z-cz,a-cx)
-    r = np.hypot(z-cz,a-cx)
-    folds = np.sin(theta*13+6*r+np.cos(theta*7)+wrinkle*60)
-    wrinkle += .008*bell(r/.36)*bell(folds/.24)
+for cx,cz,count,reach in ((-.031,.241,15,.39),(-.245,-.151,9,.26),(.265,.056,12,.36),
+                         (-.185,-.466,8,.26),(.088,-.564,10,.27),(-.038,-.25,11,.32)):
+    theta = np.arctan2(z-cz,x-cx)
+    r = np.hypot(z-cz,x-cx)
+    # Keep pressure surfaces smooth. Creases gather on the way to a seam,
+    # losing their sharp edges before they converge on the contact point.
+    phase = theta*count+np.cos(5*theta+cx*11)+.67*np.sin(9*theta-cz*17)
+    curvature = r*(6*np.sin(theta*3+cz*13)+2)+wrinkle*73
+    folds = np.sin(phase+curvature)
+    strength = .66+.23*np.sin(theta*7+9*r)+.21*np.cos(theta*13-18*r)
+    gap = .19 if cz>.2 else .072
+    taper = np.clip((r-gap)/.074,0,1)*bell(r/reach)
+    wrinkle += .010*strength*taper*bell(folds/(.23+.18*strength))
 
 # Blur through downsampling, avoiding sharp discontinuities at silhouette seams.
 def blur(m,k):
     return np.asarray(Image.fromarray(m.astype('f')).resize((w//k,h//k),Image.Resampling.BILINEAR).resize((w,h),Image.Resampling.BICUBIC))
-surface = blur(shape,12)+blur(detail,4)+wrinkle*np.clip(1.12-shape*6,.19,1)
+surface = blur(shape,12)+blur(detail,4)+wrinkle*np.clip(1.10-shape*6,.12,1)
 coarse = Image.fromarray(surface).resize((35,57),Image.Resampling.BILINEAR)
 np.savetxt(root/'relief.txt',np.asarray(coarse),fmt='%.5f')
 residual = surface-np.asarray(coarse.resize((w,h),Image.Resampling.BICUBIC))
