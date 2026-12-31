@@ -2,6 +2,12 @@
 
 Stable releases of `one-small-step`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.21.0 (2026-12-31)
+
+Changes since [`one-small-step-1.19.0`](https://github.com/meow-sci/many-mods/compare/one-small-step-1.19.0...one-small-step-1.21.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.19.0 (2026-12-31)
 
 Changes since [`one-small-step-1.16.0`](https://github.com/meow-sci/many-mods/compare/one-small-step-1.16.0...one-small-step-1.19.0).
