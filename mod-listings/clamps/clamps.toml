@@ -16,7 +16,19 @@ Start your engines with the rocket held above the pad. Release the clamps togeth
 
 ![screen1](ksa-image:screen1)
 
-![screen2](ksa-image:screen2)"""
+![screen2](ksa-image:screen2)
+
+![screen3](ksa-image:screen3)
+
+![screen4](ksa-image:screen4)
+
+![screen5](ksa-image:screen5)
+
+![screen6](ksa-image:screen6)
+
+![screen7](ksa-image:screen7)
+
+![screen8](ksa-image:screen8)"""
 license = "MIT"
 tags = ["parts", "launch", "staging"]
 
@@ -25,6 +37,7 @@ github = "meow-sci/many-mods"
 tag_prefix = "clamps-"
 
 [links]
+forums = "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/clamps-hold-down-clamps.2600/"
 homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/clamps"
 repository = "https://github.com/meow-sci/many-mods/tree/main/mods/clamps"
 bugtracker = "https://github.com/meow-sci/many-mods/issues"
@@ -37,24 +50,72 @@ id = "StarMap"
 min = "0.5.4"
 
 [images.icon]
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/fba9ed986028799bb53eea82b3ca4a510087e3daf9bd02eb0064e1498c0cc53a/mods/clamps/docs/media/borea_thumbnail.webp"
-sha256 = "fff67987a102aa4f2e50ec9b154d71ba74d8e20b836c8c7f79df4af4ebd30a34"
-width = 1280
-height = 720
-size = 93802
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/borea_thumbnail.webp"
+sha256 = "266ec2de696d633a45d8f5939b19fc01cf7815bab77e13ac418add76679c1bcb"
+width = 1024
+height = 1024
+size = 168412
 
 [[images.description]]
 id = "screen1"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0b696b5b73949d34768ad8dedf943adaa2d79056d47d56aae40cf036de85bb3e/mods/clamps/docs/media/screen1.webp"
-sha256 = "c5668ea3a67a23f12e4ad5effb60ce4694fd7001e35e5159fd91e4499632ecf0"
-width = 1280
-height = 720
-size = 145636
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/screen1.webp"
+sha256 = "de61eb90c6b8101a3ab26c6f74404a32d39e641bedddd638dbd9ab90e0e72f4c"
+width = 1920
+height = 1080
+size = 235208
 
 [[images.description]]
 id = "screen2"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0b696b5b73949d34768ad8dedf943adaa2d79056d47d56aae40cf036de85bb3e/mods/clamps/docs/media/screen2.webp"
-sha256 = "f64f6ac21d5e25fc4f23985353d65cb86753364e8f062c49226189afe36178a2"
-width = 1280
-height = 720
-size = 146716
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/screen2.webp"
+sha256 = "15bbced0ecea3b0275ef7a646dd7e787b9b65320866c25ade0f3c50a1e7c0146"
+width = 1920
+height = 1080
+size = 367680
+
+[[images.description]]
+id = "screen3"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/screen3.webp"
+sha256 = "0cde83bcb717f6d01e76884d254cda81a60be5e6462d984883e4f15f94dd94db"
+width = 1920
+height = 1080
+size = 364066
+
+[[images.description]]
+id = "screen4"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/screen4.webp"
+sha256 = "021f238418bbe406f75fc517aaf4b2bffb0216bb892491633b95fafc9f71d58f"
+width = 1920
+height = 1080
+size = 545970
+
+[[images.description]]
+id = "screen5"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/screen5.webp"
+sha256 = "248dabaed1bbfefdad4034cd4b7b739b696855cd0830046c311bb2806e64524e"
+width = 1920
+height = 1080
+size = 592716
+
+[[images.description]]
+id = "screen6"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/screen6.webp"
+sha256 = "02c43725ba8d7896beb24b6227e957b7fc53c4bfcd51db6438b431fe4bc22566"
+width = 1920
+height = 1080
+size = 508016
+
+[[images.description]]
+id = "screen7"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/screen7.webp"
+sha256 = "037ac4edaffe752221d96554b6e45270c1f2e15b190bfd13d3d41cd95d096dca"
+width = 1920
+height = 1080
+size = 596658
+
+[[images.description]]
+id = "screen8"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/c89eb442561be4395e0621722e56ede5496b64b4273a5cbb29d576bfbc274a71/mods/clamps/docs/media/screen8.webp"
+sha256 = "91e7c112ce1f500bbad7f2defa42f47a051b07bfc909262256421545787e2075"
+width = 1920
+height = 1080
+size = 546736

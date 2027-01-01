@@ -2,7 +2,7 @@
 
 Hold a rocket steady while its engines come up to thrust. The last attached clamp keeps the rocket fixed, even with uneven engine bells, an offset load or a single support.
 
-![Hold-down clamps on the pad](docs/media/screen1.webp)
+![Four hold-down clamps supporting a rocket above the pad](docs/media/screen4.webp)
 
 ## Using the part
 
@@ -11,7 +11,7 @@ Hold a rocket steady while its engines come up to thrust. The last attached clam
 3. Put engine activation in sequence 1 and clamp releases in sequence 2. Start the engines and set throttle using the normal flight controls. KSA can also release groups separately. Keep the decoupler enabled on each clamp you plan to stage.
 4. Fire the release sequence. Each tower swings away on its foot pin with the arm at full length. The foot stays bolted to the pad, and the truss settles onto a 45° bumper. The rocket stays put until the last clamp releases, then lifts or drops according to thrust.
 
-![Two towers on their stops while a single clamp holds a powered rocket](docs/media/screen2.webp)
+![Two towers on their stops while the shorter pair holds the rocket with its engines firing](docs/media/screen5.webp)
 
 Released towers are scenery. They follow simulation time and survive a game save. Launching another vehicle at the same site clears the old towers. A launch at a different site leaves them in place.
 
