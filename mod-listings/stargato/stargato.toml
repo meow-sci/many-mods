@@ -31,7 +31,9 @@ Guns on the same channel share their portals, even across different Kittens!  Li
 
 ![screen1](ksa-image:screen1)
 
-![screen2](ksa-image:screen2)"""
+![screen2](ksa-image:screen2)
+
+![screen3](ksa-image:screen3)"""
 license = "MIT"
 tags = ["eva", "kittens", "gameplay"]
 
@@ -40,6 +42,7 @@ github = "meow-sci/many-mods"
 tag_prefix = "stargato-"
 
 [links]
+forums = "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/stargato-portals.2602/"
 homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/stargato"
 repository = "https://github.com/meow-sci/many-mods/tree/main/mods/stargato"
 bugtracker = "https://github.com/meow-sci/many-mods/issues"
@@ -60,16 +63,24 @@ size = 151842
 
 [[images.description]]
 id = "screen1"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0711b860a3c7fe8ff1b8e697af9c2eded27e6609a8270bff0a9a37f67905e4a3/mods/stargato/docs/media/screen1.webp"
-sha256 = "0551c84fa1eed5515cdfda123d02c93db9f5e2d2f281db8f81d47252b5ba6e43"
-width = 1280
-height = 720
-size = 251530
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/e0e4112a92221744d9a29028b3e12289daa117c64162200c259ba7493f45b3cd/mods/stargato/docs/media/screen1.webp"
+sha256 = "e01a48421c4ad02da8c420d1e5639ced4ebd460f1057fee0fd8a13cb36a5e226"
+width = 1920
+height = 1080
+size = 265068
 
 [[images.description]]
 id = "screen2"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0711b860a3c7fe8ff1b8e697af9c2eded27e6609a8270bff0a9a37f67905e4a3/mods/stargato/docs/media/screen2.webp"
-sha256 = "81fa4c4720a4c8de6fc6d99334e7fe2c8625c8b0991eba0d865c7562cb1465ce"
-width = 1280
-height = 720
-size = 279070
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/e0e4112a92221744d9a29028b3e12289daa117c64162200c259ba7493f45b3cd/mods/stargato/docs/media/screen2.webp"
+sha256 = "aa7a45c398b03b10b5cc1c76afe2fd3358b1414cfe8ad04c4c1f0fe9609055e2"
+width = 1920
+height = 1080
+size = 281880
+
+[[images.description]]
+id = "screen3"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/e0e4112a92221744d9a29028b3e12289daa117c64162200c259ba7493f45b3cd/mods/stargato/docs/media/screen3.webp"
+sha256 = "4279b0f8d8fd80077c4dd24bb94a436a1182ebaab6ef6b6a75b52a3cd8a875a0"
+width = 1920
+height = 1080
+size = 208496
