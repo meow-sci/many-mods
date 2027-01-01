@@ -8,7 +8,8 @@ public sealed partial class Cryotube
     public const double Reach = 15;
     private const double HalfHeight = .85, HalfWidth = .55, Flare = .65;
     private static readonly double3 Glass = new(0, 0, -1);
-    private const double Contact = .20;
+    private static readonly string TooFar = $"Move within {Reach:F0} m of the glass.";
+    internal const double ReachStart = .125, Contact = .20, Docked = .32;
     private static readonly double3 Grip = new(0, 0, -.435);
     private static readonly doubleQuat Upright = doubleQuat.CreateFromRotationMatrix(
         new double4x4(0,0,-1,0, 0,-1,0,0, -1,0,0,0, 0,0,0,1));
@@ -17,9 +18,10 @@ public sealed partial class Cryotube
     private double3 contactPoint;
     private doubleQuat contactPose;
 
-    public static List<KittenEva> Candidates()
+    public static List<KittenEva> Candidates(List<KittenEva>? buffer = null)
     {
-        List<KittenEva> result = [];
+        var result = buffer ?? [];
+        result.Clear();
         if (Universe.CurrentSystem is { } system)
             foreach (var eva in system.All.OfType<KittenEva>())
                 if (!eva.IsDisposed) result.Add(eva);
@@ -40,7 +42,7 @@ public sealed partial class Cryotube
     internal static string? Approach(double3 offset, out double distance)
     {
         distance = offset.Length();
-        if (!double.IsFinite(distance) || distance > Reach) return $"Move within {Reach:F0} m of the glass.";
+        if (!double.IsFinite(distance) || distance > Reach) return TooFar;
         var front = -offset.Z;
         if (front <= 0 || Math.Abs(offset.X) > HalfHeight + Flare * front || Math.Abs(offset.Y) > HalfWidth + Flare * front)
             return "Move in front of the glass.";
@@ -108,14 +110,14 @@ public sealed partial class Cryotube
     {
         var rest = new double3(-.554, 0, -.57 + .15 * Ease(t, .72, .80)) + Grip.Transform(Upright);
         rotation = Upright;
-        if (!Busy || t >= .32) return rest;
+        if (!Busy || t >= Docked) return rest;
         var outside = rest - double3.UnitZ * .87;
-        if (Waking) return outside + (rest - outside) * Ease(t, .14, .32);
+        if (Waking) return outside + (rest - outside) * Ease(t, .14, Docked);
 
         // Guide oblique arrivals to the centre before crossing the rim.
         var align = Ease(t, Contact, .286);
         rotation = doubleQuat.Slerp(contactPose, Upright, align);
         var approach = contactPoint + (outside - contactPoint) * align;
-        return approach + (rest - approach) * Ease(t, .266, .32);
+        return approach + (rest - approach) * Ease(t, .266, Docked);
     }
 }

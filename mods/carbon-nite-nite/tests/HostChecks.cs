@@ -25,6 +25,18 @@ static void Require(bool ok, string message)
 
 static void Check()
 {
+    var panel = new DotMatrix();
+    Require(panel.Layout("A", 0) && panel.Count == 18 && !panel.Layout("A", 1), "Glyph or layout cache");
+    Require(panel.Layout("0123456789", 1) && !panel.Layout("0123456789", 2), "Ten characters should fit");
+    Require(panel.Layout("ABCDEFGHIJKL", 3) && !panel.Layout("ABCDEFGHIJKL", 4) &&
+        panel.Layout("ABCDEFGHIJKL", 4.5) && panel.Count <= DotMatrix.Capacity, "Long names should scroll");
+    Require(Readout.Cycle(0, false, "Fuzz").Color != Readout.Cycle(.1, false, "Fuzz").Color &&
+        Readout.Cycle(.1, false, "Fuzz").Text == "Fuzz" &&
+        Readout.Cycle(.15, false, "").Text == "GRABBING" && Readout.Cycle(.5, false, "").Text == "SEALING" &&
+        Readout.Cycle(.9, false, "") is { Text: "-196°C", Scan: > 0 } &&
+        Readout.Cycle(.95, false, "").Scan > Readout.Cycle(.9, false, "").Scan &&
+        Readout.Cycle(1, true, "").Text == "THAWING" &&
+        Readout.Cycle(1, true, "").Color != Readout.Cycle(.92, true, "").Color, "Cycle messages");
     bool InReach(double x, double y, double z) =>
         AccessTools.Method(typeof(Cryotube), "Approach").Invoke(null, [new double3(x, y, z), 0d]) == null;
     Require(InReach(0, 0, -15) && InReach(1, -2, -13), "Rejected an approach in range");
@@ -59,7 +71,7 @@ static void Check()
     {
         row.Name = "SubPartTemplate";
         var sub = (SubPartTemplate)visuals.Deserialize(row.CreateReader())!;
-        Require(template.SubPartInstances.Count(s => s.Ref == sub.Id) == 1, $"Missing placement for {sub.Id}");
+        Require(template.SubPartInstances.Count(s => s.Ref == sub.Id) == (sub.Id == "CNN_Dot_Visual" ? 0 : 1), $"Missing placement for {sub.Id}");
     }
     foreach (var slot in template.SubPartInstances)
         slot.Value = new SubPartTemplate { Id = slot.Ref };
@@ -107,9 +119,25 @@ static void Check()
     Require(tube.Frozen && tube.Busy && !tube.Wake() && zone.CountKittens() == 1, "Cycle lock / wearer count");
     Require(vessel.CheckEva(kitten, tube.Seat) == EvaCheck.Incapacitated, "EVA allowed");
     Require(Vehicle.MoveCrew(tree, kitten.NameHash, tube.Seat) == CrewMoveResult.Incapacitated, "Transfer allowed");
-    Cryotube.Advance(7);
     var pose = AccessTools.Method(typeof(Cryotube), "Pose").CreateDelegate<Action>(tube);
     Part Piece(string key) => part.SubParts.ToArray().Single(x => x.Id == key);
+    // The arm and the pulled suit must have the whole entrance for the entire retrieval.
+    double last = 0;
+    foreach (double phase in new[] { Cryotube.ReachStart, Cryotube.Contact, Cryotube.Docked })
+    {
+        Cryotube.Advance((phase - last) * 7);
+        last = phase;
+        pose();
+        var door = Piece("Door");
+        var direction = double3.UnitY.Transform(door.Asmb2ParentAsmb);
+        var hinge = new double3(0, -.53, -.977);
+        var latch = hinge + 1.04 * direction;
+        Require(Math.Abs(Math.Acos(direction.Y) * 180 / Math.PI - 155) < .001 && direction.Z < 0 &&
+            (hinge.Transform(door.Asmb2ParentAsmb) + door.PositionParentAsmb - hinge).Length() < 1e-6 &&
+            door.Asmb2ParentAsmb == Piece("Pane").Asmb2ParentAsmb &&
+            !InReach(latch.X, latch.Y + .45, latch.Z + 1), "Door pivot or hinge-side clearance");
+    }
+    Cryotube.Advance(7);
     pose();
     Require(Piece("Imprint").Scale.Z == 1 && Piece("North").Scale.X == 1 &&
         Piece("Vacant").Scale.X < .01 && Piece("Occupied").Scale.X == 1, "Frozen pose");
@@ -123,6 +151,35 @@ static void Check()
     Require(kitten.GetAcuteDose(now).Value() == .01 && kitten.LifetimeDose.Value() == .12, "Dose changed");
     foreach (var supply in Enum.GetValues<LifeSupportSupply>())
         Require(kitten.Condition.GetTimeWithout(supply, now).Seconds() == 2, $"Changed {supply}");
+    var seat = tube.Seat;
+    var tickCrew = tick.CreateDelegate<Func<IVASeat, KeyHash>>();
+    var dots = new PartModel.PerInstanceData[DotMatrix.Capacity];
+    void Steady(string label)
+    {
+        Require(tube.Message(1).Text == label, "Incorrect placard");
+        void Frame()
+        {
+            Cryotube.Advance(.016);
+            pose();
+            zone.CountKittens();
+            tickCrew(seat);
+            var readout = tube.Message(2);
+            panel.Layout(readout.Text, 2);
+            panel.Write(dots, double4x4.Identity, default, readout);
+        }
+        for (int i = 0; i < 1000; i++) Frame();
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 10000; i++) Frame();
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Console.WriteLine($"{label} rendered {panel.Count} dots, {allocated} managed bytes over 10,000 iterations");
+        Require(allocated == 0 && dots[0].EmissiveColor == tube.Message(2).Color &&
+            dots[0].StateBitFlag == 128, "Unexpected allocation or light state");
+    }
+    Steady(kitten.Name);
+    seat.AssignedKittenHash = KeyHash.Zero;
+    Steady("VACANT");
+    seat.AssignedKittenHash = kitten.NameHash;
+    pose();
     var counts = new object?[] { zone, null, 0, 0 };
     AccessTools.Method(typeof(LifeSupport), "CountCrew").Invoke(null, counts);
     Require((int)counts[2]! == 1 && (int)counts[3]! == 2, "Incorrect forecast or seat count");

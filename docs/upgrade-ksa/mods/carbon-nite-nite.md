@@ -37,11 +37,13 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 | Animation.cs | KittenRenderable._characterAvatar, _catEarAnim, Attachments.Helmet and Mmu | reflection | CharacterAvatar.cs, CatEarAnim.cs | Helmet and ear pose fail | high |
 | assets/CarbonNiteNite.xml | PressureCollar, Top, Bottom, Left, Right, Back, AlignedGroups, Part.Connector, VehicleEditor.ResolveStack | content-id | Part.cs, PartTemplate.cs, VehicleEditor.cs, EditorSnapMath.cs | Mismatched saved connector indices or orientation | high |
 | assets/CarbonNiteNite.xml | OutOfOptions_CarbonNiteNite, CNN_Meshes, CNN_Finish, PartModelGlass, Light, MeshView, Habitat, IVASeat, EVADoor, Collider, CustomMass, Life Support, Radial, ToSurface | content-id | CoreLifeSupportAGameData.xml, CoreIVASpaceAAssets.xml, MeshGlassIndirect.frag | Missing art, connection or crew | high |
+| Display.cs, DotMatrix.cs | PartModel.Get, ViewportData.Get, InstanceList, DentInstanceList, PerInstanceDent.Undented, PerInstanceData, StateBitFlag 128, EmissiveColor, Camera.EgoToClip, MVP, Program.GetPlayerTime | typed-call | PartModel.cs, PartTreeRenderData.cs, MeshIndirect.frag, Camera.cs | Missing, misaligned or incorrectly tinted lettering | high |
+| assets/CarbonNiteNite.xml | CNN_Dot_Visual, CNN_Display, EmptyBlack, DefaultNormalMap, ShadowCaster | content-id | PartModelModule.cs, PbrMaterialReference.cs | Missing shared light mesh or shader inputs | medium |
 | src/Commands.cs | Part.PartClicked, EVADoor.PerformEvaForSeat, Vehicle.SetSeatCrew, HabitatZone.FindZone, EnsureHabitatZones, KittenRoster.Kittens, LifetimeDose and AcuteDose | typed-call | Vehicle.cs, KittenRosterEntryData.cs | Bad test measurements | medium |
 
 # In-game acceptance
 
-Run editor for radial placement and all five stack nodes, cycle for crew and animation, range for the 15 m outline, EVA selection and cancellation, save for identity and the ShowCone XML attribute. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
+Run editor for radial placement and all five stack nodes, cycle for crew and animation, range for the 15 m outline, EVA selection and cancellation, save for identity and the ShowCone XML attribute. Run warp to compare the empty and sealed cabin at 10,000×. Check the 155° door opening and verify red vacancy, amber retrieval, cyan name and thaw pulse in flight. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
 
 # Upgrade history
 

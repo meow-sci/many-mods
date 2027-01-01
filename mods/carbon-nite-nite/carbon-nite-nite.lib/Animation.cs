@@ -13,12 +13,21 @@ public sealed partial class Cryotube
     }
 
     private static readonly double3 Hinge = new(0, -.53, -.977);
+    // Side limit is 90° + atan(Flare) ≈ 123°. Swing another 32° clear of the approach.
+    private const double OpenAngle = 155 * Math.PI / 180;
+    private enum PoseState { Dirty, Vacant, Awake, Frozen }
+    private PoseState lastPose;
+
     private void Pose()
     {
         var t = Phase;
         bool occupied = Seat.AssignedKittenHash != KeyHash.Zero;
-        var door = Ease(t, 0, .14) - Ease(t, .32, .45);
-        var rotation = doubleQuat.CreateFromAxisAngle(double3.UnitX, -1.84 * door);
+        var pose = Busy ? PoseState.Dirty : !occupied ? PoseState.Vacant :
+            t == 1 ? PoseState.Frozen : PoseState.Awake;
+        if (pose != PoseState.Dirty && lastPose == pose) return;
+        lastPose = pose;
+        var door = Ease(t, 0, ReachStart) - Ease(t, Docked, .45);
+        var rotation = doubleQuat.CreateFromAxisAngle(double3.UnitX, -OpenAngle * door);
         var roll = Ease(t, .53, .72);
         var vacuum = Ease(t, .72, .84);
         var ice = Ease(t, .84, 1);

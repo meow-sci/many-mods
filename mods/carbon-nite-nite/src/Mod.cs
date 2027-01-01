@@ -1,3 +1,4 @@
+using System.Text.Unicode;
 using Brutal.ImGuiApi;
 using HarmonyLib;
 using KSA;
@@ -24,6 +25,7 @@ public sealed partial class Mod(IModMenuService menu)
         try
         {
             _ = ModLibrary.Get<PartTemplate>(Cryotube.PartId);
+            Cryotube.LoadDisplay();
             harmony.PatchAll(typeof(Cryotube).Assembly);
             harmony.Patch(AccessTools.Method(typeof(Part), nameof(Part.DrawPartInfo), Type.EmptyTypes),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(Details)));
@@ -43,6 +45,7 @@ public sealed partial class Mod(IModMenuService menu)
     public void Unload()
     {
         ready = false;
+        Cryotube.UnloadDisplay();
         menuItem?.Dispose();
         harmony.UnpatchAll(harmony.Id);
     }
@@ -67,18 +70,21 @@ public sealed partial class Mod(IModMenuService menu)
         {
             if (!draw) return;
             ImGui.TextDisabled("OUT OF OPTIONS   /   CRYOSTASIS"u8);
+            Span<byte> title = stackalloc byte[32];
             int index = 0;
             if (Program.Editor == null && Program.ControlledVehicle is { } vessel)
                 foreach (var tube in vessel.Parts.Modules.Get<Cryotube>())
                 {
                     ImGui.Separator();
-                    ImGui.Text($"Tube {++index:00}");
+                    if (Utf8.TryWrite(title, $"Tube {++index:00}", out int length)) ImGui.Text(title[..length]);
                     Draw(tube);
                 }
             if (index == 0) ImGui.Text("Select a vessel with a cryotube."u8);
         }
         finally { ImGui.End(); }
     }
+
+    private static readonly List<KittenEva> Candidates = [];
 
     private static void Draw(Cryotube tube)
     {
@@ -88,6 +94,7 @@ public sealed partial class Mod(IModMenuService menu)
             ImGui.TextDisabled("One kitten. Mount on a crew cabin."u8);
             return;
         }
+        Span<byte> line = stackalloc byte[192];
         ImGui.PushID((nint)tube.InstanceId);
         try
         {
@@ -95,25 +102,29 @@ public sealed partial class Mod(IModMenuService menu)
                 tube.ToggleCone();
             if (tube.Busy)
             {
-                ImGui.Text($"{tube.Occupant?.Name ?? tube.Selection ?? "kitten"}   {(tube.Waking ? "Waking" : "Freezing")}   {(tube.Waking ? 1-tube.Phase : tube.Phase):P0}");
+                if (Utf8.TryWrite(line, $"{tube.Occupant?.Name ?? tube.Selection ?? "kitten"}   {(tube.Waking ? "Waking" : "Freezing")}   {(tube.Waking ? 1-tube.Phase : tube.Phase):P0}", out int size))
+                    ImGui.Text(line[..size]);
                 return;
             }
             if (tube.Frozen)
             {
                 ImGui.TextDisabled("Frozen   /   Shielded"u8);
-                if (ImGui.Button($"Wake {tube.Occupant?.Name ?? "kitten"}")) tube.Wake();
+                if (ImGui.Button(Utf8.TryWrite(line, $"Wake {tube.Occupant?.Name ?? "kitten"}", out int size)
+                    ? line[..size] : "Wake"u8)) tube.Wake();
                 return;
             }
             if (tube.Occupant is { } kitten)
             {
-                ImGui.Text($"{kitten.Name} is awake");
+                if (Utf8.TryWrite(line, $"{kitten.Name} is awake", out int size)) ImGui.Text(line[..size]);
                 ImGui.TextDisabled("Go on EVA to enter stasis."u8);
                 return;
             }
 
-            var candidates = Cryotube.Candidates();
+            var candidates = Cryotube.Candidates(Candidates);
             tube.Selection ??= (Program.ControlledVehicle as KittenEva ?? candidates.FirstOrDefault())?.Id;
-            var selected = candidates.Find(e => e.Id == tube.Selection);
+            KittenEva? selected = null;
+            foreach (var candidate in candidates)
+                if (candidate.Id == tube.Selection) { selected = candidate; break; }
             if (ImGui.BeginCombo("EVA kitten"u8, selected?.Id ?? "Select kitten"))
             {
                 try
@@ -128,8 +139,11 @@ public sealed partial class Mod(IModMenuService menu)
                 }
                 finally { ImGui.EndCombo(); }
             }
+            candidates.Clear();
+            if (selected != null) tube.Preview();
             var reason = tube.Check(selected, out double distance);
-            if (double.IsFinite(distance)) ImGui.Text($"{distance:F1} / {Cryotube.Reach:F0} m");
+            if (double.IsFinite(distance) && Utf8.TryWrite(line, $"{distance:F1} / {Cryotube.Reach:F0} m", out int length))
+                ImGui.Text(line[..length]);
             if (reason != null) ImGui.TextDisabled(reason);
             ImGui.BeginDisabled(reason != null);
             try

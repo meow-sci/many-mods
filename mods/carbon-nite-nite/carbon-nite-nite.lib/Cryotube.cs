@@ -86,11 +86,24 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     public IVASeat Seat => Parent.Modules.Get<IVASeat>()[0];
     private ChamberState CurrentState => Parent.Tree is { } tree && TryGetFrom(tree.States, out var list)
         ? list.GetState(this) : default;
-    public bool Frozen => Seat.AssignedKittenHash != KeyHash.Zero && CurrentState.Sleeper == Seat.AssignedKittenHash;
+    public bool Frozen
+    {
+        get
+        {
+            var hash = Seat.AssignedKittenHash;
+            return hash != KeyHash.Zero && CurrentState.Sleeper == hash;
+        }
+    }
     public static Cryotube? For(Part part) =>
         part.Template.Id == PartId && part.Modules.Get<Cryotube>() is [var tube] ? tube : null;
-    public KittenRosterEntryData? Occupant => Seat.AssignedKittenHash == KeyHash.Zero
-        ? null : Universe.KittenRoster.Find(Seat.AssignedKittenHash);
+    public KittenRosterEntryData? Occupant
+    {
+        get
+        {
+            var hash = Seat.AssignedKittenHash;
+            return hash == KeyHash.Zero ? null : Universe.KittenRoster.Find(hash);
+        }
+    }
 
     public bool ShowCone => CurrentState.ShowCone;
 
@@ -124,6 +137,8 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     private double progress;
     private static readonly HashSet<Cryotube> Moving = [];
 
+    private static readonly List<Cryotube> Pending = [];
+
     private void Start(KeyHash hash, bool waking)
     {
         passenger = hash;
@@ -142,7 +157,14 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     public static void Advance(double seconds)
     {
         if (Moving.Count == 0) return;
-        foreach (var tube in Moving.ToArray()) tube.Step(seconds);
+        // Boarding and disposal can remove tubes during Step.
+        foreach (var tube in Moving) Pending.Add(tube);
+        try
+        {
+            foreach (var tube in Pending)
+                if (tube.Busy && Moving.Contains(tube)) tube.Step(seconds);
+        }
+        finally { Pending.Clear(); }
     }
 
     private void Step(double seconds)

@@ -8,6 +8,8 @@ namespace OutOfOptions.CarbonNiteNite;
 [HarmonyPatch]
 internal static class Simulation
 {
+    private static readonly LifeSupportSupply[] Supplies = Enum.GetValues<LifeSupportSupply>();
+
     // Keep the stock seat occupied at all times. Only these consumers see the
     // filtered crew. This also preserves EVA wearers and attached-part forecasts.
     static IEnumerable<MethodBase> TargetMethods()
@@ -38,11 +40,12 @@ internal static class Simulation
         if (matches == 0) throw new InvalidOperationException($"Crew read changed in {__originalMethod}");
     }
 
-    private static KeyHash Active(IVASeat seat) => Cryotube.For(seat.Parent) is { Frozen: true }
+    private static KeyHash Active(IVASeat seat) => seat.AssignedKittenHash != KeyHash.Zero && Cryotube.For(seat.Parent) is { Frozen: true }
         ? KeyHash.Zero : seat.AssignedKittenHash;
 
     private static KeyHash Tick(IVASeat seat)
     {
+        if (seat.AssignedKittenHash == KeyHash.Zero) return KeyHash.Zero;
         if (Cryotube.For(seat.Parent) is not { Frozen: true, Occupant: { } kitten }) return seat.AssignedKittenHash;
         Suspend(kitten, entering: false);
         return KeyHash.Zero;
@@ -57,7 +60,7 @@ internal static class Simulation
         if (entering)
         {
             kitten.AcuteDose = kitten.GetAcuteDose(now);
-            foreach (var supply in Enum.GetValues<LifeSupportSupply>())
+            foreach (var supply in Supplies)
                 condition.SetTimeWithout(supply, condition.GetTimeWithout(supply, now));
         }
         condition.Time = kitten.AcuteDoseTime = now;

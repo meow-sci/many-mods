@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>CarbonNiteNite.HostChecks</AssemblyName>
+    <!-- Keep tiered recompilation out of the steady-state allocation measurement. -->
+    <TieredCompilation>false</TieredCompilation>
     <HostAssemblyPrivate>true</HostAssemblyPrivate>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>

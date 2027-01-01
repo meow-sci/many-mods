@@ -18,6 +18,8 @@ The part popup and details window share the same ImGui selector as the Mods pane
 
 **Show capture cone** toggles a cyan wireframe for that chamber. The native OutOfOptionsCryotubeData ShowCone attribute defaults to false when absent. The same local glass position, flare and reach drive both the test and the outline. Each edge ends where it meets the 15 m sphere. Two guide arcs cross at the farthest point. The renderer caches the lines in metres, compensates for part scale and draws them through Program.GizmosRenderer in the main flight view. Physical objects and terrain can hide the lines.
 
+The left hinge swings 155° from closed. The side edge of the guide runs at 90° + atan(0.65), about 123° from closed. Both the frame and pane reach full travel by 12.5% of the sequence, before the arm extends, and remain there through docking at 32%. On wake they follow the same curve backwards. Keep nearby suits and hardware clear of the door sweep.
+
 InputEvents.ApplyInputEvents advances the sequence after stock input. During extension, check the original EVA, its eligibility, the hatch and the berth each frame. Only one tube can claim a given EVA. At 20% call KittenEva.BoardVehicle for stock suit recovery, crew assignment, camera and control. The seated avatar then interpolates from the captured waist pose to the centre of the opening before settling inside. The arm follows the same waist transform. PartTree.UpdateRenderData uses SplineCurve.BuildSamples and SplineRenderer.AddTube as in FuelLinkList, with our own material atlas and two curling fingers. It creates no fuel link.
 
 # Simulation
@@ -31,6 +33,14 @@ Blender uses metres with the mount at Y=0 and glass facing −Y. The shell measu
 The hull, door, pane, lamps, roller, two foil surfaces and four frost strips share a 2048² atlas with diffuse, normal, packed occlusion/roughness/metallic and emissive maps. The raised kitten is a 35 × 57 grid sampled from the same height field that supplies the detail normals. The kitten looks left across a twisting torso. The high paw on the right reaches roughly 7 cm closer to the pane than the low paw. Independent crease fields radiate from the paws, boots, head and hip. All kittens share the same relief. The equipment plate uses the approved D8 artwork and the rover plate proportions.
 
 The animation advances in player seconds. PartTreeRenderData.EnsureBuilt poses the subparts before batching. IVASeat.UpdateSeatedRenderable uses the roster character in a standing pose on the controlled vessel. The game keeps its usual portrait. The pane and frame pivot together, then the helmet retracts, the roller descends, the sheet draws back into relief and four frost bands spread in from the window seal. A local point light supplements the emissive strips.
+
+# Dot-matrix display
+
+The upper bezel holds a 64 × 9 grid on a 9.2 mm pitch. Each 5 × 7 glyph has one blank column after it and dark margins above and below. Ten characters fit. Longer labels scroll in player time with a pause at both ends. The uppercase font includes digits and a small punctuation set. Unsupported characters show a question mark.
+
+The display takes its name from the native occupant. The EVA selector temporarily previews a name in amber while open. Readout.Cycle handles the brief start flicker, GRABBING, SEALING, a sweep over the decorative −196°C reading and the THAWING pulse. The steady lights are red for VACANT, cyan for the frozen name and amber for an awake passenger. No display state goes into XML.
+
+CNN_Dot_Visual supplies one two-triangle mesh and the existing emissive atlas. The main flight view batches lit cells of all visible panels through the same PartModel. It skips back faces, offscreen panels and text below roughly five pixels high. Each visible tube lazily caches the lit coordinates until the label or scroll offset changes. Static poses skip subpart writes. The renderer only updates instance transforms and colors, with no per-cell lights, part modules or runtime texture uploads.
 
 # Authoring
 

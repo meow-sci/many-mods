@@ -22,7 +22,8 @@ slots = part.findall("SubParts/SubPart")
 keys = {s.get("Key") for s in slots}
 assert len(keys) == len(slots)
 assert keys == set("Hatch Hull Vacant Occupied Door Pane Lights West East North South Film Roll Imprint".split())
-assert {s.get("Ref") for s in slots} == {s.get("Id") for s in xml.findall("SubPart")}
+assert xml.find("SubPart[@Id='CNN_Dot_Visual']/Components/PartModel/ShadowCaster").text == "false"
+assert {s.get("Ref") for s in slots} | {"CNN_Dot_Visual"} == {s.get("Id") for s in xml.findall("SubPart")}
 assert {s.get("Key") for s in slots if s.find("Transform/Scale") is None} == {"Hatch","Hull","Vacant","Door","Pane"}
 art = root / "art"
 assert (art / "Library.blend").stat().st_size > 1024
@@ -55,6 +56,8 @@ triangles = 0
 for mesh in doc["meshes"]:
     primitive, = mesh["primitives"]
     assert set(primitive["attributes"]) == {"POSITION","NORMAL","TEXCOORD_0"}
+    if mesh["name"] == "CNN_Dot":
+        assert doc["accessors"][primitive["indices"]]["count"] == 6
     triangles += doc["accessors"][primitive["indices"]]["count"] // 3
 assert triangles < 9000
 for texture in xml.findall("Texture"):

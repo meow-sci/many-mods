@@ -1,7 +1,7 @@
 """Author the chamber, its articulated meshes and linked assembly studies."""
 import bpy
 import numpy as np
-from math import pi
+from math import pi, radians
 from mathutils import Vector, Matrix
 from pathlib import Path
 from random import Random
@@ -161,8 +161,7 @@ for s in (-1,1):
     box((0,-.893,s*.873),(.79,.17,.125),0,.015)
     for x in (-.352,.352):
         rod((x,-.969,s*.873),(x,-.987,s*.873),.042,2,6)
-    for i in range(5):
-        box((s*(.178+i*.034),-.98,.872),(.017,.01,.058),3)
+
     box((s*.47,-.608,0),(.032,.071,1.399),3,.012)
 # A four-bolt 25 cm equipment plate beside the status lens.
 box((-.115,-.981,-.873),(.268,.018,.101),2,.006)
@@ -172,8 +171,12 @@ for a in (-1,1):
         x,z = -.115+a*.11325,-.873+b*.03325
         rod((x,-.992,z),(x,-.997,z),.009,4,6)
 box((.147,-.981,-.873),(.191,.027,.088),3,.012)
-box((0,-.98,.873),(.245,.012,.045),2,.004)
+# Recessed display between the upper fasteners. The light face is instanced in flight.
+box((0,-.986,.873),(.636,.022,.11),2,.006)
+box((0,-.994,.873),(.607,.009,.087),3,.003)
 finish('Hull')
+face(0,0,0,.0074,.0074,9)
+finish('Dot')
 for name,tile in [('Vacant',7),('Occupied',8)]:
     box((.147,-.999,-.873),(.138,.019,.045),tile,.007)
     finish(name)
@@ -245,7 +248,7 @@ for state in ('Vacant','Open','Frozen'):
             obj.location.y = -.687
         if state=='Open' and name in ('Pane','Door'):
             p = Vector((-.53,-.977,0))
-            obj.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(-1.84,4,'Z') @ Matrix.Translation(-p)
+            obj.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(radians(-155),4,'Z') @ Matrix.Translation(-p)
 for col in scene.collection.children:
     col.hide_viewport = col.name.startswith('CNN_')
     col.hide_render = col.hide_viewport

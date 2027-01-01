@@ -10,6 +10,22 @@
     <AoRoughMetal Ref="CNN_ORM" />
     <Emissive Ref="CNN_Emissive" />
   </PbrMaterial>
+  <!-- Render-only prototype. One shared quad per lit dot, no scene lights. -->
+  <PbrMaterial Id="CNN_Display">
+    <Diffuse Ref="EmptyBlack" />
+    <Normal Ref="DefaultNormalMap" />
+    <AoRoughMetal Ref="CNN_ORM" />
+    <Emissive Ref="CNN_Emissive" />
+  </PbrMaterial>
+  <SubPart Id="CNN_Dot_Visual">
+    <Components>
+      <PartModel Key="CNN_Dot_Model">
+        <Mesh Ref="CNN_Dot" />
+        <Material Ref="CNN_Display" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </Components>
+  </SubPart>
   <SubPart Id="CNN_Hull_Visual">
     <Components>
       <PartModel Key="CNN_Hull_Model">

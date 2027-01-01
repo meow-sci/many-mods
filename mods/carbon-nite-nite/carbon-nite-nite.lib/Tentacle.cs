@@ -15,12 +15,16 @@ public sealed partial class Cryotube
         {
             if (isEditedVehicle || viewport.Is(ViewportType.CharacterPortrait) ||
                 !TryGetFrom(__instance.States, out var list)) return;
+            bool display = viewport.IsMain() && viewport.HasAny(ViewportOptionFlags.RenderPartModels);
             foreach (var tube in list.Modules)
             {
+                bool arm = tube.Busy && !tube.Waking && tube.progress is > ReachStart and < Docked;
+                if (!display && !arm) continue;
+                var matrix = tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego);
+                if (display) tube.DrawDisplay(in matrix, viewport);
                 if (viewport.IsMain() && list.GetState(tube).ShowCone)
-                    tube.DrawCone(tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego));
-                if (tube.Busy && !tube.Waking && tube.progress is > .125 and < .32)
-                    tube.RenderArm(tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego), viewport, frameIndex);
+                    tube.DrawCone(matrix);
+                if (arm) tube.RenderArm(matrix, viewport, frameIndex);
             }
         }
     }
@@ -29,7 +33,7 @@ public sealed partial class Cryotube
     private void RenderArm(double4x4 matrix, IViewport viewport, int frameIndex)
     {
         var t = progress;
-        var length = Ease(t, .125, .183) - Ease(t, .29, .32);
+        var length = Ease(t, ReachStart, .183) - Ease(t, .29, Docked);
         if (length < .01) return;
         var port = new double3(.48, .41, -.83);
         var waist = Waist(t, out var suit);
