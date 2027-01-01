@@ -2,7 +2,7 @@ name = "stargato"
 description = "A paw-held projector links walk-through gates on four shared channels."
 version = "0.4.0"
 author = "meow sci"
-assets = ["Assets/stargato.xml", "Assets/Gates.xml"]
+assets = ["Assets/stargato.xml", "Assets/Gates.xml", "Assets/Sounds.xml"]
 
 [StarMap]
 EntryAssembly = "Stargato"

@@ -9,13 +9,15 @@ internal static class Sight
 {
     private static Gate? _preview, _last;
     private static bool _pointing, _lastSolid, _swapping;
-    private static long _fired;
+    private static long _fired, _sampleTime;
+    private static double3 _sample;
     private static float2 _cursor;
 
     internal static void Reset()
     {
         Adjust.Reset();
         _preview = _last = null;
+        _sampleTime = 0;
         _swapping = false;
         Hud.ResetInput();
         _pointing = false;
@@ -32,7 +34,17 @@ internal static class Sight
     internal static double3 Target(KittenEva kitten)
     {
         if (_last is { } shot && Stopwatch.GetElapsedTime(_fired).TotalSeconds < .23) return shot.Center;
-        if (_preview is { } gate) return gate.Center;
+        if (_preview is { } gate)
+        {
+            _sampleTime = Stopwatch.GetTimestamp();
+            _sample = gate.Center;
+            return _sample;
+        }
+        // A GPU pick can miss a frame as the pointer moves. Bridge that gap
+        // for the arm only, never for the reticle or placement.
+        if (_pointing && _sampleTime != 0 && Stopwatch.GetElapsedTime(_sampleTime).TotalSeconds < .08)
+            return _sample;
+        _sampleTime = 0;
         kitten.GetPhysicsStates().GetStatesCcf(out var pos, out _, out var facing);
         return pos + double3.UnitX.Transform(facing) * 10 - pos.Normalized() * 1.2;
     }

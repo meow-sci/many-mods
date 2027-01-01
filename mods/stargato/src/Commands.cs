@@ -179,6 +179,7 @@ internal static class Commands
             solidScale = Mod.Current?.Solid?.Scale, dashedScale = Mod.Current?.Dashed?.Scale,
             solidNormal = Mod.Solid is { } gate ? double3.Dot(gate.Normal, gate.Center.Normalized()) : (double?)null,
             nextSolid = Mod.NextSolid, crossings = Mod.Crossings, entry = Mod.LastEntry, traveller = Mod.LastTraveller,
+            audioCue = PortalAudio.LastCue, audioPitch = PortalAudio.LastPitch, audioProblem = PortalAudio.Problem,
             before = Mod.LastEntrySpeed, after = Mod.LastExitSpeed, speed = vel.Length(),
             speedError = Math.Abs(Mod.LastExitSpeed - Mod.LastEntrySpeed),
             solidDistance = Distance(Mod.Current?.Solid), dashedDistance = Distance(Mod.Current?.Dashed),

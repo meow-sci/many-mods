@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Reflection;
 using Brutal.Numerics;
 using Core;
@@ -74,7 +75,7 @@ internal static class Projector
             float3 body = float3.Pack(double3.Transform(offset, doubleQuat.Inverse(BodyToCcf(kitten))));
             // Inverse of KittenRenderable.ModelToBodyMatrix, with the EVA COM offset restored.
             float3 assembly = (body + kitten.CenterOfMassAsmbF) / _hand.Avatar.Core.Scale;
-            _hand.Target = new float3(-assembly.Y, -assembly.Z, assembly.X);
+            _hand.Track(new float3(-assembly.Y, -assembly.Z, assembly.X));
         }
         catch (Exception error)
         {
@@ -127,7 +128,19 @@ internal static class Projector
     {
         internal readonly CharacterAvatar Avatar = avatar;
         internal readonly bool RestoreMmu = avatar.Attachments.Mmu.Enabled;
-        internal float3 Target;
+        private float3 Target;
+        private AimMotion _motion;
+        private long _lastUpdate = Stopwatch.GetTimestamp();
+
+        // Run once per player frame, even while paused. All portal views and
+        // both animation callbacks share this exact pose target.
+        internal void Track(float3 target)
+        {
+            long now = Stopwatch.GetTimestamp();
+            Target = _motion.Step(target, (float)Stopwatch.GetElapsedTime(_lastUpdate, now).TotalSeconds);
+            _lastUpdate = now;
+        }
+
         private readonly ProjectorPose _pose = new(avatar.Core.CharacterModel.Skeleton);
         public float Priority => 5f;
         public bool ShouldUpdate { get; set; } = true;

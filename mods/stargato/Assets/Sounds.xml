@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+  <SpatialSoundData Id="StargatoGateSpace" DistanceFilter="false">
+    <VolumeRange Min="9" Max="75" />
+  </SpatialSoundData>
+  <SoundFile Id="StargatoEquipFile" Path="Assets/Audio/Equip.wav" TwoD="true" />
+  <Sound Id="StargatoEquip" SimSpeed="Ignore">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="StargatoEquipFile" /></SoundFiles>
+  </Sound>
+  <SoundFile Id="StargatoStowFile" Path="Assets/Audio/Stow.wav" TwoD="true" />
+  <Sound Id="StargatoStow" SimSpeed="Ignore">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="StargatoStowFile" /></SoundFiles>
+  </Sound>
+  <SoundFile Id="StargatoOpenFile" Path="Assets/Audio/Open.wav" TwoD="true" />
+  <Sound Id="StargatoOpen" SimSpeed="Ignore">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="StargatoOpenFile" /></SoundFiles>
+  </Sound>
+  <SoundFile Id="StargatoTransitFile" Path="Assets/Audio/Transit.wav" />
+  <Sound Id="StargatoTransit" SimSpeed="Ignore">
+    <SpatialSoundData Ref="StargatoGateSpace" />
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="StargatoTransitFile" /></SoundFiles>
+  </Sound>
+</Assets>

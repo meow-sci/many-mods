@@ -4,6 +4,41 @@ using RenderCore.Animation;
 
 namespace Stargato;
 
+// Smooth in the suit frame so a camera cut, a teleport or a very close hit
+// cannot swing the wrist through the helmet. +X is the kitten's left.
+internal struct AimMotion
+{
+    private const float Rad = MathF.PI / 180f;
+    private float _yaw, _pitch;
+
+    internal float3 Step(float3 target, float seconds)
+    {
+        float yaw = 0, pitch = -7 * Rad;
+        float length2 = target.LengthSquared();
+        if (length2 > 1e-6f && float.IsFinite(length2))
+        {
+            var ray = target / MathF.Sqrt(length2);
+            // Reduce steering behind the shoulder instead of wrapping at +/-180.
+            float front = Math.Clamp(1 + ray.Z, 0, 1);
+            yaw = Math.Clamp(MathF.Atan2(ray.X, MathF.Max(.35f, ray.Z)), -55 * Rad, 22 * Rad) * front;
+            pitch = Math.Clamp(MathF.Asin(Math.Clamp(ray.Y, -1, 1)), -40 * Rad, 14 * Rad);
+        }
+
+        // A time-based lerp for fine aiming and a maximum joint slew for flicks.
+        float dt = float.IsFinite(seconds) ? Math.Clamp(seconds, 0, .05f) : 0;
+        float dx = yaw - _yaw, dy = pitch - _pitch;
+        float distance = MathF.Sqrt(dx * dx + dy * dy);
+        float blend = 1 - MathF.Exp(-dt / .075f);
+        if (distance > 0) blend = MathF.Min(blend, 240 * Rad * dt / distance);
+        _yaw += dx * blend;
+        _pitch += dy * blend;
+        var (x, z) = MathF.SinCos(_yaw);
+        var (y, horizontal) = MathF.SinCos(_pitch);
+        // Use a fixed visual range. Only Sight and SurfacePick own the shot ray.
+        return new float3(x * horizontal, y, z * horizontal) * 1000;
+    }
+}
+
 /// <summary>Right arm only. Model space is centimetres, +X left, +Y up, +Z forward.</summary>
 internal sealed class ProjectorPose
 {
@@ -80,12 +115,9 @@ internal sealed class ProjectorPose
         float upper = (elbow - shoulder).Length(), lower = (wrist - elbow).Length();
         if (upper < .01f || lower < .01f) return;
         float3 aim = Unit(target - shoulder, float3.UnitZ);
-        // Keep the paw ahead of the shoulder for cross-body shots. Reach outward at the side
-        // for shots behind the kitten, leaving clearance between the coils and the suit.
-        float back = MathF.Max(0, -aim.Z);
         // The visor extends well past the chin. Keep the receiver below its lower
         // edge even when the shot itself is aimed slightly uphill.
-        float3 reach = Unit(new float3(MathF.Min(aim.X, .12f) - .57f - back,
+        float3 reach = Unit(new float3(MathF.Min(aim.X, .12f) - .57f,
             MathF.Min(-1.05f, aim.Y * .55f - 1.25f), MathF.Max(.08f, aim.Z + .2f)), -float3.UnitY);
         float distance = Math.Clamp(.90f * (upper + lower), MathF.Abs(upper - lower) + .005f, upper + lower - .005f);
         float along = (upper*upper - lower*lower + distance*distance) / (2*distance);

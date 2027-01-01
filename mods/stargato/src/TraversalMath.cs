@@ -263,3 +263,10 @@ internal sealed class Crossing
         return hit;
     }
 }
+
+internal static class TransitPitch
+{
+    // Gate-relative m/s. Keep a walking crossing full and a fast flyby intelligible.
+    internal static float At(double speed) =>
+        double.IsFinite(speed) ? (float)Math.Clamp(.88 + .04 * speed, .88, 2) : 1f;
+}

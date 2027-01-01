@@ -74,6 +74,16 @@
     {"expect":{"path":"restored.handProblem","equals":null}},
     {"expect":{"path":"restored.hand","equals":true}},
     {"call":"camera.orbit","params":{"frame":"Surface","azimuth":50,"elevation":-14,"distance":4,"fieldOfView":45}},
+    {"call":"bridge.wait","params":{"frames":6}},
+    {"call":"ui.pointer","params":{"x":320,"y":470,"game":true}},
+    {"call":"bridge.wait","params":{"frames":8}},
+    {"call":"ui.pointer","params":{"x":1060,"y":220,"game":true}},
+    {"call":"bridge.wait","params":{"frames":4}},
+    {"call":"ui.pointer","params":{"x":260,"y":600,"game":true}},
+    {"call":"bridge.wait","params":{"frames":8}},
+    {"call":"stargato.state","save":"swept"},
+    {"expect":{"path":"swept.handProblem","equals":null}},
+    {"expect":{"path":"swept.hand","equals":true}},
     {"call":"stargato.equip","params":{"enabled":false}}
   ]
 }

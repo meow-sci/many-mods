@@ -18,8 +18,48 @@ internal static class PoseChecks
         Near(float3.Transform(new float3(0, -9.4f, -23.5f), frame), grip, "Grip centre");
     }
 
+    private static void AimLimits()
+    {
+        const float deg = MathF.PI / 180;
+        var motion = new AimMotion();
+        float3 last = float3.UnitZ;
+        void Sweep(float3 target, float dt)
+        {
+            var current = float3.Normalize(motion.Step(target, dt));
+            float yaw = MathF.Atan2(current.X, current.Z) / deg;
+            float pitch = MathF.Asin(current.Y) / deg;
+            float change = MathF.Acos(Math.Clamp(float3.Dot(last, current), -1, 1)) / deg;
+            if (!(yaw is >= -55.01f and <= 22.01f && pitch is >= -40.01f and <= 14.01f &&
+                change <= 240 * Math.Clamp(dt, 0, .05f) + .05f))
+                throw new InvalidOperationException($"Aim limit: {yaw}, {pitch}, step {change}");
+            last = current;
+        }
+
+        // Deliberately reverse the pointer, cross the rear seam and lose depth.
+        foreach (var target in new[] { float3.UnitX, -float3.UnitX, float3.UnitY, -float3.UnitY,
+                     -float3.UnitZ, float3.Zero, new float3(float.NaN, 0, 1) })
+        {
+            Sweep(target, .4f);
+            for (int i = 0; i < 60; i++) Sweep(target, 1f / 60);
+        }
+        for (int i = 0; i < 240; i++) Sweep(new float3(i % 2 == 0 ? 1 : -1, .5f, .1f), 1f / 120);
+        var still = motion.Step(float3.UnitX, 0);
+        Near(still, motion.Step(-float3.UnitX, 0), "No time elapsed");
+
+        static float3 Track(int fps)
+        {
+            var smooth = new AimMotion();
+            float3 result = default;
+            for (int i = 0; i < fps / 4; i++) result = smooth.Step(new float3(.18f, .12f, 1), 1f / fps);
+            if (!(result.X > 160 && result.X < 180)) throw new InvalidOperationException("Aim response");
+            return result / 1000;
+        }
+        Near(Track(32), Track(144), "Consistent aim across frame rates");
+    }
+
     internal static void Run()
     {
+        AimLimits();
         var random = new Random(6121);
         float Sample() => random.NextSingle() * 2f - 1;
         float3 Direction() => float3.Normalize(new float3(Sample(), Sample(), Sample()));
