@@ -4,6 +4,8 @@ description: Changes to the Carbon Nite Nite knowledge bundle.
 ---
 # Log
 
+- 2026-12-31 • Documented the native cryotube camera pivot, selective EVA release branch, full-width console controls with inline eligibility errors, ribbed metal and chipped red spline material, and both voice gains. Added verification for vessel control before contact, during release and after reload.
+
 - 2026-12-31 • Added a waist brace and outward push during thaw, with the swish at full door opening and reel clicks on release to native EVA. The wake chime sounds when the arm is clear.
 
 - 2026-12-31 • Baked the approved off-white cake stencil into the existing atlas. Verified the backrest projection, shared indicator and pane UVs, and full freeze and thaw cycle in orbit.

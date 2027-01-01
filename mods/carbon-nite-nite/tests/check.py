@@ -23,6 +23,8 @@ for cue, clip in (
     assert source.get("Path") == "Audio/" + clip
     data = (assets / source.get("Path")).read_bytes()
     assert data.startswith(b"OggS") and b"\x01vorbis" in data[:64]
+assert xml.find("SoundFile[@Id='CNN_Love_File']").get("Volume") == "0.5775"
+assert xml.find("SoundFile[@Id='CNN_Know_File']").get("Volume") == "0.75"
 part = xml.find("Part[@Id='OutOfOptions_CarbonNiteNite']")
 collar, *nodes = part.findall("Connectors/Connector")
 assert collar.get("Key") == "PressureCollar" and collar.findtext("Flags") == "ToSurface"
@@ -56,7 +58,8 @@ assert high_paw > low_paw + .04
 assert .15 < max(map(max, grid)) < .26
 for texture in xml.findall("Texture"):
     png = (art / texture.get("Id")).with_suffix(".png").read_bytes()
-    assert struct.unpack_from(">II", png, 16) == (2048,2048)
+    side = 256 if texture.get("Id").startswith("CNN_Arm_") else 2048
+    assert struct.unpack_from(">II", png, 16) == (side,side)
 print("Source checks passed")
 if "--source-only" in sys.argv:
     sys.exit(0)
@@ -113,6 +116,8 @@ for texture in xml.findall("Texture"):
         side = 1024
     elif path.stem.endswith("_Normal"):
         family = 5
+    if path.stem.startswith("CNN_Arm_"):
+        side //= 8
     assert path.with_suffix(".toml").read_text().strip() == f"scblockformatfamily = {family}"
     with path.open("rb") as stream:
         header = stream.read(48)

@@ -4,6 +4,8 @@ description: CPU and GPU profiling, orbital benchmarks, code review and geometry
 ---
 # Profiling Carbon Nite Nite
 
+The arm has a dedicated 256² BC7 diffuse, 256² BC5 normal and 128² BC7 ORM chain. Together they use 154,238 bytes of KTX2 payload and about 192 KiB of block data before driver padding. These replace the old arm UV lookups in CNN_Finish. The three sweeps still total 1,380 triangles at full extension. No arm geometry runs at rest. The camera snap seeds the stock controller only on accepted actions. The GUI checks wake eligibility while the controls are visible. The idle host allocation test excludes open windows and transition work.
+
 ## Collecting a sample
 
 In flight, open **View → Profiler**. The main-thread rows begin with `CarbonNiteNite.`. When the profiler is closed the shared helper skips recording. Use the recording flags to distinguish live measurements from old history. Let at least 330 frames pass after a scene change to replace the rolling history. With the isolated game harness running, query a snapshot with

@@ -1,5 +1,6 @@
 using System.Text.Unicode;
 using Brutal.ImGuiApi;
+using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using StarMap.API;
@@ -117,6 +118,23 @@ public sealed partial class Mod(IModMenuService menu)
         return buffer[..length];
     }
 
+    private static bool CycleButton(ReadOnlySpan<char> label, bool enabled)
+    {
+        ConsoleStyle.EnsureInitialized();
+        var size = new float2(MathF.Max(1, ImGui.GetContentRegionAvail().X), ConsoleStyle.FrameHeightPx);
+        if (enabled) return ConsoleWidgets.PrimaryButton(label, "cycle", size);
+
+        // The native danger widget only turns red on hover. Disabled items
+        // never hover, so draw the danger outline after restoring style alpha.
+        ImGui.BeginDisabled();
+        try { ConsoleWidgets.DangerButton(label, "cycle", size); }
+        finally { ImGui.EndDisabled(); }
+        ImGui.GetWindowDrawList().AddRect(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(),
+            ConsoleStyle.ApplyAlpha(ConsoleStyle.DangerU32), ConsoleStyle.FrameRoundingPx,
+            ImDrawFlags.None, ConsoleStyle.WindowBorderThicknessPx);
+        return false;
+    }
+
     private static void Draw(Cryotube tube, bool shared = false)
     {
         if (tube.Parent.Tree is not { } tree) return;
@@ -136,31 +154,30 @@ public sealed partial class Mod(IModMenuService menu)
             {
                 if (Utf8.TryWrite(line[..^1], $"{tube.Occupant?.Name ?? tube.Selection ?? "kitten"}   {(tube.Waking ? "Waking" : "Freezing")}   {(tube.Waking ? 1-tube.Phase : tube.Phase):P0}", out int size))
                     ImGui.Text(Label(line, size));
+                CycleButton(tube.Waking ? "Wake" : "Enter stasis", false);
                 return;
             }
             if (tube.Frozen)
             {
                 ImGui.TextDisabled("Frozen   /   Shielded"u8);
-                bool low = tube.WakeJoules > 0 && !(Charge(tube, shared) >= tube.WakeJoules);
+                var blocked = tube.CheckWake(tube.WakeJoules > 0 ? Charge(tube, shared) : 0);
                 if (Utf8.TryWrite(line[..^1], $"Wake cost   {tube.WakeJoules:G} J", out int count)) ImGui.TextDisabled(Label(line, count));
-                if (low) ImGui.TextDisabled("Insufficient battery charge."u8);
-                ImGui.BeginDisabled(low);
-                try
+                if (blocked != null) ImGui.TextColored(ConsoleStyle.Danger, blocked);
+                Span<char> wake = stackalloc char[64];
+                var label = wake.TryWrite($"Wake {tube.Occupant?.Name ?? "kitten"}", out int written)
+                    ? wake[..written] : "Wake".AsSpan();
+                if (CycleButton(label, blocked == null))
                 {
-                    if (ImGui.Button(Utf8.TryWrite(line[..^1], $"Wake {tube.Occupant?.Name ?? "kitten"}", out int size)
-                        ? Label(line, size) : "Wake"u8))
-                    {
-                        if (tube.Wake(out var wakeReason)) PanelCharge.Clear();
-                        else TimedAlert.CreateWarning(wakeReason!);
-                    }
+                    if (tube.Wake(out var wakeReason)) PanelCharge.Clear();
+                    else TimedAlert.CreateWarning(wakeReason!);
                 }
-                finally { ImGui.EndDisabled(); }
                 return;
             }
             if (tube.Occupant is { } kitten)
             {
                 if (Utf8.TryWrite(line[..^1], $"{kitten.Name} is awake", out int size)) ImGui.Text(Label(line, size));
                 ImGui.TextDisabled("Go on EVA to enter stasis."u8);
+                CycleButton("Enter stasis", false);
                 return;
             }
 
@@ -171,7 +188,8 @@ public sealed partial class Mod(IModMenuService menu)
             KittenEva? selected = null;
             foreach (var candidate in candidates)
                 if (candidate.Id == tube.Selection) { selected = candidate; break; }
-            if (ImGui.BeginCombo("EVA kitten"u8, selected?.Id ?? "Select kitten"))
+            ImGui.SetNextItemWidth(-1f);
+            if (ImGui.BeginCombo("##eva"u8, selected?.Id ?? "Select kitten"))
             {
                 try
                 {
@@ -185,6 +203,7 @@ public sealed partial class Mod(IModMenuService menu)
                 }
                 finally { ImGui.EndCombo(); }
             }
+            bool noEva = candidates.Count == 0;
             if (!shared) candidates.Clear();
             if (selected != null) tube.Preview();
             var reason = tube.Check(selected, out double distance,
@@ -192,13 +211,13 @@ public sealed partial class Mod(IModMenuService menu)
             if (double.IsFinite(distance) && Utf8.TryWrite(line[..^1], $"{distance:F1} / {Cryotube.Reach:F0} m", out int length))
                 ImGui.Text(Label(line, length));
             if (Utf8.TryWrite(line[..^1], $"Freeze cost   {tube.FreezeJoules:G} J", out int cost)) ImGui.TextDisabled(Label(line, cost));
-            if (reason != null) ImGui.TextDisabled(reason);
-            ImGui.BeginDisabled(reason != null);
-            try
+            if (reason != null)
             {
-                if (ImGui.Button("Enter stasis"u8) && selected != null && tube.Capture(selected)) PanelCharge.Clear();
+                if (selected != null) ImGui.TextColored(ConsoleStyle.Danger, reason);
+                else ImGui.TextDisabled(noEva ? "No kittens on EVA"u8 : "Select an EVA kitten"u8);
             }
-            finally { ImGui.EndDisabled(); }
+            if (CycleButton("Enter stasis", reason == null) && selected != null && tube.Capture(selected))
+                PanelCharge.Clear();
         }
         finally { ImGui.PopID(); }
     }
