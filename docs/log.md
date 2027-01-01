@@ -1,5 +1,9 @@
 # Update log
 
+## 2027-01-01
+
+* Added [OBS capture with game audio](obs-capture.md) for Windows recordings and release media.
+
 ## 2026-12-30
 * Corrected [private assembly resolution](shared-code.md) and documented release triggers for shared projects.
 

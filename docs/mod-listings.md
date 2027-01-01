@@ -79,6 +79,9 @@ uses that exact value for its manifest, Borea `name` and release title.
 
 # Media
 
+For a companion video, use [OBS capture with game audio](obs-capture.md). Keep the video separate
+from the images the listing generator reads.
+
 | File in `mods/<id>/docs/media/` | Ideal | Borea accepts |
 |---|---|---|
 | `borea_thumbnail.webp` | 1024x1024 | shorter side 256 to 1024 pixels, longer side at most twice that, 256 KiB |
