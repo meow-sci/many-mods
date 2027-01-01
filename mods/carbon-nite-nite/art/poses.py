@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 from suit_boot import press_boot
 from foil_paw import press_paw
+from foil_face import press_eye, press_mouth
 
 out = Path(__file__).resolve().parents[3]/'artifacts'/'cryoposes'
 out.mkdir(parents=True, exist_ok=True)
@@ -107,14 +108,13 @@ for side,tip,lean,depth in ears:
 
     dx = side*face[0]-.117
     if name=='Catnap' or (name=='Reach' and side==-1):
-        lid = oval(face,side*.112,.035+5.5*dx*dx-.06*dx,.079,.011)
-        detail += .009*bell(oval(face,side*.112,.045,.081,.048))-.014*bell(lid)
-        shade += 1.55*bell(lid)
+        lid = oval(face,side*.112,.035+5.5*dx*dx-.06*dx,.079,.015)
+        detail += .009*bell(oval(face,side*.112,.045,.081,.048))-.011*bell(lid)
+        shade += .70*bell(lid)
     else:
         eye = oval(face,side*.119,.044+.009*side,.078,.078)
         brow = oval(face,side*.119,.144+.008*side-.35*dx,.065,.012)
-        detail += .032*bell(eye)-.014*ridge(eye)+.016*bell(brow)
-        shade += .61*ridge(eye,.19)
+        press_eye(eye,brow,detail,shade)
     muzzle = oval(face,side*.044,-.058,.048,.034)
     detail += .021*bell(muzzle)
     for j in range(3):
@@ -123,15 +123,16 @@ for side,tip,lean,depth in ears:
         detail -= .005*bell(whisker)
         shade += .42*bell(whisker)
 nose = oval(face,-.009,-.013,.042,.024)
+detail += .033*bell(nose)
+shade += .83*bell(nose)
 if name=='Catnap':
-    mouth = oval(face,0,-.078+4*(abs(face[0])-.045)**2,.094,.009)
-    detail += .033*bell(nose)-.014*bell(mouth)
-    shade += .88*bell(nose)+1.4*bell(mouth)
+    mouth = oval(face,0,-.078+4*(abs(face[0])-.045)**2,.094,.013)
+    detail -= .011*bell(mouth)
+    shade += .51*bell(mouth)
 else:
     width,height = {'Reach':(.092,.052),'Brace':(.051,.072),'Flip':(.076,.088)}[name]
     mouth = oval(face,.003+.16*(hz+.134),-.126+.87*face[0]**2,width,height)
-    detail += .033*bell(nose)+.018*ridge(mouth,.16)-.058*bell(mouth*1.35)
-    shade += .83*bell(nose)+1.4*bell(mouth**2*1.25)
+    press_mouth(mouth,detail,shade)
 
 for side,(wx,wz,roll,push,scale) in zip((-1,1),arms):
     shoulder = (torso[0]+side*.109,torso[1]+.104)

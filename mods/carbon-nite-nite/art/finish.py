@@ -123,6 +123,8 @@ shape = (.122+.114*spine[0])*dome(body)
 detail = .011*ridge(body,.08)
 shade = .24*ridge(body,.10)
 review = '--review-boots' in sys.argv
+if review:
+    from foil_face import press_eye, press_mouth
 for side,(leg_pos,foot_pos,pressure) in zip((-1,1),(
         ((-.147,-.378,-.31),(-.185,-.466,.34),.138),
         ((.074,-.438,.105),(.088,-.564,-.17),.104))):
@@ -159,12 +161,15 @@ for side,tip,lean,depth in ((-1,.315,.51,.081),(1,.352,.19,.116)):
     shade += .27*ridge(ear,.24)
 
     eye = oval(face,side*.122,.044+.006*side,.079,.079 if review else .077+.006*side)
-    pupil = oval(face,side*.122-.017,.050+.006*side,.025,.043)
-    iris = 0 if review else bell(pupil)
     brow = oval(face,side*.119,.144+.012*side-.32*(side*face[0]-.1),.068,.014)
     muzzle = oval(face,side*.044,-.058,.048,.034)
-    detail += .032*bell(eye)-.014*ridge(eye)+.018*bell(brow)-.023*iris+.021*bell(muzzle)
-    shade += .61*ridge(eye,.19)+1.68*iris
+    if review:
+        press_eye(eye,brow,detail,shade)
+        detail += .021*bell(muzzle)
+    else:
+        pupil = oval(face,side*.122-.017,.050+.006*side,.025,.043)
+        detail += .032*bell(eye)-.014*ridge(eye)+.018*bell(brow)-.023*bell(pupil)+.021*bell(muzzle)
+        shade += .61*ridge(eye,.19)+1.68*bell(pupil)
     for j in range(3):
         line = -.064-.024*j+(.27-.24*j)*(side*face[0]-.17)
         whisker = oval(face,side*.169,line,.049,.005)
@@ -172,8 +177,13 @@ for side,tip,lean,depth in ((-1,.315,.51,.081),(1,.352,.19,.116)):
         shade += .42*bell(whisker)
 nose = oval(face,-.009,-.013,.042,.024)
 mouth = oval(face,.006-.125*(hz+.135),-.127,.063,.088)
-detail += .033*bell(nose)+.018*ridge(mouth,.16)-.058*bell(mouth*1.35)
-shade += .83*bell(nose)+1.4*bell(mouth**2*1.25)
+if review:
+    detail += .033*bell(nose)
+    shade += .83*bell(nose)
+    press_mouth(mouth,detail,shade)
+else:
+    detail += .033*bell(nose)+.018*ridge(mouth,.16)-.058*bell(mouth*1.35)
+    shade += .83*bell(nose)+1.4*bell(mouth**2*1.25)
 
 # Each arm has a separate elbow, wrist and splay. The high paw is the
 # nearest point to the glass, while the lower paw is caught at the ribs.

@@ -10,7 +10,8 @@ from mathutils import Vector
 
 art = Path(__file__).resolve().parent
 out = art.parents[2]/'artifacts'/'cryoposes'
-(out/'revised').mkdir(exist_ok=True)
+renders = out/'soft-foil'
+renders.mkdir(exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=str(art/'Library.blend'))
 bpy.context.preferences.filepaths.save_version = 0
 scene = bpy.context.scene
@@ -149,7 +150,7 @@ def arrange(layout,scale,w,h,file):
             obj.location = origins[obj]+Vector((x,0,z))
     scene.render.resolution_x,scene.render.resolution_y = w,h
     camera.data.ortho_scale = scale
-    scene.render.filepath = str(out/'revised'/file)
+    scene.render.filepath = str(renders/file)
 
 if 'lineup' not in sys.argv:
     arrange([(-4.2,0),(-.78,1.025),(.78,1.025),(-.78,-1.025),(.78,-1.025)],4.20,1728,2240,'Four-poses.png')
@@ -157,5 +158,5 @@ if 'lineup' not in sys.argv:
 if 'draft' not in sys.argv:
     arrange([((i-2)*1.56,0) for i in range(5)],7.86,3540,990,'Five-poses.png')
     bpy.ops.file.pack_all()
-    bpy.ops.wm.save_as_mainfile(filepath=str(out/'revised'/'Carbon-Nite-Nite-Poses.blend'),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(renders/'Carbon-Nite-Nite-Poses.blend'),compress=True)
     bpy.ops.render.render(write_still=True)
