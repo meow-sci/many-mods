@@ -15,7 +15,7 @@ public sealed class AudioTrack : IDisposable
     private readonly Stopwatch _timer = Stopwatch.StartNew();
     private bool _ready, _playing, _disposed;
     private float _volume = -1, _speed = -1;
-    public string FileName { get; }
+    public string FileKey { get; }
     public AudioOptions Options { get; }
     public int Plays { get; private set; }
     public string Status { get; private set; } = "Loading";
@@ -35,11 +35,11 @@ public sealed class AudioTrack : IDisposable
         return _channel.TryGet3dAttributes(out var position, out _) == Result.Ok ? position.Length() : null;
     }
 
-    public AudioTrack(string path, AudioOptions options, KittenEva? source, bool paired)
+    public AudioTrack(string file, string path, AudioOptions options, KittenEva? source, bool paired)
     {
         if (!File.Exists(path)) throw new FileNotFoundException("Missing file. Rescan the audio folder.");
         if (GameAudio.System.IsNull()) throw new InvalidOperationException("Game audio is unavailable.");
-        FileName = Path.GetFileName(path);
+        FileKey = file;
         _source = source;
         Paired = paired;
         Options = source == null ? options : options.Snapshot();
@@ -55,7 +55,7 @@ public sealed class AudioTrack : IDisposable
         if (!_ready)
         {
             Check(_sound.TryGetOpenState(out var state, out _, out _, out _));
-            if (state == OpenState.Error) throw new IOException("Cannot decode " + FileName);
+            if (state == OpenState.Error) throw new IOException("Cannot decode " + FileKey);
             if (state != OpenState.Ready)
             {
                 if (_timer.Elapsed.TotalSeconds > 15) throw new TimeoutException("Audio load timed out.");

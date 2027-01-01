@@ -3,6 +3,10 @@ type: Log
 description: Changes to Dance Party documentation.
 ---
 
+# 2027-01-01
+
+Documented the default wheel pairings, archived Ogg Vorbis sources, release extraction and fresh-instance playback checks.
+
 # 2026-12-29
 
 Recorded the shared radial menu and in-game pointer navigation checks.

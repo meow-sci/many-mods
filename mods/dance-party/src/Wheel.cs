@@ -8,6 +8,8 @@ namespace MeowSci.DanceParty;
 
 internal sealed class Wheel
 {
+    private static readonly Dictionary<string, string> DefaultAudio = Routine.BuiltIns
+        .Where(r => r.AudioFile.Length > 0).ToDictionary(r => r.Name, r => r.AudioFile);
     private readonly PartySettings _data;
     public KittenEva Owner { get; }
     public RadialMenu<Assignment> Menu { get; }
@@ -45,7 +47,8 @@ internal sealed class Wheel
             ActionKind.Dance => DanceIcon,
             _ => AudioIcon
         };
-        string subtitle = paired && second.Length == 0
+        // Keep stock captions compact. The hover hint still identifies the track.
+        string subtitle = paired && second.Length == 0 && button.File != DefaultAudio.GetValueOrDefault(button.Dance)
             ? "+ " + (button.File.Length == 0 ? "Pick audio" : _data.Label(button.File)) : "";
         return new(name, icon, second, subtitle, tooltip, AutoWrap: string.IsNullOrWhiteSpace(button.LabelLine1));
     }

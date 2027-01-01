@@ -1,0 +1,2 @@
+# Keep bundled audio in Assets/DefaultAudio.zip. Release builds unpack it under obj.
+*.[oO][gG][gG]

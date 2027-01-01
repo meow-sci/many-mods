@@ -1,26 +1,28 @@
 # Dance Party
 
-Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. Music comes from your own files.
+Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. Five dances come with audio. Dab is silent by default. You can mute any dance or choose your own track.
 
 ## Play
 
 Take control of an EVA kitten and press **Shift+E**. The wheel works with the HUD hidden by **F2**, and toggling the HUD keeps the wheel open. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Dances loop by default. The backpack slips off behind the kitten as the emote begins, settles with a little wobble, then slips back onto the shoulders in 200 ms when you stop. It stays down across loops and direct dance changes.
 
-| Button on a fresh wheel | Action | Duration |
-|---|---|---|
-| 1 | Windmill Floss | 5 seconds |
-| 2 | Music folder | |
-| 3 | You can't C me | 7.224 seconds |
-| 4 | Dab | 2 seconds |
-| 5 | Griddy | 3.8 seconds |
-| 6 | Neat | 2.067 seconds |
-| 7 | Moon Shot | 5.6 seconds |
+| Button on a fresh wheel | Action | Duration | Bundled audio |
+|---|---|---|---|
+| 1 | Windmill Floss | 5 seconds | `windmill_floss.ogg` |
+| 2 | Music folder | | |
+| 3 | You can't C me | 7.224 seconds | `u_cant_c_me.ogg` |
+| 4 | Dab | 2 seconds | Silent |
+| 5 | Griddy | 3.8 seconds | `get_griddy.ogg` |
+| 6 | Neat | 2.067 seconds | `neat.ogg` |
+| 7 | Moon Shot | 5.6 seconds | `golf_ball_hit.ogg` |
+
+Hover over a dance to see its track. The bundled pairings loop at 100% volume and speed with no initial delay. Longer tracks play across animation loops. Neat waits about 0.48 seconds between plays to match the camera motion.
+
+Saved wheels keep their assignments. To add bundled audio to an existing button, open **Mods → Dance Party → Wheel**, select the button, enable **Play audio**, and choose a file marked **(built-in)**. Select **Loop** under **Repeat** for continuous playback.
 
 **Moon Shot** drops a striped ball and chips it with a short wedge. For a matching 5.600 s sound, place the strike at 3⅔ s from the start (zero-based sample 176,000 of 268,800 at 48 kHz). Use 100% speed and zero start and repeat delays. After 0.1 seconds of animated flight it becomes physical debris and keeps travelling if you stop. Turn off **Loop** for a single shot. On an existing wheel assign Moon Shot in settings. Local physics is required for a live ball. Up to 16 shots can be active at once. Normal debris cleanup applies and the mod retires unpiloted balls after 60 simulation seconds during the session. A save taken during flight can contain debris.
 
 **Neat** brings a camera up to the visor and snaps a photo with a brief flash. To pair your own shutter sound, put the click at 1.1167 seconds (sample 53,600 at 48 kHz). Use 100% speed and zero initial delay. For repeats at normal simulation speed, use a 2.0667-second file (99,200 samples at 48 kHz), Loop audio and zero repeat delay. Audio follows real time, so pauses and changes in simulation speed can shift the timing.
-
-Your saved wheel stays as you arranged it. To add Neat to an existing wheel, open **Mods → Dance Party**, select a button and choose **Dance → Neat**.
 
 - Start a dance, switch vehicles and start another on a different kitten. Each keeps its own animation and audio settings. Changes to a button apply the next time you start it.
 - Walk or use manual RCS to stop the controlled kitten's dance and its paired audio. Drifting is fine.
@@ -52,11 +54,11 @@ Use **Label line 1** and **Label line 2** for a centered caption on any dance, a
 | Volume | 0–200%, default 100%. Uses KSA's music mixer. |
 | Speed | 0–200%, default 100%. Speed changes pitch. Zero pauses the track. |
 | Initial delay | 0–5 seconds before the first play, default 0. |
-| No repeat | Play once. This is the default. |
+| No repeat | Play once. This is the default for new audio assignments. |
 | Repeat N | Play once plus 0–10 extra plays. |
 | Loop | Repeat until stopped. |
 | Repeat delay | 0–5 seconds between plays, default 0. Available for Repeat N and Loop. |
 
-Settings save automatically in `<instance>/.mods/dance-party/settings.json`. The audio library lives in `<instance>/.mods/dance-party/audio/`. Files must be directly inside that folder. In-game folders organize buttons independently of disk folders.
+Settings save automatically in `<instance>/.mods/dance-party/settings.json`. The mod reads bundled tracks from its installed `Audio/` folder. Your imports live in `<instance>/.mods/dance-party/audio/`. Files must be directly inside that folder. In-game folders organize buttons independently of disk folders.
 
 Animation choices are built in. Mod authors can [export new Actions from Blender](../../tools/kitten-eva/README.md) and register them in the mod before building.

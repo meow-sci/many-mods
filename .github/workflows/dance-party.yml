@@ -43,6 +43,6 @@ jobs:
       solution: mods/dance-party/DanceParty.slnx
       project: mods/dance-party/DanceParty.csproj
       checks: |
-        dotnet run -c Release --no-build --project mods/dance-party/tests/DanceParty.Tests.csproj
+        dotnet run -c Release --no-build --project mods/dance-party/tests/DanceParty.Tests.csproj -- mods/dance-party/Assets/DefaultAudio.zip "$STAGE"
     secrets:
       KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

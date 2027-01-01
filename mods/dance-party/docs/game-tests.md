@@ -9,6 +9,7 @@ Use a fresh instance at 1× with the standard Rocket available. The scenario spa
 
 ```sh
 harness/ksa-agent --mod dance-party launch --build --profile low
+harness/ksa-agent --mod dance-party run defaults
 harness/ksa-agent --mod dance-party run dance
 harness/ksa-agent --mod dance-party run pack
 harness/ksa-agent --mod dance-party run moon
@@ -42,6 +43,10 @@ All 46 steps passed on KSA 2026.12.16.6121. Run `pack` on a fresh wheel. Inspect
 # Moon Shot scenario
 
 All 108 steps passed on KSA 2026.12.16.6121. Use the low profile at 960 by 540. ImGui pointer clicks enter Music, back out with a right click, start Dab and open settings from the hub. Use simulation time to line up captures while the game loads terrain. Run `moon` once in a fresh game process with the default seven wedges. The test places a grounded kitten on Luna and Mars in turn. Inspect the ball drop, resting pose, swing and strike. The test checks the shot count before and after contact, local release speed and debris separation after Escape. The release counter is cumulative for the game process. Debris can remain in this disposable save.
+
+# Default audio scenario
+
+Run `defaults` in a fresh instance before any scenario that assigns files. No import is required. The scenario selects all six dances, checks each shipped file key and playing 3D channel, verifies that Neat repeats, and checks that Dab has no audio. The two captures show the default captions and Neat hover hint. The remaining audio scenarios use the separate user library to check custom assignments.
 
 # Hidden HUD scenario
 

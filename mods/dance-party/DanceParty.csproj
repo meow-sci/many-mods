@@ -27,4 +27,18 @@
   <ItemGroup>
     <Compile Include="$(RepoRoot)shared/MediaLibrary/LibraryFileBrowser.cs" Link="Shared/MediaLibrary/LibraryFileBrowser.cs" />
   </ItemGroup>
+
+  <!-- Expand into obj on every distribution build so removed tracks cannot leak into a later release. -->
+  <Target Name="ExpandDanceAudio" BeforeTargets="BuildModDistribution"
+          Condition="'$(Configuration)' == 'Release' and '$(DesignTimeBuild)' != 'true' and '$(BuildModDistribution)' == 'true'">
+    <PropertyGroup>
+      <_DanceAudioDir>$(IntermediateOutputPath)default-audio</_DanceAudioDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(_DanceAudioDir)" />
+    <Unzip SourceFiles="Assets/DefaultAudio.zip" DestinationFolder="$(_DanceAudioDir)" />
+    <ItemGroup>
+      <_DanceAudio Include="$(_DanceAudioDir)/*.ogg" />
+      <ModContent Include="@(_DanceAudio)" ModPath="Audio/%(_DanceAudio.Filename)%(_DanceAudio.Extension)" />
+    </ItemGroup>
+  </Target>
 </Project>

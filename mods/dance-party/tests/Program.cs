@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Numerics;
 using MeowSci.DancePartyLib;
 using MeowSci.ModData;
@@ -80,14 +81,49 @@ custom.LabelLine2 = " Tracks ";
 Check(custom.WheelLabel(settings) == ("My", "Tracks") && custom.Title(settings) == "Music");
 custom.LabelLine1 = custom.LabelLine2 = "";
 Check(custom.WheelLabel(settings) == ("Music", ""));
-Check(settings.Root.Buttons[2] is { Kind: ActionKind.Dance, Dance: "You can't C me", WithAudio: false });
-Check(settings.Root.Buttons[3] is { Kind: ActionKind.Dance, Dance: "Dab", WithAudio: false });
-Check(settings.Root.Buttons[4] is { Kind: ActionKind.Dance, Dance: "Griddy", WithAudio: false });
-Check(settings.Root.Buttons[5] is { Kind: ActionKind.Dance, Dance: "Neat", WithAudio: false });
-Check(settings.Root.Buttons[6] is { Kind: ActionKind.Dance, Dance: "Moon Shot", WithAudio: false });
+var defaults = new Dictionary<string, string>
+{
+    ["Windmill Floss"] = "Audio/windmill_floss.ogg",
+    ["You can't C me"] = "Audio/u_cant_c_me.ogg",
+    ["Dab"] = "",
+    ["Griddy"] = "Audio/get_griddy.ogg",
+    ["Neat"] = "Audio/neat.ogg",
+    ["Moon Shot"] = "Audio/golf_ball_hit.ogg"
+};
+Check(settings.Root.Count == defaults.Count + 1 && settings.Root.Buttons[1].Kind == ActionKind.Folder);
+Check(settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance).Select(b => b.Dance).SequenceEqual(defaults.Keys));
+Check(settings.Label("Audio/neat.ogg") == "neat.ogg");
+settings.SetLabel("neat.ogg", "My own shutter");
+Check(settings.Label("Audio/neat.ogg") == "neat.ogg" && settings.Label("neat.ogg") == "My own shutter");
+if (args.Length == 2)
+{
+    // CI supplies the source archive and the distribution stage from this build.
+    using var zip = ZipFile.OpenRead(args[0]);
+    string stage = args[1];
+    var files = defaults.Values.Where(f => f.Length > 0).ToArray();
+    Check(zip.Entries.Count == files.Length);
+    Check(Directory.GetFiles(Path.Combine(stage, "Audio")).Length == files.Length);
+    foreach (string file in files)
+    {
+        using var entry = zip.GetEntry(Path.GetFileName(file))!.Open();
+        using var data = new MemoryStream();
+        entry.CopyTo(data);
+        var staged = File.ReadAllBytes(Path.Combine(stage, file));
+        Check(staged.AsSpan().StartsWith("OggS"u8) && staged.SequenceEqual(data.ToArray()));
+    }
+    Console.WriteLine("Passed source archive and staged audio checks.");
+}
 foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance))
 {
     Check(button.Loop);
+    Check(button.File == defaults[button.Dance] && button.WithAudio == (button.File != ""));
+    if (button.WithAudio)
+    {
+        Check(button.Audio is { Repeat: RepeatMode.Loop, Volume: 100, Speed: 100, InitialDelay: 0 });
+        if (button.Dance == Routine.Neat)
+            Check(Math.Abs(button.Audio.Delay + 76347f / 48000 - 124f / 60) < .0001f);
+        else Check(button.Audio.Delay == 0);
+    }
     var routine = Routine.BuiltIns.Single(r => r.Name == button.Dance);
     using var stream = routine.Open();
     using var reader = new BinaryReader(stream);
@@ -211,7 +247,7 @@ try
 {
     string path = Path.Combine(temp.FullName, "settings.json");
     File.WriteAllText(path, """{"Root":{"Count":1,"Buttons":[{"Kind":"Dance","Dance":"Windmill Floss"}]}}""");
-    Check(PartySettings.Load(path).Root.Buttons[0].Loop);
+    Check(PartySettings.Load(path).Root.Buttons[0] is { Loop: true, WithAudio: false, File: "" });
     settings.Root.Buttons[2].Kind = ActionKind.Audio;
     settings.Root.Buttons[2].File = "My pick.wav";
     settings.Save(path);

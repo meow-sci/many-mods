@@ -8,6 +8,10 @@ namespace MeowSci.DanceParty;
 internal sealed class Party
 {
     private readonly string _path;
+    // A bundled key includes "Audio/" so an import with the same filename stays independent.
+    private readonly Dictionary<string, string> _bundled = Routine.BuiltIns
+        .Where(r => r.AudioFile.Length > 0)
+        .ToDictionary(r => r.AudioFile, r => Path.Combine(Path.GetDirectoryName(typeof(Party).Assembly.Location)!, r.AudioFile));
     private long? _saveAt;
     private readonly bool _readOnly;
     private readonly Dictionary<KittenEva, AudioTrack> _tracks = new(ReferenceEqualityComparer.Instance);
@@ -46,7 +50,7 @@ internal sealed class Party
         try
         {
             Library.EnsureDir();
-            Files = Library.Scan();
+            Files = [.. Library.Scan(), .. _bundled.Keys.Where(key => File.Exists(_bundled[key]))];
             Error = null;
         }
         catch (Exception ex) { Error = ex.Message; }
@@ -74,7 +78,8 @@ internal sealed class Party
     public void Play(string file, AudioOptions options, KittenEva? kitten, bool paired = false)
     {
         if (!Library.Supports(file)) throw new IOException("Select an audio file first.");
-        var next = new AudioTrack(Library.FullPath(file), options, kitten, paired);
+        string path = _bundled.TryGetValue(file, out var bundled) ? bundled : Library.FullPath(file);
+        var next = new AudioTrack(file, path, options, kitten, paired);
         if (kitten == null)
         {
             _preview?.Dispose();
@@ -132,7 +137,7 @@ internal sealed class Party
         catch (Exception e)
         {
             Error = e.Message;
-            Console.WriteLine($"dance-party: {track.FileName}: {Error}");
+            Console.WriteLine($"dance-party: {track.FileKey}: {Error}");
             return false;
         }
     }
