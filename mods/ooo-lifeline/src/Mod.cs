@@ -13,6 +13,7 @@ public sealed partial class Mod
 {
     private readonly Harmony harmony = new("MeowSci.OutOfLifeline");
     private static bool settings;
+    private static float2 reachCenter, resetTuningCenter;
     private static Vehicle? selected, target;
     private static Part? sourceRail;
     private static bool visible, compact;
@@ -110,13 +111,31 @@ public sealed partial class Mod
     private static void Tuning()
     {
         dragging = null;
+        ImGui.TextColored(Mint,"NEW CONNECTIONS"u8);
+        int reach = Lifelines.InitialReach;
+        float em = ImGui.GetFontSize();
+        ImGui.SetNextItemWidth(11.5f*em);
+        reachCenter = ImGui.GetCursorScreenPos()+new float2(5.75f,.65f)*em-ImGui.GetMainViewport().Pos;
+        if (ImGui.SliderInt("Initial reach"u8,ref reach,Lifelines.MinReach,Lifelines.MaxLength,"%d m"u8,ImGuiSliderFlags.AlwaysClamp))
+            Lifelines.InitialReach = reach;
+        if (ImGui.IsItemDeactivatedAfterEdit()) layout.Save();
+        ImGui.TextWrapped("Maximum distance to clip an EVA or connect two vessels."u8);
+        ImGui.Separator();
         ImGui.TextColored(Mint,"TETHER RESPONSE"u8);
         ImGui.SliderFloat("Stiffness"u8, ref Lifelines.Frequency, 1, 10, "%.1f Hz"u8, ImGuiSliderFlags.AlwaysClamp);
         ImGui.SliderFloat("Damping"u8, ref Lifelines.Damping, .05f, 1, "%.2f"u8, ImGuiSliderFlags.AlwaysClamp);
 
         ImGui.SliderFloat("Rigidity"u8, ref Lifelines.Rigidity, 0, 1, "%.2f"u8, ImGuiSliderFlags.AlwaysClamp);
         ImGui.TextWrapped("Rigidity resists folds. Lower damping increases rebound."u8);
-        if (ImGui.Button(" Reset tuning "u8)) { Lifelines.Frequency = 4; Lifelines.Damping = .24f; Lifelines.Rigidity = .68f; }
+        resetTuningCenter = ImGui.GetCursorScreenPos()+new float2(2,.65f)*em-ImGui.GetMainViewport().Pos;
+        if (ImGui.Button(" Reset tuning "u8))
+        {
+            Lifelines.Frequency = 4;
+            Lifelines.Damping = .24f;
+            Lifelines.Rigidity = .68f;
+            Lifelines.InitialReach = Lifelines.DefaultReach;
+            layout.Save();
+        }
     }
 
     private static readonly float4 Mint = new(.36f,.9f,.76f,1);
@@ -181,7 +200,7 @@ public sealed partial class Mod
             if (Targets.Count == 0)
             {
                 dragging = null;
-                ImGui.TextWrapped("No other anchor within 10 m of this point."u8);
+                ImGui.TextWrapped($"No other anchor within {Lifelines.InitialReach} m of this point.");
                 return;
             }
             if (!Targets.Exists(MatchesTarget)) { target = Targets[0].Ship; page = 0; }
@@ -228,8 +247,9 @@ public sealed partial class Mod
             return;
         }
         if (!Visible.Contains(anchor) || ImGui.IsMouseDown(ImGuiMouseButton.Right)) { dragging = null; return; }
-        float slack = Math.Clamp(extra + (ImGui.GetMousePos().X-startX)/40f, 0, 5);
-        ImGui.TextColored(Gold,$"+{slack:F2} m   /   Total {anchor.Delta(source).Length()+slack:F2} m");
+        double distance = anchor.Delta(source).Length();
+        float slack = Math.Clamp(extra + (ImGui.GetMousePos().X-startX)/40f, 0, Lifelines.SlackLimit(distance));
+        ImGui.TextColored(Gold,$"+{slack:F2} m   /   Total {distance+slack:F2} m");
         if (ImGui.IsMouseReleased(ImGuiMouseButton.Left))
         {
             if (Lifelines.Throw(source, anchor, slack)) { extra = 0; }

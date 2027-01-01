@@ -783,7 +783,8 @@
         "- Mount weathered rails in four lengths from 0.25 to 2 m.",
         "- Open Mods > Out of Lifeline or right-click an EVA near an anchor.",
         "- Pick the endpoints on a compact diagram. Drag for up to five extra metres.",
-        "- Connect separate vessels or floating hardware, tune rebound and optionally give a kitten a second line.",
+        "- Clip an EVA or connect two vessels within 25 m. Set one reach limit for all new lines in Tuning.",
+        "- Attach up to four lines per kitten and adjust each line from 0.5 to 50 m.",
         "",
         "Lines last for the current session. Reconnect after loading a save."
       ],

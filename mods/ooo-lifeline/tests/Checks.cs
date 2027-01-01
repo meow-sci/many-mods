@@ -15,6 +15,17 @@ internal static partial class Checks
     static void Main()
     {
         CompareRevision();
+        Check(Lifelines.InitialReach == 25 && Lifelines.WithinReach(25) &&
+            !Lifelines.WithinReach(Math.BitIncrement(25d)), "initial reach includes exactly 25 m");
+        Lifelines.InitialReach = 10;
+        Check(Lifelines.SearchRadius == 11 && !Lifelines.WithinReach(10.01) &&
+            Line.Reel(40,40,1) == 40,"shorter reach leaves existing reels alone");
+        Lifelines.InitialReach = 999;
+        Check(Lifelines.InitialReach == 50 && Lifelines.SlackLimit(49.25) == .75f &&
+            Lifelines.SlackLimit(50) == 0, "reach and slack respect reel capacity");
+        Lifelines.InitialReach = 0;
+        Check(Lifelines.InitialReach == 1,"reach lower bound");
+        Lifelines.InitialReach = Lifelines.DefaultReach;
         var assets = System.Xml.Linq.XDocument.Load(Path.Combine(AppContext.BaseDirectory,"OutOfLifeline.xml"));
         foreach (var mm in new[] { 250, 500, 1000, 2000 })
         {

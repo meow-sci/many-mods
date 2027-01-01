@@ -30,10 +30,12 @@ Build mods/ooo-lifeline/OutOfLifeline.slnx, run HostChecks and follow [game test
 | ooo-lifeline.lib/Lifelines.cs | ModLibrary.TryGet, SoundBehavior, LedButtonDown, GameAudio.Play2DSound | typed-call | Core/Sounds.xml | Missing throw or latch cue | low |
 | ooo-lifeline.lib/HullIndex.cs | Module<ColliderModule>.TryGetFrom, ShapeTemplate, Scale, PositionVehicleAsmb, Collider2VehicleAsmb, ConvexHullColliderTemplate.GetBaseHull, HullBoundingPlanes | typed-call | KSA/ColliderModule.cs, ColliderRaycast.cs, BepuPhysics.Collidables/ConvexHull.cs | Stale poses, wrong primitive dimensions or incorrect hull planes | high |
 | ooo-lifeline.lib/Contacts.cs | Vehicle.BoundingSphereRadiusBody, NearbyVehicles, Body2Cce.Inverse, GetPositionEcl, GetVelocityEcl, BodyRates, Face fallback | typed-call | Vehicle.cs, CrewPortraitPanel.cs | Incorrect route, hidden anchors or slip against rotating hulls | high |
-| src/Hud.cs, QuickConnect.cs and Mod.cs | Constants.DocumentsFolderPath, MainViewport.GetCamera, EgoToScreen, GetForwardEcl, FramebufferSize, ImDrawListPtr.VtxBuffer.Span, Program.DrawUI and IsModalOpen | typed-call | Camera.cs, Program.cs, Brutal.ImGuiApi/ImDrawListPtr.cs | Glass panel, cat position or label hit regions drift | medium |
+| src/Hud.cs, QuickConnect.cs and Mod.cs | Constants.DocumentsFolderPath, MainViewport.GetCamera, EgoToScreen, GetForwardEcl, FramebufferSize, ImDrawListPtr.VtxBuffer.Span, ImGui.SliderInt, ImGui.IsItemDeactivatedAfterEdit, Program.DrawUI and IsModalOpen | typed-call | Camera.cs, Program.cs, Brutal.ImGuiApi/ImDrawListPtr.cs | Glass panel, cat position or label hit regions drift | medium |
 | src/Commands.cs | Profiler.GpuTag.Spline, LightShadowSpline, PBRMaterial, GameProfiler, KittenRoster, IVASeat, EVADoor.PerformEvaForSeat, PartClicked | typed-call | Profiler.cs, EVADoor.cs, Part.cs | Missing pass readouts or fixture EVA | medium |
 
 # In-game acceptance
+
+Run reach with the default HUD layout. Check that ImGui.SliderInt in Tuning controls both EVA and vessel search and placement, persists via Constants.DocumentsFolderPath and leaves existing lines alone. Verify Quick Connect occlusion out to the selected reach and the stock EVA popup just inside and outside it.
 
 HostChecks must match SplineCurve.BuildSamples rings bit for bit on supported SIMD hosts. Recheck the 16-way unpinned curve, arc search and double reflection orientation with each KSA upgrade. The gate still uses stock sampling. Verify both moving endpoints when several lines share one ship and when switching between ships, since the last transform for each role is reused within the draw pass.
 

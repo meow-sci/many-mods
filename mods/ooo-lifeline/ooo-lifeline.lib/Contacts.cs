@@ -92,7 +92,7 @@ internal sealed class Contacts
         {
             if (v == ship || v is KittenEva || v.IsDisposed) continue;
             var delta = eye-v.GetPositionEcl();
-            if (delta.Length() > 11 + v.BoundingSphereRadiusBody) continue;
+            if (delta.Length() > Lifelines.SearchRadius + v.BoundingSphereRadiusBody) continue;
             var q = v.Body2Cce.Inverse();
             Include(HullIndex.For(v),(delta.Transform(q)+v.CenterOfMassAsmb).ToBepu(),q.ToBepu(),null,0);
         }

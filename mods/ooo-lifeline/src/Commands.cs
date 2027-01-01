@@ -113,16 +113,23 @@ public sealed partial class Mod
             triangles = Draw.Triangles });
     }
 
-    [AgentCommand("lifeline.hud", Summary = "Inspect live HUD controls or open Quick Connect on an EVA.", Params = ["name:string","quick:bool"])]
+    [AgentCommand("lifeline.hud", Summary = "Inspect live HUD controls or open Quick Connect on an EVA.", Params = ["name:string","quick:bool","tuning:bool"])]
     internal static string HudState(string parameters)
     {
-        if (JsonNode.Parse(parameters)?["quick"]?.GetValue<bool>() == true)
+        var request = JsonNode.Parse(parameters);
+        if (request?["tuning"]?.GetValue<bool>() == true)
+        {
+            if (!visible) Open(Program.ControlledVehicle);
+            Mode(false,true);
+        }
+        else if (request?["quick"]?.GetValue<bool>() == true)
         {
             Open(Find(parameters));
             Mode(true);
         }
         static object XY(float2 p) => new { x = (int)p.X, y = (int)p.Y };
         return JsonSerializer.Serialize(new { visible, quick, compact, settings, scrolling, contentHeight, panelHeight = panelSize.Y, layout.Scale, layout.Shortcut,
+            initialReach = Lifelines.InitialReach, reach = XY(reachCenter), resetTuning = XY(resetTuningCenter),
             button = XY(buttonCenter), mapButton = XY(mapCenter), grip = XY(gripCenter), resize = XY(resizeCenter),
             slider = XY(sliderCenter), unclip = XY(unclipCenter), markerCount, obscured,
             markers = Enumerable.Range(0,markerCount).Select(i => new { number = Numbers[i], at = XY(Centers[i]-screenOrigin) }) });
@@ -135,7 +142,7 @@ public sealed partial class Mod
         var eva = Find(parameters);
         int index = p["index"]?.GetValue<int>() ?? 0;
         var line = Lifelines.Lines.Where(l=>l.Source.Ship == eva).ElementAt(index);
-        line.Target = Math.Clamp(p["meters"]!.GetValue<float>(),.5f,50);
+        line.Target = Math.Clamp(p["meters"]!.GetValue<float>(),.5f,Lifelines.MaxLength);
         return State(parameters);
     }
 

@@ -65,7 +65,7 @@ internal sealed class Line(Source source, Anchor anchor, float length)
         (Begin-Source.Ship.CenterOfMassAsmb).Transform(Source.Ship.Body2Cce) -
         (Point-Anchor.Ship.CenterOfMassAsmb).Transform(Anchor.Ship.Body2Cce);
     internal static float Reel(float current, float requested, float dt) =>
-        current + Math.Clamp(Math.Clamp(requested,.5f,50)-current,-1.5f*dt,5*dt);
+        current + Math.Clamp(Math.Clamp(requested,.5f,Lifelines.MaxLength)-current,-1.5f*dt,5*dt);
     internal static float Glide(float position, float pull, float limit, float dt)
     {
         float target = Math.Clamp(position+pull,-limit,limit);
@@ -124,6 +124,20 @@ public static class Lifelines
     public static float Frequency = 4f, Damping = .24f;
     public static float Rigidity = .68f;
     public const int Capacity = 4;
+    internal const int DefaultReach = 25, MinReach = 1, MaxLength = 50;
+    private static int initialReach = DefaultReach;
+    internal static int InitialReach
+    {
+        get => initialReach;
+        set => initialReach = Math.Clamp(value,MinReach,MaxLength);
+    }
+
+    // One extra metre for the broad phase includes the EVA eye-to-harness offset.
+    internal static double SearchRadius => InitialReach+1;
+    internal static bool WithinReach(double distance) => distance <= InitialReach;
+
+    internal static float SlackLimit(double distance) => (float)Math.Clamp(MaxLength-distance,0,5);
+
     internal static int Used(Source source)
     {
         int count = 0;
@@ -143,11 +157,11 @@ public static class Lifelines
         {
             if (ship == source.Ship || ship is KittenEva || ship.IsDisposed) continue;
             if ((source.Ship.GetPositionEcl()-ship.GetPositionEcl()).Length() >
-                11+ship.BoundingSphereRadiusBody+source.Ship.BoundingSphereRadiusBody) continue;
+                SearchRadius+ship.BoundingSphereRadiusBody+source.Ship.BoundingSphereRadiusBody) continue;
             foreach (var part in Rails(ship))
             {
                 Anchor anchor = new(ship, part);
-                if (anchor.Delta(source).Length() <= 10) result.Add(anchor);
+                if (WithinReach(anchor.Delta(source).Length())) result.Add(anchor);
             }
         }
     }
@@ -156,7 +170,7 @@ public static class Lifelines
     {
         if (!source.Valid || source.Ship == anchor.Ship || !anchor.Valid || !Anchor.IsRail(anchor.Rail) || !float.IsFinite(extra)) return false;
         double distance = anchor.Delta(source).Length();
-        if (!(distance <= 10)) return false;
+        if (!WithinReach(distance)) return false;
         if (source.Rail != null)
         {
             // An anchor can form a hub. Reject duplicate edges in either direction.
@@ -174,11 +188,11 @@ public static class Lifelines
         else Release(source.Ship);
         var lineToAdd = new Line(source,anchor,(float)distance);
         var scene = Contacts.Scene;
-        scene.Gather(source,anchor,anchor.Point,10);
+        scene.Gather(source,anchor,anchor.Point,InitialReach);
         lineToAdd.Cable.Route.Trace(scene,float3.Pack(anchor.Delta(source)));
         scene.Reset();
         lineToAdd.Length = lineToAdd.Target = Math.Clamp(
-            Math.Max((float)distance,lineToAdd.Cable.Route.Distance)+Math.Clamp(extra,0,5),.5f,50);
+            Math.Max((float)distance,lineToAdd.Cable.Route.Distance)+Math.Clamp(extra,0,5),.5f,Lifelines.MaxLength);
         Lines.Add(lineToAdd);
         Click("LedButtonDown");
         return true;

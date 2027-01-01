@@ -37,7 +37,7 @@ public sealed partial class Mod
                 int used = Lifelines.Used(source);
                 ImGui.TextColored(Mint,$"{used} / {Lifelines.Capacity} clips");
                 ImGui.SameLine();
-                ImGui.TextDisabled("10 m reach"u8);
+                ImGui.TextDisabled($"{Lifelines.InitialReach} m reach");
                 if (used >= Lifelines.Capacity)
                 {
                     ImGui.TextWrapped("Unclip a line to free a clip."u8);
@@ -89,8 +89,9 @@ public sealed partial class Mod
         }
         if (dragging is { } railPick)
         {
-            float slack = Math.Clamp((ImGui.GetMousePos().X-startX)/40f,0,5);
-            ImGui.TextColored(Gold,$"+{slack:F2} m   /   {railPick.Delta(source).Length()+slack:F2} m total");
+            double distance = railPick.Delta(source).Length();
+            float slack = Math.Clamp((ImGui.GetMousePos().X-startX)/40f,0,Lifelines.SlackLimit(distance));
+            ImGui.TextColored(Gold,$"+{slack:F2} m   /   {distance+slack:F2} m total");
             if (!seen || ImGui.IsMouseDown(ImGuiMouseButton.Right)) dragging = null;
             else if (ImGui.IsMouseReleased(ImGuiMouseButton.Left))
             {

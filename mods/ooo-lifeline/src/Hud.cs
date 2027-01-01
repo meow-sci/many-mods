@@ -27,6 +27,7 @@ public sealed partial class Mod
         public float ButtonX { get; set; } = -1;
         public float ButtonY { get; set; } = -1;
         public bool Shortcut { get; set; } = true;
+        public int InitialReach { get; set; } = Lifelines.DefaultReach;
         private static string PathName => Path.Combine(KSA.Constants.DocumentsFolderPath,"ooo-lifeline","hud.json");
         internal static void Load()
         {
@@ -35,6 +36,7 @@ public sealed partial class Mod
                 if (File.Exists(PathName) && JsonSerializer.Deserialize<Placement>(File.ReadAllText(PathName)) is { } p)
                 {
                     p.Scale = Math.Clamp(p.Scale,.6f,1.8f);
+                    Lifelines.InitialReach = p.InitialReach;
                     layout = p;
                 }
             }
@@ -44,6 +46,7 @@ public sealed partial class Mod
         {
             try
             {
+                InitialReach = Lifelines.InitialReach;
                 Directory.CreateDirectory(Path.GetDirectoryName(PathName)!);
                 File.WriteAllBytes(PathName,JsonSerializer.SerializeToUtf8Bytes(this));
             }
@@ -332,8 +335,8 @@ public sealed partial class Mod
             ImGui.TextWrapped($"{line.Source.Ship.Id} > {line.Anchor.Ship.Id}  #{n:00}");
             ImGui.SetNextItemWidth(ImGui.GetFontSize()*13.2f);
             sliderCenter = ImGui.GetCursorScreenPos()+new float2(6.6f,.65f)*ImGui.GetFontSize()-ImGui.GetMainViewport().Pos;
-            if (ImGui.SliderFloat("##paid"u8,ref line.Target,.5f,50,"%.2f m"u8,ImGuiSliderFlags.AlwaysClamp))
-                line.Target = Math.Clamp(line.Target,.5f,50);
+            if (ImGui.SliderFloat("##paid"u8,ref line.Target,.5f,Lifelines.MaxLength,"%.2f m"u8,ImGuiSliderFlags.AlwaysClamp))
+                line.Target = Math.Clamp(line.Target,.5f,Lifelines.MaxLength);
             ImGui.SetItemTooltip("Target length. Shorten gradually to pull in."u8);
             ImGui.SameLine();
             unclipCenter = ImGui.GetCursorScreenPos()+new float2(1.7f,.65f)*ImGui.GetFontSize()-ImGui.GetMainViewport().Pos;
