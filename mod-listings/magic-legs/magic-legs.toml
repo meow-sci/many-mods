@@ -25,7 +25,9 @@ Existing stock medium legs work automatically. Launch with StarMap for suspensio
 
 ![screen5](ksa-image:screen5)
 
-![screen6](ksa-image:screen6)"""
+![screen6](ksa-image:screen6)
+
+![screen7](ksa-image:screen7)"""
 license = "MIT"
 tags = ["gameplay", "landing", "landing-legs"]
 
@@ -55,48 +57,56 @@ size = 120524
 
 [[images.description]]
 id = "screen1"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/magic-legs/docs/media/screen1.webp"
-sha256 = "1dc9ab5fa0f807d7c88c0d8a0ac1e8ed100639aa87edb95336ebafdf1d265942"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/fe2aad971941cfde5561ce9465b7358731e46c311046e0cbfc964c17a786e83f/mods/magic-legs/docs/media/screen1.webp"
+sha256 = "5a1b4d9ed89549cf3f78a7c8207ae9aa8cc8152c650a593b0d18a63b0b27a9e8"
 width = 1920
 height = 1080
-size = 414824
+size = 323384
 
 [[images.description]]
 id = "screen2"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/magic-legs/docs/media/screen2.webp"
-sha256 = "1f5c7e14d20b8a5550bd5ab0001e2ba5bc348c9d07b669fca247761b564d49d1"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/fe2aad971941cfde5561ce9465b7358731e46c311046e0cbfc964c17a786e83f/mods/magic-legs/docs/media/screen2.webp"
+sha256 = "20ca0d0b7844ad0a8077fe66f6a7024da2878568d927dea01ba4464e6bbe808b"
 width = 1920
 height = 1080
-size = 401302
+size = 359836
 
 [[images.description]]
 id = "screen3"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/magic-legs/docs/media/screen3.webp"
-sha256 = "50b66676cbe5b9b18f81d367f16d326c94277640e0b0f555676c1216f01e91d6"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/fe2aad971941cfde5561ce9465b7358731e46c311046e0cbfc964c17a786e83f/mods/magic-legs/docs/media/screen3.webp"
+sha256 = "692398313b46639bc88b838c3f0548cea00d866f9f70c2a291c249393387cd55"
 width = 1920
 height = 1080
-size = 430444
+size = 651644
 
 [[images.description]]
 id = "screen4"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/magic-legs/docs/media/screen4.webp"
-sha256 = "f267e333fe4a2b90c2d12e0268988d2d1b85dfc655aa231283d48104ffb2e106"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/fe2aad971941cfde5561ce9465b7358731e46c311046e0cbfc964c17a786e83f/mods/magic-legs/docs/media/screen4.webp"
+sha256 = "6d2d3391868e570f0cc5e5b98c6373bf6884bc0079b0bc2eeff44c1b1a50bdb8"
 width = 1920
 height = 1080
-size = 444410
+size = 509494
 
 [[images.description]]
 id = "screen5"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/magic-legs/docs/media/screen5.webp"
-sha256 = "700603a7a14553da2f53b4e6a5bb9f64d8a6e785371573a8f59bb1d53c87cd50"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/fe2aad971941cfde5561ce9465b7358731e46c311046e0cbfc964c17a786e83f/mods/magic-legs/docs/media/screen5.webp"
+sha256 = "75fd03641aeda40c8a7d85dba8d0f9a99a86113e44f031ae8449aad08a96cc79"
 width = 1920
 height = 1080
-size = 307604
+size = 458182
 
 [[images.description]]
 id = "screen6"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/magic-legs/docs/media/screen6.webp"
-sha256 = "59f2a7cd73f113bfbc3b0ee8adbed19ca3af3291c95e3842b6c712caf6f05303"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/fe2aad971941cfde5561ce9465b7358731e46c311046e0cbfc964c17a786e83f/mods/magic-legs/docs/media/screen6.webp"
+sha256 = "cf779241881f1f1ac88a0354f1984086c4c07ece2fefb152f9255928e3261cb3"
 width = 1920
 height = 1080
-size = 319556
+size = 450164
+
+[[images.description]]
+id = "screen7"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/fe2aad971941cfde5561ce9465b7358731e46c311046e0cbfc964c17a786e83f/mods/magic-legs/docs/media/screen7.webp"
+sha256 = "ac8b99bcf0a6a115fa9a820032089633df599b38a4832cd9621999fcaaa22a47"
+width = 1920
+height = 1080
+size = 410078
