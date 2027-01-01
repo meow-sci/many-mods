@@ -30,6 +30,15 @@ var overshoot = new Playback(5, loop: false);
 overshoot.Advance(10.125f);
 Check(overshoot.Finished && overshoot.Phase == 5 && overshoot.Loops == 0);
 
+var four = new Playback(2.4f, loop: false, playCount: 4);
+four.Advance(7.5f);
+Check(!four.Finished && four.Loops == 3 && Math.Abs(four.Phase - .3f) < .00001f);
+four.Advance(2.2f);
+Check(four.Finished && four.Loops == 3 && four.Phase == 2.4f);
+var exact = new Playback(2.4f, loop: false, playCount: 4);
+exact.Advance(9.6f);
+Check(exact.Finished && exact.Loops == 3 && exact.Phase == 2.4f);
+
 Check(Hit(0, 0, 6) == Hub && Hit(0, 61, 6) == Outside && Hit(0, -120, 6) == 0 && Hit(0, -180, 6) == -1);
 for (int count = 1; count <= 12; count++)
 for (int i = 0; i < count; i++)
@@ -71,6 +80,19 @@ Check(menu.Select(1, Activate, rightClick: true) == RadialResult.Close && select
 Check(menu.Select(0, Activate) == RadialResult.Close && selected.Last() == (0, "Create"));
 Console.WriteLine("Passed generic menu navigation, selection, close and independent instance checks.");
 
+foreach (float drag in new[] { 0f, .04f, .19f })
+{
+    var glide = new GlideSpeed(2.4f);
+    float speed = 0;
+    for (int i = 0; i < 120; i++)
+        speed = Math.Max(0, glide.Update(speed, 1f / 60) - drag);
+    Check(Math.Abs(speed * 2.4f - .592f) < .001f);
+    for (int i = 0; i < 300; i++)
+        Check(glide.Update(0, .02f) < .5f);
+    Check(glide.Update(1, .5f) >= 0);
+}
+Console.WriteLine("Passed Moonwalk pace and blocked movement checks.");
+
 var settings = new PartySettings();
 Check(settings.Root.Buttons[0].WheelLabel(settings) == ("Windmill", "Floss"));
 Check(settings.Root.Buttons[2].WheelLabel(settings) == ("You can’t", "C me"));
@@ -88,7 +110,8 @@ var defaults = new Dictionary<string, string>
     ["Dab"] = "",
     ["Griddy"] = "Audio/get_griddy.ogg",
     ["Neat"] = "Audio/neat.ogg",
-    ["Moon Shot"] = "Audio/golf_ball_hit.ogg"
+    ["Moon Shot"] = "Audio/golf_ball_hit.ogg",
+    ["Moonwalk"] = ""
 };
 Check(settings.Root.Count == defaults.Count + 1 && settings.Root.Buttons[1].Kind == ActionKind.Folder);
 Check(settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance).Select(b => b.Dance).SequenceEqual(defaults.Keys));
@@ -115,7 +138,8 @@ if (args.Length == 2)
 }
 foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance))
 {
-    Check(button.Loop);
+    Check(button.Loop == (button.Dance != Routine.Moonwalk));
+    Check(button.PlayCount == (button.Dance == Routine.Moonwalk ? 4 : 1));
     Check(button.File == defaults[button.Dance] && button.WithAudio == (button.File != ""));
     if (button.WithAudio)
     {
@@ -136,6 +160,8 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
         Check(routine.DropPack && frames == 61 && duration == 2);
     if (routine.Name == Routine.Griddy)
         Check(routine.DropPack && frames == 229 && duration == 3.8f);
+    if (routine.Name == Routine.Moonwalk)
+        Check(!routine.DropPack && frames == 145 && duration == 2.4f);
     if (routine.Name == Routine.MoonShot)
     {
         Check(routine.DropPack && frames == 337 && duration == 5.6f);
@@ -208,6 +234,14 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
     Check(stream.Position == stream.Length);
     Console.WriteLine($"Passed {routine.Name} resource and loop seam checks ({duration:g} s).");
 }
+var reassigned = new Assignment();
+reassigned.SelectDance(Routine.Moonwalk);
+Check(!reassigned.Loop && reassigned.PlayCount == 4);
+reassigned.PlayCount = 2;
+reassigned.SelectDance(Routine.Dab);
+Check(reassigned.Loop && reassigned.PlayCount == 1);
+settings.Root.Buttons[7].PlayCount = 3;
+settings.Root.Buttons[7].Loop = true;
 var music = settings.Root.Buttons[1].Children();
 Check(music.Count == 8 && settings.Root.Buttons[0].Kind == ActionKind.Dance);
 var last = music.Buttons[7];
@@ -254,6 +288,7 @@ try
     var loaded = PartySettings.Load(path);
     Check(loaded.Root.Buttons[0] is { Kind: ActionKind.Dance, Loop: false,
         WithAudio: true, File: "Track.ogg", Audio.Repeat: RepeatMode.Loop });
+    Check(loaded.Root.Buttons[7] is { Dance: Routine.Moonwalk, Loop: true, PlayCount: 3 });
     Check(loaded.Root.Buttons[0].WheelLabel(loaded) == ("Windmill", "Floss"));
     Check(loaded.Root.Buttons[2] is { Kind: ActionKind.Audio, File: "My pick.wav" });
     var folder = loaded.Root.Buttons[1].Children();

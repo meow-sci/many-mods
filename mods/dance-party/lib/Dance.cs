@@ -65,7 +65,7 @@ public sealed class Dance : IAnimProcessor, IDisposable
     public bool CanContinue() => !_clock.Finished && !_owner.IsDisposed &&
         _owner.Renderable == _renderable && Avatar?.GetValue(_renderable) == _avatar && !Moving(_owner);
 
-    public Dance(KittenEva owner, Routine routine, bool loop)
+    public Dance(KittenEva owner, Routine routine, bool loop, int playCount)
     {
         _owner = owner;
         _renderable = owner.Renderable;
@@ -74,7 +74,7 @@ public sealed class Dance : IAnimProcessor, IDisposable
         _model = _avatar.Core.CharacterModel;
         using var stream = routine.Open();
         _clip = new BlenderClip(stream, _model.Skeleton);
-        _clock = new Playback(Duration, loop);
+        _clock = new Playback(Duration, loop, playCount);
         Name = routine.Name;
         if (Name == Routine.MoonShot) _golf = new MoonShot(Duration);
         if (Name == Routine.Neat) _camera = new NeatCamera(Duration);

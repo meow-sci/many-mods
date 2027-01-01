@@ -21,6 +21,7 @@ Build DanceParty.slnx and run [dance](../../../mods/dance-party/docs/game-tests.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
+| src/Mod.cs, src/Moonwalk.cs | PhysicsBubble.KittenWantsWake and AdvanceKittenLocomotion, VehicleUpdateState.ReadOnlyVehicle, Kinematic.Body2Phys, ManualControlInputs, LocomotionState.GroundSpeed and LocomotionCommand.TargetVelocityPhys | harmony-postfix | KSA/PhysicsBubble.cs, KittenLocomotion.cs, KittenServoPrecomp.cs | silent-inert | high |
 | src/Mod.cs | Universe.ApplyClothSolvers after vehicle jobs and before enumeration and dispatch | harmony-postfix | KSA/Program.PrepareFrame, Universe.cs | crash | high |
 | lib/GolfBalls.cs | PartTemplate, Part, Vehicle.SpawnSubPartDebris, GetPhysicsStatesMutable, SetFlightPlan, UpdatePerFrameData, Universe.DestroyVehicle, GetElapsedTime | typed-call | KSA/Vehicle.cs, PhysicsStates.cs, Part.cs, Universe.cs | crash | high |
 | lib/MoonShot.cs, Assets/Moon.xml | StaticMeshRenderable, LocomotionState.GravityMagnitude, DanceParty_Wedge and DanceParty_GolfBall GLB, MeshAtlas and DanceParty_Ball sphere | content-id | KSA/KittenRenderable.cs, MeshAtlasFileReference.cs, PartTemplate.cs | silent-inert | high |
@@ -58,7 +59,7 @@ Check Neat in a front view. The lens faces out, the shutter depresses at 67/60 s
 
 Run the group scenario to exercise concurrent EVA owners. Check independent phases, native 3D channel distances after camera changes, per-kitten cancellation and owner removal.
 
-Run `defaults` on a fresh install to check that `src/Party.cs` resolves the five `Audio/*.ogg` files next to the loaded mod assembly and the stock FMOD stream path plays them in 3D. Dab remains silent. Verify that a saved wheel still uses its existing assignments. Run the audio scenario to check the music bus, both delays, repeat limits, nested navigation and cancellation. With Loop unchecked and paired audio repeating, verify that the dance ends after one cycle, the pack returns and the track stops. Check the import browser and label field in the settings window.
+Run `defaults` on a fresh install to check that `src/Party.cs` resolves the five `Audio/*.ogg` files next to the loaded mod assembly and the stock FMOD stream path plays them in 3D. Dab and Moonwalk remain silent. Verify that Moonwalk wakes a resting EVA and keeps the MMU attached. Body +X should point opposite the direction of travel at about 0.247 m/s on level ground. Check that the gloves swing beside the pack and the default button stops after four passes (9.6 seconds). Enable Loop and check Escape, manual translation, an owner switch and free flight. Confirm other dancers stay stationary and their packs still drop. Verify that a saved wheel still uses its existing assignments. Run the audio scenario to check the music bus, both delays, repeat limits, nested navigation and cancellation. With Loop unchecked and paired audio repeating, verify that the dance ends after one cycle, the pack returns and the track stops. Check the import browser and label field in the settings window.
 
 # Upgrade history
 

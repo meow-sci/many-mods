@@ -1,6 +1,6 @@
 namespace MeowSci.DancePartyLib;
 
-internal sealed class Playback(float duration, bool loop = true)
+internal sealed class Playback(float duration, bool loop = true, int playCount = 1)
 {
     public float Phase { get; private set; }
     public int Loops { get; private set; }
@@ -8,11 +8,13 @@ internal sealed class Playback(float duration, bool loop = true)
 
     public void Advance(float dt)
     {
-        if (!float.IsFinite(dt) || dt <= 0) return;
+        if (Finished || !float.IsFinite(dt) || dt <= 0) return;
         float next = Phase + dt;
-        if (!loop)
+        // Count wraps between passes. Keep the final pose until the player detaches.
+        if (!loop && next >= duration * (playCount - Loops))
         {
-            Phase = Math.Min(next, duration);
+            Loops = playCount - 1;
+            Phase = duration;
             return;
         }
         Loops += (int)(next / duration);

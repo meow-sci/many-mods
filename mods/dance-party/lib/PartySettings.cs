@@ -36,6 +36,14 @@ public sealed class Assignment
     public ActionKind Kind;
     public string Dance = Routine.WindmillFloss;
     public bool Loop = true;
+    public const int MaxPlays = 10;
+    private int? _playCount;
+    public int PlayCount
+    {
+        get => _playCount ?? (Dance == Routine.Moonwalk ? 4 : 1);
+        set => _playCount = Math.Clamp(value, 1, MaxPlays);
+    }
+
     public string File = "";
     public string FolderName = "New folder";
     public string LabelLine1 = "";
@@ -55,6 +63,15 @@ public sealed class Assignment
             Routine.YouCantCMe => ("You can’t", "C me"),
             _ => (Dance, "")
         } : (Title(settings), "");
+    }
+
+    public void SelectDance(string name)
+    {
+        if (Dance == name) return;
+        if (name == Routine.Moonwalk || Dance == Routine.Moonwalk)
+            Loop = name != Routine.Moonwalk;
+        Dance = name;
+        _playCount = null;
     }
 
     public Ring Children() => Folder ??= new Ring(8);
@@ -112,7 +129,7 @@ public sealed class PartySettings
             var routine = Routine.BuiltIns[i];
             var button = Root.Buttons[i == 0 ? 0 : i + 1];
             button.Kind = ActionKind.Dance;
-            button.Dance = routine.Name;
+            button.SelectDance(routine.Name);
             if (routine.AudioFile.Length == 0) continue;
             button.WithAudio = true;
             button.File = routine.AudioFile;

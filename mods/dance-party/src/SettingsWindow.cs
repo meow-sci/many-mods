@@ -215,12 +215,22 @@ internal sealed class SettingsWindow(Party party)
                 int dance = Array.IndexOf(Dances, b.Dance);
                 if (ComboRow("Dance", "dp-dance", Dances, ref dance))
                 {
-                    b.Dance = Dances[dance];
+                    b.SelectDance(Dances[dance]);
                     party.Changed();
                 }
                 if (CheckboxRow("Loop", "dp-loop", ref b.Loop,
-                    "Repeat the dance until you move or press Escape. Uncheck to play once."))
+                    "Repeat until you move or press Escape. Turn off to choose a play count."))
                     party.Changed();
+                if (!b.Loop)
+                {
+                    float plays = b.PlayCount;
+                    if (SliderRow("Dance plays", "dp-plays", ref plays, 1, Assignment.MaxPlays, 0,
+                        tip: "Total plays, including the first. Audio repeats are set separately."))
+                    {
+                        b.PlayCount = (int)Math.Round(plays);
+                        party.Changed();
+                    }
+                }
                 if (CheckboxRow("Play audio", "dp-with-audio", ref b.WithAudio,
                     "Start this track with the dance. The track stops when the dance ends."))
                 {
@@ -229,7 +239,7 @@ internal sealed class SettingsWindow(Party party)
                 }
                 if (b.WithAudio) DrawAudio(b);
                 else Hint(b.Loop ? "Loops until you move or press Escape."
-                                 : "Plays once. Move or press Escape to stop early.");
+                                 : "Move or press Escape to stop early.");
                 break;
             case ActionKind.Audio:
                 DrawAudio(b);
