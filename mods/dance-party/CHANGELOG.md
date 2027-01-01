@@ -2,6 +2,20 @@
 
 Stable releases of `dance-party`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.23.0 (2027-01-01)
+
+Changes since [`dance-party-1.20.0`](https://github.com/meow-sci/many-mods/compare/dance-party-1.20.0...dance-party-1.23.0).
+
+### Features
+
+- play Moonwalk four times by default and let players choose the count (3d5e6ac)
+- moonwalk backward on the ground with the backpack on (fb0448d)
+- add a four-step Moonwalk loop for Blender review (461eb16)
+
+### Fixes
+
+- swing arms beside the backpack and play Moonwalk once by default (5f8682f)
+
 ## 1.20.0 (2027-01-01)
 
 Changes since [`dance-party-1.16.0`](https://github.com/meow-sci/many-mods/compare/dance-party-1.16.0...dance-party-1.20.0).
