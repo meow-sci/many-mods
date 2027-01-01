@@ -114,7 +114,7 @@ internal sealed class HullIndex
 
     internal struct Hit
     {
-        internal float Enter, Exit, Depth;
+        internal float Enter, Exit, Depth, StartDepth, EndDepth;
         internal Vector3 Normal;
         internal int Owner;
     }
@@ -264,7 +264,7 @@ internal sealed class HullIndex
 
     // Clip the entire finite edge against expanded convex half-spaces. A
     // particle-only test would miss a thin antenna between two samples.
-    internal bool Cast(Vector3 a, Vector3 b, float skin, Part? ignore, out Hit hit, int pinned = 0)
+    internal bool Cast(Vector3 a, Vector3 b, float skin, Part? ignore, out Hit hit, int pinned = 0, Vector3 prior = default)
     {
         hit = default;
         var low = Vector3.Min(a,b)-new Vector3(skin);
@@ -283,6 +283,7 @@ internal sealed class HullIndex
             var y = Vector3.Transform(b-s.Center,inverse);
             float entry = 0, exit = 1, best = float.MaxValue;
             Vector3 normal = default;
+            float startDepth = 0, endDepth = 0;
             foreach (ref readonly var face in s.Faces.AsSpan())
             {
                 float depth = face.D*s.Scale+skin;
@@ -294,9 +295,34 @@ internal sealed class HullIndex
                 if (entry >= exit) break;
                 if ((pinned == 1 && u > 0) || (pinned == 2 && v > 0)) continue;
                 float push = Math.Max(u,v);
-                if (push < best) { best = push; normal = face.N; }
+                if (push >= best) continue;
+                best = push;
+                normal = face.N;
+                startDepth = u;
+                endDepth = v;
             }
             if (entry >= exit || best == float.MaxValue) continue;
+            if (prior != default)
+            {
+                // Search this same solid only. Bound the alternative so a tight
+                // gap cannot eject the entire line through a distant side wall.
+                float limit = best+Math.Max(.5f,(x-y).Length());
+                var local = Vector3.Transform(prior,inverse);
+                foreach (ref readonly var face in s.Faces.AsSpan())
+                {
+                    if (Vector3.Dot(face.N,local) < -.05f) continue;
+                    float depth = face.D*s.Scale+skin;
+                    float u = depth-Vector3.Dot(x,face.N);
+                    float v = depth-Vector3.Dot(y,face.N);
+                    if ((pinned == 1 && u > 0) || (pinned == 2 && v > 0)) continue;
+                    float push = Math.Max(u,v);
+                    if (push >= limit) continue;
+                    limit = best = push;
+                    normal = face.N;
+                    startDepth = u;
+                    endDepth = v;
+                }
+            }
             if (pinned == 3)
             {
                 // Detour over a side of the solid, never back along the chord.
@@ -318,7 +344,7 @@ internal sealed class HullIndex
                 }
                 if (best == float.MaxValue) continue;
             }
-            hit = new Hit { Enter = entry, Exit = exit, Normal = Vector3.Transform(normal,s.Rotation), Depth = best };
+            hit = new Hit { Enter = entry, Exit = exit, Normal = Vector3.Transform(normal,s.Rotation), Depth = best, StartDepth = startDepth, EndDepth = endDepth };
             return true;
         }
         return false;

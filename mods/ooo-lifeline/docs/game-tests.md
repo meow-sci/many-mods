@@ -15,7 +15,7 @@ Run `harness/ksa-agent --mod ooo-lifeline setup`, then `launch` and `run mods/oo
 
 - **perf** starts with the profiler closed, places an EVA twice to cancel initial drift, connects four rear rails and reads the profiler after 5, 15 and 27 wall seconds. Use a fresh game for each build. Compare Step + Sweeps + Map in the later windows. Contacts and Sight are nested. Check the triangle count and latch state before interpreting times. The interactive harness may run at different simulation rates.
 
-For a local paired CPU comparison with history available, run `python mods/ooo-lifeline/tests/compare.py` after the Release build. It compiles the original playtest sources in a temporary namespace, alternates measurement order and checks 6,400 moving cable updates per scene. The 4,096-shape case is sparse, while three and five ships deliberately overlap rotated boxes throughout the cable volume. These isolated scenes omit Gather, rendering and BEPU.
+For a local paired CPU comparison with history available, run `python mods/ooo-lifeline/tests/compare.py` after the Release build. It compiles the original playtest sources in a temporary namespace, alternates measurement order and checks 6,400 moving cable updates per scene. Compare playtest routing and current scalar versus batched nodes separately, because penetration recovery can change the paths of contacting sleeves. The 4,096-shape case is sparse, while three and five ships deliberately overlap rotated boxes throughout the cable volume. These isolated scenes omit Gather, rendering and BEPU.
 
 ## Regression notes
 

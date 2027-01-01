@@ -48,14 +48,15 @@ internal sealed class Contacts
         }
     }
 
-    internal bool Cast(float3 a, float3 b, float skin, out HullIndex.Hit hit, int pinned = 0)
+    internal bool Cast(float3 a, float3 b, float skin, out HullIndex.Hit hit, int pinned = 0, Vector3 prior = default)
     {
         for (int i = 0; i < count; i++)
         {
             ref readonly var f = ref frames[i];
             var x = Vector3.Transform(a.ToBepu(),f.Inverse)+f.Origin;
             var y = Vector3.Transform(b.ToBepu(),f.Inverse)+f.Origin;
-            if (!f.Hull.Cast(x,y,skin,f.Ignore,out hit,pinned)) continue;
+            if (!f.Hull.Cast(x,y,skin,f.Ignore,out hit,pinned,
+                prior == default ? default : Vector3.Transform(prior,f.Inverse))) continue;
             hit.Owner = f.Owner;
             hit.Normal = Vector3.Transform(hit.Normal,Quaternion.Conjugate(f.Inverse));
             return true;
@@ -107,26 +108,47 @@ internal sealed class Contacts
                 chain[j] = Vector3.Transform(p[j].ToBepu(),f.Inverse)+f.Origin;
             possible |= f.Hull.Candidates(chain,f.Ignore);
         }
+        if (possible == 0) return 0;
+        return Resolve(possible,p,previous);
+    }
+
+    private int Resolve(int possible, Span<float3> p, Span<float3> previous)
+    {
+        Span<Vector3> prior = stackalloc Vector3[Cable.N+1];
+        prior.Clear();
         int hits = 0;
-        while (possible != 0)
+        for (int pass = 0; possible != 0 && pass < 4; pass++)
         {
-            int i = BitOperations.TrailingZeroCount(possible);
-            possible &= possible-1;
-            int pin = i == 0 ? 1 : i == p.Length-2 ? 2 : 0;
-            if (!Cast(p[i],p[i+1],Skin,out var hit,pin)) continue;
-            // Only the next unprocessed edge shares a corrected point.
-            if (i+1 < Cable.N) possible |= 1 << (i+1);
-            ++hits;
-            var normal = Float3Ex.FromBepu(hit.Normal);
-            var shift = normal*(hit.Depth+.002f);
-            for (int j = i; j <= i+1; j++)
+            int dirty = 0;
+            while (possible != 0)
             {
-                if (j == 0 || j == p.Length-1) continue;
-                var velocity = p[j]-previous[j];
-                p[j] += shift;
-                // Discard inward velocity without converting depenetration to a kick.
-                previous[j] = p[j] - (velocity-normal*Math.Min(0,float3.Dot(normal,velocity)))*.92f;
+                int i = BitOperations.TrailingZeroCount(possible);
+                possible &= possible-1;
+                int pin = i == 0 ? 1 : i == Cable.N-1 ? 2 : 0;
+                if (!Cast(p[i],p[i+1],Skin,out var hit,pin)) continue;
+                // A seam can alternate between opposing minimum translations.
+                // Prefer a face that doesn't undo the preceding push.
+                Vector3 last = prior[i]+prior[i+1];
+                if (Vector3.Dot(last,hit.Normal) < -.05f &&
+                    Cast(p[i],p[i+1],Skin,out var alternative,pin,last))
+                    hit = alternative;
+                ++hits;
+                var normal = Float3Ex.FromBepu(hit.Normal);
+                dirty |= 1 << i;
+                for (int j = i; j <= i+1; j++)
+                {
+                    if (j == 0 || j == Cable.N) continue;
+                    float depth = j == i ? hit.StartDepth : hit.EndDepth;
+                    if (depth <= 0) continue;
+                    var velocity = p[j]-previous[j];
+                    p[j] += normal*(depth+.002f);
+                    previous[j] = p[j] - (velocity-normal*Math.Min(0,float3.Dot(normal,velocity)))*.92f;
+                    prior[j] = hit.Normal;
+                    if (j == i) dirty |= 1 << (i-1);
+                    else possible |= 1 << (i+1);
+                }
             }
+            possible = dirty;
         }
         return hits;
     }

@@ -16,6 +16,12 @@ Quick Connect uses zero skin and skips each endpoint rail. Cable contact uses a 
 
 The loaded clip approaches the projected outgoing tangent along local Y and stops 62 mm short of either bar end. This leaves clearance for the brackets, ferrules and gate. A slack clip stays where it stopped. The target reel interval is 0.5 to 50 m. Payout is 5 m/s and retrieval 1.5 m/s. Four links use eight temporary constraints. Incompatible lengths on diverging vessels can impose extreme loads.
 
+## Recovery at a seam
+
+Moving a whole edge by the greater of its two penetration depths displaced the clear end as well. At adjoining hulls the second contact could also push a shared node back into the first. Keep both face depths, move just the intruding free nodes to the surface plus 2 mm and remove inward velocity from their Verlet history. Recheck affected edges in a bit mask for at most four passes. For opposing normals, check the same solid for a compatible exit face within one edge length or 0.5 m of the original depth, whichever allowance is larger. Pins stay fixed. Clear chains skip this work.
+
+Before recovery, 55 of 100 static box seams still intersected the cable after projection. The 40-ring drawn path intersected 80. HostChecks now exercises 100 box and 100 faceted tank seams, both within one vessel and across two. All cleared the 12 mm test radius in one projection including the 20- and 40-ring paths. This cannot guarantee clearance for every spline or impossible pin arrangement.
+
 ## Batching
 
 Prepare the route, slide, reel and native limits in dispatch order. A queue groups four independent slack sleeves on the same fixed-step count. Each Vector128 lane solves a different sleeve, preserving the serial order of every bend, bond and collision. Taut lines, partial groups and unsupported hosts use the existing scalar path. Each line retains its own frame scratch. Worker constraints and their lifetime are unchanged.

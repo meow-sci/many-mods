@@ -75,6 +75,7 @@ internal static partial class Checks
         }
         float loose = Bend(0), firm = Bend(.68f);
         Check(firm < loose,$"squared curvature {loose:F1} loose vs {firm:F1} default");
+        RecoveryChecks();
         Stress();
         foreach (int n in new[] { 1, 64, 1024, 4096 })
         {

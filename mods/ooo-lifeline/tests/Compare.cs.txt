@@ -33,6 +33,7 @@ internal static partial class Checks
                 baseline.Include(new Playtest.HullIndex(old),offset,inverse,null,v);
             }
             var cables = new Cable[] {new(),new(),new(),new()};
+            var scalar = new Cable[] {new(),new(),new(),new()};
             var play = new Playtest.Cable[] {new(),new(),new(),new()};
             float dt = 1f/30, stiffness = .68f;
             float[] length = new float[4];
@@ -62,7 +63,13 @@ internal static partial class Checks
                 Batch(false);
                 for (int j = 0; j < 4; ++j)
                 {
-                    var a = play[j]; var b = cables[j];
+                    var a = scalar[j]; var b = cables[j];
+                    a.Step(end[j],length[j],dt,scene,stiffness);
+                    var original = play[j];
+                    if (original.Route.Distance != b.Route.Distance || original.Route.Wrapped != b.Route.Wrapped ||
+                        !Same(original.Route.Points.AsSpan(0,original.Route.Count), b.Route.Points.AsSpan(0,b.Route.Count)) ||
+                        (vessels == 0 && !Same(original.Nodes,b.Nodes)))
+                        throw new Exception($"playtest route mismatch frame {i} line {j}");
                     hits += b.ContactCount;
                     if (!Same(a.Nodes,b.Nodes) || a.ContactCount != b.ContactCount ||
                         a.Route.Count != b.Route.Count || a.Route.Wrapped != b.Route.Wrapped ||
@@ -75,7 +82,7 @@ internal static partial class Checks
             dt = 1f/30;
             stiffness = .68f;
             for (int j = 0; j < 4; ++j) { length[j] = 8; end[j] = new float3(6,0,0); }
-            CompareCost($"{vessels} x {count} solids, 6400 exact updates, {hits} contacts, four at 30 Hz", Batch);
+            CompareCost($"{vessels} x {count} solids, 6400 scalar matches, {hits} contacts, four at 30 Hz", Batch);
         }
 
         static bool Same(ReadOnlySpan<float3> a,ReadOnlySpan<float3> b) =>
