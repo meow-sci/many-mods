@@ -37,7 +37,7 @@ public sealed partial class Mod
         var eva = Find(parameters);
         Lifelines.Nearby(eva, Search);
         var lines = Lifelines.Lines.Where(l => l.Source.Ship == eva).Select(l => new {
-            length = l.Length, distance = l.Delta.Length(), slide = l.Slide, desired = l.Target, contacts = l.Cable.ContactCount, path = l.Cable.Route.Distance, blocked = l.Cable.Route.Blocked, latched = l.Latched, part = l.Anchor.Rail.Template.Id
+            length = l.Length, distance = l.Delta.Length(), slide = l.Slide, desired = l.Target, contacts = l.Cable.ContactCount, sleeveRms = l.Cable.RmsSpeed(), path = l.Cable.Route.Distance, blocked = l.Cable.Route.Blocked, latched = l.Latched, part = l.Anchor.Rail.Template.Id
         }).ToArray();
         return JsonSerializer.Serialize(new { anchors = Search.Count, count = lines.Length, lines,
             steps = Interlocked.Read(ref Tension.Steps), triangles = Draw.Triangles, picker = selected == eva });

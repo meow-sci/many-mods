@@ -219,6 +219,7 @@ public static class Lifelines
                         Lines.RemoveAt(i);
                         continue;
                     }
+                    float oldSlide = line.Slide;
                     line.Move(dt);
                     var delta = float3.Pack(line.Delta);
                     if (!float.IsFinite(delta.Length()) || delta.Length() > 100)
@@ -237,7 +238,9 @@ public static class Lifelines
                     {
                         using var contact = Rows.Cpu(4);
                         var scene = line.Scene;
-                        scene.Gather(line.Source,line.Anchor,line.Point,Math.Max(line.Length,delta.Length()));
+                        double3 glide = dt > 0 && oldSlide != line.Slide
+                            ? line.Anchor.Axis*((line.Slide-oldSlide)/dt) : default;
+                        scene.Gather(line.Source,line.Anchor,line.Point,Math.Max(line.Length,delta.Length()),glide);
                         Batch.Add(line.Cable,delta,line.Length,dt,scene,Rigidity);
                         line.TakeUp(line.Cable.Route.Distance,delta.Length(),dt);
                     }

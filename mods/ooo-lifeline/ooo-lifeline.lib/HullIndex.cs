@@ -116,7 +116,7 @@ internal sealed class HullIndex
     {
         internal float Enter, Exit, Depth, StartDepth, EndDepth;
         internal Vector3 Normal;
-        internal int Owner;
+        internal int Owner, FrameIndex;
     }
 
     private struct Branch

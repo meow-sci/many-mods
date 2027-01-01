@@ -7,15 +7,22 @@ namespace OutOfOptions.Lifeline;
 internal sealed partial class Cable
 {
     internal const int N = 24;
-    private const float Damping = .04f, Smoothing = .05f, BendFactor = .23f;
+    private const float Damping = .02f, Smoothing = .07f, BendFactor = .40f;
     internal readonly Route Route = new();
     internal int ContactCount;
-    private bool routed;
     internal readonly float3[] Nodes = new float3[N+1];
     private readonly float3[] previous = new float3[N+1];
-    private bool seeded;
+    private bool seeded, straight;
     private float remainder;
-    private const float H = 1f / 90;
+    internal const float H = 1f / 90;
+
+    // Harness-only measurement. Excludes pins and removed contact velocity.
+    internal float RmsSpeed()
+    {
+        float sum = 0;
+        for (int i = 1; i < N; i++) sum += (Nodes[i]-previous[i]).LengthSquared();
+        return MathF.Sqrt(sum/(N-1))/H;
+    }
 
     internal static float3 Perpendicular(float3 axis) =>
         float3.NormalizeOrZero(float3.Cross(axis, Math.Abs(axis.Z) < .9f ? float3.UnitZ : float3.UnitY));
@@ -33,17 +40,19 @@ internal sealed partial class Cable
         if (scene != null)
         {
             Route.Trace(scene,end);
-            if (Route.Count > 2 && (Route.Distance >= length-.025f || !routed))
+            // A new obstacle on the chord doesn't mean a loose sleeve has
+            // snapped taut. Preserve its momentum and resolve actual contacts.
+            if (Route.Count > 2 && Route.Distance >= length-.025f)
             {
                 Route.Lay(Nodes);
                 Nodes.CopyTo(previous,0);
-                seeded = routed = true;
+                seeded = true;
+                straight = false;
                 ContactCount = Route.Count-2;
                 return 0;
             }
-            routed = Route.Count > 2;
         }
-        if (!seeded || (distance >= length && !routed && !(Route.Blocked && seeded)))
+        if (!seeded || (distance >= length && (scene == null || !Route.Blocked)))
         {
             // At full extension use the analytic solution. Seed spare line as a
             // loose turn of helix with exactly the requested polygonal length.
@@ -51,6 +60,10 @@ internal sealed partial class Cable
             var x = Perpendicular(axis);
             var y = float3.Cross(axis, x);
             float r = MathF.Sqrt(Math.Max(0, length*length-distance*distance)) / (2*N*MathF.Sin(MathF.PI/N));
+            // On release from tension, break collinearity gently. Let the
+            // bond solver open the loop as line pays out.
+            if (straight) r = Math.Min(r,.015f);
+            straight = distance >= length;
             for (int i = 0; i <= N; ++i)
             {
                 float t = (float)i/N;
@@ -81,18 +94,19 @@ internal sealed partial class Cable
             for (int i = 1; i < N; i++)
             {
                 var p = Nodes[i];
-                var velocity = (p-previous[i])*(.993f-Damping*rigidity);
-                // Damped curvature relaxation. The second-neighbour constraints below
-                // resist sharp folds without changing the tensile spring.
-                Nodes[i] = p + velocity + (Nodes[i-1]+Nodes[i+1]-2*p)*(.014f+Smoothing*rigidity);
+                var velocity = (p-previous[i])*(.98f-Damping*rigidity);
+                // previous[i-1] was just saved and Nodes[i+1] is still old.
+                // Using the updated left neighbour here injects travelling waves.
+                Nodes[i] = p + velocity + (previous[i-1]+Nodes[i+1]-2*p)*(Smoothing*rigidity);
                 previous[i] = p;
             }
             for (int pass = 0; pass < 8; ++pass)
             {
                 if ((pass == 0 || pass == 4) && rigidity > 0)
                 {
-                    for (int j = 1; j < N; ++j)
+                    for (int k = 1; k < N; ++k)
                     {
+                        int j = pass == 0 ? k : N-k;
                         var bend = (Nodes[j-1]+Nodes[j+1]-2*Nodes[j])*(rigidity*BendFactor);
                         Nodes[j] += bend;
                         if (j != 1) Nodes[j-1] -= bend*.5f;

@@ -9,7 +9,8 @@ namespace OutOfOptions.Lifeline;
 internal sealed class Contacts
 {
     internal const float Skin = .021f;
-    private readonly record struct Frame(HullIndex Hull, Vector3 Origin, Quaternion Inverse, Part? Ignore, int Owner);
+    private readonly record struct Frame(HullIndex Hull, Vector3 Origin, Quaternion Inverse, Part? Ignore, int Owner,
+        float3 Drift, float3 Spin);
     private Frame[] frames = new Frame[4];
     private int count;
     internal static readonly Contacts Scene = new();
@@ -20,18 +21,25 @@ internal sealed class Contacts
         count = 0;
     }
 
-    internal void Include(HullIndex hull, Vector3 origin, Quaternion inverse, Part? ignore, int owner)
+    internal void Include(HullIndex hull, Vector3 origin, Quaternion inverse, Part? ignore, int owner,
+        float3 drift = default, float3 spin = default)
     {
         if (count == frames.Length) Array.Resize(ref frames,count*2);
-        frames[count++] = new(hull,origin,inverse,ignore,owner);
+        frames[count++] = new(hull,origin,inverse,ignore,owner,drift,spin);
     }
 
-    internal void Gather(Source source, Anchor target, double3 origin, float reach)
+    internal void Gather(Source source, Anchor target, double3 origin, float reach, double3 glide = default)
     {
         Reset();
         var ship = target.Ship;
-        Include(HullIndex.For(ship),origin.ToBepu(),ship.Body2Cce.Inverse().ToBepu(),target.Rail,0);
-        var center = ship.GetPositionEcl() + (origin-ship.CenterOfMassAsmb).Transform(ship.Body2Cce);
+        // Relative surface displacement in one fixed sleeve tick. Cancel
+        // common orbital velocity before narrowing to single precision.
+        var spin = ship.BodyRates.Transform(ship.Body2Cce);
+        var radius = (origin-ship.CenterOfMassAsmb).Transform(ship.Body2Cce);
+        var center = ship.GetPositionEcl()+radius;
+        var velocity = ship.GetVelocityEcl()+double3.Cross(spin,radius)+glide;
+        Include(HullIndex.For(ship),origin.ToBepu(),ship.Body2Cce.Inverse().ToBepu(),target.Rail,0,
+            float3.Pack(-glide*Cable.H),float3.Pack(spin*Cable.H));
         if (source.Rail != null) Add(source.Ship,1,source.Rail);
         foreach (var other in ship.NearbyVehicles)
         {
@@ -43,8 +51,12 @@ internal sealed class Contacts
         void Add(Vehicle v, int owner, Part? ignore)
         {
             var q = v.Body2Cce.Inverse();
-            var p = (center-v.GetPositionEcl()).Transform(q) + v.CenterOfMassAsmb;
-            Include(HullIndex.For(v),p.ToBepu(),q.ToBepu(),ignore,owner);
+            var offset = center-v.GetPositionEcl();
+            var p = offset.Transform(q) + v.CenterOfMassAsmb;
+            var omega = v.BodyRates.Transform(v.Body2Cce);
+            var drift = v.GetVelocityEcl()-velocity+double3.Cross(omega,offset);
+            Include(HullIndex.For(v),p.ToBepu(),q.ToBepu(),ignore,owner,
+                float3.Pack(drift*Cable.H),float3.Pack(omega*Cable.H));
         }
     }
 
@@ -58,6 +70,7 @@ internal sealed class Contacts
             if (!f.Hull.Cast(x,y,skin,f.Ignore,out hit,pinned,
                 prior == default ? default : Vector3.Transform(prior,f.Inverse))) continue;
             hit.Owner = f.Owner;
+            hit.FrameIndex = i;
             hit.Normal = Vector3.Transform(hit.Normal,Quaternion.Conjugate(f.Inverse));
             return true;
         }
@@ -112,6 +125,22 @@ internal sealed class Contacts
         return Resolve(possible,p,previous);
     }
 
+    // Inelastic normal response and Coulomb-limited slip in the hull frame.
+    // Verlet velocities are displacements per tick. A small pressure term
+    // covers resting contact without treating deep overlap as an impact.
+    internal static float3 Friction(float3 relative, float3 normal, float depth)
+    {
+        const float grip = .45f, sliding = .32f;
+        float vn = float3.Dot(relative,normal);
+        if (vn > 0) return relative;
+        var tangent = relative-normal*vn;
+        float load = Math.Max(-vn,Math.Min(depth,.002f));
+        float limit = grip*load;
+        float speed2 = tangent.LengthSquared();
+        if (speed2 <= limit*limit) return default;
+        return tangent*(1-sliding*load/MathF.Sqrt(speed2));
+    }
+
     private int Resolve(int possible, Span<float3> p, Span<float3> previous)
     {
         Span<Vector3> prior = stackalloc Vector3[Cable.N+1];
@@ -140,9 +169,11 @@ internal sealed class Contacts
                     if (j == 0 || j == Cable.N) continue;
                     float depth = j == i ? hit.StartDepth : hit.EndDepth;
                     if (depth <= 0) continue;
-                    var velocity = p[j]-previous[j];
+                    ref readonly var frame = ref frames[hit.FrameIndex];
+                    var surface = frame.Drift+float3.Cross(frame.Spin,p[j]);
+                    var relative = p[j]-previous[j]-surface;
                     p[j] += normal*(depth+.002f);
-                    previous[j] = p[j] - (velocity-normal*Math.Min(0,float3.Dot(normal,velocity)))*.92f;
+                    previous[j] = p[j] - (surface+Friction(relative,normal,depth));
                     prior[j] = hit.Normal;
                     if (j == i) dirty |= 1 << (i-1);
                     else possible |= 1 << (i+1);

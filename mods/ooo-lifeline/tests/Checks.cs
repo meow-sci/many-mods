@@ -42,6 +42,7 @@ internal static partial class Checks
         Check(bytes == 0, $"10000 sleeve updates allocated {bytes} bytes");
         cable.Step(new float3(9,0,0), 6, .016f);
         Check(cable.Nodes[Cable.N/2].X == 4.5f && cable.Nodes[Cable.N].X == 9, "straight under tension");
+        MotionChecks();
         SamplerChecks();
         CableChecks();
         var pool = new BufferPool();

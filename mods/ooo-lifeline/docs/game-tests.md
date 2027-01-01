@@ -17,6 +17,10 @@ Run `harness/ksa-agent --mod ooo-lifeline setup`, then `launch` and `run mods/oo
 
 For a local paired CPU comparison with history available, run `python mods/ooo-lifeline/tests/compare.py` after the Release build. It compiles the original playtest sources in a temporary namespace, alternates measurement order and checks 6,400 moving cable updates per scene. Compare playtest routing and current scalar versus batched nodes separately, because penetration recovery can change the paths of contacting sleeves. The 4,096-shape case is sparse, while three and five ships deliberately overlap rotated boxes throughout the cable volume. These isolated scenes omit Gather, rendering and BEPU.
 
+Run `python mods/ooo-lifeline/tests/compare.py --exhaustive` for the same motion with a reference solver that casts every segment. Both variants build a local test executable with extra reference code. Rebuild the solution normally afterward. No reference code goes into the mod.
+
+Read `sleeveRms` in lifeline.state for the instantaneous RMS speed of the 23 interior nodes in the translating anchor frame in metres per second. It uses the stored post-contact displacement of the last fixed tick. Compare a settled EVA with a moving suit. A rotating ship can drive the sleeve even with little translational movement. The host fixture separately checks glancing and direct impact, sustained friction, release and a translating, rotating contact.
+
 ## Regression notes
 
 The original EVA scenario exposed a load spike after retargeting behind the capsule. With harness protection enabled for diagnosis the engine reported ExcessiveGForce. As the moving clip cleared a collider the route added a large detour in a single step. Throw now measures the initial route and TakeUp amortizes added path error. The same test passed with ordinary damage active and 0.35 m of travel on the metre bar. HostChecks verifies the temporary allowance falls to zero and direct outward acceleration gets no added slack.

@@ -64,8 +64,8 @@ internal sealed partial class Cable
             var from = Pack.Load(w.Nodes[N],x.Nodes[N],y.Nodes[N],z.Nodes[N]);
             var delta = Pack.Load(a.End,b.End,c.End,d.End)-from;
             var segment = Vector128.Create(a.Length,b.Length,c.Length,d.Length)/N;
-            var damping = Vector128.Create(.993f-Damping*rigidity);
-            var smoothing = Vector128.Create(.014f+Smoothing*rigidity);
+            var damping = Vector128.Create(.98f-Damping*rigidity);
+            var smoothing = Vector128.Create(Smoothing*rigidity);
             var stiffness = Vector128.Create(rigidity*BendFactor);
             var two = Vector128.Create(2f);
             var half = Vector128.Create(.5f);
@@ -74,19 +74,22 @@ internal sealed partial class Cable
                 for (int i = 0; i < N; ++i)
                     p[i] = Pack.Load(w.Nodes[i],x.Nodes[i],y.Nodes[i],z.Nodes[i]);
                 p[N] = from + delta*Vector128.Create((float)s/steps);
+                var left = p[0];
                 for (int i = 1; i < N; ++i)
                 {
                     var before = Pack.Load(w.previous[i],x.previous[i],y.previous[i],z.previous[i]);
                     var current = p[i];
-                    p[i] = current+(current-before)*damping+(p[i-1]+p[i+1]-current*two)*smoothing;
+                    p[i] = current+(current-before)*damping+(left+p[i+1]-current*two)*smoothing;
+                    left = current;
                     w.previous[i] = w.Nodes[i]; x.previous[i] = x.Nodes[i];
                     y.previous[i] = y.Nodes[i]; z.previous[i] = z.Nodes[i];
                 }
                 for (int group = 0; group < 2; ++group)
                 {
                     if (rigidity > 0)
-                        for (int i = 1; i < N; ++i)
+                        for (int k = 1; k < N; ++k)
                         {
+                            int i = group == 0 ? k : N-k;
                             var bend = (p[i-1]+p[i+1]-p[i]*two)*stiffness;
                             p[i] += bend;
                             if (i != 1) p[i-1] -= bend*half;

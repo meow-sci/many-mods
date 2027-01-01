@@ -6,7 +6,7 @@ description: Cable bending, vehicle contacts, clip travel and measured costs on 
 
 ## Design
 
-The sleeve uses a short particle chain. The [position-based dynamics survey](https://animation.rwth-aachen.de/media/papers/2017-EG-CourseNotes.pdf) covers alternating distance and bending constraints. [Müller, Kim and Chentanez](https://matthias-research.github.io/pages/publications/FTLHairFur.pdf) describe one-way strand projection. Both ends of this line move, so it alternates pass direction and uses three-point curvature corrections. The independent BEPU limit keeps the vessel load independent of tessellation. The 90 Hz step is capped at 0.1 s of catch-up. The host motion test's accumulated squared second differences fell from 25.5 to 19.2 at default rigidity.
+The sleeve uses a short particle chain. The [position-based dynamics survey](https://animation.rwth-aachen.de/media/papers/2017-EG-CourseNotes.pdf) covers alternating distance and bending constraints. [Müller, Kim and Chentanez](https://matthias-research.github.io/pages/publications/FTLHairFur.pdf) describe one-way strand projection. Both ends of this line move, so it alternates pass direction and uses three-point curvature corrections. The independent BEPU limit keeps the vessel load independent of tessellation. The 90 Hz step is capped at 0.1 s of catch-up. The host motion test's accumulated squared second differences fell from 59.6 to 22.3 at default rigidity.
 
 The game shifts and replaces BEPU compound data while solver workers run. HullIndex caches assembly-space collider poses on the main thread, shares immutable plane sets by template and rebuilds on part state replacement. One slice of the pose list is checked per dispatch. A changed pose refits the bounds from the leaves up. The flat binary tree uses a skip index so an entire non-overlapping subtree costs one bounds test. A whole-vessel rotation only changes the frame used to query the tree.
 
@@ -15,6 +15,16 @@ Each narrow test clips the finite segment against convex half-spaces, following 
 Quick Connect uses zero skin and skips each endpoint rail. Cable contact uses a 21 mm clearance for the 12 mm radius spline. Slack edges resolve against a separating face twice per simulated step. The correction removes inward velocity. An independent, bounded path search splits an obstructed chord at its entry and exit, lifts it over a side face, then skips redundant corners. At most ten intermediate points survive. Taut samples include each corner. A bend on an endpoint vessel moves the virtual load point to its last contact and subtracts the intervening length from the free span. A transient allowance takes up newly discovered excess detour at reel speed. Direct outward motion still hits the spring. See [known limits](known-issues.md).
 
 The loaded clip approaches the projected outgoing tangent along local Y and stops 62 mm short of either bar end. This leaves clearance for the brackets, ferrules and gate. A slack clip stays where it stopped. The target reel interval is 0.5 to 50 m. Payout is 5 m/s and retrieval 1.5 m/s. Four links use eight temporary constraints. Incompatible lengths on diverging vessels can impose extreme loads.
+
+## Sleeve motion and friction
+
+The playtest solver mixed the already advanced left neighbour with the old right neighbour. A 5 m sleeve with pins fixed 3 m apart developed a travelling wave even without a collision or any player input. Use old positions on both sides during prediction and alternate the two bending passes. The scalar path reads the previous point just saved in Verlet history. The SIMD path carries the same point in a register. Rigidity scales both smoothing and bend resistance. Internal damping remains at the loose end of the slider. The endpoint spring and hard stop are unchanged.
+
+An obstacle crossing the straight chord of a loose line no longer resets the entire sleeve onto the shortest path. A loaded line still takes that path. On release from tension the seed radius is limited to 15 mm to break symmetry without spawning a full-sized loop in one tick. The initial deployment still gets the original helix.
+
+For the test with fixed pins, after two seconds of warmup the RMS speed over the last of five measured seconds fell from 15.275 m/s to below 0.001 m/s. The worst last-second RMS sample of 192 stationary ten-second trials was 0.0894 m/s. MotionChecks also covers moving the suit, introducing a hull across the chord, reel payout and release from tension. These are numerical stability checks. The model has no measured EVA line material parameters. [NASA's tether damping discussion](https://ntrs.nasa.gov/citations/19890055975) concerns long orbital tethers and motivates allowing internal dissipation in vacuum.
+
+At each actual penetration, measure slip relative to the hull in the translating rail frame. Subtract common orbital velocity in double precision and include both hull spin and rail glide. For incoming relative displacement remove the normal component. Bound the tangential reduction by 0.32 times the larger of normal approach and up to 2 mm of overlap. Relative slip below 0.45 times that load stops. Separating points keep their velocity. These are gameplay coefficients. The model uses the friction cone principle from [Macklin et al.](https://mmacklin.com/uppfrta_preprint.pdf) in the velocity stored by Verlet history. It does not weld a point to a face. A moving hull can transfer energy to the massless sleeve. Only endpoint constraints transmit loads to BEPU bodies. Friction does not alter native vessel contact materials, attachment forces or the tension spring.
 
 ## Recovery at a seam
 
@@ -34,7 +44,36 @@ For the sleeve and D spine, SleeveSampler evaluates independent samples of the c
 
 HostChecks compares the seven scalar position and orientation fields against the pinned game for 3,000 seeded curves, including repeated points, zero spans and large offsets. The timing pair covers the four near sleeves and four D curves, excluding gates, draw submission and the GPU. Check this comparison whenever changing KSA pins.
 
-## Measurements
+## Paired measurements
+
+HostChecks pairs 2,000 timed batches with alternating execution order after 200 warmups, four lines, three fixed ticks per 30 Hz update. These are isolated median microseconds per batch on the same computer on 2027-01-01. The playtest is e8869d4a. The exhaustive run uses the revised motion and contact code while testing every edge individually. Each column reports a local run and timing noise varies with machine load.
+
+| Scene | Playtest | Revised | Revised with scalar exhaustive tests |
+|---|---:|---:|---:|
+| No hulls | 29.0 | 7.8 | 30.3 |
+| Sparse hull, 4,096 boxes | 33.9 | 11.2 | 35.3 |
+| Two hulls, 12 boxes each | 50.0 | 17.7 | 49.1 |
+| Three overlapping hulls, 256 boxes each | 156.5 | 139.7 | 161.5 |
+| Five overlapping hulls, 256 boxes each | 188.4 | 232.2 | 230.9 |
+
+The revised trajectories intentionally differ from the playtest. In the five-hull stress case the two versions handled 168,546 and 219,034 contacts including warmup. With the same revised physics, testing all edges found exactly the same contacts and node positions as the accelerated path across 32,000 moving updates. The dense case loses the benefit of packet rejection. Switching automatically to individual casts after a busy projection did not reliably improve it. Keep the recovery passes. Compare measured timings again after changing the scene or hardware.
+
+Four sleeves and four D spines went from 40.2 to 16.1 microseconds median in the paired host comparison. All measured host batches reported zero current-thread managed bytes after warmup. These tests exclude native worker solves, scene gathering, GPU and UI work.
+
+## Four-line game profile
+
+Run perf.json on the low profile with the profiler initially closed. These are averaged CPU milliseconds from fresh KSA 2026.12.16.6121 sessions. Each warm window contains 299 frames. The earlier short 0.2673 ms sample is sensitive to warmup and simulation rate.
+
+| Window | Step | Sweeps | Map | Sum |
+|---|---:|---:|---:|---:|
+| Playtest after 15 s | 0.0608 | 0.0652 | 0.0290 | 0.1550 |
+| Revised after 15 s | 0.0391 | 0.0313 | 0.0278 | 0.0982 |
+| Playtest after 27 s | 0.0648 | 0.0625 | 0.0302 | 0.1575 |
+| Revised after 27 s | 0.0389 | 0.0304 | 0.0277 | 0.0970 |
+
+The same four rear rails were latched and the renderer submitted 3,736 triangles. The last revised window reported zero managed bytes per frame in each row. Final RMS sleeve speeds were below 0.012 m/s for all four lines. The benchmark fills every clip, so it excludes searching for free anchors. Contacts and Sight are nested. Worker physics, the shortcut and shared GPU passes are outside the sum. Timings vary with processor scheduling, warmup and simulation advance. These figures do not establish a frame-rate improvement or isolate the cost of friction.
+
+## Earlier playtest measurements
 
 Run HostChecks in Release, with tiered compilation disabled by the test project. The fixture warms 100 batches, then measures 2,000 per case with Stopwatch and current-thread allocation counters. The sparse synthetic station uses rotated boxes and a central obstacle in the wrapped and slack cases. These timings exclude cold tree construction, native physics and rendering. Times below are microseconds per batch, median / 95th percentile, from a local run on 2027-01-01.
 
@@ -47,4 +86,4 @@ Run HostChecks in Release, with tiered compilation disabled by the test project.
 
 All measured batches allocated zero managed bytes. The fixed-seed regression checks a 6 mm tilted obstruction, 500 rotated boxes and 500 faceted cylinders. All 1,000 taut crossings and the following 30,000 slack frames cleared the 12 mm test radius. This measures simulated segments, not the interpolated pixels.
 
-During development in KSA 2026.12.16.6121 with the low profile, Quick Connect on eight truss rails showed four, hid four and averaged 0.0356 ms for Map including 0.0229 ms in Sight across 52 frames. On the final build a 65-frame capture with four lines to the rear rails averaged 0.1229 ms for Step, including 0.1145 ms in Contacts. Sweeps took 0.0950 ms and the four-line HUD took 0.0494 ms, for a total of 0.2673 ms across those three main-thread rows. The four submissions used 3,736 triangles in that view. These rows reported zero managed bytes per frame. Earlier cold runs included about 1 KB of setup in Step. CPU rows do not isolate worker physics. GPU rows remain shared across the scene. Use lifeline.profiler to repeat the measurement.
+During development in KSA 2026.12.16.6121 with the low profile, Quick Connect on eight truss rails showed four, hid four and averaged 0.0356 ms for Map including 0.0229 ms in Sight across 52 frames. On the playtest build a 65-frame capture with four lines to the rear rails averaged 0.1229 ms for Step, including 0.1145 ms in Contacts. Sweeps took 0.0950 ms and the four-line HUD took 0.0494 ms, for a total of 0.2673 ms across those three main-thread rows. The four lines used 3,736 triangles in that view. These rows reported zero managed bytes per frame. Earlier cold runs included about 1 KB of setup in Step. CPU rows do not isolate worker physics. GPU rows remain shared across the scene. Use lifeline.profiler to repeat the measurement.

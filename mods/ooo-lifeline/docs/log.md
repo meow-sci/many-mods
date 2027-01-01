@@ -4,6 +4,8 @@ description: Structural changes to the Out of Lifeline bundle.
 ---
 # Log
 
+- 2027-01-01 — Documented sleeve stability, surface friction and side-by-side solver costs.
+
 - 2027-01-01 — Added stationary hull seam recovery and both levels of spline clearance tests.
 
 - 2027-01-01 — Added grouped contact traversal, four-wide sleeve simulation and paired performance tests.

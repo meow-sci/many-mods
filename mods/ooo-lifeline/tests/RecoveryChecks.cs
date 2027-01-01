@@ -8,6 +8,7 @@ internal static partial class Checks
 {
     private static void RecoveryChecks()
     {
+        FrictionChecks();
         // Two abutting shells. The easiest escape at their shared edge leads
         // inside the other part. Both ends stay fixed throughout recovery.
         var p = new float3[Cable.N+1];
@@ -52,5 +53,36 @@ internal static partial class Checks
             }
         }
         Check(trapped == 0 && clipped == 0,$"200 motionless seams, {trapped} trapped, {clipped} clipped at rendered radius");
+    }
+
+    private static void FrictionChecks()
+    {
+        var n = float3.UnitY;
+        var incoming = new float3(.02f,-.01f,0);
+        var glancing = Scene.Friction(incoming,n,.001f);
+        var hard = Scene.Friction(new float3(.02f,-.03f,0),n,.001f);
+        Check(glancing.Y == 0 && hard.X < glancing.X && glancing.X < incoming.X && hard.X > 0,
+            "harder hits shed more slip without reversing travel");
+        var release = new float3(.02f,.003f,0);
+        Check(Scene.Friction(release,n,.003f) == release, "separating motion is free");
+        var skid = new float3(.02f,0,0);
+        for (int i = 0; i < 40; ++i) skid = Scene.Friction(skid,n,.002f);
+        Check(skid == default,"sustained surface contact stops sliding");
+        var p = new float3[Cable.N+1];
+        var prev = new float3[p.Length];
+        var scene = new Scene();
+        var hull = new HullIndex([Solid(new Vector3(3,-.5f,0),new Vector3(.8f,.5f,.8f))]);
+        var drift = new float3(.003f,0,0);
+        var spin = new float3(0,-.002f,0);
+        scene.Include(hull,default,Quaternion.Identity,null,0,drift,spin);
+        for (int i = 0; i < p.Length; ++i)
+        {
+            p[i] = new float3(i*.25f,.020f,0);
+            prev[i] = p[i]-drift-float3.Cross(spin,p[i])-incoming;
+        }
+        scene.Project(p,prev);
+        var expected = drift+float3.Cross(spin,p[12])+glancing;
+        Check((p[12]-prev[12]-expected).Length() < 1e-6f,
+            "surface friction uses relative speed on a translating and rotating hull");
     }
 }

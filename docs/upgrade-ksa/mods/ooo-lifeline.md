@@ -29,13 +29,15 @@ Build mods/ooo-lifeline/OutOfLifeline.slnx, run HostChecks and follow [game test
 | ooo-lifeline.lib/Draw.cs and SleeveSampler.cs | Universe.UpdateRenderData, viewport.IsMain, GetMatrixAsmb2Ego, PbrMaterialReference bindless indices, SplineCurve.BuildSamples, SplineRenderer.AddTube, AtlasPatch | harmony-postfix | Program.cs before spline descriptor update, SplineCurve.cs, SplineRenderer.cs, Spline.frag | Missing cable, incorrect UV or glow | high |
 | ooo-lifeline.lib/Lifelines.cs | ModLibrary.TryGet, SoundBehavior, LedButtonDown, GameAudio.Play2DSound | typed-call | Core/Sounds.xml | Missing throw or latch cue | low |
 | ooo-lifeline.lib/HullIndex.cs | Module<ColliderModule>.TryGetFrom, ShapeTemplate, Scale, PositionVehicleAsmb, Collider2VehicleAsmb, ConvexHullColliderTemplate.GetBaseHull, HullBoundingPlanes | typed-call | KSA/ColliderModule.cs, ColliderRaycast.cs, BepuPhysics.Collidables/ConvexHull.cs | Stale poses, wrong primitive dimensions or incorrect hull planes | high |
-| ooo-lifeline.lib/Contacts.cs | Vehicle.BoundingSphereRadiusBody, NearbyVehicles, Body2Cce.Inverse, GetPositionEcl, Face fallback | typed-call | Vehicle.cs, CrewPortraitPanel.cs | Incorrect route or hidden anchors | high |
+| ooo-lifeline.lib/Contacts.cs | Vehicle.BoundingSphereRadiusBody, NearbyVehicles, Body2Cce.Inverse, GetPositionEcl, GetVelocityEcl, BodyRates, Face fallback | typed-call | Vehicle.cs, CrewPortraitPanel.cs | Incorrect route, hidden anchors or slip against rotating hulls | high |
 | src/Hud.cs, QuickConnect.cs and Mod.cs | Constants.DocumentsFolderPath, MainViewport.GetCamera, EgoToScreen, GetForwardEcl, FramebufferSize, ImDrawListPtr.VtxBuffer.Span, Program.DrawUI and IsModalOpen | typed-call | Camera.cs, Program.cs, Brutal.ImGuiApi/ImDrawListPtr.cs | Glass panel, cat position or label hit regions drift | medium |
 | src/Commands.cs | Profiler.GpuTag.Spline, LightShadowSpline, PBRMaterial, GameProfiler, KittenRoster, IVASeat, EVADoor.PerformEvaForSeat, PartClicked | typed-call | Profiler.cs, EVADoor.cs, Part.cs | Missing pass readouts or fixture EVA | medium |
 
 # In-game acceptance
 
 HostChecks must match SplineCurve.BuildSamples rings bit for bit on supported SIMD hosts. Recheck the 16-way unpinned curve, arc search and double reflection orientation with each KSA upgrade. The gate still uses stock sampling. Verify both moving endpoints when several lines share one ship and when switching between ships, since the last transform for each role is reused within the draw pass.
+
+Confirm Vehicle.BodyRates remains body-local, GetVelocityEcl gives centre velocity and the transform agrees with the point velocity in Vehicle.cs. The main thread subtracts motion of the sliding anchor before computing sleeve friction. Verify the rotating surface check and inspect sleeveRms through lifeline.state on four settled lines.
 
 Dispatch queues only independent sleeve work, flushing before the prefix returns. Check the perf scenario for four latched lines with 3,736 triangles and confirm unchanged worker constraint installation.
 
