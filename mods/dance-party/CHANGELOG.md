@@ -2,6 +2,14 @@
 
 Stable releases of `dance-party`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.20.0 (2027-01-01)
+
+Changes since [`dance-party-1.16.0`](https://github.com/meow-sci/many-mods/compare/dance-party-1.16.0...dance-party-1.20.0).
+
+### Features
+
+- bundle default audio for five dances and keep Dab silent (b6db180)
+
 ## 1.16.0 (2026-12-30)
 
 Changes since [`dance-party-1.13.0`](https://github.com/meow-sci/many-mods/compare/dance-party-1.13.0...dance-party-1.16.0).
