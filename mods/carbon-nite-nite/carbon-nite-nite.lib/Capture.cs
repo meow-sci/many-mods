@@ -8,7 +8,7 @@ public sealed partial class Cryotube
     public const double Reach = 15;
     private const double HalfHeight = .85, HalfWidth = .55, Flare = .65;
     private static readonly double3 Glass = new(0, 0, -1);
-    private static readonly string TooFar = $"Move within {Reach:F0} m of the glass.";
+    private static readonly string TooFar = $"Beyond {Reach:F0} m";
     // Thaw runs backwards. Release to native EVA at Contact, then stow the
     // arm by ReachStart while the door is still fully open.
     internal const double ReachStart = .125, Contact = .20, Docked = .32;
@@ -58,13 +58,13 @@ public sealed partial class Cryotube
         if (!double.IsFinite(distance) || distance > Reach) return TooFar;
         var front = -offset.Z;
         if (front <= 0 || Math.Abs(offset.X) > HalfHeight + Flare * front || Math.Abs(offset.Y) > HalfWidth + Flare * front)
-            return "Move in front of the glass.";
+            return "Outside capture cone";
         return null;
     }
 
     public string? Check(KittenEva? eva, out double distance, double? displayedCharge = null) =>
         Inspect(eva, out distance, out _, out _, out _) ??
-        (FreezeJoules == 0 || (displayedCharge ?? AvailableJoules) >= FreezeJoules ? null : "Insufficient battery charge.");
+        (FreezeJoules == 0 || (displayedCharge ?? AvailableJoules) >= FreezeJoules ? null : "Low battery");
 
     private string? Inspect(KittenEva? eva, out double distance, out double3 point,
         out doubleQuat orientation, out EVADoor? hatch)
@@ -74,14 +74,15 @@ public sealed partial class Cryotube
         orientation = default;
         hatch = null;
         if (eva == null || eva.IsDisposed || Universe.CurrentSystem?.All.Get<KittenEva>(eva.Hash) != eva)
-            return "Select a kitten on EVA.";
+            return "Select an EVA kitten";
         if (Parent.Tree?.OwningVehicle is not { IsDisposed: false } host ||
             Seat.AssignedKittenHash != KeyHash.Zero || (Busy && target != eva)) return "Chamber unavailable.";
         if (Claims.TryGetValue(eva, out var other) && other != this)
-            return "Another chamber is retrieving this kitten.";
-        if (Universe.KittenRoster.Find(eva.Hash) is not { Kia: false, HasLethalDose: false } kitten ||
-            (Universe.Rules.LifeSupport && kitten.Condition.IsIncapacitated(Universe.GetElapsedTime())))
-            return "Kitten unavailable.";
+            return "Claimed by another tube";
+        if (Universe.KittenRoster.Find(eva.Hash) is not { Kia: false } kitten) return "No live crew record";
+        if (kitten.HasLethalDose) return "Lethal radiation dose";
+        if (Universe.Rules.LifeSupport && kitten.Condition.IsIncapacitated(Universe.GetElapsedTime()))
+            return "Kitten incapacitated";
 
         var inverse = (host.Body2Cce * Parent.Asmb2VehicleAsmb).Inverse();
         var offset = eva.GetPositionEcl() - host.GetPositionEcl()
@@ -93,12 +94,12 @@ public sealed partial class Cryotube
         var reason = Approach(metres - Glass * Parent.ScaleTotal, out distance);
         if (reason != null) return reason;
         hatch = Hatch();
-        return hatch == null ? "No hatch aligned with this berth." : null;
+        return hatch == null ? "Hatch misaligned" : null;
     }
 
     public bool Capture(KittenEva eva)
     {
-        if (Busy || Inspect(eva, out _, out _, out _, out _) != null || !TrySpend(FreezeJoules)) return false;
+        if (Busy || Inspect(eva, out _, out contactPoint, out _, out _) != null || !TrySpend(FreezeJoules)) return false;
         Claims.Add(eva, this);
         target = eva;
         Selection = eva.Id;

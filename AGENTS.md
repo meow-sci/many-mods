@@ -51,8 +51,11 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
     passes and formats, content ids, lifecycle hooks) and where in the game to look when it changes. A
     feature, fix, refactor or removal that adds, changes or drops a touchpoint updates its row in
     `docs/upgrade-ksa/mods/<id>.md` in the same commit; a KSA upgrade follows
-    `docs/upgrade-ksa/procedure.md` and ends with a `docs/upgrade-ksa/builds/<build>.md` record. A diff that
-    moves a touchpoint without its row is incomplete. → `docs/upgrade-ksa/maintenance.md`
+    `docs/upgrade-ksa/procedure.md` and ends with a `docs/upgrade-ksa/builds/<build>.md` record.
+    Always document game customizations in both the mod's docs and its upgrade map, even when an existing
+    hook changes behavior without gaining a new symbol. Record the stock path, the exact change and its scope,
+    the game symbols or assets involved, and how to verify the changed and unaffected paths on the next build.
+    A diff that moves a touchpoint without its row is incomplete. → `docs/upgrade-ksa/maintenance.md`
 11. **Every mod's listing stays current.** `mod-listings/mods.json` describes each mod for Borea and the forum.
     A new mod, or a change to what a mod does, its name, tags, loader or media, updates its entry in the same
     change; never edit the files `mod-listings/generate.ts` writes. Run the generator after such a change, and

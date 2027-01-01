@@ -204,12 +204,15 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
             return vessel.CheckEva(kitten, Seat) switch
             {
                 EvaCheck.Ready => null,
-                EvaCheck.NoSuitSupply => "No air or CO₂ canisters to fill the EVA suit.",
-                _ => "Kitten is too unwell for EVA."
+                EvaCheck.NoSuitSupply => "Low suit supplies",
+                _ => "Too unwell for EVA"
             };
         }
         finally { CheckingExit = false; }
     }
+
+    public string? CheckWake(double charge) => WakeBlockReason(out _) ??
+        (WakeJoules == 0 || charge >= WakeJoules ? null : "Low battery");
 
     public bool Wake() => Wake(out _);
 
@@ -219,7 +222,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         if (reason != null) return false;
         if (!TrySpend(WakeJoules))
         {
-            reason = "Insufficient battery charge.";
+            reason = "Low battery";
             return false;
         }
         exitWaist = ExitWaist(door!);
@@ -242,6 +245,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         Waking = waking;
         progress = waking ? 1 : 0;
         Moving.Add(this);
+        FocusChamber();
     }
 
     // Like stock boarding, mutate the vessel list on the main thread between physics steps.
@@ -285,14 +289,14 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         // We are already on the stock input thread. Spawn through this exact
         // hatch now, so the real EVA replaces the temporary suit in one frame.
         CheckingExit = true;
-        try { door.SpawnEva(vessel, Seat, kitten, Program.GetHoveredCamera()); }
+        try { door.SpawnEva(vessel, Seat, kitten, Program.MainViewport.BaseCamera); }
         finally { CheckingExit = false; }
         if (Seat.AssignedKittenHash != KeyHash.Zero) return false;
 
         // Stock free-float spawns inherit the ship's axes, which need not
         // match this mount. Set the initial attitude only. Keep KSA's spawn
         // position, orbit, suit, controls and all subsequent motion untouched.
-        if (Program.ControlledVehicle is KittenEva eva && eva.Hash == passenger)
+        if (Universe.CurrentSystem?.All.Get<KittenEva>(passenger) is { IsDisposed: false } eva)
         {
             var local = Parent.Asmb2VehicleAsmb * Upright;
             eva.Teleport(null, vessel.Body2Cce * local, vessel.BodyRates.Transform(local.Inverse()));
@@ -344,6 +348,9 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
             }
             else
             {
+                // Wait until the suit has cleared the original reach before
+                // zooming closer, so the camera never overtakes the kitten.
+                if (previous < .266 && progress >= .266) FrameBoarding(vessel);
                 if (previous < Docked && progress >= Docked) PlayCue("CNN_Hinge");
                 if (previous < replyAt && progress >= replyAt) PlayCue("CNN_Know");
                 if (previous < VacuumStart && progress >= VacuumStart) PlayCue("CNN_Vacuum");

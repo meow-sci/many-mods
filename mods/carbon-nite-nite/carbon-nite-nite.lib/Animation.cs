@@ -43,7 +43,7 @@ public sealed partial class Cryotube
             var model = Model(id);
             Pieces[id] = (model, model);
         }
-        armMaterial = ModLibrary.Get<PbrMaterialReference>("CNN_Finish");
+        armMaterial = ModLibrary.Get<PbrMaterialReference>("CNN_Arm");
     }
 
     public static void UnloadImprints()

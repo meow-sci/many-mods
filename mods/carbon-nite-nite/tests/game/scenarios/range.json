@@ -75,7 +75,7 @@
     {
       "expect": {
         "path": "behind.tubes.0.targets.0.reason",
-        "equals": "Move in front of the glass."
+        "equals": "Outside capture cone"
       }
     },
     {
@@ -222,7 +222,7 @@
     {
       "expect": {
         "path": "escaped.tubes.0.targets.0.reason",
-        "equals": "Move within 15 m of the glass."
+        "equals": "Beyond 15 m"
       }
     },
     {

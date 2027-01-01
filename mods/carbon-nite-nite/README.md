@@ -8,9 +8,9 @@ An **Out of Options** cryotube for a single kitten. Carbonite shields against ra
 
 1. Find **Carbon Nite Nite Cryotube** under **Life Support** or **Radial**. Mount the back directly to a crew cabin or use the snap points on the top, bottom, left, right and back. The glass front has no connector. Leave room on the left for the door to swing 155° open.
 2. Send a kitten on EVA. Keep the suit within **15 m of the centre of the glass** and in front of the chamber. Choose **Show capture cone** in the chamber’s right-click menu or details window to see the eligible area in 3D. Use **Hide capture cone** to switch it off. Each chamber remembers its setting in the flight save.
-3. Right-click the chamber or open **Mods → Carbon Nite Nite** on its vessel. Choose an **EVA kitten** and press **Enter stasis**. If the button is disabled, check the approach and battery charge. Keep the path clear of other parts.
-4. The arm reaches out and catches the suit. Moving out of range before contact cancels retrieval. On contact the game boards the kitten and switches control to the host. The helmet retracts, the foil rolls down and frost spreads across the glass. Red means vacant. Green means occupied.
-5. Choose **Wake** to reverse the sequence. The helmet and backpack return and the arm pushes the kitten through the open hatch. You take control on EVA as the arm retracts. Leave the front clear and keep suit supplies available. If KSA refuses EVA, the kitten stays protected.
+3. Right-click the chamber or open **Mods → Carbon Nite Nite** on its vessel. Choose an **EVA kitten** and press **Enter stasis**. The gold button is ready to use. A red outline marks a blocked action, with a short reason above it for the selected kitten. Keep the path clear of other parts.
+4. The arm reaches out and catches the suit. Moving out of range before contact cancels retrieval. Starting either animation selects the vessel and focuses the camera on this cryotube. On contact the game boards the kitten. The helmet retracts, the foil rolls down and frost spreads across the glass. Red means vacant. Green means occupied.
+5. Choose **Wake** to reverse the sequence. The helmet and backpack return and the arm pushes the kitten through the open hatch. The camera stays on the tube and you keep control of the vessel. Select the released kitten to fly on EVA. Leave the front clear and keep suit supplies available. If KSA refuses EVA, the kitten stays protected.
 
 ![The retrieval arm reaching an EVA kitten over Earth](docs/media/screen2.webp)
 

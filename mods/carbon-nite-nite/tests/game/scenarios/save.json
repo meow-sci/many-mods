@@ -74,6 +74,30 @@
     },
     {
       "expect": {
+        "path": "reach.controlled",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "reach.following",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "reach.mode",
+        "equals": "Orbit"
+      }
+    },
+    {
+      "expect": {
+        "path": "reach.tubes.0.focused",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
         "path": "reach.tubes.0.busy",
         "equals": true
       }
@@ -155,13 +179,37 @@
     },
     {
       "expect": {
-        "path": "eva_awakeAgain.controlledEva",
+        "path": "eva_awakeAgain.controlled",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.following",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.mode",
+        "equals": "Orbit"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.tubes.0.focused",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.tubes.0.targets.0.name",
         "equals": "${eva.name}"
       }
     },
     {
       "expect": {
-        "path": "eva_awakeAgain.evaAssignment",
+        "path": "eva_awakeAgain.tubes.0.targets.0.assignment",
         "equals": "EVA"
       }
     },
@@ -265,13 +313,37 @@
     },
     {
       "expect": {
-        "path": "eva_thawed.controlledEva",
+        "path": "eva_thawed.controlled",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_thawed.following",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_thawed.mode",
+        "equals": "Orbit"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_thawed.tubes.0.focused",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_thawed.tubes.0.targets.0.name",
         "equals": "${eva.name}"
       }
     },
     {
       "expect": {
-        "path": "eva_thawed.evaAssignment",
+        "path": "eva_thawed.tubes.0.targets.0.assignment",
         "equals": "EVA"
       }
     },

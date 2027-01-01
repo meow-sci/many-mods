@@ -1,6 +1,6 @@
 <Assets>
-  <SoundFile Id="CNN_Love_File" Path="Audio/i_love_you.ogg" TwoD="true" Volume="0.77" />
-  <SoundFile Id="CNN_Know_File" Path="Audio/i_know.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Love_File" Path="Audio/i_love_you.ogg" TwoD="true" Volume="0.5775" />
+  <SoundFile Id="CNN_Know_File" Path="Audio/i_know.ogg" TwoD="true" Volume="0.75" />
   <SoundFile Id="CNN_Swish_File" Path="Audio/swish.ogg" TwoD="true" />
   <SoundFile Id="CNN_Reel_File" Path="Audio/reel.ogg" TwoD="true" Volume="0.65" />
   <SoundFile Id="CNN_Vacuum_File" Path="Audio/vacuum.ogg" TwoD="true" />
@@ -53,6 +53,14 @@
   <Texture Id="CNN_Poses_Normal" Category="Vessel" Path="Textures/CNN_Poses_Normal.ktx2" />
   <Texture Id="CNN_Poses_ORM" Category="Vessel" Path="Textures/CNN_Poses_ORM.ktx2" />
   <Texture Id="CNN_Poses_Emissive" Category="Vessel" Path="Textures/CNN_Poses_Emissive.ktx2" />
+  <Texture Id="CNN_Arm_Diffuse" Category="Vessel" Path="Textures/CNN_Arm_Diffuse.ktx2" />
+  <Texture Id="CNN_Arm_Normal" Category="Vessel" Path="Textures/CNN_Arm_Normal.ktx2" />
+  <Texture Id="CNN_Arm_ORM" Category="Vessel" Path="Textures/CNN_Arm_ORM.ktx2" />
+  <PbrMaterial Id="CNN_Arm">
+    <Diffuse Ref="CNN_Arm_Diffuse" />
+    <Normal Ref="CNN_Arm_Normal" />
+    <AoRoughMetal Ref="CNN_Arm_ORM" />
+  </PbrMaterial>
   <PbrMaterial Id="CNN_Poses">
     <Diffuse Ref="CNN_Poses_Diffuse" />
     <Normal Ref="CNN_Poses_Normal" />

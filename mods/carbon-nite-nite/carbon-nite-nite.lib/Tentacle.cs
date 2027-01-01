@@ -64,23 +64,27 @@ public sealed partial class Cryotube
             PbrTextureIndex = mat.PBRMap.Value.BindlessHandle
         };
 
-        void Sweep(ReadOnlySpan<double3> path, float radius, float tile)
+        void Sweep(ReadOnlySpan<double3> path, bool finger)
         {
             Span<float3> points = stackalloc float3[path.Length];
             for (int i = 0; i < path.Length; ++i) points[i] = float3.Pack(path[i].Transform(matrix));
             Span<SplineRenderer.TRSComponents> samples = stackalloc SplineRenderer.TRSComponents[40];
             // The short curling fingers need less longitudinal subdivision.
-            if (path.Length == 4) samples = samples[..16];
+            if (finger) samples = samples[..16];
             SplineCurve.BuildSamples(points, samples);
             float metres = 0;
             for (int i = 1; i < samples.Length; ++i)
                 metres += (samples[i].Position - samples[i-1].Position).Length();
             if (metres < .001f) return;
-            var patch = new SplineRenderer.AtlasPatch(new float2(.005f, tile + .005f),
-                new float2(.24f, 0), new float2(0, .24f));
-            var tint = tile == 0 ? new float4(1, .16f, .09f, 1) : new float4(.38f, .45f, .54f, 1);
+            // Spline.frag adds alpha as self-light. Let the scene light the
+            // metal instead. Keep the 8 px wrap gutters outside the UV repeat.
+            var patch = new SplineRenderer.AtlasPatch(new float2(8f/256, (finger ? 136f : 8f)/256),
+                new float2(240f/256, 0), new float2(0, 112f/256));
+            var tint = new float4(1, 1, 1, 0);
+            float radius = finger ? .027f : .045f;
+            float repeat = finger ? .115f : .208f;
             const int sides = 10;
-            SplineRenderer.AddTube(samples, tint, new float2(1, metres / .18f), radius,
+            SplineRenderer.AddTube(samples, tint, new float2(1, metres / repeat), radius,
                 sides, in data, viewport, frameIndex, patch);
             if (zone.IsOpen) Performance.AddSweep(samples.Length, sides);
         }
@@ -98,14 +102,14 @@ public sealed partial class Cryotube
             var upper = port + span * .36;
             var lower = port + span * .72;
             upper.Y = lower.Y = port.Y + .02 * length;
-            Sweep([port, upper, lower, end - span * .1 - side * ((port.Y - end.Y) * .5), end], .045f, .25f);
+            Sweep([port, upper, lower, end - span * .1 - side * ((port.Y - end.Y) * .5), end], finger: false);
             var hold = Ease(t, Contact, .226) - Ease(t, Docked, BraceStart);
             for (int sign = -1; sign <= 1; sign += 2)
             {
                 var spread = double3.UnitX * (sign * length * (.108 - .045 * hold));
                 var pad = forward * (.215 * length);
                 Sweep([end, end + spread * .85 + pad * .12, end + spread + pad * .66,
-                    end + spread + pad + side * (length * (.155 * hold - .035))], .027f, 0);
+                    end + spread + pad + side * (length * (.155 * hold - .035))], finger: true);
             }
             return;
         }
@@ -117,14 +121,14 @@ public sealed partial class Cryotube
         var bend = new double3(Math.Sin(42 * t), Math.Cos(42 * t), -.55) * flex;
         var delta = tip - port;
         Sweep([port, port + delta * .22 + bend, port + delta * .55 - bend * .65,
-            tip - delta * .14 + side * -.06, tip], .045f, .25f);
+            tip - delta * .14 + side * -.06, tip], finger: false);
         var curl = Ease(t, .177, Contact) - Ease(t, .278, .295);
         for (int sign = -1; sign <= 1; sign += 2)
         {
             var across = forward * (.21 * sign * length);
             var wrap = side * (.18 * length);
             Sweep([tip, tip + across * .8 + wrap * .22, tip + across + wrap * (1 + .32 * curl),
-                tip + across * (1.42 - .94 * curl) + wrap * (1.3 + .57 * curl)], .027f, 0);
+                tip + across * (1.42 - .94 * curl) + wrap * (1.3 + .57 * curl)], finger: true);
         }
     }
 }

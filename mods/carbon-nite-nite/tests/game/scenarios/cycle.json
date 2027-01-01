@@ -80,6 +80,30 @@
     },
     {
       "expect": {
+        "path": "reach.controlled",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "reach.following",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "reach.mode",
+        "equals": "Orbit"
+      }
+    },
+    {
+      "expect": {
+        "path": "reach.tubes.0.focused",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
         "path": "reach.tubes.0.charge",
         "equals": 19900
       }
@@ -177,6 +201,30 @@
     },
     {
       "expect": {
+        "path": "waking.controlled",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "waking.following",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "waking.mode",
+        "equals": "Orbit"
+      }
+    },
+    {
+      "expect": {
+        "path": "waking.tubes.0.focused",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
         "path": "waking.tubes.0.charge",
         "equals": 19850
       }
@@ -190,13 +238,37 @@
     },
     {
       "expect": {
-        "path": "eva_awakeAgain.controlledEva",
+        "path": "eva_awakeAgain.controlled",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.following",
+        "equals": "CryoCabin"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.mode",
+        "equals": "Orbit"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.tubes.0.focused",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.tubes.0.targets.0.name",
         "equals": "${eva.name}"
       }
     },
     {
       "expect": {
-        "path": "eva_awakeAgain.evaAssignment",
+        "path": "eva_awakeAgain.tubes.0.targets.0.assignment",
         "equals": "EVA"
       }
     },

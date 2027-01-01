@@ -278,8 +278,11 @@ static void Check()
     var airlock = tree.EVADoors.Modules[0];
     Require(airlock.AlignedSeat == tube.Seat, "Hatch is not aligned");
     airlock.AlignedSeat = null;
-    Require(!tube.Wake() && tube.AvailableJoules == 50 && tube.Frozen, "Missing hatch spent charge");
+    Require(tube.CheckWake(50) == "Cryotube hatch unavailable." && !tube.Wake() &&
+        tube.AvailableJoules == 50 && tube.Frozen, "Missing hatch spent charge");
     airlock.AlignedSeat = tube.Seat;
+    Require(tube.CheckWake(49) == "Low battery" && tube.CheckWake(50) == null &&
+        tube.AvailableJoules == 50 && !tube.Busy, "Wake button eligibility or preview spent charge");
     Require(tube.Wake() && tube.AvailableJoules == 0 && !tube.Wake(), "Exact charge wake or double spend");
     Cryotube.Advance(2.6);
     pose();

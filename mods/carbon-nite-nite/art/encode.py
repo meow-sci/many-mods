@@ -68,8 +68,9 @@ def must(code, what):
 
 def encode(lib, png, output):
     with Image.open(png) as image:
-        if image.size != (2048, 2048):
-            raise ValueError(f"Expected a 2K atlas in {png}")
+        side = 256 if png.stem.startswith("CNN_Arm_") else 2048
+        if image.size != (side, side):
+            raise ValueError(f"Expected a {side}px square atlas in {png}")
         pixels = np.asarray(image.convert("RGBA"))
     normal = png.stem.endswith("_Normal")
     if normal:
