@@ -15,6 +15,9 @@ the AgentBridge mod and the mod under test, launches and scripts the game, captu
 runs JSON scenarios. It is mod-agnostic; each mod layers its own configuration, scenarios and optional bridge
 hooks on top from its own folder (`mods/<id>/ksa-agent.json`, `mods/<id>/tests/game/`).
 
+For Windows recordings, follow [OBS capture with game audio](obs-capture.md). The default game and
+capture settings produce silent video.
+
 # How a mod plugs in
 
 * `harness/ksa-agent.json` is the base configuration; `mods/<id>/ksa-agent.json` layers the mod on top

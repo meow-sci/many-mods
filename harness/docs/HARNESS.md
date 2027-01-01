@@ -472,11 +472,12 @@ and put back the values `call bridge.pacing` shows before.
   source is the fallback. The video has the captured window's pixel size, which on the machine this was written on
   was the game's framebuffer size. The window must not be minimised; whether it may be covered by other windows
   has not been tried.
-- OBS's simple output always writes an audio track. The harness's scene collection has no audio source, so it is
-  silent.
+- OBS's simple output writes an audio track even when silent. The harness defaults to muted KSA and a window
+  source without audio. For Windows, see [OBS capture with game audio](../../docs/obs-capture.md) for the
+  game volume override, per-take source settings and verification.
 - One recording at a time on a machine. Starting OBS takes about 2 s; the whole of `video start` 2 to 5 s.
-- Windows (Window Capture of the client area, or Game Capture) and Linux (X11 window capture) are written from OBS's
-  documented settings and checked only against a stand-in. On Wayland, OBS's PipeWire sources make a person pick
+- Windows Window Capture has been verified in-game. Windows Game Capture and Linux X11 window capture have
+  only been checked against a stand-in. On Wayland, OBS's PipeWire sources make a person pick
   the window in a dialog, so they are refused; run the game and OBS in an X11 session.
 
 ## MCP
@@ -541,7 +542,11 @@ retries renaming StarMap's unpacked folder into place for a few seconds.
 .NET SDK 10.0.301. `doctor`, `setup`, `launch --build` (ready after 23 to 30 s), `restart --build`, `run smoke` (12
 passed), purrTTY's `run terminal`, `run kitty`, `run world` and `run kittybrowser` (all passed), `call`, `shot`,
 `logs` while the game ran, `deploy --force` replacing a DLL the game had loaded, `stop`. The offline checks
-(below) all pass there. Not run on Windows: video, MCP, `launch --load`, two instances side by side.
+(below) all pass there. Not run on Windows in that session: video, MCP, `launch --load`, two instances side by side.
+
+**Windows video (January 2027).** With OBS 33.1.0 already running, Window Capture recorded a 24.5-second
+1920×1080, 30 fps MKV using a customized high profile and the [game audio procedure](../../docs/obs-capture.md).
+`video stop` restored the earlier profile and scene collection and left OBS running.
 
 **In this repository** (December 2026, same machine as below): `ksa-agent --mod sky-fawkes setup`, then
 `launch --build` (game ready after 13.1 s; the build ran `dotnet build mods/sky-fawkes/SkyFawkes.slnx -c Release`
@@ -588,7 +593,7 @@ been loaded (`ksa-agent --mod <name> mods`), not launched.
   back on the user's profile and scene collection, quit, and left no crash marker. `video frames` was run on all
   of them, with `--every` and `--rect`, and on a time past the end.
 
-Not run:
+Not run in the earlier macOS session:
 
 - Anything on Linux. Beyond the launch itself, the parts that differ there and are covered only by checks against
   stand-ins: starting through `dotnet StarMap.dll`, starting a detached process and finding it again, ending a
@@ -596,7 +601,7 @@ Not run:
 - `launch --load <save>`, a `content` folder with files in it, `setup --force`, `starmap.version: "latest"`, two
   instances side by side, and the detection of a failure line in the log of a real failing game.
 - Designs made in the current game build's editor: the ones used were the game's own shipped designs, copied.
-- Video on Windows and Linux; a recording of the game with its caps raised to 60 fps (so a video without repeated
+- A recording of the game with its caps raised to 60 fps (so a video without repeated
   pictures has not been made yet) or in the `high` profile; `video start` with OBS already running, and
   `video stop --keep-obs`, other than against the checks' stand-in; recordings longer than a few seconds.
 

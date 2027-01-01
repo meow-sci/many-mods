@@ -23,7 +23,7 @@ internal static class Commands
             volume = levels?.Volume, speed = levels?.Speed, distance = Mod.Party.Track?.SourceDistance(),
             dancers = Mod.DanceCount, tracks = Mod.Party.TrackCount, fading = Mod.Party.FadeCount,
             audio = Mod.Party.Track?.Status, plays = Mod.Party.Track?.Plays, error = Mod.Party.Error,
-            file = Mod.Party.Track?.FileName, files = Mod.Party.Files.Length, settings = Mod.Settings.Visible,
+            file = Mod.Party.Track?.FileKey, files = Mod.Party.Files.Length, settings = Mod.Settings.Visible,
             active = active != null, clip = active?.Name, duration = active?.Duration, phase = active?.Phase, loops = active?.Loops,
             ball = active?.BallVisible == true, shots = GolfBalls.Shots, balls = GolfBalls.Count,
             debris = GolfBalls.Latest?.IsDebris, launch = GolfBalls.ReleaseSpeed,

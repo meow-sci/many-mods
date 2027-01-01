@@ -3,6 +3,16 @@ type: Log
 description: Changes to Dance Party documentation.
 ---
 
+# 2027-01-01
+
+Updated the release description, linked the forum thread and paired the seven approved screenshots with the supplied 512x512 thumbnail.
+
+Replaced all listing images with solo emotes on level ground on Earth, Mars and Luna. Two shots show the in-game wheel.
+
+Refreshed the listing thumbnail and seven 1080p screenshots with the default wheel, solo emotes and group dances in orbit.
+
+Documented the default wheel pairings, archived Ogg Vorbis sources, release extraction and fresh-instance playback checks.
+
 # 2026-12-29
 
 Recorded the shared radial menu and in-game pointer navigation checks.

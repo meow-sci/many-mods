@@ -100,22 +100,29 @@ public sealed class Ring
 public sealed class PartySettings
 {
     public const int MaxDepth = 10;
-    public Ring Root = new(7);
+    public Ring Root = new(Routine.BuiltIns.Length + 1);
     public Dictionary<string, string> Labels = new();
 
     public PartySettings()
     {
-        Root.Buttons[0].Kind = ActionKind.Dance;
+        // Music stays in slot two. Populate every other slot in the built-in dance order.
         Root.Buttons[1] = new() { Kind = ActionKind.Folder, FolderName = "Music", Folder = new Ring(8) };
-        Root.Buttons[2] = new() { Kind = ActionKind.Dance, Dance = Routine.YouCantCMe };
-        Root.Buttons[3] = new() { Kind = ActionKind.Dance, Dance = Routine.Dab };
-        Root.Buttons[4] = new() { Kind = ActionKind.Dance, Dance = Routine.Griddy };
-        Root.Buttons[6] = new() { Kind = ActionKind.Dance, Dance = Routine.MoonShot };
-        Root.Buttons[5] = new() { Kind = ActionKind.Dance, Dance = Routine.Neat };
+        for (int i = 0; i < Routine.BuiltIns.Length; i++)
+        {
+            var routine = Routine.BuiltIns[i];
+            var button = Root.Buttons[i == 0 ? 0 : i + 1];
+            button.Kind = ActionKind.Dance;
+            button.Dance = routine.Name;
+            if (routine.AudioFile.Length == 0) continue;
+            button.WithAudio = true;
+            button.File = routine.AudioFile;
+            button.Audio.Repeat = RepeatMode.Loop;
+            button.Audio.Delay = routine.RepeatDelay;
+        }
     }
 
     public string Label(string file) => Labels.TryGetValue(file, out var label) &&
-        !string.IsNullOrWhiteSpace(label) ? label : file;
+        !string.IsNullOrWhiteSpace(label) ? label : Path.GetFileName(file);
 
     public void SetLabel(string file, string label)
     {

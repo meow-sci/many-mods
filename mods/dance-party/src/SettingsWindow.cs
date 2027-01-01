@@ -128,7 +128,7 @@ internal sealed class SettingsWindow(Party party)
                 ConsoleStyle.BeginFooter();
                 if (party.Error != null) ConsoleStyle.FooterWarning(Fit(party.Error, FullWidth));
                 else if (party.Track is { } t)
-                    ConsoleStyle.FooterStatus(Fit($"{t.Status}   {party.Data.Label(t.FileName)}   /   Play {t.Plays}   /   Esc to stop", FullWidth), false);
+                    ConsoleStyle.FooterStatus(Fit($"{t.Status}   {party.Data.Label(t.FileKey)}   /   Play {t.Plays}   /   Esc to stop", FullWidth), false);
                 else ConsoleStyle.FooterStatus("Shift+E   Open wheel on EVA     /     Esc   Stop playback", false);
                 ConsoleStyle.EndFooter();
             }
@@ -268,7 +268,9 @@ internal sealed class SettingsWindow(Party party)
     private string Display(string file)
     {
         var label = party.Data.Label(file);
-        return label != file ? $"{label}  /  {file}" : file;
+        string name = Path.GetFileName(file);
+        string title = label == name ? name : $"{label}  /  {name}";
+        return name == file ? title : $"{title}  (built-in)";
     }
 
     private void DrawAudio(Assignment b)
@@ -357,7 +359,7 @@ internal sealed class SettingsWindow(Party party)
         }
         if (_audio.Row($"Files ({party.Files.Length})", party.Files, Display, Array.IndexOf(party.Files, _file), out int picked))
             PickFile(party.Files[picked]);
-        if (TextRow("Label", "dp-label", _label, hint: _file))
+        if (TextRow("Label", "dp-label", _label, hint: Path.GetFileName(_file)))
         {
             party.Data.SetLabel(_file, _label.ToString());
             party.Changed();

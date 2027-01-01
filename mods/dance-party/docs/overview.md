@@ -37,13 +37,21 @@ The Mods entry and main wheel center open `src/SettingsWindow.cs`. The editor us
 
 Each gameplay `lib/AudioTrack.cs` owns a 3D FMOD stream on the music bus and snapshots its options. Each repeat starts a paused channel with squared linear rolloff from 3 to 60 metres. The channel receives the original kitten's listener-relative KSA SpatialAudio position and velocity each frame. Doppler is disabled to preserve timing. A separate 2D preview uses the live editor values. Selection starts the initial timer while opening the file. A channel starts paused so the volume and speed apply before the first sample. Speed zero keeps it paused. Completion starts the repeat wait and checks the extra play count. These timers use real time. When a dance ends or a wheel track is stopped or replaced, detach it immediately and fade audible playback to zero over 150 ms on FMOD's parent DSP clock. Stop the channel at the final point. Release it when playback ends, with a 500 ms real-time fallback for a stalled mixer. Drop pending waits and paused sounds immediately. Independent audio continues until playback ends, another file replaces it on that kitten, its owner disappears or Escape is pressed while controlling it. Preview stops when the editor closes. Playback and pending timers are transient.
 
+# Bundled audio
+
+`Assets/DefaultAudio.zip` contains the five original Ogg Vorbis files at the archive root. Keep loose OGG files out of Git. Replace the archive when changing recordings. The Release target `ExpandDanceAudio` unpacks into a clean intermediate folder and passes the files to the normal distribution target as `Audio/*.ogg`. The stage and release ZIP contain the playable files. No runtime extraction or conversion is needed.
+
+`Routine.BuiltIns` supplies the default wheel order and audio keys. The Music folder occupies slot two. `PartySettings` pairs five dances on a fresh wheel and leaves Dab silent. Loading a saved wheel preserves existing choices. The Neat repeat delay covers the difference between 124/60 seconds of animation and 76,347 samples at 48 kHz. Playback still uses the real-time FMOD clock so simulation speed and pauses can affect alignment.
+
+`Party` resolves only the declared bundled keys relative to the loaded mod assembly. Imported files keep their original flat filename keys and use the instance library. A local `neat.ogg` and the bundled `Audio/neat.ogg` have independent labels and selections. Both use the same preview and spatial playback paths.
+
 # Checks
 
 From the repository root run
 
 ```powershell
 dotnet build mods/dance-party/DanceParty.slnx -c Release -m:1
-dotnet run --project mods/dance-party/tests -c Release --no-build
+dotnet run --project mods/dance-party/tests -c Release --no-build -- mods/dance-party/Assets/DefaultAudio.zip artifacts/stage/dance-party
 py -3.14 tools/release/validate-stage.py artifacts/stage/dance-party --mod-id dance-party --project mods/dance-party/DanceParty.csproj
 ```
 
