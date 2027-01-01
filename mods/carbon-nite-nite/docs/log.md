@@ -4,6 +4,7 @@ description: Changes to the Carbon Nite Nite knowledge bundle.
 ---
 # Log
 
+- 2026-12-31 • Revised the Blender studies with smooth paws, pupil-free eyes, upright poses, no tails and stronger Catnap forearms.
 - 2026-12-31 • Added the separate Blender pose studies, pressure-suit boot relief and reproducible review renders.
 - 2026-12-31 • Recessed the imprint by 12 cm and replaced the central light with two inward-facing spotlights above and below the window.
 - 2026-12-31 • Documented the animated dot-matrix readout, 155° hinge travel, allocation checks and orbital time warp.

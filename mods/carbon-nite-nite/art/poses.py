@@ -5,37 +5,34 @@ import sys
 import numpy as np
 from PIL import Image
 from suit_boot import press_boot
+from foil_paw import press_paw
 
 out = Path(__file__).resolve().parents[3]/'artifacts'/'cryoposes'
 out.mkdir(parents=True, exist_ok=True)
 
 # Head (centre, roll, yaw), torso (centre, lean), left and right paw contacts
-# (wrist, angle, pressure, size), feet (contact, angle, pressure), tail arc.
+# (wrist, angle, pressure, size), feet (contact, angle, pressure).
 poses = {
     'Reach': (
         (.072,.219,-.245,-.31), (.043,-.173,.10),
         [(-.276,.337,.22,.203,1.04), (.264,-.221,-.87,.147,.91)],
-        [(-.218,-.406,-.68,.164),(.139,-.571,.21,.105)],
-        [(.102,-.29),(.365,-.55),(.332,-.374)]),
+        [(-.218,-.406,-.68,.164),(.139,-.571,.21,.105)]),
     'Brace': (
         (-.033,.292,.089,-.13), (-.048,-.134,-.25),
         [(-.272,.059,.42,.199,1.05), (.271,.183,-.36,.184,1.03)],
-        [(-.185,-.554,-.15,.117),(.176,-.331,.83,.176)],
-        [(-.102,-.28),(-.356,-.417),(-.316,-.149)]),
+        [(-.185,-.554,-.15,.117),(.176,-.331,.83,.176)]),
     'Catnap': (
         (.029,.159,-.54,.10), (-.05,-.139,.58),
-        [(-.191,.008,.93,.157,.86),(-.039,-.08,1.21,.142,.82)],
-        [(-.043,-.399,.32,.128),(.135,-.299,1.04,.135)],
-        [(-.136,-.268),(-.015,-.666),(.273,-.42),(.28,-.12)]),
+        [(-.225,.014,.61,.21,1.07),(-.023,-.102,.81,.196,1.0)],
+        [(-.043,-.399,.32,.128),(.135,-.299,1.04,.135)]),
     'Flip': (
         (-.062,.196,.296,.34), (.028,-.18,.26),
         [(-.269,-.132,1.19,.157,.90),(.272,.16,-.31,.192,1.03)],
-        [(-.147,-.527,-.53,.116),(.245,-.455,.61,.176)],
-        [(.014,-.32),(-.024,-.53),(-.31,-.338),(-.273,-.214)])
+        [(-.147,-.527,-.53,.116),(.245,-.455,.61,.176)])
 }
 
 name = sys.argv[1]
-skull, torso, arms, feet, tail = poses[name]
+skull, torso, arms, feet = poses[name]
 rng = np.random.default_rng(117 + list(poses).index(name))
 root = out/name
 root.mkdir(exist_ok=True)
@@ -48,10 +45,6 @@ w,h = 1024,2048
 v,u = np.indices((h,w),dtype='f')
 z = (.5-v/(h-1))*1.5
 x = (u/(w-1)-.5)*.94
-
-
-if name == 'Flip':
-    x, z = -x, -z
 
 
 def bell(d):
@@ -83,19 +76,11 @@ def segment(a,b,radius):
     return np.hypot(x-a[0]-dx*t,z-a[1]-dz*t)/radius
 
 
-# Draw the tail as a tapering smooth curve with a curled tip.
-t = np.linspace(0,1,18,dtype='f')[:,None,None]
-points = np.asarray(tail,dtype='f')[None,:,:]
-while points.shape[1]>1:
-    points = points[:,:-1]*(1-t)+points[:,1:]*t
-tail_distance = np.full_like(x,10)
-for i,(a,b) in enumerate(zip(points[:,0],points[1:,0])):
-    np.minimum(tail_distance,segment(a,b,.054-.00075*i),out=tail_distance)
 spine = frame(*torso)
 body = oval(spine,.015*np.sin(14*spine[1]),0,.183,.296)
-shape = np.maximum(.078*dome(tail_distance),(.122+.10*spine[0])*dome(body))
-detail = .01*ridge(body,.08)+.007*ridge(tail_distance,.19)
-shade = .21*ridge(body,.10)+.22*ridge(tail_distance,.2)
+shape = (.122+.10*spine[0])*dome(body)
+detail = .01*ridge(body,.08)
+shade = .21*ridge(body,.10)
 for side,(fx,fz,roll,pressure) in zip((-1,1),feet):
     leg = segment((torso[0]+side*.064,torso[1]-.116),(fx,fz),.079)
     foot = frame(fx,fz,roll)
@@ -126,11 +111,10 @@ for side,tip,lean,depth in ears:
         detail += .009*bell(oval(face,side*.112,.045,.081,.048))-.014*bell(lid)
         shade += 1.55*bell(lid)
     else:
-        eye = oval(face,side*.119,.044+.009*side,.077,.080+.005*side)
-        pupil = oval(face,side*.119-.057*yaw,.055+.01*side,.021,.042)
+        eye = oval(face,side*.119,.044+.009*side,.078,.078)
         brow = oval(face,side*.119,.144+.008*side-.35*dx,.065,.012)
-        detail += .032*bell(eye)-.014*ridge(eye)+.016*bell(brow)-.023*bell(pupil)
-        shade += .61*ridge(eye,.19)+1.68*bell(pupil)
+        detail += .032*bell(eye)-.014*ridge(eye)+.016*bell(brow)
+        shade += .61*ridge(eye,.19)
     muzzle = oval(face,side*.044,-.058,.048,.034)
     detail += .021*bell(muzzle)
     for j in range(3):
@@ -152,19 +136,21 @@ else:
 for side,(wx,wz,roll,push,scale) in zip((-1,1),arms):
     shoulder = (torso[0]+side*.109,torso[1]+.104)
     elbow = ((shoulder[0]+wx)*.5+.047*side,(shoulder[1]+wz)*.5-.065)
-    sleeve = np.minimum(segment(shoulder,elbow,.081),segment(elbow,(wx,wz),.073))
+    if name == 'Catnap':
+        # Fold both arms up over the chest and let the paws overlap the chin.
+        shoulder = (-.154,-.081) if side < 0 else (.107,-.092)
+        elbow = (-.27,-.191) if side < 0 else (.173,-.208)
+        radius, height = .085, .83*push
+    else:
+        radius, height = .073, .66*push
+    sleeve = np.minimum(segment(shoulder,elbow,.081),segment(elbow,(wx,wz),radius))
+    shape = np.maximum(shape,height*dome(sleeve))
+    if name == 'Catnap':
+        shade += .28*ridge(sleeve,.14)
+        detail += .009*ridge(sleeve,.14)
+
     px,pz = frame(wx,wz,roll)
-    hand = (px/scale,pz/scale)
-    paw = oval(hand,0,0,.097,.092)
-    shape = np.maximum.reduce([shape,.66*push*dome(sleeve),push*dome(paw)])
-    for tx,tz,rx,rz in ((-.061,.069,.031,.042),(-.003,.094,.034,.05),(.056,.079,.031,.043)):
-        toe = oval(hand,tx,tz,rx,rz)
-        shape = np.maximum(shape,.84*push*dome(toe))
-        detail += .022*bell(toe)-.009*ridge(toe)
-        shade += .38*ridge(toe)
-    pad = oval(hand,-.002,-.012,.059,.043)
-    detail += .024*bell(pad)-.01*ridge(pad)
-    shade += .35*ridge(pad)
+    press_paw(px,pz,scale,push,shape,detail,shade)
 
 # Tension lines follow the individual pressure points, including the hip.
 wrinkle = field(21,36,(w,h))*.002+field(70,112,(w,h))*.00063
@@ -179,7 +165,7 @@ for cx,cz,count,reach in centers:
     curvature = r*(6*np.sin(theta*3+cz*13)+2)+wrinkle*73
     folds = np.sin(phase+curvature)
     strength = .66+.23*np.sin(theta*7+9*r)+.21*np.cos(theta*13-18*r)
-    gap = .19 if count==15 else .072
+    gap = .238 if count==15 else .072
     taper = np.clip((r-gap)/.074,0,1)*bell(r/reach)
     wrinkle += .010*strength*taper*bell(folds/(.23+.18*strength))
 

@@ -158,12 +158,13 @@ for side,tip,lean,depth in ((-1,.315,.51,.081),(1,.352,.19,.116)):
     detail += .013*ridge(ear,.17)
     shade += .27*ridge(ear,.24)
 
-    eye = oval(face,side*.122,.044+.006*side,.079,.077+.006*side)
+    eye = oval(face,side*.122,.044+.006*side,.079,.079 if review else .077+.006*side)
     pupil = oval(face,side*.122-.017,.050+.006*side,.025,.043)
+    iris = 0 if review else bell(pupil)
     brow = oval(face,side*.119,.144+.012*side-.32*(side*face[0]-.1),.068,.014)
     muzzle = oval(face,side*.044,-.058,.048,.034)
-    detail += .032*bell(eye)-.014*ridge(eye)+.018*bell(brow)-.023*bell(pupil)+.021*bell(muzzle)
-    shade += .61*ridge(eye,.19)+1.68*bell(pupil)
+    detail += .032*bell(eye)-.014*ridge(eye)+.018*bell(brow)-.023*iris+.021*bell(muzzle)
+    shade += .61*ridge(eye,.19)+1.68*iris
     for j in range(3):
         line = -.064-.024*j+(.27-.24*j)*(side*face[0]-.17)
         whisker = oval(face,side*.169,line,.049,.005)
@@ -181,6 +182,11 @@ for elbow,wrist,push,scale in (
         ((.198,-.106,-.41),(.265,.056,-.22),.204,1.07)):
     sleeve = oval(frame(*elbow),0,0,.086,.174)
     px,pz = frame(*wrist)
+    if review:
+        from foil_paw import press_paw
+        shape = np.maximum(shape,.66*push*dome(sleeve))
+        press_paw(px,pz,scale,push,shape,detail,shade)
+        continue
     hand = (px/scale,pz/scale)
     paw = oval(hand,0,0,.097,.092)
     shape = np.maximum.reduce([shape,.66*push*dome(sleeve),push*dome(paw)])
