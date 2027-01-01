@@ -4,6 +4,8 @@ description: Structural changes to the Out of Lifeline bundle.
 ---
 # Log
 
+- 2027-01-01 — Documented vectorized sweep sampling and comparison with KSA.
+
 - 2027-01-01 — Added collider routing, visibility and performance notes, four-line controls, the split launcher, map glyph and Quick Connect flight test.
 
 - 2027-01-01 — Added implementation, game tests and prototype limits for the first build.

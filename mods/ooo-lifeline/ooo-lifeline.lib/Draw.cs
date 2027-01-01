@@ -27,13 +27,25 @@ internal static class Draw
             PbrTextureIndex = mat.PBRMap.Value.BindlessHandle
         };
         var camera = viewport.GetCamera();
+        Vehicle? lastShip = null, lastSource = null;
+        double4x4 targetMatrix = default, sourceMatrix = default;
         foreach (var line in Lifelines.Lines)
         {
             if (!line.Source.Valid || !line.Anchor.Valid) continue;
             var ship = line.Anchor.Ship;
-            var origin = line.Point.Transform(ship.GetMatrixAsmb2Ego(camera));
+            if (lastShip != ship)
+            {
+                targetMatrix = ship.GetMatrixAsmb2Ego(camera);
+                lastShip = ship;
+            }
+            var origin = line.Point.Transform(targetMatrix);
             if (origin.Length() > 160 || camera.IsSphereOutsideFrustum(origin, line.Length + 2)) continue;
-            var end = line.Begin.Transform(line.Source.Ship.GetMatrixAsmb2Ego(camera));
+            if (lastSource != line.Source.Ship)
+            {
+                lastSource = line.Source.Ship;
+                sourceMatrix = lastSource.GetMatrixAsmb2Ego(camera);
+            }
+            var end = line.Begin.Transform(sourceMatrix);
             var orientation = ship.Body2Cce * line.Anchor.Rail.Asmb2VehicleAsmb;
             Submit(line, float3.Pack(origin), float3.Pack(end), orientation, viewport, frameIndex, data);
         }
@@ -96,7 +108,7 @@ internal static class Draw
         void Sweep(ReadOnlySpan<float3> points, int count, int sides, float radius, int x, int y, float4 tint)
         {
             Span<SplineRenderer.TRSComponents> samples = stackalloc SplineRenderer.TRSComponents[count];
-            SplineCurve.BuildSamples(points, samples);
+            SleeveSampler.Build(points, samples);
             float length = 0;
             for (int i = 1; i < count; ++i) length += (samples[i].Position - samples[i-1].Position).Length();
             if (!(length > .001f)) return;
