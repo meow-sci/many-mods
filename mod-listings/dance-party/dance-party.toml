@@ -49,64 +49,64 @@ id = "StarMap"
 min = "0.5.4"
 
 [images.icon]
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/d37cec73152f3859829838895dc2e05ebf2863d595ba879fc64004d39f885408/mods/dance-party/docs/media/borea_thumbnail.webp"
-sha256 = "6fcc8ca5ccd09ef09a71fa14e6346dd59b1ee791703b19f77cf7cd84679052fa"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/borea_thumbnail.webp"
+sha256 = "8a7352ea5781c5d7115594939fe4dc1526127d2aecabe0ba0e67540bd42253b9"
 width = 1024
 height = 1024
-size = 158544
+size = 221900
 
 [[images.description]]
 id = "screen1"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/d37cec73152f3859829838895dc2e05ebf2863d595ba879fc64004d39f885408/mods/dance-party/docs/media/screen1.webp"
-sha256 = "4d985b22bcf2b8855ca3ee1edcf0e36eab86b333d2d0f4c2494315bf29951840"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/screen1.webp"
+sha256 = "967becee2dde8977ecb729111b109bbcedd7e479e6bd17447432b9b56604b695"
 width = 1920
 height = 1080
-size = 203840
+size = 219444
 
 [[images.description]]
 id = "screen2"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/d37cec73152f3859829838895dc2e05ebf2863d595ba879fc64004d39f885408/mods/dance-party/docs/media/screen2.webp"
-sha256 = "c4c0d5d58815dbec19e38e20d106c160ddfa0fef5aeba12fe0db64bd13d12bc6"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/screen2.webp"
+sha256 = "672c666fc56e4940660e0031f69c8f609767ae532380b13016e63ce175844e1f"
 width = 1920
 height = 1080
-size = 310982
+size = 507944
 
 [[images.description]]
 id = "screen3"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/d37cec73152f3859829838895dc2e05ebf2863d595ba879fc64004d39f885408/mods/dance-party/docs/media/screen3.webp"
-sha256 = "2c2c01a995bff70dcc1d0bbe2408871023b2dc919998df0b41984c51222e8da1"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/screen3.webp"
+sha256 = "854d8b57cfe71bcc51580a3b6d0912fda4338dee9cf3edbcf6f32b25dd6babc3"
 width = 1920
 height = 1080
-size = 353500
+size = 250994
 
 [[images.description]]
 id = "screen4"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/d37cec73152f3859829838895dc2e05ebf2863d595ba879fc64004d39f885408/mods/dance-party/docs/media/screen4.webp"
-sha256 = "a4533aae396eea5745041500b9b12a91ca581f6ec4177d6061d6b480637e5f76"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/screen4.webp"
+sha256 = "a763cc420966fb027af07d50ec721f5a868e86e0e7e8c438ff441df679d00908"
 width = 1920
 height = 1080
-size = 246622
+size = 508232
 
 [[images.description]]
 id = "screen5"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/d37cec73152f3859829838895dc2e05ebf2863d595ba879fc64004d39f885408/mods/dance-party/docs/media/screen5.webp"
-sha256 = "7b5f2325e31af0b68dc25e2d0a56737bf643a97d4fa851810f17e4ca5d79af1a"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/screen5.webp"
+sha256 = "c6b9285de9b29ff781c81bfe72d52c16d84a3a898dd682cb9e258f0452027ab3"
 width = 1920
 height = 1080
-size = 210194
+size = 199718
 
 [[images.description]]
 id = "screen6"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/d37cec73152f3859829838895dc2e05ebf2863d595ba879fc64004d39f885408/mods/dance-party/docs/media/screen6.webp"
-sha256 = "372377c30544ca691c965587f58c37d820829b69a5246a0509db10c65f99605a"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/screen6.webp"
+sha256 = "6f0eda6ab8793061b04732f51bc9716ffb655c9fdfa10cfeed1dd9d146c55b93"
 width = 1920
 height = 1080
-size = 238864
+size = 226858
 
 [[images.description]]
 id = "screen7"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/d37cec73152f3859829838895dc2e05ebf2863d595ba879fc64004d39f885408/mods/dance-party/docs/media/screen7.webp"
-sha256 = "2c8326712959c0519390faba22aaf29b2c144d88cb7194f852427cf878850366"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/screen7.webp"
+sha256 = "42be6972c43496f50231075a55702c5cee60577d0768a5ba6a14a1e2304b55ed"
 width = 1920
 height = 1080
-size = 285148
+size = 244236
