@@ -24,7 +24,13 @@ Engine plumes leave the ground looking freshly scoured. Sunlight picks out gritt
 
 ![screen5](ksa-image:screen5)
 
-![screen6](ksa-image:screen6)"""
+![screen6](ksa-image:screen6)
+
+![screen7](ksa-image:screen7)
+
+![screen8](ksa-image:screen8)
+
+![screen9](ksa-image:screen9)"""
 license = "MIT"
 tags = ["visual", "landing", "dust", "vfx"]
 
@@ -54,48 +60,72 @@ size = 249442
 
 [[images.description]]
 id = "screen1"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/blasto/docs/media/screen1.webp"
-sha256 = "ba8ba4f1628f812feb4813d2e596515dec57d43db80c0bfaee16b177657145a0"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen1.webp"
+sha256 = "57cd995d907834ef072079d9196bc6f4115e340f2c65e8308326a6ba1832b7ba"
 width = 1920
 height = 1080
-size = 573732
+size = 502490
 
 [[images.description]]
 id = "screen2"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/blasto/docs/media/screen2.webp"
-sha256 = "e5101b380434c8da6011bc8b6c52fd35d2b89c12bc68a4fcb2d55658bbd52270"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen2.webp"
+sha256 = "1eddab551685dad736b24afcb0740e968a10d170a38f09830a5a8c6b6c923636"
 width = 1920
 height = 1080
-size = 927468
+size = 735550
 
 [[images.description]]
 id = "screen3"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/blasto/docs/media/screen3.webp"
-sha256 = "69818bc9c0c9155a121c5a48265e69df712fafb81e674d6694ab892a717e696b"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen3.webp"
+sha256 = "c5c133212b64f17eee0ec216d1aa13f8cc282e58d9ce7026b9331fb0a579993b"
 width = 1920
 height = 1080
-size = 587494
+size = 377182
 
 [[images.description]]
 id = "screen4"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/blasto/docs/media/screen4.webp"
-sha256 = "312580d00768192894e71af44c281c3303fb6a7e68049bc7b0e7a389a70bc9ae"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen4.webp"
+sha256 = "a328721ba36a35c76c2153487a6b0cb8451ec5fca81ef72bff699c8c4443408e"
 width = 1920
 height = 1080
-size = 654014
+size = 429216
 
 [[images.description]]
 id = "screen5"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/blasto/docs/media/screen5.webp"
-sha256 = "af79b99be746ef85c822a754f91f7ada88eb1c5214d27e7511f318a552d1dd65"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen5.webp"
+sha256 = "2c6da1044d12b52c389906f71eb4f97889f501740fd59cd0ae56298a14b71174"
 width = 1920
 height = 1080
-size = 305656
+size = 547700
 
 [[images.description]]
 id = "screen6"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0fe94194918a67ed645776683fd7b961053ccfa8dea596ca4ab5db11afee0749/mods/blasto/docs/media/screen6.webp"
-sha256 = "68f3e8aff77fa8aabec3f82b539e79104176dd39207f0ef1894fbef1d042569e"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen6.webp"
+sha256 = "b6f8e164596bcbc16b26e9e5b91f649219c30704da568d2149661d83a1788c92"
 width = 1920
 height = 1080
-size = 783828
+size = 878360
+
+[[images.description]]
+id = "screen7"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen7.webp"
+sha256 = "7a534224df146bac5b755bc0e211e0bc41c1264ac6f229f4a7d50371f76fb5d0"
+width = 1920
+height = 1080
+size = 644478
+
+[[images.description]]
+id = "screen8"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen8.webp"
+sha256 = "091208e6ce84d065452511240646769d7aa2e48e45733cb343bab7cd4d37ded2"
+width = 1920
+height = 1080
+size = 564428
+
+[[images.description]]
+id = "screen9"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/271a240d020ba7a9fce22ad53e5ae73abc0b808f05e056030c978aa6b4c6f5b0/mods/blasto/docs/media/screen9.webp"
+sha256 = "b74a2c2474efcef6a1cca30ddc6283a2422d380edbe81d56befb4b8a112b7e99"
+width = 1920
+height = 1080
+size = 622976
