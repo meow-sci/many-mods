@@ -20,7 +20,7 @@ Build mods/ooo-lifeline/OutOfLifeline.slnx, run HostChecks and follow [game test
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| src/Mod.cs | StarMapAllModsLoaded, StarMapAfterGui, StarMapUnload, IModMenuService, HotkeyGuard and GameSettings.OnKeyAll | lifecycle | StarMap.API, GameSettings.cs | Missing toggle or typing leaks | medium |
+| src/Mod.cs | StarMapAllModsLoaded, StarMapAfterGui, StarMapUnload, ModsMenu.Install, Program.DrawProgramMenusHook, HotkeyGuard and GameSettings.OnKeyAll | lifecycle | StarMap.API, GameSettings.cs | Missing toggle or typing leaks | medium |
 | src/Mod.cs | Part.ShowContextMenu(Vehicle,Vehicle), Part.IsPartWindowOpen, Program.ControlledVehicle, Part.BoundingBoxVehicleAsmb | harmony-postfix | KSA/Part.cs and Brutal.ImGuiApi | No nearby EVA button or incorrect projected pins | medium |
 | assets/OutOfLifeline.xml | OutOfOptions_TetherAnchor{250,500,1000,2000}, OL_Meshes, OL_MetalAndSleeve, Coupling, Radial, ToSurface, MeshView, Collider, CustomMass | content-id | Core/CoreCouplingAGameData.xml, PartTemplate.cs | Missing surface placement, picking, mass or meshes | high |
 | ooo-lifeline.lib/Lifelines.cs | Universe.ExecuteNextVehicleSolvers, SimStep.DeltaTime, CurrentSystem.All.Get, Vehicle.NearbyVehicles, PartTree.States, PositionVehicleAsmbOffset, GetPositionEcl, Body2Cce, CenterOfMassAsmb | harmony-prefix | Universe.cs, PartTree.cs, Vehicle.cs, KittenEva.cs | Races if snapshot published after worker dispatch or stale links after destruction | high |
@@ -28,11 +28,14 @@ Build mods/ooo-lifeline/OutOfLifeline.slnx, run HostChecks and follow [game test
 | ooo-lifeline.lib/Tension.cs | ConstraintSim.Simulate, HandleToState, BepuHandles.Body, GetReadOnlyProps, Solver.Add/Remove, DistanceLimit, SpringSettings | harmony-prefix and finalizer | ConstraintSim.cs, VehicleUpdateState.cs, BepuPhysics.Constraints | Stale handles, wrong torque, missing spring or contacts | high |
 | ooo-lifeline.lib/Draw.cs | Universe.UpdateRenderData, viewport.IsMain, GetMatrixAsmb2Ego, PbrMaterialReference bindless indices, SplineCurve.BuildSamples, SplineRenderer.AddTube, AtlasPatch | harmony-postfix | Program.cs before spline descriptor update, SplineRenderer.cs, Spline.frag | Missing cable, incorrect UV or glow | high |
 | ooo-lifeline.lib/Lifelines.cs | ModLibrary.TryGet, SoundBehavior, LedButtonDown, GameAudio.Play2DSound | typed-call | Core/Sounds.xml | Missing throw or latch cue | low |
+| ooo-lifeline.lib/HullIndex.cs | Module<ColliderModule>.TryGetFrom, ShapeTemplate, Scale, PositionVehicleAsmb, Collider2VehicleAsmb, ConvexHullColliderTemplate.GetBaseHull, HullBoundingPlanes | typed-call | KSA/ColliderModule.cs, ColliderRaycast.cs, BepuPhysics.Collidables/ConvexHull.cs | Stale poses, wrong primitive dimensions or incorrect hull planes | high |
+| ooo-lifeline.lib/Contacts.cs | Vehicle.BoundingSphereRadiusBody, NearbyVehicles, Body2Cce.Inverse, GetPositionEcl, Face fallback | typed-call | Vehicle.cs, CrewPortraitPanel.cs | Incorrect route or hidden anchors | high |
+| src/Hud.cs, QuickConnect.cs and Mod.cs | Constants.DocumentsFolderPath, MainViewport.GetCamera, EgoToScreen, GetForwardEcl, FramebufferSize, ImDrawListPtr.VtxBuffer.Span, Program.DrawUI and IsModalOpen | typed-call | Camera.cs, Program.cs, Brutal.ImGuiApi/ImDrawListPtr.cs | Glass panel, cat position or label hit regions drift | medium |
 | src/Commands.cs | Profiler.GpuTag.Spline, LightShadowSpline, PBRMaterial, GameProfiler, KittenRoster, IVASeat, EVADoor.PerformEvaForSeat, PartClicked | typed-call | Profiler.cs, EVADoor.cs, Part.cs | Missing pass readouts or fixture EVA | medium |
 
 # In-game acceptance
 
-Check a vessel without anchors and a distant EVA for an unchanged popup. Select a near EVA, move the clip and watch a jetpack pull. Join separate rotating craft and release. Verify that native contacts remain active and worker steps cease adding links after release. Inspect atlas detail and ensure the HUD hides independently of cable rendering.
+Check a vessel without anchors and a distant EVA for an unchanged popup. Select a near EVA, move the clip and watch a jetpack pull. Join separate rotating craft and release. Run quick with a default HUD, check visible tags, cat position, the four-line limit and reel controls. Verify that native contacts remain active and worker steps cease adding links after release. Inspect atlas detail and ensure the HUD hides independently of cable rendering.
 
 # Upgrade history
 

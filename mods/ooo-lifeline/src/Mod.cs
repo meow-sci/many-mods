@@ -4,15 +4,14 @@ using HarmonyLib;
 using KSA;
 using MeowSci.KsaAbstractions;
 using StarMap.API;
-using StarMap.API.Services;
+using MeowSci.ModsMenu;
 
 namespace OutOfOptions.Lifeline;
 
 [StarMapMod]
-public sealed partial class Mod(IModMenuService menu)
+public sealed partial class Mod
 {
     private readonly Harmony harmony = new("MeowSci.OutOfLifeline");
-    private IDisposable? item;
     private static bool settings;
     private static Vehicle? selected, target;
     private static Part? sourceRail;
@@ -25,7 +24,7 @@ public sealed partial class Mod(IModMenuService menu)
     private static readonly List<Anchor> Targets = [];
     private static Anchor? dragging;
     private static float startX, extra;
-    private static bool side, add;
+    private static bool side;
     public bool ImmediateUnload => false;
 
     [StarMapAllModsLoaded]
@@ -38,7 +37,8 @@ public sealed partial class Mod(IModMenuService menu)
             harmony.Patch(AccessTools.Method(typeof(Part), nameof(Part.ShowContextMenu), [typeof(Vehicle),typeof(Vehicle)]),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(Details)));
             HotkeyGuard.Patch(harmony);
-            item = menu.AddModMenuItem("Out of Lifeline", Toggle);
+            Placement.Load();
+            ModsMenu.Install(harmony,"Out of Lifeline",Menu);
             Lifelines.Rows.Register();
         }
         catch (Exception e)
@@ -54,7 +54,7 @@ public sealed partial class Mod(IModMenuService menu)
         HotkeyGuard.Unpatch(harmony);
         harmony.UnpatchAll(harmony.Id);
         Lifelines.Rows.Unregister();
-        item?.Dispose();
+        ModsMenu.Uninstall();
         Draw.Material = null;
         Lifelines.Clear();
         Close();
@@ -80,7 +80,9 @@ public sealed partial class Mod(IModMenuService menu)
         feedback = null;
         extra = 0;
         page = 0;
-        settings = add = false;
+        settings = quick = compact = false;
+        markerCount = 0;
+        moving = sizing = false;
     }
 
     internal static void Open(Vehicle? source)
@@ -105,70 +107,16 @@ public sealed partial class Mod(IModMenuService menu)
         }
     }
 
-    [StarMapAfterGui]
-    public void Gui(double dt)
-    {
-        if (!visible || Program.Editor != null) return;
-        var view = ImGui.GetMainViewport();
-        float em = Math.Min(ImGui.GetFontSize(), Math.Max(15, view.WorkSize.X/70));
-        var style = ImGui.GetStyle();
-        ImGui.PushFont(ImGui.GetFont(), em/(style.FontScaleMain*style.FontScaleDpi));
-        ImGui.SetNextWindowPos(view.WorkPos + new float2(3.7f*em, 4*em), ImGuiCond.FirstUseEver);
-        // Keep the stock instrument strip clear at low resolution.
-        float width = (compact ? 16 : 19)*em + 2*style.WindowPadding.X;
-        ImGui.SetNextWindowSizeConstraints(new float2(width,0), new float2(width+em, view.WorkSize.Y*.8f));
-        bool show = ImGui.Begin("Out of Lifeline###LifelineHUD"u8, ref visible, ImGuiWindowFlags.AlwaysAutoResize);
-        try
-        {
-            if (show)
-            {
-                using var zone = Lifelines.Rows.Cpu(3);
-                if (ImGui.SmallButton(compact ? "Expand"u8 : "Compact"u8)) { compact = !compact; settings = false; }
-                ImGui.SameLine();
-                if (ImGui.SmallButton(settings ? "Anchors"u8 : "Tuning"u8)) { settings = !settings; compact = false; }
-                ImGui.SameLine();
-                ImGui.TextDisabled($"{Lifelines.Lines.Count} active");
-                if (settings) Tuning();
-                else if (!compact) Picker();
-                if (compact) dragging = null;
-                if (compact && Lifelines.Lines.Count == 0) ImGui.TextDisabled("No lines deployed"u8);
-                Connections();
-            }
-            else dragging = null;
-        }
-        finally { ImGui.End(); ImGui.PopFont(); }
-        if (!visible) Close();
-    }
-
     private static void Tuning()
     {
         dragging = null;
-        ImGui.SeparatorText("Tether response"u8);
+        ImGui.TextColored(Mint,"TETHER RESPONSE"u8);
         ImGui.SliderFloat("Stiffness"u8, ref Lifelines.Frequency, 1, 10, "%.1f Hz"u8, ImGuiSliderFlags.AlwaysClamp);
         ImGui.SliderFloat("Damping"u8, ref Lifelines.Damping, .05f, 1, "%.2f"u8, ImGuiSliderFlags.AlwaysClamp);
-        ImGui.TextWrapped("Lower damping gives a stronger rebound."u8);
-        ImGui.Checkbox("Allow two lines per EVA"u8, ref Lifelines.Dual);
-        if (ImGui.Button(" Reset tuning "u8)) { Lifelines.Frequency = 4; Lifelines.Damping = .24f; }
-    }
 
-    private static void Connections()
-    {
-        for (int i = Lifelines.Lines.Count - 1; i >= 0; --i)
-        {
-            var line = Lifelines.Lines[i];
-            ImGui.Separator();
-            ImGui.TextWrapped($"{line.Source.Ship.Id}  >  {line.Anchor.Ship.Id}");
-            if (ImGui.SmallButton($"Unclip##{i}")) { Lifelines.Lines.RemoveAt(i); continue; }
-            ImGui.SameLine();
-            double distance = line.Anchor.Delta(line.Source).Length();
-            if (!line.Latched) ImGui.TextDisabled("Casting..."u8);
-            else ImGui.TextColored(distance >= line.Length ? Gold : Mint, $"{distance:F2} / {line.Length:F2} m");
-            if (ImGui.IsItemHovered())
-            {
-                if (line.Source.Rail == null) ImGui.SetTooltip($"Suit to #{RailId(line.Anchor.Rail)}");
-                else ImGui.SetTooltip($"From #{RailId(line.Source.Rail)} to #{RailId(line.Anchor.Rail)}");
-            }
-        }
+        ImGui.SliderFloat("Rigidity"u8, ref Lifelines.Rigidity, 0, 1, "%.2f"u8, ImGuiSliderFlags.AlwaysClamp);
+        ImGui.TextWrapped("Rigidity resists folds. Lower damping increases rebound."u8);
+        if (ImGui.Button(" Reset tuning "u8)) { Lifelines.Frequency = 4; Lifelines.Damping = .24f; Lifelines.Rigidity = .68f; }
     }
 
     private static readonly float4 Mint = new(.36f,.9f,.76f,1);
@@ -190,6 +138,7 @@ public sealed partial class Mod(IModMenuService menu)
 
     private static void Picker()
     {
+        markerCount = 0;
         if (Program.ControlledVehicle is not { } controlled) { ImGui.TextDisabled("Choose a vessel in flight."u8); return; }
         Ships.Clear();
         Consider(controlled);
@@ -207,8 +156,13 @@ public sealed partial class Mod(IModMenuService menu)
         if (ImGui.BeginCombo("From"u8, selected.Id))
         {
             foreach (var ship in Ships)
-                if (ImGui.Selectable(ship.Id, ship == selected)) { Open(ship); break; }
+                if (ImGui.Selectable(ship.Id, ship == selected)) { bool keep = quick; Open(ship); quick = keep; break; }
             ImGui.EndCombo();
+        }
+        if (quick)
+        {
+            WorldPicker();
+            return;
         }
         bool pickingSource = selected is not KittenEva && sourceRail == null;
         Source source = new(selected, sourceRail);
@@ -244,8 +198,6 @@ public sealed partial class Mod(IModMenuService menu)
                 ImGui.EndCombo();
             }
             foreach (var a in Targets) if (a.Ship == target) Visible.Add(a);
-            if (Lifelines.Dual && selected is KittenEva && HasOne(source)) ImGui.Checkbox("Add second line"u8, ref add);
-            else add = false;
         }
         if (ImGui.SmallButton(side ? "Side  /  rotate"u8 : "Top  /  rotate"u8)) side = !side;
         page = Math.Clamp(page,0,(Visible.Count-1)/6);
@@ -280,20 +232,17 @@ public sealed partial class Mod(IModMenuService menu)
         ImGui.TextColored(Gold,$"+{slack:F2} m   /   Total {anchor.Delta(source).Length()+slack:F2} m");
         if (ImGui.IsMouseReleased(ImGuiMouseButton.Left))
         {
-            if (Lifelines.Throw(source, anchor, slack, add)) { extra = 0; add = false; }
-            else feedback = "Pick another anchor on this ship.";
+            if (Lifelines.Throw(source, anchor, slack)) { extra = 0; }
+            else feedback = Failure(source);
             dragging = null;
         }
         else if (!ImGui.IsMouseDown(ImGuiMouseButton.Left)) dragging = null;
     }
 
     private static bool MatchesTarget(Anchor a) => a.Ship == target;
-    private static bool HasOne(Source source)
-    {
-        int n = 0;
-        foreach (var line in Lifelines.Lines) if (line.Source == source) n++;
-        return n == 1;
-    }
+    private static string Failure(Source source) =>
+        source.Rail == null && Lifelines.Used(source) >= Lifelines.Capacity
+            ? "Four lines in use. Unclip one first." : "Already linked or out of reach.";
 
     private static string Size(Part p) => p.Template.Id switch
     {
@@ -309,8 +258,8 @@ public sealed partial class Mod(IModMenuService menu)
         var at = ImGui.GetCursorScreenPos();
         var size = new float2(19*em,8*em);
         ImGui.InvisibleButton("##schematic"u8,size);
-        d.AddRectFilled(at,at+size,new ImColor8(13,24,34),5);
-        var grid = new ImColor8(29,46,60);
+        d.AddRectFilled(at,at+size,new ImColor8(5,12,18,155),5);
+        var grid = new ImColor8(161,183,193,23);
         for (float x=em; x<size.X; x+=em)
             d.AddLine(at+new float2(x,0),at+new float2(x,size.Y),grid);
         for (float y=em; y<size.Y; y+=em)
@@ -368,7 +317,7 @@ public sealed partial class Mod(IModMenuService menu)
             foreach (var line in Lifelines.Lines)
                 clipped |= line.Anchor == a || line.Source.Rail == a.Rail;
             var accent = hot ? new ImColor8(255,197,83) :
-                clipped ? new ImColor8(66,219,182) : new ImColor8(255,110,77);
+                clipped ? new ImColor8(66,219,182) : new ImColor8(162,245,86);
             d.AddLine(p,label,accent,hot ? 2 : 1);
             d.AddCircleFilled(p,hot ? 5 : 3,accent);
             d.AddRectFilled(label-half,label+half,new ImColor8(24,40,55),4);
@@ -377,6 +326,55 @@ public sealed partial class Mod(IModMenuService menu)
             var textSize = ImGui.CalcTextSize($"{number:00}  {Size(a.Rail)}");
             d.AddText(label-textSize*.5f,new ImColor8(246,245,237),$"{number:00}  {Size(a.Rail)}");
         }
+        if (selected is KittenEva kitten)
+        {
+            // The two views share the vessel transform, zoom and projection.
+            // Keep the icon out of the callout columns without shrinking a
+            // small craft to a speck when the EVA approaches the reach limit.
+            var local = ship.CenterOfMassAsmb +
+                (kitten.GetPositionEcl()-ship.GetPositionEcl()).Transform(ship.Body2Cce.Inverse());
+            var mid = at+size*.5f;
+            var offset = Screen(local)-mid;
+            float extent = Math.Max(Math.Abs(offset.X)/(3.42f*em),Math.Abs(offset.Y)/(3.18f*em));
+            var cat = mid+offset/Math.Max(1,extent);
+            var ink = new ImColor8(255,210,90);
+            if (extent>1)
+            {
+                var axis = offset/offset.Length();
+                var normal = new float2(-axis.Y,axis.X);
+                var root = cat+axis*(.52f*em);
+                d.AddTriangleFilled(root+axis*(.24f*em),root+normal*(.18f*em),root-normal*(.18f*em),ink);
+            }
+            // A top view can project the kitten exactly onto its chosen rail.
+            // Offset the glyph only in that case and mark its true position.
+            float2 glyph = cat;
+            for (int i=0;i<count;i++)
+            {
+                if ((pins[i]-cat).Length() > .79f*em) continue;
+                glyph.X += cat.X < mid.X ? 1.28f*em : -1.28f*em;
+                d.AddLine(cat,glyph,ink,Math.Max(1,.06f*em));
+                d.AddCircleFilled(cat,.12f*em,ink);
+                break;
+            }
+            Cat(d,glyph,1.46f*em,ink);
+            if (ImGui.IsItemHovered() && (mouse-glyph).Length() < .64f*em)
+                ImGui.SetItemTooltip($"{kitten.Id}   /   {(kitten.GetPositionEcl()-ship.GetPositionEcl()).Length():F1} m from centre");
+        }
         return hit;
+    }
+
+    // Same silhouette as the Spaceport map, drawn after the rail leaders.
+    private static void Cat(ImDrawListPtr draw, float2 centre, float size, ImColor8 ink)
+    {
+        float2 P(float x, float y) => centre + new float2(x,y)*size;
+        Span<float2> cat = stackalloc float2[]
+        {
+            P(-.35f,-.34f), P(-.14f,-.21f), P(.14f,-.21f), P(.35f,-.34f), P(.36f,.08f),
+            P(.26f,.24f), P(.1f,.31f), P(-.1f,.31f), P(-.26f,.24f), P(-.36f,.08f)
+        };
+        draw.AddConcavePolyFilled(cat,new ImColor8(10,18,24,215));
+        draw.AddPolyline(cat,ink,ImDrawFlags.Closed,Math.Max(1.2f,size*.075f));
+        draw.AddCircleFilled(P(-.14f,.017f),.055f*size,ink);
+        draw.AddCircleFilled(P(.14f,.017f),.055f*size,ink);
     }
 }

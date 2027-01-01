@@ -8,7 +8,7 @@ using BepuUtilities.Memory;
 using Brutal.Numerics;
 using OutOfOptions.Lifeline;
 
-internal static class Checks
+internal static partial class Checks
 {
     static void Main()
     {
@@ -39,6 +39,7 @@ internal static class Checks
         Check(bytes == 0, $"10000 sleeve updates allocated {bytes} bytes");
         cable.Step(new float3(9,0,0), 6, .016f);
         Check(cable.Nodes[Cable.N/2].X == 4.5f && cable.Nodes[Cable.N].X == 9, "straight under tension");
+        CableChecks();
         var pool = new BufferPool();
         using (var sim = Simulation.Create(pool, new Contacts(), new Integrator(), new SolveDescription(8,1)))
         {

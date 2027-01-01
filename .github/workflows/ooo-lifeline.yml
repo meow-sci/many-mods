@@ -10,6 +10,7 @@ on:
       - '!mods/ooo-lifeline/docs/**'
       - '!mods/ooo-lifeline/CHANGELOG.md'
       - 'shared/GameProfiler/**'
+      - 'shared/ModsMenu/**'
       - 'shared/KsaAbstractions/HotkeyGuard.cs'
       - 'harness/sdk/**'
       - 'build/**'

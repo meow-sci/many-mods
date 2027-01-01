@@ -31,9 +31,9 @@ internal static class Draw
         {
             if (!line.Source.Valid || !line.Anchor.Valid) continue;
             var ship = line.Anchor.Ship;
-            var origin = line.Anchor.Point.Transform(ship.GetMatrixAsmb2Ego(camera));
+            var origin = line.Point.Transform(ship.GetMatrixAsmb2Ego(camera));
             if (origin.Length() > 160 || camera.IsSphereOutsideFrustum(origin, line.Length + 2)) continue;
-            var end = line.Source.Point.Transform(line.Source.Ship.GetMatrixAsmb2Ego(camera));
+            var end = line.Begin.Transform(line.Source.Ship.GetMatrixAsmb2Ego(camera));
             var orientation = ship.Body2Cce * line.Anchor.Rail.Asmb2VehicleAsmb;
             Submit(line, float3.Pack(origin), float3.Pack(end), orientation, viewport, frameIndex, data);
         }
@@ -68,7 +68,7 @@ internal static class Draw
         float range = bar.Length();
         bool close = range < 24;
         path[0] = clip + outwards*.078f;
-        if (line.Source.Rail is { } sourceRail && range <= 48)
+        if (line.Source.Rail is { } sourceRail && (range <= 48 || suit.Length() <= 48))
         {
             var start = line.Source.Ship.Body2Cce * sourceRail.Asmb2VehicleAsmb;
             var up = float3.Pack((-double3.UnitZ).Transform(start));

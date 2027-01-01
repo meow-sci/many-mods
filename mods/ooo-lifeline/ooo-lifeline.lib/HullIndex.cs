@@ -1,0 +1,294 @@
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using KSA;
+
+namespace OutOfOptions.Lifeline;
+
+// Assembly-space copies. The worker's BigCompound is recentered and its buffers
+// can be replaced while the player is clicking on a marker. Never hold a handle.
+internal sealed class HullIndex
+{
+    internal readonly record struct Face(Vector3 N, float D);
+    internal struct Solid
+    {
+        internal ColliderModule? Module;
+        internal Vector3 Center, Half;
+        internal Quaternion Rotation;
+        internal float Scale;
+        internal Face[] Faces;
+
+        internal Solid(Vector3 center, Vector3 half, Face[] faces, Quaternion rotation)
+        {
+            Center = center;
+            Half = half;
+            Faces = faces;
+            Rotation = rotation;
+            Scale = 1;
+        }
+
+        internal static Face[] Box(Vector3 h) =>
+            [new(Vector3.UnitX,h.X),new(-Vector3.UnitX,h.X),new(Vector3.UnitY,h.Y),
+             new(-Vector3.UnitY,h.Y),new(Vector3.UnitZ,h.Z),new(-Vector3.UnitZ,h.Z)];
+
+        // Circumscribed 24-gon. Maximum radial overestimate at a side is 0.87%.
+        private static Face[] Round(float radius, float half, bool dome)
+        {
+            const int sides = 24;
+            int rings = dome ? 5 : 1;
+            var f = new Face[sides*rings+2];
+            f[0] = new(Vector3.UnitY,half + (dome ? radius : 0));
+            f[1] = new(-Vector3.UnitY,f[0].D);
+            for (int i = 0; i < sides; i++)
+            {
+                var (x,z) = MathF.SinCos(MathF.Tau*i/sides);
+                for (int j = 0; j < rings; j++)
+                {
+                    var (y,r) = MathF.SinCos((j-rings/2)*MathF.PI/6);
+                    f[2+i*rings+j] = new(new Vector3(r*x,y,r*z), radius + half*Math.Abs(y));
+                }
+            }
+            return f;
+        }
+
+        // A station can repeat the same rail, truss and tank thousands of times.
+        // All instances of one template share the immutable planes.
+        private sealed record Profile(Vector3 Half, Face[] Faces);
+        private static readonly ConditionalWeakTable<ColliderTemplate,Profile> Profiles = new();
+
+        internal static Solid Create(ColliderModule c)
+        {
+            var profile = Profiles.GetValue(c.ShapeTemplate,Describe);
+            return new(c.PositionVehicleAsmb.ToBepu(),profile.Half,profile.Faces,c.Collider2VehicleAsmb.ToBepu())
+                { Module = c, Scale = (float)c.Scale };
+        }
+
+        private static Profile Describe(ColliderTemplate template)
+        {
+            Vector3 half;
+            Face[] faces;
+            switch (template)
+            {
+                case BoxColliderTemplate b:
+                    half = new Vector3((float)(double)b.LengthX,(float)(double)b.LengthY,(float)(double)b.LengthZ)*.5f;
+                    faces = Box(half);
+                    break;
+                case SphereColliderTemplate s:
+                    half = new((float)(double)s.Radius);
+                    faces = Round(half.X,0,true);
+                    break;
+                case CylinderColliderTemplate y:
+                    float r = (float)(double)y.Radius;
+                    half = new(r,(float)(double)y.LengthY*.5f,r);
+                    faces = Round(r,half.Y,false);
+                    break;
+                case CapsuleColliderTemplate k:
+                    float radius = (float)(double)k.Radius;
+                    half = new(radius,(float)(double)k.LengthY*.5f+radius,radius);
+                    faces = Round(radius,half.Y-radius,true);
+                    break;
+                case ConvexHullColliderTemplate h:
+                    ref readonly var hull = ref h.GetBaseHull();
+                    hull.ComputeBounds(Quaternion.Identity,out var lo,out var hi);
+                    half = Vector3.Max(-lo,hi);
+                    faces = new Face[hull.FaceToVertexIndicesStart.Length];
+                    for (int i = 0; i < faces.Length; i++)
+                    {
+                        int lane = i % Vector<float>.Count;
+                        ref var p = ref hull.BoundingPlanes[i/Vector<float>.Count];
+                        faces[i] = new(new(p.Normal.X[lane],p.Normal.Y[lane],p.Normal.Z[lane]),p.Offset[lane]);
+                    }
+                    break;
+                default: throw new NotSupportedException(template.GetType().Name);
+            }
+            return new(half,faces);
+        }
+
+        internal readonly Vector3 Extent()
+        {
+            var m = Matrix4x4.CreateFromQuaternion(Rotation);
+            return (Vector3.Abs(new Vector3(m.M11,m.M12,m.M13))*Half.X +
+                    Vector3.Abs(new Vector3(m.M21,m.M22,m.M23))*Half.Y +
+                    Vector3.Abs(new Vector3(m.M31,m.M32,m.M33))*Half.Z)*Scale;
+        }
+    }
+
+    internal struct Hit
+    {
+        internal float Enter, Exit, Depth;
+        internal Vector3 Normal;
+        internal int Owner;
+    }
+
+    private struct Branch
+    {
+        internal Vector3 Min, Max;
+        internal int Next, Leaf;
+    }
+
+    private readonly struct Axis(int axis) : IComparer<Solid>
+    {
+        public int Compare(Solid a, Solid b) => a.Center[axis].CompareTo(b.Center[axis]);
+    }
+
+    private readonly Solid[] solids;
+    private readonly Branch[] tree;
+    private int used, cursor, lastStamp;
+    private ModuleStateList? states;
+    private static readonly ConditionalWeakTable<PartTree,HullIndex> Cache = new();
+    internal static int Stamp;
+
+    internal HullIndex(Solid[] shapes)
+    {
+        solids = shapes;
+        tree = new Branch[2*shapes.Length];
+        if (shapes.Length > 0) Split(0,shapes.Length);
+    }
+
+    private static HullIndex Build(PartTree parts)
+    {
+        if (!Module<ColliderModule>.TryGetFrom(parts.Modules, out var list)) return new([]) { states = parts.States };
+        var modules = list.Modules;
+        var a = new Solid[modules.Length];
+        for (int i = 0; i < a.Length; ++i) a[i] = Solid.Create(modules[i]);
+        return new(a) { states = parts.States };
+    }
+
+    internal static HullIndex For(Vehicle ship)
+    {
+        var parts = ship.Parts;
+        var index = Cache.GetValue(parts, Build);
+        if (index.states != parts.States)
+        {
+            Cache.Remove(parts);
+            index = Cache.GetValue(parts, Build);
+        }
+        index.Refresh();
+        return index;
+    }
+
+    // Rotating/translating the whole vessel costs nothing. Amortize articulated
+    // subpart checks over eight dispatches, refitting only when a pose changes.
+    private void Refresh()
+    {
+        if (lastStamp == Stamp || solids.Length == 0) return;
+        lastStamp = Stamp;
+        bool changed = false;
+        int checks = Math.Min(solids.Length,Math.Max(16,(solids.Length+7)/8));
+        for (int i = 0; i < checks; i++)
+        {
+            if (cursor == solids.Length) cursor = 0;
+            ref var s = ref solids[cursor++];
+            var module = s.Module!;
+            var center = module.PositionVehicleAsmb.ToBepu();
+            var rotation = module.Collider2VehicleAsmb.ToBepu();
+            if (s.Center == center && s.Rotation == rotation && s.Scale == (float)module.Scale) continue;
+            s.Center = center;
+            s.Rotation = rotation;
+            s.Scale = (float)module.Scale;
+            changed = true;
+        }
+        if (changed) for (int i = used-1; i >= 0; i--) Fit(i);
+    }
+
+    private void Fit(int i)
+    {
+        ref var b = ref tree[i];
+        if (b.Leaf >= 0)
+        {
+            ref var s = ref solids[b.Leaf];
+            var r = s.Extent();
+            b.Min = s.Center-r;
+            b.Max = s.Center+r;
+            return;
+        }
+        ref var left = ref tree[i+1];
+        ref var right = ref tree[left.Next];
+        b.Min = Vector3.Min(left.Min,right.Min);
+        b.Max = Vector3.Max(left.Max,right.Max);
+    }
+
+    private void Split(int start, int count)
+    {
+        int i = used++;
+        tree[i].Leaf = count == 1 ? start : -1;
+        if (count > 1)
+        {
+            var lo = solids[start].Center;
+            var hi = lo;
+            for (int j = start+1; j < start+count; j++)
+            {
+                lo = Vector3.Min(lo,solids[j].Center);
+                hi = Vector3.Max(hi,solids[j].Center);
+            }
+            var d = hi-lo;
+            solids.AsSpan(start,count).Sort(new Axis(d.X > d.Y ? d.X > d.Z ? 0 : 2 : d.Y > d.Z ? 1 : 2));
+            Split(start,count/2);
+            Split(start+count/2,count-count/2);
+        }
+        tree[i].Next = used;
+        Fit(i);
+    }
+
+    // Clip the entire finite edge against expanded convex half-spaces. A
+    // particle-only test would miss a thin antenna between two samples.
+    internal bool Cast(Vector3 a, Vector3 b, float skin, Part? ignore, out Hit hit, int pinned = 0)
+    {
+        hit = default;
+        var low = Vector3.Min(a,b)-new Vector3(skin);
+        var high = Vector3.Max(a,b)+new Vector3(skin);
+        for (int i = 0; i < used;)
+        {
+            ref var node = ref tree[i];
+            if (low.X > node.Max.X || low.Y > node.Max.Y || low.Z > node.Max.Z ||
+                high.X < node.Min.X || high.Y < node.Min.Y || high.Z < node.Min.Z)
+            { i = node.Next; continue; }
+            ++i;
+            if (node.Leaf < 0) continue;
+            ref readonly var s = ref solids[node.Leaf];
+            if (ignore != null && s.Module?.Parent == ignore) continue;
+            var inverse = Quaternion.Conjugate(s.Rotation);
+            var x = Vector3.Transform(a-s.Center,inverse);
+            var y = Vector3.Transform(b-s.Center,inverse);
+            float entry = 0, exit = 1, best = float.MaxValue;
+            Vector3 normal = default;
+            foreach (ref readonly var face in s.Faces.AsSpan())
+            {
+                float depth = face.D*s.Scale+skin;
+                float u = depth-Vector3.Dot(x,face.N);
+                float v = depth-Vector3.Dot(y,face.N);
+                if (u <= 0 && v <= 0) { exit = -1; break; }
+                if (u <= 0) entry = Math.Max(entry,u/(u-v));
+                else if (v <= 0) exit = Math.Min(exit,u/(u-v));
+                if (entry >= exit) break;
+                if ((pinned == 1 && u > 0) || (pinned == 2 && v > 0)) continue;
+                float push = Math.Max(u,v);
+                if (push < best) { best = push; normal = face.N; }
+            }
+            if (entry >= exit || best == float.MaxValue) continue;
+            if (pinned == 3)
+            {
+                // Detour over a side of the solid, never back along the chord.
+                var direction = y-x;
+                float len2 = direction.LengthSquared();
+                if (len2 < 1e-10f) continue;
+                var center = x+direction*((entry+exit)*.5f);
+                best = float.MaxValue;
+                foreach (ref readonly var f in s.Faces.AsSpan())
+                {
+                    float along = Vector3.Dot(direction,f.N);
+                    float across = 1-along*along/len2;
+                    if (across < .03f) continue;
+                    float cost = (f.D*s.Scale + skin - Vector3.Dot(center,f.N)
+                        + .5f*Math.Abs(along)*(exit-entry))/across;
+                    if (cost >= best) continue;
+                    normal = f.N-direction*(along/len2);
+                    best = cost;
+                }
+                if (best == float.MaxValue) continue;
+            }
+            hit = new Hit { Enter = entry, Exit = exit, Normal = Vector3.Transform(normal,s.Rotation), Depth = best };
+            return true;
+        }
+        return false;
+    }
+}

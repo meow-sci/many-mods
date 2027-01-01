@@ -1,0 +1,204 @@
+using System.Numerics;
+using Brutal.Numerics;
+using KSA;
+
+namespace OutOfOptions.Lifeline;
+
+// Shared only on the main thread. Relative coordinates are metres from the
+// destination rail in nonrotating axes. An owner of -1 means a passing vessel.
+internal sealed class Contacts
+{
+    internal const float Skin = .021f;
+    private readonly record struct Frame(HullIndex Hull, Vector3 Origin, Quaternion Inverse, Part? Ignore, int Owner);
+    private Frame[] frames = new Frame[4];
+    private int count;
+    internal static readonly Contacts Scene = new();
+
+    internal void Reset()
+    {
+        Array.Clear(frames,0,count);
+        count = 0;
+    }
+
+    internal void Include(HullIndex hull, Vector3 origin, Quaternion inverse, Part? ignore, int owner)
+    {
+        if (count == frames.Length) Array.Resize(ref frames,count*2);
+        frames[count++] = new(hull,origin,inverse,ignore,owner);
+    }
+
+    internal void Gather(Source source, Anchor target, double3 origin, float reach)
+    {
+        Reset();
+        var ship = target.Ship;
+        Include(HullIndex.For(ship),origin.ToBepu(),ship.Body2Cce.Inverse().ToBepu(),target.Rail,0);
+        var center = ship.GetPositionEcl() + (origin-ship.CenterOfMassAsmb).Transform(ship.Body2Cce);
+        if (source.Rail != null) Add(source.Ship,1,source.Rail);
+        foreach (var other in ship.NearbyVehicles)
+        {
+            if (other == source.Ship || other == ship || other is KittenEva || other.IsDisposed) continue;
+            if ((center-other.GetPositionEcl()).Length() > reach + other.BoundingSphereRadiusBody + 1) continue;
+            Add(other,-1,null);
+        }
+
+        void Add(Vehicle v, int owner, Part? ignore)
+        {
+            var q = v.Body2Cce.Inverse();
+            var p = (center-v.GetPositionEcl()).Transform(q) + v.CenterOfMassAsmb;
+            Include(HullIndex.For(v),p.ToBepu(),q.ToBepu(),ignore,owner);
+        }
+    }
+
+    internal bool Cast(float3 a, float3 b, float skin, out HullIndex.Hit hit, int pinned = 0)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            ref readonly var f = ref frames[i];
+            var x = Vector3.Transform(a.ToBepu(),f.Inverse)+f.Origin;
+            var y = Vector3.Transform(b.ToBepu(),f.Inverse)+f.Origin;
+            if (!f.Hull.Cast(x,y,skin,f.Ignore,out hit,pinned)) continue;
+            hit.Owner = f.Owner;
+            hit.Normal = Vector3.Transform(hit.Normal,Quaternion.Conjugate(f.Inverse));
+            return true;
+        }
+        hit = default;
+        return false;
+    }
+
+    private double3 eye;
+    internal void PrepareSight(Source source)
+    {
+        Reset();
+        var ship = source.Ship;
+        var local = source.Rail == null ? new double3(0,0,-.7) : source.Point;
+        eye = ship.GetPositionEcl() + (local-ship.CenterOfMassAsmb).Transform(ship.Body2Cce);
+        if (source.Rail != null)
+            Include(HullIndex.For(ship),local.ToBepu(),ship.Body2Cce.Inverse().ToBepu(),source.Rail,1);
+        foreach (var v in ship.NearbyVehicles)
+        {
+            if (v == ship || v is KittenEva || v.IsDisposed) continue;
+            var delta = eye-v.GetPositionEcl();
+            if (delta.Length() > 11 + v.BoundingSphereRadiusBody) continue;
+            var q = v.Body2Cce.Inverse();
+            Include(HullIndex.For(v),(delta.Transform(q)+v.CenterOfMassAsmb).ToBepu(),q.ToBepu(),null,0);
+        }
+    }
+
+    internal bool Visible(Anchor anchor)
+    {
+        var v = anchor.Ship;
+        var travel = (v.GetPositionEcl()-eye+(anchor.Point-v.CenterOfMassAsmb).Transform(v.Body2Cce)).ToBepu();
+        for (int i = 0; i < count; i++)
+        {
+            ref readonly var f = ref frames[i];
+            var end = f.Origin+Vector3.Transform(travel,f.Inverse);
+            if (f.Hull.Cast(f.Origin,end,0,f.Ignore ?? anchor.Rail,out _)) return false;
+        }
+        return true;
+    }
+
+    internal int Project(Span<float3> p, Span<float3> previous)
+    {
+        int hits = 0;
+        for (int i = 0; i < p.Length-1; ++i)
+        {
+            int pin = i == 0 ? 1 : i == p.Length-2 ? 2 : 0;
+            if (!Cast(p[i],p[i+1],Skin,out var hit,pin)) continue;
+            ++hits;
+            var normal = Float3Ex.FromBepu(hit.Normal);
+            var shift = normal*(hit.Depth+.002f);
+            for (int j = i; j <= i+1; j++)
+            {
+                if (j == 0 || j == p.Length-1) continue;
+                var velocity = p[j]-previous[j];
+                p[j] += shift;
+                // Discard inward velocity without converting depenetration to a kick.
+                previous[j] = p[j] - (velocity-normal*Math.Min(0,float3.Dot(normal,velocity)))*.92f;
+            }
+        }
+        return hits;
+    }
+}
+
+// String-pull the shortest unobstructed spans separately from the slack
+// sleeve. Budget is constant even when an anchor sits inside another part.
+internal sealed class Route
+{
+    private const int Max = 12;
+    internal readonly float3[] Points = new float3[Max];
+    private readonly int[] owner = new int[Max];
+    internal int Count;
+    internal float Distance, Wrapped;
+    internal float3 StartPin, EndPin;
+    internal bool Blocked;
+
+    internal void Trace(Contacts contacts, float3 end)
+    {
+        Points[0] = default;
+        Points[1] = end;
+        Count = 2;
+        StartPin = EndPin = default;
+        Wrapped = 0;
+        Distance = end.Length();
+        Blocked = false;
+        if (!contacts.Cast(default,end,Contacts.Skin,out var hit,3)) return;
+        int i = 0;
+        while (i < Count-1)
+        {
+            var a = Points[i];
+            var b = Points[i+1];
+            if (Count > Max-2 || hit.Depth > 10 || hit.Enter <= 0 || hit.Exit >= 1)
+            { Blocked = true; break; }
+            var lift = Float3Ex.FromBepu(hit.Normal)*(hit.Depth+.035f);
+            var left = a+(b-a)*hit.Enter + lift;
+            var right = a+(b-a)*hit.Exit + lift;
+            int extra = (right-left).Length() > .015f ? 2 : 1;
+            Array.Copy(Points,i+1,Points,i+1+extra,Count-1-i);
+            Array.Copy(owner,i+1,owner,i+1+extra,Count-1-i);
+            Count += extra;
+            Points[i+extra] = right;
+            Points[i+1] = left;
+            owner[i+1] = owner[i+extra] = hit.Owner;
+            while (i < Count-1 && !contacts.Cast(Points[i],Points[i+1],Contacts.Skin,out hit,3)) i++;
+        }
+        if (Blocked) { Count = 2; Points[1] = end; return; }
+
+        // Remove redundant knots. Never debit the freely moving slack loops.
+        int last = Count-1, next = 0;
+        Distance = 0;
+        for (int j = 0; j < last;)
+        {
+            int k = last;
+            while (k > j+1 && contacts.Cast(Points[j],Points[k],Contacts.Skin,out _)) k--;
+            Distance += (Points[k]-Points[j]).Length();
+            Points[++next] = Points[k];
+            owner[next] = owner[k];
+            j = k;
+        }
+        Count = next+1;
+        int l = 0, r = next;
+        while (l+1 < r && owner[l+1] == 0) l++;
+        while (r-1 > l && owner[r-1] == 1) r--;
+        StartPin = Points[l];
+        EndPin = Points[r]-end;
+        Wrapped = Math.Max(0,Distance-(Points[r]-Points[l]).Length());
+    }
+
+    internal void Lay(Span<float3> nodes)
+    {
+        // Reserve one sample at every corner so interpolation never takes a
+        // chord straight through a narrow obstacle.
+        int start = 0;
+        float length = 0;
+        nodes[0] = default;
+        for (int i = 1; i < Count; ++i)
+        {
+            var d = Points[i]-Points[i-1];
+            length += d.Length();
+            int stop = i == Count-1 ? nodes.Length-1 :
+                Math.Clamp((int)MathF.Round(length*(nodes.Length-1)/Distance),start+1,nodes.Length-(Count-i));
+            for (int j = start+1; j <= stop; ++j)
+                nodes[j] = Points[i-1] + d*((float)(j-start)/(stop-start));
+            start = stop;
+        }
+    }
+}

@@ -1,26 +1,29 @@
 # Out of Lifeline
 
-Fit a safety rail before the next spacewalk. Clip on a kitten, catch a loose truss, or connect two independent craft.
+Fit a rail before a spacewalk. Clip a kitten to a vessel, catch a loose truss or link two independent craft.
 
 ![Tether Anchor sizes](docs/media/anchors.png)
 
 ## First flight
 
-Install the `ooo-lifeline` folder in Mods, enable it in your StarMap instance and restart KSA. This build targets KSA 2026.12.16.6121 and StarMap 0.5.4.
+Install the `ooo-lifeline` folder in Mods, enable it in StarMap and restart KSA. This build targets KSA 2026.12.16.6121 and StarMap 0.5.4.
 
-1. In **Coupling**, surface-mount a **Tether Anchor**. Choose 0.25, 0.5, 1 or 2 m. Leave space above the middle of the rail.
-2. Right-click an EVA within 10 m of a rail and press **Tether HUD**. You can also open **Mods → Out of Lifeline**. Choose **From** to change the kitten or start at a vessel. For two vessels, select the first vessel's numbered rail, then the destination vessel under **To**.
-3. Click a target pin or its size label. The line starts at the distance between the two attachment points. Hold and drag right for up to 5 m more, or preset **Extra length**. Right-click during a drag to cancel.
-4. Wait for the second click. The line now pulls when stretched. Watch the live distance and paid length. Amber means the line is under tension. **Compact** hides the picker and keeps **Unclip** available even outside the 10 m selection radius.
+1. In **Coupling**, mount a **Tether Anchor** on the outside of the craft. Choose 0.25, 0.5, 1 or 2 m. Keep the bar clear of the hull.
+2. Right-click an EVA within 10 m and press **Tether HUD**, or use the white icons near the upper right. The folded map opens the diagram. The pointer opens **Quick Connect**. Click the same icon again to close it.
+3. Choose **From**. With a kitten selected, click a lime tag on the vessel to attach. Quick Connect checks line of sight from the kitten. Hover to see the vessel, number and rail size. For two craft, pick a starting rail first.
+4. Hold and drag right for up to 5 m of extra slack. Right-click to cancel the drag. The second click sound marks the catch.
+5. Click another rail to add another line. Each kitten has **four clips**. Each line has its own **Unclip** button and length slider. Adjust the target between **0.5 and 50 m**. Watch the current path distance and paid length as the reel moves. Amber indicates tension.
 
-On a station, rotate the diagram and page through groups of six. Numbers stay tied to the vessel's part order, even when some rails are out of range. Green pins are in use.
+[Quick Connect](docs/media/quick.png) · [Tether map](docs/media/hud.png) · [Free-floating truss](docs/media/truss.png)
 
-Picking a new rail moves the kitten's line. Under **Tuning**, enable **Allow two lines per EVA** and tick **Add second line** before picking a different rail on that same vessel. Each line has its own limit. Vessel links can also form chains. Put a rail on a truss before decoupling, then link it after separation.
+The map shows the vessel from above or from the side. The gold cat shows the selected kitten relative to the vessel. A small arrow indicates a position beyond the map edge. Page through groups of six rails and use the size labels to select overlapping pins. **Mini** keeps the line controls available outside pickup range.
 
-Stiffness controls how quickly a stretched line pulls back. Lower damping gives a livelier rebound. A firm secondary stop limits stretch under thrust. The stock collision and impact rules still apply.
+Drag the six dots to move the HUD. Drag the lower right grip to resize, or right-click it to reset scale. Drag either white icon to move the pair. **Mods → Out of Lifeline → Quick Connect HUD Toggle Button** hides or shows both. Layout and shortcut visibility are saved locally.
 
-[View the EVA picker](docs/media/hud.png) · [See a capsule tethered to a free-floating truss](docs/media/truss.png)
+## Tuning
 
-## Prototype limits
+**Rigidity** resists folds in loose cable. **Stiffness** sets the spring response. Less **Damping** gives a stronger bounce. A loaded carabiner slides along the bar until the pull balances or it reaches the end fitting. The line can bend around colliders and pull from the last hull contact.
 
-Lines and tuning last for this session. Reattach after loading a save, docking, or rebuilding the connected parts. The sleeve can pass through geometry. It does not wrap around the hull. Only the two endpoints constrain motion. See [engineering notes](docs/index.md).
+## Limits
+
+Stock collision and damage rules apply. Abrupt acceleration can kill a tethered kitten. Cable contacts are bounded approximations. Very fast motion, embedded anchors and heavily obstructed paths can still clip. Reattach after reloading, docking or rebuilding connected parts. Physics tuning lasts for the session. See the [engineering notes](docs/index.md).

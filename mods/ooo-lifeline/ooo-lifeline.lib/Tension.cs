@@ -24,7 +24,12 @@ internal static class Tension
     internal static void Publish(Line line)
     {
         if (Count == links.Length) Array.Resize(ref links, Count * 2);
-        links[Count++] = new(line.Source.Ship, line.Source.Point, line.Anchor.Ship, line.Anchor.Point, line.Length,
+        var route = line.Cable.Route;
+        var a = line.Source.Ship;
+        var b = line.Anchor.Ship;
+        var first = line.Begin + double3.Unpack(route.EndPin).Transform(a.Body2Cce.Inverse());
+        var last = line.Point + double3.Unpack(route.StartPin).Transform(b.Body2Cce.Inverse());
+        links[Count++] = new(a, first, b, last, Math.Max(.02f,line.SolverLength-route.Wrapped),
             new SpringSettings(Math.Clamp(Lifelines.Frequency, 1, 10), Math.Clamp(Lifelines.Damping, .05f, 1)));
     }
 

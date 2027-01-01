@@ -1,4 +1,5 @@
 using KSA;
+using Brutal.Numerics;
 using MeowSci.GameProfiler;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -36,7 +37,7 @@ public sealed partial class Mod
         var eva = Find(parameters);
         Lifelines.Nearby(eva, Search);
         var lines = Lifelines.Lines.Where(l => l.Source.Ship == eva).Select(l => new {
-            length = l.Length, distance = l.Anchor.Delta(l.Source).Length(), latched = l.Latched, part = l.Anchor.Rail.Template.Id
+            length = l.Length, distance = l.Delta.Length(), slide = l.Slide, desired = l.Target, contacts = l.Cable.ContactCount, path = l.Cable.Route.Distance, blocked = l.Cable.Route.Blocked, latched = l.Latched, part = l.Anchor.Rail.Template.Id
         }).ToArray();
         return JsonSerializer.Serialize(new { anchors = Search.Count, count = lines.Length, lines,
             steps = Interlocked.Read(ref Tension.Steps), triangles = Draw.Triangles, picker = selected == eva });
@@ -57,8 +58,7 @@ public sealed partial class Mod
         var p = JsonNode.Parse(parameters)!;
         var eva = Find(parameters);
         Lifelines.Nearby(eva, Search);
-        bool second = p["add"]?.GetValue<bool>() == true;
-        if (second) Lifelines.Dual = true;
+        bool second = p["add"]?.GetValue<bool>() != false;
         if (!Lifelines.Throw(new Source(eva), Search[p["index"]?.GetValue<int>() ?? 0], p["extra"]?.GetValue<float>() ?? 0, second))
             throw new InvalidOperationException("Invalid tether target");
         return State(parameters);
@@ -113,10 +113,36 @@ public sealed partial class Mod
             triangles = Draw.Triangles });
     }
 
+    [AgentCommand("lifeline.hud", Summary = "Inspect live HUD controls or open Quick Connect on an EVA.", Params = ["name:string","quick:bool"])]
+    internal static string HudState(string parameters)
+    {
+        if (JsonNode.Parse(parameters)?["quick"]?.GetValue<bool>() == true)
+        {
+            Open(Find(parameters));
+            Mode(true);
+        }
+        static object XY(float2 p) => new { x = (int)p.X, y = (int)p.Y };
+        return JsonSerializer.Serialize(new { visible, quick, compact, settings, scrolling, contentHeight, panelHeight = panelSize.Y, layout.Scale, layout.Shortcut,
+            button = XY(buttonCenter), mapButton = XY(mapCenter), grip = XY(gripCenter), resize = XY(resizeCenter),
+            slider = XY(sliderCenter), unclip = XY(unclipCenter), markerCount, obscured,
+            markers = Enumerable.Range(0,markerCount).Select(i => new { number = Numbers[i], at = XY(Centers[i]-screenOrigin) }) });
+    }
+
+    [AgentCommand("lifeline.reel", Summary = "Request a paid length on one EVA line.", Params = ["name:string","index:int","meters:float"])]
+    internal static string Reel(string parameters)
+    {
+        var p = JsonNode.Parse(parameters)!;
+        var eva = Find(parameters);
+        int index = p["index"]?.GetValue<int>() ?? 0;
+        var line = Lifelines.Lines.Where(l=>l.Source.Ship == eva).ElementAt(index);
+        line.Target = Math.Clamp(p["meters"]!.GetValue<float>(),.5f,50);
+        return State(parameters);
+    }
+
     [AgentCommand("lifeline.profiler", Summary = "Line CPU rows and scene-wide GPU timings (ms).")]
     internal static string Report()
     {
-        var report = Lifelines.Rows.Report(["Step","Search","Sweeps","Map"], []);
+        var report = Lifelines.Rows.Report(["Step","Search","Sweeps","Map","Contacts","Sight"], []);
         report["gpuScope"] = "Shared KSA passes across the scene";
         report["gpu"]!["Spline"] = ProfilerRows.Read(Profiler.Gpu, Profiler.GpuTag.Spline).Average;
         report["gpu"]!["LightShadowSpline"] = ProfilerRows.Read(Profiler.Gpu, Profiler.GpuTag.LightShadowSpline).Average;

@@ -19,7 +19,16 @@ public readonly record struct Source(Vehicle Ship, Part? Rail = null)
 
 public readonly record struct Anchor(Vehicle Ship, Part Rail)
 {
-    public double3 Point => Rail.PositionVehicleAsmbOffset(new double3(0, 0, -.092));
+    public double3 Point => At(0);
+    internal double3 At(float slide) => Rail.PositionVehicleAsmbOffset(new double3(0, slide, -.092));
+    internal double3 Axis => double3.UnitY.Transform(Rail.Asmb2VehicleAsmb).Transform(Ship.Body2Cce);
+    internal float Travel => Rail.Template.Id switch
+    {
+        "OutOfOptions_TetherAnchor250" => .125f-.062f,
+        "OutOfOptions_TetherAnchor500" => .25f-.062f,
+        "OutOfOptions_TetherAnchor1000" => .5f-.062f,
+        _ => 1f-.062f
+    };
     public double3 Delta(Source source) => source.Ship.GetPositionEcl() - Ship.GetPositionEcl() + source.Offset
         - (Point - Ship.CenterOfMassAsmb).Transform(Ship.Body2Cce);
 
@@ -35,7 +44,49 @@ internal sealed class Line(Source source, Anchor anchor, float length)
 {
     internal readonly Source Source = source;
     internal readonly Anchor Anchor = anchor;
-    internal readonly float Length = length;
+    internal float Length = length, Target = length;
+    internal float Slide, FromSlide;
+    private float lastDetour, allowance;
+    internal float SolverLength => Length+allowance;
+
+    // A contact appearing at the edge of the bar must not inject an entire
+    // hull detour in one solve. Ease only new geometric error, never movement
+    // away from the ship. A disappearing bend returns its allowance at once.
+    internal void TakeUp(float routed, float direct, float dt)
+    {
+        float detour = Math.Max(0,routed-direct);
+        float excess = Math.Min(routed-Length,allowance+detour-lastDetour);
+        allowance = Math.Max(0,excess-1.5f*Math.Min(dt,.05f));
+        lastDetour = detour;
+    }
+    internal double3 Begin => Source.Rail == null ? Source.Point : new Anchor(Source.Ship,Source.Rail).At(FromSlide);
+    internal double3 Point => Anchor.At(Slide);
+    internal double3 Delta => Source.Ship.GetPositionEcl()-Anchor.Ship.GetPositionEcl() +
+        (Begin-Source.Ship.CenterOfMassAsmb).Transform(Source.Ship.Body2Cce) -
+        (Point-Anchor.Ship.CenterOfMassAsmb).Transform(Anchor.Ship.Body2Cce);
+    internal static float Reel(float current, float requested, float dt) =>
+        current + Math.Clamp(Math.Clamp(requested,.5f,50)-current,-1.5f*dt,5*dt);
+    internal static float Glide(float position, float pull, float limit, float dt)
+    {
+        float target = Math.Clamp(position+pull,-limit,limit);
+        return position + (target-position)*(1-MathF.Exp(-7*dt));
+    }
+    internal void Move(float dt)
+    {
+        if (!Latched || dt <= 0) return;
+        Length = Reel(Length,Target,Math.Min(dt,.1f));
+        var delta = Delta;
+        // A loose clip stays put. A loaded one follows the outgoing tangent.
+        var path = Cable.Route;
+        float load = Math.Clamp(1+(Math.Max(path.Distance,(float)delta.Length())-Length)/.35f,0,1);
+        if (load == 0) return;
+        var pull = path.Count > 2 ? double3.Unpack(path.Points[1]) : delta;
+        Slide = Glide(Slide,(float)double3.Dot(pull,Anchor.Axis),Anchor.Travel,dt*load);
+        if (Source.Rail == null) return;
+        Anchor start = new(Source.Ship,Source.Rail);
+        var back = path.Count > 2 ? double3.Unpack(path.Points[path.Count-2])-delta : -delta;
+        FromSlide = Glide(FromSlide,(float)double3.Dot(back,start.Axis),start.Travel,dt*load);
+    }
     internal readonly Cable Cable = new();
     internal float Progress;
     internal bool Latched => Progress >= 1;
@@ -67,9 +118,16 @@ public static class Lifelines
 
     internal static readonly double3 Harness = new(-.17, 0, -.435);
     internal static readonly List<Line> Lines = [];
-    internal static readonly ProfilerRows Rows = new(["Lifeline.Step", "Lifeline.Search", "Lifeline.Sweeps", "Lifeline.Map"], []);
+    internal static readonly ProfilerRows Rows = new(["Lifeline.Step", "Lifeline.Search", "Lifeline.Sweeps", "Lifeline.Map", "Lifeline.Contacts", "Lifeline.Sight"], []);
     public static float Frequency = 4f, Damping = .24f;
-    public static bool Dual;
+    public static float Rigidity = .68f;
+    public const int Capacity = 4;
+    internal static int Used(Source source)
+    {
+        int count = 0;
+        foreach (var l in Lines) if (l.Source == source) count++;
+        return count;
+    }
     public static bool Live(KittenEva eva) => !eva.IsDisposed && Universe.CurrentSystem?.All.Get<KittenEva>(eva.Hash) == eva;
 
     public static void Nearby(KittenEva eva, List<Anchor> result) => Nearby(new Source(eva), result);
@@ -82,6 +140,8 @@ public static class Lifelines
         foreach (var ship in source.Ship.NearbyVehicles)
         {
             if (ship == source.Ship || ship is KittenEva || ship.IsDisposed) continue;
+            if ((source.Ship.GetPositionEcl()-ship.GetPositionEcl()).Length() >
+                11+ship.BoundingSphereRadiusBody+source.Ship.BoundingSphereRadiusBody) continue;
             foreach (var part in Rails(ship))
             {
                 Anchor anchor = new(ship, part);
@@ -90,7 +150,7 @@ public static class Lifelines
         }
     }
 
-    public static bool Throw(Source source, Anchor anchor, float extra, bool add = false)
+    public static bool Throw(Source source, Anchor anchor, float extra, bool add = true)
     {
         if (!source.Valid || source.Ship == anchor.Ship || !anchor.Valid || !Anchor.IsRail(anchor.Rail) || !float.IsFinite(extra)) return false;
         double distance = anchor.Delta(source).Length();
@@ -102,15 +162,22 @@ public static class Lifelines
                 if ((line.Source == source && line.Anchor == anchor) ||
                     (line.Source.Rail == anchor.Rail && line.Anchor.Rail == source.Rail)) return false;
         }
-        else if (add && Dual)
+        else if (add)
         {
             int existing = 0;
             foreach (var line in Lines)
-                if (line.Source == source && (++existing > 1 || line.Anchor == anchor || line.Anchor.Ship != anchor.Ship))
+                if (line.Source == source && (++existing >= Capacity || line.Anchor == anchor))
                     return false;
         }
         else Release(source.Ship);
-        Lines.Add(new Line(source, anchor, Math.Max(.02f, (float)distance + Math.Clamp(extra, 0, 5))));
+        var lineToAdd = new Line(source,anchor,(float)distance);
+        var scene = Contacts.Scene;
+        scene.Gather(source,anchor,anchor.Point,10);
+        lineToAdd.Cable.Route.Trace(scene,float3.Pack(anchor.Delta(source)));
+        scene.Reset();
+        lineToAdd.Length = lineToAdd.Target = Math.Clamp(
+            Math.Max((float)distance,lineToAdd.Cable.Route.Distance)+Math.Clamp(extra,0,5),.5f,50);
+        Lines.Add(lineToAdd);
         Click("LedButtonDown");
         return true;
     }
@@ -134,6 +201,7 @@ public static class Lifelines
     {
         static void Prefix(SimStep simStep)
         {
+            HullIndex.Stamp++;
             if (Lines.Count == 0 && Tension.Count == 0) return;
             using var zone = Rows.Cpu(0);
             Tension.Reset();
@@ -148,7 +216,8 @@ public static class Lifelines
                         Lines.RemoveAt(i);
                         continue;
                     }
-                    var delta = float3.Pack(line.Anchor.Delta(line.Source));
+                    line.Move(dt);
+                    var delta = float3.Pack(line.Delta);
                     if (!float.IsFinite(delta.Length()) || delta.Length() > 100)
                     {
                         // A teleport across the system must never yank a stale body.
@@ -158,10 +227,18 @@ public static class Lifelines
                     if (!line.Latched)
                     {
                         line.Progress = Math.Min(1, line.Progress + dt / (.38f + .025f * line.Length));
-                        line.Cable.Step(delta, line.Length, dt);
                         if (line.Latched) Click("LedButtonDown", .9f);
                     }
-                    else line.Cable.Step(delta, line.Length, dt);
+                    if (!line.Latched) line.Cable.Step(delta,line.Length,dt);
+                    else
+                    {
+                        using var contact = Rows.Cpu(4);
+                        var scene = Contacts.Scene;
+                        scene.Gather(line.Source,line.Anchor,line.Point,Math.Max(line.Length,delta.Length()));
+                        line.Cable.Step(delta,line.Length,dt,scene,Rigidity);
+                        line.TakeUp(line.Cable.Route.Distance,delta.Length(),dt);
+                        scene.Reset();
+                    }
                     if (line.Latched) Tension.Publish(line);
                 }
             }
@@ -176,6 +253,7 @@ public static class Lifelines
     internal static void Clear()
     {
         Lines.Clear();
+        Contacts.Scene.Reset();
         Tension.Reset();
     }
 }
