@@ -67,11 +67,29 @@ static void Check()
     var visuals = new XmlSerializer(typeof(SubPartTemplate), XmlHelper.BuildAttributeOverrides());
     visuals.UnknownAttribute += (_, e) => throw new Exception(e.Attr.Name);
     visuals.UnknownElement += (_, e) => throw new Exception(e.Element.Name);
+    var lamps = new List<LightModule.TemplateData>();
     foreach (var row in data.Parent!.Elements("SubPart").ToArray())
     {
         row.Name = "SubPartTemplate";
         var sub = (SubPartTemplate)visuals.Deserialize(row.CreateReader())!;
+        if (sub.Id == "CNN_Lights_Visual") lamps.AddRange(sub.Components.OfType<LightModule.TemplateData>());
         Require(template.SubPartInstances.Count(s => s.Ref == sub.Id) == (sub.Id == "CNN_Dot_Visual" ? 0 : 1), $"Missing placement for {sub.Id}");
+    }
+    Require(lamps.Count == 2 && lamps.Any(l => l.Key == "CNN_Interior") &&
+        lamps.Any(l => l.Key == "CNN_InteriorFill"), "Expected two switched rail lights");
+    foreach (var lamp in lamps)
+    {
+        lamp.Transform.OnDataLoad(null!);
+        var origin = lamp.Transform.PositionValue;
+        var aim = double3.UnitX.Transform(lamp.Transform.RotationValue);
+        var center = new double3(0, 0, -.78) - origin;
+        Require((lamp.Key == "CNN_Interior" ? origin.X : -origin.X) > .68 && origin.Z < -.91,
+            "Spotlights must sit above and below the foil");
+        Require(lamp.Type == LightModule.TemplateData.LightType.Spot &&
+            lamp.InnerAngle.Value > 0 && lamp.OuterAngle.Value > lamp.InnerAngle.Value &&
+            lamp.OuterAngle.Value < Math.PI / 2 && center.Length() < lamp.Range.Value &&
+            double3.Dot(aim, center.Normalized()) > Math.Cos(lamp.InnerAngle.Value),
+            "Light cone misses the middle of the foil");
     }
     foreach (var slot in template.SubPartInstances)
         slot.Value = new SubPartTemplate { Id = slot.Ref };
@@ -139,6 +157,7 @@ static void Check()
     }
     Cryotube.Advance(7);
     pose();
+    Require(Math.Abs(Piece("Imprint").PositionParentAsmb.Z + .567) < 1e-6, "Incorrect foil recess");
     Require(Piece("Imprint").Scale.Z == 1 && Piece("North").Scale.X == 1 &&
         Piece("Vacant").Scale.X < .01 && Piece("Occupied").Scale.X == 1, "Frozen pose");
     Require(tube.Phase == 1 && !tube.Busy, "Freeze timing");

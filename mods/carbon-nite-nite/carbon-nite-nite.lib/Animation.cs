@@ -15,6 +15,9 @@ public sealed partial class Cryotube
     private static readonly double3 Hinge = new(0, -.53, -.977);
     // Side limit is 90° + atan(Flare) ≈ 123°. Swing another 32° clear of the approach.
     private const double OpenAngle = 155 * Math.PI / 180;
+    // Recess the sealed sheet behind the four light strips. Its highest point
+    // projects 223 mm toward the glass, leaving 189 mm clear at full draw.
+    private const double SheetZ = -.91, SealedZ = -.567;
     private enum PoseState { Dirty, Vacant, Awake, Frozen }
     private PoseState lastPose;
 
@@ -31,7 +34,7 @@ public sealed partial class Cryotube
         var roll = Ease(t, .53, .72);
         var vacuum = Ease(t, .72, .84);
         var ice = Ease(t, .84, 1);
-        var filmDepth = -.91 + .223 * vacuum;
+        var filmDepth = SheetZ + (SealedZ - SheetZ) * vacuum;
         foreach (var piece in Parent.SubParts)
         {
             var position = double3.Zero;
@@ -99,7 +102,7 @@ public sealed partial class Cryotube
     private static class Interior
     {
         static bool Prefix(LightModule __instance) =>
-            __instance.TemplateId != "CNN_Interior" || __instance.Parent.Scale.X > .01;
+            __instance.TemplateId is not ("CNN_Interior" or "CNN_InteriorFill") || __instance.Parent.Scale.X > .01;
     }
 
     private KittenRenderable? avatar;

@@ -32,6 +32,7 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 | Simulation.cs | Universe.GetElapsedTime, KittenCondition.GetTimeWithout, SetTimeWithout, Time, KittenRosterEntryData.GetAcuteDose, AcuteDoseTime, DoseRate and forecast fields | typed-call | KittenCondition.cs, KittenRosterEntryData.cs | Catch-up damage or unwanted healing | high |
 | Simulation.cs | Habitat.GetPassage, Part.Connection.OtherPart | harmony-postfix | Habitat.cs, HabitatZone.cs | Cannot reach cabin | high |
 | Simulation.cs | Vehicle.CheckEva, MoveCrew, FindCrewSeat | harmony-prefix | Vehicle.cs, EVADoor.cs | Frozen kitten can leave | high |
+| assets/CarbonNiteNite.xml, Animation.cs | CNN_Interior, CNN_InteriorFill, LightModule.TemplateData, Spot, Transform.Rotation, InnerAngle, OuterAngle, Range, Intensity | content-id | LightModule.cs, TransformReference.cs, Light.cs | Incorrect cone direction or glare on the foil | medium |
 | Animation.cs | PartTreeRenderData.EnsureBuilt, _builtFrame, Part.SubParts, PositionParentAsmb, Asmb2ParentAsmb, Scale, LightModule.UpdateRenderData | harmony-prefix | PartTreeRenderData.cs, Part.cs, LightModule.cs | Stale transforms or light | medium |
 | Animation.cs | IVASeat.UpdateSeatedRenderable, ViewportType.CharacterPortrait, MatrixAsmb2Ego, KittenRenderable.UpdateRenderData and Dispose, LocomotionState | harmony-prefix | IVASeat.cs, KittenRenderable.cs | Duplicate or missing character | high |
 | Animation.cs | KittenRenderable._characterAvatar, _catEarAnim, Attachments.Helmet and Mmu | reflection | CharacterAvatar.cs, CatEarAnim.cs | Helmet and ear pose fail | high |
@@ -43,7 +44,7 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 
 # In-game acceptance
 
-Run editor for radial placement and all five stack nodes, cycle for crew and animation, range for the 15 m outline, EVA selection and cancellation, save for identity and the ShowCone XML attribute. Run warp to compare the empty and sealed cabin at 10,000×. Check the 155° door opening and verify red vacancy, amber retrieval, cyan name and thaw pulse in flight. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
+Run editor for radial placement and all five stack nodes, cycle for crew and animation, range for the 15 m outline, EVA selection and cancellation, save for identity and the ShowCone XML attribute. Run warp to compare the empty and sealed cabin at 10,000×. Check that the recessed foil is lit from the top and bottom in orbital shadow. Check the 155° door opening and verify red vacancy, amber retrieval, cyan name and thaw pulse in flight. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
 
 # Upgrade history
 

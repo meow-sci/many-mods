@@ -74,12 +74,30 @@
         <Mesh Ref="CNN_Lights" />
         <Material Ref="CNN_Finish" />
       </PartModel>
+      <!-- Top and bottom rails aim inward. KSA takes cone half-angles in radians. -->
       <Light Key="CNN_Interior">
-        <Type>Point</Type>
-        <Transform><Position X=".32" Z="-.942" /></Transform>
-        <Range Value="1.25" />
-        <Intensity Value=".42" />
-        <Color R=".12" G=".55" B="1" />
+        <Type>Spot</Type>
+        <Transform>
+          <Position X="0.715" Z="-.956" />
+          <Rotation Y="-2.88" />
+        </Transform>
+        <Range Value="1.45" />
+        <InnerAngle Value="0.24" />
+        <OuterAngle Value="0.94" />
+        <Intensity Value="3" />
+        <Color R=".18" G=".58" B="1" />
+      </Light>
+      <Light Key="CNN_InteriorFill">
+        <Type>Spot</Type>
+        <Transform>
+          <Position X="-0.715" Z="-.956" />
+          <Rotation Y="-.26159265" />
+        </Transform>
+        <Range Value="1.45" />
+        <InnerAngle Value="0.24" />
+        <OuterAngle Value="0.94" />
+        <Intensity Value="3" />
+        <Color R=".18" G=".58" B="1" />
       </Light>
     </Components>
   </SubPart>

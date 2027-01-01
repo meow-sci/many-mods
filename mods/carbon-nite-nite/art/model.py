@@ -245,7 +245,7 @@ for state in ('Vacant','Open','Frozen'):
         obj = bpy.data.objects['CNN_'+name].copy()
         group.objects.link(obj)
         if name=='Imprint':
-            obj.location.y = -.687
+            obj.location.y = -.567  # Animation.cs SealedZ
         if state=='Open' and name in ('Pane','Door'):
             p = Vector((-.53,-.977,0))
             obj.matrix_world = Matrix.Translation(p) @ Matrix.Rotation(radians(-155),4,'Z') @ Matrix.Translation(-p)
