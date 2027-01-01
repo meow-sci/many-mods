@@ -2,6 +2,15 @@
 
 Stable releases of `dance-party`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.30.0 (2027-01-01)
+
+Changes since [`dance-party-1.26.0`](https://github.com/meow-sci/many-mods/compare/dance-party-1.26.0...dance-party-1.30.0).
+
+### Features
+
+- add Roger Rabbit to the default EVA dance wheel (c4fd84d)
+- add Running Man to the default EVA dance wheel (c6c0b57)
+
 ## 1.26.0 (2027-01-01)
 
 Changes since [`dance-party-1.23.0`](https://github.com/meow-sci/many-mods/compare/dance-party-1.23.0...dance-party-1.26.0).
