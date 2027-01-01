@@ -1,5 +1,6 @@
 """Generate 2K PBR masters and sample the vacuum-formed sheet in metres."""
 from pathlib import Path
+import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -121,11 +122,20 @@ body = oval(spine,.018*np.sin(spine[1]*14),0,.179,.288)
 shape = (.122+.114*spine[0])*dome(body)
 detail = .011*ridge(body,.08)
 shade = .24*ridge(body,.10)
-for leg_pos,foot_pos,pressure in (
+review = '--review-boots' in sys.argv
+for side,(leg_pos,foot_pos,pressure) in zip((-1,1),(
         ((-.147,-.378,-.31),(-.185,-.466,.34),.138),
-        ((.074,-.438,.105),(.088,-.564,-.17),.104)):
+        ((.074,-.438,.105),(.088,-.564,-.17),.104))):
     leg = oval(frame(*leg_pos),0,0,.087,.174)
     foot = frame(*foot_pos)
+    if review:
+        from suit_boot import press_boot
+        foot = frame(*foot_pos[:2],-foot_pos[2])
+        boot,trim,shadow = press_boot(foot,side,pressure)
+        shape = np.maximum.reduce([shape,pressure*.71*dome(leg),boot])
+        detail += trim
+        shade += shadow
+        continue
     boot = oval(foot,0,0,.104,.083)
     shape = np.maximum.reduce([shape,pressure*.71*dome(leg),pressure*dome(boot)])
     detail += .009*ridge(boot)
@@ -204,6 +214,9 @@ def blur(m,k):
     return np.asarray(Image.fromarray(m.astype('f')).resize((w//k,h//k),Image.Resampling.BILINEAR).resize((w,h),Image.Resampling.BICUBIC))
 surface = blur(shape,12)+blur(detail,4)+wrinkle*np.clip(1.10-shape*6,.12,1)
 coarse = Image.fromarray(surface).resize((35,57),Image.Resampling.BILINEAR)
+if review:
+    root = root.parents[2]/'artifacts'/'cryoposes'/'Classic'
+    root.mkdir(parents=True, exist_ok=True)
 np.savetxt(root/'relief.txt',np.asarray(coarse),fmt='%.5f')
 residual = surface-np.asarray(coarse.resize((w,h),Image.Resampling.BICUBIC))
 occlusion = np.clip(13*(blur(surface,32)-surface)+shade,0,.91)

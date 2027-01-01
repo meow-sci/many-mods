@@ -52,3 +52,9 @@ Run from the repository root. The original production environment uses Blender 5
 2. Run art/review.py in Blender with arguments `-- mods/carbon-nite-nite/art/showcase.json --output artifacts/showcase/carbon`. The wrapper approximates transmission because the default showcase shader treats glass as opaque.
 3. After design approval, run art/export.py in Blender and art/encode.py in Python with the Blender install directory as its argument. This writes one GLB, four UASTC KTX2 textures and their metadata.
 4. Build Release, validate the stage and run the [game tests](game-tests.md).
+
+## Pose review
+
+The review files are separate from the shipping atlas and part. In the art directory, run `python finish.py --review-boots` for Classic, then `python poses.py Reach`, `python poses.py Brace`, `python poses.py Catnap` and `python poses.py Flip`. Each study uses a 35 × 57 relief grid and its own residual normal and material maps. The boot shape comes from suit_boot.py. Running finish.py without flags still generates the original masters.
+
+Run pose_review.py in Blender 5.3 with the background and factory startup options. It reads the linked Frozen assembly and generates Four-poses.png, Five-poses.png and a packed Carbon-Nite-Nite-Poses.blend in artifacts/cryoposes. The display labels identify poses for review. The scene uses studio lighting, approximate glass and two blue rail lights. The game continues to show the occupant name.
