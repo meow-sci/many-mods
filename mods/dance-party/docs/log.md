@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2027-01-01
 
+Refreshed the listing thumbnail and seven 1080p screenshots with the default wheel, solo emotes and group dances in orbit.
+
 Documented the default wheel pairings, archived Ogg Vorbis sources, release extraction and fresh-instance playback checks.
 
 # 2026-12-29
