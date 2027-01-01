@@ -25,7 +25,9 @@ Mod name courtesy of community member NoMrBond.
 
 ![screen6](ksa-image:screen6)
 
-![screen7](ksa-image:screen7)"""
+![screen7](ksa-image:screen7)
+
+![screen8](ksa-image:screen8)"""
 license = "MIT"
 tags = ["visual", "reentry", "vfx", "fire", "flames", "plasma"]
 
@@ -55,56 +57,64 @@ size = 110482
 
 [[images.description]]
 id = "screen1"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/ee318d7c5d28f7721c7f7a19d3d9e66c1f317ce2a1d36b0e42fa975b6d2b963d/mods/sky-fawkes/docs/media/screen1.webp"
-sha256 = "4450b2416268961d2ba30d091ecd9dc4f2b7307811261cd02ab9eb0a9158df0a"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/85ab49e8185beedb639b9cbaaa95939b2e95a3c3a44c79f4f597021e0dbad19b/mods/sky-fawkes/docs/media/screen1.webp"
+sha256 = "87c29122fcbe6d11a643b99f308e7effac4609485a37d3221adc5186df822749"
 width = 1920
 height = 1080
-size = 164070
+size = 225434
 
 [[images.description]]
 id = "screen2"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/ee318d7c5d28f7721c7f7a19d3d9e66c1f317ce2a1d36b0e42fa975b6d2b963d/mods/sky-fawkes/docs/media/screen2.webp"
-sha256 = "58367237725eab2accbf6376c23e87b0a6944c66bf88e93abebf68c3f85392f8"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/85ab49e8185beedb639b9cbaaa95939b2e95a3c3a44c79f4f597021e0dbad19b/mods/sky-fawkes/docs/media/screen2.webp"
+sha256 = "54b792dd440662dc10dc81cc5d9b19105280aceef22337688f7ddc964c63555e"
 width = 1920
 height = 1080
-size = 258810
+size = 174908
 
 [[images.description]]
 id = "screen3"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/ee318d7c5d28f7721c7f7a19d3d9e66c1f317ce2a1d36b0e42fa975b6d2b963d/mods/sky-fawkes/docs/media/screen3.webp"
-sha256 = "ca04974a1b83c3e8e0a9b60fbd15408fe4e431cf26ea3844ae5a997627cf4248"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/85ab49e8185beedb639b9cbaaa95939b2e95a3c3a44c79f4f597021e0dbad19b/mods/sky-fawkes/docs/media/screen3.webp"
+sha256 = "94020fce439e9a8fb18e7d9287648ee5bf98f82a070f228d14bdbd6c9d9a8df1"
 width = 1920
 height = 1080
-size = 226042
+size = 395902
 
 [[images.description]]
 id = "screen4"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/ee318d7c5d28f7721c7f7a19d3d9e66c1f317ce2a1d36b0e42fa975b6d2b963d/mods/sky-fawkes/docs/media/screen4.webp"
-sha256 = "1ecb6e75e71bd0baed730e62f3b33b95b6b61cc92f056c0d2f442b5e3ca95499"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/85ab49e8185beedb639b9cbaaa95939b2e95a3c3a44c79f4f597021e0dbad19b/mods/sky-fawkes/docs/media/screen4.webp"
+sha256 = "9ca51aeb59f2598c232f9a309f1ace461f7da31786744cdd7173570b9aac3b22"
 width = 1920
 height = 1080
-size = 223312
+size = 181818
 
 [[images.description]]
 id = "screen5"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/ee318d7c5d28f7721c7f7a19d3d9e66c1f317ce2a1d36b0e42fa975b6d2b963d/mods/sky-fawkes/docs/media/screen5.webp"
-sha256 = "fe3845660b265ba6cf14fa7c500b1b58613f06f46fd9950fff39d3bcb41835d0"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/85ab49e8185beedb639b9cbaaa95939b2e95a3c3a44c79f4f597021e0dbad19b/mods/sky-fawkes/docs/media/screen5.webp"
+sha256 = "3c83dd3495b02e81ea8945d33dc3420bdb402535a930223d578ddf7ca63c2acb"
 width = 1920
 height = 1080
-size = 162936
+size = 608444
 
 [[images.description]]
 id = "screen6"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/ee318d7c5d28f7721c7f7a19d3d9e66c1f317ce2a1d36b0e42fa975b6d2b963d/mods/sky-fawkes/docs/media/screen6.webp"
-sha256 = "40d739d5057ff3cd708d7a0badc7216559f51cc398f9a286e5d1100957d4c0c4"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/85ab49e8185beedb639b9cbaaa95939b2e95a3c3a44c79f4f597021e0dbad19b/mods/sky-fawkes/docs/media/screen6.webp"
+sha256 = "fa0ede5a5af07acbc386ce6f7aa23e4df96bd80c06357f7c1d841249c5324180"
 width = 1920
 height = 1080
-size = 158426
+size = 160770
 
 [[images.description]]
 id = "screen7"
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/ee318d7c5d28f7721c7f7a19d3d9e66c1f317ce2a1d36b0e42fa975b6d2b963d/mods/sky-fawkes/docs/media/screen7.webp"
-sha256 = "22d8154cb2d7f1626b06bb7e36936f0e3ba395c56dc004341b4efb80984f8b3c"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/85ab49e8185beedb639b9cbaaa95939b2e95a3c3a44c79f4f597021e0dbad19b/mods/sky-fawkes/docs/media/screen7.webp"
+sha256 = "8bc8457452c72f69472fa8521a5e10edec752ceeba6dc5661604ef5bfbc1d2b8"
 width = 1920
 height = 1080
-size = 93660
+size = 126858
+
+[[images.description]]
+id = "screen8"
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/85ab49e8185beedb639b9cbaaa95939b2e95a3c3a44c79f4f597021e0dbad19b/mods/sky-fawkes/docs/media/screen8.webp"
+sha256 = "2858b51be8d5ba9d38a6337578a90224bcd1ae87e2fc67615497e2ae19c4eaf5"
+width = 1920
+height = 1080
+size = 393014
