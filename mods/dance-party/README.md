@@ -4,7 +4,7 @@ Install the `dance-party` folder from the ZIP in your StarMap mods directory. Da
 
 ## Play
 
-Take control of an EVA kitten and press **Shift+E**. The wheel works with the HUD hidden by **F2**, and toggling the HUD keeps the wheel open. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Moonwalk plays once by default. The other dances loop. Except during Moonwalk, the backpack slips off behind the kitten as the emote begins, settles with a little wobble, then slips back onto the shoulders in 200 ms when you stop. It stays down across loops and switches between dances that drop it.
+Take control of an EVA kitten and press **Shift+E**. The wheel works with the HUD hidden by **F2**, and toggling the HUD keeps the wheel open. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Moonwalk plays four times by default. The other dances loop. Except during Moonwalk, the backpack slips off behind the kitten as the emote begins, settles with a little wobble, then slips back onto the shoulders in 200 ms when you stop. It stays down across loops and switches between dances that drop it.
 
 | Button on a fresh wheel | Action | Duration | Bundled audio |
 |---|---|---|---|
@@ -15,15 +15,15 @@ Take control of an EVA kitten and press **Shift+E**. The wheel works with the HU
 | 5 | Griddy | 3.8 seconds | `get_griddy.ogg` |
 | 6 | Neat | 2.067 seconds | `neat.ogg` |
 | 7 | Moon Shot | 5.6 seconds | `golf_ball_hit.ogg` |
-| 8 | Moonwalk | 2.4 seconds | Silent |
+| 8 | Moonwalk | 9.6 seconds (4 × 2.4) | Silent |
 
-**Moonwalk** keeps the backpack on and glides backward about 59 cm in 2.4 seconds on level ground. Enable **Loop** to keep going. In space the kitten dances in place without firing the jets. To add it to a saved wheel, open **Mods → Dance Party → Wheel** and assign Moonwalk to a button.
+**Moonwalk** keeps the backpack on and glides backward about 2.37 m over four passes on level ground. Enable **Loop** to keep going. In space the kitten dances in place without firing the jets. To add it to a saved wheel, open **Mods → Dance Party → Wheel** and assign Moonwalk to a button.
 
 Hover over a dance to see its track. The bundled pairings loop at 100% volume and speed with no initial delay. Longer tracks play across animation loops. Neat waits about 0.48 seconds between plays to match the camera motion.
 
 Saved wheels keep their assignments. To add bundled audio to an existing button, open **Mods → Dance Party → Wheel**, select the button, enable **Play audio**, and choose a file marked **(built-in)**. Select **Loop** under **Repeat** for continuous playback.
 
-**Moon Shot** drops a striped ball and chips it with a short wedge. For a matching 5.600 s sound, place the strike at 3⅔ s from the start (zero-based sample 176,000 of 268,800 at 48 kHz). Use 100% speed and zero start and repeat delays. After 0.1 seconds of animated flight it becomes physical debris and keeps travelling if you stop. Turn off **Loop** for a single shot. On an existing wheel assign Moon Shot in settings. Local physics is required for a live ball. Up to 16 shots can be active at once. Normal debris cleanup applies and the mod retires unpiloted balls after 60 simulation seconds during the session. A save taken during flight can contain debris.
+**Moon Shot** drops a striped ball and chips it with a short wedge. For a matching 5.600 s sound, place the strike at 3⅔ s from the start (zero-based sample 176,000 of 268,800 at 48 kHz). Use 100% speed and zero start and repeat delays. After 0.1 seconds of animated flight it becomes physical debris and keeps travelling if you stop. For a single shot, turn off **Loop** and set **Dance plays** to 1. On an existing wheel assign Moon Shot in settings. Local physics is required for a live ball. Up to 16 shots can be active at once. Normal debris cleanup applies and the mod retires unpiloted balls after 60 simulation seconds during the session. A save taken during flight can contain debris.
 
 **Neat** brings a camera up to the visor and snaps a photo with a brief flash. To pair your own shutter sound, put the click at 1.1167 seconds (sample 53,600 at 48 kHz). Use 100% speed and zero initial delay. For repeats at normal simulation speed, use a 2.0667-second file (99,200 samples at 48 kHz), Loop audio and zero repeat delay. Audio follows real time, so pauses and changes in simulation speed can shift the timing.
 
@@ -47,7 +47,7 @@ Click an empty wedge to edit it directly, or choose **Mods > Dance Party > Wheel
 
 Use **Label line 1** and **Label line 2** for a centered caption on any dance, audio or folder button. Clear both fields to restore its default. The label stays with that button. It leaves the dance name, folder name and audio library unchanged. When both lines are in use, hover over a paired dance to see its track.
 
-- **Dance** selects a built-in animation. Uncheck **Loop** to play it once. Each button remembers its own choice, so you can put the same dance on two buttons with different settings. Enable **Play audio** to pair a track with the dance. The track has its own repeat controls and stops when the dance ends.
+- **Dance** selects a built-in animation. Uncheck **Loop** to set **Dance plays** from 1 to 10, including the first play. Each button remembers its own choice, so you can put the same dance on two buttons with different settings. Enable **Play audio** to pair a track with the dance. The track has its own repeat controls and stops when the dance ends.
 - **Audio** plays a file on its own.
 - **Folder** opens another wheel with its own size and choices. The default Music folder holds eight buttons.
 - **Empty** clears the action. The button remembers its previous settings if you switch back.

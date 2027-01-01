@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2027-01-01
 
+Documented the Dance plays slider and the four-pass Moonwalk default.
+
 Updated the Moonwalk arm swing and the live check for automatic stopping after one pass.
 
 Documented the eighth wheel button, Moonwalk ground movement, attached backpack and the live speed check.

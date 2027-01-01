@@ -207,7 +207,7 @@ public sealed class Mod(IModMenuService mods)
             }
             if (Dance.Moving(wheel.Owner)) { menu.Message = "Stand still"; return RadialResult.KeepOpen; }
             var routine = Routine.BuiltIns.First(r => r.Name == button.Dance);
-            var next = new Dance(wheel.Owner, routine, button.Loop);
+            var next = new Dance(wheel.Owner, routine, button.Loop, button.PlayCount);
             EndDance(wheel.Owner, keepPackDown: next.Pack != null);
             if (next.Pack != null)
             {
