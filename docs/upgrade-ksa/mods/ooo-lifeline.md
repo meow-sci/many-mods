@@ -39,6 +39,8 @@ HostChecks must match SplineCurve.BuildSamples rings bit for bit on supported SI
 
 Confirm Vehicle.BodyRates remains body-local, GetVelocityEcl gives centre velocity and the transform agrees with the point velocity in Vehicle.cs. The main thread subtracts motion of the sliding anchor before computing sleeve friction. Verify the rotating surface check and inspect sleeveRms through lifeline.state on four settled lines.
 
+On refit or part tree replacement, check that HullIndex assigns a fresh generation before a cached leaf can be used again. Verify moving hulls and fallback casts with PacketChecks. Run partial with two, three and four sleeves for different attachment times. Dispatch reuses the delta for a stationary slide and recomputes it after loaded motion.
+
 Dispatch queues only independent sleeve work, flushing before the prefix returns. Check the perf scenario for four latched lines with 3,736 triangles and confirm unchanged worker constraint installation.
 
 Check a vessel without anchors and a distant EVA for an unchanged popup. Select a near EVA, move the clip and watch a jetpack pull. Join separate rotating craft and release. Run quick with a default HUD, check visible tags, cat position, the four-line limit and reel controls. Verify that native contacts remain active and worker steps cease adding links after release. Inspect atlas detail and ensure the HUD hides independently of cable rendering.

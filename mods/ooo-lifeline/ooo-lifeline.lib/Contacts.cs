@@ -12,6 +12,7 @@ internal sealed class Contacts
     private readonly record struct Frame(HullIndex Hull, Vector3 Origin, Quaternion Inverse, Part? Ignore, int Owner,
         float3 Drift, float3 Spin);
     private Frame[] frames = new Frame[4];
+    private HullIndex.Packet[] packets = new HullIndex.Packet[4*HullIndex.Packets];
     private int count;
     internal static readonly Contacts Scene = new();
 
@@ -112,17 +113,24 @@ internal sealed class Contacts
 
     internal int Project(Span<float3> p, Span<float3> previous)
     {
+        int possible = Candidates(p);
+        if (possible == 0) return 0;
+        return Resolve(possible,p,previous);
+    }
+
+    private int Candidates(ReadOnlySpan<float3> p)
+    {
         Span<Vector3> chain = stackalloc Vector3[Cable.N+1];
         int possible = 0;
+        if (packets.Length < count*HullIndex.Packets) Array.Resize(ref packets,frames.Length*HullIndex.Packets);
         for (int i = 0; i < count; i++)
         {
             ref readonly var f = ref frames[i];
             for (int j = 0; j <= Cable.N; j++)
                 chain[j] = Vector3.Transform(p[j].ToBepu(),f.Inverse)+f.Origin;
-            possible |= f.Hull.Candidates(chain,f.Ignore);
+            possible |= f.Hull.Candidates(chain,f.Ignore,packets.AsSpan(i*HullIndex.Packets,HullIndex.Packets));
         }
-        if (possible == 0) return 0;
-        return Resolve(possible,p,previous);
+        return possible;
     }
 
     // Inelastic normal response and Coulomb-limited slip in the hull frame.
@@ -141,6 +149,23 @@ internal sealed class Contacts
         return tangent*(1-sliding*load/MathF.Sqrt(speed2));
     }
 
+    private bool Contact(int edge, float3 a, float3 b, int pin, out HullIndex.Hit hit)
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            ref readonly var f = ref frames[i];
+            ref readonly var packet = ref packets[i*HullIndex.Packets+edge/HullIndex.Width];
+            var x = Vector3.Transform(a.ToBepu(),f.Inverse)+f.Origin;
+            var y = Vector3.Transform(b.ToBepu(),f.Inverse)+f.Origin;
+            if (!f.Hull.CastPacket(in packet,x,y,f.Ignore,pin,out hit)) continue;
+            hit.FrameIndex = i;
+            hit.Normal = Vector3.Transform(hit.Normal,Quaternion.Conjugate(f.Inverse));
+            return true;
+        }
+        hit = default;
+        return false;
+    }
+
     private int Resolve(int possible, Span<float3> p, Span<float3> previous)
     {
         Span<Vector3> prior = stackalloc Vector3[Cable.N+1];
@@ -154,7 +179,7 @@ internal sealed class Contacts
                 int i = BitOperations.TrailingZeroCount(possible);
                 possible &= possible-1;
                 int pin = i == 0 ? 1 : i == Cable.N-1 ? 2 : 0;
-                if (!Cast(p[i],p[i+1],Skin,out var hit,pin)) continue;
+                if (!Contact(i,p[i],p[i+1],pin,out var hit)) continue;
                 // A seam can alternate between opposing minimum translations.
                 // Prefer a face that doesn't undo the preceding push.
                 Vector3 last = prior[i]+prior[i+1];

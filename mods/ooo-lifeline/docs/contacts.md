@@ -34,9 +34,11 @@ Before recovery, 55 of 100 static box seams still intersected the cable after pr
 
 ## Batching
 
-Prepare the route, slide, reel and native limits in dispatch order. A queue groups four independent slack sleeves on the same fixed-step count. Each Vector128 lane solves a different sleeve, preserving the serial order of every bend, bond and collision. Taut lines, partial groups and unsupported hosts use the existing scalar path. Each line retains its own frame scratch. Worker constraints and their lifetime are unchanged.
+Prepare the route, slide, reel and native limits in dispatch order. The queue groups two to four independent slack sleeves with the same tick count even when they were attached at different times. Duplicate the first lane for unused SIMD slots and project each real sleeve once per contact pass. A lone sleeve and hosts without hardware acceleration take the scalar path. Both solvers carry the shared corrected point to the next bond and store it once both neighbours have been processed. The last forward correction and the first reverse correction both run at the far pin. The sequence of operations per sleeve, 90 Hz tick, eight passes, native worker constraints and their lifetime stay unchanged.
 
-For each projection, transform 25 points into each candidate hull frame once. Traverse the flat tree with the expanded bounds of four adjacent edges (see [coherent BVH traversal](https://graphics.stanford.edu/~boulos/papers/togbvh.pdf)). At overlapping leaves, mark individual candidate edges. Resolve the union mask in cable order using the original narrow test and recheck the next edge after a hit. No candidate list truncation or temporal reuse across moving frames.
+For each projection, transform 25 points into each hull frame. The flat tree groups four adjacent edges (see [coherent BVH traversal](https://graphics.stanford.edu/~boulos/papers/togbvh.pdf)). Each group keeps the first eight overlapping leaf indices in traversal order only when the entire list fits. This uses about 1.7 KiB of scratch per line for four hulls. Storage grows on first encountering more vessels. No KSA objects are retained in the cache.
+
+As in [LAMMPS neighbour lists](https://docs.lammps.org/Developer_par_neigh.html), 8 cm of extra margin lets a moving query reuse a conservative candidate list. The margin applies solely to discovery. Every projection checks that the current skin-expanded bounds fit, then tests individual edges and ignores the appropriate rail. Refit and replacement both assign a new hull generation. Before resolving any edge, recheck its current bounds because a correction may have pushed it beyond the cached region. Overflow, an escaped edge or a generation mismatch during resolution falls back to ordinary traversal. Route and visibility casts always use the full tree.
 
 ## Sweep sampling
 
@@ -44,7 +46,37 @@ For the sleeve and D spine, SleeveSampler evaluates independent samples of the c
 
 HostChecks compares the seven scalar position and orientation fields against the pinned game for 3,000 seeded curves, including repeated points, zero spans and large offsets. The timing pair covers the four near sleeves and four D curves, excluding gates, draw submission and the GPU. Check this comparison whenever changing KSA pins.
 
-## Paired measurements
+## Physics comparison against 67d2e93d
+
+Run the [paired and exhaustive comparisons](game-tests.md). The test loads the previous batch implementation from Git in a separate namespace. It warms both paths for 200 pairs and alternates timing order for 2,000 pairs. Each real line has its own scene scratch. Values below are median / p95 microseconds per **whole batch** in one local Release run. All measured pairs allocated zero managed bytes after warmup. Scene gathering, native solver work and rendering are outside this test.
+
+| Host workload | 67d2e93d | Cached and grouped |
+|---|---:|---:|
+| 1 moving line at 60 Hz | 8.0 / 8.2 | 7.0 / 7.2 |
+| 2 moving lines at 60 Hz | 12.7 / 17.1 | 7.5 / 11.4 |
+| 3 moving lines at 60 Hz | 18.7 / 25.8 | 8.5 / 12.1 |
+| 4 moving lines at 60 Hz | 11.4 / 19.2 | 9.8 / 16.9 |
+| 4 at 30 Hz without nearby hulls | 7.8 / 12.2 | 7.3 / 11.2 |
+| 4 at 30 Hz with 4,096 sparse boxes | 11.2 / 11.3 | 10.7 / 10.8 |
+| 4 at 30 Hz with 2 hulls of 12 boxes | 17.7 / 26.9 | 15.1 / 23.3 |
+| 4 at 30 Hz with 3 overlapping hulls of 256 boxes | 110.0 / 205.8 | 68.0 / 126.3 |
+| 4 at 30 Hz with 5 overlapping hulls of 256 boxes | 243.1 / 569.5 | 117.6 / 277.4 |
+
+The 60 Hz cases use two hulls of 12 boxes and a moving endpoint. The old four-line path already used SIMD. Moving from three to four previously made the isolated solve cheaper. With the new path the cost increases with each added line. In the two densest scenes the contact counts over warmup and measurement remained 205,873 and 219,034. Across 32,000 variable updates the nodes matched the previous revision and exhaustive scalar reference byte for byte. An additional 600 frames with rotations, teleports and replacements matched across 22,510 contacts. PacketChecks also exercises mixed tick counts, cache overflow, a changed hull pose and a correction outside the cached bounds.
+
+### Matched game sessions
+
+Run partial.json on the low profile with the profiler closed initially. The table gives cumulative rolling averages in milliseconds for the main-thread Lifeline.Step row in two fresh games at about 78 ms total frame time. The first window covered 180 or 181 frames. The next two covered the last 299 frames, so those windows include the preceding line count and transitions. The first session at about 3 ms total frame time was excluded because it advanced fewer cable ticks per frame. Do not compare these results directly to the earlier faster sessions below.
+
+| Most recent count | 67d2e93d | Cached and grouped |
+|---|---:|---:|
+| 2 | 0.1138 | 0.0568 |
+| 3 | 0.0971 | 0.0613 |
+| 4 | 0.1092 | 0.0706 |
+
+Both sessions ended with 3,736 triangles and similar numbers of native constraint installations (4,444 versus 4,429). The new Step row reported 0, 0.7 and 0.7 bytes per frame across the changing-count windows. Warmed host batches measured zero. The rolling game figures include setup and scheduling noise. Use the paired host tests above for steady per-count comparisons. Neither comparison isolates native worker time.
+
+## Earlier paired measurements (67d2e93d)
 
 HostChecks pairs 2,000 timed batches with alternating execution order after 200 warmups, four lines, three fixed ticks per 30 Hz update. These are isolated median microseconds per batch on the same computer on 2027-01-01. The playtest is e8869d4a. The exhaustive run uses the revised motion and contact code while testing every edge individually. Each column reports a local run and timing noise varies with machine load.
 

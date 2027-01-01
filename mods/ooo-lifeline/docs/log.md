@@ -4,6 +4,8 @@ description: Structural changes to the Out of Lifeline bundle.
 ---
 # Log
 
+- 2027-01-01 — Documented partial SIMD batches, cached hull candidates and the staggered orbital benchmark.
+
 - 2027-01-01 — Documented sleeve stability, surface friction and side-by-side solver costs.
 
 - 2027-01-01 — Added stationary hull seam recovery and both levels of spline clearance tests.

@@ -136,6 +136,8 @@ internal sealed class HullIndex
     private ModuleStateList? states;
     private static readonly ConditionalWeakTable<PartTree,HullIndex> Cache = new();
     internal static int Stamp;
+    private static long nextGeneration;
+    private long generation = Interlocked.Increment(ref nextGeneration);
 
     internal HullIndex(Solid[] shapes)
     {
@@ -187,7 +189,13 @@ internal sealed class HullIndex
             s.Scale = (float)module.Scale;
             changed = true;
         }
-        if (changed) for (int i = used-1; i >= 0; i--) Fit(i);
+        if (changed) Refit();
+    }
+
+    internal void Refit()
+    {
+        for (int i = used-1; i >= 0; i--) Fit(i);
+        generation = Interlocked.Increment(ref nextGeneration);
     }
 
     private void Fit(int i)
@@ -229,13 +237,51 @@ internal sealed class HullIndex
         Fit(i);
     }
 
-    // Reject several adjacent edges per tree walk. A leaf is only a
-    // candidate. The final Cast still resolves in edge, ship and leaf order.
-    internal int Candidates(ReadOnlySpan<Vector3> chain, Part? ignore)
+    // Cache tree indices only, never KSA objects. A packet covers four
+    // consecutive edges in assembly space. The list follows tree order.
+    internal const int Width = 4, Packets = Cable.N/Width;
+    private const int Capacity = 8;
+    [InlineArray(Capacity)]
+    internal struct Leaves { private int first; }
+
+    internal struct Packet
+    {
+        internal long Generation;
+        internal Vector3 Low, High;
+        internal int Count;
+        internal Leaves Indices;
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal readonly bool Covers(long stamp, Vector3 low, Vector3 high) =>
+            Generation == stamp && Vector3.GreaterThanOrEqualAll(low,Low) && Vector3.LessThanOrEqualAll(high,High);
+    }
+
+    private void Collect(ref Packet packet, Vector3 low, Vector3 high)
+    {
+        var pad = new Vector3(.08f);
+        packet.Low = low-pad;
+        packet.High = high+pad;
+        packet.Generation = generation;
+        packet.Count = 0;
+        for (int i = 0; i < used;)
+        {
+            ref readonly var node = ref tree[i];
+            if (Outside(in node,packet.Low,packet.High)) { i = node.Next; continue; }
+            if (node.Leaf >= 0)
+            {
+                // Overflow requests full traversal, never a truncated list.
+                if (packet.Count == Capacity) { packet.Count = -1; return; }
+                packet.Indices[packet.Count++] = i;
+            }
+            i++;
+        }
+    }
+
+    internal int Candidates(ReadOnlySpan<Vector3> chain, Part? ignore, Span<Packet> packets)
     {
         int mask = 0;
         var margin = new Vector3(Contacts.Skin);
-        for (int edge = 0; edge < Cable.N; edge += 4)
+        for (int edge = 0; edge < Cable.N; edge += Width)
         {
             var a = chain[edge];
             var b = chain[edge+1];
@@ -244,13 +290,18 @@ internal sealed class HullIndex
             var e = chain[edge+4];
             var low = Vector3.Min(a,Vector3.Min(Vector3.Min(b,c),Vector3.Min(d,e)))-margin;
             var high = Vector3.Max(a,Vector3.Max(Vector3.Max(b,c),Vector3.Max(d,e)))+margin;
-            for (int i = 0; i < used;)
+            ref var packet = ref packets[edge/Width];
+            if (!packet.Covers(generation,low,high)) Collect(ref packet,low,high);
+            if (packet.Count < 0)
             {
-                ref readonly var node = ref tree[i];
-                if (Outside(in node,low,high)) { i = node.Next; continue; }
-                ++i;
-                if (node.Leaf < 0 || (ignore != null && solids[node.Leaf].Module?.Parent == ignore)) continue;
-                for (int j = edge; j < edge+4; ++j)
+                mask |= 15 << edge;
+                continue;
+            }
+            for (int i = 0; i < packet.Count; ++i)
+            {
+                ref readonly var node = ref tree[packet.Indices[i]];
+                if (Outside(in node,low,high) || (ignore != null && solids[node.Leaf].Module?.Parent == ignore)) continue;
+                for (int j = edge; j < edge+Width; ++j)
                     if (!Outside(in node,Vector3.Min(chain[j],chain[j+1])-margin,Vector3.Max(chain[j],chain[j+1])+margin))
                         mask |= 1 << j;
             }
@@ -278,75 +329,100 @@ internal sealed class HullIndex
             if (node.Leaf < 0) continue;
             ref readonly var s = ref solids[node.Leaf];
             if (ignore != null && s.Module?.Parent == ignore) continue;
-            var inverse = Quaternion.Conjugate(s.Rotation);
-            var x = Vector3.Transform(a-s.Center,inverse);
-            var y = Vector3.Transform(b-s.Center,inverse);
-            float entry = 0, exit = 1, best = float.MaxValue;
-            Vector3 normal = default;
-            float startDepth = 0, endDepth = 0;
+            if (Clip(in s,a,b,skin,pinned,prior,out hit)) return true;
+        }
+        return false;
+    }
+
+    internal bool CastPacket(in Packet packet, Vector3 a, Vector3 b, Part? ignore, int pinned, out Hit hit)
+    {
+        var low = Vector3.Min(a,b)-new Vector3(Contacts.Skin);
+        var high = Vector3.Max(a,b)+new Vector3(Contacts.Skin);
+        // A correction to the preceding edge can invalidate these bounds.
+        if (packet.Count < 0 || !packet.Covers(generation,low,high))
+            return Cast(a,b,Contacts.Skin,ignore,out hit,pinned);
+        for (int i = 0; i < packet.Count; ++i)
+        {
+            ref readonly var node = ref tree[packet.Indices[i]];
+            if (Outside(in node,low,high)) continue;
+            ref readonly var s = ref solids[node.Leaf];
+            if (ignore != null && s.Module?.Parent == ignore) continue;
+            if (Clip(in s,a,b,Contacts.Skin,pinned,default,out hit)) return true;
+        }
+        hit = default;
+        return false;
+    }
+
+    private static bool Clip(in Solid s, Vector3 a, Vector3 b, float skin, int pinned, Vector3 prior, out Hit hit)
+    {
+        hit = default;
+        var inverse = Quaternion.Conjugate(s.Rotation);
+        var x = Vector3.Transform(a-s.Center,inverse);
+        var y = Vector3.Transform(b-s.Center,inverse);
+        float entry = 0, exit = 1, best = float.MaxValue;
+        Vector3 normal = default;
+        float startDepth = 0, endDepth = 0;
+        foreach (ref readonly var face in s.Faces.AsSpan())
+        {
+            float depth = face.D*s.Scale+skin;
+            float u = depth-Vector3.Dot(x,face.N);
+            float v = depth-Vector3.Dot(y,face.N);
+            if (u <= 0 && v <= 0) { exit = -1; break; }
+            if (u <= 0) entry = Math.Max(entry,u/(u-v));
+            else if (v <= 0) exit = Math.Min(exit,u/(u-v));
+            if (entry >= exit) break;
+            if ((pinned == 1 && u > 0) || (pinned == 2 && v > 0)) continue;
+            float push = Math.Max(u,v);
+            if (push >= best) continue;
+            best = push;
+            normal = face.N;
+            startDepth = u;
+            endDepth = v;
+        }
+        if (entry >= exit || best == float.MaxValue) return false;
+        if (prior != default)
+        {
+            // Search this same solid only. Bound the alternative so a tight
+            // gap cannot eject the entire line through a distant side wall.
+            float limit = best+Math.Max(.5f,(x-y).Length());
+            var local = Vector3.Transform(prior,inverse);
             foreach (ref readonly var face in s.Faces.AsSpan())
             {
+                if (Vector3.Dot(face.N,local) < -.05f) continue;
                 float depth = face.D*s.Scale+skin;
                 float u = depth-Vector3.Dot(x,face.N);
                 float v = depth-Vector3.Dot(y,face.N);
-                if (u <= 0 && v <= 0) { exit = -1; break; }
-                if (u <= 0) entry = Math.Max(entry,u/(u-v));
-                else if (v <= 0) exit = Math.Min(exit,u/(u-v));
-                if (entry >= exit) break;
                 if ((pinned == 1 && u > 0) || (pinned == 2 && v > 0)) continue;
                 float push = Math.Max(u,v);
-                if (push >= best) continue;
-                best = push;
+                if (push >= limit) continue;
+                limit = best = push;
                 normal = face.N;
                 startDepth = u;
                 endDepth = v;
             }
-            if (entry >= exit || best == float.MaxValue) continue;
-            if (prior != default)
-            {
-                // Search this same solid only. Bound the alternative so a tight
-                // gap cannot eject the entire line through a distant side wall.
-                float limit = best+Math.Max(.5f,(x-y).Length());
-                var local = Vector3.Transform(prior,inverse);
-                foreach (ref readonly var face in s.Faces.AsSpan())
-                {
-                    if (Vector3.Dot(face.N,local) < -.05f) continue;
-                    float depth = face.D*s.Scale+skin;
-                    float u = depth-Vector3.Dot(x,face.N);
-                    float v = depth-Vector3.Dot(y,face.N);
-                    if ((pinned == 1 && u > 0) || (pinned == 2 && v > 0)) continue;
-                    float push = Math.Max(u,v);
-                    if (push >= limit) continue;
-                    limit = best = push;
-                    normal = face.N;
-                    startDepth = u;
-                    endDepth = v;
-                }
-            }
-            if (pinned == 3)
-            {
-                // Detour over a side of the solid, never back along the chord.
-                var direction = y-x;
-                float len2 = direction.LengthSquared();
-                if (len2 < 1e-10f) continue;
-                var center = x+direction*((entry+exit)*.5f);
-                best = float.MaxValue;
-                foreach (ref readonly var f in s.Faces.AsSpan())
-                {
-                    float along = Vector3.Dot(direction,f.N);
-                    float across = 1-along*along/len2;
-                    if (across < .03f) continue;
-                    float cost = (f.D*s.Scale + skin - Vector3.Dot(center,f.N)
-                        + .5f*Math.Abs(along)*(exit-entry))/across;
-                    if (cost >= best) continue;
-                    normal = f.N-direction*(along/len2);
-                    best = cost;
-                }
-                if (best == float.MaxValue) continue;
-            }
-            hit = new Hit { Enter = entry, Exit = exit, Normal = Vector3.Transform(normal,s.Rotation), Depth = best, StartDepth = startDepth, EndDepth = endDepth };
-            return true;
         }
-        return false;
+        if (pinned == 3)
+        {
+            // Detour over a side of the solid, never back along the chord.
+            var direction = y-x;
+            float len2 = direction.LengthSquared();
+            if (len2 < 1e-10f) return false;
+            var center = x+direction*((entry+exit)*.5f);
+            best = float.MaxValue;
+            foreach (ref readonly var f in s.Faces.AsSpan())
+            {
+                float along = Vector3.Dot(direction,f.N);
+                float across = 1-along*along/len2;
+                if (across < .03f) continue;
+                float cost = (f.D*s.Scale + skin - Vector3.Dot(center,f.N)
+                    + .5f*Math.Abs(along)*(exit-entry))/across;
+                if (cost >= best) continue;
+                normal = f.N-direction*(along/len2);
+                best = cost;
+            }
+            if (best == float.MaxValue) return false;
+        }
+        hit = new Hit { Enter = entry, Exit = exit, Normal = Vector3.Transform(normal,s.Rotation), Depth = best, StartDepth = startDepth, EndDepth = endDepth };
+        return true;
     }
 }

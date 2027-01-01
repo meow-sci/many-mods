@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
 using Brutal.Numerics;
 using V = System.Runtime.Intrinsics.Vector128<float>;
@@ -10,18 +11,16 @@ internal sealed partial class Cable
     // BEPU immediately. No coupling between sleeves or reordering of bonds.
     internal sealed class Batch
     {
-        private readonly record struct Work(Cable Cable, float3 End, float Length, Contacts Scene);
+        private readonly record struct Work(Cable Cable, float3 End, float Length, Contacts Scene, int Steps);
         private readonly Work[] jobs = new Work[4];
-        private int count, steps;
+        private int count;
         internal bool Pending => count != 0;
 
         internal void Add(Cable cable, float3 end, float length, float dt, Contacts scene, float rigidity)
         {
             int n = cable.Prepare(end,length,dt,scene);
             if (n == 0) return;
-            if (n != steps && Pending) Flush(rigidity);
-            steps = n;
-            jobs[count++] = new(cable,end,length,scene);
+            jobs[count++] = new(cable,end,length,scene,n);
             if (count == 4) Flush(rigidity);
         }
 
@@ -33,14 +32,34 @@ internal sealed partial class Cable
 
         internal void Flush(float rigidity)
         {
-            if (count == 4 && Vector128.IsHardwareAccelerated)
-                Solve(jobs[0],jobs[1],jobs[2],jobs[3],steps,rigidity);
-            else
-                for (int i = 0; i < count; i++)
+            // Lines clipped at different times can alternate 1 and 2 ticks.
+            // Group equal counts without changing any individual time step.
+            int first = 0;
+            while (first < count)
+            {
+                ref readonly var a = ref jobs[first];
+                int stop = first+1;
+                for (int i = stop; i < count; ++i)
                 {
-                    ref var job = ref jobs[i];
-                    job.Cable.Integrate(job.End,job.Length,steps,job.Scene,rigidity);
+                    if (jobs[i].Steps != a.Steps) continue;
+                    if (i != stop) (jobs[i],jobs[stop]) = (jobs[stop],jobs[i]);
+                    ++stop;
                 }
+                int lanes = stop-first;
+                if (lanes >= 2 && Vector128.IsHardwareAccelerated)
+                {
+                    // Unused lanes duplicate lane zero. They store identical
+                    // values, but only real sleeves may resolve contacts.
+                    Solve(a,jobs[first+1],jobs[lanes >= 3 ? first+2 : first],
+                        jobs[lanes == 4 ? first+3 : first],a.Steps,rigidity,lanes);
+                }
+                else for (int i = first; i < stop; i++)
+                {
+                    ref readonly var job = ref jobs[i];
+                    job.Cable.Integrate(job.End,job.Length,job.Steps,job.Scene,rigidity);
+                }
+                first = stop;
+            }
             Reset();
         }
 
@@ -57,7 +76,7 @@ internal sealed partial class Cable
             public static Pack operator *(Pack a, V scale) => new(a.X*scale,a.Y*scale,a.Z*scale);
         }
 
-        private static void Solve(in Work a, in Work b, in Work c, in Work d, int steps, float rigidity)
+        private static void Solve(in Work a, in Work b, in Work c, in Work d, int steps, float rigidity, int lanes)
         {
             Span<Pack> p = stackalloc Pack[N+1];
             var w = a.Cable; var x = b.Cable; var y = c.Cable; var z = d.Cable;
@@ -95,30 +114,53 @@ internal sealed partial class Cable
                             if (i != 1) p[i-1] -= bend*half;
                             if (i != N-1) p[i+1] -= bend*half;
                         }
-                    for (int pass = 0; pass < 4; ++pass)
-                        for (int j = 0; j < N; ++j)
+                    // Carry the corrected point straight into the next bond.
+                    // Only write a point back when both neighbours are solved.
+                    for (int pair = 0; pair < 2; ++pair)
+                    {
+                        var point = p[1]-Correction(p[1]-p[0],segment,false);
+                        for (int i = 1; i < N-1; ++i)
                         {
-                            int i = (pass&1) == 0 ? j : N-1-j;
-                            var diff = p[i+1]-p[i];
-                            var length = Vector128.Sqrt(diff.X*diff.X+diff.Y*diff.Y+diff.Z*diff.Z);
-                            var factor = (length-segment)/length;
-                            if (i != 0 && i != N-1) factor *= half;
-                            var skip = Vector128.LessThan(length,Vector128.Create(1e-6f));
-                            var correction = diff*Vector128.AndNot(factor,skip);
-                            if (i != 0) p[i] += correction;
-                            if (i != N-1) p[i+1] -= correction;
+                            var next = p[i+1];
+                            var correction = Correction(next-point,segment,true);
+                            p[i] = point+correction;
+                            point = next-correction;
                         }
+                        // Last forward bond, then first backward bond at the same pin.
+                        point += Correction(p[N]-point,segment,false);
+                        point += Correction(p[N]-point,segment,false);
+                        for (int i = N-1; i > 1; --i)
+                        {
+                            var next = p[i-1];
+                            var correction = Correction(point-next,segment,true);
+                            p[i] = point-correction;
+                            point = next+correction;
+                        }
+                        p[1] = point-Correction(point-p[0],segment,false);
+                    }
                     for (int i = 1; i <= N; ++i)
                     {
                         w.Nodes[i] = p[i].Lane(0); x.Nodes[i] = p[i].Lane(1);
                         y.Nodes[i] = p[i].Lane(2); z.Nodes[i] = p[i].Lane(3);
                     }
-                    int hits = Project(a)+Project(b)+Project(c)+Project(d);
+                    int hits = Project(a)+Project(b);
+                    if (lanes >= 3) hits += Project(c);
+                    if (lanes == 4) hits += Project(d);
                     if (group == 0 && hits != 0)
                         for (int i = 1; i < N; ++i)
                             p[i] = Pack.Load(w.Nodes[i],x.Nodes[i],y.Nodes[i],z.Nodes[i]);
                 }
             }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static Pack Correction(Pack diff, V segment, bool shared)
+        {
+            var length = Vector128.Sqrt(diff.X*diff.X+diff.Y*diff.Y+diff.Z*diff.Z);
+            var factor = (length-segment)/length;
+            if (shared) factor *= Vector128.Create(.5f);
+            var skip = Vector128.LessThan(length,Vector128.Create(1e-6f));
+            return diff*Vector128.AndNot(factor,skip);
         }
 
         private static int Project(in Work job)

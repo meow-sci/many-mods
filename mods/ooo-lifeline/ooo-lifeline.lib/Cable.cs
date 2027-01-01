@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Brutal.Numerics;
 
 namespace OutOfOptions.Lifeline;
@@ -113,19 +114,41 @@ internal sealed partial class Cable
                         if (j != N-1) Nodes[j+1] -= bend*.5f;
                     }
                 }
-                for (int j = 0; j < N; j++)
+                // Adjacent bonds share the updated inner point.
+                if ((pass & 1) == 0)
                 {
-                    int i = (pass & 1) == 0 ? j : N-1-j;
-                    var d = Nodes[i+1]-Nodes[i];
-                    float l = d.Length();
-                    if (l < 1e-6f) continue;
-                    var correction = d*((l-segment)/l * (i == 0 || i == N-1 ? 1 : .5f));
-                    if (i != 0) Nodes[i] += correction;
-                    if (i != N-1) Nodes[i+1] -= correction;
+                    var point = Nodes[1]-Correction(Nodes[1]-Nodes[0],segment,false);
+                    for (int i = 1; i < N-1; ++i)
+                    {
+                        var next = Nodes[i+1];
+                        var move = Correction(next-point,segment,true);
+                        Nodes[i] = point+move;
+                        point = next-move;
+                    }
+                    Nodes[N-1] = point+Correction(Nodes[N]-point,segment,false);
+                }
+                else
+                {
+                    var point = Nodes[N-1]+Correction(Nodes[N]-Nodes[N-1],segment,false);
+                    for (int i = N-1; i > 1; --i)
+                    {
+                        var next = Nodes[i-1];
+                        var move = Correction(point-next,segment,true);
+                        Nodes[i] = point-move;
+                        point = next+move;
+                    }
+                    Nodes[1] = point-Correction(point-Nodes[0],segment,false);
                 }
                 if (scene != null && (pass == 3 || pass == 7))
                     ContactCount += scene.Project(Nodes,previous);
             }
         }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static float3 Correction(float3 d, float segment, bool shared)
+    {
+        float l = d.Length();
+        return l < 1e-6f ? default : d*((l-segment)/l*(shared ? .5f : 1));
     }
 }

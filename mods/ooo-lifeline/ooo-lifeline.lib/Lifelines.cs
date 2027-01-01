@@ -71,21 +71,22 @@ internal sealed class Line(Source source, Anchor anchor, float length)
         float target = Math.Clamp(position+pull,-limit,limit);
         return position + (target-position)*(1-MathF.Exp(-7*dt));
     }
-    internal void Move(float dt)
+    internal double3 Move(float dt)
     {
-        if (!Latched || dt <= 0) return;
+        if (!Latched || dt <= 0) return Delta;
         Length = Reel(Length,Target,Math.Min(dt,.1f));
         var delta = Delta;
         // A loose clip stays put. A loaded one follows the outgoing tangent.
         var path = Cable.Route;
         float load = Math.Clamp(1+(Math.Max(path.Distance,(float)delta.Length())-Length)/.35f,0,1);
-        if (load == 0) return;
+        if (load == 0) return delta;
         var pull = path.Count > 2 ? double3.Unpack(path.Points[1]) : delta;
         Slide = Glide(Slide,(float)double3.Dot(pull,Anchor.Axis),Anchor.Travel,dt*load);
-        if (Source.Rail == null) return;
+        if (Source.Rail == null) return Delta;
         Anchor start = new(Source.Ship,Source.Rail);
         var back = path.Count > 2 ? double3.Unpack(path.Points[path.Count-2])-delta : -delta;
         FromSlide = Glide(FromSlide,(float)double3.Dot(back,start.Axis),start.Travel,dt*load);
+        return Delta;
     }
     internal readonly Cable Cable = new();
     internal readonly Contacts Scene = new();
@@ -220,9 +221,9 @@ public static class Lifelines
                         continue;
                     }
                     float oldSlide = line.Slide;
-                    line.Move(dt);
-                    var delta = float3.Pack(line.Delta);
-                    if (!float.IsFinite(delta.Length()) || delta.Length() > 100)
+                    var delta = float3.Pack(line.Move(dt));
+                    float distance = delta.Length();
+                    if (!float.IsFinite(distance) || distance > 100)
                     {
                         // A teleport across the system must never yank a stale body.
                         Lines.RemoveAt(i);
@@ -240,9 +241,9 @@ public static class Lifelines
                         var scene = line.Scene;
                         double3 glide = dt > 0 && oldSlide != line.Slide
                             ? line.Anchor.Axis*((line.Slide-oldSlide)/dt) : default;
-                        scene.Gather(line.Source,line.Anchor,line.Point,Math.Max(line.Length,delta.Length()),glide);
+                        scene.Gather(line.Source,line.Anchor,line.Point,Math.Max(line.Length,distance),glide);
                         Batch.Add(line.Cable,delta,line.Length,dt,scene,Rigidity);
-                        line.TakeUp(line.Cable.Route.Distance,delta.Length(),dt);
+                        line.TakeUp(line.Cable.Route.Distance,distance,dt);
                     }
                     if (line.Latched) Tension.Publish(line);
                 }

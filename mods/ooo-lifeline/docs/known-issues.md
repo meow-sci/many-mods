@@ -4,7 +4,7 @@ description: Prototype boundaries, reproduction and next verification steps.
 ---
 # Known issues
 
-- The five-hull synthetic fixture forces four lines through 1,280 overlapping solids. The updated solver spends more time recovering contacts than the earlier playtest in that case. An adaptive fallback to individual casts was inconclusive. Run both comparison modes before trying a per-leaf contact cache and retain the exhaustive equivalence check.
+- Very dense geometry can overflow the eight-leaf cache. Those groups use full traversal. PacketChecks exercises a late leaf behind 23 other candidates. If changing capacity, compare both the moving and overlapping fixtures and rerun the exhaustive comparison.
 
 - Fixed attachment points cannot be pushed out of another part. Deep overlaps or an enclosed gap may exhaust the four local correction passes. Check a seam with the motionless fixture in RecoveryChecks before increasing this budget. A knot embedded in another collider or a detour requiring more than ten intermediate points can show Obstructed. The bounded fallback projects the sleeve and uses the original endpoint limit. Third craft can deflect the line but receive no independent tether force. Fast movement between steps, spline smoothing and the launch arc can cross thin features. Try swept segments if the additional cost is justified.
 - Round shapes use circumscribed planes. A grazing visibility ray can be blocked slightly early. Subpart poses refresh over up to eight dispatches. Very dense layouts and overlapping labels may hide a marker. Rotate the camera or switch to the paged map.
