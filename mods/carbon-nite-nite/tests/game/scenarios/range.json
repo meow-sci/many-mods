@@ -1,0 +1,310 @@
+{
+  "name": "range",
+  "description": "Check approach, range and cancellation with a moving EVA at the default Earth pad.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "cryo-cabin",
+        "id": "CryoCabin",
+        "clearSite": true,
+        "replace": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "call": "cryo.eva",
+      "save": "eva"
+    },
+    {
+      "sleep": 0.25
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${eva.name}",
+        "latitude": 28.60834,
+        "longitude": -80.60413,
+        "altitude": 79,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          -1,
+          0
+        ],
+        "upEnu": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "sleep": 0.15
+    },
+    {
+      "call": "cryo.state",
+      "save": "behind"
+    },
+    {
+      "expect": {
+        "path": "behind.tubes.0.targets.0.reason",
+        "equals": "Move in front of the glass."
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${eva.name}",
+        "latitude": 28.608145,
+        "longitude": -80.60413,
+        "altitude": 79,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          -1,
+          0
+        ],
+        "upEnu": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "sleep": 0.15
+    },
+    {
+      "call": "cryo.state",
+      "save": "near"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 360,
+        "y": 115
+      }
+    },
+    {
+      "call": "cryo.popup"
+    },
+    {
+      "sleep": 0.25
+    },
+    {
+      "shot": "selector",
+      "ui": true
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 54,
+        "elevation": -25,
+        "distance": 40
+      }
+    },
+    {
+      "expect": {
+        "path": "near.tubes.0.showCone",
+        "equals": false
+      }
+    },
+    {
+      "call": "cryo.cone",
+      "save": "outline"
+    },
+    {
+      "expect": {
+        "path": "outline.tubes.0.showCone",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "shot": "cone",
+      "ui": true
+    },
+    {
+      "call": "cryo.cone",
+      "save": "hidden"
+    },
+    {
+      "expect": {
+        "path": "hidden.tubes.0.showCone",
+        "equals": false
+      }
+    },
+    {
+      "sleep": 0.2
+    },
+    {
+      "shot": "hidden",
+      "ui": true
+    },
+    {
+      "call": "cryo.sleep",
+      "params": {
+        "name": "${eva.name}"
+      }
+    },
+    {
+      "sleep": 0.4
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${eva.name}",
+        "latitude": 28.608125,
+        "longitude": -80.60413,
+        "altitude": 79,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          -1,
+          0
+        ],
+        "upEnu": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "sleep": 1.3
+    },
+    {
+      "call": "cryo.state",
+      "save": "escaped"
+    },
+    {
+      "expect": {
+        "path": "escaped.tubes.0.targets.0.reason",
+        "equals": "Move within 15 m of the glass."
+      }
+    },
+    {
+      "expect": {
+        "path": "escaped.tubes.0.busy",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "escaped.tubes.0.frozen",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "escaped.tubes.0.targets.0.name",
+        "equals": "${eva.name}"
+      }
+    },
+    {
+      "call": "vehicle.place",
+      "params": {
+        "id": "${eva.name}",
+        "latitude": 28.608145,
+        "longitude": -80.60413,
+        "altitude": 79,
+        "attitude": "explicit",
+        "forwardEnu": [
+          0,
+          -1,
+          0
+        ],
+        "upEnu": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "sleep": 0.15
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 40,
+        "elevation": -14,
+        "distance": 33
+      }
+    },
+    {
+      "call": "cryo.sleep",
+      "params": {
+        "name": "${eva.name}"
+      }
+    },
+    {
+      "sleep": 1.17
+    },
+    {
+      "shot": "reach"
+    },
+    {
+      "sleep": 1.4
+    },
+    {
+      "call": "cryo.state",
+      "save": "seated"
+    },
+    {
+      "expect": {
+        "path": "seated.tubes.0.name",
+        "equals": "${eva.name}"
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    }
+  ]
+}

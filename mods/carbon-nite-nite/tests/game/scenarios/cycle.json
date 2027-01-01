@@ -1,0 +1,236 @@
+{
+  "name": "cycle",
+  "description": "Board one kitten, check demand and exposure, then reverse the cycle.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "cryo-cabin",
+        "id": "CryoCabin",
+        "clearSite": true,
+        "replace": true
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "call": "cryo.eva",
+      "params": {},
+      "save": "eva"
+    },
+    {
+      "expect": {
+        "path": "eva.result",
+        "equals": "Queued"
+      }
+    },
+    {
+      "sleep": 0.25
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "frame": "Surface",
+        "azimuth": 75,
+        "distance": 7,
+        "elevation": 4
+      }
+    },
+    {
+      "call": "cryo.state",
+      "save": "before"
+    },
+    {
+      "expect": {
+        "path": "before.tubes.0.charge",
+        "equals": 20000
+      }
+    },
+    {
+      "call": "cryo.sleep",
+      "params": {
+        "name": "${eva.name}"
+      },
+      "save": "reach"
+    },
+    {
+      "expect": {
+        "path": "reach.tubes.0.charge",
+        "equals": 19900
+      }
+    },
+    {
+      "expect": {
+        "path": "reach.tubes.0.busy",
+        "equals": true
+      }
+    },
+    {
+      "sleep": 1.28
+    },
+    {
+      "shot": "snatch"
+    },
+    {
+      "sleep": 0.46
+    },
+    {
+      "call": "cryo.state",
+      "save": "board"
+    },
+    {
+      "expect": {
+        "path": "board.tubes.0.name",
+        "equals": "${eva.name}"
+      }
+    },
+    {
+      "expect": {
+        "path": "board.tubes.0.eva",
+        "equals": "Incapacitated"
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "shot": "boarding"
+    },
+    {
+      "sleep": 2.7
+    },
+    {
+      "shot": "rolling"
+    },
+    {
+      "sleep": 4
+    },
+    {
+      "call": "cryo.state",
+      "params": {},
+      "save": "asleep"
+    },
+    {
+      "expect": {
+        "path": "asleep.tubes.0.charge",
+        "equals": 19900
+      }
+    },
+    {
+      "expect": {
+        "path": "asleep.tubes.0.phase",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "asleep.tubes.0.active",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "asleep.tubes.0.dose",
+        "equals": "${board.tubes.0.dose}"
+      }
+    },
+    {
+      "expect": {
+        "path": "asleep.tubes.0.acute",
+        "equals": "${board.tubes.0.acute}"
+      }
+    },
+    {
+      "shot": "frozen"
+    },
+    {
+      "call": "cryo.wake",
+      "save": "waking"
+    },
+    {
+      "expect": {
+        "path": "waking.tubes.0.charge",
+        "equals": 19850
+      }
+    },
+    {
+      "sleep": 8
+    },
+    {
+      "call": "cryo.state",
+      "save": "eva_awakeAgain"
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.controlledEva",
+        "equals": "${eva.name}"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.evaAssignment",
+        "equals": "EVA"
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "sleep": 0.22
+    },
+    {
+      "call": "cryo.state",
+      "params": {},
+      "save": "awakeAgain"
+    },
+    {
+      "expect": {
+        "path": "awakeAgain.tubes.0.charge",
+        "equals": 19850
+      }
+    },
+    {
+      "expect": {
+        "path": "awakeAgain.tubes.0.frozen",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "awakeAgain.tubes.0.active",
+        "equals": 0
+      }
+    }
+  ]
+}

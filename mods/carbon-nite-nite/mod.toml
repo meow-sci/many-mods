@@ -1,0 +1,8 @@
+name = "carbon-nite-nite"
+description = "Out of Options single-kitten carbonite cryotube"
+author = "meow sci"
+version = "0.1.0"
+assets = [ "CarbonNiteNite.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.CarbonNiteNite"

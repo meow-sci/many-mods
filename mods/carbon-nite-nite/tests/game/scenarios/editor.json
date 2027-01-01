@@ -1,0 +1,174 @@
+{
+  "name": "editor",
+  "description": "Verify the radial collar and five stack connectors in the native editor.",
+  "steps": [
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "CoreFuelTankA_Prefab_LF2W1HA"
+      },
+      "save": "root"
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "OutOfOptions_CarbonNiteNite",
+        "parent": "${root.id}",
+        "face": "-z",
+        "z": -1,
+        "distance": 8
+      },
+      "save": "drop"
+    },
+    {
+      "expect": {
+        "path": "drop.kind",
+        "equals": "FaceSnap"
+      }
+    },
+    {
+      "expect": {
+        "path": "drop.looseGroups",
+        "equals": 0
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "OutOfOptions_CarbonNiteNite",
+        "parent": "${drop.id}",
+        "connector": "Top",
+        "mount": "Bottom",
+        "distance": 7
+      },
+      "save": "Top"
+    },
+    {
+      "expect": {
+        "path": "Top.kind",
+        "equals": "Stack"
+      }
+    },
+    {
+      "expect": {
+        "path": "Top.looseGroups",
+        "equals": 0
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "OutOfOptions_CarbonNiteNite",
+        "parent": "${drop.id}",
+        "connector": "Bottom",
+        "mount": "Top",
+        "distance": 7
+      },
+      "save": "Bottom"
+    },
+    {
+      "expect": {
+        "path": "Bottom.kind",
+        "equals": "Stack"
+      }
+    },
+    {
+      "expect": {
+        "path": "Bottom.looseGroups",
+        "equals": 0
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "OutOfOptions_CarbonNiteNite",
+        "parent": "${drop.id}",
+        "connector": "Left",
+        "mount": "Right",
+        "distance": 7
+      },
+      "save": "Left"
+    },
+    {
+      "expect": {
+        "path": "Left.kind",
+        "equals": "Stack"
+      }
+    },
+    {
+      "expect": {
+        "path": "Left.looseGroups",
+        "equals": 0
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "OutOfOptions_CarbonNiteNite",
+        "parent": "${drop.id}",
+        "connector": "Right",
+        "mount": "Left",
+        "distance": 7
+      },
+      "save": "Right"
+    },
+    {
+      "expect": {
+        "path": "Right.kind",
+        "equals": "Stack"
+      }
+    },
+    {
+      "expect": {
+        "path": "Right.looseGroups",
+        "equals": 0
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "template": "OutOfOptions_CarbonNiteNite",
+        "parent": "${Left.id}",
+        "connector": "Left",
+        "mount": "Right",
+        "distance": 8
+      },
+      "save": "outer"
+    },
+    {
+      "expect": {
+        "path": "outer.kind",
+        "equals": "Stack"
+      }
+    },
+    {
+      "call": "editor.place",
+      "params": {
+        "parent": "${outer.id}",
+        "connector": "Back",
+        "mount": "Back",
+        "template": "OutOfOptions_CarbonNiteNite",
+        "distance": 8
+      },
+      "save": "back"
+    },
+    {
+      "expect": {
+        "path": "back.kind",
+        "equals": "Stack"
+      }
+    },
+    {
+      "expect": {
+        "path": "back.looseGroups",
+        "equals": 0
+      }
+    },
+    {
+      "call": "editor.exit"
+    }
+  ]
+}

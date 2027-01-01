@@ -37,6 +37,39 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "carbon-nite-nite",
+      "mod_id": "carbon-nite-nite",
+      "name": "Carbon Nite Nite",
+      "abstract": "A carbonite cryotube for kittens on long flights",
+      "description": [
+        "Mount an Out of Options cryotube on a crew cabin or snap tubes together on the top, bottom, sides or back. The foil rolls down and takes the shape of the kitten in one of five poses. Frost spreads around the glass.",
+        "",
+        "- Show the capture cone and retrieve an EVA kitten up to 15 m in front of the glass",
+        "- Listen for the reel clicking, the foil sealing and a different chime for freeze and wake",
+        "- Wake the kitten and take control on EVA as the arm pushes the suit clear and retracts",
+        "- Spend 100 J to start retrieval and 50 J to wake, with no power draw in stasis",
+        "- Read the kitten name and freeze or thaw progress on the dot-matrix display",
+        "- Save food, water, oxygen and scrubber capacity while asleep",
+        "- Use carbonite to shield sleepers from radiation",
+        "- Keep each sleeper and their randomly chosen foil pose in the flight save"
+      ],
+      "tags": [
+        "parts",
+        "crew",
+        "life-support"
+      ],
+      "screenshot_count": 6,
+      "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/carbon-nite-nite-kitten-stasis.2594/",
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/carbon-nite-nite",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "carbon-nite-nite-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "clamps",
       "mod_id": "clamps",
       "name": "Clamps",
