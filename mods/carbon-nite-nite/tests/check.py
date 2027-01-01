@@ -62,10 +62,10 @@ for mesh in doc["meshes"]:
     count = doc["accessors"][primitive["indices"]]["count"] // 3
     if mesh["name"] in variants:
         assert count == 3808
-    else:
+    elif mesh["name"] != "CNN_Dot":
         triangles += count
 assert triangles < 9000
 for texture in xml.findall("Texture"):
     path = assets / texture.get("Path")
     assert path.with_suffix(".toml").is_file() and path.read_bytes().startswith(b"\xabKTX 20")
-print(f"Release assets passed, {triangles} triangles per tube")
+print(f"Release assets passed, {triangles} placed triangles per tube plus two per lit dot")

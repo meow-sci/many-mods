@@ -5,6 +5,9 @@ namespace OutOfOptions.CarbonNiteNite;
 
 public sealed partial class Mod
 {
+    [AgentCommand("cryo.profiler", Summary = "Cryotube CPU times, allocations, submissions and shared scene GPU times from View > Profiler.")]
+    internal static string Profile() => Performance.Report();
+
     [AgentCommand("cryo.state", Summary = "Report chamber, crew and exposure state.")]
     internal static string State(string parameters)
     {

@@ -50,6 +50,8 @@ public sealed partial class Cryotube
 
     private void DrawCone(double4x4 matrix)
     {
+        using var zone = Performance.Measure(Performance.Cpu.Cone);
+        if (zone.IsOpen) Performance.AddLines(Outline.Length);
         // The part transform includes scale. The eligibility test uses metres.
         var scale = Parent.ScaleTotal;
         var rim = new float4(.04f, .85f, 1, 1);

@@ -4,6 +4,8 @@ description: Changes to the Carbon Nite Nite knowledge bundle.
 ---
 # Log
 
+- 2026-12-31 • Added CPU and GPU diagnostics, the profiler scenario, orbital benchmark results and independent code and asset audits. Corrected the placed triangle count and termination of dynamic ImGui labels.
+
 - 2026-12-31 • Added five randomly selected, persistent foil poses, one-time battery costs and 12 orbital listing screenshots.
 
 - 2026-12-31 • Softened the eye contours and changed the mouth impressions to shallow dents in the foil for the five review poses.

@@ -63,6 +63,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     // battery states when the whole operation has been paid for.
     private bool TrySpend(float cost)
     {
+        using var zone = Performance.Measure(Performance.Cpu.Power);
         if (cost == 0) return true;
         if (Parent.Tree is not { } tree || !(AvailableJoules >= cost)) return false;
         using var power = new PowerManager(Parent);
@@ -216,6 +217,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     public static void Advance(double seconds)
     {
         if (Moving.Count == 0) return;
+        using var zone = Performance.Measure(Performance.Cpu.Cycle);
         // Boarding and disposal can remove tubes during Step.
         foreach (var tube in Moving) Pending.Add(tube);
         try

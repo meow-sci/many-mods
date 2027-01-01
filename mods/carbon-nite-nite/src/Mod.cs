@@ -33,6 +33,7 @@ public sealed partial class Mod(IModMenuService menu)
             harmony.Patch(AccessTools.Method(typeof(Part), nameof(Part.ShowContextMenu), [typeof(Vehicle), typeof(Vehicle)]),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(Popup)));
             menuItem = menu.AddModMenuItem("Carbon Nite Nite", () => visible = !visible);
+            Performance.Rows.Register();
             ready = true;
         }
         catch (Exception ex)
@@ -46,6 +47,7 @@ public sealed partial class Mod(IModMenuService menu)
     public void Unload()
     {
         ready = false;
+        Performance.Rows.Unregister();
         Cryotube.UnloadDisplay();
         Cryotube.UnloadImprints();
         menuItem?.Dispose();
@@ -78,7 +80,7 @@ public sealed partial class Mod(IModMenuService menu)
                 foreach (var tube in vessel.Parts.Modules.Get<Cryotube>())
                 {
                     ImGui.Separator();
-                    if (Utf8.TryWrite(title, $"Tube {++index:00}", out int length)) ImGui.Text(title[..length]);
+                    if (Utf8.TryWrite(title[..^1], $"Tube {++index:00}", out int length)) ImGui.Text(Label(title, length));
                     Draw(tube);
                 }
             if (index == 0) ImGui.Text("Select a vessel with a cryotube."u8);
@@ -88,6 +90,14 @@ public sealed partial class Mod(IModMenuService menu)
 
     private static readonly List<KittenEva> Candidates = [];
 
+    // ImGui pins byte spans directly and reads through the first NUL. A shorter
+    // label can reuse the same stack buffer immediately after a longer one.
+    private static ReadOnlySpan<byte> Label(Span<byte> buffer, int length)
+    {
+        buffer[length] = 0;
+        return buffer[..length];
+    }
+
     private static void Draw(Cryotube tube)
     {
         if (tube.Parent.Tree is not { } tree) return;
@@ -96,6 +106,7 @@ public sealed partial class Mod(IModMenuService menu)
             ImGui.TextDisabled("One kitten. Mount on a crew cabin."u8);
             return;
         }
+        using var zone = Performance.Measure(Performance.Cpu.Controls);
         Span<byte> line = stackalloc byte[192];
         ImGui.PushID((nint)tube.InstanceId);
         try
@@ -104,28 +115,28 @@ public sealed partial class Mod(IModMenuService menu)
                 tube.ToggleCone();
             if (tube.Busy)
             {
-                if (Utf8.TryWrite(line, $"{tube.Occupant?.Name ?? tube.Selection ?? "kitten"}   {(tube.Waking ? "Waking" : "Freezing")}   {(tube.Waking ? 1-tube.Phase : tube.Phase):P0}", out int size))
-                    ImGui.Text(line[..size]);
+                if (Utf8.TryWrite(line[..^1], $"{tube.Occupant?.Name ?? tube.Selection ?? "kitten"}   {(tube.Waking ? "Waking" : "Freezing")}   {(tube.Waking ? 1-tube.Phase : tube.Phase):P0}", out int size))
+                    ImGui.Text(Label(line, size));
                 return;
             }
             if (tube.Frozen)
             {
                 ImGui.TextDisabled("Frozen   /   Shielded"u8);
                 bool low = tube.WakeJoules > 0 && !(tube.AvailableJoules >= tube.WakeJoules);
-                if (Utf8.TryWrite(line, $"Wake cost   {tube.WakeJoules:G} J", out int count)) ImGui.TextDisabled(line[..count]);
+                if (Utf8.TryWrite(line[..^1], $"Wake cost   {tube.WakeJoules:G} J", out int count)) ImGui.TextDisabled(Label(line, count));
                 if (low) ImGui.TextDisabled("Insufficient battery charge."u8);
                 ImGui.BeginDisabled(low);
                 try
                 {
-                    if (ImGui.Button(Utf8.TryWrite(line, $"Wake {tube.Occupant?.Name ?? "kitten"}", out int size)
-                        ? line[..size] : "Wake"u8)) tube.Wake();
+                    if (ImGui.Button(Utf8.TryWrite(line[..^1], $"Wake {tube.Occupant?.Name ?? "kitten"}", out int size)
+                        ? Label(line, size) : "Wake"u8)) tube.Wake();
                 }
                 finally { ImGui.EndDisabled(); }
                 return;
             }
             if (tube.Occupant is { } kitten)
             {
-                if (Utf8.TryWrite(line, $"{kitten.Name} is awake", out int size)) ImGui.Text(line[..size]);
+                if (Utf8.TryWrite(line[..^1], $"{kitten.Name} is awake", out int size)) ImGui.Text(Label(line, size));
                 ImGui.TextDisabled("Go on EVA to enter stasis."u8);
                 return;
             }
@@ -152,9 +163,9 @@ public sealed partial class Mod(IModMenuService menu)
             candidates.Clear();
             if (selected != null) tube.Preview();
             var reason = tube.Check(selected, out double distance);
-            if (double.IsFinite(distance) && Utf8.TryWrite(line, $"{distance:F1} / {Cryotube.Reach:F0} m", out int length))
-                ImGui.Text(line[..length]);
-            if (Utf8.TryWrite(line, $"Freeze cost   {tube.FreezeJoules:G} J", out int cost)) ImGui.TextDisabled(line[..cost]);
+            if (double.IsFinite(distance) && Utf8.TryWrite(line[..^1], $"{distance:F1} / {Cryotube.Reach:F0} m", out int length))
+                ImGui.Text(Label(line, length));
+            if (Utf8.TryWrite(line[..^1], $"Freeze cost   {tube.FreezeJoules:G} J", out int cost)) ImGui.TextDisabled(Label(line, cost));
             if (reason != null) ImGui.TextDisabled(reason);
             ImGui.BeginDisabled(reason != null);
             try

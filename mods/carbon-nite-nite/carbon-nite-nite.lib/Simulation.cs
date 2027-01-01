@@ -53,6 +53,7 @@ internal static class Simulation
 
     internal static void Suspend(KittenRosterEntryData kitten, bool entering)
     {
+        using var zone = Performance.Measure(Performance.Cpu.Stasis);
         var now = Universe.GetElapsedTime();
         var condition = kitten.Condition;
         // Settle pre-existing exposure once. Move the epochs forward without

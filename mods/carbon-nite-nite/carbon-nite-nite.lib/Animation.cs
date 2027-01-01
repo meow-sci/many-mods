@@ -120,6 +120,7 @@ public sealed partial class Cryotube
         static void Prefix(PartTree inTree, ulong inFrameCount, ulong ____builtFrame)
         {
             if (inFrameCount == ____builtFrame || !TryGetFrom(inTree.States, out var list)) return;
+            using var zone = Performance.Measure(Performance.Cpu.Pose);
             foreach (var tube in list.Modules) tube.Pose();
         }
     }
@@ -152,6 +153,7 @@ public sealed partial class Cryotube
             in double4x4 matrixAsmb2Ego, bool inReceivesReflectionProbe)
         {
             if (For(__instance.Parent) is not { } tube || viewport.Is(ViewportType.CharacterPortrait)) return true;
+            using var zone = Performance.Measure(Performance.Cpu.Passenger);
             double t = tube.Phase;
             if ((tube.Busy && t < .14) || t >= .80 || tube.Occupant is not { } kitten)
             {

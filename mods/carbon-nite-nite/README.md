@@ -24,4 +24,4 @@ Each freeze randomly chooses one of five foil poses. Flight saves keep the same 
 
 This branch contains the Blender design and the code for KSA 2026.12.16.6121 with StarMap 0.5.4. The Release zip includes the native mesh atlas and texture maps. The [listing screenshots](docs/media/) were captured in game at 1920×1080. To tune costs, edit `FreezeJoules` and `WakeJoules` in [the part XML](assets/CarbonNiteNite.xml). A value of zero makes that operation free.
 
-See [implementation](docs/overview.md) and [verification](docs/game-tests.md).
+See [implementation](docs/overview.md), [verification](docs/game-tests.md) and [CPU and GPU profiling](docs/performance.md).

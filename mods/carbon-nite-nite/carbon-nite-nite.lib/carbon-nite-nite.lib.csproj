@@ -8,4 +8,5 @@
   <ItemGroup>
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Collections;Brutal.Numerics;Brutal.Strings;Planet.Render.Core;Planet.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
 </Project>

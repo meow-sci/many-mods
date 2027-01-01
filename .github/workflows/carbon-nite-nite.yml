@@ -9,6 +9,7 @@ on:
       - 'mods/carbon-nite-nite/**'
       - '!mods/carbon-nite-nite/docs/**'
       - '!mods/carbon-nite-nite/CHANGELOG.md'
+      - 'shared/GameProfiler/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

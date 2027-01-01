@@ -15,13 +15,15 @@ public sealed partial class Cryotube
         {
             if (isEditedVehicle || viewport.Is(ViewportType.CharacterPortrait) ||
                 !TryGetFrom(__instance.States, out var list)) return;
+            using var zone = Performance.Measure(Performance.Cpu.Submissions);
+            if (zone.IsOpen) Performance.BeginSubmissions();
             bool display = viewport.IsMain() && viewport.HasAny(ViewportOptionFlags.RenderPartModels);
             foreach (var tube in list.Modules)
             {
                 bool arm = tube.Busy && !tube.Waking && tube.progress is > ReachStart and < Docked;
                 if (!display && !arm) continue;
                 var matrix = tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego);
-                if (display) tube.DrawDisplay(in matrix, viewport);
+                if (display) tube.DrawDisplay(in matrix, viewport, zone.IsOpen);
                 if (viewport.IsMain() && list.GetState(tube).ShowCone)
                     tube.DrawCone(matrix);
                 if (arm) tube.RenderArm(matrix, viewport, frameIndex);
@@ -32,6 +34,7 @@ public sealed partial class Cryotube
     // Reuse the swept hose renderer without registering a fluid connection.
     private void RenderArm(double4x4 matrix, IViewport viewport, int frameIndex)
     {
+        using var zone = Performance.Measure(Performance.Cpu.Arm);
         var t = progress;
         var length = Ease(t, ReachStart, .183) - Ease(t, .29, Docked);
         if (length < .01) return;
@@ -63,8 +66,10 @@ public sealed partial class Cryotube
             var patch = new SplineRenderer.AtlasPatch(new float2(.005f, tile + .005f),
                 new float2(.24f, 0), new float2(0, .24f));
             var tint = tile == 0 ? new float4(1, .16f, .09f, 1) : new float4(.38f, .45f, .54f, 1);
+            const int sides = 10;
             SplineRenderer.AddTube(samples, tint, new float2(1, metres / .18f), radius,
-                10, in data, viewport, frameIndex, patch);
+                sides, in data, viewport, frameIndex, patch);
+            if (zone.IsOpen) Performance.AddSweep(samples.Length, sides);
         }
 
         // A travelling bend straightens under tension. Two red prongs curl

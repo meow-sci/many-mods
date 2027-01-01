@@ -43,7 +43,7 @@ public sealed partial class Cryotube
         return new("VACANT", 0xa92113);
     }
 
-    private void DrawDisplay(in double4x4 matrix, IViewport viewport)
+    private void DrawDisplay(in double4x4 matrix, IViewport viewport, bool recording)
     {
         if (dotModel == null) return;
         var center = new double3(.873, 0, -1.0005).Transform(matrix);
@@ -61,6 +61,7 @@ public sealed partial class Cryotube
         display.Layout(message.Text, now);
         if (display.Count == 0) return;
 
+        if (recording) Performance.AddDots(display.Count);
         // Append to the game's shared indirect draw, keeping both instance streams in lockstep.
         var data = PartModel.ViewportData.Get(dotModel, viewport);
         int start = data.InstanceList.Count;
