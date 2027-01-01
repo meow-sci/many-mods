@@ -1,6 +1,41 @@
 <Assets>
   <SoundFile Id="CNN_Love_File" Path="Audio/i_love_you.ogg" TwoD="true" Volume="0.77" />
   <SoundFile Id="CNN_Know_File" Path="Audio/i_know.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Swish_File" Path="Audio/swish.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Reel_File" Path="Audio/reel.ogg" TwoD="true" Volume="0.65" />
+  <SoundFile Id="CNN_Vacuum_File" Path="Audio/vacuum.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Ready_File" Path="Audio/ready.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Refill_File" Path="Audio/refill.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Awake_File" Path="Audio/awake.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Hinge_File" Path="Audio/hinge.ogg" TwoD="true" Volume="0.65" />
+  <Sound Id="CNN_Hinge" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Hinge_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Refill" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Refill_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Awake" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Awake_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Swish" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Swish_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Reel" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Reel_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Vacuum" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Vacuum_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Ready" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Ready_File" /></SoundFiles>
+  </Sound>
   <Sound Id="CNN_Love" SimSpeed="Ignore" Priority="110">
     <Channel Ref="SfxChannel" />
     <SoundFiles><SoundFile Ref="CNN_Love_File" /></SoundFiles>

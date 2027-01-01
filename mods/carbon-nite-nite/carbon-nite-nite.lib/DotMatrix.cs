@@ -22,7 +22,10 @@ internal sealed class DotMatrix
     {
         bool changed = label != text;
         if (changed) epoch = now;
-        int width = text.Length * 6 - 1;
+        bool hearts = text == Readout.Hearts;
+        int columns = hearts ? 7 : 5;
+        int stride = hearts ? 14 : 6;
+        int width = (text.Length - 1) * stride + columns;
         int x = (Width - width) / 2;
         if (width > Width)
         {
@@ -34,12 +37,12 @@ internal sealed class DotMatrix
         label = text;
         offset = x;
         Count = 0;
-        for (int i = Math.Max(0, -x / 6); i < text.Length && x + i * 6 < Width; i++)
+        for (int i = Math.Max(0, -x / stride); i < text.Length && x + i * stride < Width; i++)
         {
-            ulong glyph = Glyph(text[i]);
-            for (int j = 0; j < 5; j++, glyph >>= 8)
+            ulong glyph = hearts ? 0x0e1f3f7e3f1f0eUL : Glyph(text[i]);
+            for (int j = 0; j < columns; j++, glyph >>= 8)
             {
-                int column = x + i * 6 + j;
+                int column = x + i * stride + j;
                 if ((uint)column >= Width) continue;
                 for (uint bits = (byte)glyph; bits != 0; bits &= bits - 1)
                     cells[Count++] = new((byte)column, (byte)System.Numerics.BitOperations.TrailingZeroCount(bits));

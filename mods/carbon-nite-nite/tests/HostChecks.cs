@@ -32,13 +32,24 @@ static void Check()
     Require(panel.Layout("0123456789", 1) && !panel.Layout("0123456789", 2), "Ten characters should fit");
     Require(panel.Layout("ABCDEFGHIJKL", 3) && !panel.Layout("ABCDEFGHIJKL", 4) &&
         panel.Layout("ABCDEFGHIJKL", 4.5) && panel.Count <= DotMatrix.Capacity, "Long names should scroll");
-    Require(Readout.Cycle(0, false, "Fuzz").Color != Readout.Cycle(.1, false, "Fuzz").Color &&
-        Readout.Cycle(.1, false, "Fuzz").Text == "Fuzz" &&
-        Readout.Cycle(.15, false, "").Text == "GRABBING" && Readout.Cycle(.5, false, "").Text == "SEALING" &&
-        Readout.Cycle(.9, false, "") is { Text: "-196°C", Scan: > 0 } &&
-        Readout.Cycle(.95, false, "").Scan > Readout.Cycle(.9, false, "").Scan &&
-        Readout.Cycle(1, true, "").Text == "THAWING" &&
-        Readout.Cycle(1, true, "").Color != Readout.Cycle(.92, true, "").Color, "Cycle messages");
+    static Readout Screen(double phase, bool waking = false) => Readout.Cycle(phase, waking, "Fuzz", 7);
+    Require(Screen(0).Color != Screen(.1).Color && Screen(.1).Text == "Fuzz" &&
+        Screen(.15).Text == "GRABBING" && Screen(.5).Text == "SEALING" &&
+        Screen(.9) is { Text: "-196°C", Scan: > 0 } && Screen(.95).Scan > Screen(.9).Scan &&
+        Screen(1, true).Text == "THAWING" && Screen(1, true).Color != Screen(.92, true).Color, "Cycle messages");
+    Require(panel.Layout(Screen(Cryotube.Contact).Text, 0) && panel.Count == 3 * 34 &&
+        !panel.Layout(Screen(.26).Text, .42) && Screen(.26).Color != Screen(.28).Color &&
+        Screen(.337).Text == "♥♥♥" && Screen(.338).Text == "SEALING" &&
+        Screen(.26, true).Text == "THAWING", "Three pulsing hearts during the capture line only");
+    Require(Readout.Cycle(.67, false, "", 2).Text == "♥♥♥" &&
+        Readout.Cycle(.69, false, "", 2).Text == "SEALING" &&
+        Readout.Cycle(.24, false, "", 30).Text == "GRABBING", "Voice duration must be independent of cycle speed");
+    Require(Cryotube.ArmExtension(.37, true) == 0 &&
+        Cryotube.ArmExtension(.34, true) is > 0 and < 1 &&
+        Cryotube.ArmExtension(Cryotube.Docked, true) == 1 &&
+        Cryotube.ArmExtension(Cryotube.Contact, true) == 1 &&
+        Cryotube.ArmExtension(.16, true) is > 0 and < 1 &&
+        Cryotube.ArmExtension(Cryotube.ReachStart, true) == 0, "Brace, push, release and stow");
     bool InReach(double x, double y, double z) =>
         AccessTools.Method(typeof(Cryotube), "Approach").Invoke(null, [new double3(x, y, z), 0d]) == null;
     Require(InReach(0, 0, -15) && InReach(1, -2, -13), "Rejected an approach in range");
@@ -273,13 +284,14 @@ static void Check()
     Cryotube.Advance(2.6);
     pose();
     Require(Piece("Film").Scale.X is > .3 and < .8 && Piece("Roll").Scale.X == 1, "Sheet roll");
-    Cryotube.Advance(3);
+    Cryotube.Advance(2.6);
     pose();
-    Require(Piece("Door").PositionParentAsmb == Piece("Pane").PositionParentAsmb &&
+    Require(tube.ArmVisible && tube.Frozen && Piece("Door").PositionParentAsmb == Piece("Pane").PositionParentAsmb &&
         Piece("Pane").PositionParentAsmb.Length() > .5 && Piece("Lights").Scale.X == 1, "Open pose");
     airlock.AlignedSeat = null;
     Cryotube.Advance(2);
-    Require(zone.CountKittens() == 1 && tube.Frozen && !tube.Busy && tube.Phase == 1, "Lost hatch lost passenger");
+    Require(zone.CountKittens() == 1 && tube.Frozen && !tube.Busy && !tube.ArmVisible && tube.Phase == 1,
+        "Lost hatch lost passenger or left the arm extended");
     CheckStatus(true);
     airlock.AlignedSeat = tube.Seat;
     Require(tube.ShowCone, "Wake discarded the guide preference");

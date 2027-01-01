@@ -8,6 +8,12 @@ namespace OutOfOptions.CarbonNiteNite;
 public sealed partial class Cryotube
 {
     private static PbrMaterialReference? armMaterial;
+    private const double BraceStart = .365;
+    internal bool ArmVisible => Busy && progress > ReachStart && progress < (Waking ? BraceStart : Docked);
+
+    internal static double ArmExtension(double t, bool waking) => waking
+        ? Ease(t, ReachStart, Contact) - Ease(t, Docked, BraceStart)
+        : Ease(t, ReachStart, .183) - Ease(t, .29, Docked);
 
     [HarmonyPatch(typeof(PartTree), nameof(PartTree.UpdateRenderData))]
     private static class Retrieval
@@ -22,7 +28,7 @@ public sealed partial class Cryotube
             bool display = viewport.IsMain() && viewport.HasAny(ViewportOptionFlags.RenderPartModels);
             foreach (var tube in list.Modules)
             {
-                bool arm = tube.Busy && !tube.Waking && tube.progress is > ReachStart and < Docked;
+                bool arm = tube.ArmVisible;
                 if (!display && !arm) continue;
                 var matrix = tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego);
                 if (display) tube.DrawDisplay(in matrix, viewport, zone.IsOpen);
@@ -43,14 +49,12 @@ public sealed partial class Cryotube
     {
         using var zone = Performance.Measure(Performance.Cpu.Arm);
         var t = progress;
-        var length = Ease(t, ReachStart, .183) - Ease(t, .29, Docked);
+        var length = ArmExtension(t, Waking);
         if (length < .01) return;
         var port = new double3(.48, .41, -.83);
         var waist = Waist(t, out var suit);
         var side = double3.UnitY.Transform(suit);
         var forward = double3.UnitX.Transform(suit);
-        var tip = port + (waist - side * .18 - port) * length;
-        var flex = Math.Min(.48, (tip - port).Length() * .2) * (1 - .65 * Ease(t, .18, .24));
         var mat = armMaterial;
         if (mat?.DiffuseReference?.Value == null || mat.NormalReference?.Value == null || mat.PBRMap?.Value == null) return;
         var data = new SplineRenderer.PerDrawData
@@ -81,8 +85,35 @@ public sealed partial class Cryotube
             if (zone.IsOpen) Performance.AddSweep(samples.Length, sides);
         }
 
+        if (Waking)
+        {
+            // Brace the side of the suit just behind the waist. Keep the shaft
+            // outside the helmet, then open the fingers before pulling clear.
+            var grip = waist - double3.UnitX * .095 - side * .245 - forward * .09;
+            // Descend along the rail before swinging in. During retraction
+            // the suit is already clear, so the return path can be direct.
+            var end = port + (grip - port) * length;
+            if (t > Docked) end.Y = port.Y + (grip.Y - port.Y) * Ease(length, .74, 1);
+            var span = end - port;
+            var upper = port + span * .36;
+            var lower = port + span * .72;
+            upper.Y = lower.Y = port.Y + .02 * length;
+            Sweep([port, upper, lower, end - span * .1 - side * ((port.Y - end.Y) * .5), end], .045f, .25f);
+            var hold = Ease(t, Contact, .226) - Ease(t, Docked, BraceStart);
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                var spread = double3.UnitX * (sign * length * (.108 - .045 * hold));
+                var pad = forward * (.215 * length);
+                Sweep([end, end + spread * .85 + pad * .12, end + spread + pad * .66,
+                    end + spread + pad + side * (length * (.155 * hold - .035))], .027f, 0);
+            }
+            return;
+        }
+
         // A travelling bend straightens under tension. Two red prongs curl
         // in the kitten's frame so the grasp follows a tumbling suit.
+        var tip = port + (waist - side * .18 - port) * length;
+        var flex = Math.Min(.48, (tip - port).Length() * .2) * (1 - .65 * Ease(t, .18, .24));
         var bend = new double3(Math.Sin(42 * t), Math.Cos(42 * t), -.55) * flex;
         var delta = tip - port;
         Sweep([port, port + delta * .22 + bend, port + delta * .55 - bend * .65,

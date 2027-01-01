@@ -8,7 +8,8 @@ namespace OutOfOptions.CarbonNiteNite;
 internal readonly record struct Readout(string Text, uint Color, int Scan = -8)
 {
     internal const uint Amber = 0xff961c, Cyan = 0x1edaff;
-    internal static Readout Cycle(double t, bool waking, string name)
+    internal const string Hearts = "♥♥♥";
+    internal static Readout Cycle(double t, bool waking, string name, double duration)
     {
         if (waking)
         {
@@ -17,6 +18,10 @@ internal readonly record struct Readout(string Text, uint Color, int Scan = -8)
         }
         if (t < Cryotube.ReachStart)
             return new(name, t is < .014 or (> .024 and < .034) or (> .051 and < .058) ? 0x492508u : Amber);
+        // Contact starts the 961 ms voice line. Pulse the same cached dots twice.
+        double elapsed = (t - Cryotube.Contact) * duration;
+        if (elapsed is >= 0 and < .961)
+            return new(Hearts, elapsed is < .33 or (>= .48 and < .81) ? 0xff285au : 0x8e0827u);
         if (t < Cryotube.Docked) return new("GRABBING", Amber);
         if (t < .84) return new("SEALING", Cyan);
         return new("-196°C", 0x75ceff, (int)((t - .84) / .16 * (DotMatrix.Width + 6)) - 3);
@@ -37,7 +42,7 @@ public sealed partial class Cryotube
 
     internal Readout Message(double now)
     {
-        if (Busy) return Readout.Cycle(progress, Waking, Selection ?? "KITTEN");
+        if (Busy) return Readout.Cycle(progress, Waking, Selection ?? "KITTEN", duration);
         if (Occupant is { } kitten) return new(kitten.Name, Frozen ? Readout.Cyan : Readout.Amber);
         if (now < previewUntil && Selection != null) return new(Selection, Readout.Amber);
         return new("VACANT", 0xa92113);

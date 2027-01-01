@@ -8,7 +8,13 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 assets = root / "assets"
 xml = ET.parse(assets / "CarbonNiteNite.xml")
-for cue, clip in (("CNN_Love", "i_love_you.ogg"), ("CNN_Know", "i_know.ogg")):
+for cue, clip in (
+    ("CNN_Love", "i_love_you.ogg"), ("CNN_Know", "i_know.ogg"),
+    ("CNN_Swish", "swish.ogg"), ("CNN_Reel", "reel.ogg"),
+    ("CNN_Vacuum", "vacuum.ogg"), ("CNN_Ready", "ready.ogg"),
+    ("CNN_Refill", "refill.ogg"), ("CNN_Awake", "awake.ogg"),
+    ("CNN_Hinge", "hinge.ogg"),
+):
     sound = xml.find(f"Sound[@Id='{cue}']")
     assert sound.get("SimSpeed") == "Ignore" and sound.find("Channel").get("Ref") == "SfxChannel"
     ref = sound.find("SoundFiles/SoundFile").get("Ref")
@@ -40,6 +46,7 @@ assert {v+"_Visual" for v in far} | {s.get("Ref") for s in slots} | {"CNN_Dot_Vi
 assert {s.get("Key") for s in slots if s.find("Transform/Scale") is None} == {"Hatch","Hull","Vacant","Door","Pane"}
 art = root / "art"
 assert (art / "Library.blend").stat().st_size > 1024
+assert struct.unpack_from(">II", (art / "cake-mask.png").read_bytes(), 16) == (368, 448)
 grid = [list(map(float, line.split())) for line in (art / "relief.txt").read_text().splitlines()]
 assert len(grid) == 57 and all(len(row) == 35 for row in grid)
 # The high paw must project ahead of its opposite and still clear the pane.
@@ -57,6 +64,17 @@ if "--source-only" in sys.argv:
 blob = (assets / xml.find("MeshAtlas").get("Path")).read_bytes()
 assert blob[:4] == b"glTF" and struct.unpack_from("<I",blob,8)[0] == len(blob)
 doc = json.loads(blob[20:20+struct.unpack_from("<I",blob,12)[0]])
+binary = 28 + struct.unpack_from("<I", blob, 12)[0]
+
+
+def texture_coords(primitive):
+    accessor = doc["accessors"][primitive["attributes"]["TEXCOORD_0"]]
+    view = doc["bufferViews"][accessor["bufferView"]]
+    start = binary + view["byteOffset"] + accessor.get("byteOffset", 0)
+    assert accessor["componentType"] == 5126 and view.get("byteStride", 8) == 8
+    return struct.iter_unpack("<ff", blob[start:start + accessor["count"]*8])
+
+
 assert {m["name"] for m in doc["meshes"]} == {n.get("Ref") for n in xml.findall(".//Mesh")}
 # Verify that the snap planes still meet the outer metalwork after re-export.
 hull = next(mesh for mesh in doc["meshes"] if mesh["name"] == "CNN_Hull")
@@ -69,6 +87,13 @@ triangles = 0
 for mesh in doc["meshes"]:
     primitive, = mesh["primitives"]
     assert set(primitive["attributes"]) == {"POSITION","NORMAL","TEXCOORD_0"}
+    # The stencil shares a tile with the lamps and glass. Check the shipped UVs.
+    if mesh["name"] in {"CNN_Dot", "CNN_Lights", "CNN_Vacant", "CNN_Occupied"}:
+        assert all(512 < u*2048 < 560 and 1536 < v*2048 < 1920 for u,v in texture_coords(primitive))
+    elif mesh["name"] == "CNN_Pane":
+        assert all(v*2048 > 1920 for u,v in texture_coords(primitive))
+    elif mesh["name"] == "CNN_Hull":
+        assert sum(560 < u*2048 < 1024 and 1536 < v*2048 < 1920 for u,v in texture_coords(primitive)) == 11*5*4
     if mesh["name"] == "CNN_Dot":
         assert doc["accessors"][primitive["indices"]]["count"] == 6
     count = doc["accessors"][primitive["indices"]]["count"] // 3

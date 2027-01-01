@@ -15,6 +15,17 @@ for name in sorted({row.get("Ref") for row in xml.iter("Mesh")}):
     mesh.calc_loop_triangles()
     assert all(t.area > 0 for t in mesh.loop_triangles), name
     assert all(n.vector.length > .9 for n in mesh.corner_normals), name
+    if name == 'CNN_Hull':
+        painted = []
+        for face in mesh.polygons:
+            x, y, z = face.center
+            rib = -.187 < y < -.179 and face.normal.y < -.55 and abs(x) < .409 and abs(z) < .65
+            for loop in face.loop_indices:
+                u, v = mesh.uv_layers.active.data[loop].uv
+                assert rib == (560 < u*2048 < 1024 and 1536 < (1-v)*2048 < 1920), face.index
+            if rib:
+                painted.append(face)
+        assert len(painted) == 55 and sum(p.normal.y < -.99 for p in painted) == 11
     if name.endswith('Far'):
         assert len(mesh.loop_triangles) in (32,48,952)
     elif name in ('CNN_Reach','CNN_Brace','CNN_Catnap','CNN_Flip'):

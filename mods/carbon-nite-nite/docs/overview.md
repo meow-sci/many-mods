@@ -8,7 +8,7 @@ The glass faces −Z. The original PressureCollar at index 0 remains the only To
 
 # Crew and persistence
 
-The package ID is `carbon-nite-nite`. The Out of Options pressure collar mounts radially to a cabin. Only its surface joint can override a habitat's surface restriction. Other disconnected habitats and blocked connectors retain their rules. An EVA-only approach uses a stationary EVADoor aligned to CNN_Berth. A kitten already seated by stock crew assignment must go on EVA first. Wake checks the aligned door, native EVA eligibility and power before starting. At 14% remaining, with the door fully open, EVADoor.SpawnEva hands the same passenger to KSA. It removes the assigned crew member, equips and pays for the suit, transfers control and tracks the new KittenEva with the camera. The final animation pose uses the stock backpack's approximate radius and centre of mass. A single attitude adjustment matches the pod axes without changing the native orbit. Only the empty door finishes moving after handoff.
+The package ID is `carbon-nite-nite`. The Out of Options pressure collar mounts radially to a cabin. Only its surface joint can override a habitat's surface restriction. Other disconnected habitats and blocked connectors retain their rules. An EVA-only approach uses a stationary EVADoor aligned to CNN_Berth. A kitten already seated by stock crew assignment must go on EVA first. Wake checks the aligned door, native EVA eligibility and power before starting. At 20% remaining, with the door fully open, EVADoor.SpawnEva hands the same passenger to KSA. It removes the assigned crew member, equips and pays for the suit, transfers control and tracks the new KittenEva with the camera. The final animation pose uses the stock backpack's approximate radius and centre of mass. A single attitude adjustment matches the pod axes without changing the native orbit. The arm retracts to its port before the door closes.
 
 KSA apportions tank air among occupied zones. An all-frozen zone has no share in the cached forecast. During the wake check and actual suit fill, the mod counts the exiting kitten in a fresh flight forecast and uses EvaSuit.ComputeFill with the real outstanding supply debts. Other seats remain frozen. If the hatch or suit becomes unavailable after payment, the occupant stays frozen and a warning appears.
 
@@ -32,6 +32,8 @@ The left hinge swings 155° from closed. The side edge of the guide runs at 90°
 
 InputEvents.ApplyInputEvents advances the sequence after stock input. During extension, check the original EVA, its eligibility, the hatch and the berth each frame. Only one tube can claim a given EVA. At 20% call KittenEva.BoardVehicle for stock suit recovery, crew assignment, camera and control. The seated avatar then interpolates from the captured waist pose to the centre of the opening before settling inside. The arm follows the same waist transform. PartTree.UpdateRenderData uses SplineCurve.BuildSamples and SplineRenderer.AddTube as in FuelLinkList, with our own material atlas and two curling fingers. The shaft uses 40 samples and each finger uses 16. The full arm submits 1,380 triangles. The arm and cone each skip submissions outside their reach bounds. It creates no fuel link.
 
+During thaw the arm drops beside the visor along the outer rail. The fingers brace the side of the suit before the push. With the door fully open, the animated waist and arm tip follow the same eased path from Docked to Contact. At Contact the hatch creates the playable EVA. The empty arm retracts from the saved hatch position to its port by ReachStart. It never follows or moves the released kitten. A failed handoff cancels the animation without a reel sound or wake chime.
+
 # Simulation
 
 The Harmony transpiler substitutes a seat lookup only in the five methods listed in [the upgrade map](../../../docs/upgrade-ksa/mods/carbon-nite-nite.md). This preserves other crew, EVA suit wearers, fuel stores and seat capacity. The outer vehicle statistics loop skips a sleeping passenger, including pilot credit. Settle existing radiation decay and supply recovery once. Advance the two health timestamps while frozen to avoid both passive recovery and catch-up damage. Reset stale radiation forecasts. Native mission elapsed time continues. KSA 6121 has no separate biological age counter.
@@ -46,13 +48,32 @@ The continuous chamfered shell reaches the stack planes. The sides, top and bott
 
 The raised kitten is a 35 × 57 grid sampled from the same height field that supplies the detail normals. The kitten looks left across a twisting torso. The high paw on the right reaches roughly 7 cm closer to the pane than the low paw. Independent crease fields radiate from the paws, boots, head and hip. The four alternative reliefs share a second 2048² atlas. Each is an unplaced template. Animation.cs swaps the Imprint instance model before batching and invalidates render membership only on a change. Hidden relief and frost pieces share the tiny dot mesh. The full near assembly has 7,998 triangles. The attached models have 2,918 when vacant, 7,914 when frozen nearby and 4,130 when frozen at distance, before the display adds two per lit dot. The far relief uses 18 × 29 vertices with normals sampled from the full relief. Its four frost strips total 160 triangles. The equipment plate uses the approved D8 artwork and the rover plate proportions.
 
-The animation advances in player seconds. Successful contact at 20% starts i_love_you.ogg. The 824 ms reply starts at 2.886 s on the default cycle and ends when the roller starts moving at 53% (3.710 s). On the shortest custom cycles it waits at least 0.97 s after contact so the phrases do not overlap. Both are native 2D SFX with SimSpeed Ignore. Wake and save restoration never trigger them. The louder first recording has a 0.77 volume multiplier to match the reply.
+The animation advances in player seconds. Nine native 2D one-shots use SfxChannel with SimSpeed Ignore. Times below are relative to the start of each seven-second cycle.
+
+| Time | Trigger | Sound |
+| --- | --- | --- |
+| 0.000 s | Door opens | Hinge creak |
+| 0.875 s | Arm extends | Air swish |
+| 1.400 s | Boarding succeeds and the reel pulls in | Light ratchet clicks under “I love you” |
+| 2.240 s | Door closes | Hinge creak |
+| 3.086 s | 624 ms before the foil roll | “I know” ends 200 ms into the roll |
+| 5.040 s | Foil pulls tight | Pressure release |
+| 7.000 s | Freeze completes | Rising chime ending on the same two high notes as the wake chime |
+| 1.120 s after wake starts | Frost clears and foil releases | Air rushes back into the chamber |
+| 3.850 s after wake starts | Door opens | Hinge creak |
+| 4.760 s after wake starts | Arm pushes the suit out through the open door | Air swish |
+| 5.600 s after wake starts | Native EVA takes control and the empty arm retracts | Ratchet clicks |
+| 6.125 s after wake starts | Arm stowed and door starts closing | Wake chime and hinge creak |
+
+The reply waits at least 0.97 s after contact on short custom cycles to keep the lines separate. Wake reuses the hinge, swish and reel sounds without repeating the dialogue. Loading a save plays no cues. Adjust relative levels on the SoundFile entries in CarbonNiteNite.xml.
 
 PartTreeRenderData.EnsureBuilt poses the subparts before batching. IVASeat.UpdateSeatedRenderable uses the roster character in a standing pose on the controlled vessel. The game keeps its usual portrait. The pane and frame pivot together, then the helmet retracts, the roller descends, the sheet draws back into relief and four frost bands spread in from the window seal. The foil unrolls at local Z −0.910 m, then settles at −0.567 m behind the four light strips. The relief projects up to 0.223 m toward the glass at −0.979 m, leaving about 0.189 m at its closest point.
 
 Two blue spotlights on the upper and lower rails aim toward the centre and 15° into the chamber. The inner and outer half-angles are 0.24 and 0.94 radians. KSA handles the transition between them and the distance falloff over 1.45 m. Both belong to the Lights subpart and use the same visibility gate, so a vacant tube submits neither light. Below 56 pixels projected height the lights turn off and a sealed pod uses its far mesh on the next build. At 76 pixels both return. Each viewport culls lights separately. Only the main viewport selects meshes. Keep the sealed depth in Animation.cs and the Frozen study in art/model.py aligned.
 
 # Dot-matrix display
+
+At contact three 7 × 7 hearts pulse twice for the 961 ms “I love you” clip. The panel caches their 102 lit dots and varies only the emissive color. It resumes the current phase label when the clip ends, usually SEALING. The hearts never appear during thaw.
 
 The upper bezel holds a 64 × 9 grid on a 9.2 mm pitch. Each 5 × 7 glyph has one blank column after it and dark margins above and below. Ten characters fit. Longer labels scroll in player time with a pause at both ends. The uppercase font includes digits and a small punctuation set. Unsupported characters show a question mark.
 
@@ -61,6 +82,8 @@ The display takes its name from the native occupant. The EVA selector temporaril
 CNN_Dot_Visual supplies one two-triangle mesh and the existing emissive atlas. The main flight view batches lit cells of all visible panels through the same PartModel. It skips back faces, offscreen panels and text below roughly five pixels high. Each visible tube lazily caches the lit coordinates until the label or scroll offset changes. Static poses skip subpart writes. The renderer only updates instance transforms and colors, with no per-cell lights, part modules or runtime texture uploads.
 
 # Authoring
+
+The approved off-white cake stencil lives in art/cake-mask.png. During authoring, art/liner.py blends it onto the original steel in linear color, raises roughness and reduces metalness under the paint. The rotated island fits beside the indicator swatches above the glass in tile 7. Only the eleven rib fronts and their bevels use it. Keep the swatches in the first 48 columns and the eight-pixel gutter around the liner. No extra game textures or geometry are needed.
 
 Run from the repository root. The original production environment uses Blender 5.3 and Python 3.12 with NumPy, Pillow, Arial Bold and Consolas Bold. The Python scripts in art regenerate the masters. The Blender scripts run with background, factory startup and Python exit code 1.
 

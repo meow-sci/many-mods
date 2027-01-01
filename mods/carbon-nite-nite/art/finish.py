@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import numpy as np
 from steel import steel
+from liner import bake
 from PIL import Image, ImageDraw, ImageFont
 
 root = Path(__file__).resolve().parent
@@ -95,6 +96,8 @@ for tile,base in enumerate([(183,38,23),(190,193,192),(94,105,117),(31,38,44),
         rough[pane] = 107 + 3*grain[pane] + 6*oxide[pane]
     pack((tile%2*n,tile//2*n),color,height,rough,metal,255-55*grime,emit)
 
+
+bake(maps)
 
 # Sculpt at texture resolution. Sample a coarse surface for silhouette, keep the
 # fine wrinkles, lips, pupils and pad impressions in the tangent-space residual.

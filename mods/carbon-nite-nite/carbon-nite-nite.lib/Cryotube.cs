@@ -42,9 +42,9 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         FreezeJoules = ValidCost(template.FreezeJoules, 100);
         WakeJoules = ValidCost(template.WakeJoules, 50);
         duration = float.IsFinite(template.CycleSeconds) ? Math.Clamp(template.CycleSeconds, 2, 30) : 7;
-        // End the 824 ms reply at the leading edge of the foil. On very
-        // short custom cycles the first line must finish before the reply.
-        replyAt = Math.Max(Contact + .97 / duration, RollStart - .824 / duration);
+        // Let the last 200 ms of the reply overlap the foil roll. Keep
+        // the two lines separate even on short custom cycles.
+        replyAt = Math.Max(Contact + .97 / duration, RollStart - (.824 - .200) / duration);
     }
 
     private static float ValidCost(float value, float fallback) =>
@@ -272,7 +272,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         finally { Pending.Clear(); }
     }
 
-    private static void PlayVoice(string id)
+    private static void PlayCue(string id)
     {
         if (ModLibrary.TryGet<SoundBehavior>(id, out var sound) && sound != null)
             GameAudio.Play2DSound(sound, out _, 1f);
@@ -300,38 +300,56 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         SetState(CurrentState with { Sleeper = KeyHash.Zero, Pattern = Imprint.Classic });
         ReleaseAvatar();
         passenger = KeyHash.Zero;
+        PlayCue("CNN_Reel");
         return true;
+    }
+
+    private void FinishRelease()
+    {
+        PlayCue("CNN_Awake");
+        PlayCue("CNN_Hinge");
     }
 
     private void Step(double seconds)
     {
+        double previous = progress;
         if (target != null)
         {
             if (Track(seconds)) return;
         }
         else if (Waking && passenger == KeyHash.Zero)
         {
-            // Only the empty door is moving now. KSA owns the astronaut.
+            // The empty arm retracts from the saved release point. KSA owns the EVA.
             progress = Math.Max(0, progress - seconds / duration);
+            if (previous > ReachStart && progress <= ReachStart) FinishRelease();
             if (progress > 0) return;
         }
         else if (Parent.Tree?.OwningVehicle is { IsDisposed: false } vessel &&
                  Seat.AssignedKittenHash == passenger && Frozen)
         {
-            double previous = progress;
             progress = Math.Clamp(progress + (Waking ? -1 : 1) * seconds / duration, 0, 1);
             if (Waking)
             {
-                if (progress > ExitPhase) return;
+                if (previous > VacuumEnd && progress <= VacuumEnd) PlayCue("CNN_Refill");
+                if (previous > DoorClosed && progress <= DoorClosed) PlayCue("CNN_Hinge");
+                if (previous > Docked && progress <= Docked) PlayCue("CNN_Swish");
+                if (progress > Contact) return;
                 if (!ExitToEva(vessel))
                     TimedAlert.CreateWarning("EVA unavailable. The kitten remains in stasis.");
-                else if (progress > 0) return;
+                else
+                {
+                    if (progress <= ReachStart) FinishRelease();
+                    if (progress > 0) return;
+                }
             }
             else
             {
-                if (previous < replyAt && progress >= replyAt) PlayVoice("CNN_Know");
+                if (previous < Docked && progress >= Docked) PlayCue("CNN_Hinge");
+                if (previous < replyAt && progress >= replyAt) PlayCue("CNN_Know");
+                if (previous < VacuumStart && progress >= VacuumStart) PlayCue("CNN_Vacuum");
                 if (progress >= HideSuit && avatar != null) ReleaseAvatar();
                 if (progress < 1) return;
+                PlayCue("CNN_Ready");
             }
         }
         ReleaseTarget();

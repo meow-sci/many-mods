@@ -4,6 +4,14 @@ description: Changes to the Carbon Nite Nite knowledge bundle.
 ---
 # Log
 
+- 2026-12-31 • Added a waist brace and outward push during thaw, with the swish at full door opening and reel clicks on release to native EVA. The wake chime sounds when the arm is clear.
+
+- 2026-12-31 • Baked the approved off-white cake stencil into the existing atlas. Verified the backrest projection, shared indicator and pane UVs, and full freeze and thaw cycle in orbit.
+
+- 2026-12-31 • Raised the freeze chime, added a hinge creak for both door swings in each cycle and pulsed three hearts on the dot display during “I love you”.
+
+- 2026-12-31 • Added the tentacle swish, reel clicks, vacuum seal, repressurization and distinct freeze and wake chimes. Delayed “I know” so the clip ends 200 ms into the foil roll. Added the audio scenario and linked the forum thread in the listing.
+
 - 2026-12-31 • Moved the reply to finish at the start of the foil roll. Thaw now returns the kitten to native EVA while the hatch is open. Checked suit supply and a lost hatch during thaw.
 
 - 2026-12-31 • Added the Carbonite crew status, compact Cryotube seat label and two voice cues timed to the pull and vacuum seal.

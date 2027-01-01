@@ -54,6 +54,8 @@ public sealed partial class Mod
                 {
                     showCone = tube.ShowCone, distant = tube.Distant, railLights = tube.RailLights,
                     avatar = tube.HasAvatar,
+                    arm = tube.ArmVisible,
+                    display = tube.Message(Program.GetPlayerTime()).Text,
                     charge = tube.AvailableJoules, freezeJoules = tube.FreezeJoules, wakeJoules = tube.WakeJoules,
                     pattern = tube.Frozen ? tube.Pattern.ToString() : null,
                     targets = Cryotube.Candidates().Select(e =>
@@ -73,8 +75,11 @@ public sealed partial class Mod
         }
         var voices = GameAudio.ActiveChannels.Select(c => c?.Sound.Id)
             .Where(id => id is "CNN_Love" or "CNN_Know").ToArray();
+        var effects = GameAudio.ActiveChannels.Select(c => c?.Sound.Id)
+            .Where(id => id is "CNN_Swish" or "CNN_Reel" or "CNN_Vacuum" or "CNN_Ready"
+                or "CNN_Refill" or "CNN_Awake" or "CNN_Hinge").Order().ToArray();
         var eva = Program.ControlledVehicle as KittenEva;
-        return JsonSerializer.Serialize(new { ready, tubes, voices, controlledEva = eva?.Id,
+        return JsonSerializer.Serialize(new { ready, tubes, voices, effects, controlledEva = eva?.Id,
             evaAssignment = eva == null ? null : Universe.KittenRoster.Find(eva.Hash)?.AssignedVehicleId });
     }
 

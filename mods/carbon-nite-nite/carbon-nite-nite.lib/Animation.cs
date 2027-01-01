@@ -17,7 +17,7 @@ public sealed partial class Cryotube
     private const double OpenAngle = 155 * Math.PI / 180;
     // Recess the sealed sheet behind the four light strips. Its highest point
     // projects 223 mm toward the glass, leaving 189 mm clear at full draw.
-    private const double RollStart = .53, VacuumStart = .72;
+    private const double DoorClosed = .45, RollStart = .53, VacuumStart = .72, VacuumEnd = .84;
     private const double SheetZ = -.91, SealedZ = -.567;
     private enum PoseState { Dirty, Vacant, Awake, Frozen }
     private PoseState lastPose;
@@ -67,11 +67,11 @@ public sealed partial class Cryotube
         bool changed = false;
         lastPose = pose;
         lastPattern = pattern;
-        var door = Ease(t, 0, ReachStart) - Ease(t, Docked, .45);
+        var door = Ease(t, 0, ReachStart) - Ease(t, Docked, DoorClosed);
         var rotation = doubleQuat.CreateFromAxisAngle(double3.UnitX, -OpenAngle * door);
         var roll = Ease(t, RollStart, VacuumStart);
-        var vacuum = Ease(t, VacuumStart, .84);
-        var ice = Ease(t, .84, 1);
+        var vacuum = Ease(t, VacuumStart, VacuumEnd);
+        var ice = Ease(t, VacuumEnd, 1);
         var filmDepth = SheetZ + (SealedZ - SheetZ) * vacuum;
         foreach (var piece in Parent.SubParts)
         {
@@ -212,7 +212,7 @@ public sealed partial class Cryotube
             if (For(__instance.Parent) is not { } tube || viewport.Is(ViewportType.CharacterPortrait)) return true;
             using var zone = Performance.Measure(Performance.Cpu.Passenger);
             double t = tube.Phase;
-            if ((tube.Busy && t < ExitPhase) || t >= HideSuit || tube.Occupant is not { } kitten)
+            if ((tube.Busy && t < Contact) || t >= HideSuit || tube.Occupant is not { } kitten)
             {
                 tube.ReleaseAvatar();
                 return false;

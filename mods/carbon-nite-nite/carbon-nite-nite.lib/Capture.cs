@@ -9,7 +9,9 @@ public sealed partial class Cryotube
     private const double HalfHeight = .85, HalfWidth = .55, Flare = .65;
     private static readonly double3 Glass = new(0, 0, -1);
     private static readonly string TooFar = $"Move within {Reach:F0} m of the glass.";
-    internal const double ReachStart = .125, ExitPhase = .14, Contact = .20, Docked = .32;
+    // Thaw runs backwards. Release to native EVA at Contact, then stow the
+    // arm by ReachStart while the door is still fully open.
+    internal const double ReachStart = .125, Contact = .20, Docked = .32;
     private static readonly double3 Grip = new(0, 0, -.435);
     private static readonly doubleQuat Upright = doubleQuat.CreateFromRotationMatrix(
         new double4x4(0,0,-1,0, 0,-1,0,0, -1,0,0,0, 0,0,0,1));
@@ -108,7 +110,10 @@ public sealed partial class Cryotube
     {
         var eva = target!;
         if (Inspect(eva, out _, out contactPoint, out contactPose, out var door) != null) return false;
+        double previous = progress;
         progress = Math.Min(Contact, progress + seconds / duration);
+        if (previous == 0 && progress > 0) PlayCue("CNN_Hinge");
+        if (previous < ReachStart && progress >= ReachStart) PlayCue("CNN_Swish");
         if (progress < Contact) return true;
 
         // The EVA stays under stock physics until the tip closes. From here on
@@ -116,7 +121,8 @@ public sealed partial class Cryotube
         if (eva.BoardVehicle(Parent.Tree!.OwningVehicle!, door!) != CrewSeatResult.Seated) return false;
         ReleaseTarget();
         Seal();
-        PlayVoice("CNN_Love");
+        PlayCue("CNN_Love");
+        PlayCue("CNN_Reel");
         return true;
     }
 
@@ -139,7 +145,7 @@ public sealed partial class Cryotube
         var rest = new double3(-.554, 0, -.57 + .15 * Ease(t, VacuumStart, .80)) + Grip.Transform(Upright);
         rotation = Upright;
         if (!Busy || t >= Docked) return rest;
-        if (Waking) return exitWaist + (rest - exitWaist) * Ease(t, ExitPhase, Docked);
+        if (Waking) return exitWaist + (rest - exitWaist) * Ease(t, Contact, Docked);
         var outside = rest - double3.UnitZ * .87;
 
         // Guide oblique arrivals to the centre before crossing the rim.

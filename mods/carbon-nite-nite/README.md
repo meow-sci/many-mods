@@ -10,7 +10,7 @@ An **Out of Options** cryotube for a single kitten. Carbonite shields against ra
 2. Send a kitten on EVA. Keep the suit within **15 m of the centre of the glass** and in front of the chamber. Choose **Show capture cone** in the chamber’s right-click menu or details window to see the eligible area in 3D. Use **Hide capture cone** to switch it off. Each chamber remembers its setting in the flight save.
 3. Right-click the chamber or open **Mods → Carbon Nite Nite** on its vessel. Choose an **EVA kitten** and press **Enter stasis**. If the button is disabled, check the approach and battery charge. Keep the path clear of other parts.
 4. The arm reaches out and catches the suit. Moving out of range before contact cancels retrieval. On contact the game boards the kitten and switches control to the host. The helmet retracts, the foil rolls down and frost spreads across the glass. Red means vacant. Green means occupied.
-5. Choose **Wake** to reverse the sequence. The helmet and backpack return, the door opens, and you take control of the kitten on EVA outside the hatch. Leave the front clear and keep suit supplies available. If KSA refuses EVA, the kitten stays protected.
+5. Choose **Wake** to reverse the sequence. The helmet and backpack return and the arm pushes the kitten through the open hatch. You take control on EVA as the arm retracts. Leave the front clear and keep suit supplies available. If KSA refuses EVA, the kitten stays protected.
 
 The crew readout shows **Cryotube · Carbonite** while the kitten is in stasis. The roster and portrait also show **Carbonite** with life support enabled. The two voice lines use the game's effects volume and play only on entry.
 

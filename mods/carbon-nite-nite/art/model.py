@@ -1,5 +1,6 @@
 """Author the chamber, its articulated meshes and linked assembly studies."""
 import bpy
+import sys
 import numpy as np
 from math import pi, radians
 from mathutils import Vector, Matrix
@@ -7,6 +8,8 @@ from pathlib import Path
 from random import Random
 
 art = Path(__file__).resolve().parent
+sys.path.insert(0, str(art))
+from liner import liner_uv
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
 scene = bpy.context.scene
@@ -43,6 +46,9 @@ metal_rng = Random(2809)
 
 
 def uv(tile,u,v):
+    if 7 <= tile <= 9:
+        # Only the first 48 columns of each indicator strip stay unpainted.
+        return ((524+24*u)/2048,1-(1548+(tile-7)*128+104*v)/2048)
     if tile>=7:
         v = (tile-7+.05+v*.9)/4
         tile = 7
@@ -107,6 +113,15 @@ def box(pos,size,tile,bevel=0,axis=(0,0,1),sides=0,slat=False):
     ob.rotation_mode = 'QUATERNION'
     ob.rotation_quaternion = Vector(axis).to_track_quat('Z','Y')
     ob.location = pos
+    if slat:
+        # Project the finished front and chamfers in the same frame as the
+        # approved Blender material. The box's local X and Y are reversed.
+        me = ob.data
+        for p in me.polygons:
+            if (ob.rotation_quaternion @ p.normal).y < -.65:
+                for j in p.loop_indices:
+                    co = ob.rotation_quaternion @ me.vertices[me.loops[j].vertex_index].co + ob.location
+                    me.uv_layers.active.data[j].uv = liner_uv(co.x, co.z)
     pieces.append(ob)
 
 
