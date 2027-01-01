@@ -4,7 +4,7 @@ A paired-gate projector for Kitten Space Agency. It fits in an EVA kitten's righ
 
 The projector powers up and down with **P**. Each successful shot makes a zap, with a lower pitch for the dashed end. The faster a kitten or vehicle crosses a gate, the shorter and higher the whoosh. The game’s SFX slider controls all four effects.
 
-![A Stargato projector with a solid and a dashed gate on Mars](docs/media/screen1.webp)
+![An EVA kitten seen through both pink gates on Mars](docs/media/screen1.webp)
 
 Extract the release ZIP into your StarMap instance's Mods directory so that `stargato/mod.toml` is directly inside it. Enable Stargato and start with an EVA kitten under your control.
 
@@ -43,8 +43,6 @@ Guns on the same channel share a pair. One kitten can place the first end and a 
 | 2 | Yellow |
 | 3 | Bright red |
 
-![All four Stargato channels with matching solid and dashed gates](docs/media/screen2.webp)
-
 ## Traversal
 
 At 100%, a gate is 2.125 m tall, 1.4375 m across the top and 1.725 m across the bottom. The crossing area scales with the opening. Aim the center of a wide rover through it.
@@ -54,5 +52,12 @@ Switching channels, vehicles or kittens leaves every pair working. EVA kittens a
 The gate sits just outside the surface. On a wall, aim about a metre above the floor to walk through. On a deck, choose Parallel and click below you to fall through, or choose Perpendicular to create a doorway. A vehicle shot follows the hull as it moves and turns, including the rotating Home2 drum. You can place one gate on Earth and the other on Mars. Travel to the second planet with the same kitten, equip again and fire the other end.
 
 Live views share KSA’s spare camera slots. Each visible channel gets a view before spare cameras show both ends of the same link. Close extra camera windows to free them. The ring appears on the first shot, even with the HUD hidden. Keep the HUD visible for the reticle and fallback views. Partial crossings use depth occlusion and can show seams at steep angles. See [limitations](docs/known-issues.md).
+
+## Screenshots
+
+| [![The projector with a glowing pink tip and green enamel grip](docs/media/screen2.webp)](docs/media/screen2.webp) | [![A kitten in free fall between two cyan gates](docs/media/screen3.webp)](docs/media/screen3.webp) |
+| --- | --- |
+| [![A cutaway view of the helmet halfway through a gate](docs/media/screen4.webp)](docs/media/screen4.webp) | [![Two cyan gates framing opposite halves of the same face](docs/media/screen5.webp)](docs/media/screen5.webp) |
+| [![A kitten peeking around the dashed rim while crossing](docs/media/screen6.webp)](docs/media/screen6.webp) | [![A kitten emerging from a pink gate between two cyan gates](docs/media/screen7.webp)](docs/media/screen7.webp) |
 
 [Build and design](docs/overview.md) · [In-game checks](docs/game-tests.md)
