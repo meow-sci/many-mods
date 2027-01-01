@@ -66,6 +66,22 @@ behind the hip and outside the pack controls. Run `clearance.py` before exportin
 Leave the parent **Group** fixed for export. KSA moves the kitten backward on the ground.
 If the stride changes, update the four 14.8 cm steps in `lib/GlideSpeed.cs` to match.
 
+## Running Man
+
+Append **Running Man** from **Running Man.blend** to EVA. Disable **MMU geometry** and
+play frames 1–152 at 60 fps, Base 1. Frame 153 closes the loop. The four 38-frame steps
+alternate knee tucks (1, 39, 77, 115) with flat landings (20, 58, 96, 134).
+Both hands drop on the tuck and rise together as the boots separate. Check the feet
+from the side, leave the parent fixed and export to `mods/dance-party/lib/Running Man.eva`.
+
+## Roger Rabbit
+
+Append **Roger Rabbit** from **Roger Rabbit.blend** to EVA and disable **MMU geometry**.
+Play frames 1–132 at 60 fps, Base 1. Frame 133 matches frame 1. The elbows flare as the
+boot crosses in front on frames 1, 34, 67 and 100. The hands swing down as the heel hooks
+behind the planted leg, then the kitten hops to switch feet. Check both the front and
+side views. Keep the parent fixed and export to `mods/dance-party/lib/Roger Rabbit.eva`.
+
 ## Export an Action
 
 1. Save a copy of the project. Select **EVA**, then open Dope Sheet → Action Editor and duplicate
@@ -163,12 +179,12 @@ the rear wrist must cross the centerline by at least 4 cm for three consecutive 
 Inspect frames 28 and 66 from the back to see both passes.
 
 `clearance.py` checks the active body Action in a full character project. It tests each frame
-and half frame, including both endpoints (301 poses for Windmill Floss, 867 for You can't C me, 121 for Dab 457 for Griddy and 249 for Neat). It groups skin triangles
+and half frame, including both endpoints (301 poses for Windmill Floss, 867 for You can't C me, 121 for Dab, 457 for Griddy, 249 for Neat, 305 for Running Man and 265 for Roger Rabbit). It groups skin triangles
 by dominant bone weight and checks the posed gloves and sleeves against the suit, helmet shell and visor glass.
 It includes the pack for custom Actions or when **MMU geometry** is checked. It excludes
 shared seams and the upper arm's shoulder joint. This sampled check cannot rule out all
-contacts between samples or during game transitions. All five bundled routines hide the
-pack in KSA. Check new routines with the pack visible before registering them.
+contacts between samples or during game transitions. Match the preview to the routine's
+`DropPack` setting. Check the transition in KSA for routines that drop the pack.
 
 The robot check uses the Pillow environment above. It compares the demo export to the embedded file,
 separates the robot skin and animation, checks BC1 and BC7 decoding, reimports, saves, reopens
