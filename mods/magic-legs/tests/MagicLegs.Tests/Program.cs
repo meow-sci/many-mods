@@ -26,6 +26,19 @@ static Contact Foot(float x, float z, float depth, float tilt = 0) => new()
 };
 
 const float dt = 1 / 60f;
+Settling rest = default;
+bool Quiet(int steps)
+{
+    for (int i = 0; i < steps; i++)
+        if (rest.Update(dt, 4, Vector3.Zero, Vector3.Zero)) return true;
+    return false;
+}
+Check(!Quiet(50) && !rest.Update(dt, 2, default, default) && !Quiet(50), "losing support restarts settling");
+Check(!rest.Update(dt, 4, .003f * Vector3.UnitX, default) && !Quiet(50), "sliding restarts settling");
+Check(!rest.Update(dt, 4, default, .002f * Vector3.UnitY) && !Quiet(50), "rotation restarts settling");
+Check(!rest.Update(dt, 4, new Vector3(float.NaN), default) && !Quiet(50), "invalid velocity prevents sleep");
+Check(Quiet(12) && !Quiet(1), "one quiet second allows sleep once");
+
 Body body = Lander(3);
 Contact[] feet = [Foot(2, 0, -.4f)];
 Contact.Solve(ref body, feet, settings, dt);

@@ -7,6 +7,13 @@
   <Folder Name="/blasto/tests/">
     <Project Path="mods/blasto/tests/Blasto.Tests.csproj" />
   </Folder>
+  <Folder Name="/carbon-nite-nite/">
+    <Project Path="mods/carbon-nite-nite/CarbonNiteNite.csproj" />
+    <Project Path="mods/carbon-nite-nite/carbon-nite-nite.lib/carbon-nite-nite.lib.csproj" />
+  </Folder>
+  <Folder Name="/carbon-nite-nite/tests/">
+    <Project Path="mods/carbon-nite-nite/tests/HostChecks.csproj" />
+  </Folder>
   <Folder Name="/clamps/">
     <Project Path="mods/clamps/Clamps.csproj" />
   </Folder>

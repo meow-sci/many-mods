@@ -16,6 +16,8 @@ namespace MeowSci.SurfaceMarks;
 /// <summary>One dynamic rendering pass and merged indexed instance draws, with a mapped vertex buffer per flight frame.</summary>
 internal sealed unsafe class PrintRenderer : IDisposable
 {
+    private const float BootRelief = 1.15f;
+
     [StructLayout(LayoutKind.Sequential)]
     internal struct Instance
     {
@@ -227,7 +229,7 @@ internal sealed unsafe class PrintRenderer : IDisposable
                 buffer[slot] = new Instance
                 {
                     HighTile = new(high.X, high.Y, high.Z, p.AtlasTile),
-                    Low = new(low.X, low.Y, low.Z, p.Scuff ? p.Force/255f : 1f),
+                    Low = new(low.X, low.Y, low.Z, p.Scuff ? p.Force/255f : BootRelief),
                     Forward = new(p.Forward.X, p.Forward.Y, p.Forward.Z, size.X),
                     Normal = new(p.Normal.X, p.Normal.Y, p.Normal.Z, size.Y),
                     Wear = trail.PhysicalWear(slot),

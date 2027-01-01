@@ -2,6 +2,8 @@
 
 The stock medium landing leg now has a working shock absorber. Each foot responds to the terrain under it. A foot that touches first can pitch the craft, and the heavier side can settle lower. Watch the piston slide into the bore as the load comes on.
 
+A lander resting on at least three loaded pads on terrain can go on rails after one quiet second. This frees up time warp. Adjusting suspension on the controlled lander wakes it so you can still level it after touchdown.
+
 ## Marks on the ground
 
 Lift off to see where each foot pressed into the soil. A hull strike digs a rough gouge and a skid leaves

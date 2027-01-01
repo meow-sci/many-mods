@@ -37,6 +37,40 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "carbon-nite-nite",
+      "mod_id": "carbon-nite-nite",
+      "name": "Carbon Nite Nite",
+      "abstract": "A carbonite cryotube for kittens on long flights",
+      "description": [
+        "Mount an Out of Options cryotube on a crew cabin or snap tubes together on the top, bottom, sides or back. The foil rolls down and takes the shape of the kitten in one of five poses. Frost spreads around the glass.",
+        "",
+        "- Show the capture cone as a visual debug aide.",
+        "- Send an EVA kitten up to 15 m in front of the unit into carbonite stasis.",
+        "- Awesome sound effects",
+        "- Wake the kitten back to EVA",
+        "- 100 J to enter stasis, 50 J to thaw. No power draw in stasis",
+        "- Dot-matrix display for status and kitten name",
+        "- Freezing means no use of food, water, oxygen and scrubber capacity while asleep",
+        "- Carbonite to shield kittens from radiation",
+        "- Persists in game save state"
+      ],
+      "tags": [
+        "parts",
+        "crew",
+        "life-support"
+      ],
+      "screenshot_count": 6,
+      "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/carbon-nite-nite-kitten-stasis.2594/",
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/carbon-nite-nite",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "carbon-nite-nite-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "clamps",
       "mod_id": "clamps",
       "name": "Clamps",
@@ -370,13 +404,18 @@
       "name": "One Small Step",
       "abstract": "A mod that gives EVA kittens persistent lunar-style bootprints",
       "description": [
-        "Look back on a moonwalk and follow the trail to your lander. Each boot leaves a ribbed impression as it plants on terrain.",
+        "Footprints!  ",
         "",
-        "- Ten walking textures vary in depth and wear. Most leave a complete or nearly complete tread.",
-        "- Feet-first jump landings leave two larger, deeper prints.",
-        "- Faceplants leave two pawprints beside a visor dent. Other tumbles leave separate helmet, torso and limb impressions. Harder impacts dig deeper and slides leave a furrow. Each impact pattern has three randomly selected wear variations.",
-        "- New steps wear away older prints where the paths cross.",
-        "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step."
+        "They are persistent with the game save state.",
+        "",
+        "- Varied textures for footprints (randomized depth and wear) to break up monotony",
+        "- Feet-first jump landings leave two larger, deeper prints",
+        "- Faceplants leave two pawprints beside a visor dent",
+        "- Other tumbles leave separate helmet, torso and limb impressions",
+        "- Harder impacts dig deeper and slides leave a furrow. Each impact pattern has three randomly selected wear variations",
+        "- New steps soften older prints where the paths cross",
+        "- Choose how often full prints appear and how many steps to keep in memory and in each save under Mods > One Small Step",
+        ""
       ],
       "tags": [
         "eva",
@@ -384,8 +423,8 @@
         "visuals",
         "terrain"
       ],
-      "screenshot_count": 3,
-      "forum_url": null,
+      "screenshot_count": 5,
+      "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/one-small-step-foot-prints.2579/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/one-small-step",
       "issues_url": "https://github.com/meow-sci/many-mods/issues",
       "license": "MIT",
@@ -487,7 +526,10 @@
         "Place a Save State Test Probe and choose a channel from 0 to 9 in its details. Right-click it in flight to change the channel.",
         "Each probe remembers its own setting through the game's regular XML save system. The channel is a test value and has no effect on radio communication."
       ],
-      "tags": ["parts", "utility"],
+      "tags": [
+        "parts",
+        "utility"
+      ],
       "screenshot_count": 1,
       "forum_url": null,
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/save-state-test",

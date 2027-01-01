@@ -1,0 +1,4 @@
+{
+  "mods": [{ "id": "carbon-nite-nite", "solution": "CarbonNiteNite.slnx" }],
+  "vehicles": ["tests/game/vehicles"]
+}

@@ -4,7 +4,7 @@ Look back after an EVA. Every moving kitten leaves a trail of ribbed overshoe im
 
 A faceplant leaves a visor dent with two pawprints. Other tumbles leave separate helmet, torso and limb impressions. Harder falls dig deeper, and a sliding impact leaves a scrape along the direction of travel. Each of the six layouts has [three randomly chosen wear patterns](docs/media/impact-wear.webp). All the marks from a single impact share one slot. A limit of one still allows walking prints and tumble marks.
 
-![Walking prints on Luna](docs/media/screen2.webp)
+![Walking prints on Luna](docs/media/screen1.webp)
 
 Extract the `one-small-step` folder from the release zip into your KSA instance's mods folder and enable it in StarMap. No rover mod is required.
 

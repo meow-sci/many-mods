@@ -7,6 +7,7 @@ Mod authors can find the shared Blender library and assembly workflow in the [pa
 | Mod | What it does |
 | --- | --- |
 | [Blasto](mods/blasto/README.md) | Persistent rocket-exhaust blast marks and dust on planetary surfaces. |
+| [Carbon Nite Nite](mods/carbon-nite-nite/README.md) | Put one kitten per cryotube into suspended animation for long flights. |
 | [Clamps](mods/clamps/README.md) | Surface-mount adjustable truss towers and release a running rocket by sequence. |
 | [Conductor](mods/conductor/README.md) | Locate engines and lights in flight, cap individual engines and adjust light switches, brightness and color. |
 | [Dance Party](mods/dance-party/README.md) | Build Shift+E wheels of EVA dances, local audio and folders. |

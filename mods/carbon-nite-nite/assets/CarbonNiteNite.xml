@@ -1,0 +1,443 @@
+<Assets>
+  <SoundFile Id="CNN_Love_File" Path="Audio/i_love_you.ogg" TwoD="true" Volume="0.5775" />
+  <SoundFile Id="CNN_Know_File" Path="Audio/i_know.ogg" TwoD="true" Volume="0.75" />
+  <SoundFile Id="CNN_Swish_File" Path="Audio/swish.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Reel_File" Path="Audio/reel.ogg" TwoD="true" Volume="0.65" />
+  <SoundFile Id="CNN_Vacuum_File" Path="Audio/vacuum.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Ready_File" Path="Audio/ready.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Refill_File" Path="Audio/refill.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Awake_File" Path="Audio/awake.ogg" TwoD="true" />
+  <SoundFile Id="CNN_Hinge_File" Path="Audio/hinge.ogg" TwoD="true" Volume="0.65" />
+  <Sound Id="CNN_Hinge" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Hinge_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Refill" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Refill_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Awake" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Awake_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Swish" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Swish_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Reel" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Reel_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Vacuum" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Vacuum_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Ready" SimSpeed="Ignore" Priority="100">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Ready_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Love" SimSpeed="Ignore" Priority="110">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Love_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Know" SimSpeed="Ignore" Priority="110">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Know_File" /></SoundFiles>
+  </Sound>
+  <MeshAtlas Id="CNN_Meshes" Path="Meshes/CNN.glb" />
+  <Texture Id="CNN_Diffuse" Category="Vessel" Path="Textures/CNN_Diffuse.ktx2" />
+  <Texture Id="CNN_Normal" Category="Vessel" Path="Textures/CNN_Normal.ktx2" />
+  <Texture Id="CNN_ORM" Category="Vessel" Path="Textures/CNN_ORM.ktx2" />
+  <Texture Id="CNN_Emissive" Category="Vessel" Path="Textures/CNN_Emissive.ktx2" />
+  <Texture Id="CNN_Poses_Diffuse" Category="Vessel" Path="Textures/CNN_Poses_Diffuse.ktx2" />
+  <Texture Id="CNN_Poses_Normal" Category="Vessel" Path="Textures/CNN_Poses_Normal.ktx2" />
+  <Texture Id="CNN_Poses_ORM" Category="Vessel" Path="Textures/CNN_Poses_ORM.ktx2" />
+  <Texture Id="CNN_Poses_Emissive" Category="Vessel" Path="Textures/CNN_Poses_Emissive.ktx2" />
+  <Texture Id="CNN_Arm_Diffuse" Category="Vessel" Path="Textures/CNN_Arm_Diffuse.ktx2" />
+  <Texture Id="CNN_Arm_Normal" Category="Vessel" Path="Textures/CNN_Arm_Normal.ktx2" />
+  <Texture Id="CNN_Arm_ORM" Category="Vessel" Path="Textures/CNN_Arm_ORM.ktx2" />
+  <PbrMaterial Id="CNN_Arm">
+    <Diffuse Ref="CNN_Arm_Diffuse" />
+    <Normal Ref="CNN_Arm_Normal" />
+    <AoRoughMetal Ref="CNN_Arm_ORM" />
+  </PbrMaterial>
+  <PbrMaterial Id="CNN_Poses">
+    <Diffuse Ref="CNN_Poses_Diffuse" />
+    <Normal Ref="CNN_Poses_Normal" />
+    <AoRoughMetal Ref="CNN_Poses_ORM" />
+    <Emissive Ref="CNN_Poses_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="CNN_Finish">
+    <Diffuse Ref="CNN_Diffuse" />
+    <Normal Ref="CNN_Normal" />
+    <AoRoughMetal Ref="CNN_ORM" />
+    <Emissive Ref="CNN_Emissive" />
+  </PbrMaterial>
+  <!-- Render-only prototype. One shared quad per lit dot, no scene lights. -->
+  <PbrMaterial Id="CNN_Display">
+    <Diffuse Ref="EmptyBlack" />
+    <Normal Ref="DefaultNormalMap" />
+    <AoRoughMetal Ref="CNN_ORM" />
+    <Emissive Ref="CNN_Emissive" />
+  </PbrMaterial>
+  <SubPart Id="CNN_Dot_Visual">
+    <Components>
+      <PartModel Key="CNN_Dot_Model">
+        <Mesh Ref="CNN_Dot" />
+        <Material Ref="CNN_Display" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Hull_Visual">
+    <Components>
+      <PartModel Key="CNN_Hull_Model">
+        <Mesh Ref="CNN_Hull" />
+        <Material Ref="CNN_Finish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="CNN_Hull" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Vacant_Visual">
+    <Components>
+      <PartModel Key="CNN_Vacant_Model">
+        <Mesh Ref="CNN_Vacant" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Occupied_Visual">
+    <Components>
+      <PartModel Key="CNN_Occupied_Model">
+        <Mesh Ref="CNN_Occupied" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Door_Visual">
+    <Components>
+      <PartModel Key="CNN_Door_Model">
+        <Mesh Ref="CNN_Door" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Pane_Visual">
+    <Components>
+      <PartModelGlass Key="CNN_Pane_Model">
+        <Mesh Ref="CNN_Pane" />
+        <Material Ref="CNN_Finish" />
+      </PartModelGlass>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Lights_Visual">
+    <Components>
+      <PartModel Key="CNN_Lights_Model">
+        <Mesh Ref="CNN_Lights" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+      <!-- Top and bottom rails aim inward. KSA takes cone half-angles in radians. -->
+      <Light Key="CNN_Interior">
+        <Type>Spot</Type>
+        <Transform>
+          <Position X="0.715" Z="-.956" />
+          <Rotation Y="-2.88" />
+        </Transform>
+        <Range Value="1.45" />
+        <InnerAngle Value="0.24" />
+        <OuterAngle Value="0.94" />
+        <Intensity Value="3" />
+        <Color R=".18" G=".58" B="1" />
+      </Light>
+      <Light Key="CNN_InteriorFill">
+        <Type>Spot</Type>
+        <Transform>
+          <Position X="-0.715" Z="-.956" />
+          <Rotation Y="-.26159265" />
+        </Transform>
+        <Range Value="1.45" />
+        <InnerAngle Value="0.24" />
+        <OuterAngle Value="0.94" />
+        <Intensity Value="3" />
+        <Color R=".18" G=".58" B="1" />
+      </Light>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_West_Visual">
+    <Components>
+      <PartModel Key="CNN_West_Model">
+        <Mesh Ref="CNN_West" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_East_Visual">
+    <Components>
+      <PartModel Key="CNN_East_Model">
+        <Mesh Ref="CNN_East" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_North_Visual">
+    <Components>
+      <PartModel Key="CNN_North_Model">
+        <Mesh Ref="CNN_North" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_South_Visual">
+    <Components>
+      <PartModel Key="CNN_South_Model">
+        <Mesh Ref="CNN_South" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Film_Visual">
+    <Components>
+      <PartModel Key="CNN_Film_Model">
+        <Mesh Ref="CNN_Film" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Roll_Visual">
+    <Components>
+      <PartModel Key="CNN_Roll_Model">
+        <Mesh Ref="CNN_Roll" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Imprint_Visual">
+    <Components>
+      <PartModel Key="CNN_Imprint_Model">
+        <Mesh Ref="CNN_Imprint" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <!-- Alternatives for the single Imprint slot. Only one is drawn per tube. -->
+  <SubPart Id="CNN_Reach_Visual">
+    <Components>
+      <PartModel Key="CNN_Reach_Model">
+        <Mesh Ref="CNN_Reach" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Brace_Visual">
+    <Components>
+      <PartModel Key="CNN_Brace_Model">
+        <Mesh Ref="CNN_Brace" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Catnap_Visual">
+    <Components>
+      <PartModel Key="CNN_Catnap_Model">
+        <Mesh Ref="CNN_Catnap" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Flip_Visual">
+    <Components>
+      <PartModel Key="CNN_Flip_Model">
+        <Mesh Ref="CNN_Flip" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <!-- Distance variants share the close-up materials and retain the same mounting origins. -->
+  <SubPart Id="CNN_ImprintFar_Visual">
+    <Components>
+      <PartModel Key="CNN_ImprintFar_Model">
+        <Mesh Ref="CNN_ImprintFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_ReachFar_Visual">
+    <Components>
+      <PartModel Key="CNN_ReachFar_Model">
+        <Mesh Ref="CNN_ReachFar" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_BraceFar_Visual">
+    <Components>
+      <PartModel Key="CNN_BraceFar_Model">
+        <Mesh Ref="CNN_BraceFar" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_CatnapFar_Visual">
+    <Components>
+      <PartModel Key="CNN_CatnapFar_Model">
+        <Mesh Ref="CNN_CatnapFar" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_FlipFar_Visual">
+    <Components>
+      <PartModel Key="CNN_FlipFar_Model">
+        <Mesh Ref="CNN_FlipFar" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_WestFar_Visual">
+    <Components>
+      <PartModel Key="CNN_WestFar_Model">
+        <Mesh Ref="CNN_WestFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_EastFar_Visual">
+    <Components>
+      <PartModel Key="CNN_EastFar_Model">
+        <Mesh Ref="CNN_EastFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_NorthFar_Visual">
+    <Components>
+      <PartModel Key="CNN_NorthFar_Model">
+        <Mesh Ref="CNN_NorthFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_SouthFar_Visual">
+    <Components>
+      <PartModel Key="CNN_SouthFar_Model">
+        <Mesh Ref="CNN_SouthFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Hatch">
+    <Components><EVADoor Key="CNN_Airlock" SeatId="CNN_Berth" /></Components>
+  </SubPart>
+  <Part Id="OutOfOptions_CarbonNiteNite" DisplayName="Carbon Nite Nite Cryotube">
+    <EditorTags>
+      <EditorTag Ref="Life Support" />
+      <EditorTag Ref="Radial" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Hull" Ref="CNN_Hull_Visual" />
+      <SubPart Key="Vacant" Ref="CNN_Vacant_Visual" />
+      <SubPart Key="Occupied" Ref="CNN_Occupied_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="Door" Ref="CNN_Door_Visual" />
+      <SubPart Key="Pane" Ref="CNN_Pane_Visual" />
+      <SubPart Key="Lights" Ref="CNN_Lights_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="West" Ref="CNN_West_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="East" Ref="CNN_East_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="North" Ref="CNN_North_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="South" Ref="CNN_South_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="Film" Ref="CNN_Film_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="Roll" Ref="CNN_Roll_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="Imprint" Ref="CNN_Imprint_Visual">
+        <Transform><Position Z="-.06" /><Scale X=".001" Y=".001" Z=".001" /></Transform>
+      </SubPart>
+      <SubPart Key="Hatch" Ref="CNN_Hatch">
+        <Transform><Position Z="-1.03" /></Transform>
+      </SubPart>
+    </SubParts>
+    <Connectors>
+      <!-- Keep the radial mount at index 0 for existing vehicles. -->
+      <Connector Key="PressureCollar">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Top">
+        <Transform><Position X=".949" Z="-.50" /></Transform>
+      </Connector>
+      <Connector Key="Bottom">
+        <Transform>
+          <Position X="-.949" Z="-.50" />
+          <Rotation Z="3.14159265359" />
+        </Transform>
+      </Connector>
+      <Connector Key="Left">
+        <Transform>
+          <Position Y="-.7125" Z="-.50" />
+          <Rotation Z="-1.57079632679" />
+        </Transform>
+      </Connector>
+      <Connector Key="Right">
+        <Transform>
+          <Position Y=".7125" Z="-.50" />
+          <Rotation Z="1.57079632679" />
+        </Transform>
+      </Connector>
+      <Connector Key="Back">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+      </Connector>
+    </Connectors>
+    <AlignedGroups>
+      <Aligned>
+        <Connectors>
+          <Connector KeyRef="PressureCollar" />
+          <Connector KeyRef="Back" />
+        </Connectors>
+      </Aligned>
+    </AlignedGroups>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb Z="-.49" />
+        <Mass Kg="165" />
+        <MassSpecificInertia Ixx=".216" Iyy=".383" Izz=".432" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="Shell">
+        <Colliders>
+          <Box Key="Chamber">
+            <LocationAsmb Z="-.50" />
+            <LengthX M="1.89" />
+            <LengthY M="1.28" />
+            <LengthZ M="1.00" />
+          </Box>
+        </Colliders>
+      </Collider>
+      <Habitat Key="ChamberAir" PassesSurfaceAttachments="true" MaxMeals="0">
+        <HabitableVolume M3=".78" />
+        <StorageVolume M3="0" />
+        <LocationAsmb Z="-.54" />
+      </Habitat>
+      <IVASeat Key="CNN_Berth">
+        <Position X="-.32" Z="-.54" />
+        <ForwardAxis Z="-1" />
+        <UpAxis X="1" />
+      </IVASeat>
+      <OutOfOptionsCryotube Key="Cryostasis" CycleSeconds="7" FreezeJoules="100" WakeJoules="50" />
+    </Components>
+  </Part>
+</Assets>
