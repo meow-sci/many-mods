@@ -5,12 +5,20 @@ name = "Clamps"
 authors = ["Alex", "aka tomservo"]
 abstract = "A set of adjustable launch towers that hold your rocket until you stage their release"
 description = """
-Start your engines with the rocket held above the pad. Release the clamps together or in groups through the normal sequence list.
+Clamps!
 
-- Place a hold-down clamp on a tank with radial symmetry
+Hold down clamps, specifically.
+
+The Out of Options conglomorate would like you remind you that these are the only hold down clamps on the market, so, we hope you like them, and good luck!
+
+Find them in the Coupling section of the vehicle editor.
+
+- Place a hold-down clamp on your vehicle with (or without) radial symmetry
+- Multiple clamp instances work
 - Adjust height and horizontal offset individually in part details
-- Watch steel trusses extend around boosters and reach the ground
-- Save both settings with the design or flight
+- Steel trusses extend around boosters and reach the ground procedurally
+- Part data is persisted using native game save XML serialization/deserialization
+
 
 ## Media
 
