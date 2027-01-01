@@ -11,6 +11,7 @@ Out of Options (OoO) is the fictional parent company of the affiliated mod famil
 | --- | --- | --- |
 | `ooo-rovers-core` | Out of Options Rovers (Core) | Rover code, XML schema and services |
 | `ooo-rovers` | Out of Alignment Rovers | Official rover parts and ready-made vehicles |
+| `ooo-lifeline` | Out of Lifeline | EVA and vessel safety tethers |
 | `ooo-electrics` | Out of Power Systems (OOPS) | Native electric parts |
 | `ooo-launch-complex` | One Way Works Spaceport | One Way Works Spaceport launch complex |
 

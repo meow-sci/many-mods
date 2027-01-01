@@ -1,0 +1,4 @@
+{
+  "mods": [{ "id": "ooo-lifeline", "solution": "OutOfLifeline.slnx" }],
+  "vehicles": ["tests/game/vehicles"]
+}

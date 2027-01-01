@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MeowSci.OutOfLifeline</AssemblyName>
+    <Version>0.1.0</Version>
+    <Description>Elastic EVA safety tethers and surface anchors.</Description>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>ooo-lifeline</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <ProjectReference Include="ooo-lifeline.lib/ooo-lifeline.lib.csproj" />
+    <Compile Include="src/**/*.cs" />
+    <Compile Include="$(RepoRoot)shared/KsaAbstractions/HotkeyGuard.cs" Link="HotkeyGuard.cs" />
+    <ModContent Include="assets/OutOfLifeline.xml" />
+    <ModContent Include="assets/Meshes/OL.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/OL_*.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Vulkan;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Localization;Brutal.Numerics;Brutal.Strings;Brutal.Collections;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
+  </ItemGroup>
+</Project>

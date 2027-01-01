@@ -1,0 +1,23 @@
+---
+type: Verification
+description: Repeatable game-free and orbital tests for the tether prototype.
+---
+# Verification
+
+From the repository root build `dotnet build mods/ooo-lifeline/OutOfLifeline.slnx -c Release` and run `dotnet run --project mods/ooo-lifeline/tests/HostChecks.csproj -c Release --no-build`. Run `python mods/ooo-lifeline/tests/check.py` for GLB dimensions, triangle budgets, picking and texture headers. The fixture exercises the pinned BEPU solver with two dynamic masses, a radial launch and sustained acceleration. The sleeve test measures allocations after construction.
+
+Run `harness/ksa-agent --mod ooo-lifeline setup`, then `launch` and `run mods/ooo-lifeline/tests/game/scenarios/<name>.json` with the same mod selector. Stop the isolated instance after testing.
+
+- **eva** uses lifeline.eva on the controlled test cabin, lifeline.open on the EVA, lifeline.clip with zero-based nearby indices and extra length, lifeline.state for line count, latch, solver steps and geometry, then lifeline.release. It checks two anchors, retargeting and optional dual lines. The open command accepts popup=true for the native menu.
+- **truss** joins a capsule to a free-floating structural girder. Its eight rails include all four sizes, with front and rear rails coincident on the top projection. Check both callout pages and the eighth connection.
+- **vessels** places separate cabins in orbit with different velocities. lifeline.bridge takes from and to names and one-based start and end numbers. Actions open, clip, read, compact and release share the production state. lifeline.profiler reads native rows and shared GPU passes while recording. Inspect the captured source, line and compact views.
+
+## First build measurements
+
+On KSA 2026.12.16.6121, all three orbital scenarios passed. A compact HUD with one vessel link over 23 samples averaged 0.0263 ms for Step, 0.0626 ms for Sweeps and 0.0258 ms for Map. Each reported zero managed bytes per frame. This excludes worker physics, expanded searches and GPU rendering. GPU times are scene-wide. An 80 px drag added 2 m in a separate pointer test.
+
+For a stress test, copy the Clamps hold-test vehicle to a disposable harness save. Replace its four clamps with OutOfOptions_TetherAnchor500 at X = -6.5 and remove their Release decoupler data. At 410 km over Earth, place an EVA about six metres north and three metres below the vehicle centre. Attach to the second nearby rail, wait for latch, then stage the four liquid engines and two solid boosters. With harness damage reporting and temporary protection, one full-throttle run saw a 7.58 m line reach 7.77 m then return to 7.51 m. The harness recorded ExcessiveGForce and Collision. With damage enabled, similar burns lost the EVA. Protection is a diagnostic feature of the harness only.
+
+For a lower-acceleration comparison, move both SRBEMotor controllers to sequence 4 in the disposable save. Start the suit 0.000055 degrees south and 1 m above the vehicle centre, use the first nearby anchor and command the four liquid engines to 20% throttle. At about 1.38 g with normal damage enabled, the 6.69 m line reached 6.87 m. Separation fell to 6.36 m and then 5.61 m after cutoff with the kitten still attached. These are sampled distances, not bounds on the instantaneous load.
+
+In manual testing, move outside 10 m, verify the EVA menu button disappears, then detach via Mods. Test a click, a drag, right-click cancellation, overlapping anchors and page changes. Compare an unlinked vehicle in the same scene. Exercise thrust and look for a stock hull impact without teleportation.

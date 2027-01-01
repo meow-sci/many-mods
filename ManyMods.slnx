@@ -143,6 +143,13 @@
   <Folder Name="/purrtty/vendor/">
     <Project Path="mods/purrtty/vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
   </Folder>
+  <Folder Name="/ooo-lifeline/">
+    <Project Path="mods/ooo-lifeline/OutOfLifeline.csproj" />
+    <Project Path="mods/ooo-lifeline/ooo-lifeline.lib/ooo-lifeline.lib.csproj" />
+  </Folder>
+  <Folder Name="/ooo-lifeline/tests/">
+    <Project Path="mods/ooo-lifeline/tests/HostChecks.csproj" />
+  </Folder>
   <Folder Name="/ooo-electrics/">
     <Project Path="mods/ooo-electrics/OutOfPowerSystems.csproj" />
   </Folder>

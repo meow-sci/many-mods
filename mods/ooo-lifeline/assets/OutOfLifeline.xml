@@ -1,0 +1,171 @@
+<Assets>
+  <MeshAtlas Id="OL_Meshes" Path="Meshes/OL.glb" />
+  <Texture Id="OL_Diffuse" Category="Vessel" Path="Textures/OL_Diffuse.ktx2" />
+  <Texture Id="OL_Normal" Category="Vessel" Path="Textures/OL_Normal.ktx2" />
+  <Texture Id="OL_ORM" Category="Vessel" Path="Textures/OL_ORM.ktx2" />
+  <PbrMaterial Id="OL_MetalAndSleeve">
+    <Diffuse Ref="OL_Diffuse" />
+    <Normal Ref="OL_Normal" />
+    <AoRoughMetal Ref="OL_ORM" />
+  </PbrMaterial>
+  <SubPart Id="OL_Anchor250_Visual">
+    <Components>
+      <PartModel Key="OL_Anchor250_Model">
+        <Mesh Ref="OL_Anchor250" />
+        <Material Ref="OL_MetalAndSleeve" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="OL_Anchor250" /></MeshView>
+    </Components>
+  </SubPart>
+  <Part Id="OutOfOptions_TetherAnchor250" DisplayName="Tether Anchor · 0.25 m">
+    <EditorTags>
+      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Radial" />
+    </EditorTags>
+    <SubParts><SubPart Key="Rail" Ref="OL_Anchor250_Visual" /></SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb Z="-.062" />
+        <Mass Kg="0.775" />
+        <MassSpecificInertia Ixx="0.00721" Iyy=".003" Izz="0.00721" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="Anchor">
+        <Colliders>
+          <Box Key="Bar">
+            <LocationAsmb Z="-.092" />
+            <LengthX M=".034" /><LengthY M="0.25" /><LengthZ M=".034" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+  <SubPart Id="OL_Anchor500_Visual">
+    <Components>
+      <PartModel Key="OL_Anchor500_Model">
+        <Mesh Ref="OL_Anchor500" />
+        <Material Ref="OL_MetalAndSleeve" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="OL_Anchor500" /></MeshView>
+    </Components>
+  </SubPart>
+  <Part Id="OutOfOptions_TetherAnchor500" DisplayName="Tether Anchor · 0.5 m">
+    <EditorTags>
+      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Radial" />
+    </EditorTags>
+    <SubParts><SubPart Key="Rail" Ref="OL_Anchor500_Visual" /></SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb Z="-.062" />
+        <Mass Kg="1.15" />
+        <MassSpecificInertia Ixx="0.02283" Iyy=".003" Izz="0.02283" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="Anchor">
+        <Colliders>
+          <Box Key="Bar">
+            <LocationAsmb Z="-.092" />
+            <LengthX M=".034" /><LengthY M="0.5" /><LengthZ M=".034" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+  <SubPart Id="OL_Anchor1000_Visual">
+    <Components>
+      <PartModel Key="OL_Anchor1000_Model">
+        <Mesh Ref="OL_Anchor1000" />
+        <Material Ref="OL_MetalAndSleeve" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="OL_Anchor1000" /></MeshView>
+    </Components>
+  </SubPart>
+  <Part Id="OutOfOptions_TetherAnchor1000" DisplayName="Tether Anchor · 1 m">
+    <EditorTags>
+      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Radial" />
+    </EditorTags>
+    <SubParts><SubPart Key="Rail" Ref="OL_Anchor1000_Visual" /></SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb Z="-.062" />
+        <Mass Kg="1.9" />
+        <MassSpecificInertia Ixx="0.08533" Iyy=".003" Izz="0.08533" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="Anchor">
+        <Colliders>
+          <Box Key="Bar">
+            <LocationAsmb Z="-.092" />
+            <LengthX M=".034" /><LengthY M="1" /><LengthZ M=".034" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+  <SubPart Id="OL_Anchor2000_Visual">
+    <Components>
+      <PartModel Key="OL_Anchor2000_Model">
+        <Mesh Ref="OL_Anchor2000" />
+        <Material Ref="OL_MetalAndSleeve" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="OL_Anchor2000" /></MeshView>
+    </Components>
+  </SubPart>
+  <Part Id="OutOfOptions_TetherAnchor2000" DisplayName="Tether Anchor · 2 m">
+    <EditorTags>
+      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Radial" />
+    </EditorTags>
+    <SubParts><SubPart Key="Rail" Ref="OL_Anchor2000_Visual" /></SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb Z="-.062" />
+        <Mass Kg="3.4" />
+        <MassSpecificInertia Ixx="0.33533" Iyy=".003" Izz="0.33533" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="Anchor">
+        <Colliders>
+          <Box Key="Bar">
+            <LocationAsmb Z="-.092" />
+            <LengthX M=".034" /><LengthY M="2" /><LengthZ M=".034" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+</Assets>

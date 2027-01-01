@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>OutOfLifeline.HostChecks</AssemblyName>
+    <!-- Keep tiered recompilation out of the steady-state allocation measurement. -->
+    <TieredCompilation>false</TieredCompilation>
+    <HostAssemblyPrivate>true</HostAssemblyPrivate>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Strings;CommunityToolkit.HighPerformance;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />
+    <PackageReference Include="Lib.Harmony" />
+    <ProjectReference Include="../ooo-lifeline.lib/ooo-lifeline.lib.csproj" />
+    <None Include="../assets/OutOfLifeline.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

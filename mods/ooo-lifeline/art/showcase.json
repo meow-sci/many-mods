@@ -1,0 +1,53 @@
+{
+  "title": "Out of Lifeline   /   Tether Anchor",
+  "size": [
+    580,
+    300
+  ],
+  "samples": 10,
+  "views": [
+    "oblique",
+    "face"
+  ],
+  "view_directions": {
+    "oblique": [
+      1.8,
+      -1.2,
+      0.85
+    ],
+    "face": [
+      0,
+      -1,
+      0.18
+    ]
+  },
+  "profiles": [
+    "ksa"
+  ],
+  "parts": [
+    {
+      "id": "Anchor250",
+      "label": "0.25 m",
+      "collection": "OL_Anchor250",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Anchor500",
+      "label": "0.5 m",
+      "collection": "OL_Anchor500",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Anchor1000",
+      "label": "1 m",
+      "collection": "OL_Anchor1000",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Anchor2000",
+      "label": "2 m",
+      "collection": "OL_Anchor2000",
+      "source": "Library.blend"
+    }
+  ]
+}
