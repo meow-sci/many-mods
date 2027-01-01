@@ -2,6 +2,14 @@
 
 Stable releases of `carbon-nite-nite`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.7.0 (2027-01-01)
+
+Changes since [`carbon-nite-nite-1.4.0`](https://github.com/meow-sci/many-mods/compare/carbon-nite-nite-1.4.0...carbon-nite-nite-1.7.0).
+
+### Features
+
+- focus the cryotube and keep vessel control through thaw (8e7554e)
+
 ## 1.4.0 (2027-01-01)
 
 First release of this mod from the many-mods repository.
