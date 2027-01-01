@@ -2,6 +2,12 @@
 
 Stable releases of `clamps`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.10.0 (2027-01-01)
+
+Changes since [`clamps-1.7.0`](https://github.com/meow-sci/many-mods/compare/clamps-1.7.0...clamps-1.10.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.7.0 (2026-12-31)
 
 First release of this mod from the many-mods repository.
