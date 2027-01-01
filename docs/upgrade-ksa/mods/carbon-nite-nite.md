@@ -22,6 +22,8 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 |---|---|---|---|---|---|
 | src/Mod.cs | StarMapBeforeMain, AllModsLoaded, AfterGui, Unload, IModMenuService, ModLibrary.Get | typed-call | StarMap.API, ModLibrary.cs | Missing action or cycle | medium |
 | src/Mod.cs | Part.DrawPartInfo, ShowContextMenu, Program.Editor, ControlledVehicle, Brutal ImGui | harmony-postfix | Part.cs | Buttons disappear or duplicate | medium |
+| Cryotube.cs | PartTree.ElectricalCircuits, Batteries, PowerManager.Consume, Battery.StateUpdater | typed-call | ElectricalCircuits.cs, PowerManager.cs, ModuleStateful.cs | No charge, partial drain or wrong battery | high |
+| Animation.cs | PartModel.Get, PartModelModule.PartModel, PartTreeRenderData.InvalidateMembership | typed-call | PartModelModule.cs, PartTreeRenderData.cs | Stale or shared foil pattern | medium |
 | Cryotube.cs | XmlHelper.BuildAttributeOverrides, AttributeOverrides, PartTemplate.Components, PartInstance.Components, ModuleList.CreateModules | harmony-postfix | XmlHelper.cs, ModuleList.cs | Lost berth or save data | high |
 | Cryotube.cs | ModuleStateful, StateUpdater, KeyHash.Make, IVASeat.AssignedKittenHash, Universe.KittenRoster, Vehicle.MoveCrew | typed-call | ModuleStateful.cs, IVASeat.cs, Vehicle.cs | Wrong crew or stale assignment | high |
 | Cryotube.cs | InputEvents.ApplyInputEvents, Program.GetPlayerDeltaTime | harmony-postfix | InputEvents.cs, Program.cs | Boarding outside safe phase | high |

@@ -175,6 +175,12 @@
     },
     {
       "expect": {
+        "path": "loaded.tubes.0.pattern",
+        "equals": "${board.tubes.0.pattern}"
+      }
+    },
+    {
+      "expect": {
         "path": "loaded.tubes.0.name",
         "equals": "${board.tubes.0.name}"
       }

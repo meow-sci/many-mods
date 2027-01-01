@@ -15,9 +15,12 @@ for name in sorted({row.get("Ref") for row in xml.iter("Mesh")}):
     mesh.calc_loop_triangles()
     assert all(t.area > 0 for t in mesh.loop_triangles), name
     assert all(n.vector.length > .9 for n in mesh.corner_normals), name
-    triangles += len(mesh.loop_triangles)
+    if name in ('CNN_Reach','CNN_Brace','CNN_Catnap','CNN_Flip'):
+        assert len(mesh.loop_triangles) == 3808
+    else:
+        triangles += len(mesh.loop_triangles)
 for image in bpy.data.images:
     if image.name.startswith("CNN_"):
         assert image.filepath.startswith("//") and Path(bpy.path.abspath(image.filepath)).is_file()
 assert triangles < 9000
-print(f"Library checks passed, {triangles} triangles")
+print(f"Library checks passed, {triangles} triangles per tube")

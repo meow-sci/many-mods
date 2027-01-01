@@ -14,7 +14,7 @@ assert collar.get("Key") == "PressureCollar" and collar.findtext("Flags") == "To
 assert [node.get("Key") for node in nodes] == ["Top", "Bottom", "Left", "Right", "Back"]
 assert len(part.findall("Components/IVASeat")) == 1
 assert part.find("Components/Habitat").get("PassesSurfaceAttachments") == "true"
-assert part.find("Components/OutOfOptionsCryotube").attrib == {"Key":"Cryostasis", "CycleSeconds":"7"}
+assert part.find("Components/OutOfOptionsCryotube").attrib == {"Key":"Cryostasis", "CycleSeconds":"7", "FreezeJoules":"100", "WakeJoules":"50"}
 assert len(xml.findall(".//MeshView")) == len(xml.findall(".//PartModelGlass")) == 1
 assert xml.find(".//Light").get("Key") == "CNN_Interior"
 assert xml.find(".//EVADoor").get("SeatId") == part.find("Components/IVASeat").get("Key")
@@ -23,7 +23,8 @@ keys = {s.get("Key") for s in slots}
 assert len(keys) == len(slots)
 assert keys == set("Hatch Hull Vacant Occupied Door Pane Lights West East North South Film Roll Imprint".split())
 assert xml.find("SubPart[@Id='CNN_Dot_Visual']/Components/PartModel/ShadowCaster").text == "false"
-assert {s.get("Ref") for s in slots} | {"CNN_Dot_Visual"} == {s.get("Id") for s in xml.findall("SubPart")}
+variants = {"CNN_Reach", "CNN_Brace", "CNN_Catnap", "CNN_Flip"}
+assert {s.get("Ref") for s in slots} | {"CNN_Dot_Visual"} | {v+"_Visual" for v in variants} == {s.get("Id") for s in xml.findall("SubPart")}
 assert {s.get("Key") for s in slots if s.find("Transform/Scale") is None} == {"Hatch","Hull","Vacant","Door","Pane"}
 art = root / "art"
 assert (art / "Library.blend").stat().st_size > 1024
@@ -58,9 +59,13 @@ for mesh in doc["meshes"]:
     assert set(primitive["attributes"]) == {"POSITION","NORMAL","TEXCOORD_0"}
     if mesh["name"] == "CNN_Dot":
         assert doc["accessors"][primitive["indices"]]["count"] == 6
-    triangles += doc["accessors"][primitive["indices"]]["count"] // 3
+    count = doc["accessors"][primitive["indices"]]["count"] // 3
+    if mesh["name"] in variants:
+        assert count == 3808
+    else:
+        triangles += count
 assert triangles < 9000
 for texture in xml.findall("Texture"):
     path = assets / texture.get("Path")
     assert path.with_suffix(".toml").is_file() and path.read_bytes().startswith(b"\xabKTX 20")
-print(f"Release assets passed, {triangles} triangles")
+print(f"Release assets passed, {triangles} triangles per tube")

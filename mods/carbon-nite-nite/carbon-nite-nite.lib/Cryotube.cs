@@ -4,7 +4,10 @@ using KSA;
 
 namespace OutOfOptions.CarbonNiteNite;
 
-public readonly record struct ChamberState(KeyHash Sleeper, bool ShowCone);
+// These values are persisted. A missing attribute in an earlier save means Classic.
+public enum Imprint : byte { Classic = 0, Reach = 1, Brace = 2, Catnap = 3, Flip = 4 }
+
+public readonly record struct ChamberState(KeyHash Sleeper, bool ShowCone, Imprint Pattern);
 
 public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, EmptyStruct, EmptyStruct>
 {
@@ -16,19 +19,58 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     public sealed class Template : TemplateDataBase
     {
         [XmlAttribute] public float CycleSeconds = 7;
+        [XmlAttribute] public float FreezeJoules = 100;
+        [XmlAttribute] public float WakeJoules = 50;
     }
 
     [XmlType(Data)]
     public sealed class SaveData : SaveDataBase
     {
         [XmlAttribute] public bool ShowCone;
+        [XmlAttribute, System.ComponentModel.DefaultValue((byte)0)] public byte Pattern;
         [XmlAttribute] public string Sleeper = "";
         public override void OnDataLoad(KSA.Mod mod) { }
     }
 
     private readonly double duration;
-    private Cryotube(Template template) : base(template.Key) =>
+    public float FreezeJoules { get; }
+    public float WakeJoules { get; }
+
+    private Cryotube(Template template) : base(template.Key)
+    {
+        FreezeJoules = ValidCost(template.FreezeJoules, 100);
+        WakeJoules = ValidCost(template.WakeJoules, 50);
         duration = float.IsFinite(template.CycleSeconds) ? Math.Clamp(template.CycleSeconds, 2, 30) : 7;
+    }
+
+    private static float ValidCost(float value, float fallback) =>
+        float.IsFinite(value) && value >= 0 ? value : fallback;
+
+    public double AvailableJoules
+    {
+        get
+        {
+            if (Parent.Tree is not { } tree) return 0;
+            var circuits = tree.ElectricalCircuits;
+            double total = 0;
+            foreach (var battery in circuits.Batteries(circuits.IndexFor(Parent)))
+                total += tree.Batteries.GetState(battery).Charge.Value();
+            return total;
+        }
+    }
+
+    // PowerManager can partially satisfy a request. Only publish its staged
+    // battery states when the whole operation has been paid for.
+    private bool TrySpend(float cost)
+    {
+        if (cost == 0) return true;
+        if (Parent.Tree is not { } tree || !(AvailableJoules >= cost)) return false;
+        using var power = new PowerManager(Parent);
+        using var update = new Battery.StateUpdater(tree.Batteries);
+        if (!power.Consume(update.GetNewStates(), new Joules(cost), out _)) return false;
+        update.UpdateBulkStates();
+        return true;
+    }
 
     public static void Install(Harmony harmony)
     {
@@ -65,12 +107,14 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     public override SaveDataBase? GetSaveData(ref uint localRunningId, ModuleStateList states)
     {
         if (!TryGetFrom(states, out var list)) return null;
-        var (hash, showCone) = list.GetState(this);
+        var (hash, showCone, pattern) = list.GetState(this);
+        bool sealedSeat = hash != KeyHash.Zero && hash == Seat.AssignedKittenHash;
         return new SaveData
         {
             InstanceOf = TemplateId, LocalInstanceId = localRunningId++,
             ShowCone = showCone,
-            Sleeper = hash != KeyHash.Zero && hash == Seat.AssignedKittenHash
+            Pattern = sealedSeat ? (byte)pattern : (byte)0,
+            Sleeper = sealedSeat
                 ? Universe.KittenRoster.Find(hash)?.Name ?? "" : ""
         };
     }
@@ -80,7 +124,8 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         var saved = (SaveData)saveData;
         if (TryGetFrom(states, out var list))
             list.GetModuleAndAllMutableStatesForInitialization(this).State =
-                new ChamberState(KeyHash.Make(saved.Sleeper), saved.ShowCone);
+                new ChamberState(KeyHash.Make(saved.Sleeper), saved.ShowCone,
+                    saved.Pattern <= (byte)Imprint.Flip ? (Imprint)saved.Pattern : Imprint.Classic);
     }
 
     public IVASeat Seat => Parent.Modules.Get<IVASeat>()[0];
@@ -105,6 +150,15 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         }
     }
 
+    public Imprint Pattern => CurrentState.Pattern;
+
+    // The game harness can inspect each approved casting on an already sealed tube.
+    public void PreviewImprint(Imprint pattern)
+    {
+        if (Busy || !Frozen || pattern > Imprint.Flip) throw new InvalidOperationException("Seal the tube first");
+        if (pattern != Pattern) SetState(CurrentState with { Pattern = pattern });
+    }
+
     public bool ShowCone => CurrentState.ShowCone;
 
     public void ToggleCone() => SetState(CurrentState with { ShowCone = !ShowCone });
@@ -120,12 +174,17 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     private void Seal()
     {
         Simulation.Suspend(Occupant!, entering: true);
-        SetState(CurrentState with { Sleeper = Seat.AssignedKittenHash });
+        SetState(CurrentState with
+        {
+            Sleeper = Seat.AssignedKittenHash,
+            Pattern = (Imprint)Random.Shared.Next((int)Imprint.Flip + 1)
+        });
     }
 
     public bool Wake()
     {
-        if (Busy || !Frozen || Occupant == null || Parent.Tree?.OwningVehicle == null) return false;
+        if (Busy || !Frozen || Occupant == null || Parent.Tree?.OwningVehicle == null ||
+            !TrySpend(WakeJoules)) return false;
         Start(Seat.AssignedKittenHash, waking: true);
         return true;
     }
@@ -180,7 +239,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
             if (Waking)
             {
                 if (Occupant is { } kitten) Simulation.Suspend(kitten, entering: false);
-                SetState(CurrentState with { Sleeper = KeyHash.Zero });
+                SetState(CurrentState with { Sleeper = KeyHash.Zero, Pattern = Imprint.Classic });
                 foreach (var other in tree.Modules.Get<IVASeat>())
                     if (other != Seat && For(other.Parent) == null && other.AssignedKittenHash == KeyHash.Zero &&
                         Vehicle.MoveCrew(tree, passenger, other) == CrewMoveResult.Moved) break;

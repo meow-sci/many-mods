@@ -4,6 +4,16 @@
   <Texture Id="CNN_Normal" Category="Vessel" Path="Textures/CNN_Normal.ktx2" />
   <Texture Id="CNN_ORM" Category="Vessel" Path="Textures/CNN_ORM.ktx2" />
   <Texture Id="CNN_Emissive" Category="Vessel" Path="Textures/CNN_Emissive.ktx2" />
+  <Texture Id="CNN_Poses_Diffuse" Category="Vessel" Path="Textures/CNN_Poses_Diffuse.ktx2" />
+  <Texture Id="CNN_Poses_Normal" Category="Vessel" Path="Textures/CNN_Poses_Normal.ktx2" />
+  <Texture Id="CNN_Poses_ORM" Category="Vessel" Path="Textures/CNN_Poses_ORM.ktx2" />
+  <Texture Id="CNN_Poses_Emissive" Category="Vessel" Path="Textures/CNN_Poses_Emissive.ktx2" />
+  <PbrMaterial Id="CNN_Poses">
+    <Diffuse Ref="CNN_Poses_Diffuse" />
+    <Normal Ref="CNN_Poses_Normal" />
+    <AoRoughMetal Ref="CNN_Poses_ORM" />
+    <Emissive Ref="CNN_Poses_Emissive" />
+  </PbrMaterial>
   <PbrMaterial Id="CNN_Finish">
     <Diffuse Ref="CNN_Diffuse" />
     <Normal Ref="CNN_Normal" />
@@ -157,6 +167,39 @@
       </PartModel>
     </Components>
   </SubPart>
+  <!-- Alternatives for the single Imprint slot. Only one is drawn per tube. -->
+  <SubPart Id="CNN_Reach_Visual">
+    <Components>
+      <PartModel Key="CNN_Reach_Model">
+        <Mesh Ref="CNN_Reach" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Brace_Visual">
+    <Components>
+      <PartModel Key="CNN_Brace_Model">
+        <Mesh Ref="CNN_Brace" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Catnap_Visual">
+    <Components>
+      <PartModel Key="CNN_Catnap_Model">
+        <Mesh Ref="CNN_Catnap" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_Flip_Visual">
+    <Components>
+      <PartModel Key="CNN_Flip_Model">
+        <Mesh Ref="CNN_Flip" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
   <SubPart Id="CNN_Hatch">
     <Components><EVADoor Key="CNN_Airlock" SeatId="CNN_Berth" /></Components>
   </SubPart>
@@ -268,7 +311,7 @@
         <ForwardAxis Z="-1" />
         <UpAxis X="1" />
       </IVASeat>
-      <OutOfOptionsCryotube Key="Cryostasis" CycleSeconds="7" />
+      <OutOfOptionsCryotube Key="Cryostasis" CycleSeconds="7" FreezeJoules="100" WakeJoules="50" />
     </Components>
   </Part>
 </Assets>

@@ -4,6 +4,8 @@ description: Changes to the Carbon Nite Nite knowledge bundle.
 ---
 # Log
 
+- 2026-12-31 • Added five randomly selected, persistent foil poses, one-time battery costs and 12 orbital listing screenshots.
+
 - 2026-12-31 • Softened the eye contours and changed the mouth impressions to shallow dents in the foil for the five review poses.
 - 2026-12-31 • Revised the Blender studies with smooth paws, pupil-free eyes, upright poses, no tails and stronger Catnap forearms.
 - 2026-12-31 • Added the separate Blender pose studies, pressure-suit boot relief and reproducible review renders.

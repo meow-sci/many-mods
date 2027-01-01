@@ -26,6 +26,7 @@ public sealed partial class Mod(IModMenuService menu)
         {
             _ = ModLibrary.Get<PartTemplate>(Cryotube.PartId);
             Cryotube.LoadDisplay();
+            Cryotube.LoadImprints();
             harmony.PatchAll(typeof(Cryotube).Assembly);
             harmony.Patch(AccessTools.Method(typeof(Part), nameof(Part.DrawPartInfo), Type.EmptyTypes),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(Details)));
@@ -46,6 +47,7 @@ public sealed partial class Mod(IModMenuService menu)
     {
         ready = false;
         Cryotube.UnloadDisplay();
+        Cryotube.UnloadImprints();
         menuItem?.Dispose();
         harmony.UnpatchAll(harmony.Id);
     }
@@ -109,8 +111,16 @@ public sealed partial class Mod(IModMenuService menu)
             if (tube.Frozen)
             {
                 ImGui.TextDisabled("Frozen   /   Shielded"u8);
-                if (ImGui.Button(Utf8.TryWrite(line, $"Wake {tube.Occupant?.Name ?? "kitten"}", out int size)
-                    ? line[..size] : "Wake"u8)) tube.Wake();
+                bool low = tube.WakeJoules > 0 && !(tube.AvailableJoules >= tube.WakeJoules);
+                if (Utf8.TryWrite(line, $"Wake cost   {tube.WakeJoules:G} J", out int count)) ImGui.TextDisabled(line[..count]);
+                if (low) ImGui.TextDisabled("Insufficient battery charge."u8);
+                ImGui.BeginDisabled(low);
+                try
+                {
+                    if (ImGui.Button(Utf8.TryWrite(line, $"Wake {tube.Occupant?.Name ?? "kitten"}", out int size)
+                        ? line[..size] : "Wake"u8)) tube.Wake();
+                }
+                finally { ImGui.EndDisabled(); }
                 return;
             }
             if (tube.Occupant is { } kitten)
@@ -144,6 +154,7 @@ public sealed partial class Mod(IModMenuService menu)
             var reason = tube.Check(selected, out double distance);
             if (double.IsFinite(distance) && Utf8.TryWrite(line, $"{distance:F1} / {Cryotube.Reach:F0} m", out int length))
                 ImGui.Text(line[..length]);
+            if (Utf8.TryWrite(line, $"Freeze cost   {tube.FreezeJoules:G} J", out int cost)) ImGui.TextDisabled(line[..cost]);
             if (reason != null) ImGui.TextDisabled(reason);
             ImGui.BeginDisabled(reason != null);
             try

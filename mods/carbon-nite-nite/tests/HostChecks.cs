@@ -73,7 +73,9 @@ static void Check()
         row.Name = "SubPartTemplate";
         var sub = (SubPartTemplate)visuals.Deserialize(row.CreateReader())!;
         if (sub.Id == "CNN_Lights_Visual") lamps.AddRange(sub.Components.OfType<LightModule.TemplateData>());
-        Require(template.SubPartInstances.Count(s => s.Ref == sub.Id) == (sub.Id == "CNN_Dot_Visual" ? 0 : 1), $"Missing placement for {sub.Id}");
+        bool prototype = sub.Id is "CNN_Dot_Visual" or "CNN_Reach_Visual" or "CNN_Brace_Visual"
+            or "CNN_Catnap_Visual" or "CNN_Flip_Visual";
+        Require(template.SubPartInstances.Count(s => s.Ref == sub.Id) == (prototype ? 0 : 1), $"Missing placement for {sub.Id}");
     }
     Require(lamps.Count == 2 && lamps.Any(l => l.Key == "CNN_Interior") &&
         lamps.Any(l => l.Key == "CNN_InteriorFill"), "Expected two switched rail lights");
@@ -96,6 +98,9 @@ static void Check()
     template.Components.RemoveAll(c => c is not (IVASeat.IVASeatTemplate or Cryotube.Template));
     // Populate the native vector caches just as the game's content loader does.
     foreach (var connector in template.Connectors) connector.OnDataLoad(null!);
+    // The wake cost is split across two small batteries on this test part.
+    template.Components.Add(new Battery.Template { Key = "A", MaximumCapacity = new(20d) });
+    template.Components.Add(new Battery.Template { Key = "B", MaximumCapacity = new(30d) });
     var part = new Part("Tube", template);
     var tree = part.Tree = PartTree.CreateFromNewSinglePart(part);
     // The original collar stays at index zero so existing vehicle XML still mates.
@@ -117,6 +122,9 @@ static void Check()
     Require(nodes[0].Aligned?.Connectors.Contains(nodes.Single(c => c.Id == "Back")) == true,
         "Rear stack and surface mounts must share a site");
     var tube = Cryotube.For(part)!;
+    Require(tube.FreezeJoules == 100 && tube.WakeJoules == 50 && tube.AvailableJoules == 50, "Part energy configuration");
+    var spend = AccessTools.Method(typeof(Cryotube), "TrySpend").CreateDelegate<Func<float, bool>>(tube);
+    Require(!spend(tube.FreezeJoules) && tube.AvailableJoules == 50, "Short charge partially spent");
     Require(!tube.ShowCone, "Guide must be hidden by default");
     tube.ToggleCone();
     Require(tube.ShowCone, "Guide toggle failed");
@@ -203,6 +211,8 @@ static void Check()
     AccessTools.Method(typeof(LifeSupport), "CountCrew").Invoke(null, counts);
     Require((int)counts[2]! == 1 && (int)counts[3]! == 2, "Incorrect forecast or seat count");
 
+    Require(Enum.IsDefined(tube.Pattern), "Invalid random pattern");
+    tube.PreviewImprint(Imprint.Catnap);
     uint id = 93;
     var instance = new PartInstance();
     instance.Components.Add(tube.GetSaveData(ref id, tree.States)!);
@@ -210,8 +220,8 @@ static void Check()
     using var buffer = new StringWriter();
     xml.Serialize(buffer, instance);
     var restored = (PartInstance)xml.Deserialize(new StringReader(buffer.ToString()))!;
-    Require(restored.Components.Single() is Cryotube.SaveData { Sleeper: "TestKitten", ShowCone: true }, "Saved identity lost");
-    Require(tube.Wake(), "Wake rejected");
+    Require(restored.Components.Single() is Cryotube.SaveData { Sleeper: "TestKitten", ShowCone: true, Pattern: (byte)Imprint.Catnap }, "Saved identity lost");
+    Require(tube.Wake() && tube.AvailableJoules == 0 && !tube.Wake(), "Exact charge wake or double spend");
     Cryotube.Advance(2.6);
     pose();
     Require(Piece("Film").Scale.X is > .3 and < .8 && Piece("Roll").Scale.X == 1, "Sheet roll");
@@ -225,7 +235,11 @@ static void Check()
     tube.ToggleCone();
     Require(!tube.ShowCone, "Guide failed to hide");
     tube.ApplySaveData(restored.Components.Single(), tree.States);
-    Require(tube.Frozen && tube.ShowCone && zone.CountKittens() == 1, "Reload failed");
+    Require(tube.Frozen && tube.Pattern == Imprint.Catnap && tube.ShowCone && zone.CountKittens() == 1, "Reload failed");
+    Require(!tube.Wake() && !tube.Busy && tube.Frozen && tube.AvailableJoules == 0 && spend(0),
+        "Unpowered wake changed the occupant or zero cost refused");
+    tube.ApplySaveData(new Cryotube.SaveData { Sleeper = kitten.Name }, tree.States);
+    Require(tube.Frozen && tube.Pattern == Imprint.Classic, "Legacy saves must use the original foil");
     tube.Seat.AssignedKittenHash = KeyHash.Make("SecondKitten");
     Require(!tube.Frozen && zone.CountKittens() == 2, "Stale state affected a replacement");
     Console.WriteLine("PASS: five stack connectors, 15 m guide, native XML, seat identity, cycle, EVA, transfer, forecast and one year of suspended condition");

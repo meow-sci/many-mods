@@ -66,11 +66,23 @@
       "save": "before"
     },
     {
+      "expect": {
+        "path": "before.tubes.0.charge",
+        "equals": 20000
+      }
+    },
+    {
       "call": "cryo.sleep",
       "params": {
         "name": "${eva.name}"
       },
       "save": "reach"
+    },
+    {
+      "expect": {
+        "path": "reach.tubes.0.charge",
+        "equals": 19900
+      }
     },
     {
       "expect": {
@@ -128,6 +140,12 @@
     },
     {
       "expect": {
+        "path": "asleep.tubes.0.charge",
+        "equals": 19900
+      }
+    },
+    {
+      "expect": {
         "path": "asleep.tubes.0.phase",
         "equals": 1
       }
@@ -154,7 +172,14 @@
       "shot": "frozen"
     },
     {
-      "call": "cryo.wake"
+      "call": "cryo.wake",
+      "save": "waking"
+    },
+    {
+      "expect": {
+        "path": "waking.tubes.0.charge",
+        "equals": 19850
+      }
     },
     {
       "sleep": 8
@@ -163,6 +188,12 @@
       "call": "cryo.state",
       "params": {},
       "save": "awakeAgain"
+    },
+    {
+      "expect": {
+        "path": "awakeAgain.tubes.0.charge",
+        "equals": 19850
+      }
     },
     {
       "expect": {

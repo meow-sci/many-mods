@@ -50,7 +50,8 @@ public sealed partial class Cryotube
     }
 
     public string? Check(KittenEva? eva, out double distance) =>
-        Inspect(eva, out distance, out _, out _, out _);
+        Inspect(eva, out distance, out _, out _, out _) ??
+        (FreezeJoules == 0 || AvailableJoules >= FreezeJoules ? null : "Insufficient battery charge.");
 
     private string? Inspect(KittenEva? eva, out double distance, out double3 point,
         out doubleQuat orientation, out EVADoor? hatch)
@@ -84,7 +85,7 @@ public sealed partial class Cryotube
 
     public bool Capture(KittenEva eva)
     {
-        if (Busy || Check(eva, out _) != null) return false;
+        if (Busy || Inspect(eva, out _, out _, out _, out _) != null || !TrySpend(FreezeJoules)) return false;
         target = eva;
         Selection = eva.Id;
         Start(KeyHash.Make(eva.Id), waking: false);

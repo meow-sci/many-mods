@@ -219,19 +219,31 @@ face(0,0,0,.94,1.50,4)
 finish('Film')
 rod((-.464,0,0),(.464,0,0),.047,4,12)
 finish('Roll')
-r = np.loadtxt(art/'relief.txt')
-h,w = r.shape
-verts,faces,coords = [],[],[]
-for j in range(h):
-    for i in range(w):
-        u,v = i/(w-1),j/(h-1)
-        verts.append(((u-.5)*.94,-r[j,i],(.5-v)*1.50))
-        coords.append((.503+.494*u,.997-.994*v))
-        k = j*w+i
-        if i*j:
-            faces.append((k-1,k,k-w,k-w-1))
-mesh(verts,faces,coords,True)
-finish('Imprint')
+poses = mat.copy()
+poses.name = 'CNN • foil variants'
+for node in poses.node_tree.nodes:
+    if node.type == 'TEX_IMAGE':
+        space = node.image.colorspace_settings.name
+        node.image = bpy.data.images.load(str(art/node.image.name.replace('CNN_', 'CNN_Poses_')))
+        node.image.colorspace_settings.name = space
+
+for tile,name in enumerate(('Imprint','Reach','Brace','Catnap','Flip'),start=-1):
+    r = np.loadtxt(art/('relief.txt' if tile<0 else f'relief_{name}.txt'))
+    h,w = r.shape
+    verts,faces,coords = [],[],[]
+    for j in range(h):
+        for i in range(w):
+            u,v = i/(w-1),j/(h-1)
+            verts.append(((u-.5)*.94,-r[j,i],(.5-v)*1.50))
+            if tile < 0:
+                coords.append((.503+.494*u,.997-.994*v))
+            else:
+                coords.append(((tile%2+.006+.988*u)/2,1-(tile//2+.003+.994*v)/2))
+            k = j*w+i
+            if i*j:
+                faces.append((k-1,k,k-w,k-w-1))
+    mesh(verts,faces,coords,True)
+    finish(name,mat if tile<0 else poses)
 
 for state in ('Vacant','Open','Frozen'):
     group = bpy.data.collections.new(state)

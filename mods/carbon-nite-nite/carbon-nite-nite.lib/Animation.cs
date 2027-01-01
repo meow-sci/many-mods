@@ -20,6 +20,18 @@ public sealed partial class Cryotube
     private const double SheetZ = -.91, SealedZ = -.567;
     private enum PoseState { Dirty, Vacant, Awake, Frozen }
     private PoseState lastPose;
+    private Imprint lastPattern;
+    private static PartModel[]? imprints;
+
+    public static void LoadImprints()
+    {
+        static PartModel Model(string id) => PartModel.Get(
+            (PartModelModule.Template)ModLibrary.Get<SubPartTemplate>(id).Components[0]);
+        imprints = [Model("CNN_Imprint_Visual"), Model("CNN_Reach_Visual"), Model("CNN_Brace_Visual"),
+            Model("CNN_Catnap_Visual"), Model("CNN_Flip_Visual")];
+    }
+
+    public static void UnloadImprints() => imprints = null;
 
     private void Pose()
     {
@@ -27,8 +39,10 @@ public sealed partial class Cryotube
         bool occupied = Seat.AssignedKittenHash != KeyHash.Zero;
         var pose = Busy ? PoseState.Dirty : !occupied ? PoseState.Vacant :
             t == 1 ? PoseState.Frozen : PoseState.Awake;
-        if (pose != PoseState.Dirty && lastPose == pose) return;
+        var pattern = t > .72 ? Pattern : Imprint.Classic;
+        if (pose != PoseState.Dirty && lastPose == pose && lastPattern == pattern) return;
         lastPose = pose;
+        lastPattern = pattern;
         var door = Ease(t, 0, ReachStart) - Ease(t, Docked, .45);
         var rotation = doubleQuat.CreateFromAxisAngle(double3.UnitX, -OpenAngle * door);
         var roll = Ease(t, .53, .72);
@@ -62,6 +76,18 @@ public sealed partial class Cryotube
                     break;
                 case "Imprint":
                     visible = vacuum > 0;
+                    // Switch only this part's instance before KSA builds its batches.
+                    // The shared XML template and other tubes stay untouched.
+                    if (visible && imprints != null)
+                    {
+                        var module = piece.Modules.Get<PartModelModule>()[0];
+                        var model = imprints[(int)pattern];
+                        if (module.PartModel != model)
+                        {
+                            module.PartModel = model;
+                            Parent.Tree!.RenderData.InvalidateMembership();
+                        }
+                    }
                     size.Z = Math.Max(.001, vacuum);
                     position.Z = filmDepth;
                     break;

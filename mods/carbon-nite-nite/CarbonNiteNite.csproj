@@ -17,7 +17,7 @@
     <Compile Include="src/**/*.cs" />
     <ModContent Include="assets/CarbonNiteNite.xml" />
     <ModContent Include="assets/Meshes/CNN.glb" ModPath="Meshes/%(Filename)%(Extension)" />
-    <ModContent Include="assets/Textures/CNN_Diffuse.ktx2;assets/Textures/CNN_Normal.ktx2;assets/Textures/CNN_ORM.ktx2;assets/Textures/CNN_Emissive.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/CNN_*.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Localization;Brutal.Numerics;Brutal.Strings;Brutal.Collections;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
   </ItemGroup>
 </Project>
