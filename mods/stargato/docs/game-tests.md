@@ -55,7 +55,7 @@ Use a fresh startup for mesh so other EVA kittens or debris do not obscure the t
 | split | Pause just before handoff, check for mapped draw calls before any physical crossing, then advance past the plane. Look at both screenshots for occlusion. A local rock can obscure one gate. |
 | walk | Native TranslateForward through a right-angle pair, speed preservation and a −90° orbit turn. |
 | jump | Native TranslateForward and TranslateUp, arrival above ground with the expected speed. |
-| traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. |
+| traversal | Two directed impulses, exactly one crossing each way, speed change below 0.00001 m/s. Uses simulation time to avoid frame-rate dependence. Checks native sound playback on equip, both opening pitches, transit and stow. To listen, use a dedicated high profile with a nonzero `audio.masterVolume` and `audio.sfxVolume`. The harness normally mutes the game. |
 | range | Real pointer shots inside 1.2 m and beyond 2 km. |
 | retune | Select an empty channel with a live pair elsewhere. Press G, then switch between single and paired channels. Check that the edit and resize stay on the selected channel, including with the cursor over the HUD. |
 | channels | Run last in a separate fresh 1280 × 720 high-profile scene. Use the tabs for all four channels. Verify each channel color, both matching rims, every shot, all four links, four leased cameras, material loading and a crossing through the back-facing channel 3 entrance from its playable side. |
@@ -95,6 +95,7 @@ On 2026-12-26 the high profile on KSA 6121 loaded Stargato on its own with the a
 - `stargato.launch solid=true speed=5 up=1.1` injects a single CCF velocity in m/s toward a placed gate. It never calls the crossing detector.
 - `stargato.options` toggles the same window as the Mods menu.
 - `stargato.profiler` reports per-row times in ms, managed bytes per frame, recording flags, registration errors and `allSecondaryViewsMs` across all owners. Compare the pair fixture at orbit azimuths 70°, 160° and 250°, elevation −13° and distance 5 m. Wait at least 330 frames after each change.
+- `stargato.state` returns the last successfully started `audioCue` and `audioPitch`, plus the first `audioProblem` in this world. A registered channel may still be muted by the game. Check a slow rover with `moonbuggy` and a kitten with `fall`.
 - `stargato.state` distinguishes leased slots (`views`), posed apertures (`visibleFeeds`) and those using the preceding image (`reusedFeeds`). It also exposes `alternateViews` and the checkbox centre.
 - `stargato.state` reports equip and gate flags, charge, distances, speed, gate-relative handoff speeds, channel color, next and selected rim, HUD grip, tab and control coordinates, scale, placement mode, terrain clearance, hand draw, leased views, pipeline readiness, mapped draw count, last crossing and faults. It also reports active channel counts, both gate owners, mesh stand-off, alignment, selected end, partner availability, current tool and value, wedge and settings coordinates, reveal fraction and pick errors.
 

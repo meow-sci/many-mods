@@ -79,6 +79,7 @@ internal sealed class Traversal
         actor.GetPhysicsStates().GetStatesCcf(out var arrival, out var actual, out _);
         RelativeIn = (velocity - start.SpeedAt(point)).Length();
         RelativeOut = (actual - finish.SpeedAt(arrival)).Length();
+        PortalAudio.Transit(start, finish, RelativeIn);
         RotateView(actor, worldTurn);
         if (actor is not KittenEva kitten) return hit;
         turn = doubleQuat.Concatenate(oldFrame, doubleQuat.Concatenate(worldTurn, actor.BubbleOrigin.GetBub2Cce().Inverse()));

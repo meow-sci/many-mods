@@ -2,6 +2,8 @@
 
 A paired-gate projector for Kitten Space Agency. It fits in an EVA kitten's right paw. The weathered steel and green enamel raygun carries a pair of trapezoids on its sides. Its glowing tip shows the channel color and the rings show the next shot.
 
+The projector powers up and down with **P**. Each successful shot makes a zap, with a lower pitch for the dashed end. The faster a kitten or vehicle crosses a gate, the shorter and higher the whoosh. The game’s SFX slider controls all four effects.
+
 ![A Stargato projector with a solid and a dashed gate on Mars](docs/media/screen1.webp)
 
 Extract the release ZIP into your StarMap instance's Mods directory so that `stargato/mod.toml` is directly inside it. Enable Stargato and start with an EVA kitten under your control.

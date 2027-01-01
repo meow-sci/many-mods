@@ -9,6 +9,10 @@ static void Check(bool condition, string test)
 static void Near(double3 actual, double3 expected, string test) =>
     Check((actual - expected).Length() < 1e-8, $"{test}: expected {expected}, got {actual}");
 
+Check(TransitPitch.At(0) == .88f && TransitPitch.At(3) == 1f, "walking whoosh");
+Check(TransitPitch.At(10) < TransitPitch.At(20) && TransitPitch.At(28) == 2f, "accelerating whoosh");
+Check(TransitPitch.At(3000) == 2f && TransitPitch.At(double.NaN) == 1f, "safe pitch limits");
+
 // Compare the plane support calculation with all four trapezoid corners.
 // Include a grazing bottom corner which a rectangle at the top width misses.
 {

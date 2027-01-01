@@ -120,11 +120,17 @@ public sealed class Mod(IModMenuService menu)
 
     internal static void Equip(bool enabled)
     {
-        if (!enabled) { Stow(); return; }
+        if (!enabled)
+        {
+            if (Owner != null) PortalAudio.Power(false);
+            Stow();
+            return;
+        }
         if (EligibleKitten is not { } kitten) return;
         if (Owner == kitten) return;
         Stow();
         Owner = kitten;
+        PortalAudio.Power(true);
         Crossings = LastEntry = 0;
         LastTraveller = null;
         LastEntrySpeed = LastExitSpeed = 0;
@@ -170,6 +176,7 @@ public sealed class Mod(IModMenuService menu)
     internal static void ChangeWorld()
     {
         Stow();
+        PortalAudio.Reset();
         Pairs.Clear();
         Closing.Clear();
         Sizes.Clear();
@@ -200,6 +207,7 @@ public sealed class Mod(IModMenuService menu)
         if (pair.NextSolid) { pair.Solid = mount; pair.SolidOwner = Owner.Id; }
         else { pair.Dashed = mount; pair.DashedOwner = Owner.Id; }
         Sight.Shot(gate, pair.NextSolid);
+        PortalAudio.Open(pair.NextSolid);
         pair.NextSolid = !pair.NextSolid;
         return true;
     }

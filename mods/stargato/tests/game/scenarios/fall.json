@@ -29,6 +29,8 @@
     {"call":"stargato.state","params":{},"save":"after"},
     {"shot":"arrival","ui":true},
     {"expect":{"path":"after.crossings","equals":1}},
+    {"expect":{"path":"after.audioCue","equals":"StargatoTransit"}},
+    {"expect":{"path":"after.audioProblem","equals":null}},
     {"expect":{"path":"after.entry","equals":1}},
     {"expect":{"path":"after.speedError","min":0,"max":0.00001}},
     {"call":"stargato.clear"},

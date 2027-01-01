@@ -19,6 +19,10 @@ Run `dotnet build mods/stargato/Stargato.slnx -c Release`, `dotnet run -c Releas
 
 # Touchpoints
 
+## Portal sounds
+
+KSA binds `SoundFileReference` and `SoundReference` from XML and updates registered channels in `GameAudio`. Stargato uses that path without patching audio. Check `SfxChannel`, `TwoD`, `SpatialSoundData`, `SimSpeed="Ignore"`, `ModLibrary.TryGet<SoundBehavior>`, `GameAudio.PlaySound` and `IChannel.UpdatePitch` before unpausing. The transit emitter uses the nearest gate relative to `GameAudio.GetAudioCamera()` with zero velocity and a full-band pressure value. Run `traversal` and listen with SFX enabled, then muted. Check a moving gate, a vehicle and repeated falls. Audio trouble must leave placement and handoff intact.
+
 ## Frame lifecycle and input
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |

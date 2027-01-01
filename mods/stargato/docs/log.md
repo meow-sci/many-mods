@@ -1,5 +1,9 @@
 # Update log
 
+## 2027-01-01
+
+Added the original projector sound generator, native SFX routing, gate-relative transit pitch and audio checks.
+
 ## 2026-12-26
 
 Added aperture culling, optional alternate camera updates at rest, and automated camera visibility and reuse checks.
