@@ -5,14 +5,18 @@ name = "Dance Party"
 authors = ["Alex", "aka tomservo"]
 abstract = "A customizable radial menu for EVA dances and local audio"
 description = """
-Press Shift+E on EVA to dance, play audio or start both with one button, even with the HUD hidden. A fresh wheel pairs five dances with bundled audio and leaves Dab silent.
+Press Shift+E on EVA to dance, play your own audio or start both with one button
 
 - Organize dances and tracks into nested wheels with up to 12 buttons each and customize each button’s two-line label
-- Watch the backpack drop behind the kitten and slide back on when the dance ends
-- Switch between kittens to build a group dance. Each kitten keeps dancing and plays its own audio in 3D.
-- Import local files, rescan the audio folder and add display labels
+- The backpack drops behind the kitten and slide back on when the dance ends
+- Switch between kittens to build a group dance! Each kitten keeps dancing and plays its own audio
+- Import local audio files, rescan the audio folder and add display labels
 - Set volume, speed, start delay, repeats and time between plays per button
-- Play Windmill Floss, You can't C me, Dab, Griddy, Neat or Moon Shot once or on a loop. Moon Shot chips a physical golf ball. Neat adds a camera with a working shutter and flash. Press Escape to stop with a short audio fade.
+- Play Windmill Floss, You can't C me, Dab, Griddy, Neat or Moon Shot once or on a loop
+- Moon Shot chips a physical golf ball
+- Neat uses a camera prop with a working shutter and flash
+- Press Escape to interrupt with a short audio fade out
+- Radial menu works even with the HUD hidden
 
 ## Media
 
@@ -37,6 +41,7 @@ github = "meow-sci/many-mods"
 tag_prefix = "dance-party-"
 
 [links]
+forums = "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/dance-party.2601/"
 homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/dance-party"
 repository = "https://github.com/meow-sci/many-mods/tree/main/mods/dance-party"
 bugtracker = "https://github.com/meow-sci/many-mods/issues"
@@ -49,11 +54,11 @@ id = "StarMap"
 min = "0.5.4"
 
 [images.icon]
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/9c301a7f6a08f4d3b932ed93e24679982a561b812734682a34587953e62b653e/mods/dance-party/docs/media/borea_thumbnail.webp"
-sha256 = "8a7352ea5781c5d7115594939fe4dc1526127d2aecabe0ba0e67540bd42253b9"
-width = 1024
-height = 1024
-size = 221900
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/980c63fba5be9a97ad0b5c8457fab89bc246377b623fd6d1f3b83b199961a476/mods/dance-party/docs/media/borea_thumbnail.webp"
+sha256 = "1fc255f300661d66023768d5de105eb94b62d85b9f64adc5f5a735883e07a647"
+width = 512
+height = 512
+size = 74586
 
 [[images.description]]
 id = "screen1"
