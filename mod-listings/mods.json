@@ -44,14 +44,15 @@
       "description": [
         "Mount an Out of Options cryotube on a crew cabin or snap tubes together on the top, bottom, sides or back. The foil rolls down and takes the shape of the kitten in one of five poses. Frost spreads around the glass.",
         "",
-        "- Show the capture cone and retrieve an EVA kitten up to 15 m in front of the glass",
-        "- Listen for the reel clicking, the foil sealing and a different chime for freeze and wake",
-        "- Wake the kitten and watch the arm guide the suit back out on EVA and retract",
-        "- Spend 100 J to start retrieval and 50 J to wake, with no power draw in stasis",
-        "- Read the kitten name and freeze or thaw progress on the dot-matrix display",
-        "- Save food, water, oxygen and scrubber capacity while asleep",
-        "- Use carbonite to shield sleepers from radiation",
-        "- Keep each sleeper and their randomly chosen foil pose in the flight save"
+        "- Show the capture cone as a visual debug aide.",
+        "- Send an EVA kitten up to 15 m in front of the unit into carbonite stasis.",
+        "- Awesome sound effects",
+        "- Wake the kitten back to EVA",
+        "- 100 J to enter stasis, 50 J to thaw. No power draw in stasis",
+        "- Dot-matrix display for status and kitten name",
+        "- Freezing means no use of food, water, oxygen and scrubber capacity while asleep",
+        "- Carbonite to shield kittens from radiation",
+        "- Persists in game save state"
       ],
       "tags": [
         "parts",
