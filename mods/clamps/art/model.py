@@ -93,11 +93,12 @@ def finish(name):
 red, shoe, zinc = range(4), range(4,8), range(8,12)
 # Vessel shoe, clamp forks, hydraulic cylinders and a flexible return line.
 piece((0,-.055,0),(.56,.14,.72),red,.052)
-piece((0,-.145,0),(.44,.075,.55),15,.025)
+# Leave the bolt heads on the flat red land between the insert and the bevel.
+piece((0,-.145,0),(.44,.075,.47),15,.025)
 for side in (-1,1):
     x = side*.173
-    for z in (-.28,.28):
-        rod((x,-.11,z),(x,-.15,z),.069,11,6)
+    for z in (-.272,.272):
+        rod((x,-.11,z),(x,-.15,z),.052,11,6)
     piece((x,-.245,.012),(.127,.275,.426),red,.027)
     rod((side*.239,-.277,.064),(side*.266,-.277,.064),.137,9,16)
     rod((side*.266,-.277,.064),(side*.28,-.277,.064),.087,12,6)
@@ -170,7 +171,6 @@ for side in (-1,1):
     bevel.segments = 3
     bpy.ops.object.modifier_apply(modifier=bevel.name)
     for s in (-1,1):
-        rod((x+.06*side,.65*s,.28),(x+.06*side,.102*s,.954),.051,red,8)
         rod((x+.06*side,.46*s,.29),(x+.184*side,.46*s,.225),.067,shoe,4)
     def flange(a,b,d,t,n):
         rod((side*a,0,pivot),(side*b,0,pivot),d,t,n)
