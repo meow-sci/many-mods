@@ -8,6 +8,15 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 assets = root / "assets"
 xml = ET.parse(assets / "CarbonNiteNite.xml")
+for cue, clip in (("CNN_Love", "i_love_you.ogg"), ("CNN_Know", "i_know.ogg")):
+    sound = xml.find(f"Sound[@Id='{cue}']")
+    assert sound.get("SimSpeed") == "Ignore" and sound.find("Channel").get("Ref") == "SfxChannel"
+    ref = sound.find("SoundFiles/SoundFile").get("Ref")
+    source = xml.find(f"SoundFile[@Id='{ref}']")
+    assert source.get("TwoD") == "true" and source.find("Loop") is None
+    assert source.get("Path") == "Audio/" + clip
+    data = (assets / source.get("Path")).read_bytes()
+    assert data.startswith(b"OggS") and b"\x01vorbis" in data[:64]
 part = xml.find("Part[@Id='OutOfOptions_CarbonNiteNite']")
 collar, *nodes = part.findall("Connectors/Connector")
 assert collar.get("Key") == "PressureCollar" and collar.findtext("Flags") == "ToSurface"
@@ -24,7 +33,10 @@ assert len(keys) == len(slots)
 assert keys == set("Hatch Hull Vacant Occupied Door Pane Lights West East North South Film Roll Imprint".split())
 assert xml.find("SubPart[@Id='CNN_Dot_Visual']/Components/PartModel/ShadowCaster").text == "false"
 variants = {"CNN_Reach", "CNN_Brace", "CNN_Catnap", "CNN_Flip"}
-assert {s.get("Ref") for s in slots} | {"CNN_Dot_Visual"} | {v+"_Visual" for v in variants} == {s.get("Id") for s in xml.findall("SubPart")}
+reliefs = variants | {"CNN_Imprint"}
+far = {mesh+"Far":952 for mesh in reliefs}
+far.update(CNN_WestFar=48, CNN_EastFar=48, CNN_NorthFar=32, CNN_SouthFar=32)
+assert {v+"_Visual" for v in far} | {s.get("Ref") for s in slots} | {"CNN_Dot_Visual"} | {v+"_Visual" for v in variants} == {s.get("Id") for s in xml.findall("SubPart")}
 assert {s.get("Key") for s in slots if s.find("Transform/Scale") is None} == {"Hatch","Hull","Vacant","Door","Pane"}
 art = root / "art"
 assert (art / "Library.blend").stat().st_size > 1024
@@ -60,12 +72,26 @@ for mesh in doc["meshes"]:
     if mesh["name"] == "CNN_Dot":
         assert doc["accessors"][primitive["indices"]]["count"] == 6
     count = doc["accessors"][primitive["indices"]]["count"] // 3
-    if mesh["name"] in variants:
+    if mesh["name"] in far:
+        assert count == far[mesh["name"]]
+    elif mesh["name"] in variants:
         assert count == 3808
     elif mesh["name"] != "CNN_Dot":
         triangles += count
-assert triangles < 9000
+assert triangles == 7998
 for texture in xml.findall("Texture"):
     path = assets / texture.get("Path")
-    assert path.with_suffix(".toml").is_file() and path.read_bytes().startswith(b"\xabKTX 20")
+    family, side = 6, 2048
+    if path.stem.endswith("_Emissive"):
+        family, side = 4, 512 if "Poses" in path.stem else 1024
+    elif path.stem.endswith("_ORM"):
+        side = 1024
+    elif path.stem.endswith("_Normal"):
+        family = 5
+    assert path.with_suffix(".toml").read_text().strip() == f"scblockformatfamily = {family}"
+    with path.open("rb") as stream:
+        header = stream.read(48)
+    assert header.startswith(b"\xabKTX 20")
+    assert struct.unpack_from("<II",header,20) == (side,side)
+    assert struct.unpack_from("<I",header,40)[0] == side.bit_length()-2
 print(f"Release assets passed, {triangles} placed triangles per tube plus two per lit dot")

@@ -15,7 +15,9 @@ for name in sorted({row.get("Ref") for row in xml.iter("Mesh")}):
     mesh.calc_loop_triangles()
     assert all(t.area > 0 for t in mesh.loop_triangles), name
     assert all(n.vector.length > .9 for n in mesh.corner_normals), name
-    if name in ('CNN_Reach','CNN_Brace','CNN_Catnap','CNN_Flip'):
+    if name.endswith('Far'):
+        assert len(mesh.loop_triangles) in (32,48,952)
+    elif name in ('CNN_Reach','CNN_Brace','CNN_Catnap','CNN_Flip'):
         assert len(mesh.loop_triangles) == 3808
     elif name != 'CNN_Dot':
         triangles += len(mesh.loop_triangles)

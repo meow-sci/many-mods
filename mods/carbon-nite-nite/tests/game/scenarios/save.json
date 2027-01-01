@@ -90,6 +90,31 @@
     },
     {
       "expect": {
+        "path": "board.tubes.0.inStasis",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "board.voices.0",
+        "equals": "CNN_Love"
+      }
+    },
+    {
+      "sleep": 1.48
+    },
+    {
+      "call": "cryo.state",
+      "save": "reply"
+    },
+    {
+      "expect": {
+        "path": "reply.voices.0",
+        "equals": "CNN_Know"
+      }
+    },
+    {
+      "expect": {
         "path": "board.tubes.0.name",
         "equals": "${eva.name}"
       }
@@ -107,7 +132,7 @@
       }
     },
     {
-      "sleep": 8
+      "sleep": 6.52
     },
     {
       "call": "cryo.cone"
@@ -126,6 +151,31 @@
     },
     {
       "call": "cryo.state",
+      "save": "eva_awakeAgain"
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.controlledEva",
+        "equals": "${eva.name}"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.evaAssignment",
+        "equals": "EVA"
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "sleep": 0.22
+    },
+    {
+      "call": "cryo.state",
       "params": {},
       "save": "awakeAgain"
     },
@@ -138,7 +188,7 @@
     {
       "expect": {
         "path": "awakeAgain.tubes.0.active",
-        "equals": 1
+        "equals": 0
       }
     },
     {
@@ -166,6 +216,12 @@
       "call": "cryo.state",
       "params": {},
       "save": "loaded"
+    },
+    {
+      "expect": {
+        "path": "loaded.tubes.0.inStasis",
+        "equals": true
+      }
     },
     {
       "expect": {
@@ -205,13 +261,44 @@
     },
     {
       "call": "cryo.state",
+      "save": "eva_thawed"
+    },
+    {
+      "expect": {
+        "path": "eva_thawed.controlledEva",
+        "equals": "${eva.name}"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_thawed.evaAssignment",
+        "equals": "EVA"
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "sleep": 0.22
+    },
+    {
+      "call": "cryo.state",
       "params": {},
       "save": "thawed"
     },
     {
       "expect": {
+        "path": "thawed.tubes.0.inStasis",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
         "path": "thawed.tubes.0.active",
-        "equals": 1
+        "equals": 0
       }
     }
   ]

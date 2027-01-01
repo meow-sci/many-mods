@@ -25,6 +25,8 @@ static void Require(bool ok, string message)
 
 static void Check()
 {
+    Require(Cryotube.UseDistant(55, false) && Cryotube.UseDistant(64, true) &&
+        !Cryotube.UseDistant(64, false) && !Cryotube.UseDistant(76, true), "LOD hysteresis");
     var panel = new DotMatrix();
     Require(panel.Layout("A", 0) && panel.Count == 18 && !panel.Layout("A", 1), "Glyph or layout cache");
     Require(panel.Layout("0123456789", 1) && !panel.Layout("0123456789", 2), "Ten characters should fit");
@@ -67,13 +69,15 @@ static void Check()
     var visuals = new XmlSerializer(typeof(SubPartTemplate), XmlHelper.BuildAttributeOverrides());
     visuals.UnknownAttribute += (_, e) => throw new Exception(e.Attr.Name);
     visuals.UnknownElement += (_, e) => throw new Exception(e.Element.Name);
+    SubPartTemplate? hatch = null;
     var lamps = new List<LightModule.TemplateData>();
     foreach (var row in data.Parent!.Elements("SubPart").ToArray())
     {
         row.Name = "SubPartTemplate";
         var sub = (SubPartTemplate)visuals.Deserialize(row.CreateReader())!;
+        if (sub.Id == "CNN_Hatch") hatch = sub;
         if (sub.Id == "CNN_Lights_Visual") lamps.AddRange(sub.Components.OfType<LightModule.TemplateData>());
-        bool prototype = sub.Id is "CNN_Dot_Visual" or "CNN_Reach_Visual" or "CNN_Brace_Visual"
+        bool prototype = sub.Id.EndsWith("Far_Visual", StringComparison.Ordinal) || sub.Id is "CNN_Dot_Visual" or "CNN_Reach_Visual" or "CNN_Brace_Visual"
             or "CNN_Catnap_Visual" or "CNN_Flip_Visual";
         Require(template.SubPartInstances.Count(s => s.Ref == sub.Id) == (prototype ? 0 : 1), $"Missing placement for {sub.Id}");
     }
@@ -94,7 +98,7 @@ static void Check()
             "Light cone misses the middle of the foil");
     }
     foreach (var slot in template.SubPartInstances)
-        slot.Value = new SubPartTemplate { Id = slot.Ref };
+        slot.Value = slot.Ref == "CNN_Hatch" ? hatch! : new SubPartTemplate { Id = slot.Ref };
     template.Components.RemoveAll(c => c is not (IVASeat.IVASeatTemplate or Cryotube.Template));
     // Populate the native vector caches just as the game's content loader does.
     foreach (var connector in template.Connectors) connector.OnDataLoad(null!);
@@ -133,16 +137,39 @@ static void Check()
     tube.Seat.AssignedKittenHash = kitten.NameHash;
     var zone = new HabitatZone { Wearers = 1 };
     zone.Seats.Add(tube.Seat);
-    // Only a vehicle identity is needed. The EVA prefix must return before stock flight code.
+    // Resolve through a real vessel lookup without initializing the renderer.
     var vessel = tree.OwningVehicle = (Vehicle)RuntimeHelpers.GetUninitializedObject(typeof(Vehicle));
+    vessel.Parts = tree;
+    const string vehicleId = "StasisTest";
+    AccessTools.Property(typeof(Astronomical), "Id").SetValue(vessel, vehicleId);
+    AccessTools.Property(typeof(Astronomical), "Hash").SetValue(vessel, KeyHash.Make(vehicleId));
+    var system = (CelestialSystem)RuntimeHelpers.GetUninitializedObject(typeof(CelestialSystem));
+    AccessTools.Field(typeof(CelestialSystem), "_all").SetValue(system, new LookupCollection<Astronomical>("Tests"));
+    system.All.Register(vessel);
+    AccessTools.Property(typeof(Universe), "CurrentSystem").SetValue(null, system);
+    kitten.TransferToVehicle(vehicleId);
+    Require(!kitten.IsFrozen(), "A seat alone cannot create stasis");
+    var berth = new Core.SpanBuilder(stackalloc char[64]);
+    berth.Append("Crew · ".AsSpan());
+    SeatPicker.AppendSeatName(tree, tube.Seat, ref berth);
+    Require(berth.Written.SequenceEqual("Crew · Cryotube".AsSpan()), "Unexpected seat label");
     kitten.AcuteDose = new Sieverts(.01);
     kitten.LifetimeDose = new Sieverts(.12);
     foreach (var supply in Enum.GetValues<LifeSupportSupply>())
         kitten.Condition.SetTimeWithout(supply, new UniverseTime(2.0));
-    Require(zone.CountKittens() == 2, "Awake occupant missing");
+    Require(zone.CountKittens() == 2 && Vehicle.FindSupplyCarrier(zone, UniverseTime.Zero) == Vehicle.SupplyCarrier.Able,
+        "Awake occupant missing");
     AccessTools.Method(typeof(Cryotube), "Start").Invoke(tube, [kitten.NameHash, false]);
     AccessTools.Method(typeof(Cryotube), "Seal").Invoke(tube, null);
     Require(tube.Frozen && tube.Busy && !tube.Wake() && zone.CountKittens() == 1, "Cycle lock / wearer count");
+    Require(Vehicle.FindSupplyCarrier(zone, UniverseTime.Zero) == Vehicle.SupplyCarrier.NoCrew,
+        "Frozen crew cannot carry supplies");
+    Require(kitten.IsFrozen(), "Matching sleeper was not recognized");
+    kitten.TransferToVehicle(KittenRosterEntryData.EvaAssignmentId);
+    Require(!kitten.IsFrozen(), "Stale seat overrode EVA");
+    kitten.TransferToVehicle("MissingVessel");
+    Require(!kitten.IsFrozen(), "Stale seat overrode transfer");
+    kitten.TransferToVehicle(vehicleId);
     Require(vessel.CheckEva(kitten, tube.Seat) == EvaCheck.Incapacitated, "EVA allowed");
     Require(Vehicle.MoveCrew(tree, kitten.NameHash, tube.Seat) == CrewMoveResult.Incapacitated, "Transfer allowed");
     var pose = AccessTools.Method(typeof(Cryotube), "Pose").CreateDelegate<Action>(tube);
@@ -178,6 +205,17 @@ static void Check()
     Require(kitten.GetAcuteDose(now).Value() == .01 && kitten.LifetimeDose.Value() == .12, "Dose changed");
     foreach (var supply in Enum.GetValues<LifeSupportSupply>())
         Require(kitten.Condition.GetTimeWithout(supply, now).Seconds() == 2, $"Changed {supply}");
+    void CheckStatus(bool frozen)
+    {
+        var message = new Core.SpanBuilder(stackalloc char[64]);
+        SeatPicker.AppendSeatName(tree, tube.Seat, ref message);
+        message.Append(" · ".AsSpan());
+        var native = kitten.Condition.GetWorstRung(now, out _);
+        var line = KittenConditionUi.Format(kitten, now, ref message);
+        Require(kitten.IsFrozen() == frozen && line.Rung == native &&
+            message.Written.SequenceEqual("Cryotube · Carbonite".AsSpan()) == frozen &&
+            (!frozen || line.Status == ConditionLineStatus.Shown), "Stasis label or native health rung changed");
+    }
     var seat = tube.Seat;
     var tickCrew = tick.CreateDelegate<Func<IVASeat, KeyHash>>();
     var dots = new PartModel.PerInstanceData[DotMatrix.Capacity];
@@ -190,6 +228,7 @@ static void Check()
             pose();
             zone.CountKittens();
             tickCrew(seat);
+            CheckStatus(tube.Frozen);
             var readout = tube.Message(2);
             panel.Layout(readout.Text, 2);
             panel.Write(dots, double4x4.Identity, default, readout);
@@ -221,6 +260,15 @@ static void Check()
     xml.Serialize(buffer, instance);
     var restored = (PartInstance)xml.Deserialize(new StringReader(buffer.ToString()))!;
     Require(restored.Components.Single() is Cryotube.SaveData { Sleeper: "TestKitten", ShowCone: true, Pattern: (byte)Imprint.Catnap }, "Saved identity lost");
+    // The isolated host has no camera or EVA physics. Check refusal before
+    // payment and a lost hatch during thaw. The game scenarios exercise launch.
+    Universe.Rules.LifeSupport = false;
+    tree.EnsureDerived(DerivedData.EvaSeats);
+    var airlock = tree.EVADoors.Modules[0];
+    Require(airlock.AlignedSeat == tube.Seat, "Hatch is not aligned");
+    airlock.AlignedSeat = null;
+    Require(!tube.Wake() && tube.AvailableJoules == 50 && tube.Frozen, "Missing hatch spent charge");
+    airlock.AlignedSeat = tube.Seat;
     Require(tube.Wake() && tube.AvailableJoules == 0 && !tube.Wake(), "Exact charge wake or double spend");
     Cryotube.Advance(2.6);
     pose();
@@ -229,18 +277,23 @@ static void Check()
     pose();
     Require(Piece("Door").PositionParentAsmb == Piece("Pane").PositionParentAsmb &&
         Piece("Pane").PositionParentAsmb.Length() > .5 && Piece("Lights").Scale.X == 1, "Open pose");
+    airlock.AlignedSeat = null;
     Cryotube.Advance(2);
-    Require(zone.CountKittens() == 2 && !tube.Frozen && !tube.Busy && tube.Phase == 0, "Wake failed");
+    Require(zone.CountKittens() == 1 && tube.Frozen && !tube.Busy && tube.Phase == 1, "Lost hatch lost passenger");
+    CheckStatus(true);
+    airlock.AlignedSeat = tube.Seat;
     Require(tube.ShowCone, "Wake discarded the guide preference");
     tube.ToggleCone();
     Require(!tube.ShowCone, "Guide failed to hide");
     tube.ApplySaveData(restored.Components.Single(), tree.States);
     Require(tube.Frozen && tube.Pattern == Imprint.Catnap && tube.ShowCone && zone.CountKittens() == 1, "Reload failed");
+    CheckStatus(true);
     Require(!tube.Wake() && !tube.Busy && tube.Frozen && tube.AvailableJoules == 0 && spend(0),
         "Unpowered wake changed the occupant or zero cost refused");
     tube.ApplySaveData(new Cryotube.SaveData { Sleeper = kitten.Name }, tree.States);
     Require(tube.Frozen && tube.Pattern == Imprint.Classic, "Legacy saves must use the original foil");
     tube.Seat.AssignedKittenHash = KeyHash.Make("SecondKitten");
+    CheckStatus(false);
     Require(!tube.Frozen && zone.CountKittens() == 2, "Stale state affected a replacement");
     Console.WriteLine("PASS: five stack connectors, 15 m guide, native XML, seat identity, cycle, EVA, transfer, forecast and one year of suspended condition");
 }

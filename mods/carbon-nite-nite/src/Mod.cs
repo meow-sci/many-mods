@@ -81,14 +81,33 @@ public sealed partial class Mod(IModMenuService menu)
                 {
                     ImGui.Separator();
                     if (Utf8.TryWrite(title[..^1], $"Tube {++index:00}", out int length)) ImGui.Text(Label(title, length));
-                    Draw(tube);
+                    Draw(tube, shared: true);
                 }
             if (index == 0) ImGui.Text("Select a vessel with a cryotube."u8);
         }
-        finally { ImGui.End(); }
+        finally
+        {
+            PanelCharge.Clear();
+            Candidates.Clear();
+            listed = false;
+            ImGui.End();
+        }
     }
 
     private static readonly List<KittenEva> Candidates = [];
+
+    // Reuse only within the Mods panel for one vessel and one draw. Popup
+    // and details calls remain independent. Payment always reads live states.
+    private static readonly Dictionary<int, double> PanelCharge = [];
+    private static bool listed;
+
+    private static double Charge(Cryotube tube, bool shared)
+    {
+        if (!shared) return tube.AvailableJoules;
+        int key = tube.Parent.Tree!.ElectricalCircuits.IndexFor(tube.Parent);
+        if (!PanelCharge.TryGetValue(key, out var value)) PanelCharge[key] = value = tube.AvailableJoules;
+        return value;
+    }
 
     // ImGui pins byte spans directly and reads through the first NUL. A shorter
     // label can reuse the same stack buffer immediately after a longer one.
@@ -98,7 +117,7 @@ public sealed partial class Mod(IModMenuService menu)
         return buffer[..length];
     }
 
-    private static void Draw(Cryotube tube)
+    private static void Draw(Cryotube tube, bool shared = false)
     {
         if (tube.Parent.Tree is not { } tree) return;
         if (Program.Editor != null || tree.OwningVehicle == null)
@@ -122,14 +141,18 @@ public sealed partial class Mod(IModMenuService menu)
             if (tube.Frozen)
             {
                 ImGui.TextDisabled("Frozen   /   Shielded"u8);
-                bool low = tube.WakeJoules > 0 && !(tube.AvailableJoules >= tube.WakeJoules);
+                bool low = tube.WakeJoules > 0 && !(Charge(tube, shared) >= tube.WakeJoules);
                 if (Utf8.TryWrite(line[..^1], $"Wake cost   {tube.WakeJoules:G} J", out int count)) ImGui.TextDisabled(Label(line, count));
                 if (low) ImGui.TextDisabled("Insufficient battery charge."u8);
                 ImGui.BeginDisabled(low);
                 try
                 {
                     if (ImGui.Button(Utf8.TryWrite(line[..^1], $"Wake {tube.Occupant?.Name ?? "kitten"}", out int size)
-                        ? Label(line, size) : "Wake"u8)) tube.Wake();
+                        ? Label(line, size) : "Wake"u8))
+                    {
+                        if (tube.Wake(out var wakeReason)) PanelCharge.Clear();
+                        else TimedAlert.CreateWarning(wakeReason!);
+                    }
                 }
                 finally { ImGui.EndDisabled(); }
                 return;
@@ -141,8 +164,10 @@ public sealed partial class Mod(IModMenuService menu)
                 return;
             }
 
-            var candidates = Cryotube.Candidates(Candidates);
-            tube.Selection ??= (Program.ControlledVehicle as KittenEva ?? candidates.FirstOrDefault())?.Id;
+            var candidates = Candidates;
+            if (!shared || !listed) Cryotube.Candidates(candidates);
+            listed = shared;
+            tube.Selection ??= (Program.ControlledVehicle as KittenEva ?? (candidates.Count == 0 ? null : candidates[0]))?.Id;
             KittenEva? selected = null;
             foreach (var candidate in candidates)
                 if (candidate.Id == tube.Selection) { selected = candidate; break; }
@@ -160,9 +185,10 @@ public sealed partial class Mod(IModMenuService menu)
                 }
                 finally { ImGui.EndCombo(); }
             }
-            candidates.Clear();
+            if (!shared) candidates.Clear();
             if (selected != null) tube.Preview();
-            var reason = tube.Check(selected, out double distance);
+            var reason = tube.Check(selected, out double distance,
+                shared && selected != null ? Charge(tube, shared) : null);
             if (double.IsFinite(distance) && Utf8.TryWrite(line[..^1], $"{distance:F1} / {Cryotube.Reach:F0} m", out int length))
                 ImGui.Text(Label(line, length));
             if (Utf8.TryWrite(line[..^1], $"Freeze cost   {tube.FreezeJoules:G} J", out int cost)) ImGui.TextDisabled(Label(line, cost));
@@ -170,7 +196,7 @@ public sealed partial class Mod(IModMenuService menu)
             ImGui.BeginDisabled(reason != null);
             try
             {
-                if (ImGui.Button("Enter stasis"u8) && selected != null) tube.Capture(selected);
+                if (ImGui.Button("Enter stasis"u8) && selected != null && tube.Capture(selected)) PanelCharge.Clear();
             }
             finally { ImGui.EndDisabled(); }
         }

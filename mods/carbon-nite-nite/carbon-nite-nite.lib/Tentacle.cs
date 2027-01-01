@@ -7,6 +7,8 @@ namespace OutOfOptions.CarbonNiteNite;
 
 public sealed partial class Cryotube
 {
+    private static PbrMaterialReference? armMaterial;
+
     [HarmonyPatch(typeof(PartTree), nameof(PartTree.UpdateRenderData))]
     private static class Retrieval
     {
@@ -24,9 +26,14 @@ public sealed partial class Cryotube
                 if (!display && !arm) continue;
                 var matrix = tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego);
                 if (display) tube.DrawDisplay(in matrix, viewport, zone.IsOpen);
-                if (viewport.IsMain() && list.GetState(tube).ShowCone)
-                    tube.DrawCone(matrix);
-                if (arm) tube.RenderArm(matrix, viewport, frameIndex);
+                bool guide = viewport.IsMain() && list.GetState(tube).ShowCone;
+                if (!arm && !guide) continue;
+                // Bound the full 15 m reach, including the curling tip and hose bend.
+                var camera = viewport.GetCamera();
+                var origin = Glass.Transform(matrix);
+                if (guide && !camera.IsSphereOutsideFrustum(origin, Reach)) tube.DrawCone(matrix);
+                if (arm && !camera.IsSphereOutsideFrustum(origin, Reach + 3 * Math.Max(1, tube.Parent.ScaleTotal.X)))
+                    tube.RenderArm(matrix, viewport, frameIndex);
             }
         }
     }
@@ -44,8 +51,8 @@ public sealed partial class Cryotube
         var forward = double3.UnitX.Transform(suit);
         var tip = port + (waist - side * .18 - port) * length;
         var flex = Math.Min(.48, (tip - port).Length() * .2) * (1 - .65 * Ease(t, .18, .24));
-        var mat = ModLibrary.Get<PbrMaterialReference>("CNN_Finish");
-        if (mat.DiffuseReference?.Value == null || mat.NormalReference?.Value == null || mat.PBRMap?.Value == null) return;
+        var mat = armMaterial;
+        if (mat?.DiffuseReference?.Value == null || mat.NormalReference?.Value == null || mat.PBRMap?.Value == null) return;
         var data = new SplineRenderer.PerDrawData
         {
             AlbedoTextureIndex = mat.DiffuseReference.Value.BindlessHandle,
@@ -58,6 +65,8 @@ public sealed partial class Cryotube
             Span<float3> points = stackalloc float3[path.Length];
             for (int i = 0; i < path.Length; ++i) points[i] = float3.Pack(path[i].Transform(matrix));
             Span<SplineRenderer.TRSComponents> samples = stackalloc SplineRenderer.TRSComponents[40];
+            // The short curling fingers need less longitudinal subdivision.
+            if (path.Length == 4) samples = samples[..16];
             SplineCurve.BuildSamples(points, samples);
             float metres = 0;
             for (int i = 1; i < samples.Length; ++i)

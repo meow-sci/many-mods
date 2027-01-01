@@ -186,6 +186,31 @@
     },
     {
       "call": "cryo.state",
+      "save": "eva_awakeAgain"
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.controlledEva",
+        "equals": "${eva.name}"
+      }
+    },
+    {
+      "expect": {
+        "path": "eva_awakeAgain.evaAssignment",
+        "equals": "EVA"
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "CryoCabin"
+      }
+    },
+    {
+      "sleep": 0.22
+    },
+    {
+      "call": "cryo.state",
       "params": {},
       "save": "awakeAgain"
     },
@@ -204,7 +229,7 @@
     {
       "expect": {
         "path": "awakeAgain.tubes.0.active",
-        "equals": 1
+        "equals": 0
       }
     }
   ]

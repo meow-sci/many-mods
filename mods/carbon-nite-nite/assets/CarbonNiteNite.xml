@@ -1,4 +1,14 @@
 <Assets>
+  <SoundFile Id="CNN_Love_File" Path="Audio/i_love_you.ogg" TwoD="true" Volume="0.77" />
+  <SoundFile Id="CNN_Know_File" Path="Audio/i_know.ogg" TwoD="true" />
+  <Sound Id="CNN_Love" SimSpeed="Ignore" Priority="110">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Love_File" /></SoundFiles>
+  </Sound>
+  <Sound Id="CNN_Know" SimSpeed="Ignore" Priority="110">
+    <Channel Ref="SfxChannel" />
+    <SoundFiles><SoundFile Ref="CNN_Know_File" /></SoundFiles>
+  </Sound>
   <MeshAtlas Id="CNN_Meshes" Path="Meshes/CNN.glb" />
   <Texture Id="CNN_Diffuse" Category="Vessel" Path="Textures/CNN_Diffuse.ktx2" />
   <Texture Id="CNN_Normal" Category="Vessel" Path="Textures/CNN_Normal.ktx2" />
@@ -197,6 +207,79 @@
       <PartModel Key="CNN_Flip_Model">
         <Mesh Ref="CNN_Flip" />
         <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <!-- Distance variants share the close-up materials and retain the same mounting origins. -->
+  <SubPart Id="CNN_ImprintFar_Visual">
+    <Components>
+      <PartModel Key="CNN_ImprintFar_Model">
+        <Mesh Ref="CNN_ImprintFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_ReachFar_Visual">
+    <Components>
+      <PartModel Key="CNN_ReachFar_Model">
+        <Mesh Ref="CNN_ReachFar" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_BraceFar_Visual">
+    <Components>
+      <PartModel Key="CNN_BraceFar_Model">
+        <Mesh Ref="CNN_BraceFar" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_CatnapFar_Visual">
+    <Components>
+      <PartModel Key="CNN_CatnapFar_Model">
+        <Mesh Ref="CNN_CatnapFar" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_FlipFar_Visual">
+    <Components>
+      <PartModel Key="CNN_FlipFar_Model">
+        <Mesh Ref="CNN_FlipFar" />
+        <Material Ref="CNN_Poses" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_WestFar_Visual">
+    <Components>
+      <PartModel Key="CNN_WestFar_Model">
+        <Mesh Ref="CNN_WestFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_EastFar_Visual">
+    <Components>
+      <PartModel Key="CNN_EastFar_Model">
+        <Mesh Ref="CNN_EastFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_NorthFar_Visual">
+    <Components>
+      <PartModel Key="CNN_NorthFar_Model">
+        <Mesh Ref="CNN_NorthFar" />
+        <Material Ref="CNN_Finish" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="CNN_SouthFar_Visual">
+    <Components>
+      <PartModel Key="CNN_SouthFar_Model">
+        <Mesh Ref="CNN_SouthFar" />
+        <Material Ref="CNN_Finish" />
       </PartModel>
     </Components>
   </SubPart>

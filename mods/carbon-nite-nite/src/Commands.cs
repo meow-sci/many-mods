@@ -8,6 +8,37 @@ public sealed partial class Mod
     [AgentCommand("cryo.profiler", Summary = "Cryotube CPU times, allocations, submissions and shared scene GPU times from View > Profiler.")]
     internal static string Profile() => Performance.Report();
 
+    [AgentCommand("cryo.assets", Summary = "Read bound GPU formats and active pod geometry, excluding procedural draws.")]
+    internal static string Assets()
+    {
+        var textures = new Dictionary<string, object>();
+        foreach (var prefix in new[] { "CNN_", "CNN_Poses_" })
+        foreach (var channel in new[] { "Diffuse", "Normal", "ORM", "Emissive" })
+        {
+            string id = prefix + channel;
+            var reference = ModLibrary.Get<TextureReference>(id);
+            if (!reference.IsBound) continue;
+            var texture = reference.Texture;
+            textures[id] = new { width = texture.Width, height = texture.Height, format = texture.Format.ToString() };
+        }
+
+        var tubes = new List<object>();
+        if (Program.ControlledVehicle?.Parts is { } tree)
+            foreach (var tube in tree.Modules.Get<Cryotube>())
+            {
+                int indices = 0;
+                foreach (var part in tube.Parent.SubParts)
+                {
+                    foreach (var model in part.Modules.Get<PartModelModule>())
+                        indices += model.PartModel.Template.Mesh!.Value!.DeviceMeshInterleaved.IndexCount;
+                    foreach (var pane in part.Modules.Get<PartModelGlassModule>())
+                        indices += pane.PartModelGlass.Template.Mesh!.Value!.DeviceMeshInterleaved.IndexCount;
+                }
+                tubes.Add(new { triangles = indices / 3, distant = tube.Distant, railLights = tube.RailLights });
+            }
+        return JsonSerializer.Serialize(new { textures, tubes, avatars = Cryotube.AvatarCount });
+    }
+
     [AgentCommand("cryo.state", Summary = "Report chamber, crew and exposure state.")]
     internal static string State(string parameters)
     {
@@ -21,7 +52,8 @@ public sealed partial class Mod
                 var zone = HabitatZone.FindZone(tree, tube.Parent);
                 tubes.Add(new
                 {
-                    showCone = tube.ShowCone,
+                    showCone = tube.ShowCone, distant = tube.Distant, railLights = tube.RailLights,
+                    avatar = tube.HasAvatar,
                     charge = tube.AvailableJoules, freezeJoules = tube.FreezeJoules, wakeJoules = tube.WakeJoules,
                     pattern = tube.Frozen ? tube.Pattern.ToString() : null,
                     targets = Cryotube.Candidates().Select(e =>
@@ -29,6 +61,7 @@ public sealed partial class Mod
                         var reason = tube.Check(e, out double metres);
                         return new { name = e.Id, reason, distance = double.IsFinite(metres) ? metres : -1 };
                     }).ToArray(),
+                    inStasis = crew?.IsFrozen() ?? false,
                     name = crew?.Name, frozen = tube.Frozen, busy = tube.Busy, phase = tube.Phase,
                     active = zone?.CountKittens(), dose = crew?.LifetimeDose.Value(),
                     acute = crew?.AcuteDose.Value(), eva = crew == null ? null :
@@ -38,7 +71,11 @@ public sealed partial class Mod
                 });
             }
         }
-        return JsonSerializer.Serialize(new { ready, tubes });
+        var voices = GameAudio.ActiveChannels.Select(c => c?.Sound.Id)
+            .Where(id => id is "CNN_Love" or "CNN_Know").ToArray();
+        var eva = Program.ControlledVehicle as KittenEva;
+        return JsonSerializer.Serialize(new { ready, tubes, voices, controlledEva = eva?.Id,
+            evaAssignment = eva == null ? null : Universe.KittenRoster.Find(eva.Hash)?.AssignedVehicleId });
     }
 
     private static Cryotube Selected(string parameters)
@@ -79,8 +116,7 @@ public sealed partial class Mod
     internal static string Wake(string parameters)
     {
         var tube = Selected(parameters);
-        if (!tube.Wake()) throw new InvalidOperationException(tube.Frozen && !tube.Busy && tube.AvailableJoules < tube.WakeJoules
-            ? "Insufficient battery charge." : "Tube is empty or cycling");
+        if (!tube.Wake(out var reason)) throw new InvalidOperationException(reason);
         return State(parameters);
     }
 

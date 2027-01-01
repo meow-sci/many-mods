@@ -11,7 +11,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
 scene = bpy.context.scene
 rng = Random(125)
-mat = bpy.data.materials.new('CNN • brushed steel')
+mat = bpy.data.materials.new('CNN • satin steel')
 mat.use_nodes = True
 nodes, links = mat.node_tree.nodes, mat.node_tree.links
 shader = next(n for n in nodes if n.type == 'BSDF_PRINCIPLED')
@@ -39,6 +39,7 @@ glass = mat.copy()
 glass.name = 'CNN Window'
 next(n for n in glass.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Alpha'].default_value = .13
 pieces = []
+metal_rng = Random(2809)
 
 
 def uv(tile,u,v):
@@ -62,7 +63,20 @@ def mesh(verts,faces,coords,smooth=False):
     pieces.append(obj)
 
 
-def box(pos,size,tile,bevel=0,axis=(0,0,1),sides=0):
+def metal_patch(tile, width, height):
+    # Preserve physical aspect ratio on every panel and chamfer instead of
+    # stretching a full square island onto even the narrowest metal strip.
+    span = max(width, height, .54)
+    w,h = .99*width/span, .99*height/span
+    u0,v0 = metal_rng.random()*(1-w), metal_rng.random()*(1-h)
+    if metal_rng.randrange(2):
+        u0,w = u0+w,-w
+    if metal_rng.randrange(2):
+        v0,h = v0+h,-h
+    return lambda u,v: uv(tile, u0+w*u, v0+h*v)
+
+
+def box(pos,size,tile,bevel=0,axis=(0,0,1),sides=0,slat=False):
     if sides:
         bpy.ops.mesh.primitive_cylinder_add(vertices=sides,radius=.5,depth=1)
     else:
@@ -73,9 +87,16 @@ def box(pos,size,tile,bevel=0,axis=(0,0,1),sides=0):
         axes = sorted(range(3),key=lambda a:abs(p.normal[a]))[:2]
         axes.sort(key=lambda a:-size[a])
         flip = rng.choice([-1,1])
+        patch = metal_patch(tile,size[axes[0]],size[axes[1]]) if tile in (1,2,3) and not sides else None
         for j in p.loop_indices:
             c = me.vertices[me.loops[j].vertex_index].co
-            me.uv_layers.active.data[j].uv = uv(tile,.5+c[axes[0]]*flip,.5-c[axes[1]])
+            if slat and abs(p.normal.y) > .99:
+                tex = uv(tile,.5+c.x*size[0]/1.48,.5-(pos[2]+c.z*size[2])/1.48)
+            elif patch:
+                tex = patch(.5+c[axes[0]],.5-c[axes[1]])
+            else:
+                tex = uv(tile,.5+c[axes[0]]*flip,.5-c[axes[1]])
+            me.uv_layers.active.data[j].uv = tex
     ob.scale = size
     bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
     if bevel:
@@ -103,7 +124,16 @@ def rim(profiles):
     for a,b in zip(profiles,profiles[1:]):
         pts = ring(*a[:4])+ring(*b[:4])
         faces = [(i,(i+1)%8,8+(i+1)%8,8+i) for i in range(8)]
-        mesh(pts,faces,[[uv(a[4],u,v) for u,v in ((0,0),(1,0),(1,1),(0,1))]]*8)
+        coords = []
+        for p,q,r,s in faces:
+            if a[4] in (1,2,3):
+                width = (Vector(pts[q])-Vector(pts[p])).length
+                depth = (Vector(pts[s])-Vector(pts[p])).length
+                patch = metal_patch(a[4],width,depth)
+            else:
+                patch = lambda u,v: uv(a[4],u,v)
+            coords.append([patch(u,v) for u,v in ((0,0),(1,0),(1,1),(0,1))])
+        mesh(pts,faces,coords)
 
 
 def face(x,y,z,w,h,tile):
@@ -131,20 +161,20 @@ def finish(name,material=mat):
 
 
 # Back mounting plane at Y=0. Tapered shoulder slopes into the window seal.
-box((0,-.067,0),(1.19,.134,1.816),2,.045)
+box((0,-.067,0),(1.19,.134,1.816),1,.045)
 box((0,-.144,0),(.92,.046,1.45),3,.018)
 for z in range(-5,6):
-    box((0,-.173,z*.119),(.81,.027,.106),2,.012)
-rim([(.605,.913,.12,-.074,1),(.622,.926,.13,-.121,1),(.622,.926,.13,-.734,2),
+    box((0,-.173,z*.119),(.81,.027,.106),2,.012,slat=True)
+# Overlap the flat section of the rear bevel so orbital daylight cannot leak through.
+rim([(.589,.901,.12,-.074,1),(.622,.949,.153,-.121,1),(.622,.949,.153,-.734,2),
      (.615,.913,.13,-.769,1),(.536,.814,.107,-.958,3),(.499,.778,.096,-.958,2),
      (.499,.778,.096,-.129,2)])
 for s in (-1,1):
     # Folded red bands and side-mounted coolant circuits.
     z = s*.823
     box((0,-.418,z),(1.29,.697,.125),0,.018)
-    box((0,-.433,s*.758),(.985,.65,.022),2,.006)
-    box((0,-.405,s*.93),(.88,.52,.038),2,.012)
-    box((s*.627,-.407,0),(.024,.478,1.406),2,.01)
+    # The continuous shell reaches the stack planes. No cover plates under
+    # the pipe runs, over the caps or on the inside of the retaining straps.
     for y,t in [(-.321,4),(-.49,3)]:
         rod((s*.673,y,-.618),(s*.673,y,.618),.056,t,10)
         for k in (-1,1):
@@ -214,6 +244,20 @@ for i,(name,sign) in enumerate((('West',-1),('East',1),('South',-1),('North',1))
             coords.append(tex[::-1] if reverse else tex)
     mesh(verts,faces,coords)
     finish(name)
+    # Retain the original boundary points and UVs at both ends. At the
+    # switching distance each interval is roughly two screen pixels.
+    steps = 24 if i < 2 else 16
+    ids = [round(q*count/steps) for q in range(steps+1)]
+    distant = [verts[j*2+k] for j in ids for k in (0,1)]
+    faces,coords = [],[]
+    for q,(a,b) in enumerate(zip(ids,ids[1:])):
+        n = q*2
+        order = (n,n+1,n+3,n+2)
+        tex = [uv(5,t/count,v) for t,v in ((a,0),(a,1),(b,1),(b,0))]
+        faces.append(order[::-1] if reverse else order)
+        coords.append(tex[::-1] if reverse else tex)
+    mesh(distant,faces,coords)
+    finish(name+'Far')
 # Origin at the sheet's centre. Local depth is negative toward the window.
 face(0,0,0,.94,1.50,4)
 finish('Film')
@@ -244,6 +288,18 @@ for tile,name in enumerate(('Imprint','Reach','Brace','Catnap','Flip'),start=-1)
                 faces.append((k-1,k,k-w,k-w-1))
     mesh(verts,faces,coords,True)
     finish(name,mat if tile<0 else poses)
+
+    # Bake the fine grid's surface directions into the coarse vertex normals.
+    # The shared atlas still supplies the high-frequency residual. Both grids
+    # cover the identical UV footprint, including the outer seam.
+    fine = bpy.data.objects['CNN_'+name].data
+    keep = [j*w+i for j in range(0,h,2) for i in range(0,w,2)]
+    stride = (w+1)//2
+    quads = [(k-1,k,k-stride,k-stride-1) for k in range(stride,len(keep)) if k%stride]
+    mesh([verts[k] for k in keep],quads,[coords[k] for k in keep],True)
+    far = pieces[0].data
+    far.normals_split_custom_set_from_vertices([tuple(fine.vertices[k].normal) for k in keep])
+    finish(name+'Far',mat if tile<0 else poses)
 
 for state in ('Vacant','Open','Frozen'):
     group = bpy.data.collections.new(state)

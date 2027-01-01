@@ -22,9 +22,29 @@ harness\ksa-agent.cmd --mod carbon-nite-nite call cryo.profiler
 
 **Cycle** includes animation stepping and stock boarding. **Power** covers a payment attempt. **Stasis** covers updates to the occupant's condition epochs. **Pose** covers the once-per-tree animation hook. **Passenger** includes creating and rendering the temporary suit. **Submissions** includes panel culling and writes, plus the nested **Arm** and **Cone** rows. **Controls** measures per-tube UI. Timings exclude work on other threads and code outside these zones, including some stock filtering and the surrounding menu. CPU averages include frames where a zone never ran. The profiler command creates JSON only on request. Avoid polling during a timed block.
 
-KSA owns the indirect part, glass, spline, shadow and light draws. The mod never opens a GPU zone around CPU list writes or splits the game's batches. Use a matched cabin control for GPU comparisons. On build 6121 the main color path uses PBRMaterial. VehicleInstancing and Spline can read zero even during retrieval. The vessel pre-passes, local shadow atlas, glass and sun cascades are useful alongside PBRMaterial. Do not sum overlapping passes. A dot adds two triangles. One arm sweep with 40 samples and ten sides adds 780.
+KSA owns the indirect part, glass, spline, shadow and light draws. The mod never opens a GPU zone around CPU list writes or splits the game's batches. Use a matched cabin control for GPU comparisons. On build 6121 the main color path uses PBRMaterial. VehicleInstancing and Spline can read zero even during retrieval. The vessel pre-passes, local shadow atlas, glass and sun cascades are useful alongside PBRMaterial. Do not sum overlapping passes. A dot adds two triangles. One 40-sample shaft adds 780 triangles and the two 16-sample fingers add 300 each.
 
-## Measured on 2026-12-31
+## After optimization and shell revision
+
+The following rerun used the same hardware, settings, fixtures and sampling procedure as the baseline below. All timings are milliseconds per frame. GPU passes cover the entire scene.
+
+| Scene | Frame mean | Mod submissions CPU | Lighting GPU | Local shadow atlas GPU |
+|---|---:|---:|---:|---:|
+| Cabin control | 4.225–4.278 | 0 | 0.0589–0.0632 | 0.0139–0.0141 |
+| One vacant | 4.301–4.349 | 0.0015–0.0016 | 0.0576–0.0622 | 0.0139–0.0140 |
+| One frozen | 4.288–4.305 | 0.0015–0.0017 | 0.0638–0.0688 | 0.0171–0.0178 |
+| 16 vacant | 2.894–2.897 | 0.0075–0.0079 | 0.0652–0.0671 | 0.0229–0.0238 |
+| 8 of 16 frozen | 2.951–2.971 | 0.0085–0.0102 | 0.1265–0.1294 | 0.0674–0.0690 |
+| 15 of 16 frozen | 2.980–2.989 | 0.0084–0.0085 | 0.1390–0.1399 | 0.0715–0.0730 |
+| Same rack at 250 m | 2.644 | 0.0011 | 0.0699 | 0.0272 |
+
+Compare within each camera setup. The close lighting pass remains similar to baseline. At 250 m all 15 sleepers used the far geometry and no rail lights. The same shared pass fell from 0.1420 to 0.0699. The shadow atlas fell from 0.0715 to 0.0272. The rack held 10,000× at both endpoints, with 17,592 simulated seconds in 1.774 player seconds. Charge stayed at 18,500 J and demand, deprivation and dose stayed zero. These short observations cannot guarantee zero performance impact on other vessels.
+
+Warmed mod zones in these steady samples recorded 0 B/frame. Boarding and initial character construction still allocate. Temporary characters now release on control loss, transition, transfer and disposal. The arm and cone cull by reach, the panel shares candidates and battery snapshots within the draw, and click-time checks remain live. Crew filtering skips redundant seat reads and missing roster searches. The normal animation and display hot paths reuse their state.
+
+The main and pose emission maps use BC4 at 1024 and 512. Both packed material maps use 1024. Diffuse and BC5 normal maps retain 2048. Estimated compressed GPU payload with mips fell from 42.67 to 24.83 MiB, excluding driver overhead. The install archive is about 21.62 MiB. The six cover pieces removed 264 triangles. Native attached counts before display, arm and avatar are 2,918 vacant, 7,914 sealed nearby and 4,130 sealed at distance. The authoring pipeline also streams channels and reuses buffers.
+
+## Baseline before optimization, 2026-12-31
 
 KSA 2026.12.16.6121, StarMap 0.5.4, GeForce RTX 5090 with driver 621.47, native 1920×1080 with 4× MSAA, high screen-space shadows and local shadow slots, six 4096 sun cascades, VSync off. Native profiler open. The studio harness ran 390 uncapped frames per sample, retaining about 299 CPU and 300 GPU frames. The control used the same mod loaded and the same cryo-cabin XML with the cryotube PartRef removed. All photographs and benchmarks use orbital scenes at 410 km. The harness `profiler` scenario covers the one-tube case. See [test instructions](game-tests.md).
 
@@ -55,7 +75,7 @@ A synthetic 4×4 rack attached 16 copies to one cabin with 1.91 m vertical and 1
 
 The placards culled correctly at distance. The cost of lighting persisted. The 15-sleeper steady-state CPU rows measured 0 B/frame. During a separate 650-frame sample at 250 m, the selected warp stayed at 10,000×. About 18,135 simulated seconds elapsed in 1.828 player seconds. The 15 occupants remained protected, with zero active demand, no added dose or deprivation, and charge held at 18,500 J. This short sample does not establish zero warp overhead. The control does not measure the global cost of having the mod loaded.
 
-## Runtime audit and open issues
+## Original runtime review and rationale
 
 Two independent reviews covered the runtime and asset pipeline at e24bae6f. Measurements above use the instrumented build. The review also found missing NUL termination in dynamic ImGui byte labels and an unplaced dot counted in both geometry checks. Those are corrected in this build.
 
@@ -66,7 +86,7 @@ Two independent reviews covered the runtime and asset pipeline at e24bae6f. Meas
 5. **Keep global crew hooks small.** Simulation.cs filters hashes in stock seat loops. Awake seats can be checked twice, missing roster entries can produce a linear scan, and wake transfer retries stock seat and habitat lookups. Profile mixed crews and large stations before changing the filters. Preserve the epoch updates that prevent deprivation and recovery while asleep. The empty moving set returns immediately and no continuous electricity loop runs.
 6. **Retain the display cache and current arm unless a scene warrants changes.** Visible dots share one batch and write 84 bytes per cell to the instance and dent streams every frame. VACANT writes 7,560 bytes per pod. Local shadow casting is off for dots, though sun cascades can repeat the shared draw. The guide submits 200 lines per enabled pod. Arm samples use stack buffers. Test fewer finger samples and cull only against the whole reach envelope if concurrent captures become costly. Consider caching the material lookup. The profiler itself adds timing overhead when open.
 
-## Asset audit
+## Original asset audit
 
 The shipped GLB is 875,420 bytes, with 18 meshes, 18,091 vertices and 23,496 triangles. Four alternative 3,808-triangle imprints and one two-triangle dot are unplaced prototypes. Each tube places **8,262 triangles** across 12 opaque pieces and one six-triangle pane, before display, arm and temporary character. No degenerate geometry, zero-area UVs, out-of-range UVs, reversed face/normal pairs or materially non-unit normals were found.
 
@@ -88,4 +108,4 @@ The 3,808-triangle relief and 1,088 triangles of frost account for 96% of the va
 
 Both emissive masters are grayscale and KSA's mesh and ray-tracing paths read red. Offline high-quality BC4 RMS errors were 0.42 and 0.21 on a 0–255 scale. First test sidecar family 4 and update art/encode.py to preserve it. Then downsample runtime outputs while retaining source artwork. Check placard color, frost, night lamps, far mips and highlights on worn paint before approving smaller maps. Preserve the BC5 red/alpha normal packing and all ORM channels. Avoid reducing pose diffuse or normals first. The pose atlas already halves vertical detail relative to the input studies. Narrow island gutters can bleed in small mips. Preserve the arm's atlas patch coordinates.
 
-Offline scripts in art/finish.py, poses.py and encode.py keep multiple large arrays. Use scoped float32 intermediates and reusable encoding buffers if authoring memory becomes a bottleneck. They do not run in the game. No texture, mesh or lighting changes were applied during this audit.
+Offline scripts in art/finish.py, poses.py and encode.py keep multiple large arrays. Use scoped float32 intermediates and reusable encoding buffers if authoring memory becomes a bottleneck. They do not run in the game. The later implementation and measurements are recorded above.

@@ -2,6 +2,7 @@
 from pathlib import Path
 import sys
 import numpy as np
+from steel import steel
 from PIL import Image, ImageDraw, ImageFont
 
 root = Path(__file__).resolve().parent
@@ -19,10 +20,12 @@ def field(a,b=None,size=(n,n)):
 def pack(pos,color,height,rough,metal,ao,emit=0):
     dy,dx = np.gradient(height)
     nz = 127/np.sqrt(1+dx*dx+dy*dy)
-    data = [color, np.stack((128-dx*nz,128+dy*nz,128+nz),-1),
-            np.stack(np.broadcast_arrays(ao,rough,metal),-1), np.broadcast_to(np.asarray(emit)[...,None],color.shape)]
-    for atlas, pixels in zip(maps.values(),data):
-        atlas.paste(Image.fromarray(np.clip(pixels,0,255).astype('uint8')),pos)
+    def paste(key, pixels):
+        maps[key].paste(Image.fromarray(np.clip(pixels,0,255).astype('uint8')),pos)
+    paste("Diffuse", color)
+    paste("Normal", np.stack((128-dx*nz,128+dy*nz,128+nz),-1))
+    paste("ORM", np.stack(np.broadcast_arrays(ao,rough,metal),-1))
+    paste("Emissive", np.broadcast_to(np.asarray(emit)[...,None],color.shape))
 
 
 # Edge stripping, oxidised primer and clusters of tool marks follow each panel's UV island.
@@ -41,6 +44,10 @@ for tile,base in enumerate([(183,38,23),(190,193,192),(94,105,117),(31,38,44),
             b += rng.uniform(1,5)
             length = rng.exponential(23)
             pen.line((a,b,a+length*np.cos(angle),b+length*np.sin(angle)),int(rng.uniform(30,255)),int(rng.choice([1,1,2])))
+    # Keep the same random sequence for the remaining original artwork.
+    if tile in (1,2,3):
+        pack((tile%2*n,tile//2*n), *steel(tile))
+        continue
     scuff = np.asarray(scars)/255
     bare = (edge < wear) | (scuff+.27*grit > .84) | (grit > 1.48)
     grime = np.clip(.16+.29*oxide+.075*grit+.39*np.exp(-edge*14),0,.8)
@@ -81,13 +88,18 @@ for tile,base in enumerate([(183,38,23),(190,193,192),(94,105,117),(31,38,44),
             region = (y>=i/4)&(y<(i+1)/4)
             color[region] = c
             emit[region] = [60,62,94,0][i]
+        # The narrow glass strip spans the entire window. Avoid magnifying
+        # brushed-metal grooves over the liner when viewed against the sun.
+        pane = y >= .75
+        height[pane] = .004*grain[pane]
+        rough[pane] = 107 + 3*grain[pane] + 6*oxide[pane]
     pack((tile%2*n,tile//2*n),color,height,rough,metal,255-55*grime,emit)
 
 
 # Sculpt at texture resolution. Sample a coarse surface for silhouette, keep the
 # fine wrinkles, lips, pupils and pad impressions in the tangent-space residual.
 w,h = 1024,2048
-v,u = np.indices((h,w),dtype='f')
+v,u = np.indices((h,w),dtype='f',sparse=True)
 z = (.5-v/(h-1))*1.5
 x = (u/(w-1)-.5)*.94
 
@@ -225,10 +237,13 @@ for cx,cz,count,reach in ((-.031,.241,15,.39),(-.245,-.151,9,.26),(.265,.056,12,
     taper = np.clip((r-gap)/.074,0,1)*bell(r/reach)
     wrinkle += .010*strength*taper*bell(folds/(.23+.18*strength))
 
+del phase, curvature, folds, strength, taper, theta, r
+
 # Blur through downsampling, avoiding sharp discontinuities at silhouette seams.
 def blur(m,k):
-    return np.asarray(Image.fromarray(m.astype('f')).resize((w//k,h//k),Image.Resampling.BILINEAR).resize((w,h),Image.Resampling.BICUBIC))
+    return np.asarray(Image.fromarray(m.astype('f',copy=False)).resize((w//k,h//k),Image.Resampling.BILINEAR).resize((w,h),Image.Resampling.BICUBIC))
 surface = blur(shape,12)+blur(detail,4)+wrinkle*np.clip(1.10-shape*6,.12,1)
+del shape, detail, wrinkle
 coarse = Image.fromarray(surface).resize((35,57),Image.Resampling.BILINEAR)
 if review:
     root = root.parents[2]/'artifacts'/'cryoposes'/'Classic'

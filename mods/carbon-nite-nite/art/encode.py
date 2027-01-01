@@ -8,8 +8,6 @@ import numpy as np
 from PIL import Image
 
 
-
-
 class Params(C.Structure):
     _fields_ = [('structSize', C.c_uint32), ('uastc', C.c_bool), ('verbose', C.c_bool), ('noSSE', C.c_bool), ('threadCount', C.c_uint32),
                 ('compressionLevel', C.c_uint32), ('qualityLevel', C.c_uint32), ('maxEndpoints', C.c_uint32),
@@ -49,19 +47,18 @@ def raw_ktx2(levels):
     d = struct.pack('<I', 4 + len(block)) + block
     off = 80 + 24 * n
     pos = off + len(d)
-    body, place = b'', [0] * n
-    for k in range(n - 1, -1, -1):
-        pad = (-pos) % 4
-        body += bytes(pad)
-        pos += pad
-        place[k] = pos
-        b = levels[k].tobytes()
-        body += b
-        pos += len(b)
-    out = b'\xabKTX 20\xbb\r\n\x1a\n' + struct.pack('<9I', 37, 1, w, h, 0, 0, 1, n, 0) + struct.pack('<4I2Q', off, len(d), 0, 0, 0, 0)
-    for k in range(n):
-        out += struct.pack('<3Q', place[k], levels[k].nbytes, levels[k].nbytes)
-    return out + d + body
+    # RGBA levels already end on a four-byte boundary. Write straight into
+    # one allocation instead of repeatedly copying an ever larger mip chain.
+    out = bytearray(pos + sum(level.nbytes for level in levels))
+    out[:12] = b'\xabKTX 20\xbb\r\n\x1a\n'
+    struct.pack_into('<9I4I2Q', out, 12, 37, 1, w, h, 0, 0, 1, n, 0, off, len(d), 0, 0, 0, 0)
+    out[off:pos] = d
+    for k in reversed(range(n)):
+        level = np.ascontiguousarray(levels[k])
+        struct.pack_into('<3Q', out, 80 + 24*k, pos, level.nbytes, level.nbytes)
+        memoryview(out)[pos:pos+level.nbytes] = memoryview(level).cast('B')
+        pos += level.nbytes
+    return out
 
 
 def must(code, what):
@@ -78,10 +75,19 @@ def encode(lib, png, output):
     if normal:
         # Basis stores the two BC5 components in color and alpha.
         pixels = pixels[..., [0, 0, 0, 1]]
-    data = raw_ktx2(mips(pixels, png.stem.endswith(("_Diffuse", "_Emissive"))))
+    emissive = png.stem.endswith("_Emissive")
+    if emissive and not (np.array_equal(pixels[..., 0], pixels[..., 1]) and
+                         np.array_equal(pixels[..., 0], pixels[..., 2])):
+        raise ValueError(f"BC4 requires a monochrome emissive map in {png}")
+    # Keep the source masters. Use the same filtered levels as the original
+    # chains so the smaller output has exactly the original lower mips.
+    skip = 2 if png.stem == "CNN_Poses_Emissive" else int(emissive or png.stem.endswith("_ORM"))
+    data = raw_ktx2(mips(pixels, png.stem.endswith("_Diffuse") or emissive)[skip:])
+    raw = (C.c_ubyte * len(data)).from_buffer(data)
     tex = C.c_void_p()
-    must(lib.ktxTexture2_CreateFromMemory(data, C.c_size_t(len(data)), 1, C.byref(tex)), "reading RGBA")
+    must(lib.ktxTexture2_CreateFromMemory(raw, C.c_size_t(len(data)), 1, C.byref(tex)), "reading RGBA")
     try:
+        del raw, data, pixels
         params = Params()
         params.structSize = C.sizeof(Params)
         params.threadCount = os.cpu_count() or 8
@@ -92,7 +98,7 @@ def encode(lib, png, output):
         path = output / (png.stem + ".ktx2")
         must(lib.ktxTexture2_WriteToNamedFile(tex, str(path).encode()), "writing KTX2")
         path.with_suffix(".toml").write_text(
-            f"scblockformatfamily = {5 if normal else 6}\n", encoding="utf-8", newline="\n")
+            f"scblockformatfamily = {5 if normal else 4 if emissive else 6}\n", encoding="utf-8", newline="\n")
         print(f"Encoded {path.name} ({path.stat().st_size:,} bytes)", flush=True)
     finally:
         lib.ktxTexture2_Destroy(tex)

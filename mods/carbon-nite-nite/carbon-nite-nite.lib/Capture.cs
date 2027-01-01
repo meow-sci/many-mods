@@ -9,12 +9,23 @@ public sealed partial class Cryotube
     private const double HalfHeight = .85, HalfWidth = .55, Flare = .65;
     private static readonly double3 Glass = new(0, 0, -1);
     private static readonly string TooFar = $"Move within {Reach:F0} m of the glass.";
-    internal const double ReachStart = .125, Contact = .20, Docked = .32;
+    internal const double ReachStart = .125, ExitPhase = .14, Contact = .20, Docked = .32;
     private static readonly double3 Grip = new(0, 0, -.435);
     private static readonly doubleQuat Upright = doubleQuat.CreateFromRotationMatrix(
         new double4x4(0,0,-1,0, 0,-1,0,0, -1,0,0,0, 0,0,0,1));
     public string? Selection { get; set; }
+    // Only live, pre-contact grabs reserve a suit. Release the reference on
+    // boarding, cancellation or disposal, even when the vessel is destroyed.
+    private static readonly Dictionary<KittenEva, Cryotube> Claims = new(ReferenceEqualityComparer.Instance);
     private KittenEva? target;
+
+    private void ReleaseTarget()
+    {
+        if (target == null) return;
+        Claims.Remove(target);
+        target = null;
+    }
+
     private double3 contactPoint;
     private doubleQuat contactPose;
 
@@ -32,7 +43,7 @@ public sealed partial class Cryotube
     {
         var tree = Parent.Tree!;
         tree.EnsureDerived(DerivedData.EvaSeats);
-        foreach (var door in tree.EVADoors.Modules)
+        foreach (var door in Parent.SubtreeModules.Get<EVADoor>())
             if (door.Parent.FullPart == Parent && door.AlignedSeat == Seat) return door;
         return null;
     }
@@ -49,9 +60,9 @@ public sealed partial class Cryotube
         return null;
     }
 
-    public string? Check(KittenEva? eva, out double distance) =>
+    public string? Check(KittenEva? eva, out double distance, double? displayedCharge = null) =>
         Inspect(eva, out distance, out _, out _, out _) ??
-        (FreezeJoules == 0 || AvailableJoules >= FreezeJoules ? null : "Insufficient battery charge.");
+        (FreezeJoules == 0 || (displayedCharge ?? AvailableJoules) >= FreezeJoules ? null : "Insufficient battery charge.");
 
     private string? Inspect(KittenEva? eva, out double distance, out double3 point,
         out doubleQuat orientation, out EVADoor? hatch)
@@ -60,13 +71,13 @@ public sealed partial class Cryotube
         point = default;
         orientation = default;
         hatch = null;
-        if (eva == null || eva.IsDisposed || Universe.CurrentSystem?.All.Get<KittenEva>(KeyHash.Make(eva.Id)) != eva)
+        if (eva == null || eva.IsDisposed || Universe.CurrentSystem?.All.Get<KittenEva>(eva.Hash) != eva)
             return "Select a kitten on EVA.";
         if (Parent.Tree?.OwningVehicle is not { IsDisposed: false } host ||
             Seat.AssignedKittenHash != KeyHash.Zero || (Busy && target != eva)) return "Chamber unavailable.";
-        foreach (var other in Moving)
-            if (other != this && other.target == eva) return "Another chamber is retrieving this kitten.";
-        if (Universe.KittenRoster.Find(KeyHash.Make(eva.Id)) is not { Kia: false, HasLethalDose: false } kitten ||
+        if (Claims.TryGetValue(eva, out var other) && other != this)
+            return "Another chamber is retrieving this kitten.";
+        if (Universe.KittenRoster.Find(eva.Hash) is not { Kia: false, HasLethalDose: false } kitten ||
             (Universe.Rules.LifeSupport && kitten.Condition.IsIncapacitated(Universe.GetElapsedTime())))
             return "Kitten unavailable.";
 
@@ -86,9 +97,10 @@ public sealed partial class Cryotube
     public bool Capture(KittenEva eva)
     {
         if (Busy || Inspect(eva, out _, out _, out _, out _) != null || !TrySpend(FreezeJoules)) return false;
+        Claims.Add(eva, this);
         target = eva;
         Selection = eva.Id;
-        Start(KeyHash.Make(eva.Id), waking: false);
+        Start(eva.Hash, waking: false);
         return true;
     }
 
@@ -102,18 +114,33 @@ public sealed partial class Cryotube
         // The EVA stays under stock physics until the tip closes. From here on
         // one seated crew member owns the animated suit and the saved state.
         if (eva.BoardVehicle(Parent.Tree!.OwningVehicle!, door!) != CrewSeatResult.Seated) return false;
-        target = null;
+        ReleaseTarget();
         Seal();
+        PlayVoice("CNN_Love");
         return true;
+    }
+
+    private double3 exitWaist;
+
+    private double3 ExitWaist(EVADoor door)
+    {
+        // Match EVADoor.ComputeFreeFloatSpawnPositionAsmb for the stock
+        // backpack (0.930 m radius, COM 0.419 m above its origin). These
+        // dimensions affect only the last frame of the visual stand-in.
+        var suitCenter = new double3(0, 0, -.419);
+        var offset = door.Parent.PositionVehicleAsmb - Parent.PositionVehicleAsmb;
+        var center = offset + offset.NormalizeOrZero() * (.930 + .25) + suitCenter;
+        return center.Transform(Parent.Asmb2VehicleAsmb.Inverse()) / Parent.ScaleTotal
+            + (Grip - suitCenter).Transform(Upright);
     }
 
     private double3 Waist(double t, out doubleQuat rotation)
     {
-        var rest = new double3(-.554, 0, -.57 + .15 * Ease(t, .72, .80)) + Grip.Transform(Upright);
+        var rest = new double3(-.554, 0, -.57 + .15 * Ease(t, VacuumStart, .80)) + Grip.Transform(Upright);
         rotation = Upright;
         if (!Busy || t >= Docked) return rest;
+        if (Waking) return exitWaist + (rest - exitWaist) * Ease(t, ExitPhase, Docked);
         var outside = rest - double3.UnitZ * .87;
-        if (Waking) return outside + (rest - outside) * Ease(t, .14, Docked);
 
         // Guide oblique arrivals to the centre before crossing the rim.
         var align = Ease(t, Contact, .286);

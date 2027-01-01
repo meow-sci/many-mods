@@ -64,7 +64,7 @@
     {"expect":{"path":"empty.gpu.PBRMaterial.average","min":0.0001}},
     {"expect":{"path":"cone.submissions.guideLines","equals":200}},
     {"expect":{"path":"cone.cpu.Cone.average","min":0.0001}},
-    {"expect":{"path":"reach.submissions.armTriangles","equals":2340}},
+    {"expect":{"path":"reach.submissions.armTriangles","equals":1380}},
     {"expect":{"path":"reach.submissions.armSweeps","equals":3}},
     {"expect":{"path":"pull.cpu.Arm.average","min":0.0001}},
     {"expect":{"path":"asleep.tubes.0.frozen","equals":true}},

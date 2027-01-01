@@ -33,6 +33,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     }
 
     private readonly double duration;
+    private readonly double replyAt;
     public float FreezeJoules { get; }
     public float WakeJoules { get; }
 
@@ -41,6 +42,9 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         FreezeJoules = ValidCost(template.FreezeJoules, 100);
         WakeJoules = ValidCost(template.WakeJoules, 50);
         duration = float.IsFinite(template.CycleSeconds) ? Math.Clamp(template.CycleSeconds, 2, 30) : 7;
+        // End the 824 ms reply at the leading edge of the foil. On very
+        // short custom cycles the first line must finish before the reply.
+        replyAt = Math.Max(Contact + .97 / duration, RollStart - .824 / duration);
     }
 
     private static float ValidCost(float value, float fallback) =>
@@ -182,16 +186,49 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         });
     }
 
-    public bool Wake()
+    // Only the stock EVA check and the final synchronous handoff can pass
+    // the stasis guard. No other seat or vessel is unlocked during thaw.
+    internal bool CheckingExit { get; private set; }
+
+    private string? WakeBlockReason(out EVADoor? door)
     {
-        if (Busy || !Frozen || Occupant == null || Parent.Tree?.OwningVehicle == null ||
-            !TrySpend(WakeJoules)) return false;
+        door = null;
+        if (Busy || !Frozen || Occupant is not { Kia: false } kitten ||
+            Parent.Tree?.OwningVehicle is not { IsDisposed: false } vessel)
+            return "Tube is empty or cycling.";
+        door = Hatch();
+        if (door == null) return "Cryotube hatch unavailable.";
+        CheckingExit = true;
+        try
+        {
+            return vessel.CheckEva(kitten, Seat) switch
+            {
+                EvaCheck.Ready => null,
+                EvaCheck.NoSuitSupply => "No air or CO₂ canisters to fill the EVA suit.",
+                _ => "Kitten is too unwell for EVA."
+            };
+        }
+        finally { CheckingExit = false; }
+    }
+
+    public bool Wake() => Wake(out _);
+
+    public bool Wake(out string? reason)
+    {
+        reason = WakeBlockReason(out var door);
+        if (reason != null) return false;
+        if (!TrySpend(WakeJoules))
+        {
+            reason = "Insufficient battery charge.";
+            return false;
+        }
+        exitWaist = ExitWaist(door!);
         Start(Seat.AssignedKittenHash, waking: true);
         return true;
     }
 
     private KeyHash passenger;
-    public bool Busy => passenger != KeyHash.Zero;
+    public bool Busy => Waking || passenger != KeyHash.Zero;
     public bool Waking { get; private set; }
     public double Phase => Busy ? progress : Frozen ? 1 : 0;
     private double progress;
@@ -216,6 +253,13 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
 
     public static void Advance(double seconds)
     {
+        // Seated callbacks stop as soon as the player changes vessels.
+        for (int i = Avatars.Count - 1; i >= 0; --i)
+        {
+            var tube = Avatars[i];
+            if (tube.Parent.Tree?.OwningVehicle != Program.ControlledVehicle ||
+                tube.Seat.AssignedKittenHash != tube.drawn) tube.ReleaseAvatar();
+        }
         if (Moving.Count == 0) return;
         using var zone = Performance.Measure(Performance.Cpu.Cycle);
         // Boarding and disposal can remove tubes during Step.
@@ -228,26 +272,70 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
         finally { Pending.Clear(); }
     }
 
+    private static void PlayVoice(string id)
+    {
+        if (ModLibrary.TryGet<SoundBehavior>(id, out var sound) && sound != null)
+            GameAudio.Play2DSound(sound, out _, 1f);
+    }
+
+    private bool ExitToEva(Vehicle vessel)
+    {
+        if (Hatch() is not { } door || Occupant is not { Kia: false } kitten) return false;
+        Simulation.Suspend(kitten, entering: false);
+        // We are already on the stock input thread. Spawn through this exact
+        // hatch now, so the real EVA replaces the temporary suit in one frame.
+        CheckingExit = true;
+        try { door.SpawnEva(vessel, Seat, kitten, Program.GetHoveredCamera()); }
+        finally { CheckingExit = false; }
+        if (Seat.AssignedKittenHash != KeyHash.Zero) return false;
+
+        // Stock free-float spawns inherit the ship's axes, which need not
+        // match this mount. Set the initial attitude only. Keep KSA's spawn
+        // position, orbit, suit, controls and all subsequent motion untouched.
+        if (Program.ControlledVehicle is KittenEva eva && eva.Hash == passenger)
+        {
+            var local = Parent.Asmb2VehicleAsmb * Upright;
+            eva.Teleport(null, vessel.Body2Cce * local, vessel.BodyRates.Transform(local.Inverse()));
+        }
+        SetState(CurrentState with { Sleeper = KeyHash.Zero, Pattern = Imprint.Classic });
+        ReleaseAvatar();
+        passenger = KeyHash.Zero;
+        return true;
+    }
+
     private void Step(double seconds)
     {
         if (target != null)
         {
             if (Track(seconds)) return;
         }
-        else if (Parent.Tree is { OwningVehicle: not null } tree && Seat.AssignedKittenHash == passenger && Frozen)
+        else if (Waking && passenger == KeyHash.Zero)
         {
+            // Only the empty door is moving now. KSA owns the astronaut.
+            progress = Math.Max(0, progress - seconds / duration);
+            if (progress > 0) return;
+        }
+        else if (Parent.Tree?.OwningVehicle is { IsDisposed: false } vessel &&
+                 Seat.AssignedKittenHash == passenger && Frozen)
+        {
+            double previous = progress;
             progress = Math.Clamp(progress + (Waking ? -1 : 1) * seconds / duration, 0, 1);
-            if (Waking ? progress > 0 : progress < 1) return;
             if (Waking)
             {
-                if (Occupant is { } kitten) Simulation.Suspend(kitten, entering: false);
-                SetState(CurrentState with { Sleeper = KeyHash.Zero, Pattern = Imprint.Classic });
-                foreach (var other in tree.Modules.Get<IVASeat>())
-                    if (other != Seat && For(other.Parent) == null && other.AssignedKittenHash == KeyHash.Zero &&
-                        Vehicle.MoveCrew(tree, passenger, other) == CrewMoveResult.Moved) break;
+                if (progress > ExitPhase) return;
+                if (!ExitToEva(vessel))
+                    TimedAlert.CreateWarning("EVA unavailable. The kitten remains in stasis.");
+                else if (progress > 0) return;
+            }
+            else
+            {
+                if (previous < replyAt && progress >= replyAt) PlayVoice("CNN_Know");
+                if (progress >= HideSuit && avatar != null) ReleaseAvatar();
+                if (progress < 1) return;
             }
         }
-        target = null;
+        ReleaseTarget();
+        ReleaseAvatar();
         passenger = KeyHash.Zero;
         Waking = false;
         Moving.Remove(this);
@@ -256,6 +344,7 @@ public sealed partial class Cryotube : ModuleStateful<Cryotube, ChamberState, Em
     public override void Dispose()
     {
         Moving.Remove(this);
+        ReleaseTarget();
         ReleaseAvatar();
         base.Dispose();
     }

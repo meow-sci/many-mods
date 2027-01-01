@@ -43,7 +43,7 @@ def field(a,b,size):
 
 
 w,h = 1024,2048
-v,u = np.indices((h,w),dtype='f')
+v,u = np.indices((h,w),dtype='f',sparse=True)
 z = (.5-v/(h-1))*1.5
 x = (u/(w-1)-.5)*.94
 
@@ -170,10 +170,13 @@ for cx,cz,count,reach in centers:
     taper = np.clip((r-gap)/.074,0,1)*bell(r/reach)
     wrinkle += .010*strength*taper*bell(folds/(.23+.18*strength))
 
+del phase, curvature, folds, strength, taper, theta, r
+
 # Blur through downsampling, avoiding sharp discontinuities at silhouette seams.
 def blur(m,k):
-    return np.asarray(Image.fromarray(m.astype('f')).resize((w//k,h//k),Image.Resampling.BILINEAR).resize((w,h),Image.Resampling.BICUBIC))
+    return np.asarray(Image.fromarray(m.astype('f',copy=False)).resize((w//k,h//k),Image.Resampling.BILINEAR).resize((w,h),Image.Resampling.BICUBIC))
 surface = blur(shape,12)+blur(detail,4)+wrinkle*np.clip(1.10-shape*6,.12,1)
+del shape, detail, wrinkle
 coarse = Image.fromarray(surface).resize((35,57),Image.Resampling.BILINEAR)
 np.savetxt(root/'relief.txt',np.asarray(coarse),fmt='%.5f')
 residual = surface-np.asarray(coarse.resize((w,h),Image.Resampling.BICUBIC))
@@ -182,9 +185,14 @@ noise = field(280,430,(w,h))
 color = np.array([173,188,201])*(1-occlusion+.04*noise+.034*field(35,61,(w,h)))[...,None]
 dy,dx = np.gradient(residual*649)
 nz = 127/np.sqrt(1+dx*dx+dy*dy)
-channels = dict(Diffuse=color,Normal=np.stack((128-dx*nz,128+dy*nz,128+nz),-1),
-                ORM=np.stack((255-185*occlusion,101+12*noise+27*occlusion,178-57*occlusion),-1),
-                Emissive=np.repeat((46*(1-occlusion))[...,None],3,axis=2))
-for key, pixels in channels.items():
+def save_channel(key, pixels):
     Image.fromarray(np.clip(pixels,0,255).astype('uint8')).save(root/f'{name}_{key}.png',compress_level=2)
+
+# Stream one full-size channel at a time rather than retaining four arrays.
+save_channel("Diffuse", color)
+del color
+save_channel("Normal", np.stack((128-dx*nz,128+dy*nz,128+nz),-1))
+del dx, dy, nz
+save_channel("ORM", np.stack((255-185*occlusion,101+12*noise+27*occlusion,178-57*occlusion),-1))
+save_channel("Emissive", np.broadcast_to((46*(1-occlusion))[...,None],(h,w,3)))
 print(name, 'relief', round(float(np.max(np.asarray(coarse))),3), 'm')

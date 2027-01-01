@@ -17,21 +17,42 @@ public sealed partial class Cryotube
     private const double OpenAngle = 155 * Math.PI / 180;
     // Recess the sealed sheet behind the four light strips. Its highest point
     // projects 223 mm toward the glass, leaving 189 mm clear at full draw.
+    private const double RollStart = .53, VacuumStart = .72;
     private const double SheetZ = -.91, SealedZ = -.567;
     private enum PoseState { Dirty, Vacant, Awake, Frozen }
     private PoseState lastPose;
     private Imprint lastPattern;
-    private static PartModel[]? imprints;
+    private static (PartModel Near, PartModel Far)[]? imprints;
+    private static readonly Dictionary<string, (PartModel Near, PartModel Far)> Pieces = new();
+    private bool wantFar;
+    internal bool Distant { get; private set; }
+    internal static int AvatarCount => Avatars.Count;
+    internal bool HasAvatar => avatar != null;
+    internal bool RailLights { get; private set; }
+    private const double HideSuit = .80;
 
     public static void LoadImprints()
     {
-        static PartModel Model(string id) => PartModel.Get(
-            (PartModelModule.Template)ModLibrary.Get<SubPartTemplate>(id).Components[0]);
-        imprints = [Model("CNN_Imprint_Visual"), Model("CNN_Reach_Visual"), Model("CNN_Brace_Visual"),
-            Model("CNN_Catnap_Visual"), Model("CNN_Flip_Visual")];
+        static PartModel Model(string name) => PartModel.Get(
+            (PartModelModule.Template)ModLibrary.Get<SubPartTemplate>("CNN_" + name + "_Visual").Components[0]);
+        static (PartModel, PartModel) Pair(string id) => (Model(id), Model(id + "Far"));
+        imprints = [Pair("Imprint"), Pair("Reach"), Pair("Brace"), Pair("Catnap"), Pair("Flip")];
+        foreach (string id in new[] { "West", "East", "North", "South" }) Pieces[id] = Pair(id);
+        foreach (string id in new[] { "Lights", "Roll", "Occupied", "Vacant" })
+        {
+            var model = Model(id);
+            Pieces[id] = (model, model);
+        }
+        armMaterial = ModLibrary.Get<PbrMaterialReference>("CNN_Finish");
     }
 
-    public static void UnloadImprints() => imprints = null;
+    public static void UnloadImprints()
+    {
+        while (Avatars.Count > 0) Avatars[^1].ReleaseAvatar();
+        armMaterial = null;
+        Pieces.Clear();
+        imprints = null;
+    }
 
     private void Pose()
     {
@@ -39,14 +60,17 @@ public sealed partial class Cryotube
         bool occupied = Seat.AssignedKittenHash != KeyHash.Zero;
         var pose = Busy ? PoseState.Dirty : !occupied ? PoseState.Vacant :
             t == 1 ? PoseState.Frozen : PoseState.Awake;
-        var pattern = t > .72 ? Pattern : Imprint.Classic;
-        if (pose != PoseState.Dirty && lastPose == pose && lastPattern == pattern) return;
+        var pattern = t > VacuumStart ? Pattern : Imprint.Classic;
+        bool distant = wantFar && pose == PoseState.Frozen;
+        if (pose != PoseState.Dirty && lastPose == pose && lastPattern == pattern && Distant == distant) return;
+        Distant = distant;
+        bool changed = false;
         lastPose = pose;
         lastPattern = pattern;
         var door = Ease(t, 0, ReachStart) - Ease(t, Docked, .45);
         var rotation = doubleQuat.CreateFromAxisAngle(double3.UnitX, -OpenAngle * door);
-        var roll = Ease(t, .53, .72);
-        var vacuum = Ease(t, .72, .84);
+        var roll = Ease(t, RollStart, VacuumStart);
+        var vacuum = Ease(t, VacuumStart, .84);
         var ice = Ease(t, .84, 1);
         var filmDepth = SheetZ + (SealedZ - SheetZ) * vacuum;
         foreach (var piece in Parent.SubParts)
@@ -76,18 +100,6 @@ public sealed partial class Cryotube
                     break;
                 case "Imprint":
                     visible = vacuum > 0;
-                    // Switch only this part's instance before KSA builds its batches.
-                    // The shared XML template and other tubes stay untouched.
-                    if (visible && imprints != null)
-                    {
-                        var module = piece.Modules.Get<PartModelModule>()[0];
-                        var model = imprints[(int)pattern];
-                        if (module.PartModel != model)
-                        {
-                            module.PartModel = model;
-                            Parent.Tree!.RenderData.InvalidateMembership();
-                        }
-                    }
                     size.Z = Math.Max(.001, vacuum);
                     position.Z = filmDepth;
                     break;
@@ -103,6 +115,20 @@ public sealed partial class Cryotube
                     break;
                 default: continue;
             }
+            // KSA batches every attached PartModel, even at zero scale. Keep
+            // its required slot with a tiny internal quad, sharing the dot batch.
+            // The 2-triangle film, moving door and separate glass need no swap.
+            if (dotModel != null && imprints != null && piece.Id is not ("Door" or "Pane" or "Film"))
+            {
+                var pair = piece.Id == "Imprint" ? imprints[(int)pattern] : Pieces[piece.Id];
+                var desired = !visible ? dotModel : distant ? pair.Far : pair.Near;
+                var module = piece.Modules.Get<PartModelModule>()[0];
+                if (module.PartModel != desired)
+                {
+                    module.PartModel = desired;
+                    changed = true;
+                }
+            }
             if (!visible)
             {
                 size = new double3(.001);
@@ -112,6 +138,7 @@ public sealed partial class Cryotube
             if (piece.PositionParentAsmb != position) piece.PositionParentAsmb = position;
             if (piece.Asmb2ParentAsmb != orientation) piece.Asmb2ParentAsmb = orientation;
         }
+        if (changed) Parent.Tree!.RenderData.InvalidateMembership();
     }
 
     [HarmonyPatch(typeof(PartTreeRenderData), nameof(PartTreeRenderData.EnsureBuilt))]
@@ -128,10 +155,38 @@ public sealed partial class Cryotube
     [HarmonyPatch(typeof(LightModule), nameof(LightModule.UpdateRenderData))]
     private static class Interior
     {
-        static bool Prefix(LightModule __instance) =>
-            __instance.TemplateId is not ("CNN_Interior" or "CNN_InteriorFill") || __instance.Parent.Scale.X > .01;
+        static bool Prefix(LightModule __instance, in double4x4 matrixVehicleAsmb2Ego, IViewport viewport)
+        {
+            if (__instance.TemplateId is not ("CNN_Interior" or "CNN_InteriorFill")) return true;
+            if (For(__instance.Parent.FullPart) is not { } tube) return true;
+            if (__instance.Parent.Scale.X < .01)
+            {
+                if (viewport.IsMain()) tube.RailLights = false;
+                return false;
+            }
+            var matrix = tube.Parent.MatrixAsmb2Ego(in matrixVehicleAsmb2Ego);
+            var center = new double3(0, 0, -.8).Transform(matrix);
+            var camera = viewport.GetCamera();
+            double scale = tube.Parent.ScaleTotal.X;
+            double w = camera.EgoToClip(center).W;
+            double pixels = w <= 0 ? double.PositiveInfinity :
+                .949 * Math.Abs(camera.MVP.projection.M22) * scale * viewport.Size.Y / w;
+            bool far = UseDistant(pixels, tube.wantFar);
+            bool show = !far && !camera.IsSphereOutsideFrustum(center, 2.5 * Math.Max(1, scale));
+            // A secondary camera may need light, but cannot toggle the shared
+            // mesh for the main view. Apply the main view's LOD at next build.
+            if (viewport.IsMain())
+            {
+                tube.wantFar = far;
+                tube.RailLights = show && __instance.IsActive;
+            }
+            return show;
+        }
     }
 
+    internal static bool UseDistant(double pixels, bool wasFar) => pixels < (wasFar ? 76 : 56);
+
+    private static readonly List<Cryotube> Avatars = [];
     private KittenRenderable? avatar;
     private KeyHash drawn;
     private static readonly AccessTools.FieldRef<KittenRenderable, CharacterAvatar> Character =
@@ -141,7 +196,9 @@ public sealed partial class Cryotube
 
     private void ReleaseAvatar()
     {
-        avatar?.Dispose();
+        if (avatar == null) return;
+        Avatars.Remove(this);
+        avatar.Dispose();
         avatar = null;
     }
 
@@ -155,16 +212,21 @@ public sealed partial class Cryotube
             if (For(__instance.Parent) is not { } tube || viewport.Is(ViewportType.CharacterPortrait)) return true;
             using var zone = Performance.Measure(Performance.Cpu.Passenger);
             double t = tube.Phase;
-            if ((tube.Busy && t < .14) || t >= .80 || tube.Occupant is not { } kitten)
+            if ((tube.Busy && t < ExitPhase) || t >= HideSuit || tube.Occupant is not { } kitten)
             {
                 tube.ReleaseAvatar();
                 return false;
             }
             if (tube.drawn != kitten.NameHash) tube.ReleaseAvatar();
             tube.drawn = kitten.NameHash;
-            var model = tube.avatar ??= new KittenRenderable(kitten.Character);
+            if (tube.avatar == null)
+            {
+                tube.avatar = new KittenRenderable(kitten.Character);
+                Avatars.Add(tube);
+            }
+            var model = tube.avatar;
             var character = Character(model);
-            character.Attachments.Mmu.Enabled = tube.Busy && !tube.Waking && t < .30;
+            character.Attachments.Mmu.Enabled = tube.Busy && t < .30;
             // Let the collar retract the visor and helmet together. Transform
             // copies are local to this draw, so multiple views cannot accumulate scale.
             ref var helmet = ref character.Attachments.Helmet;
@@ -179,7 +241,9 @@ public sealed partial class Cryotube
             var pose = double4x4.CreateFromQuaternion(rotation)
                 * double4x4.CreateTranslation(waist - Grip.Transform(rotation))
                 * tube.Parent.MatrixAsmb2Ego(in matrixAsmb2Ego);
-            var locomotion = new LocomotionState { Mode = LocomotionMode.Grounded, UprightAlignment = 1 };
+            var locomotion = tube.Waking && t < .28
+                ? new LocomotionState { Mode = LocomotionMode.Mmu }
+                : new LocomotionState { Mode = LocomotionMode.Grounded, UprightAlignment = 1 };
             KittenAnimInputs inputs = default;
             var fright = t > .49 ? new double3(.001, 0, 0) : double3.Zero;
             var fold = float4x4.CreateScale(extension);
