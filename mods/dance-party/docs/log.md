@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2027-01-01
 
+Added Running Man on button 9 with a four-step loop, the pack drop and live playback checks.
+
 Documented the Dance plays slider and the four-pass Moonwalk default.
 
 Updated the Moonwalk arm swing and the live check for automatic stopping after one pass.
