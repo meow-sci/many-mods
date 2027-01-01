@@ -4,7 +4,7 @@ namespace OutOfOptions.Lifeline;
 
 // The weightless sleeve has no gameplay mass. Integrate only relative motion,
 // in a translating, nonrotating frame at the rail. Never subtract orbital floats.
-internal sealed class Cable
+internal sealed partial class Cable
 {
     internal const int N = 24;
     private const float Damping = .04f, Smoothing = .05f, BendFactor = .23f;
@@ -22,6 +22,12 @@ internal sealed class Cable
 
     internal void Step(float3 end, float length, float dt, Contacts? scene = null, float rigidity = .68f)
     {
+        int steps = Prepare(end,length,dt,scene);
+        if (steps != 0) Integrate(end,length,steps,scene,rigidity);
+    }
+
+    private int Prepare(float3 end, float length, float dt, Contacts? scene)
+    {
         float distance = end.Length();
         ContactCount = 0;
         if (scene != null)
@@ -33,7 +39,7 @@ internal sealed class Cable
                 Nodes.CopyTo(previous,0);
                 seeded = routed = true;
                 ContactCount = Route.Count-2;
-                return;
+                return 0;
             }
             routed = Route.Count > 2;
         }
@@ -57,11 +63,16 @@ internal sealed class Cable
             remainder = 0;
             if (scene != null && (distance < length || Route.Blocked))
                 ContactCount += scene.Project(Nodes,previous);
-            return;
+            return 0;
         }
         remainder += Math.Clamp(dt, 0, .1f);
         int steps = (int)(remainder/H);
         remainder -= steps*H;
+        return steps;
+    }
+
+    private void Integrate(float3 end, float length, int steps, Contacts? scene, float rigidity)
+    {
         var from = Nodes[N];
         float segment = length/N;
         for (int s = 1; s <= steps; s++)

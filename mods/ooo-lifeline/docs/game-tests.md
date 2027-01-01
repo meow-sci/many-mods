@@ -13,6 +13,10 @@ Run `harness/ksa-agent --mod ooo-lifeline setup`, then `launch` and `run mods/oo
 - **truss** joins a capsule to a free-floating structural girder. Its eight rails include all four sizes, with front and rear rails coincident on the top projection. Check both callout pages and the eighth connection.
 - **vessels** places separate cabins in orbit with different velocities. lifeline.bridge takes from and to names and one-based start and end numbers. Actions open, clip, read, compact and release share the production state. lifeline.profiler reads native rows and shared GPU passes while recording. Inspect the captured source, line and compact views.
 
+- **perf** starts with the profiler closed, places an EVA twice to cancel initial drift, connects four rear rails and reads the profiler after 5, 15 and 27 wall seconds. Use a fresh game for each build. Compare Step + Sweeps + Map in the later windows. Contacts and Sight are nested. Check the triangle count and latch state before interpreting times. The interactive harness may run at different simulation rates.
+
+For a local paired CPU comparison with history available, run `python mods/ooo-lifeline/tests/compare.py` after the Release build. It compiles the original playtest sources in a temporary namespace, alternates measurement order and checks 6,400 moving cable updates per scene. The 4,096-shape case is sparse, while three and five ships deliberately overlap rotated boxes throughout the cable volume. These isolated scenes omit Gather, rendering and BEPU.
+
 ## Regression notes
 
 The original EVA scenario exposed a load spike after retargeting behind the capsule. With harness protection enabled for diagnosis the engine reported ExcessiveGForce. As the moving clip cleared a collider the route added a large detour in a single step. Throw now measures the initial route and TakeUp amortizes added path error. The same test passed with ordinary damage active and 0.35 m of travel on the metre bar. HostChecks verifies the temporary allowance falls to zero and direct outward acceleration gets no added slack.

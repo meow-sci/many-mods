@@ -229,6 +229,39 @@ internal sealed class HullIndex
         Fit(i);
     }
 
+    // Reject several adjacent edges per tree walk. A leaf is only a
+    // candidate. The final Cast still resolves in edge, ship and leaf order.
+    internal int Candidates(ReadOnlySpan<Vector3> chain, Part? ignore)
+    {
+        int mask = 0;
+        var margin = new Vector3(Contacts.Skin);
+        for (int edge = 0; edge < Cable.N; edge += 4)
+        {
+            var a = chain[edge];
+            var b = chain[edge+1];
+            var c = chain[edge+2];
+            var d = chain[edge+3];
+            var e = chain[edge+4];
+            var low = Vector3.Min(a,Vector3.Min(Vector3.Min(b,c),Vector3.Min(d,e)))-margin;
+            var high = Vector3.Max(a,Vector3.Max(Vector3.Max(b,c),Vector3.Max(d,e)))+margin;
+            for (int i = 0; i < used;)
+            {
+                ref readonly var node = ref tree[i];
+                if (Outside(in node,low,high)) { i = node.Next; continue; }
+                ++i;
+                if (node.Leaf < 0 || (ignore != null && solids[node.Leaf].Module?.Parent == ignore)) continue;
+                for (int j = edge; j < edge+4; ++j)
+                    if (!Outside(in node,Vector3.Min(chain[j],chain[j+1])-margin,Vector3.Max(chain[j],chain[j+1])+margin))
+                        mask |= 1 << j;
+            }
+        }
+        return mask;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool Outside(in Branch node, Vector3 low, Vector3 high) =>
+        Vector3.GreaterThanAny(low,node.Max) || Vector3.LessThanAny(high,node.Min);
+
     // Clip the entire finite edge against expanded convex half-spaces. A
     // particle-only test would miss a thin antenna between two samples.
     internal bool Cast(Vector3 a, Vector3 b, float skin, Part? ignore, out Hit hit, int pinned = 0)
@@ -239,8 +272,7 @@ internal sealed class HullIndex
         for (int i = 0; i < used;)
         {
             ref var node = ref tree[i];
-            if (low.X > node.Max.X || low.Y > node.Max.Y || low.Z > node.Max.Z ||
-                high.X < node.Min.X || high.Y < node.Min.Y || high.Z < node.Min.Z)
+            if (Outside(in node,low,high))
             { i = node.Next; continue; }
             ++i;
             if (node.Leaf < 0) continue;

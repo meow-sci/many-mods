@@ -37,6 +37,8 @@ Build mods/ooo-lifeline/OutOfLifeline.slnx, run HostChecks and follow [game test
 
 HostChecks must match SplineCurve.BuildSamples rings bit for bit on supported SIMD hosts. Recheck the 16-way unpinned curve, arc search and double reflection orientation with each KSA upgrade. The gate still uses stock sampling. Verify both moving endpoints when several lines share one ship and when switching between ships, since the last transform for each role is reused within the draw pass.
 
+Dispatch queues only independent sleeve work, flushing before the prefix returns. Check the perf scenario for four latched lines with 3,736 triangles and confirm unchanged worker constraint installation.
+
 Check a vessel without anchors and a distant EVA for an unchanged popup. Select a near EVA, move the clip and watch a jetpack pull. Join separate rotating craft and release. Run quick with a default HUD, check visible tags, cat position, the four-line limit and reel controls. Verify that native contacts remain active and worker steps cease adding links after release. Inspect atlas detail and ensure the HUD hides independently of cable rendering.
 
 # Upgrade history

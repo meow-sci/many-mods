@@ -16,6 +16,12 @@ Quick Connect uses zero skin and skips each endpoint rail. Cable contact uses a 
 
 The loaded clip approaches the projected outgoing tangent along local Y and stops 62 mm short of either bar end. This leaves clearance for the brackets, ferrules and gate. A slack clip stays where it stopped. The target reel interval is 0.5 to 50 m. Payout is 5 m/s and retrieval 1.5 m/s. Four links use eight temporary constraints. Incompatible lengths on diverging vessels can impose extreme loads.
 
+## Batching
+
+Prepare the route, slide, reel and native limits in dispatch order. A queue groups four independent slack sleeves on the same fixed-step count. Each Vector128 lane solves a different sleeve, preserving the serial order of every bend, bond and collision. Taut lines, partial groups and unsupported hosts use the existing scalar path. Each line retains its own frame scratch. Worker constraints and their lifetime are unchanged.
+
+For each projection, transform 25 points into each candidate hull frame once. Traverse the flat tree with the expanded bounds of four adjacent edges (see [coherent BVH traversal](https://graphics.stanford.edu/~boulos/papers/togbvh.pdf)). At overlapping leaves, mark individual candidate edges. Resolve the union mask in cable order using the original narrow test and recheck the next edge after a hit. No candidate list truncation or temporal reuse across moving frames.
+
 ## Sweep sampling
 
 For the sleeve and D spine, SleeveSampler evaluates independent samples of the centripetal Catmull–Rom curve in [SIMD lanes](https://learn.microsoft.com/en-us/dotnet/standard/simd). Each span still has 16 intervals. Chord lengths use the same arithmetic, then a serial prefix sum and the same arc targets as KSA. The [double reflection frame](https://i.cs.hku.hk/GraphicsGroup/publications/pdf/Computation%20of%20rotation%20minimizing%20frames.pdf) stays serial too. A collapsed cross product chooses a fresh orthogonal axis if the stock normalization would divide by zero. Two-point gates and unsupported vector widths use SplineCurve.BuildSamples. Draw reuses the last source and destination transforms only within a single viewport pass.

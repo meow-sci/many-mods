@@ -7,6 +7,9 @@
     <HostAssemblyPrivate>true</HostAssemblyPrivate>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
+  <ItemGroup Condition="'$(LifelineBaseline)' != ''">
+    <Compile Include="$(LifelineBaseline)/*.cs" />
+  </ItemGroup>
   <ItemGroup>
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Strings;CommunityToolkit.HighPerformance;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />
     <PackageReference Include="Lib.Harmony" />

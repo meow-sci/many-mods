@@ -1,0 +1,84 @@
+using System.Numerics;
+using System.Runtime.InteropServices;
+using Brutal.Numerics;
+using OutOfOptions.Lifeline;
+using Scene = OutOfOptions.Lifeline.Contacts;
+
+internal static partial class Checks
+{
+    static partial void CompareRevision()
+    {
+        foreach (int vessels in new[] { 0, 1, 2, 3, 5 })
+        {
+            var rng = new Random(514);
+            var scene = new Scene();
+            var baseline = new Playtest.Contacts();
+            int count = vessels switch { 1 => 4096, 2 => 12, _ => 256 };
+            for (int v = 0; v < vessels; v++)
+            {
+                var solids = new HullIndex.Solid[count];
+                var old = new Playtest.HullIndex.Solid[count];
+                for (int i = 0; i < count; ++i)
+                {
+                    var center = vessels == 1 ? new Vector3(i%16-8,i/16%16-8,3+i/256) :
+                        new Vector3(7*rng.NextSingle(),5*rng.NextSingle()-2.5f,5*rng.NextSingle()-2.5f);
+                    var h = new Vector3(.04f+rng.NextSingle()*.16f,.2f,.15f);
+                    var s = Solid(center,h,i*.32f);
+                    solids[i] = s;
+                    old[i] = new(center,h,Playtest.HullIndex.Solid.Box(h),s.Rotation);
+                }
+                var offset = new Vector3(.02f*v,.12f*v,0);
+                var inverse = Quaternion.CreateFromYawPitchRoll(.04f*v,.07f*v,.21f*v);
+                scene.Include(new HullIndex(solids),offset,inverse,null,v);
+                baseline.Include(new Playtest.HullIndex(old),offset,inverse,null,v);
+            }
+            var cables = new Cable[] {new(),new(),new(),new()};
+            var play = new Playtest.Cable[] {new(),new(),new(),new()};
+            float dt = 1f/30, stiffness = .68f;
+            float[] length = new float[4];
+            float3[] end = new float3[4];
+            Cable.Batch queue = new();
+            void Batch(bool stock)
+            {
+                if (stock)
+                    for (int j = 0; j < 4; ++j) play[j].Step(end[j],length[j],dt,baseline,stiffness);
+                else
+                {
+                    for (int j = 0; j < 4; ++j) queue.Add(cables[j],end[j],length[j],dt,scene,stiffness);
+                    queue.Flush(stiffness);
+                }
+            }
+            int hits = 0;
+            for (int i = 0; i < 1600; ++i)
+            {
+                dt = (i/100%5) switch { 0 => .1f, 1 => 0, 2 => 1f/120, 3 => 1f/60, _ => 1f/30 };
+                stiffness = (i/237%3) switch {0 => 0, 1 => 1, _ => .68f};
+                for (int j = 0; j < 4; ++j)
+                {
+                    length[j] = i%173 < j*7 ? 5 : 8 + MathF.Sin(i*.02f+j);
+                    end[j] = new float3(6,MathF.Sin(i*.014f+j),MathF.Cos(i*.032f+j));
+                }
+                Batch(true);
+                Batch(false);
+                for (int j = 0; j < 4; ++j)
+                {
+                    var a = play[j]; var b = cables[j];
+                    hits += b.ContactCount;
+                    if (!Same(a.Nodes,b.Nodes) || a.ContactCount != b.ContactCount ||
+                        a.Route.Count != b.Route.Count || a.Route.Wrapped != b.Route.Wrapped ||
+                        a.Route.Distance != b.Route.Distance || a.Route.Blocked != b.Route.Blocked ||
+                        a.Route.StartPin != b.Route.StartPin || a.Route.EndPin != b.Route.EndPin ||
+                        !Same(a.Route.Points.AsSpan(0,a.Route.Count),b.Route.Points.AsSpan(0,b.Route.Count)))
+                        throw new Exception($"mismatch at {vessels} vessels frame {i} line {j}");
+                }
+            }
+            dt = 1f/30;
+            stiffness = .68f;
+            for (int j = 0; j < 4; ++j) { length[j] = 8; end[j] = new float3(6,0,0); }
+            CompareCost($"{vessels} x {count} solids, 6400 exact updates, {hits} contacts, four at 30 Hz", Batch);
+        }
+
+        static bool Same(ReadOnlySpan<float3> a,ReadOnlySpan<float3> b) =>
+            MemoryMarshal.AsBytes(a).SequenceEqual(MemoryMarshal.AsBytes(b));
+    }
+}

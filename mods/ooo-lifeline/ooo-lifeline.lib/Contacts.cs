@@ -98,11 +98,24 @@ internal sealed class Contacts
 
     internal int Project(Span<float3> p, Span<float3> previous)
     {
-        int hits = 0;
-        for (int i = 0; i < p.Length-1; ++i)
+        Span<Vector3> chain = stackalloc Vector3[Cable.N+1];
+        int possible = 0;
+        for (int i = 0; i < count; i++)
         {
+            ref readonly var f = ref frames[i];
+            for (int j = 0; j <= Cable.N; j++)
+                chain[j] = Vector3.Transform(p[j].ToBepu(),f.Inverse)+f.Origin;
+            possible |= f.Hull.Candidates(chain,f.Ignore);
+        }
+        int hits = 0;
+        while (possible != 0)
+        {
+            int i = BitOperations.TrailingZeroCount(possible);
+            possible &= possible-1;
             int pin = i == 0 ? 1 : i == p.Length-2 ? 2 : 0;
             if (!Cast(p[i],p[i+1],Skin,out var hit,pin)) continue;
+            // Only the next unprocessed edge shares a corrected point.
+            if (i+1 < Cable.N) possible |= 1 << (i+1);
             ++hits;
             var normal = Float3Ex.FromBepu(hit.Normal);
             var shift = normal*(hit.Depth+.002f);
@@ -167,7 +180,8 @@ internal sealed class Route
         Distance = 0;
         for (int j = 0; j < last;)
         {
-            int k = last;
+            // The initial cast already proved the original chord obstructed.
+            int k = j == 0 ? last-1 : last;
             while (k > j+1 && contacts.Cast(Points[j],Points[k],Contacts.Skin,out _)) k--;
             Distance += (Points[k]-Points[j]).Length();
             Points[++next] = Points[k];

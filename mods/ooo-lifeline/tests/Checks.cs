@@ -10,8 +10,11 @@ using OutOfOptions.Lifeline;
 
 internal static partial class Checks
 {
+    static partial void CompareRevision();
+
     static void Main()
     {
+        CompareRevision();
         var assets = System.Xml.Linq.XDocument.Load(Path.Combine(AppContext.BaseDirectory,"OutOfLifeline.xml"));
         foreach (var mm in new[] { 250, 500, 1000, 2000 })
         {

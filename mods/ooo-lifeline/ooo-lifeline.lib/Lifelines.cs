@@ -88,6 +88,7 @@ internal sealed class Line(Source source, Anchor anchor, float length)
         FromSlide = Glide(FromSlide,(float)double3.Dot(back,start.Axis),start.Travel,dt*load);
     }
     internal readonly Cable Cable = new();
+    internal readonly Contacts Scene = new();
     internal float Progress;
     internal bool Latched => Progress >= 1;
 }
@@ -199,6 +200,8 @@ public static class Lifelines
     [HarmonyPatch(typeof(Universe), nameof(Universe.ExecuteNextVehicleSolvers))]
     private static class Dispatch
     {
+        private static readonly Cable.Batch Batch = new();
+
         static void Prefix(SimStep simStep)
         {
             HullIndex.Stamp++;
@@ -233,17 +236,23 @@ public static class Lifelines
                     else
                     {
                         using var contact = Rows.Cpu(4);
-                        var scene = Contacts.Scene;
+                        var scene = line.Scene;
                         scene.Gather(line.Source,line.Anchor,line.Point,Math.Max(line.Length,delta.Length()));
-                        line.Cable.Step(delta,line.Length,dt,scene,Rigidity);
+                        Batch.Add(line.Cable,delta,line.Length,dt,scene,Rigidity);
                         line.TakeUp(line.Cable.Route.Distance,delta.Length(),dt);
-                        scene.Reset();
                     }
                     if (line.Latched) Tension.Publish(line);
                 }
+                if (Batch.Pending)
+                {
+                    using var contact = Rows.Cpu(4);
+                    Batch.Flush(Rigidity);
+                }
+                foreach (var line in Lines) line.Scene.Reset();
             }
             catch (Exception e)
             {
+                Batch.Reset();
                 Clear();
                 Console.WriteLine($"Out of Lifeline released lines after dispatch failure: {e}");
             }
