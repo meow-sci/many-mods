@@ -57,7 +57,7 @@
     {"expect": {"path": "wheel.menu", "equals": true}},
     {"expect": {"path": "wheel.frames", "min": 1}},
     {"shot": "wheel", "ui": true},
-    {"call": "ui.pointer", "params": {"x": 360, "y": 406}},
+    {"call": "ui.pointer", "params": {"x": 401, "y": 377}},
     {"sleep": 0.15},
     {"call": "ui.pointer", "params": {"click": true}},
     {"sleep": 0.15},

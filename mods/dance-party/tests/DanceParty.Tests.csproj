@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../lib/Playback.cs" />
+    <Compile Include="../lib/GlideSpeed.cs" />
     <Compile Include="../lib/PartySettings.cs" />
     <Compile Include="../lib/Routine.cs" />
     <EmbeddedResource Include="../lib/*.eva;../lib/*.prop" LogicalName="%(Filename)%(Extension)" />

@@ -44,6 +44,10 @@ public sealed class Mod(IModMenuService mods)
                 postfix: new HarmonyMethod(typeof(Mod), nameof(OnKey)));
             Hooks.Patch(AccessTools.Method(typeof(Program), nameof(Program.OnMouseButton)),
                 prefix: new HarmonyMethod(typeof(Mod), nameof(BeforeButton)));
+            Hooks.Patch(AccessTools.DeclaredMethod(typeof(PhysicsBubble), "KittenWantsWake"),
+                postfix: new HarmonyMethod(typeof(Moonwalk), nameof(Moonwalk.Wake)));
+            Hooks.Patch(AccessTools.DeclaredMethod(typeof(PhysicsBubble), "AdvanceKittenLocomotion"),
+                postfix: new HarmonyMethod(typeof(Moonwalk), nameof(Moonwalk.Glide)));
             Hooks.Patch(AccessTools.Method(typeof(Universe), nameof(Universe.ApplyClothSolvers)),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(ReleaseShots)));
             Hooks.Patch(AccessTools.Method(typeof(Program), "OnFrameViewports"),
@@ -155,6 +159,7 @@ public sealed class Mod(IModMenuService mods)
     {
         OpenWheel = null;
         foreach (var dance in Dances.Values) dance.Dispose();
+        Moonwalk.Clear();
         Dances.Clear();
         Packs.Clear();
         GolfBalls.Forget();
@@ -165,6 +170,7 @@ public sealed class Mod(IModMenuService mods)
     private static void EndDance(KittenEva owner, bool keepPackDown = false)
     {
         if (!Dances.Remove(owner, out var dance)) return;
+        if (dance.Name == Routine.Moonwalk) Moonwalk.Stop(owner);
         if (owner.IsDisposed) Packs.Remove(owner);
         else if (!keepPackDown && Packs.TryGetValue(owner, out var pack)) pack.Return();
         dance.Dispose();
@@ -209,6 +215,7 @@ public sealed class Mod(IModMenuService mods)
                 else Packs[wheel.Owner] = next.StartPack();
             }
             Dances.Add(wheel.Owner, next);
+            if (next.Name == Routine.Moonwalk) Moonwalk.Start(wheel.Owner, next.Duration);
             if (button.WithAudio)
             {
                 // The dance still runs if its optional soundtrack has been moved or removed.

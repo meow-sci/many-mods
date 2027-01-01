@@ -54,16 +54,16 @@ For Griddy, preview frames 201–228 followed by 1–12. The paws should pass th
 The short arms reach the lower rim of the helmet. Keep the sleeve lengths unchanged
 when adjusting the head tilt. Export each Action to the matching `.eva` filename.
 
-## Moonwalk (Blender review)
+## Moonwalk
 
-Append the **Moonwalk** Action from **Moonwalk.blend** to **EVA** and disable **MMU geometry**.
-Play frames 1–144 at 60 fps with Base 1. Frame 145 repeats frame 1. Each 36-frame step
-raises one heel while the flat boot glides back. Scrub frames 19 and 55 to compare
-the two support feet, then play across the loop boundary to check the weight transfer.
+Append the **Moonwalk** Action from **Moonwalk.blend** to **EVA**. Enable **MMU geometry**
+with its arms retracted. Play frames 1–144 at 60 fps with Base 1. Frame 145 repeats frame 1.
+Each 36-frame step raises one heel while the flat boot glides back. Scrub frames 19 and 55
+to compare the two support feet. Keep the elbows forward of the pack controls and run
+`clearance.py` before exporting to `mods/dance-party/lib/Moonwalk.eva`.
 
-The Action stays in place. The side view in the review movie moves the parent **Group**
-backward 14.8 cm per step to keep the supporting toe in place during the glide.
-The second view shows the Action alone. This clip has no game export yet.
+Leave the parent **Group** fixed for export. KSA moves the kitten backward on the ground.
+If the stride changes, update the four 14.8 cm steps in `lib/GlideSpeed.cs` to match.
 
 ## Export an Action
 

@@ -5,6 +5,8 @@ description: Changes to Dance Party documentation.
 
 # 2027-01-01
 
+Documented the eighth wheel button, Moonwalk ground movement, attached backpack and the live speed check.
+
 Updated the release description, linked the forum thread and paired the seven approved screenshots with the supplied 512x512 thumbnail.
 
 Replaced all listing images with solo emotes on level ground on Earth, Mars and Luna. Two shots show the in-game wheel.

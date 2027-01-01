@@ -71,6 +71,19 @@ Check(menu.Select(1, Activate, rightClick: true) == RadialResult.Close && select
 Check(menu.Select(0, Activate) == RadialResult.Close && selected.Last() == (0, "Create"));
 Console.WriteLine("Passed generic menu navigation, selection, close and independent instance checks.");
 
+foreach (float drag in new[] { 0f, .04f, .19f })
+{
+    var glide = new GlideSpeed(2.4f);
+    float speed = 0;
+    for (int i = 0; i < 120; i++)
+        speed = Math.Max(0, glide.Update(speed, 1f / 60) - drag);
+    Check(Math.Abs(speed * 2.4f - .592f) < .001f);
+    for (int i = 0; i < 300; i++)
+        Check(glide.Update(0, .02f) < .5f);
+    Check(glide.Update(1, .5f) >= 0);
+}
+Console.WriteLine("Passed Moonwalk pace and blocked movement checks.");
+
 var settings = new PartySettings();
 Check(settings.Root.Buttons[0].WheelLabel(settings) == ("Windmill", "Floss"));
 Check(settings.Root.Buttons[2].WheelLabel(settings) == ("You can’t", "C me"));
@@ -88,7 +101,8 @@ var defaults = new Dictionary<string, string>
     ["Dab"] = "",
     ["Griddy"] = "Audio/get_griddy.ogg",
     ["Neat"] = "Audio/neat.ogg",
-    ["Moon Shot"] = "Audio/golf_ball_hit.ogg"
+    ["Moon Shot"] = "Audio/golf_ball_hit.ogg",
+    ["Moonwalk"] = ""
 };
 Check(settings.Root.Count == defaults.Count + 1 && settings.Root.Buttons[1].Kind == ActionKind.Folder);
 Check(settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance).Select(b => b.Dance).SequenceEqual(defaults.Keys));
@@ -136,6 +150,8 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
         Check(routine.DropPack && frames == 61 && duration == 2);
     if (routine.Name == Routine.Griddy)
         Check(routine.DropPack && frames == 229 && duration == 3.8f);
+    if (routine.Name == Routine.Moonwalk)
+        Check(!routine.DropPack && frames == 145 && duration == 2.4f);
     if (routine.Name == Routine.MoonShot)
     {
         Check(routine.DropPack && frames == 337 && duration == 5.6f);

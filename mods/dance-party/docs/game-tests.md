@@ -42,11 +42,15 @@ All 46 steps passed on KSA 2026.12.16.6121. Run `pack` on a fresh wheel. Inspect
 
 # Moon Shot scenario
 
-All 108 steps passed on KSA 2026.12.16.6121. Use the low profile at 960 by 540. ImGui pointer clicks enter Music, back out with a right click, start Dab and open settings from the hub. Use simulation time to line up captures while the game loads terrain. Run `moon` once in a fresh game process with the default seven wedges. The test places a grounded kitten on Luna and Mars in turn. Inspect the ball drop, resting pose, swing and strike. The test checks the shot count before and after contact, local release speed and debris separation after Escape. The release counter is cumulative for the game process. Debris can remain in this disposable save.
+All 108 steps passed on KSA 2026.12.16.6121. Use the low profile at 960 by 540. ImGui pointer clicks enter Music, back out with a right click, start Dab and open settings from the hub. Use simulation time to line up captures while the game loads terrain. Run `moon` once in a fresh game process with the default eight wedges. The test places a grounded kitten on Luna and Mars in turn. Inspect the ball drop, resting pose, swing and strike. The test checks the shot count before and after contact, local release speed and debris separation after Escape. The release counter is cumulative for the game process. Debris can remain in this disposable save.
 
 # Default audio scenario
 
-Run `defaults` in a fresh instance before any scenario that assigns files. No import is required. The scenario selects all six dances, checks each shipped file key and playing 3D channel, verifies that Neat repeats, and checks that Dab has no audio. The two captures show the default captions and Neat hover hint. The remaining audio scenarios use the separate user library to check custom assignments.
+All 142 steps passed on KSA 2026.12.16.6121. Run `defaults` in a fresh instance before any scenario that assigns files. No import is required. The scenario selects all seven dances, checks each shipped file key and playing 3D channel, verifies that Neat repeats, and checks that Dab has no audio. Button 8 starts Moonwalk with no audio. After one wrap, check for an attached pack and ground speed near 0.247 m/s. Escape must stop the dance and allow the kitten to come to rest. Check from the side that the kitten moves backward relative to the surface.
+
+On Luna the kitten faced 162° and travelled at 342° with the pack attached. To repeat the control test, start Dab, switch directly to Moonwalk and wait for the pack to return. Take control of another vehicle for a full cycle, switch back and verify the kitten is still gliding. Walk to cancel. In free flight confirm that Moonwalk leaves the jets idle and manual RCS translation cancels the dance.
+
+The two captures show the default captions and Neat hover hint. The remaining audio scenarios use the separate user library to check custom assignments.
 
 # Hidden HUD scenario
 
@@ -56,6 +60,6 @@ For a custom label check, open the hub, select button 1, type Spin and On repeat
 
 # Audio scenario
 
-The harness copies a half-second silent WAV into `<instance>/.mods/dance-party/audio/`. Check that the settings file appears beside that directory and no top-level `dance-party` folder is created. Run on a disposable instance with the default Music folder and seven-button wheel. The scenario updates the first four music slots and root slots three through six. Inspect the screenshots of the library, editor, eight-slot wheel and paired settings. Reopen settings after restarting to verify the selections persist.
+The harness copies a half-second silent WAV into `<instance>/.mods/dance-party/audio/`. Check that the settings file appears beside that directory and no top-level `dance-party` folder is created. Run on a disposable instance with the default Music folder and eight-button wheel. The scenario updates the first four music slots and root slots three through six. Inspect the screenshots of the library, editor, eight-slot wheel and paired settings. Reopen settings after restarting to verify the selections persist.
 
 All 170 steps passed on KSA 2026.12.16.6121. The test reads native channel gain and pitch, checks a single extra play, a wait between plays, indefinite looping, zero speed and the initial wait on audio-only and paired buttons. In the paired capture, check that Loop is unchecked while audio Repeat is set to Loop. The dance starts before the track, which repeats with a separate delay. After one dance cycle the pack must slide back on and audio must stop. Replaying the button checks cancellation by walking and by pressing Escape during the initial wait. Dab, Griddy and Neat each play once with looping audio. After each clip, check that the dance and track have stopped and the pack has returned. The silent fixture verifies playback state and timing. Use a local audible track for listening checks.

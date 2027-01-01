@@ -1,10 +1,10 @@
 # Dance Party
 
-Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. Five dances come with audio. Dab is silent by default. You can mute any dance or choose your own track.
+Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. Five dances come with audio. Dab and Moonwalk are silent by default. You can mute any dance or choose your own track.
 
 ## Play
 
-Take control of an EVA kitten and press **Shift+E**. The wheel works with the HUD hidden by **F2**, and toggling the HUD keeps the wheel open. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Dances loop by default. The backpack slips off behind the kitten as the emote begins, settles with a little wobble, then slips back onto the shoulders in 200 ms when you stop. It stays down across loops and direct dance changes.
+Take control of an EVA kitten and press **Shift+E**. The wheel works with the HUD hidden by **F2**, and toggling the HUD keeps the wheel open. Selecting a dance closes the wheel. Cancelling a dance fades its playing audio out over 150 ms. Dances loop by default. Except during Moonwalk, the backpack slips off behind the kitten as the emote begins, settles with a little wobble, then slips back onto the shoulders in 200 ms when you stop. It stays down across loops and switches between dances that drop it.
 
 | Button on a fresh wheel | Action | Duration | Bundled audio |
 |---|---|---|---|
@@ -15,6 +15,9 @@ Take control of an EVA kitten and press **Shift+E**. The wheel works with the HU
 | 5 | Griddy | 3.8 seconds | `get_griddy.ogg` |
 | 6 | Neat | 2.067 seconds | `neat.ogg` |
 | 7 | Moon Shot | 5.6 seconds | `golf_ball_hit.ogg` |
+| 8 | Moonwalk | 2.4 seconds | Silent |
+
+**Moonwalk** keeps the backpack on and glides backward about 59 cm per loop on level ground. In space the kitten dances in place without firing the jets. To add it to a saved wheel, open **Mods → Dance Party → Wheel** and assign Moonwalk to a button.
 
 Hover over a dance to see its track. The bundled pairings loop at 100% volume and speed with no initial delay. Longer tracks play across animation loops. Neat waits about 0.48 seconds between plays to match the camera motion.
 
