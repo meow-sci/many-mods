@@ -57,6 +57,14 @@ public sealed class Assignment
         } : (Title(settings), "");
     }
 
+    public void SelectDance(string name)
+    {
+        if (Dance == name) return;
+        if (name == Routine.Moonwalk || Dance == Routine.Moonwalk)
+            Loop = name != Routine.Moonwalk;
+        Dance = name;
+    }
+
     public Ring Children() => Folder ??= new Ring(8);
     public string Title(PartySettings settings) => Kind switch
     {
@@ -112,7 +120,7 @@ public sealed class PartySettings
             var routine = Routine.BuiltIns[i];
             var button = Root.Buttons[i == 0 ? 0 : i + 1];
             button.Kind = ActionKind.Dance;
-            button.Dance = routine.Name;
+            button.SelectDance(routine.Name);
             if (routine.AudioFile.Length == 0) continue;
             button.WithAudio = true;
             button.File = routine.AudioFile;

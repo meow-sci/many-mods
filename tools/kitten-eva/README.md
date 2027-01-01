@@ -59,8 +59,9 @@ when adjusting the head tilt. Export each Action to the matching `.eva` filename
 Append the **Moonwalk** Action from **Moonwalk.blend** to **EVA**. Enable **MMU geometry**
 with its arms retracted. Play frames 1–144 at 60 fps with Base 1. Frame 145 repeats frame 1.
 Each 36-frame step raises one heel while the flat boot glides back. Scrub frames 19 and 55
-to compare the two support feet. Keep the elbows forward of the pack controls and run
-`clearance.py` before exporting to `mods/dance-party/lib/Moonwalk.eva`.
+to compare the two support feet. At frames 6 and 42 check that the trailing glove swings
+behind the hip and outside the pack controls. Run `clearance.py` before exporting to
+`mods/dance-party/lib/Moonwalk.eva`.
 
 Leave the parent **Group** fixed for export. KSA moves the kitten backward on the ground.
 If the stride changes, update the four 14.8 cm steps in `lib/GlideSpeed.cs` to match.

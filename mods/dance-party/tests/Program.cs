@@ -129,7 +129,7 @@ if (args.Length == 2)
 }
 foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance))
 {
-    Check(button.Loop);
+    Check(button.Loop == (button.Dance != Routine.Moonwalk));
     Check(button.File == defaults[button.Dance] && button.WithAudio == (button.File != ""));
     if (button.WithAudio)
     {
@@ -224,6 +224,12 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
     Check(stream.Position == stream.Length);
     Console.WriteLine($"Passed {routine.Name} resource and loop seam checks ({duration:g} s).");
 }
+var reassigned = new Assignment();
+reassigned.SelectDance(Routine.Moonwalk);
+Check(!reassigned.Loop);
+reassigned.SelectDance(Routine.Dab);
+Check(reassigned.Loop);
+settings.Root.Buttons[7].Loop = true;
 var music = settings.Root.Buttons[1].Children();
 Check(music.Count == 8 && settings.Root.Buttons[0].Kind == ActionKind.Dance);
 var last = music.Buttons[7];
@@ -270,6 +276,7 @@ try
     var loaded = PartySettings.Load(path);
     Check(loaded.Root.Buttons[0] is { Kind: ActionKind.Dance, Loop: false,
         WithAudio: true, File: "Track.ogg", Audio.Repeat: RepeatMode.Loop });
+    Check(loaded.Root.Buttons[7] is { Dance: Routine.Moonwalk, Loop: true });
     Check(loaded.Root.Buttons[0].WheelLabel(loaded) == ("Windmill", "Floss"));
     Check(loaded.Root.Buttons[2] is { Kind: ActionKind.Audio, File: "My pick.wav" });
     var folder = loaded.Root.Buttons[1].Children();

@@ -215,7 +215,7 @@ internal sealed class SettingsWindow(Party party)
                 int dance = Array.IndexOf(Dances, b.Dance);
                 if (ComboRow("Dance", "dp-dance", Dances, ref dance))
                 {
-                    b.Dance = Dances[dance];
+                    b.SelectDance(Dances[dance]);
                     party.Changed();
                 }
                 if (CheckboxRow("Loop", "dp-loop", ref b.Loop,

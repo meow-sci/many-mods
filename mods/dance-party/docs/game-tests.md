@@ -46,9 +46,9 @@ All 108 steps passed on KSA 2026.12.16.6121. Use the low profile at 960 by 540. 
 
 # Default audio scenario
 
-All 142 steps passed on KSA 2026.12.16.6121. Run `defaults` in a fresh instance before any scenario that assigns files. No import is required. The scenario selects all seven dances, checks each shipped file key and playing 3D channel, verifies that Neat repeats, and checks that Dab has no audio. Button 8 starts Moonwalk with no audio. After one wrap, check for an attached pack and ground speed near 0.247 m/s. Escape must stop the dance and allow the kitten to come to rest. Check from the side that the kitten moves backward relative to the surface.
+All 141 steps passed on KSA 2026.12.16.6121. Run `defaults` in a fresh instance before any scenario that assigns files. No import is required. The scenario selects all seven dances, checks each shipped file key and playing 3D channel, verifies that Neat repeats, and checks that Dab has no audio. Button 8 starts Moonwalk with no audio. Midway through the 2.4-second clip, check for an attached pack and ground speed near 0.247 m/s. The kitten should stop automatically after one pass. Check from the side that the kitten moves backward and that each glove swings behind the hips outside the pack controls.
 
-On Luna the kitten faced 162° and travelled at 342° with the pack attached. To repeat the control test, start Dab, switch directly to Moonwalk and wait for the pack to return. Take control of another vehicle for a full cycle, switch back and verify the kitten is still gliding. Walk to cancel. In free flight confirm that Moonwalk leaves the jets idle and manual RCS translation cancels the dance.
+On Luna the kitten faced 162° and travelled at 342° with the pack attached. To repeat the control test, enable Loop on Moonwalk, start Dab, switch directly to Moonwalk and wait for the pack to return. Take control of another vehicle for a full cycle, switch back and verify the kitten is still gliding. Walk to cancel. In free flight confirm that Moonwalk leaves the jets idle and manual RCS translation cancels the dance.
 
 The two captures show the default captions and Neat hover hint. The remaining audio scenarios use the separate user library to check custom assignments.
 
