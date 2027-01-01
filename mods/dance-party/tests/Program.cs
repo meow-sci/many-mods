@@ -114,7 +114,14 @@ var defaults = new Dictionary<string, string>
     ["Moonwalk"] = ""
 };
 Check(settings.Root.Count == defaults.Count + 1 && settings.Root.Buttons[1].Kind == ActionKind.Folder);
-Check(settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dance).Select(b => b.Dance).SequenceEqual(defaults.Keys));
+var visibleDances = settings.Root.Buttons.Take(settings.Root.Count)
+    .Where(b => b.Kind == ActionKind.Dance).Select(b => b.Dance).ToArray();
+Check(visibleDances.SequenceEqual(defaults.Keys));
+var clips = typeof(Routine).Assembly.GetManifestResourceNames()
+    .Where(name => name.EndsWith(".eva", StringComparison.Ordinal));
+Check(visibleDances.Select(name => name + ".eva").Order(StringComparer.Ordinal)
+    .SequenceEqual(clips.Order(StringComparer.Ordinal)));
+Console.WriteLine($"All {visibleDances.Length} packaged dances appear once on the default wheel.");
 Check(settings.Label("Audio/neat.ogg") == "neat.ogg");
 settings.SetLabel("neat.ogg", "My own shutter");
 Check(settings.Label("Audio/neat.ogg") == "neat.ogg" && settings.Label("neat.ogg") == "My own shutter");
