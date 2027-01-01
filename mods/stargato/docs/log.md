@@ -2,6 +2,8 @@
 
 ## 2027-01-01
 
+Smoothed the projector arm, limited its angular speed and travel, and added rapid aim reversal checks. Portal placement still uses the reticle.
+
 Added the original projector sound generator, native SFX routing, gate-relative transit pitch and audio checks.
 
 ## 2026-12-26

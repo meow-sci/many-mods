@@ -17,6 +17,10 @@ python tools/release/validate-stage.py artifacts/stage/stargato --mod-id stargat
 
 The entry assembly includes the bridge attribute. It loads independently of the harness and Purr2D2.
 
+## Projector aim
+
+The reticle controls placement. Only the arm and emitter follow a smoothed target. The hand tracks yaw and pitch in suit space once per frame, using a 75 ms exponential lerp capped at 240 degrees per second and 12 degrees per update. It steers up to 55 degrees right, 22 left, 40 down and 14 up. Behind the suit it eases back toward center. Projecting that direction to 10 m keeps near hits from reversing the wrist. While the pointer stays in the viewport, the arm can hold its last valid pick for 80 ms across a missing depth sample. This never supplies a hit to a click.
+
 ## Projector audio
 
 Run `python mods/stargato/tools/projector_audio.py` to regenerate the four original mono 48 kHz PCM files. The generator uses the oscillator sweeps and filtered noise from the first showcase. The descending stow cue is a shorter variation of the equip sweep. KSA loads the samples from `Assets/Sounds.xml` and retires the one-shots on its SFX bus.
