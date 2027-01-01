@@ -2,7 +2,7 @@
 
 An **Out of Options** cryotube for a single kitten. Carbonite shields against radiation. Cooling suspends the kitten’s need for air, scrubbers, drinking water and meals.
 
-![Frozen kitten in orbit above Earth](docs/media/screen1.webp)
+![The open cryotube with its blue cabin lights on above the aurora](docs/media/screen1.webp)
 
 ## Using a tube
 
@@ -11,6 +11,8 @@ An **Out of Options** cryotube for a single kitten. Carbonite shields against ra
 3. Right-click the chamber or open **Mods → Carbon Nite Nite** on its vessel. Choose an **EVA kitten** and press **Enter stasis**. If the button is disabled, check the approach and battery charge. Keep the path clear of other parts.
 4. The arm reaches out and catches the suit. Moving out of range before contact cancels retrieval. On contact the game boards the kitten and switches control to the host. The helmet retracts, the foil rolls down and frost spreads across the glass. Red means vacant. Green means occupied.
 5. Choose **Wake** to reverse the sequence. The helmet and backpack return and the arm pushes the kitten through the open hatch. You take control on EVA as the arm retracts. Leave the front clear and keep suit supplies available. If KSA refuses EVA, the kitten stays protected.
+
+![The retrieval arm reaching an EVA kitten over Earth](docs/media/screen2.webp)
 
 The crew readout shows **Cryotube · Carbonite** while the kitten is in stasis. The roster and portrait also show **Carbonite** with life support enabled. The two voice lines use the game's effects volume and play only on entry.
 
@@ -21,6 +23,14 @@ The dot-matrix display above the glass shows **VACANT** in red. Select a kitten 
 Each freeze randomly chooses one of five foil poses. Flight saves keep the same pose.
 
 **Keep an awake pilot or a probe for control.** A sleeper cannot pilot, transfer or EVA. Existing sickness and radiation exposure are preserved. KSA 6121 has no biological aging statistic. Mission clocks continue. The device does not prevent destruction of the craft.
+
+## In orbit
+
+| Freeze | Stasis |
+| --- | --- |
+| ![Carbonite foil unrolling over the kitten](docs/media/screen3.webp) | ![A frozen kitten reaching toward the glass above the aurora](docs/media/screen4.webp) |
+| **Thaw** | **Another frozen pose** |
+| ![Frost clearing as the display reads THAWING](docs/media/screen5.webp) | ![A kitten braced against the carbonite in daylight above Earth](docs/media/screen6.webp) |
 
 ## Development status
 
