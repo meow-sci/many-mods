@@ -2,6 +2,18 @@
 
 Stable releases of `stargato`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.8.0 (2027-01-01)
+
+Changes since [`stargato-1.4.0`](https://github.com/meow-sci/many-mods/compare/stargato-1.4.0...stargato-1.8.0).
+
+### Features
+
+- add projector sounds and speed-sensitive portal whooshes (ba86eb5)
+
+### Fixes
+
+- smooth projector aim and limit wrist travel (1eb65db)
+
 ## 1.4.0 (2026-12-27)
 
 First release of this mod from the many-mods repository.
