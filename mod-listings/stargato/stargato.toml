@@ -63,11 +63,11 @@ id = "StarMap"
 min = "0.5.4"
 
 [images.icon]
-url = "https://raw.githubusercontent.com/meow-sci/many-mods/0711b860a3c7fe8ff1b8e697af9c2eded27e6609a8270bff0a9a37f67905e4a3/mods/stargato/docs/media/borea_thumbnail.webp"
-sha256 = "06b3292537af547420bae31dbabf08a5d226ef7439ff957df16eb3d936dfc64f"
-width = 1280
-height = 720
-size = 151842
+url = "https://raw.githubusercontent.com/meow-sci/many-mods/d0826cc3431690f54ee8b5a90e93f9ea3e31aeca3f5350579aa3cc6c87b7480c/mods/stargato/docs/media/borea_thumbnail.webp"
+sha256 = "240f1722d00a7350f5df604c97a2b98e31ff95939d8b247a9a5b16cc7ed469d0"
+width = 761
+height = 761
+size = 163102
 
 [[images.description]]
 id = "screen1"
