@@ -62,6 +62,7 @@ public sealed class Assignment
             Routine.WindmillFloss => ("Windmill", "Floss"),
             Routine.YouCantCMe => ("You can’t", "C me"),
             Routine.RunningMan => ("Running", "Man"),
+            Routine.RogerRabbit => ("Roger", "Rabbit"),
             _ => (Dance, "")
         } : (Title(settings), "");
     }

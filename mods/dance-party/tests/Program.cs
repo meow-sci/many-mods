@@ -112,7 +112,8 @@ var defaults = new Dictionary<string, string>
     ["Neat"] = "Audio/neat.ogg",
     ["Moon Shot"] = "Audio/golf_ball_hit.ogg",
     ["Moonwalk"] = "",
-    ["Running Man"] = ""
+    ["Running Man"] = "",
+    ["Roger Rabbit"] = ""
 };
 Check(settings.Root.Count == defaults.Count + 1 && settings.Root.Buttons[1].Kind == ActionKind.Folder);
 var visibleDances = settings.Root.Buttons.Take(settings.Root.Count)
@@ -124,6 +125,7 @@ Check(visibleDances.Select(name => name + ".eva").Order(StringComparer.Ordinal)
     .SequenceEqual(clips.Order(StringComparer.Ordinal)));
 Console.WriteLine($"All {visibleDances.Length} packaged dances appear once on the default wheel.");
 Check(settings.Root.Buttons[8].WheelLabel(settings) == ("Running", "Man"));
+Check(settings.Root.Buttons[9].WheelLabel(settings) == ("Roger", "Rabbit"));
 Check(settings.Label("Audio/neat.ogg") == "neat.ogg");
 settings.SetLabel("neat.ogg", "My own shutter");
 Check(settings.Label("Audio/neat.ogg") == "neat.ogg" && settings.Label("neat.ogg") == "My own shutter");
@@ -171,6 +173,8 @@ foreach (var button in settings.Root.Buttons.Where(b => b.Kind == ActionKind.Dan
         Check(routine.DropPack && frames == 229 && duration == 3.8f);
     if (routine.Name == Routine.RunningMan)
         Check(routine.DropPack && frames == 153 && duration == 152f / 60);
+    if (routine.Name == Routine.RogerRabbit)
+        Check(routine.DropPack && frames == 133 && duration == 2.2f);
     if (routine.Name == Routine.Moonwalk)
         Check(!routine.DropPack && frames == 145 && duration == 2.4f);
     if (routine.Name == Routine.MoonShot)

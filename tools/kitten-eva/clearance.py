@@ -51,7 +51,7 @@ def check():
     # Match the embedded dance. For custom clips include the pack, even if
     # the author left its collection unchecked when switching Actions.
     pack = bpy.context.view_layer.layer_collection.children.get("MMU geometry")
-    if pack and action.name not in {"Windmill Floss", "You can't C me", "Dab", "Griddy", "Neat", "Running Man"}:
+    if pack and action.name not in {"Windmill Floss", "You can't C me", "Dab", "Griddy", "Neat", "Running Man", "Roger Rabbit"}:
         pack.exclude = False
     if not pack or not pack.exclude:
         equipment.extend(("KSA_MMU", "KSA_MMU_arm", "KSA_MMU_handles"))

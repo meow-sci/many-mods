@@ -10,6 +10,7 @@ public sealed record Routine(string Name, bool DropPack, Func<Stream> Open, stri
     public const string MoonShot = "Moon Shot";
     public const string Moonwalk = "Moonwalk";
     public const string RunningMan = "Running Man";
+    public const string RogerRabbit = "Roger Rabbit";
     public const string Neat = "Neat";
 
     public static readonly Routine[] BuiltIns = [
@@ -21,7 +22,8 @@ public sealed record Routine(string Name, bool DropPack, Func<Stream> Open, stri
         Embedded(Neat, dropPack: true, "Audio/neat.ogg", repeatDelay: 124f / 60 - 76_347f / 48_000),
         Embedded(MoonShot, dropPack: true, "Audio/golf_ball_hit.ogg"),
         Embedded(Moonwalk, dropPack: false),
-        Embedded(RunningMan, dropPack: true)
+        Embedded(RunningMan, dropPack: true),
+        Embedded(RogerRabbit, dropPack: true)
     ];
 
     private static Routine Embedded(string name, bool dropPack, string audioFile = "", float repeatDelay = 0) =>

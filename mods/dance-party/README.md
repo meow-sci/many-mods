@@ -1,6 +1,6 @@
 # Dance Party
 
-Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. Five dances come with audio. Dab, Moonwalk and Running Man are silent by default. You can mute any dance or choose your own track.
+Install the `dance-party` folder from the ZIP in your StarMap mods directory. Dance Party runs independently of Unscience. Five dances come with audio. Dab, Moonwalk, Running Man and Roger Rabbit are silent by default. You can mute any dance or choose your own track.
 
 ## Play
 
@@ -17,12 +17,15 @@ Take control of an EVA kitten and press **Shift+E**. The wheel works with the HU
 | 7 | Moon Shot | 5.6 seconds | `golf_ball_hit.ogg` |
 | 8 | Moonwalk | 9.6 seconds (4 × 2.4) | Silent |
 | 9 | Running Man | 2.533 seconds | Silent |
+| 10 | Roger Rabbit | 2.2 seconds | Silent |
 
 [Watch Moonwalk on Luna](docs/video/moonwalk-luna.mp4) (720p, 12.4 seconds, silent). The clip shows the default wheel, all four passes and the automatic stop.
 
 **Moonwalk** keeps the backpack on and glides backward about 2.37 m over four passes on level ground. Enable **Loop** to keep going. In space the kitten dances in place without firing the jets.
 
-**Running Man** loops in place with four alternating steps. To add either dance to a saved wheel, open **Mods → Dance Party → Wheel** and assign it to a button.
+**Running Man** alternates knee lifts with quick slides. **Roger Rabbit** crosses one boot in front, hooks it behind the other leg and hops to switch feet. Both loop in place until you stop them.
+
+To add a dance to a saved wheel, open **Mods → Dance Party → Wheel** and assign it to a button.
 
 Hover over a dance to see its track. The bundled pairings loop at 100% volume and speed with no initial delay. Longer tracks play across animation loops. Neat waits about 0.48 seconds between plays to match the camera motion.
 
