@@ -5,7 +5,7 @@ name = "Carbon Nite Nite"
 authors = ["Alex", "aka tomservo"]
 abstract = "A carbonite cryotube for kittens on long flights"
 description = """
-Mount an Out of Options cryotube on a crew cabin or snap tubes together on the top, bottom, sides or back. The foil rolls down and takes the shape of the kitten in one of five poses. Frost spreads around the glass.
+Mount an Out of Options cryotube on a crew cabin or snap tubes together on the top, bottom, sides or back. The tube can survive impacts that destroy the surrounding parts. The foil rolls down and takes the shape of the kitten in one of five poses. Frost spreads around the glass.
 
 - Show the capture cone as a visual debug aide.
 - Send an EVA kitten up to 15 m in front of the unit into carbonite stasis.

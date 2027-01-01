@@ -329,7 +329,7 @@
   <SubPart Id="CNN_Hatch">
     <Components><EVADoor Key="CNN_Airlock" SeatId="CNN_Berth" /></Components>
   </SubPart>
-  <Part Id="OutOfOptions_CarbonNiteNite" DisplayName="Carbon Nite Nite Cryotube">
+  <Part Id="OutOfOptions_CarbonNiteNite" DisplayName="Carbon Nite Nite Cryotube" CrashTolerance="1e12">
     <EditorTags>
       <EditorTag Ref="Life Support" />
       <EditorTag Ref="Radial" />
