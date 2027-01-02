@@ -2,6 +2,14 @@
 
 Stable releases of `carbon-nite-nite`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.14.0 (2027-01-02)
+
+Changes since [`carbon-nite-nite-1.11.0`](https://github.com/meow-sci/many-mods/compare/carbon-nite-nite-1.11.0...carbon-nite-nite-1.14.0).
+
+### Fixes
+
+- show frozen portraits and keep cryotubes out of IVA and crew transfers (666fc4d)
+
 ## 1.11.0 (2027-01-02)
 
 Changes since [`carbon-nite-nite-1.7.0`](https://github.com/meow-sci/many-mods/compare/carbon-nite-nite-1.7.0...carbon-nite-nite-1.11.0).
