@@ -20,6 +20,7 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
+| assets/CarbonNiteNite.xml | OutOfOptions_CarbonNiteNite, PartTemplate.CrashTolerance, Part.CrashTolerancePascals, PartStructuralLimits.ResolveCrashTolerance, PartFailure.Detect | content-id | PartTemplate.cs, Part.cs, PartStructuralLimits.cs, PartFailure.cs | A changed unit or clamp could restore ordinary impact failure | medium |
 | src/Mod.cs | StarMapBeforeMain, AllModsLoaded, AfterGui, Unload, IModMenuService, ModLibrary.Get | typed-call | StarMap.API, ModLibrary.cs | Missing action or cycle | medium |
 | src/Mod.cs | ConsoleWidgets.PrimaryButton, DangerButton, ConsoleStyle.FrameHeightPx, DangerU32, ApplyAlpha, ImGui.BeginDisabled, GetItemRectMin/Max, BeginCombo, SetNextItemWidth, TextColored | typed-call | ConsoleWidgets.cs (DrawButtonCore), ConsoleStyle.cs, Part.cs | Unavailable action accepts input or loses its red border | medium |
 | src/Mod.cs | Part.DrawPartInfo, ShowContextMenu, Program.Editor, ControlledVehicle, Brutal ImGui | harmony-postfix | Part.cs | Buttons disappear or duplicate | medium |
@@ -65,6 +66,8 @@ Build the mod solution and follow [game tests](../../../mods/carbon-nite-nite/do
 - Open Details, the part popup and the Mods panel. Verify the gold primary fills the available width, blocked actions retain the red console outline without hover and clicks while blocked spend nothing. Check that the combo consumes the full row, hides its ##eva ID and clears the short red error on eligibility. Check the stock CheckEva readiness enum, hatch and battery gates. The preview only bypasses this mod's seat guard while checking the selected berth. It must never spend charge or remove crew.
 
 # In-game acceptance
+
+Check that only the cryotube substitutes 1 TPa for the mass and volume calculation. Run HostChecks against the stock failure predicate, then compare contact loads on the tube and a stock part in flight. Leave whole-vessel destruction unchanged.
 
 Check that the roster and portrait say Carbonite and Life Support shows Cryotube during stasis. Listen for the first line on pull and the reply ending 200 ms into the foil roll. Check native suit payment, retained vessel control and cryotube focus and empty berth after wake in an all-frozen cabin. Run detail to inspect near and far meshes, lights, avatar cleanup and GPU texture formats. Run profiler to check recorded timings, closed-window behavior and geometry counts. Run editor for radial placement and all five stack nodes, cycle for crew and animation, range for the 15 m outline, EVA selection and cancellation, save for identity and the ShowCone XML attribute. Run warp to compare the empty and sealed cabin at 10,000×. Check that the recessed foil is lit from the top and bottom in orbital shadow. Check the 155° door opening and verify red vacancy, amber retrieval, cyan name and thaw pulse in flight. Check the context menu and Mods menu with all pilots asleep. Watch both directions and compare one awake passenger's demand with two and zero.
 

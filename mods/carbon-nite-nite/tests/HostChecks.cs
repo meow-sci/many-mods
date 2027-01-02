@@ -118,6 +118,11 @@ static void Check()
     template.Components.Add(new Battery.Template { Key = "B", MaximumCapacity = new(30d) });
     var part = new Part("Tube", template);
     var tree = part.Tree = PartTree.CreateFromNewSinglePart(part);
+    Require(part.CrashTolerancePascals == 1e12, "Cryotube must resolve to a 1 TPa crash tolerance");
+    const double impactPascals = 1e9;
+    Require(!PartStructuralLimits.HasFailed(impactPascals, part.CrashTolerancePascals) &&
+        PartStructuralLimits.HasFailed(impactPascals, PartStructuralLimits.DeriveCrashTolerance(330, 1)),
+        "A 1 GPa impact should spare the cryotube and break a reference-density part");
     // The original collar stays at index zero so existing vehicle XML still mates.
     var nodes = part.Connectors;
     Require(nodes.Length == 6 && nodes[0].Id == "PressureCollar" &&

@@ -10,6 +10,8 @@ HostChecks also verifies the 155° hinge angle and clearance at arm extension, c
 
 Run `python mods/carbon-nite-nite/tests/check.py --source-only` for the authored inputs and omit the flag after export to check GLB and KTX2. Run art/inspect_library.py in Blender to check UVs, normals, file paths and triangles.
 
+On build 6121, HostChecks loaded the cryotube XML and confirmed a 1 TPa limit. At 1 GPa, KSA's `PartStructuralLimits.HasFailed` returned false for the tube and true for a reference-density part. For a live check, enable part destruction and compare contact loads during separate hard landings on the tube and a stock part. Keep the number of failing parts below the whole-vessel destruction threshold.
+
 # In-game button checks
 
 Open the part popup and choose Open Details. With no eligible EVA, verify that Enter stasis has a red outline, spans the content width and shows a reason. Check the selector fills the row without a visible label. Move a selected suit behind the glass for red `Outside capture cone`, then beyond 15 m for red `Beyond 15 m`. Click the disabled control and check unchanged charge and camera. Verify the warning disappears as soon as the suit is eligible. Bring the suit in front and click the gold button. Check that the button becomes disabled during motion. Once frozen, check the gold Wake button, then repeat without power or suit supplies to verify the disabled state. Click an eligible Wake, wait for the door to close and confirm the main camera still follows the vessel. Select the released EVA manually to confirm it is playable.
