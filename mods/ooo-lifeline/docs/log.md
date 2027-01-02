@@ -4,6 +4,8 @@ description: Structural changes to the Out of Lifeline bundle.
 ---
 # Log
 
+- 2027-01-01 — Extended the red fitting into the animated EVA backpack and moved the fixed eye 8 mm closer to the pack.
+
 - 2027-01-01 — Added the spool, shared mounting hardware, EVA fitting, native game save records and long-line physics checks.
 
 - 2027-01-01 — Recorded the shared ModData location for instance-wide HUD settings.

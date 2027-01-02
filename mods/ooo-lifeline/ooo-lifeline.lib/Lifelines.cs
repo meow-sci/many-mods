@@ -137,7 +137,7 @@ public static class Lifelines
 
     // The plate's normal (-Z in the hardware library) faces aft (-X on an EVA).
     internal static readonly doubleQuat Backwards = doubleQuat.CreateFromAxisAngle(double3.UnitY,Math.PI/2);
-    internal static readonly double3 Plate = new(-.332,0,-.32);
+    internal static readonly double3 Plate = new(-.324,0,-.32);
     internal static readonly double3 Harness = Plate - double3.UnitX*(.072*.70);
     private static readonly Contacts SpoolSight = new();
     internal static readonly List<Rewind> Returns = [];

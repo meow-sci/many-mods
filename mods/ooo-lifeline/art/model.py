@@ -227,8 +227,10 @@ surface("Sleeve",coil,3,2)
 finish("Spool")
 review("Spool","Tether Spool",[("Placard",(.165,-.058,0))])
 
-# Plate normal -Y. The ring crown is 72 mm above the mounting plane.
-piece((0,-.007,0),(.154,.014,.154),1,.004)
+# Keep the face, bolts and eye on the same datum. The pack moves with
+# the kitten's chest, so let the solid red plate extend 46.2 mm into it
+# after scaling. Leave the ring's physics offset independent of depth.
+piece((0,.026,0),(.154,.080,.154),1,.004)
 for x in (-.059,.059):
     for z in (-.059,.059):
         rod((x,-.014,z),(x,-.021,z),.017,2,6)

@@ -39,7 +39,7 @@ Build mods/ooo-lifeline/OutOfLifeline.slnx, run HostChecks and follow [game test
 
 # In-game acceptance
 
-Run save and spool. Inspect universe.xml for a record per source link. Confirm both suit directions, preserved reel targets, occlusion at the spool, payout past 50 m and advancing solver steps after reload. Inspect the flush fitting and capsule clearance. Confirm a single Tethers category, two tapered support colliders per bar and one box around the spool.
+Run save and spool. Inspect universe.xml for a record per source link. Confirm both suit directions, preserved reel targets, occlusion at the spool, payout past 50 m and advancing solver steps after reload. Inspect the fixed fitting in profile at several chest poses. The 56 mm red plate should overlap the animated MMU rear panel while the ring at X = −0.3744 m stays clear of the capsule. Confirm a single Tethers category, two tapered support colliders per bar and one box around the spool.
 
 Run reach with the default HUD layout. Check that ImGui.SliderInt in Tuning controls both EVA and vessel search and placement, persists at `.mods/ooo-lifeline/hud.json` via ModDataDirectory.Open with Constants.DocumentsFolderPath and leaves existing lines alone. Verify Quick Connect occlusion out to the selected reach and the stock EVA popup just inside and outside it.
 

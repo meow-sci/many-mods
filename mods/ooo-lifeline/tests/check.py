@@ -39,7 +39,7 @@ def bounds(name,budget):
     return doc["accessors"][prim["attributes"]["POSITION"]]
 
 eye = bounds("OL_Harness",450)
-assert abs(eye["min"][1]+.0539)<.00001 and abs(eye["max"][2])<.00001
+assert abs(eye["min"][1]+.0539)<.00001 and abs(eye["max"][2]-.0462)<.00001
 assert abs(eye["min"][2]+.0567)<.00001
 assert abs(bounds("OL_Bracket",240)["min"][2]+.125)<.00001
 assert abs(bounds("OL_Placard",100)["max"][0]-.025)<.00001
