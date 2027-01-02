@@ -21,5 +21,6 @@
     <ModContent Include="assets/Textures/OL_*.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Vulkan;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Localization;Brutal.Numerics;Brutal.Strings;Brutal.Collections;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ModData/ModData.props" />
   <Import Project="$(RepoRoot)shared/ModsMenu/ModsMenu.props" />
 </Project>

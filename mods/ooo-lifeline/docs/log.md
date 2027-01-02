@@ -4,6 +4,8 @@ description: Structural changes to the Out of Lifeline bundle.
 ---
 # Log
 
+- 2027-01-01 — Recorded the shared ModData location for instance-wide HUD settings.
+
 - 2027-01-01 — Added one saved initial reach for EVA and vessel clips, with a 25 m default and an orbital slider test.
 
 - 2027-01-01 — Documented partial SIMD batches, cached hull candidates and the staggered orbital benchmark.

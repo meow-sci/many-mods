@@ -11,6 +11,8 @@ on:
       - '!mods/ooo-lifeline/CHANGELOG.md'
       - 'shared/GameProfiler/**'
       - 'shared/ModsMenu/**'
+      - 'shared/ModData/**'
+      - 'shared/MediaLibrary/**'
       - 'shared/KsaAbstractions/HotkeyGuard.cs'
       - 'harness/sdk/**'
       - 'build/**'

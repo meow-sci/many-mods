@@ -3,6 +3,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.ModsMenu;
+using MeowSci.ModData;
 using StarMap.API;
 
 namespace OutOfOptions.Lifeline;
@@ -28,12 +29,13 @@ public sealed partial class Mod
         public float ButtonY { get; set; } = -1;
         public bool Shortcut { get; set; } = true;
         public int InitialReach { get; set; } = Lifelines.DefaultReach;
-        private static string PathName => Path.Combine(KSA.Constants.DocumentsFolderPath,"ooo-lifeline","hud.json");
+        private static string PathName => ModDataDirectory.Open(KSA.Constants.DocumentsFolderPath,"ooo-lifeline").FilePath("hud.json");
         internal static void Load()
         {
             try
             {
-                if (File.Exists(PathName) && JsonSerializer.Deserialize<Placement>(File.ReadAllText(PathName)) is { } p)
+                var path = PathName;
+                if (File.Exists(path) && JsonSerializer.Deserialize<Placement>(File.ReadAllText(path)) is { } p)
                 {
                     p.Scale = Math.Clamp(p.Scale,.6f,1.8f);
                     Lifelines.InitialReach = p.InitialReach;
@@ -47,7 +49,6 @@ public sealed partial class Mod
             try
             {
                 InitialReach = Lifelines.InitialReach;
-                Directory.CreateDirectory(Path.GetDirectoryName(PathName)!);
                 File.WriteAllBytes(PathName,JsonSerializer.SerializeToUtf8Bytes(this));
             }
             catch (Exception e) { Console.WriteLine($"Lifeline HUD layout not saved: {e.Message}"); }

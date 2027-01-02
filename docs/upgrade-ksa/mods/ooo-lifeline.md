@@ -35,7 +35,7 @@ Build mods/ooo-lifeline/OutOfLifeline.slnx, run HostChecks and follow [game test
 
 # In-game acceptance
 
-Run reach with the default HUD layout. Check that ImGui.SliderInt in Tuning controls both EVA and vessel search and placement, persists via Constants.DocumentsFolderPath and leaves existing lines alone. Verify Quick Connect occlusion out to the selected reach and the stock EVA popup just inside and outside it.
+Run reach with the default HUD layout. Check that ImGui.SliderInt in Tuning controls both EVA and vessel search and placement, persists at `.mods/ooo-lifeline/hud.json` via ModDataDirectory.Open with Constants.DocumentsFolderPath and leaves existing lines alone. Verify Quick Connect occlusion out to the selected reach and the stock EVA popup just inside and outside it.
 
 HostChecks must match SplineCurve.BuildSamples rings bit for bit on supported SIMD hosts. Recheck the 16-way unpinned curve, arc search and double reflection orientation with each KSA upgrade. The gate still uses stock sampling. Verify both moving endpoints when several lines share one ship and when switching between ships, since the last transform for each role is reused within the draw pass.
 
