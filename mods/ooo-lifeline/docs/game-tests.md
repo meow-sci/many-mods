@@ -19,6 +19,9 @@ Run `harness/ksa-agent --mod ooo-lifeline setup`, then `launch` and `run mods/oo
 - **partial** starts with two latched sleeves, then adds the third and fourth separately with time running. Start with a fresh profiler and compare the three Step averages, allocation counters, clip counts and triangle counts.
 - **perf** starts with the profiler closed, places an EVA twice to cancel initial drift, connects four rear rails and reads the profiler after 5, 15 and 27 wall seconds. Use a fresh game for each build. Compare Step + Sweeps + Map in the later windows. Contacts and Sight are nested. Check the triangle count and latch state before interpreting times. The interactive harness may run at different simulation rates.
 
+- **warp** places two seven-part cabins in equatorial orbit, latches a taut line and requests an hour at maximum speed. Compare solver counts, part counts and separation at warp exit, after two seconds at 1× and after save/load.
+- **warpeva** puts four lines on a truss with a launch vehicle nearby, requests four hours at maximum speed, resumes 1× and reels one line to 16 m. Start in a fresh system. Stock warp stops can interrupt time.advance. Avoid forcing warp past a life support warning.
+
 For a local paired CPU comparison with history available, run `python mods/ooo-lifeline/tests/compare.py` after the Release build. It compiles the original playtest sources in a temporary namespace, alternates measurement order and checks 6,400 moving cable updates per scene. Compare playtest routing and current scalar versus batched nodes separately, because penetration recovery can change the paths of contacting sleeves. The 4,096-shape case is sparse, while three and five ships deliberately overlap rotated boxes throughout the cable volume. These isolated scenes omit Gather, rendering and BEPU.
 
 Use `python mods/ooo-lifeline/tests/compare.py --previous` to compare the batched path at 67d2e93d against this build. The same endpoint sequence goes to each implementation in alternating order. Run `python mods/ooo-lifeline/tests/compare.py --exhaustive` for the same motion with a reference solver that casts every segment. These variants build a local test executable with extra reference code. Rebuild the solution normally afterward. No reference code goes into the mod.
@@ -46,3 +49,20 @@ For a stress test, copy the Clamps hold-test vehicle to a disposable harness sav
 For a lower-acceleration comparison, move both SRBEMotor controllers to sequence 4 in the disposable save. Start the suit 0.000055 degrees south and 1 m above the vehicle centre, use the first nearby anchor and command the four liquid engines to 20% throttle. At about 1.38 g with normal damage enabled, the 6.69 m line reached 6.87 m. Separation fell to 6.36 m and then 5.61 m after cutoff with the kitten still attached. These are sampled distances, not bounds on the instantaneous load.
 
 In manual testing, move just beyond the configured initial reach, verify the EVA menu button disappears, then detach via Mods. Test a click, a drag, right-click cancellation, overlapping anchors and page changes. Compare an unlinked vehicle in the same scene. Exercise thrust and look for a stock hull impact without teleportation.
+
+## Orbital warp
+
+KSA 2026.12.16.6121, low profile, 30 FPS cap. For steady rates use the warp scenario's two cabins with 3 m extra line. Reload the same save for each measurement and run a paired control with the line released. Allow 0.85 seconds to ramp, then sample time.get twice about 1.65 seconds apart. Divide simulated time by player time. These are achieved multipliers on the test machine.
+
+| Requested | 52e1b534 linked | Coast linked | Coast released |
+|---:|---:|---:|---:|
+| 120× | 118× | 118× | 116× |
+| 600× | 537× | 578× | 588× |
+| 3,600× | 1,020× | 3,484× | 3,478× |
+| 86,400× | 1,127× | 82,676× | 82,870× |
+
+With the same EVA save and maximum speed selected, four lines took 18.450 s to pass a two-hour target on 52e1b534 and 0.633 s with coast enabled. Releasing them took 0.634 s. The last frame can overshoot the target. Actual simulated seconds were 7,210, 8,738 and 8,735 respectively. Link installations fell from 1,731,532 to 32. The cumulative steps field counts link installations, coasts counts substituted substeps, and carries counts the subset with a common rotation. Compare differences across samples.
+
+A fresh two-cabin run with an 86,400 s target advanced 101,505 s in 0.775 s. Both cabins retained seven parts. The measured span was 18.64370 m before warp, 18.64319 m after, 18.64323 m after 1× and 18.64320 m after reload. A separate EVA save stopped at about 31,645 s of game time even with every link released. The mod leaves game warp stops alone.
+
+Two 600× controls exercise the branch selection. With 5 m of slack between the first rail of each cabin, 30 free substeps ran without a common rotation and the span changed from 18.640 to 18.651 m. Setting Cargo to 7,664.5 m/s before casting while Tug remained at 7,663 m/s produced 62 native link installations and zero coasts in 1.028 simulated seconds. The line remained attached at 22.48 m of 23.65 m.

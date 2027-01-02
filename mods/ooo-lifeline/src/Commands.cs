@@ -40,7 +40,7 @@ public sealed partial class Mod
             length = l.Length, distance = l.Delta.Length(), slide = l.Slide, desired = l.Target, contacts = l.Cable.ContactCount, sleeveRms = l.Cable.RmsSpeed(), path = l.Cable.Route.Distance, blocked = l.Cable.Route.Blocked, latched = l.Latched, part = l.Anchor.Rail?.Template.Id ?? l.Source.Rail?.Template.Id
         }).ToArray();
         return JsonSerializer.Serialize(new { anchors = Search.Count, count = lines.Length, lines,
-            steps = Interlocked.Read(ref Tension.Steps), triangles = Draw.Triangles, picker = selected == eva });
+            carries = Interlocked.Read(ref Tension.Carries), coasts = Interlocked.Read(ref Tension.Coasts), steps = Interlocked.Read(ref Tension.Steps), triangles = Draw.Triangles, picker = selected == eva });
     }
 
     [AgentCommand("lifeline.open", Summary = "Open EVA picker or right-click menu.", Params = ["name:string","popup:bool"])]
@@ -113,7 +113,7 @@ public sealed partial class Mod
         }
         var line = Lifelines.Lines.Find(l => l.Source == source && l.Anchor == dest);
         return JsonSerializer.Serialize(new { bubble = a.BubbleVehicleCount, available = Search.Contains(dest), waiting = line?.Waiting, used = Lifelines.Used(source), anchors = Search.Count, linked = line != null, latched = line?.Latched,
-            length = line?.Length, desired = line?.Target, slide = line?.Slide, sourceSlide = line?.FromSlide, distance = dest.Delta(source).Length(), steps = Interlocked.Read(ref Tension.Steps),
+            length = line?.Length, desired = line?.Target, slide = line?.Slide, sourceSlide = line?.FromSlide, distance = dest.Delta(source).Length(), carries = Interlocked.Read(ref Tension.Carries), coasts = Interlocked.Read(ref Tension.Coasts), steps = Interlocked.Read(ref Tension.Steps),
             triangles = Draw.Triangles });
     }
 

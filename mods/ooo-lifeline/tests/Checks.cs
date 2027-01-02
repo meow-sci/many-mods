@@ -15,6 +15,7 @@ internal static partial class Checks
     static void Main()
     {
         CompareRevision();
+        WarpChecks();
         Check(Lifelines.InitialReach == 25 && Lifelines.WithinReach(25) &&
             !Lifelines.WithinReach(Math.BitIncrement(25d)), "initial reach includes exactly 25 m");
         Lifelines.InitialReach = 10;

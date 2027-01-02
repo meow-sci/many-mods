@@ -4,6 +4,16 @@ description: Cable bending, vehicle contacts, clip travel and measured costs on 
 ---
 # Cable contact
 
+## Orbital coasting experiment
+
+At a requested speed of at least 600×, the worker can replace a constrained substep of at least 0.1 seconds with KSA's unconstrained integration. It leaves the normal dispatch, bubble membership, modules, clock, orbit refresh and saves intact. The time-consuming part of a long coast was repeatedly installing two BEPU distance limits per link at 60 Hz. This change avoids entering that loop for eligible substeps.
+
+Only one linked pair is eligible per bubble. Up to two other idle bodies can coast independently after a pairwise clearance test. Check current bounding spheres, relative speed and KSA's tidal acceleration bound against the duration of the substep. Reject contact constraints, control inputs, thrust, atmosphere, a pending orbital transition, active reels, rapid motion or a stretched line. The next substep always rechecks eligibility.
+
+For clear slack, the travel estimate includes the speed of both rotating attachments and a 2 cm reserve. If any line could tighten, its route bends or hull clearance could run out, keep the pair together. Compute their new mass-weighted centre and velocity from the stock free step. Rotate their original relative displacement and both orientations by the same angle using the angular velocity given by the cross product of displacement and relative velocity divided by squared separation. Give each body its share of the corresponding tangential velocity. This preserves all attachment distances together, including offset anchors on differently oriented bodies. It discards radial motion and independent spin. It does not attempt to simulate every oscillation or impact during a long coast.
+
+See [orbital warp tests](game-tests.md#orbital-warp) for timing and recovery checks.
+
 ## Current four-line sample
 
 With four EVA clips, the pack fitting, capsule queries and 4,976 spline triangles, the late perf window on KSA 2026.12.16.6121 recorded 299 frames. Step averaged 0.0769 ms, Sweeps 0.0592 ms and Map 0.0350 ms. Those rows sum to 0.1711 ms. All six Lifeline CPU rows reported zero managed bytes per frame. Contacts and Sight are nested. These numbers exclude worker physics, the part renderer and GPU passes. The four occupied clips also suppress target searches. Older measurements below used only a single carabiner per line.

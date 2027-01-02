@@ -9,14 +9,15 @@ namespace OutOfOptions.Lifeline;
 
 // No persistent solver handles. KSA can pool a bubble or change its bodies
 // between two calls. Install only around the actual native contact solve.
-internal static class Tension
+internal static partial class Tension
 {
-    private readonly record struct Link(Vehicle Start, double3 Begin, Vehicle Ship, double3 Point, float Length, SpringSettings Spring);
+    private readonly record struct Link(Vehicle Start, double3 Begin, Vehicle Ship, double3 Point, float Length, bool Coasting, bool Routed, SpringSettings Spring);
     private static Link[] links = new Link[4];
     internal static int Count { get; private set; }
     internal static long Steps;
     internal static void Reset()
     {
+        Warp = Universe.GetSimulationSpeed() >= 600;
         Array.Clear(links, 0, Count);
         Count = 0;
     }
@@ -30,6 +31,7 @@ internal static class Tension
         var first = line.Begin + double3.Unpack(route.EndPin).Transform(a.Body2Cce.Inverse());
         var last = line.Point + double3.Unpack(route.StartPin).Transform(b.Body2Cce.Inverse());
         links[Count++] = new(a, first, b, last, Math.Max(.02f,line.SolverLength-route.Wrapped),
+            line.Length == line.Target && !line.Waiting, route.Blocked || route.Count > 2,
             new SpringSettings(Math.Clamp(Lifelines.Frequency, 1, 10), Math.Clamp(Lifelines.Damping, .05f, 1)));
     }
 
