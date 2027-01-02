@@ -2,6 +2,14 @@
 
 Stable releases of `carbon-nite-nite`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.11.0 (2027-01-02)
+
+Changes since [`carbon-nite-nite-1.7.0`](https://github.com/meow-sci/many-mods/compare/carbon-nite-nite-1.7.0...carbon-nite-nite-1.11.0).
+
+### Fixes
+
+- make the cryotube withstand extreme impacts (522408d)
+
 ## 1.7.0 (2027-01-01)
 
 Changes since [`carbon-nite-nite-1.4.0`](https://github.com/meow-sci/many-mods/compare/carbon-nite-nite-1.4.0...carbon-nite-nite-1.7.0).
