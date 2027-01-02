@@ -31,7 +31,7 @@ internal sealed class HullIndex
              new(-Vector3.UnitY,h.Y),new(Vector3.UnitZ,h.Z),new(-Vector3.UnitZ,h.Z)];
 
         // Circumscribed 24-gon. Maximum radial overestimate at a side is 0.87%.
-        private static Face[] Round(float radius, float half, bool dome)
+        internal static Face[] Round(float radius, float half, bool dome)
         {
             const int sides = 24;
             int rings = dome ? 5 : 1;

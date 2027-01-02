@@ -52,10 +52,10 @@
     {"call":"reflect.call","params":{"path":"KSA.ProfilerUi","method":"ToggleWindow"}},
     {"call":"lifeline.release","params":{"name":"${eva.name}"}},
     {"expect":{"path":"twoLines.count","equals":2}},
-    {"expect":{"path":"two.triangles","equals":1868}},
+    {"expect":{"path":"two.triangles","equals":2488}},
     {"expect":{"path":"threeLines.count","equals":3}},
-    {"expect":{"path":"three.triangles","equals":2802}},
+    {"expect":{"path":"three.triangles","equals":3732}},
     {"expect":{"path":"fourLines.count","equals":4}},
-    {"expect":{"path":"four.triangles","equals":3736}}
+    {"expect":{"path":"four.triangles","equals":4976}}
   ]
 }

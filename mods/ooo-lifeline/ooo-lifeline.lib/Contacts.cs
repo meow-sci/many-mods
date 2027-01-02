@@ -10,7 +10,7 @@ internal sealed class Contacts
 {
     internal const float Skin = .021f;
     private readonly record struct Frame(HullIndex Hull, Vector3 Origin, Quaternion Inverse, Part? Ignore, int Owner,
-        float3 Drift, float3 Spin);
+        float3 Drift, float3 Spin, Vehicle? SightOwner);
     private Frame[] frames = new Frame[4];
     private HullIndex.Packet[] packets = new HullIndex.Packet[4*HullIndex.Packets];
     private int count;
@@ -23,10 +23,10 @@ internal sealed class Contacts
     }
 
     internal void Include(HullIndex hull, Vector3 origin, Quaternion inverse, Part? ignore, int owner,
-        float3 drift = default, float3 spin = default)
+        float3 drift = default, float3 spin = default, Vehicle? sightOwner = null)
     {
         if (count == frames.Length) Array.Resize(ref frames,count*2);
-        frames[count++] = new(hull,origin,inverse,ignore,owner,drift,spin);
+        frames[count++] = new(hull,origin,inverse,ignore,owner,drift,spin,sightOwner);
     }
 
     internal void Gather(Source source, Anchor target, double3 origin, float reach, double3 glide = default)
@@ -41,7 +41,7 @@ internal sealed class Contacts
         var velocity = ship.GetVelocityEcl()+double3.Cross(spin,radius)+glide;
         Include(HullIndex.For(ship),origin.ToBepu(),ship.Body2Cce.Inverse().ToBepu(),target.Rail,0,
             float3.Pack(-glide*Cable.H),float3.Pack(spin*Cable.H));
-        if (source.Rail != null) Add(source.Ship,1,source.Rail);
+        Add(source.Ship,1,source.Rail);
         foreach (var other in ship.NearbyVehicles)
         {
             if (other == source.Ship || other == ship || other is KittenEva || other.IsDisposed) continue;
@@ -90,11 +90,11 @@ internal sealed class Contacts
             Include(HullIndex.For(ship),local.ToBepu(),ship.Body2Cce.Inverse().ToBepu(),source.Rail,1);
         foreach (var v in ship.NearbyVehicles)
         {
-            if (v == ship || v is KittenEva || v.IsDisposed) continue;
+            if (v == ship || (v is KittenEva && !source.IsSpool) || v.IsDisposed) continue;
             var delta = eye-v.GetPositionEcl();
             if (delta.Length() > Lifelines.SearchRadius + v.BoundingSphereRadiusBody) continue;
             var q = v.Body2Cce.Inverse();
-            Include(HullIndex.For(v),(delta.Transform(q)+v.CenterOfMassAsmb).ToBepu(),q.ToBepu(),null,0);
+            Include(HullIndex.For(v),(delta.Transform(q)+v.CenterOfMassAsmb).ToBepu(),q.ToBepu(),null,0,sightOwner:v);
         }
     }
 
@@ -105,6 +105,7 @@ internal sealed class Contacts
         for (int i = 0; i < count; i++)
         {
             ref readonly var f = ref frames[i];
+            if (v is KittenEva && f.SightOwner == v) continue;
             var end = f.Origin+Vector3.Transform(travel,f.Inverse);
             if (f.Hull.Cast(f.Origin,end,0,f.Ignore ?? anchor.Rail,out _)) return false;
         }

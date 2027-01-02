@@ -33,6 +33,29 @@ internal static class Tension
             new SpringSettings(Math.Clamp(Lifelines.Frequency, 1, 10), Math.Clamp(Lifelines.Damping, .05f, 1)));
     }
 
+    // Contact prediction can leave a long line's ends in different bubbles
+    // forever (especially immediately after loading a save). Join only active
+    // pairs after orphan placement and before KSA builds its contact islands.
+    [HarmonyPatch(typeof(VehicleUpdateTask), "MergeBubbles")]
+    private static class Join
+    {
+        private static readonly AccessTools.FieldRef<Vehicle,VehicleUpdateState> State =
+            AccessTools.FieldRefAccess<Vehicle,VehicleUpdateState>("_threadWorkerUpdateState");
+
+        static void Prefix()
+        {
+            for (int i = 0; i < Count; i++)
+            {
+                ref readonly var link = ref links[i];
+                var a = State(link.Start)?.Bubble;
+                var b = State(link.Ship)?.Bubble;
+                if (a == null || b == null || a == b || a.Parent != b.Parent) continue;
+                if (a.NumVehicles > b.NumVehicles) a.MergeFrom(b);
+                else b.MergeFrom(a);
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(PhysicsBubble), "KittenWantsWake")]
     private static class Wake
     {

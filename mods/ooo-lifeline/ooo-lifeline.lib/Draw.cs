@@ -16,7 +16,7 @@ internal static class Draw
     {
         if (!viewport.IsMain()) return;
         Triangles = 0;
-        if (Lifelines.Lines.Count == 0 || !viewport.HasAny(ViewportOptionFlags.RenderPartModels)) return;
+        if ((Lifelines.Lines.Count == 0 && Lifelines.Returns.Count == 0) || !viewport.HasAny(ViewportOptionFlags.RenderPartModels)) return;
         var mat = Material;
         if (mat?.DiffuseReference?.Value == null || mat.NormalReference?.Value == null || mat.PBRMap?.Value == null) return;
         using var zone = Lifelines.Rows.Cpu(2);
@@ -31,7 +31,7 @@ internal static class Draw
         double4x4 targetMatrix = default, sourceMatrix = default;
         foreach (var line in Lifelines.Lines)
         {
-            if (!line.Source.Valid || !line.Anchor.Valid) continue;
+            if (line.Waiting || !line.Source.Valid || !line.Anchor.Valid) continue;
             var ship = line.Anchor.Ship;
             if (lastShip != ship)
             {
@@ -46,18 +46,23 @@ internal static class Draw
                 sourceMatrix = lastSource.GetMatrixAsmb2Ego(camera);
             }
             var end = line.Begin.Transform(sourceMatrix);
-            var orientation = ship.Body2Cce * line.Anchor.Rail.Asmb2VehicleAsmb;
+            var orientation = line.Anchor.Orientation;
             Submit(line, float3.Pack(origin), float3.Pack(end), orientation, viewport, frameIndex, data);
+        }
+        foreach (var reel in Lifelines.Returns)
+        {
+            if (!reel.Source.Valid) continue;
+            var point = reel.Source.Point.Transform(reel.Source.Ship.GetMatrixAsmb2Ego(camera));
+            if (point.Length() > 160) continue;
+            Submit(null,float3.Pack(point),float3.Pack(point),reel.Orientation,viewport,frameIndex,data,reel);
         }
     }
 
-    private static void Submit(Line line, float3 bar, float3 suit, doubleQuat orientation,
-        IViewport viewport, int frameIndex, SplineRenderer.PerDrawData data)
+    internal static void Path(Line line, float3 bar, float3 suit, doubleQuat orientation, Span<float3> path)
     {
         var across = float3.Pack(double3.UnitX.Transform(orientation));
         var outwards = float3.Pack((-double3.UnitZ).Transform(orientation));
         var clip = bar;
-        Span<float3> path = stackalloc float3[Cable.N+1];
         if (!line.Latched)
         {
             // Ballistic arch, with a travelling twist that peels off the reel.
@@ -77,24 +82,37 @@ internal static class Draw
         {
             for (int i = 0; i <= Cable.N; ++i) path[i] = bar + line.Cable.Nodes[i];
         }
-        float range = bar.Length();
+        path[0] = clip;
+        path[Cable.N] = suit;
+    }
+
+    private static void Submit(Line? line, float3 bar, float3 suit, doubleQuat orientation,
+        IViewport viewport, int frameIndex, SplineRenderer.PerDrawData data, Rewind? reel = null)
+    {
+        Span<float3> path = stackalloc float3[Cable.N+1];
+        if (reel != null) reel.Sample(suit,path);
+        else Path(line!,bar,suit,orientation,path);
+        var clip = path[0];
+        var across = float3.Pack(double3.UnitX.Transform(orientation));
+        var outwards = float3.Pack((-double3.UnitZ).Transform(orientation));
+        float range = clip.Length();
         bool close = range < 24;
         path[0] = clip + outwards*.078f;
-        if (line.Source.Rail is { } sourceRail && (range <= 48 || suit.Length() <= 48))
+        if (line != null && !line.Source.IsSpool)
         {
-            var start = line.Source.Ship.Body2Cce * sourceRail.Asmb2VehicleAsmb;
+            var start = new Anchor(line.Source.Ship,line.Source.Rail).Orientation;
             var up = float3.Pack((-double3.UnitZ).Transform(start));
-            Carabiner(suit, float3.Pack(double3.UnitX.Transform(start)), up, 0);
+            if (suit.Length() <= 48) Carabiner(suit, float3.Pack(double3.UnitX.Transform(start)), up, 0);
             suit += up*.078f;
         }
         path[Cable.N] = suit;
-        if (line.Progress > 0)
+        if (reel != null || line!.Progress > 0)
             Sweep(path, close ? 40 : 20, close ? 8 : 5, .012f, 1, 1, White);
 
         if (range > 48) return;
         // Rounded D spine and a separately sleeved sprung gate. The opening
         // encircles the 34 mm rail, perpendicular to its local Y axis.
-        Carabiner(clip, across, outwards, Math.Clamp((1-line.Progress)*10, 0, 1));
+        Carabiner(clip, across, outwards, reel != null ? 1 : Math.Clamp((1-line!.Progress)*10, 0, 1));
 
         void Carabiner(float3 pin, float3 width, float3 nose, float open)
         {

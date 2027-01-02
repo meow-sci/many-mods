@@ -50,7 +50,7 @@
     {"call":"lifeline.release","params":{"name":"${eva.name}"}},
     {"expect":{"path":"b.count","equals":4}},
     {"expect":{"path":"b.lines.3.latched","equals":true}},
-    {"expect":{"path":"late.triangles","equals":3736}},
+    {"expect":{"path":"late.triangles","equals":4976}},
     {"expect":{"path":"late.recordingMainThread","equals":true}}
   ]
 }

@@ -4,6 +4,8 @@ description: Structural changes to the Out of Lifeline bundle.
 ---
 # Log
 
+- 2027-01-01 — Added the spool, shared mounting hardware, EVA fitting, native game save records and long-line physics checks.
+
 - 2027-01-01 — Recorded the shared ModData location for instance-wide HUD settings.
 
 - 2027-01-01 — Added one saved initial reach for EVA and vessel clips, with a 25 m default and an orbital slider test.

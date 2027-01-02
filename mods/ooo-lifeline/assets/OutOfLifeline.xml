@@ -1,4 +1,5 @@
 <Assets>
+  <MeshAtlas Id="OL_Colliders" Path="Meshes/OL_Collision.glb" HostOnly="true" />
   <MeshAtlas Id="OL_Meshes" Path="Meshes/OL.glb" />
   <Texture Id="OL_Diffuse" Category="Vessel" Path="Textures/OL_Diffuse.ktx2" />
   <Texture Id="OL_Normal" Category="Vessel" Path="Textures/OL_Normal.ktx2" />
@@ -8,6 +9,45 @@
     <Normal Ref="OL_Normal" />
     <AoRoughMetal Ref="OL_ORM" />
   </PbrMaterial>
+  <EditorTagDef Id="Tethers" FaceSnapBlacklist="true" />
+  <Texture Id="OL_Badge_Diffuse" Category="Vessel" Path="Textures/OL_Badge_Diffuse.ktx2" />
+  <Texture Id="OL_Badge_Normal" Category="Vessel" Path="Textures/OL_Badge_Normal.ktx2" />
+  <Texture Id="OL_Badge_ORM" Category="Vessel" Path="Textures/OL_Badge_ORM.ktx2" />
+  <PbrMaterial Id="OL_Badge">
+    <Diffuse Ref="OL_Badge_Diffuse" />
+    <Normal Ref="OL_Badge_Normal" />
+    <AoRoughMetal Ref="OL_Badge_ORM" />
+  </PbrMaterial>
+  <SubPart Id="OL_Bracket_Visual">
+    <Components>
+      <PartModel Key="OL_Bracket_Model">
+        <Mesh Ref="OL_Bracket" />
+        <Material Ref="OL_MetalAndSleeve" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="OL_Bracket" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="OL_Placard_Visual">
+    <Components>
+      <PartModel Key="OL_Placard_Model">
+        <Mesh Ref="OL_Placard" />
+        <Material Ref="OL_Badge" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="OL_Placard" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="OL_Harness_Visual">
+    <Components>
+      <PartModel Key="OL_Harness_Model">
+        <Mesh Ref="OL_Harness" />
+        <Material Ref="OL_MetalAndSleeve" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="OL_Harness" /></MeshView>
+    </Components>
+  </SubPart>
   <SubPart Id="OL_Anchor250_Visual">
     <Components>
       <PartModel Key="OL_Anchor250_Model">
@@ -20,10 +60,21 @@
   </SubPart>
   <Part Id="OutOfOptions_TetherAnchor250" DisplayName="Tether Anchor · 0.25 m">
     <EditorTags>
-      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Tethers" />
       <EditorTag Ref="Radial" />
     </EditorTags>
-    <SubParts><SubPart Key="Rail" Ref="OL_Anchor250_Visual" /></SubParts>
+    <SubParts>
+      <SubPart Key="Rail" Ref="OL_Anchor250_Visual" />
+      <SubPart Key="Left" Ref="OL_Bracket_Visual">
+        <Transform><Position Y="-0.092" Z="0" /></Transform>
+      </SubPart>
+      <SubPart Key="Right" Ref="OL_Bracket_Visual">
+        <Transform><Position Y="0.092" Z="0" /></Transform>
+      </SubPart>
+      <SubPart Key="Label" Ref="OL_Placard_Visual">
+        <Transform><Position Y="0.104" Z="-0.041" /></Transform>
+      </SubPart>
+    </SubParts>
     <Connectors>
       <Connector Key="SurfaceMount">
         <Transform><Rotation Y="-1.57079632679" /></Transform>
@@ -32,18 +83,26 @@
     </Connectors>
     <InertMasses>
       <CustomMass>
-        <LocationAsmb Z="-.062" />
+        <LocationAsmb Z="-0.062" />
         <Mass Kg="0.775" />
-        <MassSpecificInertia Ixx="0.00721" Iyy=".003" Izz="0.00721" />
+        <MassSpecificInertia Ixx="0.00721" Iyy="0.003" Izz="0.00721" />
       </CustomMass>
     </InertMasses>
     <Components>
       <Collider Key="Anchor">
         <Colliders>
           <Box Key="Bar">
-            <LocationAsmb Z="-.092" />
-            <LengthX M=".034" /><LengthY M="0.25" /><LengthZ M=".034" />
+            <LocationAsmb Y="0" Z="-0.092" />
+            <LengthX M="0.034" /><LengthY M="0.25" /><LengthZ M="0.034" />
           </Box>
+          <ConvexHull Key="Left">
+            <LocationAsmb Y="-0.092" />
+            <Mesh Ref="_ColMesh_OL_Bracket" />
+          </ConvexHull>
+          <ConvexHull Key="Right">
+            <LocationAsmb Y="0.092" />
+            <Mesh Ref="_ColMesh_OL_Bracket" />
+          </ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -60,10 +119,21 @@
   </SubPart>
   <Part Id="OutOfOptions_TetherAnchor500" DisplayName="Tether Anchor · 0.5 m">
     <EditorTags>
-      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Tethers" />
       <EditorTag Ref="Radial" />
     </EditorTags>
-    <SubParts><SubPart Key="Rail" Ref="OL_Anchor500_Visual" /></SubParts>
+    <SubParts>
+      <SubPart Key="Rail" Ref="OL_Anchor500_Visual" />
+      <SubPart Key="Left" Ref="OL_Bracket_Visual">
+        <Transform><Position Y="-0.217" Z="0" /></Transform>
+      </SubPart>
+      <SubPart Key="Right" Ref="OL_Bracket_Visual">
+        <Transform><Position Y="0.217" Z="0" /></Transform>
+      </SubPart>
+      <SubPart Key="Label" Ref="OL_Placard_Visual">
+        <Transform><Position Y="0.229" Z="-0.041" /></Transform>
+      </SubPart>
+    </SubParts>
     <Connectors>
       <Connector Key="SurfaceMount">
         <Transform><Rotation Y="-1.57079632679" /></Transform>
@@ -72,18 +142,26 @@
     </Connectors>
     <InertMasses>
       <CustomMass>
-        <LocationAsmb Z="-.062" />
+        <LocationAsmb Z="-0.062" />
         <Mass Kg="1.15" />
-        <MassSpecificInertia Ixx="0.02283" Iyy=".003" Izz="0.02283" />
+        <MassSpecificInertia Ixx="0.02283" Iyy="0.003" Izz="0.02283" />
       </CustomMass>
     </InertMasses>
     <Components>
       <Collider Key="Anchor">
         <Colliders>
           <Box Key="Bar">
-            <LocationAsmb Z="-.092" />
-            <LengthX M=".034" /><LengthY M="0.5" /><LengthZ M=".034" />
+            <LocationAsmb Y="0" Z="-0.092" />
+            <LengthX M="0.034" /><LengthY M="0.5" /><LengthZ M="0.034" />
           </Box>
+          <ConvexHull Key="Left">
+            <LocationAsmb Y="-0.217" />
+            <Mesh Ref="_ColMesh_OL_Bracket" />
+          </ConvexHull>
+          <ConvexHull Key="Right">
+            <LocationAsmb Y="0.217" />
+            <Mesh Ref="_ColMesh_OL_Bracket" />
+          </ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -100,10 +178,21 @@
   </SubPart>
   <Part Id="OutOfOptions_TetherAnchor1000" DisplayName="Tether Anchor · 1 m">
     <EditorTags>
-      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Tethers" />
       <EditorTag Ref="Radial" />
     </EditorTags>
-    <SubParts><SubPart Key="Rail" Ref="OL_Anchor1000_Visual" /></SubParts>
+    <SubParts>
+      <SubPart Key="Rail" Ref="OL_Anchor1000_Visual" />
+      <SubPart Key="Left" Ref="OL_Bracket_Visual">
+        <Transform><Position Y="-0.467" Z="0" /></Transform>
+      </SubPart>
+      <SubPart Key="Right" Ref="OL_Bracket_Visual">
+        <Transform><Position Y="0.467" Z="0" /></Transform>
+      </SubPart>
+      <SubPart Key="Label" Ref="OL_Placard_Visual">
+        <Transform><Position Y="0.479" Z="-0.041" /></Transform>
+      </SubPart>
+    </SubParts>
     <Connectors>
       <Connector Key="SurfaceMount">
         <Transform><Rotation Y="-1.57079632679" /></Transform>
@@ -112,18 +201,26 @@
     </Connectors>
     <InertMasses>
       <CustomMass>
-        <LocationAsmb Z="-.062" />
+        <LocationAsmb Z="-0.062" />
         <Mass Kg="1.9" />
-        <MassSpecificInertia Ixx="0.08533" Iyy=".003" Izz="0.08533" />
+        <MassSpecificInertia Ixx="0.08533" Iyy="0.003" Izz="0.08533" />
       </CustomMass>
     </InertMasses>
     <Components>
       <Collider Key="Anchor">
         <Colliders>
           <Box Key="Bar">
-            <LocationAsmb Z="-.092" />
-            <LengthX M=".034" /><LengthY M="1" /><LengthZ M=".034" />
+            <LocationAsmb Y="0" Z="-0.092" />
+            <LengthX M="0.034" /><LengthY M="1" /><LengthZ M="0.034" />
           </Box>
+          <ConvexHull Key="Left">
+            <LocationAsmb Y="-0.467" />
+            <Mesh Ref="_ColMesh_OL_Bracket" />
+          </ConvexHull>
+          <ConvexHull Key="Right">
+            <LocationAsmb Y="0.467" />
+            <Mesh Ref="_ColMesh_OL_Bracket" />
+          </ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -140,10 +237,21 @@
   </SubPart>
   <Part Id="OutOfOptions_TetherAnchor2000" DisplayName="Tether Anchor · 2 m">
     <EditorTags>
-      <EditorTag Ref="Coupling" />
+      <EditorTag Ref="Tethers" />
       <EditorTag Ref="Radial" />
     </EditorTags>
-    <SubParts><SubPart Key="Rail" Ref="OL_Anchor2000_Visual" /></SubParts>
+    <SubParts>
+      <SubPart Key="Rail" Ref="OL_Anchor2000_Visual" />
+      <SubPart Key="Left" Ref="OL_Bracket_Visual">
+        <Transform><Position Y="-0.967" Z="0" /></Transform>
+      </SubPart>
+      <SubPart Key="Right" Ref="OL_Bracket_Visual">
+        <Transform><Position Y="0.967" Z="0" /></Transform>
+      </SubPart>
+      <SubPart Key="Label" Ref="OL_Placard_Visual">
+        <Transform><Position Y="0.979" Z="-0.041" /></Transform>
+      </SubPart>
+    </SubParts>
     <Connectors>
       <Connector Key="SurfaceMount">
         <Transform><Rotation Y="-1.57079632679" /></Transform>
@@ -152,17 +260,70 @@
     </Connectors>
     <InertMasses>
       <CustomMass>
-        <LocationAsmb Z="-.062" />
+        <LocationAsmb Z="-0.062" />
         <Mass Kg="3.4" />
-        <MassSpecificInertia Ixx="0.33533" Iyy=".003" Izz="0.33533" />
+        <MassSpecificInertia Ixx="0.33533" Iyy="0.003" Izz="0.33533" />
       </CustomMass>
     </InertMasses>
     <Components>
       <Collider Key="Anchor">
         <Colliders>
           <Box Key="Bar">
-            <LocationAsmb Z="-.092" />
-            <LengthX M=".034" /><LengthY M="2" /><LengthZ M=".034" />
+            <LocationAsmb Y="0" Z="-0.092" />
+            <LengthX M="0.034" /><LengthY M="2" /><LengthZ M="0.034" />
+          </Box>
+          <ConvexHull Key="Left">
+            <LocationAsmb Y="-0.967" />
+            <Mesh Ref="_ColMesh_OL_Bracket" />
+          </ConvexHull>
+          <ConvexHull Key="Right">
+            <LocationAsmb Y="0.967" />
+            <Mesh Ref="_ColMesh_OL_Bracket" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+  <SubPart Id="OL_Spool_Visual">
+    <Components>
+      <PartModel Key="OL_Spool_Model">
+        <Mesh Ref="OL_Spool" />
+        <Material Ref="OL_MetalAndSleeve" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView><Mesh Ref="OL_Spool" /></MeshView>
+    </Components>
+  </SubPart>
+  <Part Id="OutOfOptions_TetherSpool" DisplayName="Tether Spool">
+    <EditorTags>
+      <EditorTag Ref="Tethers" />
+      <EditorTag Ref="Radial" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="Drum" Ref="OL_Spool_Visual" />
+      <SubPart Key="Label" Ref="OL_Placard_Visual">
+        <Transform><Position Y="0.165" Z="-0.058" /></Transform>
+      </SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb Z="-0.1" />
+        <Mass Kg="4.5" />
+        <MassSpecificInertia Ixx="0.01781" Iyy="0.006" Izz="0.01781" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <Collider Key="Spool">
+        <Colliders>
+          <Box Key="Spool">
+            <LocationAsmb Y="0" Z="-0.1115" />
+            <LengthX M="0.222" /><LengthY M="0.392" /><LengthZ M="0.223" />
           </Box>
         </Colliders>
       </Collider>

@@ -4,6 +4,10 @@ description: Cable bending, vehicle contacts, clip travel and measured costs on 
 ---
 # Cable contact
 
+## Current four-line sample
+
+With four EVA clips, the pack fitting, capsule queries and 4,976 spline triangles, the late perf window on KSA 2026.12.16.6121 recorded 299 frames. Step averaged 0.0769 ms, Sweeps 0.0592 ms and Map 0.0350 ms. Those rows sum to 0.1711 ms. All six Lifeline CPU rows reported zero managed bytes per frame. Contacts and Sight are nested. These numbers exclude worker physics, the part renderer and GPU passes. The four occupied clips also suppress target searches. Older measurements below used only a single carabiner per line.
+
 ## Design
 
 The sleeve uses a short particle chain. The [position-based dynamics survey](https://animation.rwth-aachen.de/media/papers/2017-EG-CourseNotes.pdf) covers alternating distance and bending constraints. [Müller, Kim and Chentanez](https://matthias-research.github.io/pages/publications/FTLHairFur.pdf) describe one-way strand projection. Both ends of this line move, so it alternates pass direction and uses three-point curvature corrections. The independent BEPU limit keeps the vessel load independent of tessellation. The 90 Hz step is capped at 0.1 s of catch-up. The host motion test's accumulated squared second differences fell from 59.6 to 22.3 at default rigidity.
@@ -14,7 +18,7 @@ Each narrow test clips the finite segment against convex half-spaces, following 
 
 Quick Connect uses zero skin and skips each endpoint rail. Cable contact uses a 21 mm clearance for the 12 mm radius spline. Slack edges resolve against a separating face twice per simulated step. The correction removes inward velocity. An independent, bounded path search splits an obstructed chord at its entry and exit, lifts it over a side face, then skips redundant corners. At most ten intermediate points survive. Taut samples include each corner. A bend on an endpoint vessel moves the virtual load point to its last contact and subtracts the intervening length from the free span. A transient allowance takes up newly discovered excess detour at reel speed. Direct outward motion still hits the spring. See [known limits](known-issues.md).
 
-The loaded clip approaches the projected outgoing tangent along local Y and stops 62 mm short of either bar end. This leaves clearance for the brackets, ferrules and gate. A slack clip stays where it stopped. The target reel interval is 0.5 to 50 m. Payout is 5 m/s and retrieval 1.5 m/s. Four links use eight temporary constraints. Incompatible lengths on diverging vessels can impose extreme loads.
+The loaded clip approaches the projected outgoing tangent along local Y and stops 62 mm short of either bar end. This leaves clearance for the brackets, ferrules and gate. A slack clip stays where it stopped. The target reel interval is 0.5 to 50 m. A moving target can extend that ceiling for a spool recast. The suit capsule participates in the contact query at either end. Spool targeting skips only the intended suit’s capsule when testing sight to its ring. Payout is 5 m/s and retrieval 1.5 m/s. Four links use eight temporary constraints. Incompatible lengths on diverging vessels can impose extreme loads.
 
 ## Sleeve motion and friction
 

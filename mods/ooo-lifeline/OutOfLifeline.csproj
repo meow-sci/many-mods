@@ -17,7 +17,7 @@
     <Compile Include="src/**/*.cs" />
     <Compile Include="$(RepoRoot)shared/KsaAbstractions/HotkeyGuard.cs" Link="HotkeyGuard.cs" />
     <ModContent Include="assets/OutOfLifeline.xml" />
-    <ModContent Include="assets/Meshes/OL.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Meshes/OL.glb;assets/Meshes/OL_Collision.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/OL_*.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Vulkan;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Localization;Brutal.Numerics;Brutal.Strings;Brutal.Collections;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities;CommunityToolkit.HighPerformance" />
   </ItemGroup>

@@ -36,8 +36,8 @@ public sealed partial class Mod
     {
         var eva = Find(parameters);
         Lifelines.Nearby(eva, Search);
-        var lines = Lifelines.Lines.Where(l => l.Source.Ship == eva).Select(l => new {
-            length = l.Length, distance = l.Delta.Length(), slide = l.Slide, desired = l.Target, contacts = l.Cable.ContactCount, sleeveRms = l.Cable.RmsSpeed(), path = l.Cable.Route.Distance, blocked = l.Cable.Route.Blocked, latched = l.Latched, part = l.Anchor.Rail.Template.Id
+        var lines = Lifelines.Lines.Where(l => l.Uses(eva)).Select(l => new {
+            length = l.Length, distance = l.Delta.Length(), slide = l.Slide, desired = l.Target, contacts = l.Cable.ContactCount, sleeveRms = l.Cable.RmsSpeed(), path = l.Cable.Route.Distance, blocked = l.Cable.Route.Blocked, latched = l.Latched, part = l.Anchor.Rail?.Template.Id ?? l.Source.Rail?.Template.Id
         }).ToArray();
         return JsonSerializer.Serialize(new { anchors = Search.Count, count = lines.Length, lines,
             steps = Interlocked.Read(ref Tension.Steps), triangles = Draw.Triangles, picker = selected == eva });
@@ -72,7 +72,7 @@ public sealed partial class Mod
     }
 
     [AgentCommand("lifeline.bridge", Summary = "Manage a vessel line by vessel names and one-based rail numbers.",
-        Params = ["from:string","to:string","start:int","end:int","extra:float","action:string"])]
+        Params = ["from:string","to:string","start:int","end:int","extra:float","action:string","world:bool"])]
     internal static string Bridge(string parameters)
     {
         var p = JsonNode.Parse(parameters)!;
@@ -86,17 +86,18 @@ public sealed partial class Mod
         {
             int n = p[key]?.GetValue<int>() ?? 1;
             foreach (var part in ship.Parts.Parts)
-                if (Anchor.IsRail(part) && --n == 0) return part;
+                if ((Anchor.IsRail(part) || Anchor.IsSpool(part)) && --n == 0) return part;
             throw new InvalidOperationException("Missing rail");
         }
         var a = Ship("from");
         var b = Ship("to");
         var source = new Source(a, Rail(a,"start"));
-        var dest = new Anchor(b,Rail(b,"end"));
+        var dest = new Anchor(b,b is KittenEva ? null : Rail(b,"end"));
         Lifelines.Nearby(source, Search);
         switch (p["action"]?.GetValue<string>())
         {
             case "open": Open(a); break;
+            case "aim": Open(a); sourceRail = source.Rail; target = b; Mode(p["world"]?.GetValue<bool>() == true); break;
             case "clip":
                 Open(a);
                 sourceRail = source.Rail;
@@ -104,12 +105,15 @@ public sealed partial class Mod
                 if (!Search.Contains(dest) || !Lifelines.Throw(source,dest,p["extra"]?.GetValue<float>() ?? 0))
                     throw new InvalidOperationException("Cannot connect this pair");
                 break;
-            case "release": Lifelines.Release(a,dest.Rail); break;
+            case "release":
+                for (int i = Lifelines.Lines.Count-1; i >= 0; i--)
+                    if (Lifelines.Lines[i].Source == source && Lifelines.Lines[i].Anchor == dest) Lifelines.Unclip(i);
+                break;
             case "compact": compact = true; break;
         }
         var line = Lifelines.Lines.Find(l => l.Source == source && l.Anchor == dest);
-        return JsonSerializer.Serialize(new { anchors = Search.Count, linked = line != null, latched = line?.Latched,
-            length = line?.Length, distance = dest.Delta(source).Length(), steps = Interlocked.Read(ref Tension.Steps),
+        return JsonSerializer.Serialize(new { bubble = a.BubbleVehicleCount, available = Search.Contains(dest), waiting = line?.Waiting, used = Lifelines.Used(source), anchors = Search.Count, linked = line != null, latched = line?.Latched,
+            length = line?.Length, desired = line?.Target, slide = line?.Slide, sourceSlide = line?.FromSlide, distance = dest.Delta(source).Length(), steps = Interlocked.Read(ref Tension.Steps),
             triangles = Draw.Triangles });
     }
 
@@ -141,8 +145,8 @@ public sealed partial class Mod
         var p = JsonNode.Parse(parameters)!;
         var eva = Find(parameters);
         int index = p["index"]?.GetValue<int>() ?? 0;
-        var line = Lifelines.Lines.Where(l=>l.Source.Ship == eva).ElementAt(index);
-        line.Target = Math.Clamp(p["meters"]!.GetValue<float>(),.5f,Lifelines.MaxLength);
+        var line = Lifelines.Lines.Where(l=>l.Uses(eva)).ElementAt(index);
+        line.Target = Math.Clamp(p["meters"]!.GetValue<float>(),.5f,line.MaxPaid);
         return State(parameters);
     }
 

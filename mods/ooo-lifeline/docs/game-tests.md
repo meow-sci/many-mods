@@ -8,6 +8,8 @@ From the repository root build `dotnet build mods/ooo-lifeline/OutOfLifeline.sln
 
 Run `harness/ksa-agent --mod ooo-lifeline setup`, then `launch` and `run mods/ooo-lifeline/tests/game/scenarios/<name>.json` with the same mod selector. Stop the isolated instance after testing.
 
+- **spool** checks blocked and visible destinations from the outlet, targets an EVA and then switches to a vessel rail. Move the second vessel out of reach during rewind. Check for one reservation, payout beyond 50 m and an active shared bubble after save and reload. In the 57.46 m test the solver counter advanced from 26 at launch to 96 after latch and 113 after reload.
+- **save** puts an incoming spool line and an outgoing anchor line on one kitten. Save, release both, load and verify the two restored lines and the 13.5 m reel request. Inspect the source roots in the harness save’s universe.xml. HardwareChecks also exercises the native XML mapping in isolation. To check cross-session loading, restart the harness, load lifeline-cross, release both lines and save under a new name. Loading the two saves in turn restored two links and zero links respectively.
 - **eva** uses lifeline.eva on the controlled test cabin, lifeline.open on the EVA, lifeline.clip with zero-based nearby indices and extra length, lifeline.state for line count, latch, solver steps and geometry, then lifeline.release. It checks two anchors, an explicit replacement and additive clipping. The open command accepts popup=true for the native menu.
 - **quick** clicks the split launcher, checks obscured versus visible rails on the truss, clips a visible tag, switches to the map and back, moves the existing length slider to its limit, unclips, then casts four lines and tests simultaneous opposite reel commands. Run on the default low profile with a fresh HUD layout.
 - **truss** joins a capsule to a free-floating structural girder. Its eight rails include all four sizes, with front and rear rails coincident on the top projection. Check both callout pages and the eighth connection.
@@ -23,7 +25,11 @@ Use `python mods/ooo-lifeline/tests/compare.py --previous` to compare the batche
 
 Read `sleeveRms` in lifeline.state for the instantaneous RMS speed of the 23 interior nodes in the translating anchor frame in metres per second. It uses the stored post-contact displacement of the last fixed tick. Compare a settled EVA with a moving suit. A rotating ship can drive the sleeve even with little translational movement. The host fixture separately checks glancing and direct impact, sustained friction, release and a translating, rotating contact.
 
+The close view now submits 624 sleeve triangles and two 310-triangle clips per EVA-to-rail line. Expect 2,488, 3,732 and 4,976 triangles in partial. Earlier measurements with one clip per line are historical.
+
 ## Regression notes
+
+The hatch can impart enough drift for an unprotected EVA to hit the cabin during the rapid change of rail. If the EVA disappears, inspect the harness damage report. The spool and save tests place the craft again after the first physics tick to isolate attachment behaviour from hatch drift.
 
 The original EVA scenario exposed a load spike after retargeting behind the capsule. With harness protection enabled for diagnosis the engine reported ExcessiveGForce. As the moving clip cleared a collider the route added a large detour in a single step. Throw now measures the initial route and TakeUp amortizes added path error. The same test passed with ordinary damage active and 0.35 m of travel on the metre bar. HostChecks verifies the temporary allowance falls to zero and direct outward acceleration gets no added slack.
 

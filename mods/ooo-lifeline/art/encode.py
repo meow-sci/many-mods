@@ -71,8 +71,8 @@ def must(code, what):
 
 def encode(lib, png, output):
     with Image.open(png) as image:
-        if image.size != (512, 512):
-            raise ValueError(f"Expected a 512px atlas in {png}")
+        if image.size not in ((512, 512), (256, 256)):
+            raise ValueError(f"Expected a hardware or badge atlas in {png}")
         pixels = np.asarray(image.convert("RGBA"))
     normal = png.stem.endswith("_Normal")
     if normal:

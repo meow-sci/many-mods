@@ -36,6 +36,7 @@ internal static partial class Checks
                 (double)box.Element("LocationAsmb")!.Attribute("Z")! == -.092,
                 $"surface mount and bar centre for {mm} mm");
         }
+        HardwareChecks();
         var cable = new Cable();
         cable.Step(new float3(3,0,0), 6, .016f);
         float length = 0;

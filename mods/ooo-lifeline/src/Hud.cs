@@ -289,7 +289,7 @@ public sealed partial class Mod
         {
             if (ImGui.SmallButton("Tuning"u8)) Mode(false,true);
             ImGui.SameLine();
-            ImGui.TextDisabled("Pick an anchor"u8);
+            ImGui.TextDisabled("Pick a tether point"u8);
         }
         return true;
     }
@@ -333,17 +333,30 @@ public sealed partial class Mod
             ImGui.PushID(i);
             ImGui.Separator();
             int n = RailId(line.Anchor.Rail);
-            ImGui.TextWrapped($"{line.Source.Ship.Id} > {line.Anchor.Ship.Id}  #{n:00}");
+            // Format into ImGui's UTF-8 handler without allocating a suffix for each line.
+            var from = line.Source.Ship.Id;
+            var to = line.Anchor.Ship.Id;
+            if (!line.Source.IsSpool) ImGui.TextWrapped($"{from} > {to}  #{n:00}");
+            else if (line.Anchor.Rail == null) ImGui.TextWrapped($"{from} Spool #{RailId(line.Source.Rail)} > {to} EVA");
+            else ImGui.TextWrapped($"{from} Spool #{RailId(line.Source.Rail)} > {to} #{n:00}");
+            if (line.Waiting)
+            {
+                ImGui.TextColored(Gold,"Reeling in..."u8);
+                ImGui.SameLine();
+                if (ImGui.Button("Cancel"u8)) Lifelines.Unclip(i);
+                ImGui.PopID();
+                continue;
+            }
             ImGui.SetNextItemWidth(ImGui.GetFontSize()*13.2f);
             sliderCenter = ImGui.GetCursorScreenPos()+new float2(6.6f,.65f)*ImGui.GetFontSize()-ImGui.GetMainViewport().Pos;
-            if (ImGui.SliderFloat("##paid"u8,ref line.Target,.5f,Lifelines.MaxLength,"%.2f m"u8,ImGuiSliderFlags.AlwaysClamp))
-                line.Target = Math.Clamp(line.Target,.5f,Lifelines.MaxLength);
+            if (ImGui.SliderFloat("##paid"u8,ref line.Target,.5f,line.MaxPaid,"%.2f m"u8,ImGuiSliderFlags.AlwaysClamp))
+                line.Target = Math.Clamp(line.Target,.5f,line.MaxPaid);
             ImGui.SetItemTooltip("Target length. Shorten gradually to pull in."u8);
             ImGui.SameLine();
             unclipCenter = ImGui.GetCursorScreenPos()+new float2(1.7f,.65f)*ImGui.GetFontSize()-ImGui.GetMainViewport().Pos;
             if (ImGui.Button("Unclip"u8))
             {
-                Lifelines.Lines.RemoveAt(i);
+                Lifelines.Unclip(i);
                 ImGui.PopID();
                 continue;
             }

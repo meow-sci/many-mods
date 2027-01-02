@@ -25,12 +25,12 @@ public sealed partial class Mod
         Targets.Clear();
         if (pickingStart)
         {
-            ImGui.TextColored(Gold,"Select a starting rail"u8);
+            ImGui.TextColored(Gold,"Pick an anchor or spool"u8);
             foreach (var rail in Lifelines.Rails(ship)) Targets.Add(new Anchor(ship,rail));
         }
         else
         {
-            if (sourceRail != null && ImGui.SmallButton($"Change start   #{RailId(sourceRail)}"))
+            if (sourceRail != null && ImGui.SmallButton($"Change start   #{RailId(sourceRail)}   {Size(sourceRail)}"))
             { sourceRail = null; dragging = null; return; }
             if (sourceRail == null)
             {
@@ -45,8 +45,9 @@ public sealed partial class Mod
                     return;
                 }
             }
+            if (source.IsSpool) SpoolHint(source);
             Lifelines.Nearby(source,Targets);
-            if (Targets.Count != 0) Sight.PrepareSight(source);
+            if (!source.IsSpool && Targets.Count != 0) Sight.PrepareSight(source);
         }
 
         var ui = ImGui.GetMainViewport();
@@ -63,14 +64,14 @@ public sealed partial class Mod
         foreach (var a in Targets)
         {
             if (markerCount >= Centers.Length) break;
-            if (!pickingStart && Connected(source,a)) continue;
+            if (!pickingStart && Lifelines.Connected(source,a)) continue;
             if (last != a.Ship) { last = a.Ship; matrix = last.GetMatrixAsmb2Ego(camera); }
             var point = a.Point.Transform(matrix);
             if (!(double3.Dot(point,camera.GetForwardEcl()) > .01)) continue;
             var tip = ui.Pos + camera.EgoToScreen(point)*ratio;
             if (!(tip.X >= ui.WorkPos.X && tip.Y >= ui.WorkPos.Y &&
                 tip.X <= ui.WorkPos.X+ui.WorkSize.X && tip.Y <= ui.WorkPos.Y+ui.WorkSize.Y)) continue;
-            if (!pickingStart && !Sight.Visible(a)) { obscured++; continue; }
+            if (!pickingStart && !source.IsSpool && !Sight.Visible(a)) { obscured++; continue; }
             if (!Locate(tip,half,em,ui,out var center)) continue;
             int id = markerCount++;
             Centers[id] = center;
@@ -102,17 +103,9 @@ public sealed partial class Mod
         }
         else if (feedback != null) ImGui.TextWrapped(feedback);
         else if (markerCount == 0)
-            ImGui.TextWrapped(Targets.Count == 0 ? "No anchors within reach."u8 :
-                "No free rails in sight. Rotate the camera or use Map."u8);
+            ImGui.TextWrapped(Targets.Count == 0 ? "No targets within reach."u8 :
+                "No free targets in sight. Rotate the camera or use Map."u8);
         else if (!pickingStart) ImGui.TextDisabled("Click to clip. Drag for slack."u8);
-    }
-
-    private static bool Connected(Source source,Anchor a)
-    {
-        foreach (var l in Lifelines.Lines)
-            if ((l.Source == source && l.Anchor == a) ||
-                (l.Anchor.Rail == source.Rail && l.Source.Rail == a.Rail)) return true;
-        return false;
     }
 
     // Keep the tag horizontal whenever possible. Fan out labels at the same
@@ -179,15 +172,18 @@ public sealed partial class Mod
             if (hot)
             {
                 ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                ImGui.SetItemTooltip($"{a.Ship.Id}   /   Anchor {Numbers[id]:00}   /   {Size(a.Rail)}");
+                ImGui.SetItemTooltip($"{a.Ship.Id}   /   {Size(a.Rail)}");
             }
             var d = ImGui.GetWindowDrawList();
             d.AddConvexPolyFilled(tag,hot ? HoverFill : GreenFill);
             d.AddPolyline(tag,hot ? Ink : Lime,ImDrawFlags.Closed,Math.Max(1,em*.095f));
-            var labelSize = ImGui.CalcTextSize($"{Numbers[id]:00} {Size(a.Rail)}");
+            var labelSize = a.Rail == null ? ImGui.CalcTextSize("EVA"u8) : ImGui.CalcTextSize($"{Numbers[id]:00} {Size(a.Rail)}");
             int start = d.VtxBuffer.Count;
             d.PushClipRectFullScreen();
-            d.AddText(center-labelSize*.5f,new ImColor8(3,12,2),$"{Numbers[id]:00} {Size(a.Rail)}");
+            var at = center-labelSize*.5f;
+            var ink = new ImColor8(3,12,2);
+            if (a.Rail == null) d.AddText(at,ink,"EVA"u8);
+            else d.AddText(at,ink,$"{Numbers[id]:00} {Size(a.Rail)}");
             d.PopClipRect();
             if (Math.Abs(axis.Y) > .001f)
             {

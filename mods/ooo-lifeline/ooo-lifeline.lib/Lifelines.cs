@@ -11,28 +11,35 @@ namespace OutOfOptions.Lifeline;
 
 public readonly record struct Source(Vehicle Ship, Part? Rail = null)
 {
-    public double3 Point => Rail == null ? Lifelines.Harness : new Anchor(Ship, Rail).Point;
+    public double3 Point => new Anchor(Ship, Rail).Point;
+    public bool IsSpool => Anchor.IsSpool(Rail);
     public bool Valid => Rail == null ? Ship is KittenEva eva && Lifelines.Live(eva)
-        : Anchor.IsRail(Rail) && new Anchor(Ship, Rail).Valid;
+        : (IsSpool || Anchor.IsRail(Rail)) && new Anchor(Ship, Rail).Valid;
     public double3 Offset => (Point - Ship.CenterOfMassAsmb).Transform(Ship.Body2Cce);
 }
 
-public readonly record struct Anchor(Vehicle Ship, Part Rail)
+public readonly record struct Anchor(Vehicle Ship, Part? Rail)
 {
     public double3 Point => At(0);
-    internal double3 At(float slide) => Rail.PositionVehicleAsmbOffset(new double3(0, slide, -.092));
-    internal double3 Axis => double3.UnitY.Transform(Rail.Asmb2VehicleAsmb).Transform(Ship.Body2Cce);
-    internal float Travel => Rail.Template.Id switch
+    internal double3 At(float slide) => Rail == null ? Lifelines.Harness :
+        Rail.PositionVehicleAsmbOffset(IsSpool(Rail) ? new double3(0,0,-.215) : new double3(0,slide,-.092));
+    public static bool IsSpool(Part? part) => part?.Template.Id == "OutOfOptions_TetherSpool";
+    internal doubleQuat Orientation => Rail == null ? Ship.Body2Cce * Lifelines.Backwards :
+        Ship.Body2Cce * Rail.Asmb2VehicleAsmb;
+    internal double3 Axis => double3.UnitY.Transform(Orientation);
+    internal float Travel => Rail?.Template.Id switch
     {
         "OutOfOptions_TetherAnchor250" => .125f-.062f,
         "OutOfOptions_TetherAnchor500" => .25f-.062f,
         "OutOfOptions_TetherAnchor1000" => .5f-.062f,
-        _ => 1f-.062f
+        "OutOfOptions_TetherAnchor2000" => 1f-.062f,
+        _ => 0
     };
     public double3 Delta(Source source) => source.Ship.GetPositionEcl() - Ship.GetPositionEcl() + source.Offset
         - (Point - Ship.CenterOfMassAsmb).Transform(Ship.Body2Cce);
 
-    public bool Valid => !Ship.IsDisposed && Rail.Tree?.OwningVehicle == Ship &&
+    public bool Valid => Rail == null ? Ship is KittenEva eva && Lifelines.Live(eva) :
+        !Ship.IsDisposed && Rail.Tree?.OwningVehicle == Ship &&
         Universe.CurrentSystem?.All.Get<Vehicle>(Ship.Hash) == Ship;
 
     public static bool IsRail(Part part) => part.Template.Id is
@@ -46,6 +53,16 @@ internal sealed class Line(Source source, Anchor anchor, float length)
     internal readonly Anchor Anchor = anchor;
     internal float Length = length, Target = length;
     internal float Slide, FromSlide;
+    internal float MaxPaid = Lifelines.MaxLength;
+    internal float Extra;
+    internal bool Waiting;
+    internal void PayOut(float needed)
+    {
+        if (needed <= Length) return;
+        MaxPaid = Math.Max(MaxPaid,needed);
+        Length = Target = needed;
+    }
+    internal bool Uses(Vehicle ship) => Source.Ship == ship || Anchor.Ship == ship;
     private float lastDetour, allowance;
     internal float SolverLength => Length+allowance;
 
@@ -64,8 +81,8 @@ internal sealed class Line(Source source, Anchor anchor, float length)
     internal double3 Delta => Source.Ship.GetPositionEcl()-Anchor.Ship.GetPositionEcl() +
         (Begin-Source.Ship.CenterOfMassAsmb).Transform(Source.Ship.Body2Cce) -
         (Point-Anchor.Ship.CenterOfMassAsmb).Transform(Anchor.Ship.Body2Cce);
-    internal static float Reel(float current, float requested, float dt) =>
-        current + Math.Clamp(Math.Clamp(requested,.5f,Lifelines.MaxLength)-current,-1.5f*dt,5*dt);
+    internal static float Reel(float current, float requested, float dt, float max = Lifelines.MaxLength) =>
+        current + Math.Clamp(Math.Clamp(requested,.5f,max)-current,-1.5f*dt,5*dt);
     internal static float Glide(float position, float pull, float limit, float dt)
     {
         float target = Math.Clamp(position+pull,-limit,limit);
@@ -74,15 +91,15 @@ internal sealed class Line(Source source, Anchor anchor, float length)
     internal double3 Move(float dt)
     {
         if (!Latched || dt <= 0) return Delta;
-        Length = Reel(Length,Target,Math.Min(dt,.1f));
+        Length = Reel(Length,Target,Math.Min(dt,.1f),MaxPaid);
         var delta = Delta;
         // A loose clip stays put. A loaded one follows the outgoing tangent.
         var path = Cable.Route;
         float load = Math.Clamp(1+(Math.Max(path.Distance,(float)delta.Length())-Length)/.35f,0,1);
         if (load == 0) return delta;
         var pull = path.Count > 2 ? double3.Unpack(path.Points[1]) : delta;
-        Slide = Glide(Slide,(float)double3.Dot(pull,Anchor.Axis),Anchor.Travel,dt*load);
-        if (Source.Rail == null) return Delta;
+        if (Anchor.Rail != null) Slide = Glide(Slide,(float)double3.Dot(pull,Anchor.Axis),Anchor.Travel,dt*load);
+        if (Source.Rail == null || Source.IsSpool) return Delta;
         Anchor start = new(Source.Ship,Source.Rail);
         var back = path.Count > 2 ? double3.Unpack(path.Points[path.Count-2])-delta : -delta;
         FromSlide = Glide(FromSlide,(float)double3.Dot(back,start.Axis),start.Travel,dt*load);
@@ -111,14 +128,19 @@ public static class Lifelines
         if (index.States != tree.States || index.Count != tree.Count)
         {
             index.Parts.Clear();
-            foreach (var part in tree.Parts) if (Anchor.IsRail(part)) index.Parts.Add(part);
+            foreach (var part in tree.Parts) if (Anchor.IsRail(part) || Anchor.IsSpool(part)) index.Parts.Add(part);
             index.Count = tree.Count;
             index.States = tree.States;
         }
         return System.Runtime.InteropServices.CollectionsMarshal.AsSpan(index.Parts);
     }
 
-    internal static readonly double3 Harness = new(-.17, 0, -.435);
+    // The plate's normal (-Z in the hardware library) faces aft (-X on an EVA).
+    internal static readonly doubleQuat Backwards = doubleQuat.CreateFromAxisAngle(double3.UnitY,Math.PI/2);
+    internal static readonly double3 Plate = new(-.332,0,-.32);
+    internal static readonly double3 Harness = Plate - double3.UnitX*(.072*.70);
+    private static readonly Contacts SpoolSight = new();
+    internal static readonly List<Rewind> Returns = [];
     internal static readonly List<Line> Lines = [];
     internal static readonly ProfilerRows Rows = new(["Lifeline.Step", "Lifeline.Search", "Lifeline.Sweeps", "Lifeline.Map", "Lifeline.Contacts", "Lifeline.Sight"], []);
     public static float Frequency = 4f, Damping = .24f;
@@ -141,7 +163,7 @@ public static class Lifelines
     internal static int Used(Source source)
     {
         int count = 0;
-        foreach (var l in Lines) if (l.Source == source) count++;
+        foreach (var l in Lines) if (l.Source == source || (source.Ship is KittenEva && l.Anchor.Ship == source.Ship)) count++;
         return count;
     }
     public static bool Live(KittenEva eva) => !eva.IsDisposed && Universe.CurrentSystem?.All.Get<KittenEva>(eva.Hash) == eva;
@@ -153,55 +175,99 @@ public static class Lifelines
         result.Clear();
         if (!source.Valid) return;
         using var zone = Rows.Cpu(1);
+        bool spool = source.IsSpool;
+        if (spool) SpoolSight.PrepareSight(source);
         foreach (var ship in source.Ship.NearbyVehicles)
         {
-            if (ship == source.Ship || ship is KittenEva || ship.IsDisposed) continue;
+            if (ship == source.Ship || ship.IsDisposed) continue;
             if ((source.Ship.GetPositionEcl()-ship.GetPositionEcl()).Length() >
                 SearchRadius+ship.BoundingSphereRadiusBody+source.Ship.BoundingSphereRadiusBody) continue;
-            foreach (var part in Rails(ship))
+            if (ship is KittenEva eva)
             {
-                Anchor anchor = new(ship, part);
-                if (WithinReach(anchor.Delta(source).Length())) result.Add(anchor);
+                if (spool && Live(eva) && Used(new Source(eva)) < Capacity) Consider(new Anchor(eva,null));
+                continue;
             }
+            foreach (var part in Rails(ship))
+                if (Anchor.IsRail(part)) Consider(new Anchor(ship,part));
         }
+        if (spool) SpoolSight.Reset();
+
+        void Consider(Anchor point)
+        {
+            if (WithinReach(point.Delta(source).Length()) && (!spool || SpoolSight.Visible(point))) result.Add(point);
+        }
+    }
+
+    internal static bool Connected(Source source, Anchor anchor)
+    {
+        foreach (var line in Lines)
+            if ((line.Source == source && line.Anchor == anchor) ||
+                (line.Source.Ship == anchor.Ship && line.Anchor.Ship == source.Ship &&
+                 line.Source.Rail == anchor.Rail && line.Anchor.Rail == source.Rail)) return true;
+        return false;
     }
 
     public static bool Throw(Source source, Anchor anchor, float extra, bool add = true)
     {
-        if (!source.Valid || source.Ship == anchor.Ship || !anchor.Valid || !Anchor.IsRail(anchor.Rail) || !float.IsFinite(extra)) return false;
+        if (!source.Valid || source.Ship == anchor.Ship || !anchor.Valid || !float.IsFinite(extra)) return false;
+        bool spool = source.IsSpool;
+        if (anchor.Rail == null ? !spool || Used(new Source(anchor.Ship)) >= Capacity : !Anchor.IsRail(anchor.Rail))
+            return false;
         double distance = anchor.Delta(source).Length();
         if (!WithinReach(distance)) return false;
-        if (source.Rail != null)
+        if (source.Rail == null && !add) Release(source.Ship);
+        else if (Connected(source,anchor) || (source.Rail == null && Used(source) >= Capacity)) return false;
+        if (spool)
         {
-            // An anchor can form a hub. Reject duplicate edges in either direction.
-            foreach (var line in Lines)
-                if ((line.Source == source && line.Anchor == anchor) ||
-                    (line.Source.Rail == anchor.Rail && line.Anchor.Rail == source.Rail)) return false;
+            // Check once more on release. After acceptance a moving target owns
+            // the reservation, even if the suit or ship leaves sight or reach.
+            SpoolSight.PrepareSight(source);
+            bool visible = SpoolSight.Visible(anchor);
+            SpoolSight.Reset();
+            if (!visible) return false;
+            for (int i = Lines.Count-1; i >= 0; --i)
+                if (Lines[i].Source == source) Unclip(i);
         }
-        else if (add)
-        {
-            int existing = 0;
-            foreach (var line in Lines)
-                if (line.Source == source && (++existing >= Capacity || line.Anchor == anchor))
-                    return false;
-        }
-        else Release(source.Ship);
-        var lineToAdd = new Line(source,anchor,(float)distance);
-        var scene = Contacts.Scene;
-        scene.Gather(source,anchor,anchor.Point,InitialReach);
-        lineToAdd.Cable.Route.Trace(scene,float3.Pack(anchor.Delta(source)));
-        scene.Reset();
-        lineToAdd.Length = lineToAdd.Target = Math.Clamp(
-            Math.Max((float)distance,lineToAdd.Cable.Route.Distance)+Math.Clamp(extra,0,5),.5f,Lifelines.MaxLength);
-        Lines.Add(lineToAdd);
-        Click("LedButtonDown");
+        var line = new Line(source,anchor,(float)distance) { Extra = Math.Clamp(extra,0,5) };
+        line.Waiting = spool && Returning(source);
+        if (!line.Waiting) Launch(line,false);
+        Lines.Add(line);
         return true;
+    }
+
+    private static bool Returning(Source source)
+    {
+        foreach (var reel in Returns) if (reel.Source == source) return true;
+        return false;
+    }
+
+    private static void Launch(Line line, bool recast)
+    {
+        line.Waiting = false;
+        var delta = float3.Pack(line.Delta);
+        var scene = Contacts.Scene;
+        scene.Gather(line.Source,line.Anchor,line.Point,Math.Max(InitialReach,delta.Length()));
+        line.Cable.Route.Trace(scene,delta);
+        scene.Reset();
+        float needed = Math.Max(delta.Length(),line.Cable.Route.Distance);
+        if (recast) line.MaxPaid = Math.Max(MaxLength,needed);
+        line.Length = line.Target = Math.Clamp(needed+line.Extra,.5f,line.MaxPaid);
+        Click("LedButtonDown");
+    }
+
+    internal static void Unclip(int i)
+    {
+        var line = Lines[i];
+        if (line.Source.IsSpool && line.Progress > 0 && line.Source.Valid && line.Anchor.Valid)
+            Returns.Add(new Rewind(line));
+        Lines.RemoveAt(i);
     }
 
     public static void Release(Vehicle source, Part? rail = null)
     {
         for (int i = Lines.Count - 1; i >= 0; --i)
-            if (Lines[i].Source.Ship == source && (rail == null || Lines[i].Anchor.Rail == rail)) Lines.RemoveAt(i);
+            if ((Lines[i].Source.Ship == source || (source is KittenEva && Lines[i].Anchor.Ship == source)) &&
+                (rail == null || Lines[i].Anchor.Rail == rail)) Unclip(i);
     }
 
     private static void Click(string id, float volume = .45f)
@@ -220,12 +286,14 @@ public static class Lifelines
         static void Prefix(SimStep simStep)
         {
             HullIndex.Stamp++;
-            if (Lines.Count == 0 && Tension.Count == 0) return;
+            if (Lines.Count == 0 && Tension.Count == 0 && Returns.Count == 0) return;
             using var zone = Rows.Cpu(0);
             Tension.Reset();
             try
             {
                 float dt = (float)Math.Clamp(simStep.DeltaTime, 0, 1);
+                for (int i = Returns.Count-1; i >= 0; --i)
+                    if (!Returns[i].Source.Valid || Returns[i].Advance(dt)) Returns.RemoveAt(i);
                 for (int i = Lines.Count - 1; i >= 0; --i)
                 {
                     var line = Lines[i];
@@ -234,10 +302,16 @@ public static class Lifelines
                         Lines.RemoveAt(i);
                         continue;
                     }
+                    if (line.Waiting)
+                    {
+                        if (Returning(line.Source)) continue;
+                        Launch(line,true);
+                        continue;
+                    }
                     float oldSlide = line.Slide;
                     var delta = float3.Pack(line.Move(dt));
                     float distance = delta.Length();
-                    if (!float.IsFinite(distance) || distance > 100)
+                    if (!float.IsFinite(distance) || distance > Math.Max(100,line.MaxPaid+50))
                     {
                         // A teleport across the system must never yank a stale body.
                         Lines.RemoveAt(i);
@@ -246,7 +320,11 @@ public static class Lifelines
                     if (!line.Latched)
                     {
                         line.Progress = Math.Min(1, line.Progress + dt / (.38f + .025f * line.Length));
-                        if (line.Latched) Click("LedButtonDown", .9f);
+                        if (line.Latched)
+                        {
+                            if (line.Source.IsSpool) line.PayOut(distance);
+                            Click("LedButtonDown", .9f);
+                        }
                     }
                     if (!line.Latched) line.Cable.Step(delta,line.Length,dt);
                     else
@@ -280,6 +358,7 @@ public static class Lifelines
     internal static void Clear()
     {
         Lines.Clear();
+        Returns.Clear();
         Contacts.Scene.Reset();
         Tension.Reset();
     }

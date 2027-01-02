@@ -28,15 +28,21 @@ public sealed partial class Mod
     private static bool side;
     public bool ImmediateUnload => false;
 
+    [StarMapBeforeMain]
+    public void BeforeMain() => TetherSaves.Install(harmony);
+
     [StarMapAllModsLoaded]
     public void Load()
     {
         try
         {
             Draw.Material = ModLibrary.Get<PbrMaterialReference>("OL_MetalAndSleeve");
+            Backpack.Model = PartModel.Get((PartModelModule.Template)ModLibrary.Get<SubPartTemplate>("OL_Harness_Visual").Components[0]);
             harmony.PatchAll(typeof(Lifelines).Assembly);
             harmony.Patch(AccessTools.Method(typeof(Part), nameof(Part.ShowContextMenu), [typeof(Vehicle),typeof(Vehicle)]),
                 postfix: new HarmonyMethod(typeof(Mod), nameof(Details)));
+            harmony.Patch(AccessTools.Method(typeof(Universe), nameof(Universe.DeserializeSave)),
+                prefix: new HarmonyMethod(typeof(Mod), nameof(Close)));
             HotkeyGuard.Patch(harmony);
             Placement.Load();
             ModsMenu.Install(harmony,"Out of Lifeline",Menu);
@@ -57,6 +63,7 @@ public sealed partial class Mod
         Lifelines.Rows.Unregister();
         ModsMenu.Uninstall();
         Draw.Material = null;
+        Backpack.Model = null;
         Lifelines.Clear();
         Close();
         Search.Clear();
@@ -170,7 +177,7 @@ public sealed partial class Mod
             sourceRail = null;
             dragging = null;
         }
-        if (selected == null) { ImGui.TextWrapped("No EVA or Tether Anchor nearby."u8); return; }
+        if (selected == null) { ImGui.TextWrapped("No EVA, anchor or spool nearby."u8); return; }
         ImGui.SetNextItemWidth(14.5f*ImGui.GetFontSize());
         if (ImGui.BeginCombo("From"u8, selected.Id))
         {
@@ -188,7 +195,7 @@ public sealed partial class Mod
         Visible.Clear();
         if (pickingSource)
         {
-            ImGui.TextColored(Gold,"Pick a starting anchor"u8);
+            ImGui.TextColored(Gold,"Pick an anchor or spool"u8);
             foreach (var part in Lifelines.Rails(selected)) Visible.Add(new Anchor(selected, part));
         }
         else
@@ -196,11 +203,12 @@ public sealed partial class Mod
             if (!source.Valid) { Open(selected); return; }
             if (sourceRail != null && ImGui.SmallButton($"Change start   #{RailId(sourceRail)}   {Size(sourceRail)}"))
             { Open(selected); return; }
+            if (source.IsSpool) SpoolHint(source);
             Lifelines.Nearby(source, Targets);
             if (Targets.Count == 0)
             {
                 dragging = null;
-                ImGui.TextWrapped($"No other anchor within {Lifelines.InitialReach} m of this point.");
+                ImGui.TextWrapped($"No target within {Lifelines.InitialReach} m of this point.");
                 return;
             }
             if (!Targets.Exists(MatchesTarget)) { target = Targets[0].Ship; page = 0; }
@@ -259,13 +267,21 @@ public sealed partial class Mod
         else if (!ImGui.IsMouseDown(ImGuiMouseButton.Left)) dragging = null;
     }
 
+    private static void SpoolHint(Source source)
+    {
+        if (Lifelines.Used(source) != 0) ImGui.TextColored(Gold,"Retarget to reel in and recast"u8);
+        else ImGui.TextDisabled($"EVA or anchor in sight / {Lifelines.InitialReach} m");
+    }
+
     private static bool MatchesTarget(Anchor a) => a.Ship == target;
     private static string Failure(Source source) =>
         source.Rail == null && Lifelines.Used(source) >= Lifelines.Capacity
             ? "Four lines in use. Unclip one first." : "Already linked or out of reach.";
 
-    private static string Size(Part p) => p.Template.Id switch
+    private static string Size(Part? p) => p?.Template.Id switch
     {
+        null => "EVA",
+        "OutOfOptions_TetherSpool" => "Spool",
         "OutOfOptions_TetherAnchor250" => ".25 m",
         "OutOfOptions_TetherAnchor500" => ".5 m",
         "OutOfOptions_TetherAnchor1000" => "1 m",
@@ -335,7 +351,7 @@ public sealed partial class Mod
             bool hot = i == hovered || dragging == a;
             bool clipped = false;
             foreach (var line in Lifelines.Lines)
-                clipped |= line.Anchor == a || line.Source.Rail == a.Rail;
+                clipped |= line.Anchor == a || (line.Source.Ship == a.Ship && line.Source.Rail == a.Rail);
             var accent = hot ? new ImColor8(255,197,83) :
                 clipped ? new ImColor8(66,219,182) : new ImColor8(162,245,86);
             d.AddLine(p,label,accent,hot ? 2 : 1);
@@ -343,9 +359,13 @@ public sealed partial class Mod
             d.AddRectFilled(label-half,label+half,new ImColor8(24,40,55),4);
             d.AddRect(label-half,label+half,accent,4);
             int number = RailId(a.Rail);
-            var textSize = ImGui.CalcTextSize($"{number:00}  {Size(a.Rail)}");
-            d.AddText(label-textSize*.5f,new ImColor8(246,245,237),$"{number:00}  {Size(a.Rail)}");
+            var textSize = a.Rail == null ? ImGui.CalcTextSize("EVA"u8) : ImGui.CalcTextSize($"{number:00}  {Size(a.Rail)}");
+            var textAt = label-textSize*.5f;
+            var ink = new ImColor8(246,245,237);
+            if (a.Rail == null) d.AddText(textAt,ink,"EVA"u8);
+            else d.AddText(textAt,ink,$"{number:00}  {Size(a.Rail)}");
         }
+        if (ship is KittenEva) Cat(d,Screen(Lifelines.Harness),1.6f*em,Lime);
         if (selected is KittenEva kitten)
         {
             // The two views share the vessel transform, zoom and projection.
