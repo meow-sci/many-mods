@@ -29,7 +29,9 @@ The close view now submits 624 sleeve triangles and two 310-triangle clips per E
 
 ## Regression notes
 
-The hatch can impart enough drift for an unprotected EVA to hit the cabin during the rapid change of rail. If the EVA disappears, inspect the harness damage report. The spool and save tests place the craft again after the first physics tick to isolate attachment behaviour from hatch drift.
+Inspect the mounting seam with the EVA facing north and its up axis vertical. At 1.55 m and 22° field of view, orbit to 11.6° azimuth for a profile, 37° for the near edge and 90° for the ring. Check at one second and again after an idle cycle. The pack moves relative to the red plate. Look for daylight at the seam and check that the carabiner still passes through the eye.
+
+The hatch can impart enough drift for an unprotected EVA to hit the cabin during the rapid change of rail. If the EVA disappears, inspect the harness damage report. The eva, spool and save tests place the craft again after the first physics tick to isolate attachment behaviour from hatch drift.
 
 The original EVA scenario exposed a load spike after retargeting behind the capsule. With harness protection enabled for diagnosis the engine reported ExcessiveGForce. As the moving clip cleared a collider the route added a large detour in a single step. Throw now measures the initial route and TakeUp amortizes added path error. The same test passed with ordinary damage active and 0.35 m of travel on the metre bar. HostChecks verifies the temporary allowance falls to zero and direct outward acceleration gets no added slack.
 

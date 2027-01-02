@@ -16,6 +16,8 @@
     {"call":"vehicle.place","params":{"id":"${eva.name}","body":"Earth","latitude":36.000052,"localSolarTime":13.45,"altitude":410000.85,"speed":7663,"heading":90,"velocityFrame":"inertial","attitude":"explicit","forwardEnu":[-0.28,-0.92,0.15],"upEnu":[0.94,-0.23,0.42]}},
     {"call":"camera.orbit","params":{"frame":"Surface","distance":11.8,"azimuth":38,"elevation":-14,"fieldOfView":52}},
     {"call":"time.advance","params":{"seconds":0.08,"speed":1},"timeoutMs":60000},
+    {"call":"vehicle.place","params":{"id":"Tender","body":"Earth","latitude":36,"localSolarTime":13.45,"altitude":410000,"speed":7663,"heading":90,"velocityFrame":"inertial","attitude":"explicit","forwardEnu":[0,0,1],"upEnu":[0,-1,0]}},
+    {"call":"vehicle.place","params":{"id":"${eva.name}","body":"Earth","latitude":36.000052,"localSolarTime":13.45,"altitude":410000.85,"speed":7663,"heading":90,"velocityFrame":"inertial","attitude":"explicit","forwardEnu":[-0.28,-0.92,0.15],"upEnu":[0.94,-0.23,0.42]}},
     {"call":"lifeline.open","params":{"name":"${eva.name}"},"save":"ready"},
     {"expect":{"path":"ready.anchors","equals":2}},
     {"call":"lifeline.clip","params":{"name":"${eva.name}","index":0,"extra":2}},
