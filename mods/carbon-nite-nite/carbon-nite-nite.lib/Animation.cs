@@ -202,14 +202,15 @@ public sealed partial class Cryotube
         avatar = null;
     }
 
-    // A separate standing renderable leaves KSA's portrait and physical crew slot intact.
+    // The foil replaces the seated portrait model at the same point as the standing suit.
     [HarmonyPatch(typeof(IVASeat), nameof(IVASeat.UpdateSeatedRenderable))]
     private static class Passenger
     {
         static bool Prefix(IVASeat __instance, IViewport viewport, int inFrameIndex, double dt,
             in double4x4 matrixAsmb2Ego, bool inReceivesReflectionProbe)
         {
-            if (For(__instance.Parent) is not { } tube || viewport.Is(ViewportType.CharacterPortrait)) return true;
+            if (For(__instance.Parent) is not { } tube) return true;
+            if (viewport.Is(ViewportType.CharacterPortrait)) return !tube.ShowImprintPortrait;
             using var zone = Performance.Measure(Performance.Cpu.Passenger);
             double t = tube.Phase;
             if ((tube.Busy && t < Contact) || t >= HideSuit || tube.Occupant is not { } kitten)

@@ -4,6 +4,8 @@ description: Changes to the Carbon Nite Nite knowledge bundle.
 ---
 # Log
 
+- 2027-01-01 • Documented the foil portrait, IVA seat selection, Move eligibility, reserved berth boarding rules and mixed-cabin regression checks.
+
 - 2027-01-01 • Documented the cryotube's 1 TPa impact limit and the host check against a stock part at reference density.
 
 - 2026-12-31 • Documented the native cryotube camera pivot, selective EVA release branch, full-width console controls with inline eligibility errors, ribbed metal and chipped red spline material, and both voice gains. Added verification for vessel control before contact, during release and after reload.

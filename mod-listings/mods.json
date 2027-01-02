@@ -50,6 +50,7 @@
         "- Wake the kitten back to EVA",
         "- 100 J to enter stasis, 50 J to thaw. No power draw in stasis",
         "- Dot-matrix display for status and kitten name",
+        "- Crew portraits show the frozen kitten’s carbonite imprint. IVA skips cryotubes.",
         "- Freezing means no use of food, water, oxygen and scrubber capacity while asleep",
         "- Carbonite to shield kittens from radiation",
         "- Persists in game save state"

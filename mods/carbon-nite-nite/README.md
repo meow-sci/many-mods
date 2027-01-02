@@ -16,6 +16,8 @@ An **Out of Options** cryotube for a single kitten. Carbonite shields against ra
 
 The crew readout shows **Cryotube · Carbonite** while the kitten is in stasis. The roster and portrait also show **Carbonite** with life support enabled. The two voice lines use the game's effects volume and play only on entry.
 
+The crew portrait shows the kitten’s actual carbonite imprint. **Move** and **EVA** stay disabled while the kitten sleeps, even with spare cabin seats. Use **Wake** to release them. An empty tube is reserved for **Enter stasis**. You can’t move a kitten into one or board it through an EVA hatch. IVA skips empty and occupied cryotubes when you enter the cabin or press **C** to change seats.
+
 The dot-matrix display above the glass shows **VACANT** in red. Select a kitten to preview their name in amber. Watch for **GRABBING**, **SEALING** and a scan across **−196°C** as the frost spreads. The frozen kitten’s name glows cyan. Long names scroll. **THAWING** pulses amber on wake. The temperature is decorative.
 
 **Power** comes from batteries wired to the chamber. Allow **100 J** to start retrieval and **50 J** to wake the kitten. An empty or frozen pod draws **0 W**. A low battery disables the action and leaves the kitten where they are. If an EVA drifts out of reach after the arm starts, the launch energy is already spent. Keep enough charge for the trip home.

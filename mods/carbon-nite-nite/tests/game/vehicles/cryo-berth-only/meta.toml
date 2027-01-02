@@ -1,0 +1,3 @@
+name = "cryo-berth-only"
+version = "v2026.12.16.6121"
+systems = ["Sol"]
