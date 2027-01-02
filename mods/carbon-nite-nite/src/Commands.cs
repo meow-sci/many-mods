@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Brutal.GlfwApi;
 using KSA;
 
 namespace OutOfOptions.CarbonNiteNite;
@@ -140,12 +141,64 @@ public sealed partial class Mod
         return State(parameters);
     }
 
-    [AgentCommand("cryo.eva", Summary = "Send a test kitten through the empty chamber hatch.")]
+    [AgentCommand("cryo.crew", Summary = "Exercise IVA cycling and refused transfers into or out of the test berth.")]
+    internal static string Crew(string parameters)
+    {
+        var tube = Selected(parameters);
+        var view = Program.MainViewport;
+        var tree = tube.Parent.Tree!;
+        if (tree.OwningVehicle != Program.ControlledVehicle || view.Mode != CameraMode.IVA ||
+            view.BaseCamera.Following != Program.ControlledVehicle)
+            throw new InvalidOperationException("Enter IVA on the test vessel first");
+        var seats = tree.Modules.Get<IVASeat>();
+        var iva = view.IvaController;
+        var first = iva.Seat;
+        int ordinary = 0, awakeChoices = 0;
+        string? intoTube = null;
+        foreach (var seat in seats)
+        {
+            if (Cryotube.For(seat.Parent) != null) continue;
+            ordinary++;
+            if (seat.AssignedKittenHash != KeyHash.Zero)
+            {
+                awakeChoices += Vehicle.FindEmptySeatsInZone(tree, seat).Count;
+                if (tube.Seat.AssignedKittenHash == KeyHash.Zero)
+                    intoTube = Vehicle.MoveCrew(tree, seat.AssignedKittenHash, tube.Seat).ToString();
+            }
+        }
+        var visited = new HashSet<IVASeat>();
+        for (int i = 0; i < ordinary; i++)
+        {
+            if (Cryotube.For(iva.Seat.Parent) != null || !visited.Add(iva.Seat) ||
+                !iva.OnKey(new(Program.GetWindow(), GlfwKeyAction.Press, GlfwKey.C, default)))
+                throw new InvalidOperationException("Unexpected IVA seat order or C binding");
+        }
+        int choices = Vehicle.FindEmptySeatsInZone(tree, tube.Seat).Count;
+        var destination = HabitatZone.FindZone(tree, tube.Parent)?.Seats.Find(s =>
+            s.AssignedKittenHash == KeyHash.Zero && Cryotube.For(s.Parent) == null);
+        var move = tube.Frozen && destination != null
+            ? Vehicle.MoveCrew(tree, tube.Seat.AssignedKittenHash, destination).ToString() : null;
+        return JsonSerializer.Serialize(new { ordinary, wrapped = iva.Seat == first, choices, awakeChoices, move, intoTube,
+            frozen = tube.Frozen, lifeSupport = Universe.Rules.LifeSupport, radiation = Universe.Rules.Radiation });
+    }
+
+    [AgentCommand("cryo.eva", Summary = "Send a test kitten through the empty chamber hatch.", Params = ["companion:bool"])]
     internal static string Eva(string parameters)
     {
         var tube = Selected(parameters);
         var vessel = tube.Parent.Tree!.OwningVehicle!;
         if (tube.Busy || tube.Seat.AssignedKittenHash != KeyHash.Zero) throw new InvalidOperationException("Berth busy");
+        using var doc = JsonDocument.Parse(parameters);
+        if (doc.RootElement.TryGetProperty("companion", out var companion) && companion.GetBoolean())
+        {
+            var awake = Universe.KittenRoster.Kittens.First(k => !k.Kia && !k.Retired && !k.AssignedToVehicle);
+            foreach (var cabin in vessel.Crew)
+            {
+                if (cabin.AssignedKittenHash != KeyHash.Zero || Cryotube.For(cabin.Parent) != null) continue;
+                vessel.AddCrew(awake.NameHash, cabin);
+                break;
+            }
+        }
         var kitten = Universe.KittenRoster.Kittens.First(k => !k.Kia && !k.Retired && !k.AssignedToVehicle);
         Vehicle.SetSeatCrew(tube.Seat, kitten.NameHash, vessel.Id, vessel.HasLaunched);
         var request = EVADoor.PerformEvaForSeat(vessel, tube.Seat);

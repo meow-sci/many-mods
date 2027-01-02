@@ -13,6 +13,7 @@
   </PropertyGroup>
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
+    <HostAssembly Include="Brutal.Glfw" />
     <ProjectReference Include="carbon-nite-nite.lib/carbon-nite-nite.lib.csproj" />
     <Compile Include="src/**/*.cs" />
     <ModContent Include="assets/CarbonNiteNite.xml" />

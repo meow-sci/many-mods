@@ -120,14 +120,73 @@ internal static class Hatch
     }
 }
 
+// Both the portrait and Life Support use this shared, reusable list to
+// enable Move and populate its popup. Keep ordinary seats in stock order.
+[HarmonyPatch(typeof(Vehicle), nameof(Vehicle.FindEmptySeatsInZone))]
+internal static class TransferChoices
+{
+    static void Postfix(PartTree tree, IVASeat seat, List<IVASeat> __result)
+    {
+        if (__result.Count == 0 || tree.Modules.Get<Cryotube>().IsEmpty) return;
+        if (Cryotube.For(seat.Parent) is { Frozen: true })
+            __result.Clear();
+        else
+            __result.RemoveAll(static target => Cryotube.For(target.Parent) != null);
+    }
+}
+
 [HarmonyPatch(typeof(Vehicle), nameof(Vehicle.MoveCrew))]
 internal static class Transfer
 {
-    static bool Prefix(PartTree tree, KeyHash kittenHash, ref CrewMoveResult __result)
+    static bool Prefix(PartTree tree, KeyHash kittenHash, IVASeat targetSeat, ref CrewMoveResult __result)
     {
-        if (Vehicle.FindCrewSeat(tree, kittenHash) is not { } source ||
-            Cryotube.For(source.Parent) is not { Frozen: true }) return true;
-        __result = CrewMoveResult.Incapacitated;
+        if (Vehicle.FindCrewSeat(tree, kittenHash) is { } source && Cryotube.For(source.Parent) is { Frozen: true })
+            __result = CrewMoveResult.Incapacitated;
+        else if (Cryotube.For(targetSeat.Parent) != null)
+            __result = CrewMoveResult.SeatTaken;
+        else return true;
+        return false;
+    }
+}
+
+// The manual Board action checks the hatch first. Capture calls BoardVehicle
+// directly with the aligned door at contact, after its own eligibility checks.
+[HarmonyPatch(typeof(KittenEva), "CheckDoorSeat")]
+internal static class BerthHatch
+{
+    static bool Prefix(EVADoor door, ref BoardingCheck __result)
+    {
+        if (door.AlignedSeat is not { } seat || Cryotube.For(seat.Parent) == null) return true;
+        __result = BoardingCheck.SeatTaken;
+        return false;
+    }
+}
+
+// Unaligned hatches preview and commit using two independent seat searches.
+[HarmonyPatch(typeof(Vehicle), nameof(Vehicle.GetFirstAvailableSeat))]
+internal static class BoardingPreview
+{
+    static void Postfix(Vehicle __instance, ref IVASeat? __result)
+    {
+        if (__result == null || Cryotube.For(__result.Parent) == null) return;
+        __result = null;
+        foreach (var seat in __instance.Crew)
+            if (seat.AssignedKittenHash == KeyHash.Zero && Cryotube.For(seat.Parent) == null)
+            {
+                __result = seat;
+                break;
+            }
+    }
+}
+
+[HarmonyPatch(typeof(Vehicle), nameof(Vehicle.AddCrewToFirstAvailableSeat))]
+internal static class BoardingSeat
+{
+    static bool Prefix(Vehicle __instance, KeyHash kittenHash, ref CrewSeatResult __result)
+    {
+        if (__instance.Parts.Modules.Get<Cryotube>().IsEmpty) return true;
+        __result = __instance.GetFirstAvailableSeat() is { } seat
+            ? __instance.AddCrew(kittenHash, seat) : CrewSeatResult.NoFreeSeat;
         return false;
     }
 }

@@ -301,6 +301,12 @@
         "equals": 0
       }
     },
+    {"call":"camera.mode","params":{"mode":"IVA"}},
+    {"call":"cryo.crew","save":"restoredCrew"},
+    {"expect":{"path":"restoredCrew.wrapped","equals":true}},
+    {"expect":{"path":"restoredCrew.choices","equals":0}},
+    {"expect":{"path":"restoredCrew.move","equals":"Incapacitated"}},
+    {"expect":{"path":"restoredCrew.frozen","equals":true}},
     {
       "call": "cryo.wake"
     },

@@ -142,6 +142,8 @@ static void Check()
     Require(nodes[0].Aligned?.Connectors.Contains(nodes.Single(c => c.Id == "Back")) == true,
         "Rear stack and surface mounts must share a site");
     var tube = Cryotube.For(part)!;
+    var imprintPortrait = AccessTools.PropertyGetter(typeof(Cryotube), "ShowImprintPortrait")
+        .CreateDelegate<Func<bool>>(tube);
     Require(tube.FreezeJoules == 100 && tube.WakeJoules == 50 && tube.AvailableJoules == 50, "Part energy configuration");
     var spend = AccessTools.Method(typeof(Cryotube), "TrySpend").CreateDelegate<Func<float, bool>>(tube);
     Require(!spend(tube.FreezeJoules) && tube.AvailableJoules == 50, "Short charge partially spent");
@@ -164,7 +166,7 @@ static void Check()
     system.All.Register(vessel);
     AccessTools.Property(typeof(Universe), "CurrentSystem").SetValue(null, system);
     kitten.TransferToVehicle(vehicleId);
-    Require(!kitten.IsFrozen(), "A seat alone cannot create stasis");
+    Require(!kitten.IsFrozen() && !imprintPortrait(), "A seat alone cannot create stasis");
     var berth = new Core.SpanBuilder(stackalloc char[64]);
     berth.Append("Crew · ".AsSpan());
     SeatPicker.AppendSeatName(tree, tube.Seat, ref berth);
@@ -178,6 +180,7 @@ static void Check()
     AccessTools.Method(typeof(Cryotube), "Start").Invoke(tube, [kitten.NameHash, false]);
     AccessTools.Method(typeof(Cryotube), "Seal").Invoke(tube, null);
     Require(tube.Frozen && tube.Busy && !tube.Wake() && zone.CountKittens() == 1, "Cycle lock / wearer count");
+    Require(!imprintPortrait(), "The face must remain visible until the foil takes shape");
     Require(Vehicle.FindSupplyCarrier(zone, UniverseTime.Zero) == Vehicle.SupplyCarrier.NoCrew,
         "Frozen crew cannot carry supplies");
     Require(kitten.IsFrozen(), "Matching sleeper was not recognized");
@@ -211,7 +214,7 @@ static void Check()
     Require(Math.Abs(Piece("Imprint").PositionParentAsmb.Z + .567) < 1e-6, "Incorrect foil recess");
     Require(Piece("Imprint").Scale.Z == 1 && Piece("North").Scale.X == 1 &&
         Piece("Vacant").Scale.X < .01 && Piece("Occupied").Scale.X == 1, "Frozen pose");
-    Require(tube.Phase == 1 && !tube.Busy, "Freeze timing");
+    Require(tube.Phase == 1 && !tube.Busy && imprintPortrait(), "Freeze timing and portrait");
 
     var now = new UniverseTime(86400.0 * 365);
     AccessTools.Field(typeof(Universe), "_lastSimStep").SetValue(null, new SimStep
@@ -245,6 +248,7 @@ static void Check()
             zone.CountKittens();
             tickCrew(seat);
             CheckStatus(tube.Frozen);
+            Require(imprintPortrait() == tube.Frozen, "Steady portrait mismatch");
             var readout = tube.Message(2);
             panel.Layout(readout.Text, 2);
             panel.Write(dots, double4x4.Identity, default, readout);
@@ -292,6 +296,7 @@ static void Check()
     Cryotube.Advance(2.6);
     pose();
     Require(Piece("Film").Scale.X is > .3 and < .8 && Piece("Roll").Scale.X == 1, "Sheet roll");
+    Require(!imprintPortrait() && tube.Frozen, "Return the face before EVA without unlocking Move");
     Cryotube.Advance(2.6);
     pose();
     Require(tube.ArmVisible && tube.Frozen && Piece("Door").PositionParentAsmb == Piece("Pane").PositionParentAsmb &&
@@ -306,7 +311,7 @@ static void Check()
     tube.ToggleCone();
     Require(!tube.ShowCone, "Guide failed to hide");
     tube.ApplySaveData(restored.Components.Single(), tree.States);
-    Require(tube.Frozen && tube.Pattern == Imprint.Catnap && tube.ShowCone && zone.CountKittens() == 1, "Reload failed");
+    Require(tube.Frozen && imprintPortrait() && tube.Pattern == Imprint.Catnap && tube.ShowCone && zone.CountKittens() == 1, "Reload failed");
     CheckStatus(true);
     Require(!tube.Wake() && !tube.Busy && tube.Frozen && tube.AvailableJoules == 0 && spend(0),
         "Unpowered wake changed the occupant or zero cost refused");
@@ -314,6 +319,15 @@ static void Check()
     Require(tube.Frozen && tube.Pattern == Imprint.Classic, "Legacy saves must use the original foil");
     tube.Seat.AssignedKittenHash = KeyHash.Make("SecondKitten");
     CheckStatus(false);
-    Require(!tube.Frozen && zone.CountKittens() == 2, "Stale state affected a replacement");
+    Require(!tube.Frozen && !imprintPortrait() && zone.CountKittens() == 2, "Stale state affected a replacement");
+    tube.Seat.AssignedKittenHash = KeyHash.Zero;
+    Require(vessel.Crew.Length == 1 && vessel.GetFirstAvailableSeat() == null &&
+        vessel.AddCrewToFirstAvailableSeat(kitten.NameHash) == CrewSeatResult.NoFreeSeat &&
+        tube.Seat.AssignedKittenHash == KeyHash.Zero, "Empty tube accepted automatic boarding");
+    var checkDoor = AccessTools.Method(typeof(KittenEva), "CheckDoorSeat")
+        .CreateDelegate<Func<Vehicle, EVADoor, BoardingCheck>>();
+    Require(checkDoor(vessel, airlock) == BoardingCheck.SeatTaken, "Manual boarding through the tube hatch");
+    airlock.AlignedSeat = null;
+    Require(checkDoor(vessel, airlock) == BoardingCheck.NoFreeSeat, "Unaligned hatch offered a tube");
     Console.WriteLine("PASS: five stack connectors, 15 m guide, native XML, seat identity, cycle, EVA, transfer, forecast and one year of suspended condition");
 }
