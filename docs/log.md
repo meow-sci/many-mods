@@ -2,6 +2,8 @@
 
 ## 2027-01-01
 
+* Documented the [instance data convention](shared-code.md#mod-level-data) for new mod-level storage and protected existing persistence paths.
+
 * Added [OBS capture with game audio](obs-capture.md) for Windows recordings and release media.
 
 ## 2026-12-30
