@@ -1,0 +1,8 @@
+name = "ooo-lifeline"
+description = "Out of Lifeline | EVA tethers"
+author = "meow sci"
+version = "0.1.0"
+assets = [ "OutOfLifeline.xml" ]
+
+[StarMap]
+EntryAssembly = "MeowSci.OutOfLifeline"

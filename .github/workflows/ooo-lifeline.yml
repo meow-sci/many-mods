@@ -1,0 +1,50 @@
+name: ooo-lifeline
+
+# Keep this file name: its run number is ooo-lifeline's build counter (ooo-lifeline-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/ooo-lifeline/**'
+      - '!mods/ooo-lifeline/docs/**'
+      - '!mods/ooo-lifeline/CHANGELOG.md'
+      - 'shared/GameProfiler/**'
+      - 'shared/ModsMenu/**'
+      - 'shared/ModData/**'
+      - 'shared/MediaLibrary/**'
+      - 'shared/KsaAbstractions/HotkeyGuard.cs'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/ooo-lifeline.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: ooo-lifeline
+      title: Out of Lifeline
+      solution: mods/ooo-lifeline/OutOfLifeline.slnx
+      project: mods/ooo-lifeline/OutOfLifeline.csproj
+      checks: |
+        python3 mods/ooo-lifeline/tests/check.py
+        dotnet run --project mods/ooo-lifeline/tests/HostChecks.csproj -c Release --no-build
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

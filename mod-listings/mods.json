@@ -776,6 +776,38 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "ooo-lifeline",
+      "mod_id": "ooo-lifeline",
+      "name": "Out of Lifeline",
+      "abstract": "A set of elastic safety tethers for spacewalking kittens and separate vessels",
+      "description": [
+        "A little extra reach for kittens who forgot to check the fuel gauge.",
+        "",
+        "- Find four sizes of weathered Tether Anchors and the Tether Spool under Tethers.",
+        "- Open Mods > Out of Lifeline or right-click an EVA near an anchor.",
+        "- Pick the endpoints on a compact diagram. Drag for up to five extra metres.",
+        "- Clip an EVA or connect two vessels within 25 m. Set one reach limit for all new lines in Tuning.",
+        "- Attach up to four lines per kitten and adjust each line from 0.5 to 50 m.",
+        "",
+        "Launch a line from a spool to a visible spacewalker or another craft’s rail. Pick a new target to reel in and fire again. KSA game saves restore attached lines."
+      ],
+      "tags": [
+        "parts",
+        "eva",
+        "physics"
+      ],
+      "screenshot_count": 0,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-lifeline",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "ooo-lifeline-",
+      "spacedock_url": null,
+      "loader_id": "StarMap",
+      "loader_min": "0.5.4"
+    },
+    {
       "id": "ooo-rovers",
       "mod_id": "ooo-rovers",
       "name": "Out of Alignment Rovers",

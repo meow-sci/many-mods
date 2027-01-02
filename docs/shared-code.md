@@ -39,6 +39,25 @@ for example a renderer using host references and per-mod Harmony hooks.
 
 Shared types should be `internal` so they never leak across mod boundaries.
 
+## Mod-level data
+
+For new settings, imports and other mod-level data shared across saves, use the active KSA instance's
+`.mods/<mod-id>/` directory. Use the package ID, including its hyphens. Keep existing storage paths
+and formats unchanged unless the user explicitly requests a change. This convention does not move
+vehicle or save-specific state into global settings.
+
+Import `$(RepoRoot)shared/ModData/ModData.props` in the consuming mod and watch both
+`shared/ModData/**` and `shared/MediaLibrary/**` in its release workflow. With `using MeowSci.ModData`,
+follow the pattern in [Dance Party](../mods/dance-party/src/Mod.cs).
+
+```csharp
+var data = ModDataDirectory.Open(KSA.Constants.DocumentsFolderPath, modId);
+var settingsPath = data.FilePath("settings.json");
+```
+
+The helper creates directories on demand. Use its [directory and library APIs](../shared/ModData/README.md)
+for nested folders and media. Verify isolation under the harness instance and persistence across restart.
+
 ## StarMap provider contracts
 
 When one mod intentionally depends on another at runtime, a public contract can cross that boundary in a single

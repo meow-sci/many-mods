@@ -61,6 +61,11 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
     change; never edit the files `mod-listings/generate.ts` writes. Run the generator after such a change, and
     after a stable release that follows a KSA upgrade. → `docs/mod-listings.md`
 
+12. **Use the instance data directory for new mod-level storage.** Open
+    `ModDataDirectory.Open(KSA.Constants.DocumentsFolderPath, "<mod-id>")` from `shared/ModData` for
+    `<instance>/.mods/<mod-id>/`. Leave existing persistence unchanged unless the user explicitly asks
+    to change it. Keep per-save and vehicle data in their own scope. See [shared code](docs/shared-code.md#mod-level-data).
+
 ## Brand canon
 
 The fictional affiliated mod family belongs to Out of Options (OoO). Follow the [brand convention](docs/ooo-branding.md) for package IDs, subsidiary names, UI labels and public XML prefixes.

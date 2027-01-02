@@ -1,0 +1,171 @@
+using System.Numerics;
+using System.Runtime.InteropServices;
+using Brutal.Numerics;
+using OutOfOptions.Lifeline;
+using Scene = OutOfOptions.Lifeline.Contacts;
+
+internal static partial class Checks
+{
+    static partial void CompareRevision()
+    {
+        foreach (int vessels in new[] { 0, 1, 2, 3, 5 })
+        {
+            var rng = new Random(514);
+            Scene[] scenes = [new(),new(),new(),new()];
+            Playtest.Contacts[] baselines = [new(),new(),new(),new()];
+            int count = vessels switch { 0 => 0, 1 => 4096, 2 => 12, _ => 256 };
+            var hulls = new HullIndex[vessels];
+            var originals = new Playtest.HullIndex[vessels];
+            for (int v = 0; v < vessels; v++)
+            {
+                var solids = new HullIndex.Solid[count];
+                var old = new Playtest.HullIndex.Solid[count];
+                for (int i = 0; i < count; ++i)
+                {
+                    var center = vessels == 1 ? new Vector3(i%16-8,i/16%16-8,3+i/256) :
+                        new Vector3(7*rng.NextSingle(),5*rng.NextSingle()-2.5f,5*rng.NextSingle()-2.5f);
+                    var h = new Vector3(.04f+rng.NextSingle()*.16f,.2f,.15f);
+                    var s = Solid(center,h,i*.32f);
+                    solids[i] = s;
+                    old[i] = new(center,h,Playtest.HullIndex.Solid.Box(h),s.Rotation);
+                }
+                var offset = new Vector3(.02f*v,.12f*v,0);
+                var inverse = Quaternion.CreateFromYawPitchRoll(.04f*v,.07f*v,.21f*v);
+                var hull = hulls[v] = new HullIndex(solids);
+                foreach (var scene in scenes) scene.Include(hull,offset,inverse,null,v);
+                var reference = originals[v] = new Playtest.HullIndex(old);
+                foreach (var baseline in baselines) baseline.Include(reference,offset,inverse,null,v);
+            }
+            var cables = new Cable[] {new(),new(),new(),new()};
+            var scalar = new Cable[] {new(),new(),new(),new()};
+            var play = new Playtest.Cable[] {new(),new(),new(),new()};
+            float dt = 1f/30, stiffness = .68f;
+            float[] length = new float[4];
+            float3[] end = new float3[4];
+            Cable.Batch queue = new();
+            int active = 4;
+#if PREVIOUS
+            Playtest.Cable.Batch oldQueue = new();
+#endif
+            long oldHits = 0, newHits = 0;
+            void Batch(bool stock)
+            {
+                if (stock)
+                {
+#if PREVIOUS
+                    for (int j = 0; j < active; ++j) oldQueue.Add(play[j],end[j],length[j],dt,baselines[j],stiffness);
+                    oldQueue.Flush(stiffness);
+#else
+                    for (int j = 0; j < active; ++j) play[j].Step(end[j],length[j],dt,baselines[j],stiffness);
+#endif
+                    for (int j = 0; j < active; ++j) oldHits += play[j].ContactCount;
+                }
+                else
+                {
+                    for (int j = 0; j < active; ++j) queue.Add(cables[j],end[j],length[j],dt,scenes[j],stiffness);
+                    queue.Flush(stiffness);
+                    for (int j = 0; j < active; ++j) newHits += cables[j].ContactCount;
+                }
+            }
+            int hits = 0;
+            for (int i = 0; i < 1600; ++i)
+            {
+                dt = (i/100%5) switch { 0 => .1f, 1 => 0, 2 => 1f/120, 3 => 1f/60, _ => 1f/30 };
+                stiffness = (i/237%3) switch {0 => 0, 1 => 1, _ => .68f};
+                for (int j = 0; j < 4; ++j)
+                {
+                    length[j] = i%173 < j*7 ? 5 : 8 + MathF.Sin(i*.02f+j);
+                    end[j] = new float3(6,MathF.Sin(i*.014f+j),MathF.Cos(i*.032f+j));
+                }
+                Batch(true);
+                Batch(false);
+                for (int j = 0; j < 4; ++j)
+                {
+                    var a = scalar[j]; var b = cables[j];
+                    a.Step(end[j],length[j],dt,scenes[j],stiffness);
+                    var original = play[j];
+#if EXHAUSTIVE || PREVIOUS
+                    if (!Same(original.Nodes,b.Nodes) || original.ContactCount != b.ContactCount)
+                        throw new Exception($"exhaustive projection mismatch frame {i} line {j}");
+#endif
+                    if (original.Route.Distance != b.Route.Distance || original.Route.Wrapped != b.Route.Wrapped ||
+                        !Same(original.Route.Points.AsSpan(0,original.Route.Count), b.Route.Points.AsSpan(0,b.Route.Count)))
+                        throw new Exception($"playtest route mismatch frame {i} line {j}");
+                    hits += b.ContactCount;
+                    if (!Same(a.Nodes,b.Nodes) || a.ContactCount != b.ContactCount ||
+                        a.Route.Count != b.Route.Count || a.Route.Wrapped != b.Route.Wrapped ||
+                        a.Route.Distance != b.Route.Distance || a.Route.Blocked != b.Route.Blocked ||
+                        a.Route.StartPin != b.Route.StartPin || a.Route.EndPin != b.Route.EndPin ||
+                        !Same(a.Route.Points.AsSpan(0,a.Route.Count),b.Route.Points.AsSpan(0,b.Route.Count)))
+                        throw new Exception($"mismatch at {vessels} vessels frame {i} line {j}");
+                }
+            }
+            dt = 1f/30;
+            stiffness = .68f;
+            for (int j = 0; j < 4; ++j) { length[j] = 8; end[j] = new float3(6,0,0); }
+            oldHits = newHits = 0;
+            CompareCost($"{vessels} x {count} solids, 6400 scalar matches, {hits} contacts, four at 30 Hz", Batch);
+            Console.WriteLine($"timed contacts {oldHits} -> {newHits}");
+#if PREVIOUS
+            if (vessels == 2)
+            {
+                foreach (int n in new[] { 1, 2, 3, 4 })
+                {
+                    active = n;
+                    dt = 1f/60;
+                    int frame = 0;
+                    CompareCost($"{n} moving at 60 Hz",stock =>
+                    {
+                        int tick = 1+frame++/2;
+                        for (int j = 0; j < active; j++)
+                            end[j] = new float3(6,.5f*MathF.Sin(tick*.02f+j),0);
+                        Batch(stock);
+                    });
+                    for (int j = 0; j < n; j++)
+                        if (!Same(play[j].Nodes,cables[j].Nodes))
+                            throw new Exception($"partial batch mismatch for {n} lines");
+                }
+            }
+#endif
+#if EXHAUSTIVE || PREVIOUS
+            if (vessels != 5) continue;
+            // Reuse each slot across rotations, teleports and hull replacement.
+            // The reference always performs its own tree traversal.
+            int movingHits = 0;
+            for (int step = 0; step < 600; step++)
+            {
+                active = 1+step/30%4;
+                dt = step%2 == 0 ? 1f/60 : 1f/90;
+                for (int j = 0; j < active; j++)
+                {
+                    scenes[j].Reset();
+                    baselines[j].Reset();
+                    for (int v = 0; v < vessels; v++)
+                    {
+                        int id = (v+step/25)%vessels;
+                        float t = step*.024f+id;
+                        var offset = new Vector3(step%17 == 0 ? 15 : 0,.55f*MathF.Sin(t),.25f*MathF.Cos(t));
+                        var inverse = Quaternion.CreateFromYawPitchRoll(.15f*MathF.Cos(t),t,.02f*j);
+                        scenes[j].Include(hulls[id],offset,inverse,null,v);
+                        baselines[j].Include(originals[id],offset,inverse,null,v);
+                    }
+                    end[j] = new float3(6,MathF.Cos(step*.06f+j),0);
+                }
+                Batch(true);
+                Batch(false);
+                for (int j = 0; j < active; j++)
+                {
+                    movingHits += cables[j].ContactCount;
+                    if (!Same(play[j].Nodes,cables[j].Nodes) || play[j].ContactCount != cables[j].ContactCount ||
+                        play[j].RmsSpeed() != cables[j].RmsSpeed() || play[j].Route.Distance != cables[j].Route.Distance)
+                        throw new Exception($"moving hull mismatch at frame {step}, line {j}");
+                }
+            }
+            Check(movingHits > 0,$"600 moving hull frames match with {movingHits} contacts");
+#endif
+        }
+
+        static bool Same(ReadOnlySpan<float3> a,ReadOnlySpan<float3> b) =>
+            MemoryMarshal.AsBytes(a).SequenceEqual(MemoryMarshal.AsBytes(b));
+    }
+}

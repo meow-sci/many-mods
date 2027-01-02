@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="OutOfLifeline.csproj" />
+  <Project Path="ooo-lifeline.lib/ooo-lifeline.lib.csproj" />
+  <Project Path="tests/HostChecks.csproj" />
+</Solution>

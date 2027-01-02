@@ -28,6 +28,7 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [trek-wars](mods/trek-wars.md) - Enterprise part templates and native save registration.
 * [magic-legs](mods/magic-legs.md) - Game touchpoints of Magic Legs (stock leg suspension, impact limits and terrain marks).
 * [ooo-electrics](mods/ooo-electrics.md) - Native LED parts, power switches, beam direction and aiming clips.
+* [ooo-lifeline](mods/ooo-lifeline.md) - EVA picker, anchor parts, spring constraints and procedural cable rendering.
 * [ooo-launch-complex](mods/ooo-launch-complex.md) - Launch complex, site collision and rendering, cart fleet, editor and Quick Vessel Switch.
 * [One Small Step](mods/one-small-step.md) - EVA foot plants, terrain projection, profiling and saves.
 * [purr2d2](mods/purr2d2.md) - Game touchpoints of purr2d2 (sabers, slicing, force powers).

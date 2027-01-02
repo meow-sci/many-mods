@@ -1,0 +1,65 @@
+{
+  "title": "Out of Lifeline   /   Tethers",
+  "size": [
+    580,
+    300
+  ],
+  "samples": 10,
+  "views": [
+    "oblique",
+    "face"
+  ],
+  "view_directions": {
+    "oblique": [
+      1.8,
+      -1.2,
+      0.85
+    ],
+    "face": [
+      0.3,
+      -1,
+      0.18
+    ]
+  },
+  "profiles": [
+    "ksa"
+  ],
+  "parts": [
+    {
+      "id": "Anchor250",
+      "label": "Tether Anchor  /  250 mm",
+      "collection": "Review_Anchor250",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Anchor500",
+      "label": "Tether Anchor  /  500 mm",
+      "collection": "Review_Anchor500",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Anchor1000",
+      "label": "Tether Anchor  /  1000 mm",
+      "collection": "Review_Anchor1000",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Anchor2000",
+      "label": "Tether Anchor  /  2000 mm",
+      "collection": "Review_Anchor2000",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Spool",
+      "label": "Tether Spool",
+      "collection": "Review_Spool",
+      "source": "Library.blend"
+    },
+    {
+      "id": "Harness",
+      "label": "EVA  /  Fixed eye",
+      "collection": "Review_Harness",
+      "source": "Library.blend"
+    }
+  ]
+}
